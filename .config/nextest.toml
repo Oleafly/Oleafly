@@ -9,7 +9,12 @@ slow-timeout = { period = "120s", terminate-after = 5 }
 
 [test-groups]
 timing = { max-threads = 1 }
+real-quarto = { max-threads = 1 }
 
 [[profile.default.overrides]]
 filter = "binary_id(oleafly-server::stalls) | binary_id(oleafly-server::large_file_replay) | binary_id(oleafly-collab::remote_changes_keep_up) | binary_id(oleafly-collab::crowd)"
 test-group = "timing"
+
+[[profile.default.overrides]]
+filter = "binary_id(oleafly) & test(/^document_engine::quarto::tests::a_real_/)"
+test-group = "real-quarto"
