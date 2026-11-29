@@ -39,9 +39,8 @@ import {
 import { i18n } from "@/i18n";
 import { cloudProviderName } from "@/lib/cloud-providers";
 import { applyCloudSettings, gatherCloudSettings } from "@/lib/cloud-settings";
-import { applyFolderChange } from "@/lib/external-file-changes";
+import { applyFolderChange, closeVanishedBuffers } from "@/lib/external-file-changes";
 import { logError } from "@/lib/log";
-import { existingProjectFiles } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { open } from "@tauri-apps/plugin-shell";
@@ -276,11 +275,8 @@ async function applyChangesOnDisk(report: SyncProjectReport | null | undefined):
   const open = report.changedTruncated
     ? [...buffers.values()]
     : changed.filter((path) => buffers.has(portablePath(path)));
-  const present = new Set(open.length > 0 ? await existingProjectFiles(projectId, open).catch(() => open) : []);
-  const files = useFilesStore.getState();
-  if (files.projectId !== projectId) return;
-  const gone = new Set(open.filter((path) => !present.has(path)));
-  for (const path of gone) files.applyExternalDelete(projectId, path);
+  const gone = await closeVanishedBuffers(projectId, open);
+  if (useFilesStore.getState().projectId !== projectId) return;
   applyFolderChange({
     projectId,
     paths: changed.filter((path) => !gone.has(path)),

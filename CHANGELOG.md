@@ -174,6 +174,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An inline AI edit of whole lines, such as a triple-click selection, keeps the line break after them. The next line used to be joined on.
 - A literature search by the assistant shows how many papers it found. A search across every index used to arrive cut off partway through a record, so the row said 0 papers and the assistant read broken results. Abstracts are now shortened, and papers that don't fit are counted so the assistant can search again with a narrower query.
 - A `\label` with braces in it, such as `\label{sec:\textit{a}}`, no longer stops the compile with an unmatched brace.
+- Moving or deleting an open file outside Oleafly closes its tab. The tab used to stay open with the old text, and saving it brought the file back at its old place. Unsaved edits are kept and saved where the file was.
 
 ## [0.4.13] - 2026-11-20
 

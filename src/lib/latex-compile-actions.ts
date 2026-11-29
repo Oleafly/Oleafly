@@ -24,35 +24,47 @@ export async function offerTexSetupAfterSwitch(): Promise<void> {
   }
 }
 
-let shellEscapeChange: { readonly allow: boolean; readonly change: Promise<boolean> } | null = null;
+interface ShellEscapeChange {
+  readonly projectId: string;
+  readonly allow: boolean;
+  change: Promise<boolean>;
+}
+
+let shellEscapeChange: ShellEscapeChange | null = null;
 
 export function applyShellEscape(
   allow: boolean,
   options: Readonly<{ recompile?: boolean }> = {},
 ): Promise<boolean> {
-  const pending = shellEscapeChange;
+  const files = useFilesStore.getState();
+  const projectId = files.projectId;
+  if (!projectId) return Promise.resolve(false);
+  const pending = shellEscapeChange?.projectId === projectId ? shellEscapeChange : null;
   if (pending?.allow === allow) return pending.change;
-  const run = () => changeShellEscape(allow, options);
-  const change: Promise<boolean> = (pending ? pending.change.then(run, run) : run()).finally(() => {
-    if (shellEscapeChange?.change === change) shellEscapeChange = null;
+  if (!pending && files.engine.allow_shell_escape === allow) return Promise.resolve(true);
+  const entry: ShellEscapeChange = { projectId, allow, change: Promise.resolve(false) };
+  const latest = () => shellEscapeChange === entry && useFilesStore.getState().projectId === projectId;
+  const run = () => (latest() ? changeShellEscape(projectId, allow, options, latest) : Promise.resolve(false));
+  shellEscapeChange = entry;
+  entry.change = (pending ? pending.change.then(run, run) : run()).finally(() => {
+    if (shellEscapeChange === entry) shellEscapeChange = null;
   });
-  shellEscapeChange = { allow, change };
-  return change;
+  return entry.change;
 }
 
 async function changeShellEscape(
+  projectId: string,
   allow: boolean,
   { recompile = false }: Readonly<{ recompile?: boolean }>,
+  latest: () => boolean,
 ): Promise<boolean> {
-  const files = useFilesStore.getState();
-  const projectId = files.projectId;
-  if (!projectId) return false;
-  if (!allow) {
+  if (!allow || recompile) {
     const { compileIsBusy, useCompileStore } = await import("@/store/compile");
     if (compileIsBusy()) await useCompileStore.getState().stopCompile();
+    if (!latest()) return false;
   }
   try {
-    await files.setShellEscape(allow);
+    await useFilesStore.getState().setShellEscape(allow);
   } catch (error) {
     if (shellEscapeDeclined(error)) return false;
     void logError("update external command access", error);
@@ -64,8 +76,7 @@ async function changeShellEscape(
     );
     return false;
   }
-  if (recompile && useFilesStore.getState().projectId === projectId) {
-    void recompileWithPreview();
-  }
+  if (!latest()) return false;
+  if (recompile) void recompileWithPreview();
   return true;
 }

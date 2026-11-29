@@ -137,6 +137,15 @@ describe("code in the compile menu", () => {
     expect(setCodeExecution).toHaveBeenCalledExactlyOnceWith(false);
   });
 
+  it("sends Off even while it still shows as picked, so a quick switch back is never lost", async () => {
+    renderView(engine("quarto"));
+    await (await openOptions()).click(screen.getByTestId("code-execution-run"));
+    const user = await openOptions();
+    expect(screen.getByTestId("code-execution-off")).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByTestId("code-execution-off"));
+    expect(setCodeExecution.mock.calls).toEqual([[true], [false]]);
+  });
+
   it("holds code in a folder that is not trusted and trusts it in one click", async () => {
     renderView(engine("quarto"), { systemTexLocked: true });
     const user = await openOptions();
@@ -287,6 +296,26 @@ describe("notebook wiring in the main window", () => {
     await user.click(screen.getByTestId("code-execution-run"));
     await waitFor(() => expect(recompile).toHaveBeenCalledOnce());
     expect(setShellEscape).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("keeps Off when it is picked while turning code on is still in flight", async () => {
+    const finishes: (() => void)[] = [];
+    setShellEscape.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishes.push(resolve);
+        }),
+    );
+    render(<CompileControls />);
+    await (await openOptions()).click(screen.getByTestId("code-execution-run"));
+    await (await openOptions()).click(screen.getByTestId("code-execution-off"));
+    await waitFor(() => expect(finishes).toHaveLength(1));
+    finishes[0]();
+    await waitFor(() => expect(finishes).toHaveLength(2));
+    finishes[1]();
+    await waitFor(() => expect(recompile).toHaveBeenCalledOnce());
+    expect(setShellEscape.mock.calls).toEqual([[true], [false]]);
+    setShellEscape.mockReset().mockResolvedValue(undefined);
   });
 
   it("offers the install and the engine settings next to Compile when Quarto is missing", async () => {

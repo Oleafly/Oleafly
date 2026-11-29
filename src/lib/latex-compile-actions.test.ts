@@ -7,11 +7,12 @@ const mocks = vi.hoisted(() => ({
   },
   files: {
     projectId: "paper" as string | null,
-    engine: { id: "latexmk" },
+    engine: { id: "latexmk" } as { id: string; allow_shell_escape?: boolean },
     setShellEscape: vi.fn(async (_allow: boolean) => {}),
   },
   compileBusy: false,
   stopCompile: vi.fn(async () => {}),
+  recompileWithPreview: vi.fn(),
   refresh: vi.fn(async () => {}),
   openPicker: vi.fn(),
 }));
@@ -26,7 +27,7 @@ vi.mock("@/store/files", () => ({
   engineSwitchToastKey: (projectId: string) => `engine-switch:${projectId}`,
   useFilesStore: { getState: () => mocks.files },
 }));
-vi.mock("@/lib/compile-preview", () => ({ recompileWithPreview: vi.fn() }));
+vi.mock("@/lib/compile-preview", () => ({ recompileWithPreview: mocks.recompileWithPreview }));
 vi.mock("@/store/compile", () => ({
   compileIsBusy: () => mocks.compileBusy,
   useCompileStore: { getState: () => ({ stopCompile: mocks.stopCompile }) },
@@ -47,8 +48,24 @@ beforeEach(() => {
   mocks.openPicker.mockReset();
   mocks.compileBusy = false;
   mocks.stopCompile.mockReset().mockResolvedValue(undefined);
+  mocks.recompileWithPreview.mockReset();
   mocks.files.setShellEscape.mockReset().mockResolvedValue(undefined);
 });
+
+function heldSetShellEscape(): (() => void)[] {
+  const finishes: (() => void)[] = [];
+  mocks.files.setShellEscape.mockImplementation(
+    () =>
+      new Promise<void>((resolve) => {
+        finishes.push(resolve);
+      }),
+  );
+  return finishes;
+}
+
+function picks(): boolean[] {
+  return mocks.files.setShellEscape.mock.calls.map(([allow]) => allow);
+}
 
 describe("applyShellEscape", () => {
   it("stops a running compile before it turns code off", async () => {
@@ -66,14 +83,74 @@ describe("applyShellEscape", () => {
     expect(mocks.stopCompile).not.toHaveBeenCalled();
   });
 
+  it("stops a running compile before turning code on when a recompile follows", async () => {
+    mocks.compileBusy = true;
+    mocks.files.setShellEscape.mockImplementation(async () => {
+      expect(mocks.stopCompile).toHaveBeenCalledOnce();
+    });
+    await expect(applyShellEscape(true, { recompile: true })).resolves.toBe(true);
+    expect(mocks.recompileWithPreview).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing for a pick that matches the applied setting", async () => {
+    mocks.files.engine = { id: "latexmk", allow_shell_escape: true };
+    await expect(applyShellEscape(true, { recompile: true })).resolves.toBe(true);
+    expect(mocks.files.setShellEscape).not.toHaveBeenCalled();
+    expect(mocks.recompileWithPreview).not.toHaveBeenCalled();
+  });
+
+  it("keeps Off when it is picked while turning code on still waits, and compiles only for Off", async () => {
+    const finishes = heldSetShellEscape();
+    const on = applyShellEscape(true, { recompile: true });
+    await vi.waitFor(() => expect(finishes).toHaveLength(1));
+    const off = applyShellEscape(false, { recompile: true });
+    finishes[0]();
+    await expect(on).resolves.toBe(false);
+    await vi.waitFor(() => expect(finishes).toHaveLength(2));
+    finishes[1]();
+    await expect(off).resolves.toBe(true);
+    expect(picks()).toEqual([true, false]);
+    expect(mocks.recompileWithPreview).toHaveBeenCalledOnce();
+  });
+
+  it("never turns code on when Off is picked before that change starts", async () => {
+    const on = applyShellEscape(true, { recompile: true });
+    const off = applyShellEscape(false, { recompile: true });
+    await expect(on).resolves.toBe(false);
+    await expect(off).resolves.toBe(true);
+    expect(picks()).toEqual([false]);
+    expect(mocks.recompileWithPreview).toHaveBeenCalledOnce();
+  });
+
+  it("skips a waiting pick that a later pick replaced", async () => {
+    const finishes = heldSetShellEscape();
+    const first = applyShellEscape(true);
+    const replaced = applyShellEscape(false);
+    const last = applyShellEscape(true);
+    await vi.waitFor(() => expect(finishes).toHaveLength(1));
+    finishes[0]();
+    await first;
+    await expect(replaced).resolves.toBe(false);
+    await vi.waitFor(() => expect(finishes).toHaveLength(2));
+    finishes[1]();
+    await expect(last).resolves.toBe(true);
+    expect(picks()).toEqual([true, true]);
+  });
+
+  it("drops a waiting pick once another project is open", async () => {
+    const finishes = heldSetShellEscape();
+    const first = applyShellEscape(true);
+    const queued = applyShellEscape(false);
+    await vi.waitFor(() => expect(finishes).toHaveLength(1));
+    mocks.files.projectId = "other";
+    finishes[0]();
+    await first;
+    await expect(queued).resolves.toBe(false);
+    expect(picks()).toEqual([true]);
+  });
+
   it("joins a repeated click and runs the opposite one after the change in flight", async () => {
-    const finishes: (() => void)[] = [];
-    mocks.files.setShellEscape.mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          finishes.push(resolve);
-        }),
-    );
+    const finishes = heldSetShellEscape();
     const first = applyShellEscape(true);
     expect(applyShellEscape(true)).toBe(first);
     const second = applyShellEscape(false);
@@ -85,7 +162,7 @@ describe("applyShellEscape", () => {
     await vi.waitFor(() => expect(mocks.files.setShellEscape).toHaveBeenCalledTimes(2));
     finishes[1]();
     await second;
-    expect(mocks.files.setShellEscape.mock.calls.map(([allow]) => allow)).toEqual([true, false]);
+    expect(picks()).toEqual([true, false]);
   });
 });
 

@@ -8,7 +8,7 @@ import { projectFolderAvailable } from "@/store/project-availability";
 import { useIndexStore } from "@/store/project-index";
 import { formsChangeNeedsRefresh, useTypstFormsStore } from "@/store/typst-forms";
 import { collabHoldsDocument } from "@/lib/collab-live-bridge";
-import { readFileContent } from "@/lib/tauri";
+import { existingProjectFiles, readFileContent } from "@/lib/tauri";
 import { isProjectIntelligencePath } from "@/lib/project-intelligence/source";
 
 export type ExternalFileChange =
@@ -70,6 +70,28 @@ function updateIndexFromHeld(paths: readonly string[]): void {
   }
 }
 
+const MAX_EXISTENCE_CHECKS = 2000;
+
+export async function closeVanishedBuffers(
+  projectId: string,
+  paths: readonly string[],
+  options?: { leaveEmpty?: boolean },
+): Promise<Set<string>> {
+  const checked = paths.filter((path) => !collabHoldsDocument(path, projectId)).slice(0, MAX_EXISTENCE_CHECKS);
+  if (checked.length === 0) return new Set();
+  let present: Set<string>;
+  try {
+    present = new Set(await existingProjectFiles(projectId, checked));
+  } catch {
+    return new Set();
+  }
+  const files = useFilesStore.getState();
+  if (files.projectId !== projectId || !projectFolderAvailable(projectId)) return new Set();
+  const gone = new Set(checked.filter((path) => !present.has(path) && files.files[path] !== undefined));
+  for (const path of gone) files.applyExternalDelete(projectId, path, options);
+  return gone;
+}
+
 export function applyFolderChange(change: FolderChangePayload): void {
   if (!change.projectId || change.projectId !== useFilesStore.getState().projectId) return;
   if (!projectFolderAvailable(change.projectId)) return;
@@ -93,11 +115,14 @@ export function applyFolderChange(change: FolderChangePayload): void {
   const affected = (path: string) =>
     change.rescan ||
     change.paths.some((changed) => path === changed || path.startsWith(`${changed}/`));
+  const reloaded: string[] = [];
   for (const [path, file] of Object.entries(files.files)) {
     if (!affected(path) || collabHoldsDocument(path, change.projectId)) continue;
+    reloaded.push(path);
     if (file.dirty) void detectDiskChange(change.projectId, path);
     else refreshExternalFile(change.projectId, path, file);
   }
+  if (listAgain) void closeVanishedBuffers(change.projectId, reloaded, { leaveEmpty: true });
   if (change.rescan || formsChangeNeedsRefresh(change.paths)) void useTypstFormsStore.getState().refresh();
 }
 
@@ -118,6 +143,7 @@ export function refreshOpenFilesFromDisk(projectId: string | null): void {
   for (const [path, file] of Object.entries(files.files)) {
     refreshExternalFile(projectId, path, file);
   }
+  void closeVanishedBuffers(projectId, Object.keys(files.files), { leaveEmpty: true });
   void useTypstFormsStore.getState().refresh();
 }
 

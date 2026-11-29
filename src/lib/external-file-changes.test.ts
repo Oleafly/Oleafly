@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   projectMutationGeneration: vi.fn(),
   listFiles: vi.fn(),
   readFileContent: vi.fn(),
+  existingProjectFiles: vi.fn(),
   writeFileContent: vi.fn(),
   createFile: vi.fn(),
   deleteFile: vi.fn(),
@@ -46,6 +47,7 @@ vi.mock("@/lib/tauri", () => ({
     truncated: false,
   }),
   readFileContent: mocks.readFileContent,
+  existingProjectFiles: mocks.existingProjectFiles,
   writeFileContent: mocks.writeFileContent,
   createFile: mocks.createFile,
   deleteFile: mocks.deleteFile,
@@ -111,6 +113,7 @@ beforeEach(async () => {
   mocks.projectMutationGeneration.mockResolvedValue(3);
   mocks.listFiles.mockResolvedValue(TREE);
   mocks.readFileContent.mockResolvedValue("fresh\n");
+  mocks.existingProjectFiles.mockImplementation(async (_projectId: string, paths: string[]) => paths);
   mocks.mcpSetActiveProject.mockResolvedValue(undefined);
   useFilesStore.setState({
     projectId: "project",
@@ -264,6 +267,30 @@ describe("open files and programs outside the editor", () => {
     expect(useFilesStore.getState().tree).toBe(tree);
   });
 
+  it("closes a clean buffer whose file is gone when coming back to the window", async () => {
+    useFilesStore.setState({
+      files: {
+        "gone.tex": { content: "old\n", dirty: false },
+        "references.bib": { content: "old\n", dirty: false },
+      },
+      openTabs: ["gone.tex", "references.bib"],
+      activePath: "references.bib",
+    });
+    mocks.existingProjectFiles.mockImplementation(async (_projectId: string, paths: string[]) =>
+      paths.filter((path) => path !== "gone.tex"),
+    );
+    mocks.readFileContent.mockImplementation(async (_projectId: string, path: string) => {
+      if (path === "gone.tex") throw new Error("not found");
+      return "fresh\n";
+    });
+
+    refreshOpenFilesFromDisk("project");
+
+    await vi.waitFor(() => expect(useFilesStore.getState().files["gone.tex"]).toBeUndefined());
+    expect(useFilesStore.getState().openTabs).toEqual(["references.bib"]);
+    expect(useFilesStore.getState().activePath).toBe("references.bib");
+  });
+
   it("ignores a project that is not open", () => {
     refreshOpenFilesFromDisk("other");
     expect(mocks.readFileContent).not.toHaveBeenCalled();
@@ -345,6 +372,65 @@ describe("applyFolderChange", () => {
     const state = useFilesStore.getState();
     expect(state.openTabs).not.toContain("notes.tex");
     expect(state.files["notes.tex"]).toBeUndefined();
+  });
+
+  it("closes the tab of a clean file moved away outside the app", async () => {
+    await useFilesStore.getState().openFile("reviews.md");
+    await useFilesStore.getState().openFile("main.tex");
+    mocks.existingProjectFiles.mockImplementation(async (_projectId: string, paths: string[]) =>
+      paths.filter((path) => path !== "reviews.md"),
+    );
+    mocks.readFileContent.mockRejectedValue(new Error("not found"));
+
+    applyFolderChange({
+      projectId: "project",
+      paths: ["review", "review/reviews.md", "reviews.md"],
+      rescan: false,
+      structural: true,
+    });
+
+    await vi.waitFor(() => expect(useFilesStore.getState().files["reviews.md"]).toBeUndefined());
+    const state = useFilesStore.getState();
+    expect(state.openTabs).toEqual(["main.tex"]);
+    expect(state.activePath).toBe("main.tex");
+    expect(mocks.existingProjectFiles).toHaveBeenCalledWith("project", ["reviews.md"]);
+  });
+
+  it("keeps unsaved edits of a file moved away outside the app and saves them where they were", async () => {
+    await editOpenFile("reviews.md", "points\n", "points, edited\n");
+    mocks.readFileContent.mockRejectedValue(new Error("not found"));
+    mocks.writeFileContent.mockResolvedValue({ generation: 4 });
+    mocks.existingProjectFiles.mockImplementation(async () => []);
+
+    applyFolderChange({
+      projectId: "project",
+      paths: ["review", "review/reviews.md", "reviews.md"],
+      rescan: false,
+      structural: true,
+    });
+
+    await vi.waitFor(() =>
+      expect(mocks.writeFileContent).toHaveBeenCalledWith("project", "reviews.md", "points, edited\n", expect.anything()),
+    );
+    expect(useFilesStore.getState().files["reviews.md"]?.content).toBe("points, edited\n");
+  });
+
+  it("keeps every open buffer when it can't tell which files still exist", async () => {
+    await useFilesStore.getState().openFile("reviews.md");
+    mocks.existingProjectFiles.mockRejectedValue(new Error("folder busy"));
+
+    applyFolderChange({ projectId: "project", paths: ["reviews.md"], rescan: false, structural: true });
+
+    await vi.waitFor(() => expect(mocks.existingProjectFiles).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(useFilesStore.getState().openTabs).toContain("reviews.md");
+  });
+
+  it("does not ask which files exist when a known file only changed its content", async () => {
+    applyFolderChange({ projectId: "project", paths: ["references.bib"], rescan: false });
+
+    await vi.waitFor(() => expect(mocks.readFileContent).toHaveBeenCalled());
+    expect(mocks.existingProjectFiles).not.toHaveBeenCalled();
   });
 
   it("closes the file someone else deleted without switching the editor to another open file", async () => {

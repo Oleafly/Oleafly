@@ -419,7 +419,7 @@ function CodeExecutionMenuGroup({
       <DropdownMenuRadioGroup
         value={current}
         onValueChange={(value) => {
-          if (value === current || !setCodeExecution) return;
+          if (!setCodeExecution) return;
           if (value === "run" && trustNeeded) return;
           void setCodeExecution(value === "run");
         }}
