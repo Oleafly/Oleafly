@@ -40,16 +40,23 @@ export function visualHeadingSize(size: number): string {
 
 export const VISUAL_MIN_SIDE_PADDING = "2.5rem";
 
-export function visualContentPadding(width: VisualTextWidth): string {
-  if (width === "full") return `0.75em max(1.5em, ${VISUAL_MIN_SIDE_PADDING})`;
-  return `0.75em max(calc((100% - ${VISUAL_TEXT_WIDTH_VALUES[width]}) / 2), 6%, ${VISUAL_MIN_SIDE_PADDING})`;
+export const OUTLINE_RAIL_CLASS = "ofl-outline-rail";
+
+export function visualContentPadding(width: VisualTextWidth, rail = false): string {
+  if (width === "full") return rail ? `0.75em max(1.5em, ${VISUAL_MIN_SIDE_PADDING})` : "0.75em 1.5em";
+  const floor = rail ? `, ${VISUAL_MIN_SIDE_PADDING}` : "";
+  return `0.75em max(calc((100% - ${VISUAL_TEXT_WIDTH_VALUES[width]}) / 2), 6%${floor})`;
 }
 
 export function visualTextWidthRules(selector: string): Record<string, { padding: string }> {
-  const rules: Record<string, { padding: string }> = {};
+  const rules: Record<string, { padding: string }> = {
+    [`&.${OUTLINE_RAIL_CLASS} ${selector}`]: { padding: visualContentPadding("standard", true) },
+  };
   for (const width of Object.keys(VISUAL_TEXT_WIDTH_VALUES) as VisualTextWidth[]) {
     if (width === "standard") continue;
-    rules[`:root[${VISUAL_TEXT_WIDTH_ATTRIBUTE}="${width}"] & ${selector}`] = { padding: visualContentPadding(width) };
+    const scope = `:root[${VISUAL_TEXT_WIDTH_ATTRIBUTE}="${width}"] &`;
+    rules[`${scope} ${selector}`] = { padding: visualContentPadding(width) };
+    rules[`${scope}.${OUTLINE_RAIL_CLASS} ${selector}`] = { padding: visualContentPadding(width, true) };
   }
   return rules;
 }
