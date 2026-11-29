@@ -69,6 +69,18 @@ function compileInputFor(compileState: ReturnType<typeof useCompileStore.getStat
 
 let preflightSeq = 0;
 
+function sourceTextsOf(
+  project: ProjectContext,
+  open: Readonly<Record<string, unknown>>,
+  path: string,
+  source: string,
+): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const file of project.files) if (file.content !== undefined) texts[file.path] = file.content;
+  if (open[path] !== undefined) texts[path] = source;
+  return texts;
+}
+
 export type CheckFlags = Record<CheckId, boolean>;
 const NO_FLAGS = Object.fromEntries(CHECK_IDS.map((id) => [id, false])) as CheckFlags;
 
@@ -188,9 +200,7 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
       };
       const produced = await produce();
       if (produced) {
-        const sourceTexts: Record<string, string> = {};
-        for (const file of common.project.files) if (file.content !== undefined) sourceTexts[file.path] = file.content;
-        if (files.files[path] !== undefined) sourceTexts[path] = source;
+        const sourceTexts = sourceTextsOf(common.project, files.files, path, source);
         set({ report: produced.report, sourceTexts, pageText: produced.pageText, running: false });
       }
     } catch (e) {

@@ -428,13 +428,33 @@ function camelSuffix(slug: string): string {
 function letterTag(index: number): string {
   let tag = "";
   for (let rest = index + 2; rest > 0; rest = Math.floor((rest - 1) / 26)) {
-    tag = String.fromCharCode(65 + ((rest - 1) % 26)) + tag;
+    tag = String.fromCodePoint(65 + ((rest - 1) % 26)) + tag;
   }
   return tag;
 }
 
 function displayName(kind: ChapterDefinitionKind, name: string): string {
   return kind === "command" ? `\\${name}` : name;
+}
+
+function freeName(
+  kind: ChapterDefinitionKind,
+  base: string,
+  definitions: readonly Definition[],
+  taken: ReadonlySet<string>,
+  thesisGroups: ReadonlyMap<string, readonly Definition[]>,
+): { renamed: string; reuse: boolean } {
+  let renamed = base;
+  let index = 0;
+  while (taken.has(`${kind}:${renamed}`)) {
+    const same = thesisGroups.get(`${kind}:${renamed}`);
+    if (same && definitions.every((entry) => same.some((other) => other.shape === entry.shape))) {
+      return { renamed, reuse: true };
+    }
+    renamed = `${base}${letterTag(index)}`;
+    index += 1;
+  }
+  return { renamed, reuse: false };
 }
 
 function asNewDefinition(text: string): string {
@@ -464,17 +484,7 @@ function resolveDefinitions(
     }
     const name = displayName(first.kind, first.name);
     const choice = choices?.[name] ?? "rename";
-    const base = `${first.name}${suffix}`;
-    let renamed = base;
-    let reuse = false;
-    for (let index = 0; taken.has(`${first.kind}:${renamed}`); index++) {
-      const same = thesisGroups.get(`${first.kind}:${renamed}`);
-      if (same && definitions.every((entry) => same.some((other) => other.shape === entry.shape))) {
-        reuse = true;
-        break;
-      }
-      renamed = `${base}${letterTag(index)}`;
-    }
+    const { renamed, reuse } = freeName(first.kind, `${first.name}${suffix}`, definitions, taken, thesisGroups);
     clashes.push({
       name,
       kind: first.kind,

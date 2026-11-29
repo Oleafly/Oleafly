@@ -1756,6 +1756,19 @@ fn with_jupyter_install_line(found: CompileError, lines: &[String], index: usize
     }
 }
 
+fn take_printed_errors(errors: &mut Vec<CompileError>, from: usize) -> String {
+    let (printed, kept): (Vec<_>, Vec<_>) = errors
+        .split_off(from.min(errors.len()))
+        .into_iter()
+        .partition(|found| found.kind == "error" && found.file.is_none() && found.line.is_none());
+    errors.extend(kept);
+    printed
+        .iter()
+        .map(|found| found.message.as_str())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
     let lines: Vec<String> = log.lines().map(strip_ansi).collect();
     let mut errors: Vec<CompileError> = Vec::new();
@@ -1799,18 +1812,7 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
         if let Some((file, start)) = knitr_location(line) {
             let mut message = knitr_message(&lines, &mut index);
             if message.is_empty() {
-                let (printed, kept): (Vec<_>, Vec<_>) = errors
-                    .split_off(chunk_start.min(errors.len()))
-                    .into_iter()
-                    .partition(|found| {
-                        found.kind == "error" && found.file.is_none() && found.line.is_none()
-                    });
-                errors.extend(kept);
-                message = printed
-                    .iter()
-                    .map(|found| found.message.as_str())
-                    .collect::<Vec<_>>()
-                    .join(" ");
+                message = take_printed_errors(&mut errors, chunk_start);
             }
             errors.push(knitr_error(message, file.as_deref(), start));
             chunk_start = errors.len();

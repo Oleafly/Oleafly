@@ -542,13 +542,15 @@ const NO_DIAGNOSTICS: readonly LogDiagnostic[] = [];
 const NO_ERRORS: readonly CompileError[] = [];
 
 function errorText(message: string): string {
-  return (message.split("\n")[0] ?? "")
+  const text = (message.split("\n")[0] ?? "")
     .trim()
     .replace(/^!\s*/, "")
     .replace(/^LaTeX(?: (?:Error|Warning))?:\s*/, "")
     .replace(/^((?:Package|Class|Module) \S+) (?:Error|Warning):\s*/, "$1: ")
-    .replace(/ on input line \d+\.?$/, "")
-    .replace(/\.+$/, "");
+    .replace(/ on input line \d+\.?$/, "");
+  let end = text.length;
+  while (end > 0 && text[end - 1] === ".") end -= 1;
+  return text.slice(0, end);
 }
 
 interface ReportedError {

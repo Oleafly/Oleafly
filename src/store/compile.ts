@@ -636,7 +636,7 @@ function dismissOwnedToast(toasts: Map<string, number>, projectId: string): void
 }
 
 function dismissLostTextOutside(projectId: string | null): void {
-  for (const owner of [...lostTextToasts.keys()]) {
+  for (const owner of lostTextToasts.keys()) {
     if (owner === projectId) continue;
     dismissOwnedToast(lostTextToasts, owner);
     forgetOffer(owner, LOST_TEXT_SIGNATURE);
