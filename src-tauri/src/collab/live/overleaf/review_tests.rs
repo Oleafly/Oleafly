@@ -392,7 +392,10 @@ fn without_the_review_module_comments_are_off_and_changes_still_show() {
                     pending: 1,
                 }]
             );
-            assert!(told_suggestions(&rig, MAIN, false) > 0);
+            eventually("bob's change reaches the change event", || {
+                told_suggestions(&rig, MAIN, false) > 0
+            })
+            .await;
             let ids = change_ids(&rig, MAIN);
             rig.live.decide(&ids, Decision::Accept).await.unwrap();
             eventually("the accepted text stays and the change goes", || {

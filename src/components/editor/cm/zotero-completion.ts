@@ -27,7 +27,7 @@ import type {
 import { toast } from "@/lib/toast";
 import { citeSiteAt, type CiteFormat, type CiteSite } from "@/lib/zotero/cite-syntax";
 import { zoteroHint, zoteroHintMessage, zoteroSearchable, type ZoteroHintKind } from "@/lib/zotero/hint";
-import { openZoteroSettings } from "@/lib/zotero/open-settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { hitDetail, hitTitle, libraryLabel } from "@/lib/zotero/format";
 import { familyNames, prepareCitation, scoreLabel, scorePrepared, type PreparedCitation } from "@/lib/zotero/ranking";
 import {
@@ -278,7 +278,7 @@ function build(
       info: infoPanel([text, action]),
       apply: (view) => {
         closeCompletion(view);
-        openZoteroSettings();
+        openIntegrationSettings("zotero");
       },
     });
   }

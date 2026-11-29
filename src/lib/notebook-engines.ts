@@ -1,4 +1,4 @@
-import type { CompileResult, DocumentEngineDescriptor } from "@/lib/tauri";
+import type { CompileError, CompileResult, DocumentEngineDescriptor } from "@/lib/tauri";
 
 export type NotebookEngineId = "quarto" | "calepin";
 export type NotebookOutput = "pdf" | "html";
@@ -56,4 +56,25 @@ const CALEPIN_IMPORT = /#import\s+"\/\.calepin\/(?:[^"\n]*\/)?calepin\.typ"/u;
 
 export function usesCalepin(source: string): boolean {
   return CALEPIN_IMPORT.test(source);
+}
+
+export type CodeExecutionNeed = "needed" | "skipped" | "storedResults";
+
+const NEED_BY_CODE: ReadonlyMap<string, CodeExecutionNeed> = new Map([
+  ["notebook.code_needed", "needed"],
+  ["notebook.code_skipped", "skipped"],
+  ["notebook.stored_results", "storedResults"],
+]);
+
+const NEED_ORDER: readonly CodeExecutionNeed[] = ["needed", "skipped", "storedResults"];
+const R_MISSING = "notebook.r_missing";
+
+export function codeExecutionNeed(errors: readonly CompileError[]): CodeExecutionNeed | null {
+  if (errors.some((error) => error.code === R_MISSING)) return null;
+  const needs = new Set<CodeExecutionNeed>();
+  for (const error of errors) {
+    const need = error.code ? NEED_BY_CODE.get(error.code) : undefined;
+    if (need) needs.add(need);
+  }
+  return NEED_ORDER.find((need) => needs.has(need)) ?? null;
 }

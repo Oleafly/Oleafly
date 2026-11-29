@@ -313,6 +313,57 @@ describe("PDF figure layer", () => {
     expect(trimPaperEdges(figure, read, { width: 300, height: 200 })).toEqual(figure);
   });
 
+  it("keeps a photo on a tinted slide background to the photo", () => {
+    const photo = { x: 50, y: 40, right: 150, bottom: 120 };
+    const read = (x: number, y: number, width: number, height: number) => {
+      const data = new Uint8ClampedArray(width * height * 4).fill(255);
+      for (let row = 0; row < height; row += 1) {
+        for (let column = 0; column < width; column += 1) {
+          const at = (row * width + column) * 4;
+          const within = inside(imageAt(photo.x, photo.y, photo.right, photo.bottom), x + column, y + row);
+          data.set(within ? [45, 80, 200] : [246, 241, 228], at);
+        }
+      }
+      return data;
+    };
+    expect(trimPaperEdges(photo, read, { width: 300, height: 200 })).toEqual(photo);
+  });
+
+  it("stops at a thin white gap before a neighbour with a light tinted edge", () => {
+    const photo = { x: 50, y: 40, right: 150, bottom: 120 };
+    const neighbour = { x: 151, y: 40, right: 250, bottom: 120 };
+    const read = (x: number, y: number, width: number, height: number) => {
+      const data = new Uint8ClampedArray(width * height * 4).fill(255);
+      for (let row = 0; row < height; row += 1) {
+        for (let column = 0; column < width; column += 1) {
+          const at = (row * width + column) * 4;
+          if (inside(imageAt(photo.x, photo.y, photo.right, photo.bottom), x + column, y + row)) data.set([45, 80, 200], at);
+          if (inside(imageAt(neighbour.x, neighbour.y, neighbour.right, neighbour.bottom), x + column, y + row)) {
+            data.set([234, 234, 242], at);
+          }
+        }
+      }
+      return data;
+    };
+    expect(trimPaperEdges(photo, read, { width: 300, height: 200 })).toEqual(photo);
+  });
+
+  it("keeps a light tinted figure that touches the page edge whole", () => {
+    const figure = { x: 0, y: 40, right: 100, bottom: 120 };
+    const read = (x: number, y: number, width: number, height: number) => {
+      const data = new Uint8ClampedArray(width * height * 4).fill(255);
+      for (let row = 0; row < height; row += 1) {
+        for (let column = 0; column < width; column += 1) {
+          if (inside(imageAt(figure.x, figure.y, figure.right, figure.bottom), x + column, y + row)) {
+            data.set([246, 241, 228], (row * width + column) * 4);
+          }
+        }
+      }
+      return data;
+    };
+    expect(trimPaperEdges(figure, read, { width: 300, height: 200 })).toEqual(figure);
+  });
+
   it("stops at the canvas edge for a figure that bleeds off the page", () => {
     const ink = { x: 0, y: 0, right: 300, bottom: 200 };
     const read = (x: number, y: number, width: number, height: number) => paperWithInk(ink, x, y, width, height);

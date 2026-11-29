@@ -2058,6 +2058,23 @@ describe("text lost from a successful compile", () => {
     await compile([lostText("tex.missing_characters")]);
     expect(notices()).toHaveLength(2);
   });
+
+  it("takes the notice away when another project opens, and warns again on return", async () => {
+    const first = mocks.files.projectId;
+    await compile([lostText("tex.missing_characters")]);
+    const id = mocks.infoUnique.mock.results.at(-1)?.value;
+    mocks.dismiss.mockClear();
+    useCompileStore.getState().reset();
+    expect(mocks.dismiss).not.toHaveBeenCalled();
+
+    mocks.files.projectId = `lost-text-${++project}`;
+    useCompileStore.getState().reset();
+    expect(mocks.dismiss).toHaveBeenCalledWith(id);
+
+    mocks.files.projectId = first;
+    await compile([lostText("tex.missing_characters")]);
+    expect(notices()).toHaveLength(2);
+  });
 });
 
 describe("missing TeX file installation", () => {

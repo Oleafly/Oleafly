@@ -85,7 +85,7 @@ export function PreviewFrame({
       allow="fullscreen"
       onLoad={() => postAppearance(frame.current, src, invertedRef.current)}
       data-inverted={shownInverted || undefined}
-      className={cn("size-full border-0 bg-white", shownInverted && "invert hue-rotate-180")}
+      className={cn("size-full border-0 bg-white", shownInverted && "invert")}
     />
   );
 }

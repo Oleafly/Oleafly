@@ -8,6 +8,7 @@ import enIntelligence from "@/i18n/locales/en/intelligence.json" with { type: "j
 import { EMPTY_DOCUMENT_STATS } from "@/lib/document-stats";
 import { useFilesStore } from "@/store/files";
 import { useFolderAccessStore } from "@/store/folder-access";
+import { useProjectAnalysisStore } from "@/store/project-analysis";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useProofreadingStore } from "@/store/proofreading";
 import { useSettingsStore } from "@/store/settings";
@@ -195,6 +196,34 @@ describe("ProjectInfoContent", () => {
     });
     expect(screen.queryByTestId("language-service-setup")).toBeNull();
     expect(screen.queryByTestId("project-info-setup-marker")).toBeNull();
+  });
+});
+
+describe("ProjectInfoContent with a language server set from the environment", () => {
+  it("says why the server did not start and marks the toolbar button", () => {
+    const message = "OLEAFLY_TEXLAB points to a file that doesn't exist.";
+    const initial = useProjectAnalysisStore.getState().snapshot.languageService;
+    render(
+      <>
+        <ProjectInfoButton surface="source" />
+        <ProjectInfoContent snapshot={SNAPSHOT} surface="source" />
+      </>,
+    );
+    expect(screen.queryByTestId("language-service-unavailable")).toBeNull();
+    act(() => {
+      useProjectAnalysisStore.getState().setLanguageService({
+        readiness: "unavailable",
+        failure: { name: "LanguageServiceExternalServerError", message, retryable: true },
+        reason: { text: message },
+      });
+    });
+    expect(screen.getByTestId("language-service-unavailable")).toHaveTextContent(message);
+    expect(screen.getByTestId("project-info-setup-marker")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: enIntelligence.languageService.setUp })).toBeNull();
+    act(() => {
+      useProjectAnalysisStore.getState().setLanguageService(initial);
+    });
+    expect(screen.queryByTestId("language-service-unavailable")).toBeNull();
   });
 });
 

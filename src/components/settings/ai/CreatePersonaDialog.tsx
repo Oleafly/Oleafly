@@ -88,8 +88,6 @@ export function CreatePersonaDialog({ open, onOpenChange, onSubmit, editing }: R
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="z-[120]"
-        overlayClassName="z-[120]"
         onKeyDown={(event) => {
           if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
             event.preventDefault();

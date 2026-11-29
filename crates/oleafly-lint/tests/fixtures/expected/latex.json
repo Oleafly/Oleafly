@@ -325,6 +325,17 @@
       "to": 19
     }
   ],
+  "environment-left-open-at-document-end": [
+    {
+      "from": 17,
+      "key": "latex.lint.unclosedEnvironment",
+      "params": {
+        "environment": "\\begin{itemize}"
+      },
+      "severity": "error",
+      "to": 32
+    }
+  ],
   "environment-name-empty": [
     {
       "from": 15,
@@ -392,6 +403,7 @@
       "to": 8
     }
   ],
+  "label-with-nested-braces": [],
   "listings-and-minted-bodies": [],
   "lone-backslash-at-eof": [
     {

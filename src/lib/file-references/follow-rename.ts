@@ -167,6 +167,7 @@ async function applyFileEdits(projectId: string, file: FileReferenceFileEdits): 
       crlf: raw.includes("\r\n"),
       ...sharedBaseOption(projectId, raw)[0],
     });
+    if (useFilesStore.getState().projectId === projectId) useIndexStore.getState().updateFile(file.path, next);
     return "disk";
   } catch (error) {
     void logError("update file references", error);

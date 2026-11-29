@@ -24,6 +24,7 @@ vi.mock("@/lib/collab-live-bridge", async () => {
   return {
     collabRelive: mocks.collabRelive,
     useOverleafFilling: create<{ projectId: string | null }>(() => ({ projectId: null })),
+    useOverleafSignedOut: create<{ server: string | null; userId: string | null }>(() => ({ server: null, userId: null })),
   };
 });
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ saveFile: mocks.saveFile }) } }));
@@ -32,7 +33,7 @@ vi.mock("@/lib/tauri-collab", async (importOriginal) => ({
   onOverleafLiveNotice: async () => () => {},
 }));
 
-import { useOverleafFilling } from "@/lib/collab-live-bridge";
+import { useOverleafFilling, useOverleafSignedOut } from "@/lib/collab-live-bridge";
 import { useCollabLiveStore } from "./live-store";
 import { applyOverleafNotice, startOverleafNotices, useOverleafNotices } from "./overleaf-notices";
 
@@ -204,6 +205,23 @@ describe("Compile while a project opens from Overleaf", () => {
     useCollabLiveStore.setState({ status });
     expect(useOverleafNotices.getState().filling).toBeNull();
     expect(useOverleafFilling.getState().projectId).toBeNull();
+  });
+
+  it("names the account whose live session the server signed out, until it is back online", () => {
+    const overleaf = {
+      server: "https://latex.uni.edu",
+      remoteId: "r1",
+      signedIn: false,
+      paused: false,
+      account: { userId: "u-bea", email: "bea@lab.org" },
+    };
+    useCollabLiveStore.setState({ overleaf, status: { state: "signed_out" } });
+    expect(useOverleafSignedOut.getState()).toEqual({ server: "https://latex.uni.edu", userId: "u-bea" });
+    useCollabLiveStore.setState({ status: { state: "online" } });
+    expect(useOverleafSignedOut.getState()).toEqual({ server: null, userId: null });
+    useCollabLiveStore.setState({ overleaf: { ...overleaf, account: null }, status: { state: "signed_out" } });
+    expect(useOverleafSignedOut.getState()).toEqual({ server: null, userId: null });
+    useCollabLiveStore.setState({ overleaf: null });
   });
 
   it("waits again when a project that came back keeps downloading", () => {

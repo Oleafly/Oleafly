@@ -122,7 +122,9 @@ right is a `SettingsRow` from `settings/SettingsRow.tsx`. It also takes
 `adornment` for a badge beside the label, `details` for extra lines under the
 description and `icon` for a leading icon. `SettingsToggleRow` is a
 `SettingsRow` where the whole card is the switch, and it takes the same
-`details`. Notes go in `SettingsNote` and file paths in `SettingsPath`.
+`details`. Its switch uses `SWITCH_TRACK` and `SWITCH_THUMB` from
+`ui/switch.tsx`, so it looks like `Switch` in every theme. Notes go in
+`SettingsNote` and file paths in `SettingsPath`.
 
 An Appearance tab that styles text, such as Notes or Visual mode, is built
 from `settings/AppearanceControls.tsx`. `AppearanceTabLayout` puts the options
@@ -528,7 +530,9 @@ draws its own panel adds the attribute. Don't tint the panel underneath it.
 
 A `Dialog` is on the same modal stack as `ModalShell`. A dialog opened from
 Settings, or from another dialog, gets Escape, Tab and outside clicks to
-itself, and the one underneath stays open until its turn comes. When a
+itself, and the one underneath stays open until its turn comes. Opened from
+inside a `ModalShell`, `DialogContent` draws its backdrop and panel at the
+`nested` level on its own, so a dialog in Settings sets no z-index. When a
 `Dialog` closes, focus goes back to the control that opened it. A
 `DropdownMenu` inside a `ModalShell` is non-modal unless it passes `modal`.
 A modal menu marks everything outside it `aria-hidden`, and WebKit then

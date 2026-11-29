@@ -102,14 +102,13 @@ describe("parseSnippetFile", () => {
   it.each([
     ["typst", ["typst"]],
     ["markdown, bibtex", ["markdown", "bibtex"]],
-    ["plaintext", ["notes"]],
     ["javascript,latex", ["latex"]],
   ])("maps the VS Code scope %s", (scope, languages) => {
     expect(only(JSON.stringify({ a: { prefix: "a", body: "x", scope } })).languages).toEqual(languages);
   });
 
-  it("warns when a scope names no language Oleafly edits", () => {
-    const file = parseSnippetFile(JSON.stringify({ log: { prefix: "log", body: "console.log($1)", scope: "javascript" } }), "js", "user");
+  it.each(["javascript", "plaintext"])("warns when the scope %s names no language Oleafly edits", (scope) => {
+    const file = parseSnippetFile(JSON.stringify({ log: { prefix: "log", body: "console.log($1)", scope } }), "js", "user");
     expect(file.records[0].languages).toEqual([]);
     expect(file.problems).toEqual([
       expect.objectContaining({ id: "log", code: "no-language", severity: "warning", line: 1 }),

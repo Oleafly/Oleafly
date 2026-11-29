@@ -20,7 +20,7 @@ import { isOverleafError, overleafCreateFromLocal } from "@/lib/overleaf";
 import type { ProjectInfo } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useOverleafImportStore } from "@/store/overleaf-import";
-import { useSettingsStore } from "@/store/settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 
 const EXPECTED = [
   "create_refused",
@@ -171,7 +171,7 @@ export function PutOnOverleafDialog({
               type="button"
               onClick={() => {
                 onClose();
-                useSettingsStore.getState().openSettingsAt("integrations");
+                openIntegrationSettings("overleaf");
               }}
             >
               {t(($) => $.library.import.overleaf.put.openSettings)}

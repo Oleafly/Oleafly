@@ -22,7 +22,7 @@ import { collabLiveReconnectNow } from "@/lib/tauri-collab";
 import { notifyError, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { ToolbarAction } from "@/components/layout/ToolbarAction";
-import { useSettingsStore } from "@/store/settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { collabErrorMessage } from "../errors";
 import { type CollabLiveStoreState, useCollabLiveStore } from "../live/live-store";
 import { useOverleafNotices } from "../live/overleaf-notices";
@@ -204,7 +204,7 @@ export function OverleafLiveButton() {
             {state === "signedOut" ? (
               <DropdownMenuItem
                 data-testid="overleaf-live-sign-in"
-                onSelect={() => useSettingsStore.getState().openSettingsAt("integrations")}
+                onSelect={() => openIntegrationSettings("overleaf")}
               >
                 <LogIn className="size-4 text-muted-foreground" />
                 {link.account?.email

@@ -70,6 +70,7 @@ vi.mock("@/store/files", async () => {
 vi.mock("@/store/compile", async () => {
   const { create } = await import("zustand");
   const useCompileStore = create(() => ({
+    errors: [],
     recompile: vi.fn(async () => {}),
     status: "idle",
     autoCompile: false,

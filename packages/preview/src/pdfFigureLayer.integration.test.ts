@@ -109,6 +109,8 @@ const OCR = 28;
 const LOOSE_TYPE3 = 29;
 const SHADED_PAIR = 30;
 const SCALED_SLIDE = 31;
+const NESTED_LABELS = 32;
+const NESTED_TICKS = 33;
 const OWN_FONTS = `/Font << /Bx ${BOX_FONT} 0 R >>`;
 const PHOTOS = [
   [160, 80],
@@ -167,10 +169,18 @@ const SHARED = [
     "/Type /XObject /Subtype /Form /BBox [0 0 400 200] /Matrix [0.5 0 0 0.5 0 0] /Group << /S /Transparency /CS /DeviceRGB >>",
     "0 0 1 rg 100 50 100 60 re f 1 0 0 rg 120 60 20 20 re f 0 1 0 rg 160 60 20 20 re f",
   ),
+  stream(
+    `/Type /XObject /Subtype /Form /BBox [0 0 120 100] /Resources << ${OWN_FONTS} /XObject << /Fig ${FIG} 0 R >> >>`,
+    `q 1 0 0 1 10 10 cm /Fig Do Q 0 0 0 RG 1 w 10 5 m 110 5 l S ${lines(5, 4, 10, 96)}`,
+  ),
+  stream(
+    `/Type /XObject /Subtype /Form /BBox [0 0 120 100] /Resources << ${OWN_FONTS} /XObject << /Fig ${FIG} 0 R >> >>`,
+    `q 1 0 0 1 10 10 cm /Fig Do Q 0 0 0 RG 1 w 10 5 m 110 5 l S ${lines(7, 2, 10, 96)} ${lines(7, 2, 112, 70)}`,
+  ),
 ];
 const CATALOG = ` /OCProperties << /OCGs [${LAYER} 0 R] /D << /OFF [${LAYER} 0 R] >> >>`;
 
-const RESOURCES = `<< /XObject << /Fig ${FIG} 0 R /GroupFig ${GROUP_FIG} 0 R /IsolatedFig ${ISOLATED_FIG} 0 R /ScaledGroup ${SCALED_GROUP} 0 R /OneStroke ${ONE_STROKE} 0 R /Shade ${SHADE} 0 R /OneFillGroup ${ONE_FILL_GROUP} 0 R /ClippedPair ${CLIPPED_PAIR} 0 R /TextBlock ${TEXT_BLOCK} 0 R /Labelled ${LABELLED} 0 R /WrappedPage ${WRAPPED_PAGE} 0 R /SlidePage ${SLIDE_PAGE} 0 R /Loose ${LOOSE} 0 R /Hidden ${HIDDEN} 0 R /Ocr ${OCR} 0 R /LooseType3 ${LOOSE_TYPE3} 0 R /ShadedPair ${SHADED_PAIR} 0 R /ScaledSlide ${SCALED_SLIDE} 0 R >> /ExtGState << /Half ${HALF} 0 R /Fade ${FADE} 0 R /Mul ${MULTIPLY} 0 R >> /Font << /T3 ${TYPE3} 0 R >> >>`;
+const RESOURCES = `<< /XObject << /Fig ${FIG} 0 R /GroupFig ${GROUP_FIG} 0 R /IsolatedFig ${ISOLATED_FIG} 0 R /ScaledGroup ${SCALED_GROUP} 0 R /OneStroke ${ONE_STROKE} 0 R /Shade ${SHADE} 0 R /OneFillGroup ${ONE_FILL_GROUP} 0 R /ClippedPair ${CLIPPED_PAIR} 0 R /TextBlock ${TEXT_BLOCK} 0 R /Labelled ${LABELLED} 0 R /WrappedPage ${WRAPPED_PAGE} 0 R /SlidePage ${SLIDE_PAGE} 0 R /Loose ${LOOSE} 0 R /Hidden ${HIDDEN} 0 R /Ocr ${OCR} 0 R /LooseType3 ${LOOSE_TYPE3} 0 R /ShadedPair ${SHADED_PAIR} 0 R /ScaledSlide ${SCALED_SLIDE} 0 R /NestedLabels ${NESTED_LABELS} 0 R /NestedTicks ${NESTED_TICKS} 0 R >> /ExtGState << /Half ${HALF} 0 R /Fade ${FADE} 0 R /Mul ${MULTIPLY} 0 R >> /Font << /T3 ${TYPE3} 0 R >> >>`;
 
 const PAGES = [
   { content: `q 1 0 0 1 50 30 cm /Fig Do Q q 20 0 0 20 160 70 cm ${PIXELS} Q`, resources: RESOURCES },
@@ -193,6 +203,10 @@ const PAGES = [
   { content: "q 1 0 0 1 0 0 cm /Hidden Do Q q 1 0 0 1 100 40 cm /Ocr Do Q", resources: RESOURCES },
   { content: "q 0.5 0 0 0.5 0 0 cm /Loose Do Q q 0.5 0 0 0.5 100 50 cm /LooseType3 Do Q", resources: RESOURCES },
   { content: "q 1 0 0 1 0 0 cm /ScaledSlide Do Q", resources: RESOURCES },
+  { content: "q 0.6 0 0 0.6 40 20 cm /WrappedPage Do Q", resources: RESOURCES },
+  { content: "q 0.5 0 0 0.5 0 25 cm /WrappedPage Do Q q 0.5 0 0 0.5 100 25 cm /WrappedPage Do Q", resources: RESOURCES },
+  { content: "q 0.6 0 0 0.6 40 20 cm /NestedLabels Do Q", resources: RESOURCES },
+  { content: "q 0.6 0 0 0.6 40 20 cm /NestedTicks Do Q", resources: RESOURCES },
 ];
 
 function boxes(coordinates: ArrayLike<number> | null | undefined): Box[] {
@@ -295,6 +309,36 @@ describe("pdf.js figure recording", () => {
       expect(helvetica[1]).toBeLessThan(0.64);
       expectBoxes([type3], [[0.795, 0.105, 0.97, 0.41]]);
       expectBoxes(pages[11].forms, [[0, 0, 1, 1]]);
+    } finally {
+      await destroy();
+    }
+  });
+
+  it("leaves a page pulled in at a reduced scale to the page, and keeps the figures inside it", async () => {
+    const { pages, destroy } = await recordedPages();
+    try {
+      const [scaled, twoUp] = pages.slice(12);
+      expectBoxes(scaled.forms, [
+        [0.5, 0.56, 0.65, 0.74],
+        [0.5, 0.26, 0.65, 0.44],
+      ]);
+      expect(twoUp.forms).toHaveLength(4);
+      for (const [left, top, right, bottom] of twoUp.forms) expect((right - left) * (bottom - top)).toBeLessThan(0.02);
+    } finally {
+      await destroy();
+    }
+  });
+
+  it("keeps the labels of a small figure whose plot is a form of its own", async () => {
+    const { pages, destroy } = await recordedPages();
+    try {
+      const [labelled, ticked] = pages.slice(14);
+      expectBoxes(labelled.forms, [
+        [0.22, 0.2, 0.54, 0.78],
+        [0.23, 0.38, 0.53, 0.74],
+      ]);
+      expect(ticked.forms).toHaveLength(2);
+      expect(ticked.forms[0][1]).toBeLessThan(0.25);
     } finally {
       await destroy();
     }

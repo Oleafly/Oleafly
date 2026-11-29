@@ -40,6 +40,7 @@ vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}) }));
 const shell = vi.hoisted(() => ({ open: vi.fn(async () => undefined) }));
 vi.mock("@tauri-apps/plugin-shell", () => shell);
 
+import { useOverleafSignedOut } from "@/lib/collab-live-bridge";
 import { useOverleafImportStore } from "@/store/overleaf-import";
 import { useSettingsStore } from "@/store/settings";
 import { OverleafSection } from "./OverleafSection";
@@ -159,6 +160,24 @@ describe("OverleafSection", () => {
     await user.click(within(options).getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByTestId("overleaf-add-account"));
     expect(screen.queryByText(/already signed in as/)).toBeNull();
+  });
+
+  it("offers to sign in again when the live session ended the stored sign-in, without saying it's already signed in", async () => {
+    const ada = { userId: "u-ada", email: "ada@uni.edu" };
+    const one = { server: SERVER, signedIn: true, email: ada.email, userId: ada.userId, accounts: [ada] };
+    api.overleafStatus.mockResolvedValue(one);
+    api.overleafSignIn.mockResolvedValue(one);
+    api.overleafListProjects.mockResolvedValue({ status: one, projects: [] });
+    useOverleafSignedOut.setState({ server: SERVER, userId: ada.userId });
+    const user = userEvent.setup();
+    try {
+      render(<OverleafSection />);
+      await user.click(await screen.findByTestId("window-sign-in"));
+      expect(await screen.findByTestId("overleaf-connected")).toHaveTextContent("Signed in as ada@uni.edu");
+      expect(screen.queryByText(/already signed in as/)).toBeNull();
+    } finally {
+      useOverleafSignedOut.setState({ server: null, userId: null });
+    }
   });
 
   it("names the server when the account has no email and reports a failed sign-out", async () => {
@@ -286,6 +305,26 @@ describe("OverleafSection", () => {
     );
     expect(await screen.findByTestId("overleaf-connected")).toHaveTextContent("Signed in as ada@uni.edu");
     expect(screen.queryByTestId("browser-sign-in-copy-row")).not.toBeInTheDocument();
+  });
+
+  it("shows the account again after a browser sign-in copy while its live session is still signed out", async () => {
+    const ada = { server: SERVER, signedIn: true, email: "ada@uni.edu", userId: "u-ada" };
+    api.overleafStatus.mockResolvedValue(ada);
+    cookies.detectBrowserCookieSources.mockResolvedValue([
+      { browser: "chrome", browserName: "Google Chrome", profile: "Default", profileName: "Default", status: "available" },
+    ]);
+    cookies.importBrowserCookies.mockResolvedValue({ imported: 2, browserName: "Google Chrome", profileName: "Default", domain: "www.overleaf.com" });
+    api.overleafSignInWithAppCookies.mockResolvedValue(ada);
+    useOverleafSignedOut.setState({ server: SERVER, userId: "u-ada" });
+    const user = userEvent.setup();
+    try {
+      render(<OverleafSection />);
+      await user.click(await screen.findByTestId("browser-sign-in-copy"));
+      await user.click(screen.getByRole("button", { name: "Import" }));
+      expect(await screen.findByTestId("overleaf-connected")).toHaveTextContent("Signed in as ada@uni.edu");
+    } finally {
+      useOverleafSignedOut.setState({ server: null, userId: null });
+    }
   });
 
   it("hides the browser sign-in copy while signed in", async () => {

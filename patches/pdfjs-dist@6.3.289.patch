@@ -1,5 +1,5 @@
 diff --git a/build/pdf.mjs b/build/pdf.mjs
-index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0c4edc21f 100644
+index c55a629aa4482ce73d02e19d4e5eddeba8976e97..7325ea8d0a55379d6fd92a69434a2c92e7d2cf24 100644
 --- a/build/pdf.mjs
 +++ b/build/pdf.mjs
 @@ -1766,6 +1766,31 @@ function renderRichText({
@@ -142,7 +142,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      if (!this.fontExtraProperties) {
        objs.delete(objId);
      }
-@@ -10904,6 +10993,16 @@ const LINE_CAP_STYLES = ["butt", "round", "square"];
+@@ -10904,6 +10993,18 @@ const LINE_CAP_STYLES = ["butt", "round", "square"];
  const LINE_JOIN_STYLES = ["miter", "round", "bevel"];
  const NORMAL_CLIP = {};
  const EO_CLIP = {};
@@ -150,6 +150,8 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
 +const MIN_FIGURE_PAINTS = 3;
 +const FIGURE_TEXT_SHARE = 0.8;
 +const LARGE_FORM_AREA = 0.5;
++const PAGE_TEXT_RUNS = 12;
++const PAGE_KEPT_SHARE = 1 / 3;
 +const FIGURE_MARGIN = 0.005;
 +const FIGURE_PICTURE_OPS = new Set([OPS.paintImageXObject, OPS.paintImageXObjectRepeat, OPS.paintInlineImageXObject, OPS.paintInlineImageXObjectGroup]);
 +const FIGURE_EXTENT = 1;
@@ -159,7 +161,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
  class CanvasGraphics {
    static #SCALE_MATRIX = null;
    #knockoutGroupLevel = 0;
-@@ -10956,6 +11055,126 @@ class CanvasGraphics {
+@@ -10956,6 +11057,130 @@ class CanvasGraphics {
      this._cachedBitmapsMap = new Map();
      this.dependencyTracker = dependencyTracker ?? null;
      this.imagesTracker = imagesTracker ?? null;
@@ -189,7 +191,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
 +    if (!this.formsTracker || !bbox || this.dependencyTracker !== this.rootTracker || ctx.globalAlpha !== 1 || ctx.globalCompositeOperation !== "source-over") {
 +      return;
 +    }
-+    if (depth !== 0 && (this.formRecords.length !== 1 || !this.formRecords[0].large)) {
++    if (depth !== 0 && this.formRecords.length !== 1) {
 +      return;
 +    }
 +    const index = this.formsTracker.count;
@@ -213,7 +215,8 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
 +      keptTexts: 0,
 +      keptShapes: 0,
 +      painted: BBOX_INIT.slice(),
-+      large: this.formsTracker.area(index) >= LARGE_FORM_AREA
++      large: this.formsTracker.area(index) >= LARGE_FORM_AREA,
++      keptArea: 0
 +    });
 +  }
 +  closeForm() {
@@ -224,8 +227,10 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
 +    }
 +    this.formRecords.pop();
 +    const paints = this.formPaints - record.paints;
-+    const texts = this.formTexts - record.texts - record.keptTexts;
-+    const shapes = this.formShapes - record.shapes - record.keptShapes;
++    const ownTexts = this.formTexts - record.texts - record.keptTexts;
++    const pageLike = record.large || ownTexts >= PAGE_TEXT_RUNS && record.keptArea < PAGE_KEPT_SHARE * this.formsTracker.area(record.index);
++    const texts = pageLike ? ownTexts : this.formTexts - record.texts;
++    const shapes = this.formShapes - record.shapes - (pageLike ? record.keptShapes : 0);
 +    if (paints < MIN_FIGURE_PAINTS || texts > 0 && texts >= (texts + shapes) * FIGURE_TEXT_SHARE) {
 +      this.formsTracker.remove(record.index);
 +      return;
@@ -237,6 +242,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
 +    if (parent) {
 +      parent.keptTexts += this.formTexts - record.texts;
 +      parent.keptShapes += this.formShapes - record.shapes;
++      parent.keptArea += this.formsTracker.area(record.index);
 +    }
 +  }
 +  figurePaint(fnId, fnArgs) {
@@ -286,7 +292,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
    }
    getObject(opIdx, data, fallback = null) {
      if (typeof data === "string") {
-@@ -11027,12 +11246,19 @@ class CanvasGraphics {
+@@ -11027,12 +11252,19 @@ class CanvasGraphics {
        if (!operationsFilter || operationsFilter(i)) {
          fnId = fnArray[i];
          fnArgs = argsArray[i] ?? null;
@@ -306,7 +312,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
          } else {
            for (const depObjId of fnArgs) {
              this.dependencyTracker?.recordNamedData(depObjId, i);
-@@ -12131,7 +12357,8 @@ class CanvasGraphics {
+@@ -12131,7 +12363,8 @@ class CanvasGraphics {
        ctx.save();
        ctx.translate(x, y);
        ctx.scale(fontSize, -fontSize);
@@ -316,7 +322,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
        let currentTransform;
        if (fillStrokeMode === TextRenderingMode.FILL || fillStrokeMode === TextRenderingMode.FILL_STROKE) {
          if (patternFillTransform) {
-@@ -12536,6 +12763,7 @@ class CanvasGraphics {
+@@ -12536,6 +12769,7 @@ class CanvasGraphics {
      if (matrix) {
        this.transform(opIdx, ...matrix);
      }
@@ -324,7 +330,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      this.baseTransform = getCurrentTransform(this.ctx);
      if (bbox) {
        Util.axialAlignedBoundingBox(bbox, this.baseTransform, this.current.minMax);
-@@ -12551,6 +12779,7 @@ class CanvasGraphics {
+@@ -12551,6 +12785,7 @@ class CanvasGraphics {
      if (!this.contentVisible) {
        return;
      }
@@ -332,7 +338,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      this.restore(opIdx);
      this.baseTransform = this.baseTransformStack.pop();
    }
-@@ -12558,6 +12787,7 @@ class CanvasGraphics {
+@@ -12558,6 +12793,7 @@ class CanvasGraphics {
      if (!this.contentVisible) {
        return;
      }
@@ -340,7 +346,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      this.save(opIdx);
      const {
        inSMaskMode
-@@ -12678,6 +12908,7 @@ class CanvasGraphics {
+@@ -12678,6 +12914,7 @@ class CanvasGraphics {
      if (!this.contentVisible) {
        return;
      }
@@ -348,7 +354,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      this.groupLevel--;
      const groupCtx = this.ctx;
      const ctx = this.groupStack.pop();
-@@ -12822,6 +13053,7 @@ class CanvasGraphics {
+@@ -12822,6 +13059,7 @@ class CanvasGraphics {
      }
    }
    beginAnnotation(opIdx, id, rect, transform, matrix, hasOwnCanvas, canvasName) {
@@ -356,7 +362,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      this.#restoreInitialState();
      resetCtxToDefault(this.ctx);
      this.ctx.save();
-@@ -12879,6 +13111,7 @@ class CanvasGraphics {
+@@ -12879,6 +13117,7 @@ class CanvasGraphics {
      this.baseTransform = getCurrentTransform(this.ctx);
    }
    endAnnotation(opIdx) {
@@ -364,7 +370,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      if (this.annotationCanvas) {
        this.ctx.restore();
        this.#drawFilter();
-@@ -13069,7 +13302,9 @@ class CanvasGraphics {
+@@ -13069,7 +13308,9 @@ class CanvasGraphics {
      ctx.imageSmoothingEnabled = getImageSmoothingEnabled(getCurrentTransform(ctx), imgData.interpolate);
      if (this.dependencyTracker) {
        this.dependencyTracker.resetBBox(opIdx).recordBBox(opIdx, ctx, 0, width, -height, 0).recordDependencies(opIdx, Dependencies.imageXObject).recordOperation(opIdx);
@@ -375,7 +381,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
      }
      drawImageAtIntegerCoords(ctx, scaled.img, 0, 0, scaled.paintWidth, scaled.paintHeight, 0, -height, width, height);
      if (scaled.tmpCanvas) {
-@@ -15785,6 +16020,7 @@ class PDFPageProxy {
+@@ -15785,6 +16026,7 @@ class PDFPageProxy {
      this.recordedBBoxes = null;
      this.#pagesMapper = pagesMapper;
      this.imageCoordinates = null;
@@ -383,7 +389,7 @@ index c55a629aa4482ce73d02e19d4e5eddeba8976e97..a1825e5fe3a5fe860b9cd23c5e9f8ba0
    }
    clone(id) {
      const clone = new PDFPageProxy(id, this._pageInfo, this._transport, this.#pagesMapper, this._pdfBug);
-@@ -15906,6 +16142,7 @@ class PDFPageProxy {
+@@ -15906,6 +16148,7 @@ class PDFPageProxy {
        }
        if (shouldRecordImages && !error) {
          this.imageCoordinates = internalRenderTask.gfx?.imagesTracker.take();

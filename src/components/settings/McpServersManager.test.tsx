@@ -309,7 +309,7 @@ describe("McpServersManager", () => {
     expect(screen.queryByText("files_search")).not.toBeInTheDocument();
   });
 
-  it("portals the server editor above the Settings modal", async () => {
+  it("portals the server editor out of the manager", async () => {
     records = [];
     const { container } = renderManager();
     await screen.findByText(enSettings.mcp.servers.empty.title);
@@ -318,8 +318,6 @@ describe("McpServersManager", () => {
 
     const dialog = screen.getByRole("dialog", { name: enSettings.mcp.servers.editor.titleAdd });
     expect(container).not.toContainElement(dialog);
-    expect(dialog).toHaveClass("z-[120]");
-    expect(dialog.previousElementSibling).toHaveClass("z-[120]");
     expect(screen.getByLabelText(enSettings.mcp.servers.editor.nameLabel)).toBeEnabled();
   });
 

@@ -128,13 +128,14 @@ describe("Settings › Snippets", () => {
   it("searches names, triggers and body text", async () => {
     render(<SnippetsSection />);
     const search = screen.getByRole("searchbox", { name: copy.library.search });
-    await userEvent.type(search, "fraction");
+    await userEvent.click(search);
+    await userEvent.paste("fraction");
     expect(rows()).toEqual(["//"]);
     await userEvent.clear(search);
-    await userEvent.type(search, "tabular");
+    await userEvent.paste("tabular");
     expect(rows()).toEqual(["/table"]);
     await userEvent.clear(search);
-    await userEvent.type(search, "nothing like this");
+    await userEvent.paste("nothing like this");
     expect(rows()).toEqual([]);
     expect(screen.getByText(copy.library.noMatches)).toBeInTheDocument();
   });

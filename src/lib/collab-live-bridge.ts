@@ -453,6 +453,11 @@ export function useCollabProjectShared(projectId: string | null): boolean {
 
 export const useOverleafFilling = create<{ projectId: string | null }>(() => ({ projectId: null }));
 
+export const useOverleafSignedOut = create<{ server: string | null; userId: string | null }>(() => ({
+  server: null,
+  userId: null,
+}));
+
 export function useProjectFilling(projectId: string | null): boolean {
   return useOverleafFilling((state) => projectId !== null && state.projectId === projectId);
 }

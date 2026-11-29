@@ -846,7 +846,8 @@ pub(crate) fn open_validated(
     let opened = crate::open_folder::register_or_resolve_folder(path, folder.opening())
         .map_err(|error| OpenFailure::Refused(refusal(error, path)))?;
     if opened.kind == OpenedKind::Linked {
-        note_loose_file(&opened, folder.opening());
+        let marked = !crate::known_folders::is_broad_folder(path) && marks_a_project(path);
+        note_loose_file(&opened, folder.opening(), marked);
     }
     let project_id = opened.project_id;
     let file = folder.file.as_ref().map(|name| match &opened.reveal {
@@ -874,9 +875,11 @@ pub(crate) fn open_validated(
     })
 }
 
-fn note_loose_file(opened: &crate::open_folder::OpenedFolder, opening: Opening) {
+fn note_loose_file(opened: &crate::open_folder::OpenedFolder, opening: Opening, marked: bool) {
     let loose = match opening {
-        Opening::File if opened.outcome == crate::open_folder::FolderOutcome::New => true,
+        Opening::File if opened.outcome == crate::open_folder::FolderOutcome::New && !marked => {
+            true
+        }
         Opening::Folder => false,
         Opening::File => return,
     };

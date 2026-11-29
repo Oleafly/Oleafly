@@ -190,7 +190,7 @@ describe("suggestFields reads headings line by line", () => {
   });
 });
 
-describe("suggestFields in Markdown and Notes", () => {
+describe("suggestFields in Markdown", () => {
   const text = `# Field notes #
 ![Ignition map](figures/map.png "Map"){#fig:map}
 As shown [@smith2020; @doe]. ![](empty.png)`;
@@ -205,7 +205,6 @@ As shown [@smith2020; @doe]. ![](empty.png)`;
       { kind: "path", text: "empty.png", selected: true },
     ];
     expect(shape(text, "markdown")).toEqual(expected);
-    expect(shape(text, "notes")).toEqual(expected);
     expect(body(text, suggestFields(text, "markdown"))).toContain("](${3@image:figures/map.png}");
   });
 

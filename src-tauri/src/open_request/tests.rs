@@ -1542,6 +1542,49 @@ fn a_chapter_opened_on_its_own_opens_the_whole_book_or_thesis_it_belongs_to() {
 }
 
 #[test]
+fn a_project_opened_through_one_of_its_files_is_listed_in_the_library() {
+    let data = DataDir::new();
+    let loose = |id: &str| crate::linked_registry::get(id).unwrap().unwrap().loose_file;
+    let thesis = data.folder(
+        "work/thesis",
+        &[
+            ("main.tex", ARTICLE),
+            ("chapters/intro.tex", "\\section{Intro}\n"),
+        ],
+    );
+    let book = data.folder(
+        "work/book",
+        &[
+            ("_quarto.yml", "project:\n  type: book\n"),
+            ("parts/one/chapter.qmd", "# One\n"),
+        ],
+    );
+    let latexmk = data.folder(
+        "work/lmk",
+        &[
+            ("latexmkrc", "$pdf_mode = 1;\n"),
+            ("sections/s1.tex", "\\section{One}\n"),
+        ],
+    );
+    let analysis = data.folder(
+        "work/analysis",
+        &[
+            ("analysis.Rproj", "Version: 1.0\n"),
+            ("scripts/report.Rmd", "# Report\n"),
+        ],
+    );
+    for file in [
+        thesis.join("chapters/intro.tex"),
+        book.join("parts/one/chapter.qmd"),
+        latexmk.join("sections/s1.tex"),
+        analysis.join("scripts/report.Rmd"),
+    ] {
+        let reply = open_validated(&validate(&file).unwrap(), None, &SingleWindowRouter).unwrap();
+        assert!(!loose(&reply.project_id), "{}", file.display());
+    }
+}
+
+#[test]
 fn a_file_inside_an_opened_folder_opens_in_that_project_and_keeps_its_main_document() {
     let data = DataDir::new();
     let thesis = data.folder(

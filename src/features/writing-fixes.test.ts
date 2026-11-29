@@ -1,6 +1,12 @@
 import type { Finding } from "@oleafly/preflight";
-import { describe, expect, it } from "vitest";
-import { planWritingFixes } from "./writing-fixes";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useFilesStore } from "@/store/files";
+import { usePreflightStore } from "@/store/preflight";
+import { applyWritingFixes, planWritingFixes } from "./writing-fixes";
+
+const mocks = vi.hoisted(() => ({ applyReferencePlan: vi.fn(async () => [] as string[]) }));
+
+vi.mock("@/lib/file-references/follow-rename", () => ({ applyReferencePlan: mocks.applyReferencePlan }));
 
 function finding(from: number, to: number, insert: string, extra: Partial<Finding> = {}): Finding {
   return {
@@ -57,5 +63,35 @@ describe("planWritingFixes", () => {
     const plan = planWritingFixes([{ ...finding(1, 2, "x"), fix: undefined }], "main.tex");
     expect(plan.applied).toEqual([]);
     expect(plan.skipped).toBe(0);
+  });
+});
+
+describe("applyWritingFixes", () => {
+  beforeEach(() => {
+    mocks.applyReferencePlan.mockClear();
+    useFilesStore.setState({ projectId: "p1", activePath: "main.tex", mainDoc: "main.tex" });
+  });
+
+  it("applies fixes to the text the check read, not to what the editor holds now", async () => {
+    usePreflightStore.setState({ sourceTexts: { "main.tex": "A net(CNN)" } });
+    useFilesStore.setState({ files: { "main.tex": { content: "XA net(CNN)", dirty: true } } });
+    await applyWritingFixes([finding(5, 5, " ")]);
+    expect(mocks.applyReferencePlan).toHaveBeenCalledWith("p1", {
+      files: [{ path: "main.tex", text: "A net(CNN)", edits: [{ from: 5, to: 5, insert: " " }], references: 1 }],
+      references: 1,
+    });
+  });
+
+  it("reports a file the check never read instead of guessing its text", async () => {
+    usePreflightStore.setState({ sourceTexts: {} });
+    const outcome = await applyWritingFixes([finding(5, 5, " ")]);
+    expect(outcome).toEqual({ applied: 0, skipped: 0, failedFiles: ["main.tex"] });
+  });
+
+  it("counts a fix as failed when its file changed after the check", async () => {
+    usePreflightStore.setState({ sourceTexts: { "main.tex": "A net(CNN)" } });
+    mocks.applyReferencePlan.mockResolvedValueOnce(["main.tex"]);
+    const outcome = await applyWritingFixes([finding(5, 5, " ")]);
+    expect(outcome).toEqual({ applied: 0, skipped: 0, failedFiles: ["main.tex"] });
   });
 });

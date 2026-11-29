@@ -763,15 +763,17 @@ impl Scan<'_> {
             .last()
             .map(|top| top.name.clone())
             .unwrap_or_else(|| argument.to_string());
-        self.diagnostics.push(error(
-            cursor,
-            argument_end + 1,
-            msg!(
-                "latex.lint.mismatchedEnvironment",
-                "expected" => format!("\\end{{{top_name}}}"),
-                "found" => format!("\\end{{{argument}}}")
-            ),
-        ));
+        if argument != "document" {
+            self.diagnostics.push(error(
+                cursor,
+                argument_end + 1,
+                msg!(
+                    "latex.lint.mismatchedEnvironment",
+                    "expected" => format!("\\end{{{top_name}}}"),
+                    "found" => format!("\\end{{{argument}}}")
+                ),
+            ));
+        }
         for skipped in self.environments[matching + 1..].iter().rev() {
             self.diagnostics.push(error(
                 skipped.from,
@@ -802,7 +804,10 @@ impl Scan<'_> {
             ));
             return command_end;
         }
-        let Some(argument_end) = index_of_units(text, &[CLOSE_BRACE], argument_start + 1) else {
+        let Some(argument_end) =
+            latex_balanced_group_end(text, argument_start, OPEN_BRACE, CLOSE_BRACE)
+                .map(|end| end - 1)
+        else {
             self.diagnostics.push(error(
                 cursor,
                 text.len().min(argument_start + 1),

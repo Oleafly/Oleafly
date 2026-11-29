@@ -7,7 +7,7 @@
     ":focus, :focus-visible { outline: none !important; }",
     ".btn:focus-visible, .code-copy-button:focus, .code-copy-button:focus-visible { box-shadow: none !important; }",
     ".code-copy-button:focus-visible { background-color: rgb(127 127 127 / 0.2) !important; }",
-    "html[data-oleafly-inverted] :is(img, video, canvas, iframe, object, embed, svg image) { filter: invert(1) hue-rotate(180deg); }",
+    "html[data-oleafly-inverted] :is(img, video, canvas, iframe, object, embed, svg image) { filter: invert(1); }",
   ].join("\n");
   (document.head ?? document.documentElement).append(look);
   addEventListener("message", (event) => {

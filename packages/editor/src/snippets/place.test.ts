@@ -130,7 +130,6 @@ describe("snippetPlaceAt in LaTeX", () => {
     const comment = EditorState.create({ doc: "% c", extensions: [latexLanguage()] });
     expect(snippetPlaceAt(comment, 99, "latex")).toBeNull();
     expect(snippetPlaceAt(comment, 99, "latex")).toBeNull();
-    expect(snippetPlaceAt(comment, 99, "notes")).toBe("text");
   });
 });
 
@@ -168,8 +167,7 @@ describe("snippetPlaceAt in Markdown, BibTeX and Notes", () => {
     expect(markdown(marked)).toBe(place);
   });
 
-  it("is always text in BibTeX and Notes", () => {
+  it("is always text in BibTeX", () => {
     expect(placeIn("@article{key, title = {‸}}", "bibtex", [])).toBe("text");
-    expect(placeIn("$x‸$", "notes", [])).toBe("text");
   });
 });

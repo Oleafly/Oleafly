@@ -869,11 +869,14 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const displayedBytes = viewerDocument?.bytes ?? null;
   const shownHtml = shownHtmlOutput(htmlOutput, { projectId, mainDoc, engine: projectEngine }, compileTarget);
   const htmlBuiltAt = shownHtml?.builtAt ?? null;
+  const opensUnbuilt =
+    htmlBuiltAt === null && lastAttemptIdentity === null && opensWithoutRunningCode(projectEngine, autoCompile);
   const showHtmlOutput =
     projectId !== null &&
     !noMainDocument &&
     (htmlBuiltAt !== null ||
       (htmlEngine &&
+        !opensUnbuilt &&
         compileTarget === mainDoc &&
         !displayedBytes &&
         status !== "error" &&
@@ -1150,9 +1153,10 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
 
   useEffect(() => {
     if (activeTourId === "workspace") return;
-    if (status === "error" && !displayedBytes) setTab("logs");
+    if (targetUnbuilt) setTab("pdf");
+    else if (status === "error" && !displayedBytes) setTab("logs");
     if (status === "success") setTab("pdf");
-  }, [activeTourId, displayedBytes, status]);
+  }, [activeTourId, displayedBytes, status, targetUnbuilt]);
 
   useEffect(() => {
     if (zenLogsRequested) {

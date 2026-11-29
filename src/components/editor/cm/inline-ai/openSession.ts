@@ -7,7 +7,9 @@ export function resolveTargetRange(
 ): { from: number; to: number; original: string } {
   const sel = state.selection.main;
   if (!sel.empty) {
-    return { from: sel.from, to: sel.to, original: state.sliceDoc(sel.from, sel.to) };
+    let to = sel.to;
+    while (to > sel.from && state.doc.lineAt(to).from === to) to = state.doc.lineAt(to - 1).to;
+    return { from: sel.from, to, original: state.sliceDoc(sel.from, to) };
   }
   const line = state.doc.lineAt(sel.head);
   return { from: line.from, to: line.to, original: line.text };

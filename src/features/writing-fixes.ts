@@ -7,7 +7,7 @@ import {
 import { applyReferencePlan } from "@/lib/file-references/follow-rename";
 import { setProjectWritingSettingsCmd } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-import { useIndexStore } from "@/store/project-index";
+import { usePreflightStore } from "@/store/preflight";
 
 export interface WritingFixPlan {
   readonly files: ReadonlyMap<string, readonly TextEdit[]>;
@@ -52,18 +52,15 @@ export function planWritingFixes(findings: readonly Finding[], fallbackPath: str
   return { files, applied, skipped };
 }
 
-function currentText(path: string): string | undefined {
-  return useFilesStore.getState().files[path]?.content ?? useIndexStore.getState().texts[path];
-}
-
 export async function applyWritingFixes(findings: readonly Finding[]): Promise<WritingFixOutcome> {
   const state = useFilesStore.getState();
   const projectId = state.projectId;
   if (!projectId) return { applied: 0, skipped: findings.length, failedFiles: [] };
   const plan = planWritingFixes(findings, state.activePath ?? state.mainDoc);
   const missing: string[] = [];
+  const checked = usePreflightStore.getState().sourceTexts;
   const planned = [...plan.files].flatMap(([path, edits]) => {
-    const text = currentText(path);
+    const text = checked[path];
     if (text === undefined) {
       missing.push(path);
       return [];

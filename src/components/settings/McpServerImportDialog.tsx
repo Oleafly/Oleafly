@@ -193,8 +193,7 @@ export function McpServerImportDialog({
         closeDisabled={importing}
         onEscapeKeyDown={(event) => importing && event.preventDefault()}
         onPointerDownOutside={(event) => importing && event.preventDefault()}
-        className="z-[120] max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-xl"
-        overlayClassName="z-[120]"
+        className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-xl"
       >
         <DialogHeader>
           <DialogTitle>{t(($) => $.settings.mcp.import.title)}</DialogTitle>

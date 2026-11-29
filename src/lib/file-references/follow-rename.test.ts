@@ -7,6 +7,7 @@ import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 const mocks = vi.hoisted(() => ({
   readProjectSources: vi.fn(),
   rebuildFromDisk: vi.fn(async () => {}),
+  updateFile: vi.fn(),
   readFileContent: vi.fn(),
   writeProjectFile: vi.fn(async () => {}),
   setContent: vi.fn(() => true),
@@ -41,7 +42,7 @@ vi.mock("@/store/files", () => ({
 }));
 vi.mock("@/store/project-index", () => ({
   readProjectSources: mocks.readProjectSources,
-  useIndexStore: { getState: () => ({ rebuildFromDisk: mocks.rebuildFromDisk, texts: {} }) },
+  useIndexStore: { getState: () => ({ rebuildFromDisk: mocks.rebuildFromDisk, updateFile: mocks.updateFile, texts: {} }) },
 }));
 vi.mock("@/lib/tauri", () => ({ readFileContent: mocks.readFileContent }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
@@ -166,6 +167,7 @@ describe("answerReferenceUpdate", () => {
     expect(mocks.writeProjectFile).toHaveBeenCalledWith("p1", "main.tex", "\\includegraphics{figs/b}\nText\n", {
       crlf: true,
     });
+    expect(mocks.updateFile).toHaveBeenCalledWith("main.tex", "\\includegraphics{figs/b}\nText\n");
     expect(useFileReferencesStore.getState().queue).toEqual([]);
     expect(useSettingsStore.getState().fileMoveReferences).toBe("ask");
   });

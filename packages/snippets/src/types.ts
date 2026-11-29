@@ -1,14 +1,14 @@
 export type Expand = "list" | "tab" | "auto";
 export type Place = "any" | "text" | "math" | "inline-math" | "display-math" | "code";
 export type ResolvedPlace = "text" | "inline-math" | "display-math" | "code";
-export type SnippetLanguage = "latex" | "typst" | "markdown" | "bibtex" | "notes";
+export type SnippetLanguage = "latex" | "typst" | "markdown" | "bibtex";
 export type LayerId = "builtin" | "pack" | "user" | "project";
 export type ProjectFieldKind = "image" | "label" | "cite" | "ref" | "file";
 export type Helper = "slug" | "lower" | "upper" | "title" | "initials";
 
 export const EXPANDS: readonly Expand[] = ["list", "tab", "auto"];
 export const PLACES: readonly Place[] = ["any", "text", "math", "inline-math", "display-math", "code"];
-export const SNIPPET_LANGUAGES: readonly SnippetLanguage[] = ["latex", "typst", "markdown", "bibtex", "notes"];
+export const SNIPPET_LANGUAGES: readonly SnippetLanguage[] = ["latex", "typst", "markdown", "bibtex"];
 export const LAYERS: readonly LayerId[] = ["builtin", "pack", "user", "project"];
 export const PROJECT_FIELD_KINDS: readonly ProjectFieldKind[] = ["image", "label", "cite", "ref", "file"];
 

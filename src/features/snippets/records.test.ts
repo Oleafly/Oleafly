@@ -52,7 +52,7 @@ describe("snippet records", () => {
     expect(snippetFits(FRACTION, "latex")).toBe(true);
     expect(snippetFits(FRACTION, "typst")).toBe(false);
     expect(snippetFits(FRACTION, null)).toBe(false);
-    expect(snippetFits(record({ body: "x" }), "notes")).toBe(true);
+    expect(snippetFits(record({ body: "x" }), "bibtex")).toBe(true);
   });
 
   it("picks the body for the language, then the shared body, then any body", () => {

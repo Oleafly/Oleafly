@@ -68,6 +68,7 @@ vi.mock("@/store/files", async () => {
 vi.mock("@/store/compile", async () => {
   const { create } = await import("zustand");
   const useCompileStore = create(() => ({
+    errors: [],
     recompile: vi.fn(async () => {}),
     status: "idle",
     autoCompile: false,
@@ -179,7 +180,9 @@ vi.mock("@/components/layout/FolderUnavailableBanner", () => ({ FolderUnavailabl
 vi.mock("@/components/open-folder/MainDocumentPicker", () => ({ MainDocumentPicker: () => null }));
 vi.mock("@/components/open-folder/OpenedFolderBanners", () => ({ OpenedFolderBanners: () => null }));
 vi.mock("@/components/layout/ShellCommandsBanner", () => ({ ShellCommandsBanner: () => null }));
-vi.mock("@/components/layout/CodeExecutionBanner", () => ({ CodeExecutionBanner: () => null }));
+vi.mock("@/components/layout/CodeExecutionBanner", () => ({
+  CodeExecutionBanner: () => <div data-testid="code-execution-banner-slot" />,
+}));
 vi.mock("@/components/layout/TypstCjkFontBanner", () => ({ TypstCjkFontBanner: () => null }));
 vi.mock("@/components/open-folder/OpenFolderKeeper", () => ({ OpenFolderKeeper: () => null }));
 vi.mock("@/components/layout/ProjectAvailabilityKeeper", () => ({ ProjectAvailabilityKeeper: () => null }));
@@ -458,6 +461,17 @@ describe("library view", () => {
 });
 
 describe("project workspace", () => {
+  it("loads the code banner in a LaTeX project once a compile reports that code did not run", async () => {
+    await renderApp();
+    expect(screen.queryByTestId("code-execution-banner-slot")).not.toBeInTheDocument();
+    act(() => {
+      useCompileStore.setState({
+        errors: [{ line: null, file: null, message: "skipped", kind: "warning", explanation: null, code: "notebook.code_skipped" }],
+      });
+    });
+    expect(await screen.findByTestId("code-execution-banner-slot")).toBeInTheDocument();
+  });
+
   it("shows the editor and preview side by side in split view", async () => {
     await renderApp();
     expect(screen.getByTestId("editor-surface")).toBeInTheDocument();

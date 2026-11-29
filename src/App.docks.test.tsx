@@ -26,6 +26,7 @@ const appState = vi.hoisted(() => {
     applyProjectStateChanged: vi.fn(async () => true),
   };
   const compile = {
+    errors: [],
     recompile: vi.fn(async () => {}),
     status: "idle",
     autoCompile: false,

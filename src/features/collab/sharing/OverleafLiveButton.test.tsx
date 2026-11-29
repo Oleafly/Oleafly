@@ -118,12 +118,16 @@ describe("OverleafLiveButton", () => {
     expect(resume).toHaveBeenCalledWith("p1");
   });
 
-  it("asks you to sign in when no session exists", async () => {
-    const openSettingsAt = vi.spyOn(useSettingsStore.getState(), "openSettingsAt");
+  it("asks you to sign in on the Overleaf tab when no session exists", async () => {
+    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: null });
     show({ backend: null, status: null, overleaf: link({ signedIn: false }) });
     const user = await openMenu();
     await user.click(screen.getByRole("menuitem", { name: live.signIn }));
-    expect(openSettingsAt).toHaveBeenCalledWith("integrations");
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "integrations",
+      settingsScrollTarget: "overleaf",
+    });
   });
 
   it("opens the project on Overleaf through the checked system browser", async () => {

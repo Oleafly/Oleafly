@@ -208,7 +208,7 @@ function SkillEditorDialog({
 
   return (
     <Dialog open={target !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="z-[120]" overlayClassName="z-[120]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             {editing

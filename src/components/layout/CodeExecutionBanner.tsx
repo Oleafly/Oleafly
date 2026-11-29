@@ -7,35 +7,13 @@ import { useCollabSettingsLocked } from "@/lib/collab-live-bridge";
 import { applyShellEscape } from "@/lib/latex-compile-actions";
 import { basename } from "@/lib/path-utils";
 import { useCompileTarget } from "@/lib/tex-root";
-import { isNotebookEngine } from "@/lib/notebook-engines";
-import type { CompileError } from "@/lib/tauri";
+import { codeExecutionNeed, isNotebookEngine } from "@/lib/notebook-engines";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
 import { notifyError } from "@/lib/toast";
 import { chooseMainDocument } from "@/store/main-document";
 import { codeNeededText } from "@/lib/compile-error-codes";
-
-type CodeExecutionNeed = "needed" | "skipped" | "storedResults";
-
-const NEED_BY_CODE: ReadonlyMap<string, CodeExecutionNeed> = new Map([
-  ["notebook.code_needed", "needed"],
-  ["notebook.code_skipped", "skipped"],
-  ["notebook.stored_results", "storedResults"],
-]);
-
-const NEED_ORDER: readonly CodeExecutionNeed[] = ["needed", "skipped", "storedResults"];
-const R_MISSING = "notebook.r_missing";
-
-export function codeExecutionNeed(errors: readonly CompileError[]): CodeExecutionNeed | null {
-  if (errors.some((error) => error.code === R_MISSING)) return null;
-  const needs = new Set<CodeExecutionNeed>();
-  for (const error of errors) {
-    const need = error.code ? NEED_BY_CODE.get(error.code) : undefined;
-    if (need) needs.add(need);
-  }
-  return NEED_ORDER.find((need) => needs.has(need)) ?? null;
-}
 
 export function CodeExecutionBanner() {
   const { t } = useTranslation(["shell"]);

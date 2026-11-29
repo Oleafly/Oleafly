@@ -6,7 +6,7 @@ import type {
   OverleafStopReason,
 } from "@oleafly/backend-port";
 import { create } from "zustand";
-import { collabRelive, useOverleafFilling } from "@/lib/collab-live-bridge";
+import { collabRelive, useOverleafFilling, useOverleafSignedOut } from "@/lib/collab-live-bridge";
 import { logError } from "@/lib/log";
 import { overleafLiveKeepCopy, overleafLiveResolve, overleafLiveRetry } from "@/lib/overleaf-live";
 import { onOverleafLiveNotice } from "@/lib/tauri-collab";
@@ -204,6 +204,13 @@ export function startOverleafNotices(): () => void {
     const projectId = fillingProject(state);
     if (useOverleafFilling.getState().projectId !== projectId) useOverleafFilling.setState({ projectId });
   });
+  const stopSignedOut = useCollabLiveStore.subscribe((state) => {
+    const account = state.status?.state === "signed_out" ? state.overleaf?.account : null;
+    const userId = account?.userId || null;
+    const server = userId === null ? null : (state.overleaf?.server ?? null);
+    const now = useOverleafSignedOut.getState();
+    if (now.server !== server || now.userId !== userId) useOverleafSignedOut.setState({ server, userId });
+  });
   const stopListening = onOverleafLiveNotice((notice) => applyOverleafNotice(notice)).catch((error) => {
     void logError("listen for overleaf live notices", error);
     return () => {};
@@ -212,7 +219,9 @@ export function startOverleafNotices(): () => void {
     stopFollowing();
     unsubscribe();
     stopFilling();
+    stopSignedOut();
     useOverleafFilling.setState({ projectId: null });
+    useOverleafSignedOut.setState({ server: null, userId: null });
     void stopListening.then((unlisten) => unlisten());
   };
 }

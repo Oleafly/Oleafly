@@ -69,11 +69,24 @@ function compileInputFor(compileState: ReturnType<typeof useCompileStore.getStat
 
 let preflightSeq = 0;
 
+function sourceTextsOf(
+  project: ProjectContext,
+  open: Readonly<Record<string, unknown>>,
+  path: string,
+  source: string,
+): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const file of project.files) if (file.content !== undefined) texts[file.path] = file.content;
+  if (open[path] !== undefined) texts[path] = source;
+  return texts;
+}
+
 export type CheckFlags = Record<CheckId, boolean>;
 const NO_FLAGS = Object.fromEntries(CHECK_IDS.map((id) => [id, false])) as CheckFlags;
 
 interface PreflightStore {
   report: PreflightReport | null;
+  sourceTexts: Readonly<Record<string, string>>;
   pageText: string[];
   running: boolean;
   showReader: boolean;
@@ -95,6 +108,7 @@ interface PreflightStore {
 
 export const usePreflightStore = create<PreflightStore>((set) => ({
   report: null,
+  sourceTexts: {},
   pageText: [],
   running: false,
   showReader: false,
@@ -112,7 +126,7 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
   setAnonymousReview: (anonymousReview) => set({ anonymousReview }),
   toggleReader: () => set((s) => ({ showReader: !s.showReader })),
   reset: () =>
-    set({ report: null, pageText: [], running: false, showReader: false, error: null, ran: NO_FLAGS, enabled: null, open: null, submissionProfile: null, anonymousReview: false }),
+    set({ report: null, sourceTexts: {}, pageText: [], running: false, showReader: false, error: null, ran: NO_FLAGS, enabled: null, open: null, submissionProfile: null, anonymousReview: false }),
 
   run: async () => {
     const seq = ++preflightSeq;
@@ -185,7 +199,10 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
         return { report, pageText: ex.pageText };
       };
       const produced = await produce();
-      if (produced) set({ report: produced.report, pageText: produced.pageText, running: false });
+      if (produced) {
+        const sourceTexts = sourceTextsOf(common.project, files.files, path, source);
+        set({ report: produced.report, sourceTexts, pageText: produced.pageText, running: false });
+      }
     } catch (e) {
       if (!stale()) set({ running: false, error: String(e) });
       void logError("preflight", e);

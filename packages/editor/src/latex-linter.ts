@@ -822,17 +822,19 @@ function endEnvironmentStep(
     );
     return argumentEnd + 1;
   }
-  scan.diagnostics.push(
-    diagnostic(
-      cursor,
-      argumentEnd + 1,
-      "error",
-      editorMessage("latex.lint.mismatchedEnvironment", {
-        expected: `\\end{${top?.name ?? argument}}`,
-        found: `\\end{${argument}}`,
-      }),
-    ),
-  );
+  if (argument !== "document") {
+    scan.diagnostics.push(
+      diagnostic(
+        cursor,
+        argumentEnd + 1,
+        "error",
+        editorMessage("latex.lint.mismatchedEnvironment", {
+          expected: `\\end{${top?.name ?? argument}}`,
+          found: `\\end{${argument}}`,
+        }),
+      ),
+    );
+  }
   for (
     let index = environments.length - 1;
     index > matchingIndex;
@@ -874,7 +876,8 @@ function structuralCommandStep(
     );
     return commandEnd;
   }
-  const argumentEnd = text.indexOf("}", argumentStart + 1);
+  const groupEnd = latexBalancedGroupEnd(text, argumentStart);
+  const argumentEnd = groupEnd === null ? -1 : groupEnd - 1;
   if (argumentEnd < 0) {
     scan.diagnostics.push(
       diagnostic(

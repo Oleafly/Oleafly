@@ -13,7 +13,7 @@ import { logError } from "@/lib/log";
 import { overleafLiveProject, serverHost } from "@/lib/overleaf-live";
 import { recycleProject } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-import { useSettingsStore } from "@/store/settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { useCollabLiveStore } from "./live-store";
 import { NoticeGroup } from "./NoticeGroup";
 import { OverleafDeleteDialog } from "./OverleafDeleteDialog";
@@ -36,7 +36,7 @@ function SignedOutBanner() {
           ? t(($) => $.collab.overleafBanners.signedOutAs, { email, server: host })
           : t(($) => $.collab.overleafBanners.signedOut, { server: host })}
       </p>
-      <WorkspaceBannerButton tone="warning" onClick={() => useSettingsStore.getState().openSettingsAt("integrations")}>
+      <WorkspaceBannerButton tone="warning" onClick={() => openIntegrationSettings("overleaf")}>
         {email ? t(($) => $.collab.overleafBanners.signInAs, { email }) : t(($) => $.collab.activity.signIn)}
       </WorkspaceBannerButton>
     </WorkspaceBanner>

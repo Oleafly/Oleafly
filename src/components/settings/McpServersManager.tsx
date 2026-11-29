@@ -569,8 +569,7 @@ function ServerEditor({
   return (
     <Dialog open={state !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="z-[120] max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-xl"
-        overlayClassName="z-[120]"
+        className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-xl"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           serverNameRef.current?.focus();

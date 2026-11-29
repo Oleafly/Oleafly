@@ -195,6 +195,25 @@ describe("structured diagnostics", () => {
     expect(screen.getByText("LaTeX Error: Separate.")).toBeInTheDocument();
   });
 
+  it("folds Tectonic's doubled error marker and LaTeX warnings into their cards", () => {
+    pane({
+      errors: [
+        error({ message: "! LaTeX Error: File `nosuch.sty' not found..", line: 2 }),
+        error({ message: "LaTeX Warning: `h' float specifier changed to `ht'.", kind: "warning", line: 7 }),
+        error({ message: "LaTeX Warning: Float too large for page by 325.69266pt on input line 13.", kind: "warning", line: 10 }),
+      ],
+      diagnostics: [
+        diagnostic({ severity: "error", category: "error", message: "! LaTeX: File `nosuch.sty' not found..\n\\@missingfileerror", line: 2 }),
+        diagnostic({ message: "LaTeX: `h' float specifier changed to `ht'.", line: 7 }),
+        diagnostic({ message: "LaTeX: Float too large for page by 325.69266pt.", line: 10 }),
+        diagnostic({ message: "LaTeX: `h' float specifier changed to `ht'.", line: 22 }),
+      ],
+    });
+    expect(screen.getAllByText(/nosuch\.sty/u)).toHaveLength(1);
+    expect(screen.getAllByText(/Float too large/u)).toHaveLength(1);
+    expect(screen.getAllByText(/float specifier changed/u)).toHaveLength(2);
+  });
+
   it("does not parse a Typst log or a log that is still being written", () => {
     pane({ log: "! Undefined control sequence.\nl.1 \\x", mainDoc: "main.typ" });
     expect(screen.queryByText(/^Undefined control sequence/u)).not.toBeInTheDocument();

@@ -50,6 +50,40 @@ registerConnector({
 });
 
 const NO_INTERNET = "The user declined internet access.";
+const LITERATURE_OUTPUT_CHARS = 11_000;
+const ABSTRACT_CHARS = 300;
+const AUTHORS_LISTED = 10;
+
+function shortRecord(record: unknown): unknown {
+  if (!record || typeof record !== "object") return record;
+  const { abstract, authors } = record as { abstract?: unknown; authors?: unknown };
+  let short: Record<string, unknown> = record as Record<string, unknown>;
+  if (typeof abstract === "string" && abstract.length > ABSTRACT_CHARS) {
+    short = { ...short, abstract: `${abstract.slice(0, ABSTRACT_CHARS).trimEnd()}…` };
+  }
+  if (Array.isArray(authors) && authors.length > AUTHORS_LISTED) {
+    short = { ...short, authors: authors.slice(0, AUTHORS_LISTED), moreAuthors: authors.length - AUTHORS_LISTED };
+  }
+  return short;
+}
+
+function fitLiteratureResults(results: unknown): unknown {
+  if (!results || typeof results !== "object") return results;
+  const found = (results as { records?: unknown }).records;
+  if (!Array.isArray(found)) return results;
+  const records = found.map(shortRecord);
+  let size = JSON.stringify({ ...results, records: [], omitted: records.length }).length;
+  const kept: unknown[] = [];
+  for (const record of records) {
+    const cost = JSON.stringify(record).length + 1;
+    if (size + cost > LITERATURE_OUTPUT_CHARS) continue;
+    kept.push(record);
+    size += cost;
+  }
+  return kept.length === records.length
+    ? { ...results, records }
+    : { ...results, records: kept, omitted: records.length - kept.length };
+}
 
 export function createResearchTools(
   host: ResearchToolsHost,
@@ -59,7 +93,7 @@ export function createResearchTools(
   const tools: Record<string, RawToolDef> = {
     literature_search: {
       description:
-        "Search the scholarly indexes at once by natural-language query: OpenAlex, Semantic Scholar, Crossref, arXiv and PubMed, plus alphaXiv when it is connected. The same paper found in several indexes is merged by DOI, arXiv id and title. Returns records (title, authors, year, venue, DOI, arXiv id, abstract, citation count, open access, the indexes that found it) and failures for indexes that did not answer. Keys saved in Settings raise rate limits. Use for literature discovery.",
+        "Search the scholarly indexes at once by natural-language query: OpenAlex, Semantic Scholar, Crossref, arXiv and PubMed, plus alphaXiv when it is connected. The same paper found in several indexes is merged by DOI, arXiv id and title. Returns records (title, authors, year, venue, DOI, arXiv id, a shortened abstract, citation count, open access, the indexes that found it) and failures for indexes that did not answer. Author lists longer than ten are cut, and moreAuthors counts the rest. When the records don't all fit, omitted says how many were left out, so search again with a narrower query, fewer sources or a lower limit. Keys saved in Settings raise rate limits. Use for literature discovery.",
       inputSchema: {
         type: "object",
         properties: {
@@ -94,7 +128,9 @@ export function createResearchTools(
           return declined("literature_search", NO_INTERNET);
         }
         try {
-          return await host.searchLiterature(query, sources.length > 0 ? { limit, sources } : { limit });
+          return fitLiteratureResults(
+            await host.searchLiterature(query, sources.length > 0 ? { limit, sources } : { limit }),
+          );
         } catch (e) {
           return { error: String(e instanceof Error ? e.message : e) };
         }

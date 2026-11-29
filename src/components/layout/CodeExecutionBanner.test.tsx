@@ -11,7 +11,8 @@ import { useFilesStore } from "@/store/files";
 import { useFolderAccessStore } from "@/store/folder-access";
 import { useSettingsStore } from "@/store/settings";
 import { useToastStore } from "@/store/toast";
-import { CodeExecutionBanner, codeExecutionNeed } from "./CodeExecutionBanner";
+import { codeExecutionNeed } from "@/lib/notebook-engines";
+import { CodeExecutionBanner } from "./CodeExecutionBanner";
 
 const chooseMainDocument = vi.hoisted(() => vi.fn(async (_path: string) => true));
 vi.mock("@/store/main-document", () => ({ chooseMainDocument }));

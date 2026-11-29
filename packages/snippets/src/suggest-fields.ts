@@ -240,7 +240,7 @@ export function suggestFields(text: string, language: SnippetLanguage): FieldSug
   let blocked: Draft[] = [];
   if (language === "latex") ({ drafts, blocked } = latexDrafts(text));
   else if (language === "typst") drafts = typstDrafts(text);
-  else if (language === "markdown" || language === "notes") drafts = markdownDrafts(text);
+  else if (language === "markdown") drafts = markdownDrafts(text);
   const kept: Draft[] = [];
   for (const draft of drafts.sort((a, b) => a.from - b.from || b.to - a.to)) {
     if (draft.kind === "number" && blocked.some((body) => overlaps(body, draft))) continue;

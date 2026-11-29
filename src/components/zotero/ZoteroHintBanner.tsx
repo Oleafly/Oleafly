@@ -2,7 +2,7 @@ import { Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { WorkspaceBanner, WorkspaceBannerButton } from "@/components/ui/workspace-banner";
 import { zoteroHintText } from "@/lib/zotero/hint";
-import { openZoteroSettings } from "@/lib/zotero/open-settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { cn } from "@/lib/utils";
 import { useZoteroLibraryStore } from "@/store/zotero-library";
 
@@ -21,7 +21,7 @@ export function ZoteroHintBanner({
         tone="warning"
         onClick={() => {
           onOpenSettings?.();
-          openZoteroSettings();
+          openIntegrationSettings("zotero");
         }}
       >
         <Settings2 aria-hidden className="size-3.5" />
