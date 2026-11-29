@@ -425,6 +425,14 @@ function camelSuffix(slug: string): string {
   return parts.map((part) => part[0].toUpperCase() + part.slice(1)).join("") || "Chapter";
 }
 
+function letterTag(index: number): string {
+  let tag = "";
+  for (let rest = index + 2; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+    tag = String.fromCharCode(65 + ((rest - 1) % 26)) + tag;
+  }
+  return tag;
+}
+
 function displayName(kind: ChapterDefinitionKind, name: string): string {
   return kind === "command" ? `\\${name}` : name;
 }
@@ -440,10 +448,12 @@ function resolveDefinitions(
   choices: Readonly<Record<string, ChapterClashChoice>> | undefined,
 ): { copied: Definition[]; clashes: ChapterClash[]; renames: Rename[] } {
   const thesisGroups = grouped(thesis);
+  const paperGroups = grouped(paper);
+  const taken = new Set([...thesisGroups.keys(), ...paperGroups.keys()]);
   const copied: Definition[] = [];
   const clashes: ChapterClash[] = [];
   const renames: Rename[] = [];
-  for (const [key, definitions] of grouped(paper)) {
+  for (const [key, definitions] of paperGroups) {
     const existing = thesisGroups.get(key) ?? [];
     const shapes = new Set(existing.map((entry) => entry.shape));
     if (existing.length > 0 && definitions.every((entry) => shapes.has(entry.shape))) continue;
@@ -454,7 +464,17 @@ function resolveDefinitions(
     }
     const name = displayName(first.kind, first.name);
     const choice = choices?.[name] ?? "rename";
-    const renamed = `${first.name}${suffix}`;
+    const base = `${first.name}${suffix}`;
+    let renamed = base;
+    let reuse = false;
+    for (let index = 0; taken.has(`${first.kind}:${renamed}`); index++) {
+      const same = thesisGroups.get(`${first.kind}:${renamed}`);
+      if (same && definitions.every((entry) => same.some((other) => other.shape === entry.shape))) {
+        reuse = true;
+        break;
+      }
+      renamed = `${base}${letterTag(index)}`;
+    }
     clashes.push({
       name,
       kind: first.kind,
@@ -464,8 +484,9 @@ function resolveDefinitions(
       choice,
     });
     if (choice === "keep") continue;
+    taken.add(`${first.kind}:${renamed}`);
     renames.push({ kind: first.kind, from: first.name, to: renamed });
-    copied.push(...definitions.map((entry) => ({ ...entry, text: asNewDefinition(entry.text) })));
+    if (!reuse) copied.push(...definitions.map((entry) => ({ ...entry, text: asNewDefinition(entry.text) })));
   }
   return { copied, clashes, renames };
 }

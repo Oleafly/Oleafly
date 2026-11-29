@@ -207,6 +207,7 @@ impl DocumentEngine for QuartoEngine {
             spec.args
                 .extend(["-M".to_owned(), siblings::KEEP_AUX_METADATA.to_owned()]);
         }
+        name_a_book_author(&mut spec, &plan.input, &format, &yaml);
         Ok(spec)
     }
 
@@ -815,7 +816,100 @@ pub(super) fn export_spec(
         check_whole_project(project_dir, &book, allow_code)?;
         render_whole_project(&mut spec, &book);
     }
+    name_a_book_author(&mut spec, &input, &format_name, &yaml);
     Ok(spec)
+}
+
+const BOOK_AUTHOR_PLACEHOLDER: &str = "author:\u{200B}";
+
+fn name_a_book_author(
+    spec: &mut EngineCompileSpec,
+    input: &Path,
+    format: &str,
+    project_yaml: &[String],
+) {
+    let base = format
+        .split('+')
+        .next()
+        .unwrap_or(format)
+        .trim()
+        .to_ascii_lowercase();
+    if base.rsplit('-').next() != Some("typst") {
+        return;
+    }
+    let Some(book) = book_folder(input) else {
+        return;
+    };
+    if book_may_name_an_author(&book, project_yaml) {
+        return;
+    }
+    // Quarto 1.10's Typst book template (orange-book) stops with "expected content, found array" when a book names no author.
+    spec.args
+        .extend(["-M".to_owned(), BOOK_AUTHOR_PLACEHOLDER.to_owned()]);
+}
+
+fn sets_an_author(text: &str) -> bool {
+    if text.contains("metadata-file") {
+        return true;
+    }
+    let Some(mapping) = yaml_mapping(text) else {
+        return true;
+    };
+    let named = |mapping: &serde_norway::Mapping| {
+        mapping
+            .get(serde_norway::Value::String("author".to_owned()))
+            .is_some_and(|value| {
+                !value.is_null() && value.as_str().is_none_or(|name| !name.trim().is_empty())
+            })
+    };
+    let section = |key: &str| {
+        mapping
+            .get(serde_norway::Value::String(key.to_owned()))
+            .and_then(serde_norway::Value::as_mapping)
+    };
+    named(&mapping)
+        || section("book").is_some_and(named)
+        || section("format").is_some_and(|formats| {
+            formats
+                .values()
+                .filter_map(serde_norway::Value::as_mapping)
+                .any(named)
+        })
+}
+
+fn book_may_name_an_author(book: &Path, project_yaml: &[String]) -> bool {
+    let Ok(entries) = std::fs::read_dir(book) else {
+        return true;
+    };
+    let mut yaml_files = Vec::new();
+    let mut indexes = Vec::new();
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_lowercase();
+        let yaml = name.ends_with(".yml") || name.ends_with(".yaml");
+        if yaml && (name.starts_with("_quarto") || name.starts_with("_metadata")) {
+            yaml_files.push(entry.path());
+        } else if matches!(name.as_str(), "index.qmd" | "index.md" | "index.rmd") {
+            indexes.push(entry.path());
+        }
+    }
+    let read = |path: &PathBuf, limit| read_bounded(path, limit);
+    let own: Vec<String> = yaml_files
+        .iter()
+        .filter_map(|path| read(path, YAML_LIMIT))
+        .collect();
+    let pages: Vec<String> = indexes
+        .iter()
+        .filter_map(|path| read(path, SOURCE_LIMIT))
+        .collect();
+    yaml_files.len() != own.len()
+        || project_yaml
+            .iter()
+            .chain(&own)
+            .any(|text| sets_an_author(text))
+        || pages
+            .iter()
+            .filter_map(|page| front_matter(page))
+            .any(sets_an_author)
 }
 
 fn code_needed_error(reason: &str) -> String {
@@ -1486,6 +1580,13 @@ fn yaml_error(rest: &str, file: Option<String>) -> CompileError {
     }
 }
 
+fn output_dir_notice(message: &str) -> bool {
+    (message.starts_with("Refusing to remove directory ")
+        && message.ends_with("since it is not a subdirectory of the main project directory."))
+        || message
+            .starts_with("Quarto did not expect the path configuration being used in this project")
+}
+
 fn warning_line(line: &str) -> Option<CompileError> {
     if let Some(message) = line.strip_prefix("WARN:") {
         return Some(warning(message.trim()));
@@ -1502,12 +1603,7 @@ fn warning_line(line: &str) -> Option<CompileError> {
         .map(|message| warning(message.trim()))
 }
 
-fn knitr_error(
-    lines: &[String],
-    index: &mut usize,
-    file: Option<&str>,
-    start: u32,
-) -> CompileError {
+fn knitr_message(lines: &[String], index: &mut usize) -> String {
     let mut message = String::new();
     while *index < lines.len() {
         let next = lines[*index].trim();
@@ -1520,6 +1616,27 @@ fn knitr_error(
         message.push_str(next.trim_start_matches("! "));
         *index += 1;
     }
+    message
+}
+
+fn knitr_progress(line: &str) -> bool {
+    if line.starts_with("processing file:") {
+        return true;
+    }
+    let Some((done, rest)) = line.split_once('/') else {
+        return false;
+    };
+    let total: String = rest.chars().take_while(char::is_ascii_digit).collect();
+    !done.is_empty()
+        && done.chars().all(|character| character.is_ascii_digit())
+        && !total.is_empty()
+        && rest[total.len()..]
+            .chars()
+            .next()
+            .is_none_or(char::is_whitespace)
+}
+
+fn knitr_error(mut message: String, file: Option<&str>, start: u32) -> CompileError {
     if message.is_empty() {
         message = "R code failed here.".to_owned();
     }
@@ -1644,11 +1761,16 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
     let mut errors: Vec<CompileError> = Vec::new();
     let mut yaml_file: Option<String> = None;
     let mut missing: Vec<char> = Vec::new();
+    let mut chunk_start = 0;
     let mut index = 0;
     while index < lines.len() && errors.len() < MAX_ERRORS {
         let line = lines[index].trim();
         index += 1;
         if line.is_empty() {
+            continue;
+        }
+        if knitr_progress(line) {
+            chunk_start = errors.len();
             continue;
         }
         if let Some(character) = unrepresentable_character(line) {
@@ -1669,11 +1791,29 @@ pub(crate) fn parse_quarto_log(log: &str) -> Vec<CompileError> {
             continue;
         }
         if let Some(found) = warning_line(line) {
-            errors.push(found);
+            if !output_dir_notice(&found.message) {
+                errors.push(found);
+            }
             continue;
         }
         if let Some((file, start)) = knitr_location(line) {
-            errors.push(knitr_error(&lines, &mut index, file.as_deref(), start));
+            let mut message = knitr_message(&lines, &mut index);
+            if message.is_empty() {
+                let (printed, kept): (Vec<_>, Vec<_>) = errors
+                    .split_off(chunk_start.min(errors.len()))
+                    .into_iter()
+                    .partition(|found| {
+                        found.kind == "error" && found.file.is_none() && found.line.is_none()
+                    });
+                errors.extend(kept);
+                message = printed
+                    .iter()
+                    .map(|found| found.message.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+            }
+            errors.push(knitr_error(message, file.as_deref(), start));
+            chunk_start = errors.len();
             continue;
         }
         if line.starts_with("An error occurred while executing the following cell") {
@@ -2082,6 +2222,50 @@ mod tests {
             "Error in loadNamespace(x) : there is no package called 'rmarkdown'\n",
         );
         assert_eq!(knitr[0].params["package"], "rmarkdown");
+        let unattributed = parse_quarto_log(
+            "processing file: main.qmd\n2/3 [unnamed-chunk-1]\nError in `library()`:\n! there is no package called 'praise'\nExecution halted\n",
+        );
+        assert!(
+            unattributed
+                .iter()
+                .all(|error| !error.params.contains_key("package")),
+            "{unattributed:?}"
+        );
+    }
+
+    #[test]
+    fn knitr_1_52_prints_the_error_before_quitting_from() {
+        let log = "processing file: main.qmd\n1/3                  \n2/3 [unnamed-chunk-1]\nError in `library()`:\n! there is no package called 'praise'\nBacktrace:\n    \u{2586}\n 1. \u{2514}\u{2500}base::library(praise)\n\nQuitting from main.qmd:6-9 [unnamed-chunk-1]\nExecution halted\nWARN: Error encountered when rendering files\n";
+        let errors = parse_quarto_log(log);
+        let failed: Vec<_> = errors
+            .iter()
+            .filter(|error| error.kind == "error")
+            .collect();
+        assert_eq!(failed.len(), 1, "{errors:?}");
+        assert_eq!(failed[0].code.as_deref(), Some(R_PACKAGE_CODE));
+        assert_eq!(failed[0].params["package"], "praise");
+        assert_eq!(failed[0].file.as_deref(), Some("main.qmd"));
+        assert_eq!(failed[0].line, Some(6));
+    }
+
+    #[test]
+    fn a_project_render_into_the_build_folder_raises_no_warning() {
+        let log = "[1/2] index.qmd\n[2/2] about.qmd\n\nWARN: Refusing to remove directory /home/u/.oleafly/linked/linked-1/build/site/site_libs since it is not a subdirectory of the main project directory.\nWARN: Quarto did not expect the path configuration being used in this project, and strange behavior may result.\nWARN: Something else worth reading.\nOutput created: ../../build/site/index.html\n";
+        let messages: Vec<_> = parse_quarto_log(log)
+            .into_iter()
+            .map(|error| error.message)
+            .collect();
+        assert_eq!(messages, ["Something else worth reading."]);
+    }
+
+    #[test]
+    fn knitr_progress_lines_are_told_apart_from_text() {
+        assert!(knitr_progress("2/3 [unnamed-chunk-1]"));
+        assert!(knitr_progress("1/3"));
+        assert!(knitr_progress("processing file: main.qmd"));
+        assert!(!knitr_progress("and/or"));
+        assert!(!knitr_progress("1/2x"));
+        assert!(!knitr_progress("/3"));
     }
 
     #[test]
@@ -2831,6 +3015,71 @@ mod tests {
             .filter(|arg| *arg == EMBED_RESOURCES)
             .count();
         assert_eq!(embedded, 1);
+    }
+
+    #[test]
+    fn a_typst_book_with_no_author_anywhere_gets_an_invisible_one() {
+        let book = Layout::new(&["_quarto.yml", "index.qmd", "parts/methods.qmd"]);
+        let write = |name: &str, text: &str| std::fs::write(book.root.join(name), text).unwrap();
+        let named = |format: &str| {
+            let mut spec = book.spec("parts/methods.qmd", format, false);
+            name_a_book_author(&mut spec, &book.root.join("parts/methods.qmd"), format, &[]);
+            spec.args
+                .windows(2)
+                .any(|pair| pair[0] == "-M" && pair[1] == BOOK_AUTHOR_PLACEHOLDER)
+        };
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nbook:\n  title: Smoke\n",
+        );
+        write("index.qmd", "# Preface\n");
+        assert!(named("typst"));
+        assert!(named("orange-book-typst"));
+        assert!(!named("pdf"));
+        assert!(!named("docx"));
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nbook:\n  author: \"\"\n",
+        );
+        assert!(named("typst"));
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nbook:\n  author: Ada\n",
+        );
+        assert!(!named("typst"));
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nauthor: [Ada, Bob]\n",
+        );
+        assert!(!named("typst"));
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nformat:\n  typst:\n    author: Ada\n",
+        );
+        assert!(!named("typst"));
+        assert!(!named("orange-book-typst"));
+        write("_quarto.yml", "project:\n  type: book\n");
+        write("index.qmd", "---\nauthor: Ada\n---\n# Preface\n");
+        assert!(!named("typst"));
+        write("index.qmd", "# Preface\n");
+        write(
+            "parts/methods.qmd",
+            "---\nauthor: Chapter Author\n---\n# Methods\n",
+        );
+        assert!(named("typst"));
+        write("_quarto-print.yml", "book:\n  author: Ada\n");
+        assert!(!named("typst"));
+        std::fs::remove_file(book.root.join("_quarto-print.yml")).unwrap();
+        write("_metadata.yml", "author: Ada\n");
+        assert!(!named("typst"));
+        std::fs::remove_file(book.root.join("_metadata.yml")).unwrap();
+        write(
+            "_quarto.yml",
+            "project:\n  type: book\nmetadata-files: [people.yml]\n",
+        );
+        assert!(!named("typst"));
+        write("_quarto.yml", "project:\n  type: book\n");
+        assert!(named("typst"));
     }
 
     #[test]

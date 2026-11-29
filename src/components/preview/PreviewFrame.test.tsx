@@ -122,6 +122,8 @@ describe("PreviewFrame", () => {
     post(frame, { type: PREVIEW_READY_MESSAGE });
     expect(sent).toHaveBeenLastCalledWith({ type: PREVIEW_APPEARANCE_MESSAGE, inverted: true }, ORIGIN);
     expect(frame).toHaveAttribute("data-inverted", "true");
+    expect(frame).toHaveClass("invert");
+    expect(frame).not.toHaveClass("hue-rotate-180");
     rerender(<PreviewFrame src={SRC} title={TITLE} inverted={false} />);
     expect(sent).toHaveBeenLastCalledWith({ type: PREVIEW_APPEARANCE_MESSAGE, inverted: false }, ORIGIN);
     expect(frame).not.toHaveAttribute("data-inverted");

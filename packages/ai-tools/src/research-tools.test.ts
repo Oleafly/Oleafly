@@ -24,6 +24,52 @@ describe("literature search and citation verification tools", () => {
     expect(res).toMatchObject({ records: [{ id: "openalex:W123" }] });
   });
 
+  it("literature_search returns whole JSON the chat can keep, however many papers came back", async () => {
+    const records = Array.from({ length: 60 }, (_, index) => ({
+      id: `openalex:W${index}`,
+      title: `Paper ${index}`,
+      authors: ["A. Author", "B. Author"],
+      abstract: "word ".repeat(400),
+    }));
+    searchLiterature.mockResolvedValue({ records, failures: [], cached: [] });
+    const tools = createResearchTools(host);
+    const res = (await tools.literature_search.execute({ query: "diffusion" })) as {
+      records: { id: string; abstract: string }[];
+      omitted: number;
+    };
+    expect(JSON.stringify(res).length).toBeLessThanOrEqual(11_000);
+    expect(JSON.stringify(res, null, 2).length).toBeLessThan(40_000);
+    expect(res.records[0].id).toBe("openalex:W0");
+    expect(res.records[0].abstract.length).toBeLessThanOrEqual(301);
+    expect(res.records.length + res.omitted).toBe(60);
+    expect(res.omitted).toBeGreaterThan(0);
+  });
+
+  it("literature_search keeps smaller papers after one too big to fit, and shortens long author lists", async () => {
+    const records = [
+      { id: "huge", title: "T".repeat(20_000) },
+      { id: "crowd", title: "Collaboration", authors: Array.from({ length: 3_000 }, (_, index) => `Author ${index}`) },
+      { id: "small", title: "Small" },
+    ];
+    searchLiterature.mockResolvedValue({ records, failures: [], cached: [] });
+    const tools = createResearchTools(host);
+    const res = (await tools.literature_search.execute({ query: "x" })) as {
+      records: { id: string; authors?: string[]; moreAuthors?: number }[];
+      omitted: number;
+    };
+    expect(res.records.map((record) => record.id)).toEqual(["crowd", "small"]);
+    expect(res.omitted).toBe(1);
+    expect(res.records[0].authors).toHaveLength(10);
+    expect(res.records[0].moreAuthors).toBe(2_990);
+  });
+
+  it("literature_search leaves a small result as it came", async () => {
+    const result = { records: [{ id: "openalex:W1", title: "Short", abstract: "Brief." }], failures: [], cached: [] };
+    searchLiterature.mockResolvedValue(result);
+    const tools = createResearchTools(host);
+    expect(await tools.literature_search.execute({ query: "x" })).toEqual(result);
+  });
+
   it("literature_search passes known sources only", async () => {
     searchLiterature.mockResolvedValue({ records: [], failures: [] });
     const tools = createResearchTools(host);

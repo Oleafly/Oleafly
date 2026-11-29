@@ -74,6 +74,7 @@ const NO_FLAGS = Object.fromEntries(CHECK_IDS.map((id) => [id, false])) as Check
 
 interface PreflightStore {
   report: PreflightReport | null;
+  sourceTexts: Readonly<Record<string, string>>;
   pageText: string[];
   running: boolean;
   showReader: boolean;
@@ -95,6 +96,7 @@ interface PreflightStore {
 
 export const usePreflightStore = create<PreflightStore>((set) => ({
   report: null,
+  sourceTexts: {},
   pageText: [],
   running: false,
   showReader: false,
@@ -112,7 +114,7 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
   setAnonymousReview: (anonymousReview) => set({ anonymousReview }),
   toggleReader: () => set((s) => ({ showReader: !s.showReader })),
   reset: () =>
-    set({ report: null, pageText: [], running: false, showReader: false, error: null, ran: NO_FLAGS, enabled: null, open: null, submissionProfile: null, anonymousReview: false }),
+    set({ report: null, sourceTexts: {}, pageText: [], running: false, showReader: false, error: null, ran: NO_FLAGS, enabled: null, open: null, submissionProfile: null, anonymousReview: false }),
 
   run: async () => {
     const seq = ++preflightSeq;
@@ -185,7 +187,12 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
         return { report, pageText: ex.pageText };
       };
       const produced = await produce();
-      if (produced) set({ report: produced.report, pageText: produced.pageText, running: false });
+      if (produced) {
+        const sourceTexts: Record<string, string> = {};
+        for (const file of common.project.files) if (file.content !== undefined) sourceTexts[file.path] = file.content;
+        if (files.files[path] !== undefined) sourceTexts[path] = source;
+        set({ report: produced.report, sourceTexts, pageText: produced.pageText, running: false });
+      }
     } catch (e) {
       if (!stale()) set({ running: false, error: String(e) });
       void logError("preflight", e);

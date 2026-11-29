@@ -22,7 +22,7 @@ import { FolderUnavailableBanner } from "@/components/layout/FolderUnavailableBa
 import { OpenedFolderBanners } from "@/components/open-folder/OpenedFolderBanners";
 import { CollabActivitySlot, CollabSyncPauseSlot, ShareDialogHost } from "@/components/collab/CollabSlots";
 import { ShellCommandsBanner } from "@/components/layout/ShellCommandsBanner";
-import { isNotebookEngine } from "@/lib/notebook-engines";
+import { codeExecutionNeed, isNotebookEngine } from "@/lib/notebook-engines";
 import { ZenSession } from "@/components/layout/ZenSession";
 import { ZenCompileCorner, ZenTitleStrip } from "@/components/layout/ZenChrome";
 import { OpenFolderKeeper } from "@/components/open-folder/OpenFolderKeeper";
@@ -294,7 +294,8 @@ function CodeExecutionSlot() {
   const blocked = useFilesStore(
     (state) => state.projectId !== null && isNotebookEngine(state.engine) && !state.engine.allow_shell_escape,
   );
-  if (!blocked) return null;
+  const notice = useCompileStore((state) => codeExecutionNeed(state.errors) !== null);
+  if (!blocked && !notice) return null;
   return (
     <Suspense fallback={null}>
       <CodeExecutionBanner />
@@ -1319,6 +1320,7 @@ function OpenCompileKeeper() {
           hasCurrentArtifact: isCompileCheckpointCurrent(
             compile.lastCompileCheckpoint,
           ),
+          notebook: isNotebookEngine(files.engine),
         },
         openCompileRetriesRef.current,
       );

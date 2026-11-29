@@ -96,6 +96,7 @@ vi.mock("@/lib/cross-window", () => ({
   notifyCompileSucceeded: mocks.notifyCompileSucceeded,
 }));
 
+import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
 import { APP_ERROR_PREFIX } from "@/lib/app-error";
 import { fingerprintCompileOutput } from "@/lib/compile-checkpoint";
@@ -343,10 +344,26 @@ describe("a compile that needs code to run", () => {
     const state = useCompileStore.getState();
     expect(state.status).toBe("error");
     expect(state.errors).toEqual([
-      { kind: "error", code: "notebook.code_needed", message, params: { engine: "Quarto" }, line: null, file: null, explanation: null },
+      {
+        kind: "error",
+        code: "notebook.code_needed",
+        message,
+        params: { engine: "Quarto" },
+        line: null,
+        file: null,
+        explanation: enShell.codeExecution.needed,
+      },
     ]);
-    expect(state.failureReason).toBe(message);
+    expect(state.failureReason).toBe(enShell.codeExecution.needed);
     expect(state.log).toContain(message);
+  });
+
+  it("says in the log why the document needs code, as the banner does", async () => {
+    mocks.compileProject.mockRejectedValue(appError("notebook.code_needed", { engine: "Quarto", reason: "extensions" }));
+    await useCompileStore.getState().recompile();
+    const state = useCompileStore.getState();
+    expect(state.errors[0]?.explanation).toBe(enShell.codeExecution.reasons.extensions);
+    expect(state.failureReason).toBe(enShell.codeExecution.reasons.extensions);
   });
 
   it("keeps other failures as the generic compile failure", async () => {

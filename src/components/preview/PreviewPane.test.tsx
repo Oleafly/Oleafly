@@ -207,6 +207,40 @@ describe("PreviewPane empty state", () => {
     fireEvent.click(within(unbuilt).getByRole("button"));
     expect(recompile).toHaveBeenCalledOnce();
   });
+
+  it("says a code-running web page hasn't been compiled while Auto compile is off", () => {
+    const engine = useFilesStore.getState().engine;
+    useFilesStore.setState({
+      mainDoc: "main.qmd",
+      engine: { ...engine, id: "quarto", allow_shell_escape: true, notebook_output: "html" },
+    } as never);
+    useCompileStore.setState({ autoCompile: false, htmlOutput: null } as never);
+    try {
+      render(<PreviewPane />);
+      const unbuilt = screen.getByTestId("preview-target-unbuilt");
+      expect(unbuilt).toHaveTextContent("main.qmd");
+      expect(screen.queryByTestId("html-output-panel")).not.toBeInTheDocument();
+      fireEvent.click(within(unbuilt).getByRole("button"));
+      expect(recompile).toHaveBeenCalledOnce();
+    } finally {
+      useFilesStore.setState({ mainDoc: "main.tex", engine });
+    }
+  });
+
+  it("leaves the logs of a failed build for the file that became the target", () => {
+    const attempt = (mainDocument: string) => ({
+      projectId: "preview-empty-fixture",
+      mainDocument,
+      projectRevision: 2,
+      requestGeneration: 1,
+    });
+    useCompileStore.setState({ status: "error", lastAttemptIdentity: attempt("main.tex") } as never);
+    render(<PreviewPane />);
+    expect(screen.queryByTestId("preview-target-unbuilt")).not.toBeInTheDocument();
+
+    act(() => useCompileStore.setState({ lastAttemptIdentity: attempt("chapter.tex") } as never));
+    expect(screen.getByTestId("preview-target-unbuilt")).toHaveTextContent("main.tex");
+  });
 });
 
 describe("PreviewPane zoom", () => {

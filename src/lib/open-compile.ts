@@ -53,6 +53,7 @@ export interface OpenCompileObservation {
   analysisProjectRevision: number;
   attempt: OpenCompileRequest | null;
   hasCurrentArtifact: boolean;
+  notebook: boolean;
 }
 
 export interface OpenCompileRetries {
@@ -89,6 +90,9 @@ export function settleOpenCompile(
     (attempt?.projectRevision === request.projectRevision ||
       observed.hasCurrentArtifact)
   ) {
+    return { compiled: true, retries: null };
+  }
+  if (sameOpen && observed.notebook && attempt?.projectRevision === request.projectRevision) {
     return { compiled: true, retries: null };
   }
   const startedSinceRequest =

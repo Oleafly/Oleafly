@@ -918,8 +918,7 @@ export function AcpAgentsTab({
       <Dialog open={reviewing} onOpenChange={(open) => { if (!open && !busy) setReview(null); }}>
         <DialogContent
           key={reviewKey}
-          className="z-[120] max-w-md"
-          overlayClassName="z-[120]"
+          className="max-w-md"
           closeDisabled={!!busy}
           onCloseAutoFocus={(event) => {
             event.preventDefault();

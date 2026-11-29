@@ -42,7 +42,9 @@ import {
   type OverleafLiveSettings,
   type OverleafSettingChoice,
 } from "@/lib/overleaf-live";
+import { analysisReasonText } from "@/lib/analysis/reason";
 import { useFilesStore } from "@/store/files";
+import { useProjectAnalysisStore } from "@/store/project-analysis";
 import { folderIsReadOnly, folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
 import type { SyncService } from "@/lib/tauri";
 import {
@@ -310,6 +312,24 @@ function LanguageRuntimeNotice() {
         {t(($) => $.intelligence.languageService.reloadApp)}
       </Button>
     </div>
+  );
+}
+
+function useLanguageServiceRefusal(): string | null {
+  return useProjectAnalysisStore((state) => {
+    const service = state.snapshot.languageService;
+    if (service.readiness !== "unavailable" || service.failure?.name !== "LanguageServiceExternalServerError") return null;
+    return analysisReasonText(service.reason ?? service.failure.reason) ?? service.failure.message;
+  });
+}
+
+function LanguageServiceRefusalNotice() {
+  const refusal = useLanguageServiceRefusal();
+  if (!refusal) return null;
+  return (
+    <p data-testid="language-service-unavailable" className="pt-3 text-[0.625rem] leading-relaxed text-muted-foreground/70">
+      {refusal}
+    </p>
   );
 }
 
@@ -714,6 +734,7 @@ export function ProjectInfoContent({
           <ProjectCodeSettings />
           <OverleafProjectSettings />
           <LanguageSetupNotice />
+          <LanguageServiceRefusalNotice />
           <LanguageRuntimeNotice />
         </>
       ) : (
@@ -729,6 +750,7 @@ export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingS
   const { t } = useTranslation(["common", "editor"]);
   const [snapshot, setSnapshot] = useState<ProjectInfoSnapshot | null>(null);
   const setupOffered = useLanguageServiceSetupOffer() !== null;
+  const refused = useLanguageServiceRefusal() !== null;
   const generationRef = useRef(0);
 
   const load = useCallback((open: boolean) => {
@@ -761,7 +783,7 @@ export function ProjectInfoButton({ surface }: Readonly<{ surface: ProofreadingS
       trigger={
         <span className="relative inline-flex">
           <Info className="size-4" />
-          {setupOffered ? (
+          {setupOffered || refused ? (
             <span
               data-testid="project-info-setup-marker"
               aria-hidden="true"

@@ -25,6 +25,14 @@ describe("lintLatexText: environments", () => {
     expect(d[0].message).toContain("Unclosed environment \\begin{document}");
   });
 
+  it("reports an environment left open at \\end{document} once, where it starts", () => {
+    const text = "\\begin{document}\n\\begin{itemize}\n\\item x\n\\end{document}";
+    const d = lintLatexText(text);
+    expect(d).toHaveLength(1);
+    expect(d[0].message).toContain("Unclosed environment \\begin{itemize}");
+    expect(d[0].from).toBe(text.indexOf("\\begin{itemize}"));
+  });
+
   it("flags an \\end with no matching \\begin", () => {
     const d = lintLatexText("hello\\end{document}");
     expect(d).toHaveLength(1);
@@ -43,6 +51,15 @@ describe("lintLatexText: labels", () => {
 
   it("allows distinct labels", () => {
     expect(lintLatexText("\\label{a}\\label{b}")).toHaveLength(0);
+  });
+
+  it("reads a label with braces inside it to its own closing brace", () => {
+    expect(lintLatexText("\\label{sec:{a}}")).toHaveLength(0);
+    expect(lintLatexText("\\section{I}\\label{sec:\\textit{a}}")).toHaveLength(0);
+    const twice = lintLatexText("\\label{sec:\\textit{a}} \\label{sec:\\textit{a}}");
+    expect(twice).toHaveLength(1);
+    expect(twice[0].message).toContain("Duplicate label");
+    expect(lintLatexText("\\label{a")[0].message).toContain("\\label");
   });
 });
 

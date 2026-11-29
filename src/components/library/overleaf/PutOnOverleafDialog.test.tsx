@@ -100,15 +100,18 @@ describe("PutOnOverleafDialog", () => {
 
   it("asks for a sign-in first when no account is signed in", async () => {
     api.overleafStatus.mockResolvedValue({ server: SERVER, signedIn: false, email: null, accounts: [] });
-    const openSettingsAt = vi.fn();
-    useSettingsStore.setState({ openSettingsAt });
+    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: null });
     const onClose = vi.fn();
     render(<PutOnOverleafDialog project={PROJECT} onClose={onClose} onDone={vi.fn()} />);
     expect(await screen.findByTestId("put-on-overleaf-signed-out")).toBeInTheDocument();
     expect(screen.queryByTestId("put-on-overleaf-submit")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open Settings" }));
     expect(onClose).toHaveBeenCalled();
-    expect(openSettingsAt).toHaveBeenCalledWith("integrations");
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "integrations",
+      settingsScrollTarget: "overleaf",
+    });
     expect(api.overleafCreateFromLocal).not.toHaveBeenCalled();
   });
 });

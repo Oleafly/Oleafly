@@ -22,7 +22,7 @@ import { logError } from "@/lib/log";
 import { zoteroLibraryBibtex, type ZoteroLibraryExport } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
 import { i18n } from "@/i18n";
-import { useSettingsStore } from "@/store/settings";
+import { openIntegrationSettings } from "@/lib/open-integration-settings";
 import { useZoteroConnectorStore } from "@/store/zotero-connector";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -277,11 +277,8 @@ export function ImportReferenceLibraryDialog({
   };
 
   const openZoteroSettings = () => {
-    const settings = useSettingsStore.getState();
-    settings.setSettingsInitialSection("integrations");
-    settings.setSettingsScrollTarget("zotero");
     onOpenChange(false);
-    settings.setSettingsOpen(true);
+    openIntegrationSettings("zotero");
   };
 
   return (

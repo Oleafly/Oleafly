@@ -37,6 +37,16 @@ describe("SettingsToggleRow", () => {
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("draws its switch with the design-system switch's theme tokens", () => {
+    const view = render(<SettingsToggleRow label={LABEL} checked={false} onChange={vi.fn()} />);
+    const track = screen.getByRole("switch", { name: LABEL }).querySelector("[data-state]");
+    expect(track).toHaveAttribute("data-state", "unchecked");
+    expect(track).toHaveClass("dark:data-[state=unchecked]:bg-card", "data-[state=checked]:bg-primary");
+    view.rerender(<SettingsToggleRow label={LABEL} checked onChange={vi.fn()} />);
+    expect(track).toHaveAttribute("data-state", "checked");
+    expect(track?.firstElementChild).toHaveAttribute("data-state", "checked");
+  });
+
   it("shows an adornment beside the label", () => {
     render(
       <SettingsToggleRow

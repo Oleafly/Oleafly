@@ -40,7 +40,6 @@ const SYNTAX: Readonly<Record<SnippetLanguage, CompletionSyntax>> = {
   typst: "typst",
   markdown: "markdown",
   bibtex: "bibtex",
-  notes: "generic",
 };
 
 const PLACE_LABEL: Readonly<Record<Place, EditorMessageKey>> = {

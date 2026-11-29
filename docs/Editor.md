@@ -306,7 +306,7 @@ the LaTeX one.
 
 ## Snippets
 
-One snippet library serves LaTeX, Typst, Markdown, BibTeX and Notes text.
+One snippet library serves LaTeX, Typst, Markdown and BibTeX.
 The slash menus, the `@` math shortcuts and the packs are snippets like the
 ones you write, so each one can be turned off, changed or restored in
 Settings > Snippets.

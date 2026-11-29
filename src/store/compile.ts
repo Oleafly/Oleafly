@@ -635,6 +635,14 @@ function dismissOwnedToast(toasts: Map<string, number>, projectId: string): void
   toast.dismiss(id);
 }
 
+function dismissLostTextOutside(projectId: string | null): void {
+  for (const owner of [...lostTextToasts.keys()]) {
+    if (owner === projectId) continue;
+    dismissOwnedToast(lostTextToasts, owner);
+    forgetOffer(owner, LOST_TEXT_SIGNATURE);
+  }
+}
+
 function isLatexmkProject(projectId: string): boolean {
   const files = useFilesStore.getState();
   return files.projectId === projectId && files.engine.id === "latexmk";
@@ -2309,7 +2317,7 @@ function codeNeededErrors(
   params: Record<string, string> = {},
 ): CompileError[] | null {
   if (code !== NOTEBOOK_CODE_NEEDED) return null;
-  return [{ kind: "error", code, message, params, line: null, file: null, explanation: null }];
+  return explainCodedCompileErrors([{ kind: "error", code, message, params, line: null, file: null, explanation: null }]);
 }
 
 function maybeOfferJapaneseSupport(ctx: CompileApplyContext, code: string, names: string | undefined): void {
@@ -2350,7 +2358,7 @@ function handleCompileException(ctx: CompileApplyContext, e: unknown): void {
       status: "error",
       phase: "idle",
       log: `${ctx.offlineNoticePrefix}Compile failed: ${message}`,
-      failureReason: codeNeeded ? message : failedWithReason,
+      failureReason: codeNeeded ? (codeNeeded[0].explanation ?? message) : failedWithReason,
       ...(codeNeeded ? { errors: codeNeeded } : {}),
     };
   });
@@ -2466,6 +2474,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     await interruptTypstLivePreview();
   },
   reset: () => {
+    dismissLostTextOutside(useFilesStore.getState().projectId);
     if (activeCompileIntent !== null || get().status === "compiling") {
       void cancelCompile().catch((error: unknown) => logError("stop compile", error));
     }

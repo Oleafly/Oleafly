@@ -38,9 +38,11 @@ export function visualHeadingSize(size: number): string {
   return `calc(1em + ${growth}em * ${visualVariable("--visual-heading-scale")})`;
 }
 
+export const VISUAL_MIN_SIDE_PADDING = "2.5rem";
+
 export function visualContentPadding(width: VisualTextWidth): string {
-  if (width === "full") return "0.75em 1.5em";
-  return `0.75em max(calc((100% - ${VISUAL_TEXT_WIDTH_VALUES[width]}) / 2), 6%)`;
+  if (width === "full") return `0.75em max(1.5em, ${VISUAL_MIN_SIDE_PADDING})`;
+  return `0.75em max(calc((100% - ${VISUAL_TEXT_WIDTH_VALUES[width]}) / 2), 6%, ${VISUAL_MIN_SIDE_PADDING})`;
 }
 
 export function visualTextWidthRules(selector: string): Record<string, { padding: string }> {

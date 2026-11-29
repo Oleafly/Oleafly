@@ -49,8 +49,7 @@ export function ComputeHostKeyDialog({
         closeDisabled={trusting}
         onEscapeKeyDown={(event) => trusting && event.preventDefault()}
         onPointerDownOutside={(event) => trusting && event.preventDefault()}
-        className="z-[120] sm:max-w-lg"
-        overlayClassName="z-[120]"
+        className="sm:max-w-lg"
         data-testid="compute-host-key-dialog"
       >
         <DialogHeader>

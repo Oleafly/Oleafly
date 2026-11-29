@@ -12,7 +12,6 @@ export const SAMPLE_PATH: Readonly<Record<SnippetLanguage, string>> = {
   typst: "snippet.typ",
   markdown: "snippet.md",
   bibtex: "snippet.bib",
-  notes: "snippet.md",
 };
 
 export function SnippetBodyEditor({

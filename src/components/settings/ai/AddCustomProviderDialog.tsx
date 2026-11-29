@@ -229,8 +229,6 @@ export function AddCustomProviderDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="z-[120]"
-        overlayClassName="z-[120]"
         onKeyDown={(event) => {
           if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
             event.preventDefault();

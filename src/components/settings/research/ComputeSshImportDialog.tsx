@@ -89,8 +89,7 @@ export function ComputeSshImportDialog({
         closeDisabled={busy}
         onEscapeKeyDown={(event) => busy && event.preventDefault()}
         onPointerDownOutside={(event) => busy && event.preventDefault()}
-        className="z-[120] max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-lg"
-        overlayClassName="z-[120]"
+        className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-lg"
         data-testid="compute-ssh-import-dialog"
       >
         <DialogHeader>

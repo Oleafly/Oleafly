@@ -102,7 +102,6 @@ describe("parseSnippetFile", () => {
   it.each([
     ["typst", ["typst"]],
     ["markdown, bibtex", ["markdown", "bibtex"]],
-    ["plaintext", ["notes"]],
     ["javascript,latex", ["latex"]],
   ])("maps the VS Code scope %s", (scope, languages) => {
     expect(only(JSON.stringify({ a: { prefix: "a", body: "x", scope } })).languages).toEqual(languages);

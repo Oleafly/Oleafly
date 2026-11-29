@@ -82,7 +82,7 @@ afterEach(() => {
 
 describe("OverleafBanners", () => {
   it("says the session is signed out and opens the sign-in settings", async () => {
-    const openSettingsAt = vi.spyOn(useSettingsStore.getState(), "openSettingsAt").mockImplementation(() => {});
+    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: null });
     useCollabLiveStore.setState({ status: { state: "signed_out" }, overleaf: LINK });
     render(<OverleafBanners />);
     const banner = screen.getByTestId("overleaf-signed-out-banner");
@@ -90,11 +90,15 @@ describe("OverleafBanners", () => {
       "You're signed out of latex.uni.edu, so this project isn't syncing. You can keep typing.",
     );
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(openSettingsAt).toHaveBeenCalledWith("integrations");
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "integrations",
+      settingsScrollTarget: "overleaf",
+    });
   });
 
   it("names the account the project belongs to when that account is signed out", async () => {
-    const openSettingsAt = vi.spyOn(useSettingsStore.getState(), "openSettingsAt").mockImplementation(() => {});
+    useSettingsStore.setState({ settingsOpen: false, settingsScrollTarget: null });
     useCollabLiveStore.setState({
       status: { state: "signed_out" },
       overleaf: { ...LINK, signedIn: false, account: { userId: "u-bea", email: "bea@lab.org" } },
@@ -104,7 +108,11 @@ describe("OverleafBanners", () => {
       "This project belongs to bea@lab.org on latex.uni.edu. That account isn't signed in",
     );
     await userEvent.click(screen.getByRole("button", { name: "Sign in as bea@lab.org" }));
-    expect(openSettingsAt).toHaveBeenCalledWith("integrations");
+    expect(useSettingsStore.getState()).toMatchObject({
+      settingsOpen: true,
+      settingsInitialSection: "integrations",
+      settingsScrollTarget: "overleaf",
+    });
   });
 
   it("shows nothing while the session is online", () => {

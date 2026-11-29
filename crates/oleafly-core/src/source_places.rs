@@ -1257,6 +1257,7 @@ struct Placing<'a> {
     before: &'a BuildBefore,
     sources: &'a Sources,
     bibliographies: &'a Bibliographies,
+    build_file_named: std::cell::Cell<bool>,
 }
 
 impl Placing<'_> {
@@ -1309,14 +1310,16 @@ impl Placing<'_> {
             }
             Outcome::Unplace => unplace(&mut diagnostics[index], card),
             Outcome::Damaged => {
-                if self.row_echoed(diagnostics, index) {
+                if self.row_echoed(diagnostics, index) || self.build_file_named.get() {
                     return true;
                 }
                 let written =
                     written_by_this_compile(self.folders, self.before, &diagnostics[index]);
                 unplace(&mut diagnostics[index], None);
-                card.into_iter()
-                    .for_each(|error| name_the_build_file(error, written));
+                if let Some(error) = card {
+                    name_the_build_file(error, written);
+                    self.build_file_named.set(true);
+                }
             }
         }
         false
@@ -1330,11 +1333,12 @@ impl Placing<'_> {
             Outcome::Unline => errors[index].line = None,
             Outcome::Unplace => unplace_card(&mut errors[index]),
             Outcome::Damaged => {
-                if self.card_echoed(errors, index) {
+                if self.card_echoed(errors, index) || self.build_file_named.get() {
                     return true;
                 }
                 let written = written_by_this_compile(self.folders, self.before, &row);
                 name_the_build_file(&mut errors[index], written);
+                self.build_file_named.set(true);
             }
         }
         false
@@ -1410,6 +1414,7 @@ pub fn place_in_sources(
         before,
         sources: &sources,
         bibliographies: &bibliographies,
+        build_file_named: std::cell::Cell::new(false),
     };
     let pairs = pair_cards(errors, diagnostics);
     let mut dropped_rows = HashSet::new();
@@ -1795,7 +1800,7 @@ mod tests {
             ),
         ];
         project.place("(./main.tex", &mut errors, &mut rows);
-        assert_eq!(at(&rows), [(None, None), (None, None)]);
+        assert_eq!(at(&rows), [(None, None)]);
         assert_eq!(errors.len(), 1);
         assert_eq!(
             (

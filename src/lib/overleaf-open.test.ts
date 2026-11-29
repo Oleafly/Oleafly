@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const stores = vi.hoisted(() => ({
   overleaf: { importSelected: vi.fn(), openLive: vi.fn() },
   files: { refreshProjects: vi.fn(async () => {}) },
+  openMainWhenItArrives: vi.fn(),
 }));
+
+vi.mock("@/lib/main-arrives-later", () => ({ openMainWhenItArrives: stores.openMainWhenItArrives }));
 
 vi.mock("@/store/overleaf-import", () => ({ useOverleafImportStore: { getState: () => stores.overleaf } }));
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => stores.files } }));
@@ -43,6 +46,8 @@ describe("opening an Overleaf project live", () => {
     expect(await openLiveAndRefresh("a", onOpened)).toBe("local-a");
     expect(stores.overleaf.openLive).toHaveBeenCalledWith("a");
     expect(onOpened).toHaveBeenCalledWith("local-a");
+    expect(stores.openMainWhenItArrives).toHaveBeenCalledWith("local-a");
+    expect(stores.openMainWhenItArrives.mock.invocationCallOrder[0]).toBeLessThan(onOpened.mock.invocationCallOrder[0]);
     expect(stores.files.refreshProjects.mock.invocationCallOrder[0]).toBeLessThan(onOpened.mock.invocationCallOrder[0]);
     expect(await openLiveAndRefresh("a")).toBe("local-a");
   });

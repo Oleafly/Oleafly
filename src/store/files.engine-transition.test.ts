@@ -29,6 +29,8 @@ const mocks = vi.hoisted(() => ({
   createFile: vi.fn(),
   importPathsIntoProject: vi.fn(),
   resetCompile: vi.fn(),
+  stopCompile: vi.fn(async () => {}),
+  compileBusy: false,
   mcpSetActiveProject: vi.fn(async () => {}),
   flushWysiwygPendingEdits: vi.fn(),
   invalidateWysiwygProjectSession: vi.fn(),
@@ -75,8 +77,9 @@ vi.mock("@/lib/toast", () => ({
 vi.mock("@/store/diff", () => ({ useDiffStore: { getState: () => ({ clearActiveDiff: vi.fn() }) } }));
 vi.mock("@/store/tab-order", () => ({ nextTabSeq: () => 1 }));
 vi.mock("@/store/compile", () => ({
+  compileIsBusy: () => mocks.compileBusy,
   useCompileStore: {
-    getState: () => ({ reset: mocks.resetCompile }),
+    getState: () => ({ reset: mocks.resetCompile, stopCompile: mocks.stopCompile }),
   },
 }));
 vi.mock("@/components/editor/wysiwyg/controller", () => ({
@@ -1658,6 +1661,38 @@ describe("project engine transition", () => {
     expect(useFilesStore.getState().mainDoc).toBe("main.typ");
     expect(useFilesStore.getState().engine).toEqual(typst);
     expect(useFilesStore.getState().engine.capabilities.supports_synctex).toBe(false);
+  });
+
+  it("stops a running compile before it switches the main document, so the switch never waits on it", async () => {
+    useFilesStore.setState({ projectId: "project", mainDoc: "main.tex", engine: LATEX_ENGINE, engineLoaded: true });
+    mocks.compileBusy = true;
+    mocks.stopCompile.mockClear();
+    mocks.setMainDocCmd.mockImplementation(async () => {
+      expect(mocks.stopCompile).toHaveBeenCalledOnce();
+      return { main_doc: "other.tex", engine: "latex" };
+    });
+    mocks.getProjectEngine.mockResolvedValue(LATEX_ENGINE);
+    try {
+      await useFilesStore.getState().setMainDoc("other.tex");
+    } finally {
+      mocks.compileBusy = false;
+    }
+    expect(mocks.setMainDocCmd).toHaveBeenCalledWith("project", "other.tex");
+    expect(useFilesStore.getState().mainDoc).toBe("other.tex");
+  });
+
+  it("leaves a running compile alone when the main document stays the same", async () => {
+    useFilesStore.setState({ projectId: "project", mainDoc: "main.tex", engine: LATEX_ENGINE, engineLoaded: true });
+    mocks.compileBusy = true;
+    mocks.stopCompile.mockClear();
+    mocks.setMainDocCmd.mockResolvedValue({ main_doc: "main.tex", engine: "latex" });
+    mocks.getProjectEngine.mockResolvedValue(LATEX_ENGINE);
+    try {
+      await useFilesStore.getState().setMainDoc("main.tex");
+    } finally {
+      mocks.compileBusy = false;
+    }
+    expect(mocks.stopCompile).not.toHaveBeenCalled();
   });
 
   it("does not apply a main document response after a project switch", async () => {

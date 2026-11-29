@@ -544,9 +544,11 @@ const NO_ERRORS: readonly CompileError[] = [];
 function errorText(message: string): string {
   return (message.split("\n")[0] ?? "")
     .trim()
-    .replace(/^LaTeX Error:\s*/, "")
-    .replace(/^((?:Package|Class|Module) \S+) Error:\s*/, "$1: ")
-    .replace(/\.$/, "");
+    .replace(/^!\s*/, "")
+    .replace(/^LaTeX(?: (?:Error|Warning))?:\s*/, "")
+    .replace(/^((?:Package|Class|Module) \S+) (?:Error|Warning):\s*/, "$1: ")
+    .replace(/ on input line \d+\.?$/, "")
+    .replace(/\.+$/, "");
 }
 
 interface ReportedError {

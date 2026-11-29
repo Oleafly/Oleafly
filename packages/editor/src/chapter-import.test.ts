@@ -157,6 +157,44 @@ The normal $\vectPsFcn{n}$ minimises $\argmin_x f$, as in \eqref{ps-fcn:eq:loss}
 `);
   });
 
+  it("reuses the name an earlier import of the same paper gave a clashing macro", () => {
+    const earlier = String.raw`\newcommand{\method}{PS-FCN}
+\newcommand{\vectPsFcn}[1]{\mathbf{#1}}
+`;
+    const base = input();
+    const plan = planChapterImport({
+      ...base,
+      slug: "ps-fcn2",
+      thesis: {
+        ...base.thesis,
+        files: [...base.thesis.files, { path: "chapters/ps-fcn/macros.tex", content: earlier }],
+        paths: [...base.thesis.paths, "chapters/ps-fcn", "chapters/ps-fcn/macros.tex"],
+      },
+    });
+    expect(plan.clashes.map((clash) => clash.renamed)).toEqual([String.raw`\vectPsFcn`]);
+    expect(written(plan, "chapters/ps-fcn2/macros.tex")).toBe(String.raw`\DeclareMathOperator*{\argmin}{arg\,min}
+`);
+    expect(written(plan, "chapters/ps-fcn2/sections/method.tex")).toContain(String.raw`$\vectPsFcn{n}$`);
+  });
+
+  it("gives a clashing macro a free name when the thesis already uses the usual one", () => {
+    const other = String.raw`\newcommand{\vectPsFcn}[1]{\vec{#1}}
+\newcommand{\vectPsFcnB}[1]{\hat{#1}}
+`;
+    const base = input();
+    const plan = planChapterImport({
+      ...base,
+      thesis: {
+        ...base.thesis,
+        files: [...base.thesis.files, { path: "chapters/other/macros.tex", content: other }],
+        paths: [...base.thesis.paths, "chapters/other", "chapters/other/macros.tex"],
+      },
+    });
+    expect(plan.clashes.map((clash) => clash.renamed)).toEqual([String.raw`\vectPsFcnC`]);
+    expect(written(plan, "chapters/ps-fcn/macros.tex")).toContain(String.raw`\newcommand{\vectPsFcnC}[1]{\mathbf{#1}}`);
+    expect(written(plan, "chapters/ps-fcn/sections/method.tex")).toContain(String.raw`$\vectPsFcnC{n}$`);
+  });
+
   it("keeps the thesis version of a clashing macro and leaves labels alone when asked", () => {
     const plan = planChapterImport(input({ clashes: { [String.raw`\vect`]: "keep" }, prefixLabels: false }));
     expect(plan.clashes.map((clash) => clash.choice)).toEqual(["keep"]);

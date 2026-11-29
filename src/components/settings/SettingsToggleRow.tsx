@@ -1,22 +1,13 @@
 import type { ReactNode } from "react";
 import { SettingsRow } from "@/components/settings/SettingsRow";
+import { SWITCH_THUMB, SWITCH_TRACK } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 export function SettingsSwitchIndicator({ checked }: Readonly<{ checked: boolean }>) {
+  const state = checked ? "checked" : "unchecked";
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-        checked ? "bg-primary" : "bg-zinc-300 dark:bg-zinc-600",
-      )}
-    >
-      <span
-        className={cn(
-          "pointer-events-none inline-block size-4 rounded-full bg-white shadow transition-transform",
-          checked ? "translate-x-4" : "translate-x-1",
-        )}
-      />
+    <span aria-hidden data-state={state} className={cn("relative", SWITCH_TRACK)}>
+      <span data-state={state} className={SWITCH_THUMB} />
     </span>
   );
 }

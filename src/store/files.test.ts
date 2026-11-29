@@ -103,6 +103,7 @@ vi.mock("@/store/diff", () => ({
 }));
 vi.mock("@/store/tab-order", () => ({ nextTabSeq: () => 1 }));
 vi.mock("@/store/compile", () => ({
+  compileIsBusy: () => false,
   useCompileStore: { getState: () => ({ reset: mocks.resetCompile }) },
 }));
 vi.mock("@/components/editor/wysiwyg/controller", () => ({
@@ -116,6 +117,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { ProjectMeta, ProjectStateChanged } from "@oleafly/backend-port";
 import { i18n } from "@/i18n";
 import { engineHintDismissed } from "@/store/engine-picker";
+import { openMainWhenItArrives } from "@/lib/main-arrives-later";
 import {
   collectOpenBuffersForCopy,
   detectDiskChange,
@@ -2230,6 +2232,69 @@ describe("an opened folder without its main document", () => {
     await useFilesStore.getState().openProject("paper");
     await settle();
     expect(mocks.readFileContent).toHaveBeenCalledWith("paper", "main.tex");
+  });
+});
+
+describe("a project opened live before its files arrive", () => {
+  it("opens the main document once the live session puts it in the folder, with no error first", async () => {
+    primeOpen(LATEX_ENGINE);
+    mocks.listFiles.mockResolvedValue([{ path: "project.json", is_dir: false }]);
+    openMainWhenItArrives("paper");
+    await useFilesStore.getState().openProject("paper");
+    await settle();
+    expect(mocks.readFileContent).not.toHaveBeenCalledWith("paper", "main.tex");
+    expect(mocks.toastErrorUnique).not.toHaveBeenCalled();
+    expect(useFilesStore.getState().activePath).toBeNull();
+
+    mocks.listFiles.mockResolvedValue([
+      { path: "project.json", is_dir: false },
+      { path: "main.tex", is_dir: false },
+    ]);
+    await useFilesStore.getState().refreshTree();
+    await settle();
+    expect(mocks.readFileContent).toHaveBeenCalledWith("paper", "main.tex");
+  });
+
+  it("stops waiting for the main document once you open another file", async () => {
+    primeOpen(LATEX_ENGINE);
+    mocks.listFiles.mockResolvedValue([
+      { path: "project.json", is_dir: false },
+      { path: "notes.tex", is_dir: false },
+    ]);
+    openMainWhenItArrives("paper");
+    await useFilesStore.getState().openProject("paper");
+    await settle();
+    await useFilesStore.getState().openFile("notes.tex");
+    mocks.readFileContent.mockClear();
+    mocks.listFiles.mockResolvedValue([
+      { path: "project.json", is_dir: false },
+      { path: "notes.tex", is_dir: false },
+      { path: "main.tex", is_dir: false },
+    ]);
+    await useFilesStore.getState().refreshTree();
+    await settle();
+    expect(mocks.readFileContent).not.toHaveBeenCalledWith("paper", "main.tex");
+  });
+
+  it("leaves a file already in front when the main document arrives later", async () => {
+    primeOpen(LATEX_ENGINE);
+    mocks.listFiles.mockResolvedValue([
+      { path: "project.json", is_dir: false },
+      { path: "notes.tex", is_dir: false },
+    ]);
+    openMainWhenItArrives("paper");
+    await useFilesStore.getState().openProject("paper");
+    await settle();
+    useFilesStore.setState({ activePath: "notes.tex" });
+    mocks.readFileContent.mockClear();
+    mocks.listFiles.mockResolvedValue([
+      { path: "project.json", is_dir: false },
+      { path: "notes.tex", is_dir: false },
+      { path: "main.tex", is_dir: false },
+    ]);
+    await useFilesStore.getState().refreshTree();
+    await settle();
+    expect(mocks.readFileContent).not.toHaveBeenCalledWith("paper", "main.tex");
   });
 });
 

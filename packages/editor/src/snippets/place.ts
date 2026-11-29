@@ -50,7 +50,6 @@ const LANGUAGE_SLOT: Readonly<Record<SnippetLanguage, number>> = {
   typst: 1,
   markdown: 2,
   bibtex: 3,
-  notes: 4,
 };
 
 const placeCache = new WeakMap<EditorState, Map<number, ResolvedPlace | null>>();

@@ -146,8 +146,7 @@ export default function AppPickerDialog({ open, onOpenChange, existing, onPick }
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
       <DialogContent
-        className="z-[120] max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-lg"
-        overlayClassName="z-[120]"
+        className="max-h-[calc(100vh-2rem)] overflow-hidden sm:max-w-lg"
         data-testid="desktop-apps-picker"
       >
         <DialogHeader>

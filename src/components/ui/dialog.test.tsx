@@ -55,6 +55,29 @@ describe("Dialog inside another modal", () => {
     expect(closeOuter).toHaveBeenCalledTimes(1);
   });
 
+  it("stacks above the modal it opens from, and at the normal level elsewhere", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Nested onCloseOuter={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Create skill" }));
+    const nested = await screen.findByRole("dialog", { name: "New skill" });
+    expect(nested).toHaveClass("z-[120]");
+    expect(nested.previousElementSibling).toHaveClass("z-[120]");
+    unmount();
+
+    render(
+      <Dialog open onOpenChange={vi.fn()}>
+        <DialogContent>
+          <DialogTitle>{"Alone"}</DialogTitle>
+          <DialogDescription>{"Not inside another modal"}</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    );
+    const alone = await screen.findByRole("dialog", { name: "Alone" });
+    expect(alone).toHaveClass("z-50");
+    expect(alone).not.toHaveClass("z-[120]");
+    expect(alone.previousElementSibling).toHaveClass("z-50");
+  });
+
   it("marks every kit modal with the shared modal surface", async () => {
     const user = userEvent.setup();
     render(<Nested onCloseOuter={vi.fn()} />);

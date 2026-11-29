@@ -9,6 +9,7 @@ import {
   overleafGitTokenStatus,
   overleafTokenPage,
 } from "@/lib/overleaf-sync";
+import { useOverleafSignedOut } from "@/lib/collab-live-bridge";
 import { logError } from "@/lib/log";
 import { serverHost } from "@/lib/overleaf-live";
 import { useTranslation } from "react-i18next";
@@ -34,10 +35,42 @@ export function OverleafSection() {
   const signing = useOverleafImportStore((state) => state.phase === "signing-in");
   const [adding, setAdding] = useState(false);
   const accountsKey = accountsOf(status);
+  const ended = useOverleafSignedOut();
+  const [signedInAgain, setSignedInAgain] = useState(false);
+  const endedHere =
+    !signedInAgain &&
+    status?.signedIn === true &&
+    ended.userId !== null &&
+    ended.server !== null &&
+    status.userId === ended.userId &&
+    serverHost(status.server) === serverHost(ended.server);
 
   useEffect(() => {
     void refreshStatus();
   }, [refreshStatus]);
+
+  useEffect(
+    () =>
+      useOverleafSignedOut.subscribe((now, before) => {
+        if (now.userId === before.userId) return;
+        setSignedInAgain(false);
+        void refreshStatus();
+      }),
+    [refreshStatus],
+  );
+
+  useEffect(() => {
+    if (signing) setSignedInAgain(true);
+  }, [signing]);
+
+  const signedInHere = () => {
+    setSignedInAgain(true);
+    void refreshStatus();
+  };
+
+  useEffect(() => {
+    if (endedHere && status) useOverleafImportStore.setState({ status: { ...status, signedIn: false } });
+  }, [endedHere, status]);
 
   useEffect(() => {
     if (accountsKey) setAdding(false);
@@ -75,7 +108,7 @@ export function OverleafSection() {
       {signedIn && adding ? (
         <div data-testid="overleaf-add-account-options" className="mt-3 space-y-4">
           <p className="text-xs text-muted-foreground">{t(($) => $.settings.integrations.overleaf.addAccountHint)}</p>
-          <SignInOptions server={current} onSignedIn={() => void refreshStatus()} />
+          <SignInOptions server={current} onSignedIn={signedInHere} />
           <Button variant="outline" size="sm" onClick={() => setAdding(false)}>
             {t(($) => $.common.actions.cancel)}
           </Button>
@@ -84,7 +117,7 @@ export function OverleafSection() {
       {signedIn ? null : (
         <div className="mt-1 space-y-4">
           <OverleafServerField disabled={signing} onChanged={() => void refreshStatus()} />
-          <SignInOptions server={current} onSignedIn={() => void refreshStatus()} />
+          <SignInOptions server={current} onSignedIn={signedInHere} />
         </div>
       )}
       <GitTokenField

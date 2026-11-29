@@ -199,8 +199,33 @@ interface PixelRect {
 
 type ReadPixels = (x: number, y: number, width: number, height: number) => ArrayLike<number>;
 
-function inkAt(pixels: ArrayLike<number>, index: number): boolean {
-  return pixels[index] < PAPER_LEVEL || pixels[index + 1] < PAPER_LEVEL || pixels[index + 2] < PAPER_LEVEL;
+const TINTED_PAPER_LEVEL = 200;
+const PAPER_TOLERANCE = 6;
+
+type Rgb = readonly [number, number, number];
+
+function inkAt(pixels: ArrayLike<number>, index: number, paper: Rgb | null): boolean {
+  const [red, green, blue] = [pixels[index], pixels[index + 1], pixels[index + 2]];
+  if (paper === null) return red < PAPER_LEVEL || green < PAPER_LEVEL || blue < PAPER_LEVEL;
+  return (
+    Math.abs(red - paper[0]) > PAPER_TOLERANCE ||
+    Math.abs(green - paper[1]) > PAPER_TOLERANCE ||
+    Math.abs(blue - paper[2]) > PAPER_TOLERANCE
+  );
+}
+
+function tintedPaper(pixels: ArrayLike<number>, indices: readonly number[]): Rgb | null {
+  const first = indices[0];
+  if (first === undefined) return null;
+  const paper: Rgb = [pixels[first], pixels[first + 1], pixels[first + 2]];
+  if (paper.some((level) => level < TINTED_PAPER_LEVEL) || paper.every((level) => level >= PAPER_LEVEL)) return null;
+  const even = indices.every(
+    (index) =>
+      Math.abs(pixels[index] - paper[0]) <= PAPER_TOLERANCE &&
+      Math.abs(pixels[index + 1] - paper[1]) <= PAPER_TOLERANCE &&
+      Math.abs(pixels[index + 2] - paper[2]) <= PAPER_TOLERANCE,
+  );
+  return even ? paper : null;
 }
 
 interface InkStrip {
@@ -208,26 +233,34 @@ interface InkStrip {
   readonly ink: readonly boolean[];
 }
 
-function inkColumns(read: ReadPixels, from: number, to: number, y: number, height: number): InkStrip {
+type OuterEdge = "first" | "last" | null;
+
+function stripInk(pixels: ArrayLike<number>, lines: readonly (readonly number[])[], outer: OuterEdge): boolean[] {
+  const blank = (line: readonly number[]) => line.every((index) => !inkAt(pixels, index, null));
+  const beyond = outer === "first" ? lines.slice(0, EDGE_SEARCH_PX) : lines.slice(-EDGE_SEARCH_PX);
+  const sample = outer === "first" ? lines[0] : lines.at(-1);
+  const paper = outer === null || !sample || beyond.some(blank) ? null : tintedPaper(pixels, sample);
+  return lines.map((line) => line.some((index) => inkAt(pixels, index, paper)));
+}
+
+function inkColumns(read: ReadPixels, from: number, to: number, y: number, height: number, outer: OuterEdge): InkStrip {
   const width = to - from;
   if (width <= 0 || height <= 0) return { from, ink: [] };
   const pixels = read(from, y, width, height);
-  const ink = Array.from({ length: width }, (_, column) => {
-    for (let row = 0; row < height; row += 1) if (inkAt(pixels, (row * width + column) * 4)) return true;
-    return false;
-  });
-  return { from, ink };
+  const lines = Array.from({ length: width }, (_, column) =>
+    Array.from({ length: height }, (_, row) => (row * width + column) * 4),
+  );
+  return { from, ink: stripInk(pixels, lines, outer) };
 }
 
-function inkRows(read: ReadPixels, from: number, to: number, x: number, width: number): InkStrip {
+function inkRows(read: ReadPixels, from: number, to: number, x: number, width: number, outer: OuterEdge): InkStrip {
   const height = to - from;
   if (width <= 0 || height <= 0) return { from, ink: [] };
   const pixels = read(x, from, width, height);
-  const ink = Array.from({ length: height }, (_, row) => {
-    for (let column = 0; column < width; column += 1) if (inkAt(pixels, (row * width + column) * 4)) return true;
-    return false;
-  });
-  return { from, ink };
+  const lines = Array.from({ length: height }, (_, row) =>
+    Array.from({ length: width }, (_, column) => (row * width + column) * 4),
+  );
+  return { from, ink: stripInk(pixels, lines, outer) };
 }
 
 function settleEdge(strip: InkStrip, edge: number, outward: 1 | -1): number {
@@ -246,13 +279,14 @@ function settleEdge(strip: InkStrip, edge: number, outward: 1 | -1): number {
 export function trimPaperEdges(rect: PixelRect, read: ReadPixels, size: { width: number; height: number }): PixelRect {
   const reach = EDGE_SEARCH_PX;
   const height = rect.bottom - rect.y;
-  const leftStrip = inkColumns(read, Math.max(0, rect.x - reach), Math.min(rect.right, rect.x + reach + 1), rect.y, height);
+  const outside = (room: number, edge: "first" | "last"): OuterEdge => (room >= reach ? edge : null);
+  const leftStrip = inkColumns(read, Math.max(0, rect.x - reach), Math.min(rect.right, rect.x + reach + 1), rect.y, height, outside(rect.x, "first"));
   const x = settleEdge(leftStrip, rect.x, -1);
-  const rightStrip = inkColumns(read, Math.max(x, rect.right - reach - 1), Math.min(size.width, rect.right + reach), rect.y, height);
+  const rightStrip = inkColumns(read, Math.max(x, rect.right - reach - 1), Math.min(size.width, rect.right + reach), rect.y, height, outside(size.width - rect.right, "last"));
   const right = settleEdge(rightStrip, rect.right, 1);
-  const topStrip = inkRows(read, Math.max(0, rect.y - reach), Math.min(rect.bottom, rect.y + reach + 1), x, right - x);
+  const topStrip = inkRows(read, Math.max(0, rect.y - reach), Math.min(rect.bottom, rect.y + reach + 1), x, right - x, outside(rect.y, "first"));
   const y = settleEdge(topStrip, rect.y, -1);
-  const bottomStrip = inkRows(read, Math.max(y, rect.bottom - reach - 1), Math.min(size.height, rect.bottom + reach), x, right - x);
+  const bottomStrip = inkRows(read, Math.max(y, rect.bottom - reach - 1), Math.min(size.height, rect.bottom + reach), x, right - x, outside(size.height - rect.bottom, "last"));
   const bottom = settleEdge(bottomStrip, rect.bottom, 1);
   return { x, y, right, bottom };
 }

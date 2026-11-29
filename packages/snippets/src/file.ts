@@ -27,7 +27,6 @@ const SCOPES: Readonly<Record<string, SnippetLanguage>> = {
   typst: "typst",
   markdown: "markdown",
   bibtex: "bibtex",
-  plaintext: "notes",
 };
 const ORDINARY_WORD = /^\p{Ll}+$/u;
 

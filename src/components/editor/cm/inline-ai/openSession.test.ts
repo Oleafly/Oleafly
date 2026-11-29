@@ -22,6 +22,23 @@ describe("resolveTargetRange", () => {
     expect(r).toMatchObject({ from: 0, to: 8 });
   });
 
+  it("leaves out the line break a whole-line selection ends with", () => {
+    const state = EditorState.create({ doc: "how\ncompletion\nworks", selection: { anchor: 4, head: 15 } });
+    expect(resolveTargetRange(state)).toEqual({ from: 4, to: 14, original: "completion" });
+    const twoLines = EditorState.create({ doc: "how\ncompletion\nworks", selection: { anchor: 0, head: 15 } });
+    expect(resolveTargetRange(twoLines)).toEqual({ from: 0, to: 14, original: "how\ncompletion" });
+  });
+
+  it("leaves out the blank lines a selected paragraph ends with", () => {
+    const state = EditorState.create({ doc: "one\ntwo\n\nthree", selection: { anchor: 0, head: 9 } });
+    expect(resolveTargetRange(state)).toEqual({ from: 0, to: 7, original: "one\ntwo" });
+  });
+
+  it("keeps a selection that ends inside a line as it is", () => {
+    const state = EditorState.create({ doc: "how\ncompletion", selection: { anchor: 4, head: 6 } });
+    expect(resolveTargetRange(state)).toEqual({ from: 4, to: 6, original: "co" });
+  });
+
   it("normalizes a backwards selection (head before anchor)", () => {
     const state = EditorState.create({ doc: "hello world", selection: { anchor: 5, head: 0 } });
     expect(resolveTargetRange(state)).toEqual({ from: 0, to: 5, original: "hello" });

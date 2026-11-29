@@ -69,6 +69,7 @@ import { notifyProjectFilesChanged } from "@/lib/cross-window";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { acquireEditorMutationLease, isEditorMutationLocked } from "@/lib/editor-mutation-lease";
 import { isBinaryProjectPath, isManagedProjectPath, isReadOnlyProjectPath } from "@/lib/project-paths";
+import { mainArrivesLater } from "@/lib/main-arrives-later";
 import { mainDocumentMissing } from "@/lib/main-document";
 import {
   projectFolderAvailable,
@@ -596,6 +597,8 @@ let fileReloadRevision = 0;
 let projectTransition: Promise<void> = Promise.resolve();
 let openSeq = 0;
 let mainDocSeq = 0;
+let awaitedMain: { readonly projectId: string; readonly path: string } | null = null;
+
 let projectsInFlight: Promise<ProjectInfo[]> | null = null;
 let fileOpenSeq = 0;
 let fileOpenEpoch = 0;
@@ -1368,8 +1371,14 @@ async function loadOpenedProject(
   if (engine.failure !== null) void logError("load document engine", engine.failure);
   await preloadBibliographies(id, tree, superseded, set);
   const mainDocument = meta.main_doc || "main.tex";
+  const later = mainArrivesLater(id);
+  awaitedMain = null;
   if (!mainDocumentMissing({ projectId: id, manifestHome, tree, mainDoc: mainDocument })) {
-    await get().openFile(mainDocument);
+    if (later && !listing.truncated && !tree.some((entry) => entry.path === mainDocument)) {
+      awaitedMain = { projectId: id, path: mainDocument };
+    } else {
+      await get().openFile(mainDocument);
+    }
   }
   if (superseded()) return;
   await activation;
@@ -1961,6 +1970,14 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
       return false;
     }
     set({ tree: listing.entries, treeTruncated: listing.truncated });
+    const awaited = awaitedMain;
+    if (
+      awaited?.projectId === projectId &&
+      get().activePath === null &&
+      listing.entries.some((entry) => entry.path === awaited.path)
+    ) {
+      void get().openFile(awaited.path);
+    }
     return true;
   },
 
@@ -1983,6 +2000,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
   openFile: async (path, options) => {
     const { projectId, files } = get();
     if (!projectId) return;
+    awaitedMain = null;
     if (path.endsWith("/")) return;
     const epoch = fileOpenEpoch;
     const key = fileOpenKey(projectId, path);
@@ -2773,6 +2791,11 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     const seq = ++mainDocSeq;
     const current = () => seq === mainDocSeq && get().projectId === projectId;
     const compileStore = import("@/store/compile");
+    if (path !== get().mainDoc) {
+      const { compileIsBusy, useCompileStore } = await compileStore;
+      if (compileIsBusy()) await useCompileStore.getState().stopCompile();
+      if (!current()) return;
+    }
     set({ engine: UNKNOWN_ENGINE, engineLoaded: false, engineError: null });
     let meta: Awaited<ReturnType<typeof setMainDocCmd>>;
     try {
