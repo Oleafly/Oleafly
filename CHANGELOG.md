@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.14] - 2026-11-28
 
+If Oleafly is helping with your research, a thesis or a course you teach, I'd really love to hear about it. Even a one-liner in [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502) makes my day 💚
+
 ### Thanks
 
 - Yuji Catadori ([@qgrav](https://github.com/qgrav)) for #484, "Support PhiTeX as a LaTeX engine".
