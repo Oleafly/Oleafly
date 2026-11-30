@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Upload } from "lucide-react";
 import type { ParsedSnippetFile, SnippetProblem } from "@oleafly/snippets";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FilePickerButton } from "@/components/ui/file-picker-button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,13 +90,11 @@ export function AddSnippetsDialog({ open, onOpenChange }: Readonly<{ open: boole
   const { t } = useTranslation(["settings"]);
   const packs = useSnippetStore((store) => store.packs);
   const disabled = useSnippetStore((store) => store.state.disabledCollections);
-  const input = useRef<HTMLInputElement>(null);
   const opened = useRef(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [packError, setPackError] = useState<string | null>(null);
 
-  const importFile = async (file: File | undefined) => {
-    if (!file) return;
+  const importFile = async (file: File) => {
     const session = opened.current;
     const show = (next: Outcome) => {
       if (opened.current === session) setOutcome(next);
@@ -143,21 +141,12 @@ export function AddSnippetsDialog({ open, onOpenChange }: Readonly<{ open: boole
           </TabsContent>
           <TabsContent value="import" className="space-y-3">
             <p className="text-sm text-muted-foreground">{t(($) => $.settings.snippets.addDialog.importIntro)}</p>
-            <Button type="button" variant="outline" size="sm" onClick={() => input.current?.click()}>
-              <Upload aria-hidden />
-              {t(($) => $.settings.snippets.addDialog.choose)}
-            </Button>
-            <input
-              ref={input}
-              className="sr-only"
-              type="file"
+            <FilePickerButton
               accept=".json,.code-snippets,application/json"
-              aria-label={t(($) => $.settings.snippets.addDialog.fileLabel)}
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                void importFile(file);
-              }}
+              icon={<Upload aria-hidden />}
+              label={t(($) => $.settings.snippets.addDialog.choose)}
+              inputLabel={t(($) => $.settings.snippets.addDialog.fileLabel)}
+              onFile={importFile}
             />
             {outcome ? <ImportOutcome outcome={outcome} /> : null}
           </TabsContent>

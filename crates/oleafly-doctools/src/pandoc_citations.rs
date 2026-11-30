@@ -5,8 +5,8 @@ pub const FILTER_NAME: &str = "export-references.lua";
 const FILTER: &str = include_str!("../resources/pandoc/export-references.lua");
 const DATA_NAME: &str = "export-references.tsv";
 
-const MAX_AUX_FILES: usize = 20;
-const MAX_AUX_BYTES: u64 = 1024 * 1024;
+const MAX_AUX_FILES: usize = 200;
+const MAX_AUX_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_ENTRY_BYTES: u64 = 64 * 1024;
 const MAX_BIBLIOGRAPHIES: usize = 16;
 const MAX_BIBLIOGRAPHY_BYTES: u64 = 32 * 1024 * 1024;
@@ -191,20 +191,18 @@ pub fn read_aux_records(build_dir: &Path, main_doc: &str) -> AuxRecords {
     let mut queue = std::collections::VecDeque::from([entry.clone()]);
     let mut seen = std::collections::HashSet::from([entry]);
     let mut budget = MAX_AUX_BYTES;
-    let mut files = 0;
     while let Some(name) = queue.pop_front() {
-        if files >= MAX_AUX_FILES || budget == 0 {
+        if budget == 0 {
             break;
         }
         let Some(text) = read_regular_file(&build_dir.join(&name), budget) else {
             continue;
         };
-        files += 1;
         budget = budget.saturating_sub(text.len() as u64);
         let mut found = AuxRecords::default();
         for child in parse_aux(&text, &mut found) {
             if let Some(child) = safe_aux_child(&child) {
-                if seen.insert(child.to_string()) {
+                if seen.len() < MAX_AUX_FILES && seen.insert(child.to_string()) {
                     queue.push_back(child.to_string());
                 }
             }
@@ -1070,25 +1068,39 @@ mod tests {
         assert_eq!(records.bibcites["jones2021"], "2");
     }
 
-    #[test]
-    fn aux_numbers_come_only_from_this_documents_compile() {
+    fn aux_build<N: AsRef<Path>, T: AsRef<[u8]>>(
+        main_doc: &str,
+        files: impl IntoIterator<Item = (N, T)>,
+    ) -> tempfile::TempDir {
         let build = tempfile::tempdir().unwrap();
         std::fs::write(
             build.path().join(oleafly_core::engine_spec::ENTRY_TEX),
-            "\\input{\\detokenize{paper/main.tex}}\n",
+            format!("\\input{{\\detokenize{{{main_doc}}}}}\n"),
         )
         .unwrap();
-        std::fs::write(
-            build.path().join("_oleafly_entry.aux"),
-            "\\newlabel{a}{{1}{1}}\n\\@input{ch/one.aux}\n\\@input{../escape.aux}\n",
-        )
-        .unwrap();
-        std::fs::create_dir_all(build.path().join("ch")).unwrap();
-        std::fs::write(
-            build.path().join("ch/one.aux"),
-            "\\newlabel{b}{{2}{2}}\n\\newlabel{a}{{9}{9}}\n",
-        )
-        .unwrap();
+        for (name, text) in files {
+            let path = build.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        build
+    }
+
+    #[test]
+    fn aux_numbers_come_only_from_this_documents_compile() {
+        let build = aux_build(
+            "paper/main.tex",
+            [
+                (
+                    "_oleafly_entry.aux",
+                    "\\newlabel{a}{{1}{1}}\n\\@input{ch/one.aux}\n\\@input{../escape.aux}\n",
+                ),
+                (
+                    "ch/one.aux",
+                    "\\newlabel{b}{{2}{2}}\n\\newlabel{a}{{9}{9}}\n",
+                ),
+            ],
+        );
 
         let records = read_aux_records(build.path(), "paper/main.tex");
         assert_eq!(records.labels["a"].number, "1");
@@ -1096,6 +1108,110 @@ mod tests {
         assert!(read_aux_records(build.path(), "other.tex")
             .labels
             .is_empty());
+    }
+
+    #[test]
+    fn a_long_book_numbers_the_equations_of_every_included_chapter() {
+        let mut files: Vec<(String, String)> = (1..=30)
+            .map(|chapter| {
+                let labels = (1..=7)
+                    .map(|n| {
+                        format!(
+                            "\\newlabel{{eq:{chapter}-{n}}}{{{{{chapter}.{n}}}{{1}}{{}}{{equation.{chapter}.{n}}}{{}}}}\n"
+                        )
+                    })
+                    .collect();
+                (format!("chapters/{chapter:02}.aux"), labels)
+            })
+            .collect();
+        let entry = files
+            .iter()
+            .map(|(name, _)| format!("\\@input{{{name}}}\n"))
+            .collect();
+        files.push(("_oleafly_entry.aux".into(), entry));
+        let build = aux_build("main.tex", files);
+
+        let records = read_aux_records(build.path(), "main.tex");
+        assert_eq!(records.labels.len(), 30 * 7);
+        assert_eq!(
+            records.labels["eq:30-7"],
+            AuxLabel {
+                number: "30.7".into(),
+                kind: "equation".into()
+            }
+        );
+    }
+
+    #[test]
+    fn aux_reading_stops_at_its_file_and_byte_limits() {
+        let mut names: String = (2..MAX_AUX_FILES)
+            .map(|n| format!("\\@input{{chapters/missing-{n}.aux}}\n"))
+            .collect();
+        names.insert_str(0, "\\newlabel{first}{{1}{1}}\n");
+        names.push_str("\\@input{chapters/last.aux}\n\\@input{chapters/late.aux}\n");
+        let build = aux_build(
+            "main.tex",
+            [
+                ("_oleafly_entry.aux", names),
+                ("chapters/last.aux", "\\newlabel{last}{{2}{2}}\n".into()),
+                ("chapters/late.aux", "\\newlabel{late}{{3}{3}}\n".into()),
+            ],
+        );
+        let records = read_aux_records(build.path(), "main.tex");
+        assert_eq!(records.labels.keys().collect::<Vec<_>>(), ["first", "last"]);
+
+        let large = format!(
+            "\\newlabel{{first}}{{{{1}}{{1}}}}\n{}\n\\newlabel{{past}}{{{{1}}{{1}}}}\n",
+            "%".repeat(MAX_AUX_BYTES as usize)
+        );
+        let build = aux_build("main.tex", [("_oleafly_entry.aux", large)]);
+        let records = read_aux_records(build.path(), "main.tex");
+        assert_eq!(records.labels.keys().collect::<Vec<_>>(), ["first"]);
+    }
+
+    #[test]
+    fn aux_reading_shares_one_byte_budget_across_files() {
+        let half = (MAX_AUX_BYTES / 2) as usize;
+        let build = aux_build(
+            "main.tex",
+            [
+                (
+                    "_oleafly_entry.aux".to_string(),
+                    format!(
+                        "\\newlabel{{a}}{{{{1}}{{1}}}}\n{}\n\\@input{{chapters/big.aux}}\n",
+                        "%".repeat(half)
+                    ),
+                ),
+                (
+                    "chapters/big.aux".to_string(),
+                    format!(
+                        "\\newlabel{{b}}{{{{2}}{{2}}}}\n{}\n\\newlabel{{c}}{{{{3}}{{3}}}}\n",
+                        "%".repeat(half + 1024)
+                    ),
+                ),
+            ],
+        );
+        let records = read_aux_records(build.path(), "main.tex");
+        assert_eq!(records.labels.keys().collect::<Vec<_>>(), ["a", "b"]);
+
+        let chapters = 30;
+        let mut entry = String::new();
+        let mut files = Vec::new();
+        for chapter in 1..=chapters {
+            entry.push_str(&format!("\\@input{{chapters/{chapter:02}.aux}}\n"));
+            files.push((
+                format!("chapters/{chapter:02}.aux"),
+                format!(
+                    "{}\n\\newlabel{{ch:{chapter:02}}}{{{{{chapter}}}{{1}}}}\n",
+                    "%".repeat(100 * 1024)
+                ),
+            ));
+        }
+        files.push(("_oleafly_entry.aux".to_string(), entry));
+        let build = aux_build("main.tex", files);
+        let records = read_aux_records(build.path(), "main.tex");
+        assert_eq!(records.labels.len(), chapters);
+        assert_eq!(records.labels["ch:30"].number, "30");
     }
 
     #[test]

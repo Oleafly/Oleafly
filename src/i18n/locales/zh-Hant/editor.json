@@ -1886,7 +1886,7 @@
     "unreadable": "無法讀取此白板。檔案可能已損毀，或不是 Excalidraw 繪圖。"
   },
   "chapterImport": {
-    "title": "從其他專案加入一章",
+    "title": "從專案或 Word 文件加入一章",
     "description": "將一篇論文作為一章複製到這篇學位論文中。在你按下「加入這一章」之前，不會寫入任何內容。",
     "paper": "論文",
     "choosePaper": "選擇專案",
@@ -1895,6 +1895,9 @@
     "folderHint": "檔案會放在 {{root}}。",
     "loading": "正在讀取專案…",
     "loadFailed": "無法讀取該專案。",
+    "fromWord": "選擇 Word 文件",
+    "converting": "正在轉換 Word 文件…",
+    "wordFailed": "無法轉換該 Word 文件。",
     "blockers": {
       "slug": "資料夾名稱請使用英文字母、數字、連字號或底線。",
       "exists": "{{root}} 已經存在。請選擇其他資料夾名稱。",

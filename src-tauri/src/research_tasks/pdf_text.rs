@@ -1,26 +1,20 @@
-//! PDF text for `read_paper` from the main window's pdf.js, which handles
-//! more PDFs than the Rust extractor. The task asks the window by token, the
-//! window fetches the bytes and answers with one string per page. When no
-//! window answers in time, `read_paper` falls back to the Rust extractor.
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use oleafly_research::literature::paper::PdfTextExtractor;
+use oleafly_research::literature::paper::{self, PdfText, PdfTextExtractor};
 use rand::RngCore;
 use tauri::{Emitter, Manager};
 use tokio::sync::oneshot;
 
 const MAIN_WINDOW: &str = "main";
 const ANSWER_WITHIN: Duration = Duration::from_secs(60);
-const MAX_PDF_BYTES: u64 = 100 * 1024 * 1024;
-const MAX_PAGES: usize = 2_000;
 const UNKNOWN_REQUEST: &str = "This PDF request has ended.";
 
 struct Pending {
     path: PathBuf,
-    reply: oneshot::Sender<Result<Vec<String>, String>>,
+    reply: oneshot::Sender<Result<PdfText, String>>,
 }
 
 fn pending() -> &'static Mutex<HashMap<String, Pending>> {
@@ -54,7 +48,7 @@ pub(crate) struct AppPdfText {
 
 #[async_trait::async_trait]
 impl PdfTextExtractor for AppPdfText {
-    async fn pages(&self, pdf: PathBuf) -> Result<Vec<String>, String> {
+    async fn pages(&self, pdf: PathBuf) -> Result<PdfText, String> {
         if self.app.get_webview_window(MAIN_WINDOW).is_none() {
             return Err("No Oleafly window is open to read the PDF.".into());
         }
@@ -87,10 +81,8 @@ pub async fn research_pdf_text_fetch(token: String) -> Result<tauri::ipc::Respon
         let size = std::fs::metadata(&path)
             .map_err(|error| error.to_string())?
             .len();
-        if size > MAX_PDF_BYTES {
-            return Err(
-                "This PDF is larger than 100 MB. Extract the pages you need first.".to_string(),
-            );
+        if size > paper::MAX_LOCAL_BYTES {
+            return Err(paper::TOO_LARGE_LOCAL.to_string());
         }
         std::fs::read(&path).map_err(|error| error.to_string())
     })
@@ -103,13 +95,17 @@ pub async fn research_pdf_text_fetch(token: String) -> Result<tauri::ipc::Respon
 pub fn research_pdf_text_result(
     token: String,
     pages: Option<Vec<String>>,
+    page_count: Option<usize>,
     error: Option<String>,
 ) -> Result<(), String> {
     let pending = lock(pending()).remove(&token).ok_or(UNKNOWN_REQUEST)?;
     let result = match (pages, error) {
         (Some(mut pages), None) => {
-            pages.truncate(MAX_PAGES);
-            Ok(pages)
+            pages.truncate(paper::MAX_PAGES);
+            Ok(PdfText {
+                page_count: page_count.unwrap_or(0).max(pages.len()),
+                pages,
+            })
         }
         (_, Some(error)) => Err(error.chars().take(500).collect()),
         (None, None) => Err("The window returned no text.".into()),
@@ -132,10 +128,23 @@ mod tests {
                 reply,
             },
         );
-        research_pdf_text_result("token-a".into(), Some(vec!["page one".into()]), None).unwrap();
-        assert_eq!(answer.await.unwrap(), Ok(vec!["page one".to_string()]));
+        research_pdf_text_result(
+            "token-a".into(),
+            Some(vec!["page one".into()]),
+            Some(450),
+            None,
+        )
+        .unwrap();
         assert_eq!(
-            research_pdf_text_result("token-a".into(), None, Some("late".into())).unwrap_err(),
+            answer.await.unwrap(),
+            Ok(PdfText {
+                pages: vec!["page one".to_string()],
+                page_count: 450,
+            })
+        );
+        assert_eq!(
+            research_pdf_text_result("token-a".into(), None, None, Some("late".into()))
+                .unwrap_err(),
             UNKNOWN_REQUEST
         );
     }
@@ -152,6 +161,7 @@ mod tests {
         );
         research_pdf_text_result(
             "token-b".into(),
+            None,
             None,
             Some("Invalid PDF structure.".into()),
         )

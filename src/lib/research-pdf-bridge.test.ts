@@ -28,8 +28,18 @@ describe("research PDF bridge", () => {
     expect(invoke).toHaveBeenCalledWith("research_pdf_text_result", {
       token: "t1",
       pages: ["one", "two"],
+      pageCount: 2,
       error: null,
     });
+  });
+
+  it("sends the page count of a PDF longer than the pages it read", async () => {
+    invoke.mockImplementation(async (command: string) =>
+      command === "research_pdf_text_fetch" ? new Uint8Array([37, 80, 68, 70]).buffer : undefined,
+    );
+    extractPdfText.mockResolvedValue({ pages: ["one", "two"], numPages: 2_500 });
+    await answerPdfTextRequest("t4");
+    expect(invoke).toHaveBeenCalledWith("research_pdf_text_result", { token: "t4", pages: ["one", "two"], pageCount: 2_500, error: null });
   });
 
   it("reports an extraction failure instead of hanging", async () => {
@@ -89,7 +99,7 @@ describe("research PDF bridge", () => {
 
     expect(invoke.mock.calls).toEqual([
       ["research_pdf_text_fetch", { token: "t5" }],
-      ["research_pdf_text_result", { token: "t5", pages: ["one"], error: null }],
+      ["research_pdf_text_result", { token: "t5", pages: ["one"], pageCount: 1, error: null }],
       ["research_pdf_text_result", { token: "t5", pages: null, error: "The task stopped waiting." }],
     ]);
   });
@@ -111,6 +121,7 @@ describe("research PDF bridge", () => {
       expect(invoke).toHaveBeenCalledWith("research_pdf_text_result", {
         token: "t6",
         pages: ["page one"],
+        pageCount: 1,
         error: null,
       }),
     );

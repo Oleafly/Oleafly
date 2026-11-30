@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
+- The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
+
+### Fixed
+
+- Export as Word left equation references in the later chapters of a long book as raw labels, like "Equation (eq:20-5)", because it read the numbers from only 20 of the build's files. It now reads up to 200.
+- Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
+
 ## [0.4.14] - 2026-11-28
 
 If Oleafly is helping with your research, a thesis or a course you teach, I'd really love to hear about it. Even a one-liner in [Who's using Oleafly?](https://github.com/Oleafly/Oleafly/discussions/502) makes my day 💚

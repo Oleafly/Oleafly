@@ -410,7 +410,7 @@
     },
     "addChapterFromProject": {
       "keywords": "praca rozdział artykuł importuj scal kopiuj projekt",
-      "label": "Dodaj rozdział z innego projektu"
+      "label": "Dodaj rozdział z projektu lub dokumentu Word"
     },
     "insertSnippet": {
       "keywords": "fragmenty snippety snippets szablony wyzwalacze przeglądaj wstaw",

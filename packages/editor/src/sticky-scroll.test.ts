@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { openSearchPanel } from "@codemirror/search";
@@ -8,7 +8,7 @@ import { vscodeSearch } from "./search-panel";
 import { syntaxTree } from "@codemirror/language";
 import { stickyScroll } from "./sticky-scroll";
 import { typstStickySource } from "./sticky-structure";
-import { typstLanguage } from "./typst";
+import { loadTypstParser, typstLanguage } from "./typst";
 import { englishEditorMessage } from "./test-messages";
 import { EDITOR_LINE_HEIGHT_CSS } from "./theme";
 
@@ -73,6 +73,10 @@ function withRangeGeometry() {
     },
   };
 }
+
+beforeAll(async () => {
+  await loadTypstParser();
+});
 
 describe("stickyScroll", () => {
   it("mounts an overlay into the editor and removes it on destroy", () => {

@@ -1934,7 +1934,7 @@
     "unreadable": "Impossible de lire ce tableau blanc. Le fichier est peut-être endommagé, ou ce n'est pas un dessin Excalidraw."
   },
   "chapterImport": {
-    "title": "Ajouter un chapitre depuis un autre projet",
+    "title": "Ajouter un chapitre depuis un projet ou un document Word",
     "description": "Copiez un article dans cette thèse comme chapitre. Rien n'est écrit tant que vous n'avez pas choisi Ajouter le chapitre.",
     "paper": "Article",
     "choosePaper": "Choisir un projet",
@@ -1943,6 +1943,9 @@
     "folderHint": "Les fichiers sont placés dans {{root}}.",
     "loading": "Lecture du projet…",
     "loadFailed": "Impossible de lire le projet.",
+    "fromWord": "Choisir un document Word",
+    "converting": "Conversion du document Word…",
+    "wordFailed": "Impossible de convertir le document Word.",
     "blockers": {
       "slug": "Utilisez des lettres, des chiffres, des traits d'union ou des tirets bas dans le nom du dossier.",
       "exists": "{{root}} existe déjà. Choisissez un autre nom de dossier.",

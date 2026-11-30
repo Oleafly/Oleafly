@@ -8,7 +8,7 @@ import {
 import { emitTable, readTableRowsFromBytes } from "@/features/table-import";
 import { mermaidToFletcher, mermaidToTikz } from "@/features/mermaid-to-tikz";
 import { CONVERTED_MAIN_FILE, flattenLatexInputs, typstSupportFiles } from "@/features/arxiv-typst";
-import type { ConverterToolId } from "@/lib/converter-types";
+import { type ConverterToolId, WORD_ACCEPT } from "@/lib/converter-types";
 import { i18n } from "@/i18n";
 import { bytesToBase64 } from "@/lib/base64";
 import { readImageInput } from "@/features/tools-ai/image-input";
@@ -113,7 +113,6 @@ Oleafly,0.95,9.8`;
 const SPREADSHEET_ACCEPT = ".xlsx,.xls,.csv,.tsv,text/csv,text/tab-separated-values";
 const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp";
 const ARXIV_ACCEPT = ".gz,.tgz,.tar.gz,application/gzip";
-const WORD_ACCEPT = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const WORD_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 const TYPST_EXAMPLE = `= A compact example

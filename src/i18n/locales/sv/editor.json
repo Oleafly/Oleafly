@@ -1910,7 +1910,7 @@
     "unreadable": "Den här whiteboarden kunde inte läsas. Filen kan vara skadad, eller så är den inte en Excalidraw-teckning."
   },
   "chapterImport": {
-    "title": "Lägg till ett kapitel från ett annat projekt",
+    "title": "Lägg till ett kapitel från ett projekt eller ett Word-dokument",
     "description": "Kopiera en artikel in i den här avhandlingen som ett kapitel. Ingenting skrivs förrän du väljer Lägg till kapitel.",
     "paper": "Artikel",
     "choosePaper": "Välj ett projekt",
@@ -1919,6 +1919,9 @@
     "folderHint": "Filerna läggs i {{root}}.",
     "loading": "Läser projektet…",
     "loadFailed": "Det gick inte att läsa projektet.",
+    "fromWord": "Välj ett Word-dokument",
+    "converting": "Konverterar Word-dokumentet…",
+    "wordFailed": "Det gick inte att konvertera Word-dokumentet.",
     "blockers": {
       "slug": "Använd bokstäver, siffror, bindestreck eller understreck i mappnamnet.",
       "exists": "{{root}} finns redan. Välj ett annat mappnamn.",

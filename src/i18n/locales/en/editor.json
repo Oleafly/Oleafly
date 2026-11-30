@@ -1910,7 +1910,7 @@
     "unreadable": "This whiteboard couldn't be read. The file may be damaged, or it isn't an Excalidraw drawing."
   },
   "chapterImport": {
-    "title": "Add a chapter from another project",
+    "title": "Add a chapter from a project or Word document",
     "description": "Copy a paper into this thesis as a chapter. Nothing is written until you choose Add chapter.",
     "paper": "Paper",
     "choosePaper": "Choose a project",
@@ -1919,6 +1919,9 @@
     "folderHint": "Files go in {{root}}.",
     "loading": "Reading the project…",
     "loadFailed": "Could not read the project.",
+    "fromWord": "Choose a Word document",
+    "converting": "Converting the Word document…",
+    "wordFailed": "Could not convert the Word document.",
     "blockers": {
       "slug": "Use letters, numbers, hyphens or underscores in the folder name.",
       "exists": "{{root}} already exists. Choose another folder name.",

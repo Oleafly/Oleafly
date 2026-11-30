@@ -1241,6 +1241,7 @@ async fn native_agent_tool(
     project_id: &str,
     name: &str,
     arguments_json: &str,
+    pdf: Option<&dyn oleafly_research::literature::paper::PdfTextExtractor>,
 ) -> Option<oleafly_agent::ToolOutput> {
     if !crate::mcp::native::handles_for_agent(name) {
         return None;
@@ -1249,7 +1250,7 @@ async fn native_agent_tool(
         Ok(value) => value,
         Err(_) => return Some(tool_error("the tool arguments were not valid JSON")),
     };
-    match crate::mcp::native::call(project_id, name, &arguments).await {
+    match crate::mcp::native::call(project_id, name, &arguments, pdf).await {
         Ok(outcome) => Some(oleafly_agent::ToolOutput::text(unwrap_mcp_text(
             &outcome.result,
         ))),
@@ -1335,7 +1336,11 @@ fn composite_tool_runner(
                         );
                     }
                 }
-                if let Some(output) = native_agent_tool(project, &call.name, &call.arguments).await
+                let pdf = crate::research_tasks::pdf_text::AppPdfText {
+                    app: handle.clone(),
+                };
+                if let Some(output) =
+                    native_agent_tool(project, &call.name, &call.arguments, Some(&pdf)).await
                 {
                     return output;
                 }

@@ -407,7 +407,7 @@
     },
     "addChapterFromProject": {
       "keywords": "学位論文 章 論文 インポート 統合 コピー プロジェクト",
-      "label": "別のプロジェクトから章を追加"
+      "label": "プロジェクトまたは Word 文書から章を追加"
     },
     "insertSnippet": {
       "keywords": "スニペット snippets テンプレート トリガー 一覧 参照 挿入",

@@ -410,7 +410,7 @@
     },
     "addChapterFromProject": {
       "keywords": "диссертация глава статья импорт слияние копировать проект thesis chapter paper import merge copy project",
-      "label": "Добавить главу из другого проекта"
+      "label": "Добавить главу из проекта или документа Word"
     },
     "insertSnippet": {
       "keywords": "фрагменты сниппеты snippets шаблоны триггеры обзор вставить",

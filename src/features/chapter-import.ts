@@ -1,4 +1,5 @@
 import type { ChapterImportPlan, ChapterSourceFile } from "@oleafly/editor/chapter-import";
+import { withoutExtension } from "@oleafly/editor/file-references";
 import type { FileEntry } from "@oleafly/backend-port";
 import { notifyProjectFilesChanged } from "@/lib/cross-window";
 import { eachInOrder } from "@/lib/each-in-order";
@@ -24,11 +25,11 @@ export interface ThesisSnapshot {
 }
 
 export interface PaperSnapshot {
-  readonly projectId: string;
   readonly name: string;
   readonly main: string;
   readonly files: readonly ChapterSourceFile[];
   readonly assets: readonly string[];
+  readonly readAsset: (path: string) => Promise<string>;
 }
 
 export interface ChapterImportOutcome {
@@ -67,11 +68,26 @@ export async function loadPaper(project: ProjectInfo): Promise<PaperSnapshot> {
     sources.map(async (path) => ({ path, content: normalizeSourceText(await readFileContent(project.id, path)) })),
   );
   return {
-    projectId: project.id,
     name: project.name,
     main: project.main_doc,
     files,
     assets: paths.filter((path) => !PAPER_SOURCE.test(path)),
+    readAsset: (path) => readFileBase64(project.id, path),
+  };
+}
+
+export async function loadWordPaper(file: File): Promise<PaperSnapshot> {
+  const { runAdHocConverter } = await import("@/features/ad-hoc-converters");
+  const output = await runAdHocConverter("word-to-latex", { text: "", file });
+  const media: Record<string, string> = Object.fromEntries(
+    output.files.map((entry) => [entry.path, entry.dataBase64]),
+  );
+  return {
+    name: withoutExtension(file.name),
+    main: output.fileName,
+    files: [{ path: output.fileName, content: normalizeSourceText(output.text ?? "") }],
+    assets: Object.keys(media),
+    readAsset: async (path) => media[path],
   };
 }
 
@@ -89,7 +105,7 @@ export async function writeChapterImport(
   const written: string[] = [];
   await eachInOrder(plan.assets, async (asset) => {
     stillOpen(projectId);
-    const data = await readFileBase64(paper.projectId, asset.from);
+    const data = await paper.readAsset(asset.from);
     const result = await writeProjectBytes(projectId, asset.to, data);
     useFilesStore.getState().recordMutationGeneration(projectId, result.generation);
     written.push(asset.to);

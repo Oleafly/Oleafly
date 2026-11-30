@@ -1102,7 +1102,7 @@ fn read_regular_file_limited(
     Ok(bytes)
 }
 
-fn read_project_file_limited(
+pub(crate) fn read_project_file_limited(
     project_id: &str,
     rel_path: &str,
     max_bytes: u64,

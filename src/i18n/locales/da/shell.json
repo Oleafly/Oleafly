@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "afhandling kapitel artikel import flet kopier projekt thesis chapter paper merge",
-      "label": "Tilføj kapitel fra et andet projekt"
+      "label": "Tilføj kapitel fra et projekt eller et Word-dokument"
     },
     "insertSnippet": {
       "keywords": "kodestumper snippets skabeloner udløsere gennemse indsæt",

@@ -2,8 +2,8 @@
 name: pdf-to-latex
 description: Finish rebuilding a PDF as an editable LaTeX project after the app's importer has made its first pass. Reconstructs sectioning, math, tables, figures, and the bibliography one section at a time, verifying each against the original and keeping a progress log so the work survives across chats.
 license: MIT
-compatibility: For LaTeX projects created by the app's PDF importer. Layout checks need a vision model and the PDF page capture setting. The original PDF must be attached, or a text extractor on PATH.
-allowed-tools: read_file search_project list_files project_map replace_in_file write_file create_file rename_file compile get_log get_pdf_text verify_pdf_pages run_command verify_citation literature_search update_todos load_skill read_skill_file
+compatibility: For LaTeX projects created by the app's PDF importer. Layout checks need a vision model and the PDF page capture setting. The original PDF must be attached or inside the project.
+allowed-tools: read_file search_project list_files project_map replace_in_file write_file create_file rename_file compile get_log get_pdf_text verify_pdf_pages verify_citation literature_search update_todos load_skill read_skill_file
 metadata:
   version: "1.0.0"
   skill-author: Oleafly
@@ -23,7 +23,6 @@ metadata:
       - get_log
       - get_pdf_text
       - verify_pdf_pages
-      - run_command
       - verify_citation
       - update_todos
       - load_skill
@@ -68,13 +67,11 @@ order:
    ground truth. Check what you actually have before assuming a page is covered.
 2. **Ask for the pages you need.** Name the page numbers. "Attach pages 6 to 9 and I will
    rebuild the results section" is a fair request and much better than guessing.
-3. **A text extractor, only if the original PDF is inside the project.** Check first, never
-   install anything:
-   ```sh
-   command -v pdftotext || echo missing
-   ```
-   If it is there: `pdftotext -layout -f 6 -l 6 source.pdf -` gives page 6 with the column
-   layout preserved. If it is missing, say so and go back to route 2.
+3. **The original's text, if the PDF is inside the project.** `read_file` with `page`,
+   for example `{"path": "source.pdf", "page": 6}`, returns the text from page 6 on, with a
+   `[p. N]` line before each page. Columns and tables come back as plain lines, so use it to
+   check wording and numbers, not layout. If the result has a `note` saying the PDF has no
+   text layer, it is a scan: go back to route 2.
 
 Record which route you used at the top of the progress log. A rebuild done from memory of
 an earlier turn is not a rebuild.

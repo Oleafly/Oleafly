@@ -409,7 +409,7 @@
     },
     "addChapterFromProject": {
       "keywords": "tesis capítulo artículo importar fusionar copiar proyecto thesis chapter paper import merge copy project",
-      "label": "Añadir capítulo desde otro proyecto"
+      "label": "Añadir capítulo desde un proyecto o un documento de Word"
     },
     "insertSnippet": {
       "keywords": "fragmentos snippets plantillas disparadores explorar insertar",

@@ -61,7 +61,17 @@ const PAPER: Record<string, string> = {
 `,
 };
 
+const WORD = String.raw`\documentclass{article}
+\usepackage{graphicx}
+\begin{document}
+\section{Field notes}
+Seen at dawn.
+\includegraphics{media/image1.png}
+\end{document}
+`;
+
 const mocks = vi.hoisted(() => ({
+  runAdHocConverter: vi.fn(),
   listFiles: vi.fn(),
   readFileContent: vi.fn(),
   readFileBase64: vi.fn(),
@@ -79,6 +89,7 @@ vi.mock("@/lib/tauri", () => ({
   readFileBase64: mocks.readFileBase64,
   writeProjectBytes: mocks.writeProjectBytes,
 }));
+vi.mock("@/features/ad-hoc-converters", () => ({ runAdHocConverter: mocks.runAdHocConverter }));
 vi.mock("@/store/project-index", () => ({ readProjectSources: mocks.readProjectSources }));
 vi.mock("@/lib/file-references/follow-rename", () => ({ applyReferencePlan: mocks.applyReferencePlan }));
 vi.mock("@/lib/cross-window", () => ({ notifyProjectFilesChanged: mocks.notifyProjectFilesChanged }));
@@ -100,6 +111,21 @@ function project(id: string, name: string, engine: string, mainDoc = "main.tex")
 
 function thesisTree(extra: string[] = []) {
   return [...Object.keys(THESIS), "refs.bib", ...extra].map((path) => ({ path, is_dir: !path.includes(".") }));
+}
+
+function wordFile(name = "Field notes.docx") {
+  return new File(["docx"], name, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+
+function converted(text = WORD) {
+  return {
+    kind: "text",
+    text,
+    dataBase64: null,
+    fileName: "converted.tex",
+    mediaType: "application/x-tex",
+    files: [{ path: "media/image1.png", dataBase64: "png-bytes" }],
+  };
 }
 
 async function openPaper(user: ReturnType<typeof userEvent.setup>) {
@@ -142,6 +168,7 @@ beforeEach(() => {
   mocks.readFileBase64.mockImplementation(async (_projectId: string, path: string) => `bytes:${path}`);
   mocks.writeProjectBytes.mockResolvedValue({ generation: 7 });
   mocks.applyReferencePlan.mockResolvedValue([]);
+  mocks.runAdHocConverter.mockResolvedValue(converted());
   useChapterImportStore.setState({ open: true });
 });
 
@@ -257,6 +284,75 @@ describe("ChapterImportDialog", () => {
     render(<ChapterImportDialog />);
     await chooseOption(user, text.paper, "Deep stereo paper");
     expect(await screen.findByRole("alert")).toHaveTextContent(text.loadFailed);
+    expect(mocks.logError).toHaveBeenCalledWith("chapter import paper", expect.any(Error));
+    expect(screen.getByTestId("chapter-import-add")).toBeDisabled();
+  });
+
+  it("converts a Word document and adds it as a chapter with its images", async () => {
+    const user = userEvent.setup();
+    render(<ChapterImportDialog />);
+    const file = wordFile();
+    await user.upload(screen.getByTestId("chapter-import-word-input"), file);
+    const preview = within(await screen.findByTestId("chapter-import-preview"));
+    expect(mocks.runAdHocConverter).toHaveBeenCalledWith("word-to-latex", { text: "", file });
+    expect(screen.getByTestId("chapter-import-word")).toHaveTextContent("Field notes.docx");
+    expect(screen.getByLabelText(text.folder)).toHaveValue("field-notes");
+    expect(
+      within(preview.getByTestId("chapter-import-files")).getAllByRole("listitem").map((item) => item.firstChild?.textContent),
+    ).toEqual(["chapters/field-notes/chapter.tex", "chapters/field-notes/media/image1.png"]);
+    fireEvent.click(screen.getByTestId("chapter-import-add"));
+    await screen.findByTestId("chapter-import-summary");
+    expect(mocks.readFileBase64).not.toHaveBeenCalled();
+    expect(mocks.writeProjectBytes.mock.calls).toEqual([
+      ["thesis", "chapters/field-notes/media/image1.png", "png-bytes"],
+    ]);
+    const writes = vi.mocked(mocks.files.writeProjectFile as (...args: string[]) => Promise<void>).mock.calls;
+    expect(writes.map(([, path]) => path)).toEqual(["chapters/field-notes/chapter.tex"]);
+    expect(writes[0][2]).toBe(String.raw`\chapter{Field notes}
+Seen at dawn.
+\includegraphics{chapters/field-notes/media/image1.png}
+`);
+  });
+
+  it("offers a Word document when the library has no other LaTeX project", async () => {
+    mocks.files.projects = [project("thesis", "PhD thesis", "latex")];
+    const user = userEvent.setup();
+    render(<ChapterImportDialog />);
+    expect(screen.getByRole("combobox", { name: text.paper })).toBeDisabled();
+    expect(screen.getByText(text.noPapers)).toBeVisible();
+    const button = screen.getByTestId("chapter-import-word");
+    expect(button).toHaveTextContent(text.fromWord);
+    const input = screen.getByTestId<HTMLInputElement>("chapter-import-word-input");
+    const click = vi.spyOn(input, "click");
+    await user.click(button);
+    expect(click).toHaveBeenCalled();
+    await user.upload(input, wordFile());
+    expect(await screen.findByTestId("chapter-import-preview")).toBeVisible();
+  });
+
+  it("keeps the project chosen while a Word document was still converting", async () => {
+    let finish: (value: unknown) => void = () => {};
+    mocks.runAdHocConverter.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const user = userEvent.setup();
+    render(<ChapterImportDialog />);
+    await user.upload(screen.getByTestId("chapter-import-word-input"), wordFile());
+    expect(await screen.findByText(text.converting)).toBeVisible();
+    await chooseOption(user, text.paper, "Deep stereo paper");
+    await screen.findByTestId("chapter-import-preview");
+    finish(converted());
+    await waitFor(() => expect(screen.getByLabelText(text.folder)).toHaveValue("deep-stereo-paper"));
+    expect(screen.getByTestId("chapter-import-word")).toHaveTextContent(text.fromWord);
+    expect(within(screen.getByTestId("chapter-import-files")).getAllByRole("listitem")[0]).toHaveTextContent(
+      "chapters/deep-stereo-paper/chapter.tex",
+    );
+  });
+
+  it("says so when the Word document cannot be converted", async () => {
+    mocks.runAdHocConverter.mockRejectedValue(new Error("pandoc failed"));
+    const user = userEvent.setup();
+    render(<ChapterImportDialog />);
+    await user.upload(screen.getByTestId("chapter-import-word-input"), wordFile());
+    expect(await screen.findByRole("alert")).toHaveTextContent(text.wordFailed);
     expect(mocks.logError).toHaveBeenCalledWith("chapter import paper", expect.any(Error));
     expect(screen.getByTestId("chapter-import-add")).toBeDisabled();
   });

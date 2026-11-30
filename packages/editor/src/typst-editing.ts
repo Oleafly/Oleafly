@@ -403,11 +403,9 @@ function treeContextAt(state: EditorState, pos: number): TypstContext | null {
     : TREE_ROOTS.has(tree.type.name);
   if (!usable || tree.length < pos) return null;
   if (tree.resolveInner(pos, -1).name === "LineComment") return "comment";
-  for (
-    let node: SyntaxNode | null = tree.resolveInner(pos, 0);
-    node;
-    node = node.parent
-  ) {
+  const inner = tree.resolveInner(pos, 0);
+  if (TREE_ROOTS.has(inner.name)) return null;
+  for (let node: SyntaxNode | null = inner; node; node = node.parent) {
     const context = TREE_CONTEXTS.get(node.name);
     if (context) return context;
   }

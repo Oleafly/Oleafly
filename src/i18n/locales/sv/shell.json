@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "avhandling kapitel artikel importera slå ihop kopiera projekt",
-      "label": "Lägg till kapitel från ett annat projekt"
+      "label": "Lägg till kapitel från ett projekt eller ett Word-dokument"
     },
     "insertSnippet": {
       "keywords": "kodsnuttar snippets mallar utlösare bläddra infoga",

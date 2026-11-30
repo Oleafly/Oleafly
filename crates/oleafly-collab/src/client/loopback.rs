@@ -503,15 +503,16 @@ mod tests {
             .expect("port")
     }
 
-    async fn get(url: String) -> reqwest::Response {
+    fn browser() -> reqwest::Client {
         reqwest::Client::builder()
             .no_proxy()
+            .tls_built_in_root_certs(false)
             .build()
             .expect("client")
-            .get(url)
-            .send()
-            .await
-            .expect("response")
+    }
+
+    async fn get(url: String) -> reqwest::Response {
+        browser().get(url).send().await.expect("response")
     }
 
     async fn port_is_closed(port: u16) -> bool {
@@ -647,10 +648,7 @@ mod tests {
     }
 
     async fn get_in(url: String, accept_language: String) -> reqwest::Response {
-        reqwest::Client::builder()
-            .no_proxy()
-            .build()
-            .expect("client")
+        browser()
             .get(url)
             .header(reqwest::header::ACCEPT_LANGUAGE, accept_language)
             .send()

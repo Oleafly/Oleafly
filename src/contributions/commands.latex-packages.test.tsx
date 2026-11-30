@@ -71,7 +71,7 @@ describe("LaTeX packages command", () => {
   });
 });
 
-describe("Add chapter from another project command", () => {
+describe("Add chapter command", () => {
   it("opens the chapter dialog in a LaTeX project only", () => {
     const command = paletteCommand(project, "palette.add-chapter-from-project");
     expect(command && commandLabel(command, project)).toBe(enShell.commands.addChapterFromProject.label);

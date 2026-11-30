@@ -14,6 +14,14 @@ Every clickable action is a `Button` from `ui/button.tsx`. Pick a `variant`
 `link`) and a `size` (`default`, `xs`, `sm`, `lg`, `icon`). The button sizes
 the icons inside it, so those icons need no size class.
 
+A button that opens a file chooser is a `FilePickerButton` from
+`ui/file-picker-button.tsx`. It draws a small outline button with your `icon`
+and `label`, keeps the file input hidden, and calls `onFile` with the file
+picked. It clears the input after each pick, so choosing the same file again
+still works. `busy` disables it, `size="xs"` fits it into a row of extra small
+buttons, `inputLabel` names the hidden input, and `testId` goes on the button,
+with `<testId>-input` on the input.
+
 Status pills and counts are a `Badge` from `ui/badge.tsx`. The variant sets
 the tone: `success`, `warning`, `destructive` and `info` for state, `muted`
 for neutral labels and counts (its text is `foreground/60`, which keeps 4.5:1

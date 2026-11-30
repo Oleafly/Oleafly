@@ -5,7 +5,7 @@ export {
   resolvePathReference,
 } from "./plan";
 export { pathReferenceAt, referenceLanguageForPath, scanPathReferences } from "./scan";
-export { remapPath } from "./paths";
+export { remapPath, withoutExtension } from "./paths";
 export type {
   FileMove,
   FileReferenceEdit,

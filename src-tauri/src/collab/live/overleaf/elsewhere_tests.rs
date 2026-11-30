@@ -79,6 +79,11 @@ fn names_no_one(error: CollabError) {
     assert!(wire.get("params").is_none(), "{wire}");
 }
 
+fn asked_after_tls_setup() -> Instant {
+    crate::overleaf::client::Http::new("http://127.0.0.1").unwrap();
+    Instant::now()
+}
+
 fn answered_at_once(asked: Instant) {
     assert!(
         asked.elapsed() < AT_ONCE,
@@ -141,7 +146,7 @@ fn overleaf_live_project_answers_at_once_while_another_process_is_live() {
     let project = imported_project();
     paused_before(&project);
     let cli = live_as(&data(), &project, HolderKind::Cli);
-    let asked = Instant::now();
+    let asked = asked_after_tls_setup();
     let shown = live_project(&project).unwrap().unwrap();
     answered_at_once(asked);
     assert!(
@@ -162,7 +167,7 @@ fn start_while_the_cli_is_live_is_live_elsewhere_at_once() {
         let cli = live_as(&data(), &project, HolderKind::Cli);
         let host = Arc::new(Quiet::default());
 
-        let asked = Instant::now();
+        let asked = asked_after_tls_setup();
         let refused = start(
             Arc::clone(&host) as Arc<dyn LiveHost>,
             &collab_paths(),
@@ -210,7 +215,7 @@ fn a_process_with_another_data_folder_is_refused_at_once_without_a_name() {
         let other = live_as(elsewhere.path(), &project, HolderKind::Cli);
         let host = Arc::new(Quiet::default());
 
-        let asked = Instant::now();
+        let asked = asked_after_tls_setup();
         let refused = start(
             Arc::clone(&host) as Arc<dyn LiveHost>,
             &collab_paths(),
@@ -225,7 +230,7 @@ fn a_process_with_another_data_folder_is_refused_at_once_without_a_name() {
         assert!(live_now(&project).is_none());
 
         paused_before(&project);
-        let asked = Instant::now();
+        let asked = asked_after_tls_setup();
         let refused = resume(&project).await.unwrap_err();
         answered_at_once(asked);
         names_no_one(refused);
@@ -245,7 +250,7 @@ fn set_paused_refuses_at_once_while_another_process_is_live() {
     paused_before(&project);
     let cli = live_as(&data(), &project, HolderKind::Cli);
     run(async {
-        let asked = Instant::now();
+        let asked = asked_after_tls_setup();
         let refused = resume(&project).await.unwrap_err();
         answered_at_once(asked);
         names_the_command_line(refused);
@@ -288,7 +293,7 @@ fn unlink_refuses_while_another_process_is_live() {
     let journal_dir = journal::journal_dir(&data(), &link.server, &link.project_id).unwrap();
     let cli = live_as(&data(), &project, HolderKind::Cli);
     run(async {
-        let asked = Instant::now();
+        let asked = asked_after_tls_setup();
         let refused = unlink(&project).await.unwrap_err();
         answered_at_once(asked);
         names_the_command_line(refused);

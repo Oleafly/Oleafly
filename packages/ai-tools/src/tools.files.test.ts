@@ -618,3 +618,11 @@ describe("search_project and list_files", () => {
     expect(await tools.list_files.execute({})).toEqual({ error: "Error: disk gone" });
   });
 });
+
+describe("read_file schema", () => {
+  it("offers a page to start a PDF at", () => {
+    const { host } = makeHost();
+    const schema = createOleaflyTools(host, { confirm: vi.fn(async () => true) }).read_file.inputSchema;
+    expect(schema.properties).toHaveProperty("page.type", "integer");
+  });
+});

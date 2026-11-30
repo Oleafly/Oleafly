@@ -1934,7 +1934,7 @@
     "unreadable": "Impossibile leggere questa lavagna. Il file potrebbe essere danneggiato o non essere un disegno Excalidraw."
   },
   "chapterImport": {
-    "title": "Aggiungi un capitolo da un altro progetto",
+    "title": "Aggiungi un capitolo da un progetto o da un documento Word",
     "description": "Copia un articolo in questa tesi come capitolo. Non viene scritto nulla finché non scegli Aggiungi capitolo.",
     "paper": "Articolo",
     "choosePaper": "Scegli un progetto",
@@ -1943,6 +1943,9 @@
     "folderHint": "I file vanno in {{root}}.",
     "loading": "Lettura del progetto…",
     "loadFailed": "Impossibile leggere il progetto.",
+    "fromWord": "Scegli un documento Word",
+    "converting": "Conversione del documento Word…",
+    "wordFailed": "Impossibile convertire il documento Word.",
     "blockers": {
       "slug": "Usa lettere, numeri, trattini o trattini bassi nel nome della cartella.",
       "exists": "{{root}} esiste già. Scegli un altro nome per la cartella.",

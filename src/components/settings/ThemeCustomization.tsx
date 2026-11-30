@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, Palette, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
+import { FilePickerButton } from "@/components/ui/file-picker-button";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -187,7 +188,6 @@ export function ThemeCustomization() {
   });
   const { theme, customization, save, message, setMessage, setTokenDrafts } = editor;
   const [editMode, setEditMode] = useState<Theme>(theme);
-  const importInput = useRef<HTMLInputElement>(null);
 
   const resetMode = () => {
     setTokenDrafts((current) => ({ ...current, [editMode]: {} }));
@@ -204,8 +204,7 @@ export function ThemeCustomization() {
     setMessage(t(($) => $.settings.appearance.customTheme.cleared));
   };
 
-  const importTheme = async (file: File | undefined) => {
-    if (!file) return;
+  const importTheme = async (file: File) => {
     if (file.size > MAX_THEME_IMPORT_BYTES) {
       setMessage(t(($) => $.settings.appearance.customTheme.fileTooLarge));
       return;
@@ -234,8 +233,6 @@ export function ThemeCustomization() {
       setCustomCssDraft(null);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
-    } finally {
-      if (importInput.current) importInput.current.value = "";
     }
   };
 
@@ -344,22 +341,18 @@ export function ThemeCustomization() {
           <Download aria-hidden />
           {t(($) => $.settings.appearance.customTheme.exportTheme)}
         </Button>
-        <Button type="button" size="xs" variant="outline" onClick={() => importInput.current?.click()}>
-          <Upload aria-hidden />
-          {t(($) => $.settings.appearance.customTheme.importTheme)}
-        </Button>
+        <FilePickerButton
+          size="xs"
+          accept="application/json,.json"
+          icon={<Upload aria-hidden />}
+          label={t(($) => $.settings.appearance.customTheme.importTheme)}
+          inputLabel={t(($) => $.settings.appearance.customTheme.importFileAriaLabel)}
+          onFile={importTheme}
+        />
         <Button type="button" size="xs" variant="ghost" onClick={resetAll}>
           <RotateCcw aria-hidden />
           {t(($) => $.settings.appearance.customTheme.resetAll)}
         </Button>
-        <input
-          ref={importInput}
-          className="sr-only"
-          type="file"
-          accept="application/json,.json"
-          aria-label={t(($) => $.settings.appearance.customTheme.importFileAriaLabel)}
-          onChange={(event) => void importTheme(event.currentTarget.files?.[0])}
-        />
       </div>
       {message ? <output className="block text-xs text-muted-foreground">{message}</output> : null}
     </CollapsibleSection>

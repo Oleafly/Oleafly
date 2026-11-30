@@ -1934,7 +1934,7 @@
     "unreadable": "Não foi possível ler este quadro branco. O arquivo pode estar danificado ou não ser um desenho do Excalidraw."
   },
   "chapterImport": {
-    "title": "Adicionar um capítulo de outro projeto",
+    "title": "Adicionar um capítulo de um projeto ou documento do Word",
     "description": "Copie um artigo para esta tese como capítulo. Nada é escrito até você escolher Adicionar capítulo.",
     "paper": "Artigo",
     "choosePaper": "Escolha um projeto",
@@ -1943,6 +1943,9 @@
     "folderHint": "Os arquivos ficam em {{root}}.",
     "loading": "Lendo o projeto…",
     "loadFailed": "Não foi possível ler o projeto.",
+    "fromWord": "Escolha um documento do Word",
+    "converting": "Convertendo o documento do Word…",
+    "wordFailed": "Não foi possível converter o documento do Word.",
     "blockers": {
       "slug": "Use letras, números, hifens ou sublinhados no nome da pasta.",
       "exists": "{{root}} já existe. Escolha outro nome de pasta.",
