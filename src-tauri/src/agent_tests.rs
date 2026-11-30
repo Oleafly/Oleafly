@@ -1773,8 +1773,10 @@ impl oleafly_research::literature::paper::PdfTextExtractor for FixedPages {
     }
 }
 
+#[cfg(unix)]
 struct NeverCalled;
 
+#[cfg(unix)]
 #[async_trait::async_trait]
 impl oleafly_research::literature::paper::PdfTextExtractor for NeverCalled {
     async fn pages(
