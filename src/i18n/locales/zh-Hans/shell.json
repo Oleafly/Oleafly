@@ -407,7 +407,7 @@
     },
     "addChapterFromProject": {
       "keywords": "学位论文 章 论文 导入 合并 复制 项目",
-      "label": "从其他项目添加一章"
+      "label": "从项目或 Word 文档添加一章"
     },
     "insertSnippet": {
       "keywords": "代码片段 片段 snippets 模板 触发词 浏览 插入",

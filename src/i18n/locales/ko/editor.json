@@ -1886,7 +1886,7 @@
     "unreadable": "이 화이트보드를 읽을 수 없습니다. 파일이 손상되었거나 Excalidraw 그림이 아닐 수 있습니다."
   },
   "chapterImport": {
-    "title": "다른 프로젝트에서 장 추가",
+    "title": "프로젝트나 Word 문서에서 장 추가",
     "description": "논문을 이 학위논문에 장으로 복사합니다. “장 추가”를 선택하기 전에는 아무것도 기록되지 않습니다.",
     "paper": "논문",
     "choosePaper": "프로젝트 고르기",
@@ -1895,6 +1895,9 @@
     "folderHint": "파일은 {{root}}에 저장됩니다.",
     "loading": "프로젝트를 읽는 중…",
     "loadFailed": "프로젝트를 읽지 못했습니다.",
+    "fromWord": "Word 문서 고르기",
+    "converting": "Word 문서를 변환하는 중…",
+    "wordFailed": "Word 문서를 변환하지 못했습니다.",
     "blockers": {
       "slug": "폴더 이름에는 영문자, 숫자, 하이픈, 밑줄을 쓰세요.",
       "exists": "이미 있는 폴더입니다: {{root}}. 다른 폴더 이름을 고르세요.",

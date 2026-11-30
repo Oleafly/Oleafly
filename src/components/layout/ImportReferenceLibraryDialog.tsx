@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Download, Settings2, Upload } from "lucide-react";
 import { ZoteroBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import { Button } from "@/components/ui/button";
+import { FilePickerButton } from "@/components/ui/file-picker-button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import {
   Dialog,
@@ -122,41 +123,6 @@ function describeErrors(errors: readonly string[]): string {
     count: sentences.length,
     details: sentences.join(" "),
   });
-}
-
-interface FilePickerButtonProps {
-  accept: string;
-  label: string;
-  onFile: (file: File) => Promise<void>;
-  busy: boolean;
-}
-
-function FilePickerButton({ accept, label, onFile, busy }: Readonly<FilePickerButtonProps>) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  return (
-    <>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={busy}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="size-3.5" />
-        {label}
-      </Button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) void onFile(file);
-        }}
-      />
-    </>
-  );
 }
 
 interface SourceCardProps {
@@ -311,6 +277,7 @@ export function ImportReferenceLibraryDialog({
             ) : null}
             <FilePickerButton
               accept=".rdf"
+              icon={<Upload aria-hidden />}
               label={t(($) => $.references.import.zotero.button)}
               onFile={handleUpload}
               busy={busy}
@@ -329,6 +296,7 @@ export function ImportReferenceLibraryDialog({
           >
             <FilePickerButton
               accept=".xml,.ris,.bib"
+              icon={<Upload aria-hidden />}
               label={t(($) => $.references.import.endnote.button)}
               onFile={handleUpload}
               busy={busy}

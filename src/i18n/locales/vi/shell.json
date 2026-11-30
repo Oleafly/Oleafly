@@ -407,7 +407,7 @@
     },
     "addChapterFromProject": {
       "keywords": "luận văn chương bài báo nhập gộp sao chép dự án",
-      "label": "Thêm chương từ dự án khác"
+      "label": "Thêm chương từ dự án hoặc tài liệu Word"
     },
     "insertSnippet": {
       "keywords": "đoạn mã mẫu từ kích hoạt duyệt chèn snippets templates triggers",

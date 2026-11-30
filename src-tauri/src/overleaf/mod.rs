@@ -1,4 +1,4 @@
-mod client;
+pub(crate) mod client;
 pub(crate) mod create;
 mod errors;
 mod html;

@@ -1958,7 +1958,7 @@
     "unreadable": "Tuto tabuli nelze přečíst. Soubor může být poškozený, nebo nejde o kresbu Excalidraw."
   },
   "chapterImport": {
-    "title": "Přidat kapitolu z jiného projektu",
+    "title": "Přidat kapitolu z projektu nebo dokumentu Word",
     "description": "Zkopíruje článek do této práce jako kapitolu. Nic se nezapíše, dokud nezvolíte Přidat kapitolu.",
     "paper": "Článek",
     "choosePaper": "Vyberte projekt",
@@ -1967,6 +1967,9 @@
     "folderHint": "Soubory se uloží do {{root}}.",
     "loading": "Čte se projekt…",
     "loadFailed": "Projekt se nepodařilo přečíst.",
+    "fromWord": "Vyberte dokument Word",
+    "converting": "Převádí se dokument Word…",
+    "wordFailed": "Dokument Word se nepodařilo převést.",
     "blockers": {
       "slug": "V názvu složky použijte písmena, číslice, pomlčky nebo podtržítka.",
       "exists": "{{root}} už existuje. Zvolte jiný název složky.",

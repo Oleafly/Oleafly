@@ -1886,7 +1886,7 @@
     "unreadable": "Không đọc được bảng trắng này. Tệp có thể bị hỏng hoặc không phải bản vẽ Excalidraw."
   },
   "chapterImport": {
-    "title": "Thêm chương từ dự án khác",
+    "title": "Thêm chương từ dự án hoặc tài liệu Word",
     "description": "Sao chép một bài báo vào luận văn này thành một chương. Sẽ không ghi gì cho đến khi bạn chọn Thêm chương.",
     "paper": "Bài báo",
     "choosePaper": "Chọn một dự án",
@@ -1895,6 +1895,9 @@
     "folderHint": "Các tệp được lưu vào {{root}}.",
     "loading": "Đang đọc dự án…",
     "loadFailed": "Không thể đọc dự án.",
+    "fromWord": "Chọn một tài liệu Word",
+    "converting": "Đang chuyển đổi tài liệu Word…",
+    "wordFailed": "Không thể chuyển đổi tài liệu Word.",
     "blockers": {
       "slug": "Tên thư mục chỉ dùng chữ cái, số, dấu gạch ngang hoặc dấu gạch dưới.",
       "exists": "{{root}} đã tồn tại. Hãy chọn tên thư mục khác.",

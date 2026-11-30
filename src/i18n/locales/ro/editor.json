@@ -1934,7 +1934,7 @@
     "unreadable": "Această tablă nu a putut fi citită. Fișierul poate fi deteriorat sau nu este un desen Excalidraw."
   },
   "chapterImport": {
-    "title": "Adaugă un capitol din alt proiect",
+    "title": "Adaugă un capitol dintr-un proiect sau dintr-un document Word",
     "description": "Copiază o lucrare în această teză ca pe un capitol. Nu se scrie nimic până nu alegi Adaugă capitol.",
     "paper": "Lucrare",
     "choosePaper": "Alege un proiect",
@@ -1943,6 +1943,9 @@
     "folderHint": "Fișierele merg în {{root}}.",
     "loading": "Se citește proiectul…",
     "loadFailed": "Proiectul nu a putut fi citit.",
+    "fromWord": "Alege un document Word",
+    "converting": "Se convertește documentul Word…",
+    "wordFailed": "Documentul Word nu a putut fi convertit.",
     "blockers": {
       "slug": "Folosește litere, cifre, cratime sau liniuțe de subliniere în numele folderului.",
       "exists": "{{root}} există deja. Alege alt nume de folder.",

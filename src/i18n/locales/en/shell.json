@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "thesis chapter paper import merge copy project",
-      "label": "Add chapter from another project"
+      "label": "Add chapter from a project or Word document"
     },
     "insertSnippet": {
       "keywords": "snippets templates triggers browse insert",

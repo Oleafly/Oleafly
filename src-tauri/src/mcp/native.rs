@@ -1,3 +1,4 @@
+use oleafly_research::literature::paper::{self, PdfText, PdfTextExtractor};
 use serde_json::{json, Value};
 
 const MAX_SEARCH_RESULTS: usize = 20;
@@ -188,7 +189,12 @@ fn text_page(body: &str, offset: usize, take: usize, max_chars: usize) -> TextPa
     }
 }
 
-pub async fn call(project_id: &str, name: &str, arguments: &Value) -> Result<CallOutcome, String> {
+pub async fn call(
+    project_id: &str,
+    name: &str,
+    arguments: &Value,
+    pdf: Option<&dyn PdfTextExtractor>,
+) -> Result<CallOutcome, String> {
     if !READ_ONLY.contains(&name) {
         return Err(format!(
             "{name} is not available without the Oleafly interface"
@@ -198,7 +204,9 @@ pub async fn call(project_id: &str, name: &str, arguments: &Value) -> Result<Cal
         "list_skills" => list_skills().map(|result| outcome(result, None)),
         "load_skill" => load_skill(arguments).map(|result| outcome(result, None)),
         "read_skill_file" => read_skill_file(arguments).map(|result| outcome(result, None)),
-        "read_file" => read_file(project_id, arguments).map(|result| outcome(result, None)),
+        "read_file" => read_file(project_id, arguments, pdf)
+            .await
+            .map(|result| outcome(result, None)),
         "list_files" => list_files(project_id)
             .await
             .map(|result| outcome(result, None)),
@@ -250,16 +258,114 @@ fn read_skill_file(arguments: &Value) -> Result<Value, String> {
     })))
 }
 
-fn read_file(project_id: &str, arguments: &Value) -> Result<Value, String> {
+fn is_pdf(path: &str) -> bool {
+    std::path::Path::new(path)
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
+}
+
+fn page_argument(arguments: &Value) -> Result<Option<u64>, String> {
+    let Some(value) = arguments.get("page").filter(|value| !value.is_null()) else {
+        return Ok(None);
+    };
+    value
+        .as_u64()
+        .or_else(|| {
+            value
+                .as_f64()
+                .filter(|page| page.fract() == 0.0 && *page >= 1.0)
+                .map(|page| page as u64)
+        })
+        .filter(|page| *page >= 1)
+        .map(Some)
+        .ok_or_else(|| "page must be a whole number from 1".to_string())
+}
+
+fn page_line(body: &str, page: u64) -> Option<usize> {
+    let anchor = format!("[p. {page}]");
+    body.lines()
+        .position(|line| line == anchor)
+        .map(|index| index + 1)
+}
+
+fn missing_page(pdf: &PdfText, body: &str, page: u64) -> String {
+    let readable = paper::anchor_count(body);
+    if page > pdf.page_count as u64 {
+        format!("Pick a page from 1 to {}.", pdf.page_count)
+    } else if readable == 0 {
+        "This PDF's first page alone is too long to read.".to_string()
+    } else {
+        format!(
+            "This PDF has {} pages, but its text can only be read up to page {readable}.",
+            pdf.page_count
+        )
+    }
+}
+
+async fn read_pdf(
+    project_id: &str,
+    path: &str,
+    pdf: Option<&dyn PdfTextExtractor>,
+) -> Result<PdfText, String> {
+    let (project, relative) = (project_id.to_owned(), path.to_owned());
+    let too_large = format!("file exceeds the {}-byte limit", paper::MAX_LOCAL_BYTES);
+    let bytes = tokio::task::spawn_blocking(move || {
+        crate::commands::read_project_file_limited(&project, &relative, paper::MAX_LOCAL_BYTES)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+    .map_err(|error| {
+        if error.ends_with(&too_large) {
+            paper::TOO_LARGE_LOCAL.to_string()
+        } else {
+            error
+        }
+    })?;
+    paper::pdf_pages(&bytes, pdf).await
+}
+
+async fn read_file(
+    project_id: &str,
+    arguments: &Value,
+    pdf: Option<&dyn PdfTextExtractor>,
+) -> Result<Value, String> {
     let path = required(arguments, "path")?;
-    let body = crate::project::read_file_limited(project_id, path, MAX_READ_FILE_BYTES)?;
-    crate::collab::live::write::note_read(project_id, path, &body);
-    let offset = arguments
-        .get("offset")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(1)
-        .max(1);
-    let offset = usize::try_from(offset).unwrap_or(usize::MAX);
+    let pages = if is_pdf(path) {
+        Some(read_pdf(project_id, path, pdf).await?)
+    } else {
+        None
+    };
+    if let Some(pdf) = pages.as_ref().filter(|pdf| pdf.pages.is_empty()) {
+        return Ok(payload(
+            json!({ "path": path, "pages": pdf.page_count, "note": paper::NO_TEXT_LAYER }),
+        ));
+    }
+    let body = match &pages {
+        Some(pages) => paper::anchored_text(pages),
+        None => {
+            let body = crate::project::read_file_limited(project_id, path, MAX_READ_FILE_BYTES)?;
+            crate::collab::live::write::note_read(project_id, path, &body);
+            body
+        }
+    };
+    let page = if pages.is_some() {
+        page_argument(arguments)?
+    } else {
+        None
+    };
+    let offset = match (page, &pages) {
+        (Some(page), Some(pdf)) => {
+            page_line(&body, page).ok_or_else(|| missing_page(pdf, &body, page))?
+        }
+        _ => {
+            let offset = arguments
+                .get("offset")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(1)
+                .max(1);
+            usize::try_from(offset).unwrap_or(usize::MAX)
+        }
+    };
     let take = arguments
         .get("limit")
         .and_then(|v| v.as_u64())
@@ -267,15 +373,22 @@ fn read_file(project_id: &str, arguments: &Value) -> Result<Value, String> {
         .and_then(|v| usize::try_from(v).ok())
         .unwrap_or(MAX_READ_LINES)
         .min(MAX_READ_LINES);
-    let page = text_page(&body, offset, take, MAX_READ_CHARS);
-    Ok(payload(json!({
+    let window = text_page(&body, offset, take, MAX_READ_CHARS);
+    let mut result = json!({
         "path": path,
         "offset": offset,
-        "lines_returned": page.lines_returned,
-        "total_lines": page.total_lines,
-        "truncated": page.truncated,
-        "content": page.content,
-    })))
+        "lines_returned": window.lines_returned,
+        "total_lines": window.total_lines,
+        "truncated": window.truncated,
+        "content": window.content,
+    });
+    if let Some(pdf) = &pages {
+        result["pages"] = json!(pdf.page_count);
+        if paper::is_scanned(&pdf.pages) {
+            result["note"] = json!(paper::NO_TEXT_LAYER);
+        }
+    }
+    Ok(payload(result))
 }
 
 async fn list_files(project_id: &str) -> Result<Value, String> {
@@ -401,7 +514,7 @@ mod tests {
             "run_command",
             "open_overleaf_live",
         ] {
-            let error = match call("unused", name, &json!({})).await {
+            let error = match call("unused", name, &json!({}), None).await {
                 Ok(_) => panic!("{name} unexpectedly ran natively"),
                 Err(error) => error,
             };

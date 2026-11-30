@@ -2,6 +2,9 @@ import {
   escapeLatexText,
   insideLatexDefinition,
   isBackslashEscaped,
+  LATEX_SECTION_LEVELS,
+  latexHeadingTitleBrace,
+  latexWrapperSections,
   matchingBrace,
   scanLatexDefinitions,
 } from "@oleafly/latex";
@@ -33,7 +36,7 @@ export interface ChapterWrite extends ChapterSourceFile {
 
 export type ChapterClashChoice = "rename" | "keep";
 
-export type ChapterDefinitionKind = "command" | "environment";
+export type ChapterDefinitionKind = "command" | "environment" | "counter";
 
 export type ChapterImportBlocker = "slug" | "exists" | "paperDocument" | "thesisDocument";
 
@@ -124,12 +127,31 @@ interface Definition {
   readonly shape: string;
   readonly renew: boolean;
   readonly source: string;
+  readonly at: number;
+  readonly allocator: string | null;
+  readonly values: readonly Assignment[];
+}
+
+interface Placed {
+  readonly text: string;
+  readonly source: string;
+  readonly at: number;
+}
+
+interface Assignment extends Placed {
+  readonly name: string;
+}
+
+interface Branch {
+  readonly arms: readonly Arm[];
+  readonly test: string | null;
 }
 
 interface Rename {
   readonly kind: ChapterDefinitionKind;
   readonly from: string;
   readonly to: string;
+  readonly flags: boolean;
 }
 
 interface Rewrite {
@@ -139,6 +161,7 @@ interface Rewrite {
   readonly renames: readonly Rename[];
   readonly labels: ReadonlySet<string> | null;
   readonly slug: string;
+  readonly shift: number;
 }
 
 const NAME = String.raw`[\p{L}\p{M}@]+`;
@@ -164,6 +187,36 @@ const MATH_OPERATOR = new RegExp(
   "gu",
 );
 const THEOREM = new RegExp(String.raw`\\newtheorem${AFTER_NAME}(\*?)\s*\{([^{}]+)\}`, "gu");
+const ALLOCATION = new RegExp(
+  String.raw`\\(?:newcounter${AFTER_NAME}\s*\{([^{}]+)\}(?:\s*\[[^\]]*\])?|(newlength|newsavebox|newdimen|newskip|newcount|newtoks|newbox|newif)${AFTER_NAME}\s*(?:\{\s*\\(${NAME})\s*\}|\\(${NAME})))`,
+  "gu",
+);
+const ASSIGNMENT = new RegExp(
+  String.raw`\\(?:(?:setcounter|addtocounter)${AFTER_NAME}\s*\{\s*([^{}\s]+)\s*\}|(?:setlength|addtolength|settowidth|settoheight|settodepth|sbox|savebox)${AFTER_NAME}\s*(?:\{\s*\\(${NAME})\s*\}|\\(${NAME}))(?:\s*\[[^\]]*\])*)\s*(?=\{)|\\(${NAME})(?:true|false)${AFTER_NAME}`,
+  "gu",
+);
+const INTERNAL = /\\(?:[\p{L}\p{M}]+@|@[\p{L}\p{M}@])/u;
+const COUNTER_COMMANDS =
+  "newcounter|setcounter|addtocounter|stepcounter|refstepcounter|value|arabic|roman|Roman|alph|Alph|fnsymbol|counterwithin|counterwithout";
+const TAKES_NAME = new Set(["newif", "let", "def", "gdef", "edef", "xdef", "ifx", "ifdefined"]);
+const TAKES_TWO_NAMES = new Set(["let", "ifx"]);
+const PRECEDING_WORD = /\\([\p{L}@]+)[\s=]*$/u;
+const ENSURES_LOADED = /^(?:@ifpackageloaded|IfPackageLoaded(?:TF|F)?)$/u;
+const BRANCHING = new RegExp(String.raw`\\(@?[Ii]f[\p{L}@]*|fi|else|or)${AFTER_NAME}|[{}]`, "gu");
+const SECTIONS = Object.entries(LATEX_SECTION_LEVELS)
+  .sort(([, left], [, right]) => left - right)
+  .map(([name]) => name);
+const HEADING = new RegExp(String.raw`\\(${SECTIONS.join("|")})${AFTER_NAME}`, "gu");
+const TOC_LEVEL = new RegExp(String.raw`(\\addcontentsline\s*\{\s*toc\s*\}\s*\{\s*)(${SECTIONS.join("|")})(?=\s*\})`, "gu");
+const BODY_PACKAGES: ReadonlyMap<string, RegExp> = new Map([
+  ["longtable", /\\begin\s*\{longtable\}/u],
+  ["array", /\\arraybackslash|\\newcolumntype|[<>]\s*\{/u],
+  ["calc", /\\(?:real|ratio|widthof|heightof|depthof|totalheightof)\s*\{/u],
+  ["booktabs", new RegExp(String.raw`\\(?:top|mid|bottom|cmid)rule${AFTER_NAME}`, "u")],
+  ["graphicx", new RegExp(String.raw`\\(?:includegraphics|scalebox|resizebox|rotatebox)${AFTER_NAME}`, "u")],
+  ["multirow", new RegExp(String.raw`\\multirow${AFTER_NAME}`, "u")],
+  ["tabularx", /\\begin\s*\{tabularx\}/u],
+]);
 const PACKAGE = new RegExp(
   String.raw`\\(?:usepackage|RequirePackage)${AFTER_NAME}\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}`,
   "gu",
@@ -313,6 +366,24 @@ function reach(world: PaperWorld, bounds: DocumentBounds): Reach {
   };
 }
 
+function runOrder(world: PaperWorld, bounds: DocumentBounds): Map<string, number[]> {
+  const origin = new Map<string, number[]>();
+  const visit = (path: string, chain: number[]) => {
+    const references = scanPathReferences("latex", world.texts.get(path) ?? "").sort((left, right) => left.from - right.from);
+    for (const reference of references) {
+      if (path === world.main && reference.from >= bounds.bodyFrom) return;
+      if (!INPUT_KINDS.has(reference.kind)) continue;
+      const target = resolveTarget(world, reference, path);
+      if (target === null || target === world.main || origin.has(target) || !world.texts.has(target)) continue;
+      const runs = [...chain, reference.from];
+      origin.set(target, runs);
+      visit(target, runs);
+    }
+  };
+  visit(world.main, []);
+  return origin;
+}
+
 function copyTargets(paths: readonly string[], base: string): Map<string, string> {
   const taken = new Set(GENERATED);
   const targets = new Map<string, string>();
@@ -337,6 +408,7 @@ function definition(
   range: readonly [number, number],
   shape: string,
   source: string,
+  allocator: string | null = null,
 ): Definition {
   const full = text.slice(range[0], range[1]);
   return {
@@ -347,6 +419,9 @@ function definition(
     shape: collapse(shape),
     renew: /^\\(?:renew|Renew)/u.test(full),
     source,
+    at: range[0],
+    allocator,
+    values: [],
   };
 }
 
@@ -376,38 +451,74 @@ function theoremEnd(masked: string, from: number): number {
   return within < 0 ? close + 1 : within + 1;
 }
 
-function scanDefinitions(text: string, source: string): Definition[] {
+function* topLevel(
+  masked: string,
+  spans: Parameters<typeof insideLatexDefinition>[0],
+  pattern: RegExp,
+): Generator<RegExpExecArray> {
+  for (const match of masked.matchAll(pattern)) {
+    if (!insideLatexDefinition(spans, match.index) && !isBackslashEscaped(masked, match.index)) yield match;
+  }
+}
+
+function scanDefinitions(text: string, source: string): { definitions: Definition[]; assignments: Assignment[] } {
   const masked = maskLatexIgnoredRegions(text);
   const { spans } = scanLatexDefinitions(masked);
-  const found: { at: number; definition: Definition }[] = [];
+  const definitions: Definition[] = [];
   for (const span of spans) {
     const read = spanDefinition(text, masked, span, source);
-    if (read) found.push({ at: span[0], definition: read });
+    if (read) definitions.push(read);
   }
-  for (const match of masked.matchAll(MATH_OPERATOR)) {
-    if (insideLatexDefinition(spans, match.index) || isBackslashEscaped(masked, match.index)) continue;
+  for (const match of topLevel(masked, spans, MATH_OPERATOR)) {
     const open = match.index + match[0].length;
     const close = matchingBrace(masked, open);
     if (close < 0) continue;
     const shape = `${match[1]}${masked.slice(open, close + 1)}`;
-    found.push({
-      at: match.index,
-      definition: definition("command", match[2] ?? match[3], text, [match.index, close + 1], shape, source),
-    });
+    definitions.push(definition("command", match[2] ?? match[3], text, [match.index, close + 1], shape, source));
   }
-  for (const match of masked.matchAll(THEOREM)) {
-    if (insideLatexDefinition(spans, match.index) || isBackslashEscaped(masked, match.index)) continue;
+  for (const match of topLevel(masked, spans, THEOREM)) {
     const head = match.index + match[0].length;
     const end = theoremEnd(masked, head);
     if (end < 0) continue;
     const shape = `${match[1]}${masked.slice(head, end)}`;
-    found.push({
+    definitions.push(definition("environment", match[2].trim(), text, [match.index, end], shape, source));
+  }
+  for (const match of topLevel(masked, spans, ALLOCATION)) {
+    const range = [match.index, match.index + match[0].length] as const;
+    definitions.push(
+      match[1]
+        ? definition("counter", match[1].trim(), text, range, "newcounter", source, "newcounter")
+        : definition("command", match[3] ?? match[4], text, range, match[2], source, match[2]),
+    );
+  }
+  const assignments: Assignment[] = [];
+  for (const match of topLevel(masked, spans, ASSIGNMENT)) {
+    const open = match[4] === undefined ? match.index + match[0].length : -1;
+    const close = open < 0 ? match.index + match[0].length - 1 : matchingBrace(masked, open);
+    if (close < 0) continue;
+    assignments.push({
+      name: match[1] ?? match[2] ?? match[3] ?? `if${match[4]}`,
+      text: text.slice(match.index, close + 1),
+      source,
       at: match.index,
-      definition: definition("environment", match[2].trim(), text, [match.index, end], shape, source),
     });
   }
-  found.sort((left, right) => left.at - right.at);
-  return found.map((entry) => entry.definition);
+  definitions.sort((left, right) => left.at - right.at);
+  return { definitions, assignments };
+}
+
+function scanSources(files: readonly ChapterSourceFile[]): Definition[] {
+  const scans = files.map((file) => scanDefinitions(file.content, file.path));
+  const definitions = scans.flatMap((scan) => scan.definitions);
+  const values = new Map<Definition, Assignment[]>();
+  for (const assignment of scans.flatMap((scan) => scan.assignments)) {
+    const owners = definitions.filter((entry) => entry.allocator !== null && entry.name === assignment.name);
+    const owner =
+      owners.filter((entry) => entry.source === assignment.source && entry.at < assignment.at).at(-1) ??
+      owners.find((entry) => entry.source !== assignment.source);
+    if (owner) values.set(owner, [...(values.get(owner) ?? []), assignment]);
+  }
+  return definitions.map((entry) => ({ ...entry, values: values.get(entry) ?? [] }));
 }
 
 function grouped(definitions: readonly Definition[]): Map<string, Definition[]> {
@@ -418,6 +529,26 @@ function grouped(definitions: readonly Definition[]): Map<string, Definition[]> 
     else groups.set(entry.key, [entry]);
   }
   return groups;
+}
+
+function calls(text: string, name: string): boolean {
+  const escaped = escapeRegExp(name);
+  if (new RegExp(String.raw`\\${escaped}${AFTER_NAME}|\\csname\s*${escaped}\s*\\endcsname`, "u").test(text)) return true;
+  const style = /^(ps|th)@(.+)$/u.exec(name);
+  if (!style) return false;
+  const command = style[1] === "ps" ? "(?:this)?pagestyle" : "theoremstyle";
+  return new RegExp(String.raw`\\${command}\s*\{\s*${escapeRegExp(style[2])}\s*\}`, "u").test(text);
+}
+
+function reachable(definitions: readonly Definition[], body: string): Definition[] {
+  const kept = new Set(definitions.filter((entry) => entry.kind !== "command" || !entry.name.includes("@")));
+  for (let grew = true; grew; ) {
+    const text = [body, ...[...kept].map((entry) => entry.text)].join("\n");
+    const found = definitions.filter((entry) => !kept.has(entry) && calls(text, entry.name));
+    for (const entry of found) kept.add(entry);
+    grew = found.length > 0;
+  }
+  return definitions.filter((entry) => kept.has(entry));
 }
 
 function camelSuffix(slug: string): string {
@@ -443,18 +574,25 @@ function freeName(
   definitions: readonly Definition[],
   taken: ReadonlySet<string>,
   thesisGroups: ReadonlyMap<string, readonly Definition[]>,
+  settled: readonly Rename[],
 ): { renamed: string; reuse: boolean } {
   let renamed = base;
   let index = 0;
   while (taken.has(`${kind}:${renamed}`)) {
     const same = thesisGroups.get(`${kind}:${renamed}`);
-    if (same && definitions.every((entry) => same.some((other) => other.shape === entry.shape))) {
+    if (same && matches(definitions, same, settled)) {
       return { renamed, reuse: true };
     }
     renamed = `${base}${letterTag(index)}`;
     index += 1;
   }
   return { renamed, reuse: false };
+}
+
+function matches(paper: readonly Definition[], thesis: readonly Definition[], settled: readonly Rename[]): boolean {
+  if (paper.some((entry) => entry.values.length > 0)) return false;
+  const shapes = new Set(thesis.map((entry) => entry.shape));
+  return paper.every((entry) => shapes.has(applyRenames(entry.shape, settled)));
 }
 
 function asNewDefinition(text: string): string {
@@ -466,6 +604,7 @@ function resolveDefinitions(
   thesis: readonly Definition[],
   suffix: string,
   choices: Readonly<Record<string, ChapterClashChoice>> | undefined,
+  settled: readonly Rename[] = [],
 ): { copied: Definition[]; clashes: ChapterClash[]; renames: Rename[] } {
   const thesisGroups = grouped(thesis);
   const paperGroups = grouped(paper);
@@ -475,8 +614,7 @@ function resolveDefinitions(
   const renames: Rename[] = [];
   for (const [key, definitions] of paperGroups) {
     const existing = thesisGroups.get(key) ?? [];
-    const shapes = new Set(existing.map((entry) => entry.shape));
-    if (existing.length > 0 && definitions.every((entry) => shapes.has(entry.shape))) continue;
+    if (existing.length > 0 && matches(definitions, existing, settled)) continue;
     const [first] = definitions;
     if (existing.length === 0 && !first.renew) {
       copied.push(...definitions);
@@ -484,7 +622,7 @@ function resolveDefinitions(
     }
     const name = displayName(first.kind, first.name);
     const choice = choices?.[name] ?? "rename";
-    const { renamed, reuse } = freeName(first.kind, `${first.name}${suffix}`, definitions, taken, thesisGroups);
+    const { renamed, reuse } = freeName(first.kind, `${first.name}${suffix}`, definitions, taken, thesisGroups, settled);
     clashes.push({
       name,
       kind: first.kind,
@@ -495,15 +633,41 @@ function resolveDefinitions(
     });
     if (choice === "keep") continue;
     taken.add(`${first.kind}:${renamed}`);
-    renames.push({ kind: first.kind, from: first.name, to: renamed });
+    renames.push({ kind: first.kind, from: first.name, to: renamed, flags: first.allocator === "newif" });
     if (!reuse) copied.push(...definitions.map((entry) => ({ ...entry, text: asNewDefinition(entry.text) })));
   }
   return { copied, clashes, renames };
 }
 
+function settledDefinitions(
+  paper: readonly Definition[],
+  thesis: readonly Definition[],
+  suffix: string,
+  choices: Readonly<Record<string, ChapterClashChoice>> | undefined,
+): ReturnType<typeof resolveDefinitions> {
+  let resolved = resolveDefinitions(paper, thesis, suffix, choices);
+  for (let pass = 0; pass < paper.length; pass += 1) {
+    const next = resolveDefinitions(paper, thesis, suffix, choices, resolved.renames);
+    const same = (rename: Rename, index: number) =>
+      rename.from === next.renames[index]?.from && rename.to === next.renames[index]?.to;
+    if (next.renames.length === resolved.renames.length && resolved.renames.every(same)) return next;
+    resolved = next;
+  }
+  return resolved;
+}
+
 function renamePattern(rename: Rename): RegExp {
   const name = escapeRegExp(rename.from);
-  if (rename.kind === "command") return new RegExp(String.raw`\\${name}${AFTER_NAME}`, "gu");
+  if (rename.kind === "command") {
+    const flags = rename.flags ? String.raw`|\\${escapeRegExp(rename.from.slice(2))}(true|false)${AFTER_NAME}` : "";
+    return new RegExp(String.raw`\\${name}${AFTER_NAME}${flags}`, "gu");
+  }
+  if (rename.kind === "counter") {
+    return new RegExp(
+      String.raw`(\\(?:${COUNTER_COMMANDS})\*?\s*\{\s*)${name}(\s*\})|\\(the|c@|p@|cl@)${name}${AFTER_NAME}`,
+      "gu",
+    );
+  }
   return new RegExp(
     String.raw`(\\(?:begin|end|newtheorem\*?|(?:new|renew|provide)environment\*?|(?:New|Renew|Provide|Declare)DocumentEnvironment)\s*\{\s*)${name}(\s*\})|(\\newtheorem\*?\s*\{[^{}]*\}\s*\[\s*)${name}(\s*\])`,
     "gu",
@@ -515,8 +679,10 @@ function applyRenames(text: string, renames: readonly Rename[]): string {
     (current, rename) =>
       replaceMatches(current, renamePattern(rename), (match) =>
         rename.kind === "command"
-          ? `\\${rename.to}`
-          : `${match[1] ?? match[3]}${rename.to}${match[2] ?? match[4]}`,
+          ? `\\${match[1] === undefined ? rename.to : `${rename.to.slice(2)}${match[1]}`}`
+          : rename.kind === "counter" && match[3] !== undefined
+            ? `\\${match[3]}${rename.to}`
+            : `${match[1] ?? match[3]}${rename.to}${match[2] ?? match[4]}`,
       ),
     text,
   );
@@ -583,9 +749,15 @@ function rewritePaths(text: string, sourcePath: string, rewrite: Rewrite): strin
   return applyTextEdits(text, edits);
 }
 
+function shiftHeadings(text: string, shift: number): string {
+  if (shift === 0) return text;
+  const lifted = replaceMatches(text, HEADING, (match) => `\\${SECTIONS[LATEX_SECTION_LEVELS[match[1]] - shift]}`);
+  return replaceMatches(lifted, TOC_LEVEL, (match) => `${match[1]}${SECTIONS[LATEX_SECTION_LEVELS[match[2]] - shift]}`);
+}
+
 function transform(text: string, sourcePath: string, rewrite: Rewrite, body: boolean): string {
   const moved = rewritePaths(text, sourcePath, rewrite);
-  const inputs = body ? replaceMatches(moved, INCLUDE, () => String.raw`\input`) : moved;
+  const inputs = body ? shiftHeadings(replaceMatches(moved, INCLUDE, () => String.raw`\input`), rewrite.shift) : moved;
   const renamed = applyRenames(inputs, rewrite.renames);
   return rewrite.labels ? prefixLabels(renamed, rewrite.labels, rewrite.slug) : renamed;
 }
@@ -625,17 +797,42 @@ function cleanTitle(masked: string): string {
   );
 }
 
-function paperTitle(masked: string, bounds: DocumentBounds, fallback: string): string {
+function paperTitle(masked: string, bounds: DocumentBounds): string | null {
   for (const match of masked.slice(0, bounds.bodyTo).matchAll(TITLE)) {
     const open = match.index + match[0].length;
     const close = matchingBrace(masked, open);
     const title = close < 0 ? "" : cleanTitle(masked.slice(open + 1, close));
     if (title) return title;
   }
-  return escapeLatexText(collapse(fallback));
+  return null;
 }
 
-function chapterText(text: string, masked: string, bounds: DocumentBounds, title: string): string {
+interface Heading {
+  readonly title: string;
+  readonly shift: number;
+}
+
+function leadingHeading(body: string, others: readonly string[], preambles: readonly string[]): Heading | null {
+  const masked = maskLatexIgnoredRegions(body);
+  const [first] = masked.matchAll(HEADING);
+  const head = first?.index === skipSpace(masked, 0) ? latexHeadingTitleBrace(masked, first.index) : null;
+  const close = head ? matchingBrace(masked, head.titleOpen) : -1;
+  const level = first ? LATEX_SECTION_LEVELS[first[1]] : 0;
+  if (!first || !head || close < 0 || level < 1) return null;
+  const rest = [masked.slice(close), ...others.map((text) => maskLatexIgnoredRegions(text))];
+  if (rest.some((text) => [...text.matchAll(HEADING)].some((match) => LATEX_SECTION_LEVELS[match[1]] <= level))) return null;
+  const next = rest[0].search(HEADING);
+  const contents = rest.flatMap((text, part) =>
+    [...text.matchAll(TOC_LEVEL)].map((match) => ({ part, at: match.index, level: LATEX_SECTION_LEVELS[match[2]] })),
+  );
+  const own = contents.find((entry) => entry.part === 0 && (next < 0 || entry.at < next) && entry.level === level);
+  if (contents.some((entry) => entry !== own && entry.level <= level)) return null;
+  const wrappers = preambles.flatMap((text) => scanLatexDefinitions(maskLatexIgnoredRegions(text)).wrappers);
+  if ([masked, ...rest].some((text) => latexWrapperSections(text, wrappers).length > 0)) return null;
+  return { title: cleanTitle(masked.slice(head.titleOpen + 1, close)), shift: level - 1 };
+}
+
+function chapterBody(text: string, masked: string, bounds: DocumentBounds): { text: string; abstract: boolean } {
   const body = text.slice(bounds.bodyFrom, bounds.bodyTo);
   const maskedBody = masked.slice(bounds.bodyFrom, bounds.bodyTo);
   const edits: FileReferenceEdit[] = [];
@@ -643,7 +840,8 @@ function chapterText(text: string, masked: string, bounds: DocumentBounds, title
     const end = argumentEnd(maskedBody, match.index + match[0].length, WITH_ARGUMENT.has(match[1]));
     edits.push(removal(maskedBody, match.index, end));
   }
-  for (const match of maskedBody.matchAll(ABSTRACT)) {
+  const abstracts = [...maskedBody.matchAll(ABSTRACT)];
+  for (const match of abstracts) {
     const end = match.index + match[0].length;
     edits.push(
       match[1] === "begin"
@@ -655,17 +853,77 @@ function chapterText(text: string, masked: string, bounds: DocumentBounds, title
     .replace(/^(?:[ \t]*\n)+/u, "")
     .replace(/\n{3,}/gu, "\n\n")
     .trimEnd();
-  return `\\chapter{${title}}\n\n${kept}\n`;
+  return { text: kept, abstract: abstracts.length > 0 };
 }
 
-function packageNames(texts: readonly string[]): { name: string; options: string | undefined }[] {
-  const names: { name: string; options: string | undefined }[] = [];
+type Arm = readonly [number, number];
+
+function namesConditional(masked: string, at: number): boolean {
+  const window = masked.slice(Math.max(0, at - 120), at);
+  const last = PRECEDING_WORD.exec(window);
+  const before = last ? PRECEDING_WORD.exec(window.slice(0, last.index)) : null;
+  return (last !== null && TAKES_NAME.has(last[1])) || (before !== null && TAKES_TWO_NAMES.has(before[1]));
+}
+
+function branches(masked: string): Branch[] {
+  const found: Branch[] = [];
+  const groups = new Map<number, number>();
+  const braces: number[] = [];
+  const conditionals: number[][] = [];
+  const heads: { end: number; word: string }[] = [];
+  for (const match of masked.matchAll(BRANCHING)) {
+    if (isBackslashEscaped(masked, match.index)) continue;
+    const [token, word] = match;
+    const end = match.index + token.length;
+    if (token === "{") braces.push(match.index);
+    else if (token === "}") {
+      const open = braces.pop();
+      if (open !== undefined) groups.set(open, match.index);
+    } else if (word === "fi") {
+      const cuts = conditionals.pop();
+      if (cuts) found.push({ arms: [...cuts, match.index].slice(1).map((to, index) => [cuts[index], to] as const), test: null });
+    } else if (word === "else" || word === "or") conditionals.at(-1)?.push(match.index);
+    else if (word === "iff" || namesConditional(masked, match.index)) continue;
+    else if (word.startsWith("if") && masked[skipSpace(masked, end)] !== "{") conditionals.push([match.index]);
+    else heads.push({ end, word });
+  }
+  for (const head of heads) {
+    const arms: Arm[] = [];
+    let open = skipSpace(masked, head.end);
+    for (let close = groups.get(open); close !== undefined; close = groups.get(open)) {
+      arms.push([open, close]);
+      open = skipSpace(masked, close + 1);
+    }
+    if (arms.length > 0) found.push({ arms, test: head.word });
+  }
+  return found;
+}
+
+function packageNames(texts: readonly string[]): { name: string; options: string | undefined; guarded: boolean }[] {
+  const names: { name: string; options: string | undefined; guarded: boolean }[] = [];
   for (const text of texts) {
-    for (const match of maskLatexIgnoredRegions(text).matchAll(PACKAGE)) {
-      for (const part of match[2].split(",")) {
-        const name = part.trim();
-        if (name) names.push({ name, options: match[1]?.trim() });
-      }
+    const masked = maskLatexIgnoredRegions(text);
+    const loads = [...masked.matchAll(PACKAGE)].flatMap((match) =>
+      match[2]
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((name) => ({ name, at: match.index, options: match[1]?.trim() })),
+    );
+    const within = (at: number, [from, to]: Arm) => from < at && at < to;
+    const ensures = (branch: Branch, name: string) =>
+      branch.test !== null &&
+      ENSURES_LOADED.test(branch.test) &&
+      masked.slice(branch.arms[0][0] + 1, branch.arms[0][1]).trim() === name;
+    const constructs = branches(masked);
+    for (const load of loads) {
+      const guarded = constructs.some(
+        (branch) =>
+          branch.arms.some((arm) => within(load.at, arm)) &&
+          !ensures(branch, load.name) &&
+          branch.arms.filter((arm) => loads.some((other) => other.name === load.name && within(other.at, arm))).length < 2,
+      );
+      names.push({ name: load.name, options: load.options, guarded });
     }
   }
   return names;
@@ -677,35 +935,44 @@ function missingPackages(
   local: ReadonlyMap<string, string>,
   targets: ReadonlyMap<string, string>,
   latexRoot: string,
-): ChapterPackage[] {
+  written: string,
+): { added: string[]; manual: ChapterPackage[] } {
   const loaded = new Set(packageNames(thesis.map((file) => file.content)).map((entry) => entry.name));
-  const missing = new Map<string, ChapterPackage>();
-  for (const { name, options } of packageNames(preambles)) {
-    if (loaded.has(name) || missing.has(name)) continue;
+  const used = maskLatexIgnoredRegions(written);
+  const added = new Set<string>();
+  const manual = new Map<string, ChapterPackage>();
+  const loads = packageNames(preambles);
+  const variants = new Map<string, Set<string | undefined>>();
+  for (const load of loads) variants.set(load.name, (variants.get(load.name) ?? new Set()).add(load.options));
+  for (const { name, options, guarded } of loads) {
+    if (loaded.has(name) || added.has(name) || manual.has(name)) continue;
     const localPath = local.get(name);
-    const mapped = localPath === undefined ? undefined : targets.get(localPath);
-    const target = mapped === undefined ? name : `${latexRoot}/${withoutExtension(mapped)}`;
-    const bracketed = options ? `[${options}]` : "";
-    missing.set(name, { name, line: String.raw`\usepackage${bracketed}{${target}}` });
+    if (localPath === undefined && BODY_PACKAGES.get(name)?.test(used)) {
+      added.add(name);
+    } else if (!guarded) {
+      const mapped = localPath === undefined ? undefined : targets.get(localPath);
+      const target = mapped === undefined ? name : `${latexRoot}/${withoutExtension(mapped)}`;
+      const bracketed = options && variants.get(name)?.size === 1 ? `[${options}]` : "";
+      manual.set(name, { name, line: String.raw`\usepackage${bracketed}{${target}}` });
+    }
   }
-  return [...missing.values()];
+  return { added: [...added], manual: [...manual.values()] };
 }
 
 function wiring(
   main: string,
   latexRoot: string,
-  withDefinitions: boolean,
+  preamble: readonly string[],
 ): { edits: FileReferenceEdit[]; lines: string[] } {
   const masked = maskLatexIgnoredRegions(main);
   const begin = BEGIN_DOCUMENT.exec(masked);
   if (!begin) return { edits: [], lines: [] };
   const edits: FileReferenceEdit[] = [];
   const lines: string[] = [];
-  if (withDefinitions) {
-    const line = String.raw`\input{${latexRoot}/macros}`;
+  if (preamble.length > 0) {
     const at = lineStart(masked, begin.index);
-    lines.push(line);
-    edits.push({ from: at, to: at, insert: `${line}\n\n` });
+    lines.push(...preamble);
+    edits.push({ from: at, to: at, insert: `${preamble.join("\n")}\n\n` });
   }
   const chapter = String.raw`\include{${latexRoot}/chapter}`;
   const present = new RegExp(
@@ -781,21 +1048,35 @@ export function planChapterImport(input: ChapterImportInput): ChapterImportPlan 
     ...reached.preamble.map((path) => ({ path, content: world.texts.get(path) ?? "" })),
     { path: input.paper.main, content: paperMain.slice(0, bounds.begin) },
   ];
-  const resolved = resolveDefinitions(
-    preambles.flatMap((file) => scanDefinitions(file.content, file.path)),
-    input.thesis.files.flatMap((file) => scanDefinitions(file.content, file.path)),
-    camelSuffix(slug),
-    input.clashes,
-  );
-  const title = paperTitle(paperMasked, bounds, input.paper.name);
+  const { text: kept, abstract } = chapterBody(paperMain, paperMasked, bounds);
+  const named = paperTitle(paperMasked, bounds);
+  const heading =
+    named === null && !abstract
+      ? leadingHeading(
+          kept,
+          reached.body.map((path) => world.texts.get(path) ?? ""),
+          preambles.map((file) => file.content),
+        )
+      : null;
+  const title = named ?? heading?.title ?? escapeLatexText(collapse(input.paper.name));
   const bodies = [
-    { path: `${root}/chapter.tex`, source: input.paper.main, content: chapterText(paperMain, paperMasked, bounds, title) },
+    {
+      path: `${root}/chapter.tex`,
+      source: input.paper.main,
+      content: heading ? `${kept}\n` : `\\chapter{${title}}\n\n${kept}\n`,
+    },
     ...reached.body.map((path) => ({
       path: `${root}/${targets.get(path)}`,
       source: path,
       content: world.texts.get(path) ?? "",
     })),
   ];
+  const resolved = settledDefinitions(
+    reachable(scanSources(preambles), bodies.map((file) => file.content).join("\n")),
+    input.thesis.files.flatMap((file) => scanDefinitions(file.content, file.path).definitions),
+    camelSuffix(slug),
+    input.clashes,
+  );
   const copiedLabels = new Set(bodies.flatMap((file) => literalLabels(file.content)));
   const thesisLabels = new Set(input.thesis.files.flatMap((file) => literalLabels(file.content)));
   const duplicates = [...copiedLabels].filter((label) => thesisLabels.has(label));
@@ -807,31 +1088,54 @@ export function planChapterImport(input: ChapterImportInput): ChapterImportPlan 
     renames: resolved.renames,
     labels: prefix ? copiedLabels : null,
     slug,
+    shift: heading?.shift ?? 0,
   };
   const files: ChapterWrite[] = bodies.map((file) => ({
     path: file.path,
     content: transform(file.content, file.source, rewrite, true),
     from: file.source,
   }));
-  const macros = resolved.copied.map((entry) => transform(entry.text, entry.source, rewrite, false));
-  if (macros.length > 0) files.splice(1, 0, { path: `${root}/macros.tex`, content: `${macros.join("\n")}\n`, from: null });
-  const wired = wiring(thesisMain, latexRoot, macros.length > 0);
+  const origin = runOrder(world, bounds);
+  const runsAt = (entry: Placed) => [...(origin.get(entry.source) ?? []), entry.at];
+  const placed: Placed[] = resolved.copied
+    .flatMap((entry) => [entry, ...entry.values])
+    .sort((left, right) => {
+      const [a, b] = [runsAt(left), runsAt(right)];
+      const step = a.findIndex((value, index) => value !== b[index]);
+      return step < 0 ? a.length - b.length : a[step] - (b[step] ?? Number.NEGATIVE_INFINITY);
+    });
+  const texts = placed.map((entry) => transform(entry.text, entry.source, rewrite, false));
+  const internal = texts.map((entry) => INTERNAL.test(entry));
+  const macros = texts
+    .map((entry, index) => {
+      const open = internal[index] && !internal[index - 1] ? `${String.raw`\makeatletter`}\n` : "";
+      const close = internal[index] && !internal[index + 1] ? `\n${String.raw`\makeatother`}` : "";
+      return `${open}${entry}${close}`;
+    })
+    .join("\n");
+  if (macros) files.splice(1, 0, { path: `${root}/macros.tex`, content: `${macros}\n`, from: null });
+  const packages = missingPackages(
+    preambles.map((file) => file.content),
+    input.thesis.files,
+    reached.packages,
+    targets,
+    latexRoot,
+    files.map((file) => file.content).join("\n"),
+  );
+  const wired = wiring(thesisMain, latexRoot, [
+    ...packages.added.map((name) => String.raw`\usepackage{${name}}`),
+    ...(macros ? [String.raw`\input{${latexRoot}/macros}`] : []),
+  ]);
   return {
     root,
     blockers,
     title,
     files,
     assets: reached.assets.map((path) => ({ from: path, to: `${root}/${targets.get(path)}` })),
-    definitions: macros.length,
+    definitions: resolved.copied.length,
     clashes: resolved.clashes,
     labels: { count: copiedLabels.size, duplicates, prefix },
-    packages: missingPackages(
-      preambles.map((file) => file.content),
-      input.thesis.files,
-      reached.packages,
-      targets,
-      latexRoot,
-    ),
+    packages: packages.manual,
     bibliographies: reached.bibliographies.map((path) => `${root}/${targets.get(path)}`),
     unresolved: reached.unresolved,
     mainEdits: wired.edits,

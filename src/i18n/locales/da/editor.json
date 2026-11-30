@@ -1910,7 +1910,7 @@
     "unreadable": "Denne tavle kunne ikke læses. Filen kan være beskadiget, eller den er ikke en Excalidraw-tegning."
   },
   "chapterImport": {
-    "title": "Tilføj et kapitel fra et andet projekt",
+    "title": "Tilføj et kapitel fra et projekt eller et Word-dokument",
     "description": "Kopier en artikel ind i denne afhandling som et kapitel. Der bliver ikke skrevet noget, før du vælger Tilføj kapitel.",
     "paper": "Artikel",
     "choosePaper": "Vælg et projekt",
@@ -1919,6 +1919,9 @@
     "folderHint": "Filerne lægges i {{root}}.",
     "loading": "Læser projektet…",
     "loadFailed": "Kunne ikke læse projektet.",
+    "fromWord": "Vælg et Word-dokument",
+    "converting": "Konverterer Word-dokumentet…",
+    "wordFailed": "Kunne ikke konvertere Word-dokumentet.",
     "blockers": {
       "slug": "Brug bogstaver, tal, bindestreger eller understreger i mappenavnet.",
       "exists": "{{root}} findes allerede. Vælg et andet mappenavn.",

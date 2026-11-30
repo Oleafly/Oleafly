@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "scriptie hoofdstuk artikel importeren samenvoegen kopiëren project",
-      "label": "Een hoofdstuk uit een ander project toevoegen"
+      "label": "Een hoofdstuk uit een project of Word-document toevoegen"
     },
     "insertSnippet": {
       "keywords": "fragmenten snippets sjablonen triggers bladeren invoegen",

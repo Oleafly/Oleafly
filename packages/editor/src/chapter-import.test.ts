@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type ChapterImportInput, type ChapterSourceFile, planChapterImport } from "./chapter-import";
 import { applyTextEdits } from "./file-references";
@@ -324,5 +325,528 @@ The normal $\vectPsFcn{n}$ minimises $\argmin_x f$, as in \eqref{ps-fcn:eq:loss}
 \input{missing/file}
 `);
     expect(plan.unresolved).toEqual(["missing/file", "pipeline"]);
+  });
+});
+
+const pandocPaper = readFileSync(new URL("./__fixtures__/pandoc-word-paper.tex", import.meta.url), "utf8").replace(
+  /\r\n?/gu,
+  "\n",
+);
+
+function fromWord(
+  thesis: ChapterImportInput["thesis"] = input().thesis,
+  main = pandocPaper,
+  slug = "chapter-from-word",
+): ReturnType<typeof planChapterImport> {
+  return planChapterImport({
+    thesis,
+    paper: {
+      name: "chapter-from-word",
+      main: "main.tex",
+      files: files({ "main.tex": main }),
+      assets: ["assets/media/rId10.png"],
+    },
+    slug,
+  });
+}
+
+describe("planChapterImport with a pandoc paper from Word", () => {
+  it("carries the paper's counter and box and wraps only its @ names", () => {
+    expect(written(fromWord(), "chapters/chapter-from-word/macros.tex")).toBe(String.raw`\newcounter{none}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+\makeatother
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+`);
+  });
+
+  it("titles the chapter with the paper's only top heading and lifts the headings under it", () => {
+    const plan = fromWord();
+    const chapter = written(plan, "chapters/chapter-from-word/chapter.tex") ?? "";
+    expect(plan.title).toBe("Fieldwork in the Western Ghats");
+    expect(chapter).toMatch(
+      /^\\chapter\{Fieldwork in the Western\nGhats\}\\label\{fieldwork-in-the-western-ghats\}\n\nThis chapter/u,
+    );
+    expect(chapter).toContain(String.raw`\section{Sites and methods}\label{sites-and-methods}`);
+    expect(chapter).not.toContain(String.raw`\subsection`);
+  });
+
+  it("keeps an unnumbered heading unnumbered and moves its contents line with it", () => {
+    const unnumbered = pandocPaper
+      .replace(String.raw`\section{Fieldwork`, String.raw`\section*{Fieldwork`)
+      .replace(
+        String.raw`\label{fieldwork-in-the-western-ghats}`,
+        String.raw`\label{fieldwork-in-the-western-ghats}
+\addcontentsline{toc}{section}{Fieldwork in the Western Ghats}`,
+      )
+      .replace(
+        String.raw`\subsection{Sites and methods}\label{sites-and-methods}`,
+        String.raw`\subsection*{Sites and methods}\label{sites-and-methods}
+\addcontentsline{toc}{subsection}{Sites and methods}`,
+      );
+    const chapter = written(fromWord(input().thesis, unnumbered), "chapters/chapter-from-word/chapter.tex") ?? "";
+    expect(chapter).toMatch(/^\\chapter\*\{Fieldwork/u);
+    expect(chapter).toContain(String.raw`\addcontentsline{toc}{chapter}{Fieldwork in the Western Ghats}`);
+    expect(chapter).toContain(String.raw`\section*{Sites and methods}`);
+    expect(chapter).toContain(String.raw`\addcontentsline{toc}{section}{Sites and methods}`);
+  });
+
+  it("keeps the project name as the title when the paper has more than one top heading", () => {
+    const flat = pandocPaper.replace(String.raw`\subsection{Sites`, String.raw`\section{Sites`);
+    expect(written(fromWord(input().thesis, flat, "flat"), "chapters/flat/chapter.tex")).toMatch(
+      /^\\chapter\{chapter-from-word\}\n\n\\section\{Fieldwork/u,
+    );
+  });
+
+  it("adds the table packages the chapter uses and leaves out the paper's engine and optional branches", () => {
+    const plan = fromWord();
+    expect(plan.lines).toEqual([
+      String.raw`\usepackage{longtable}`,
+      String.raw`\usepackage{booktabs}`,
+      String.raw`\usepackage{array}`,
+      String.raw`\usepackage{calc}`,
+      String.raw`\input{chapters/chapter-from-word/macros}`,
+      String.raw`\include{chapters/chapter-from-word/chapter}`,
+    ]);
+    expect(applyTextEdits(THESIS_MAIN, plan.mainEdits)).toContain(String.raw`\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{calc}
+\input{chapters/chapter-from-word/macros}
+
+\begin{document}`);
+    expect(plan.packages.map((entry) => entry.name)).toEqual([
+      "xcolor",
+      "amssymb",
+      "iftex",
+      "lmodern",
+      "etoolbox",
+      "bookmark",
+    ]);
+  });
+
+  it("reuses the counter and packages an earlier Word chapter brought in", () => {
+    const first = fromWord();
+    const thesis = {
+      main: "main.tex",
+      files: [
+        { path: "main.tex", content: applyTextEdits(THESIS_MAIN, first.mainEdits) },
+        ...first.files.filter((file) => file.path.endsWith("macros.tex")),
+      ],
+      paths: ["main.tex", "chapters", ...first.files.map((file) => file.path)],
+    };
+    const second = fromWord(thesis, pandocPaper, "second");
+    expect(written(second, "chapters/second/macros.tex")).toBeUndefined();
+    expect(second.lines).toEqual([String.raw`\include{chapters/second/chapter}`]);
+  });
+});
+
+describe("planChapterImport with an ordinary paper", () => {
+  it("carries registers with their values and @ helpers the chapter calls, and leaves branch-only packages out", () => {
+    const paperMain = String.raw`\documentclass{article}
+\usepackage{ifthen}
+\ifthenelse{\equal{a}{a}}{}{}
+\usepackage{siunitx,tabularx,multirow}
+\newif\ifdraft
+\drafttrue
+\newlength{\figw}
+\setlength{\figw}{2cm}
+\newcommand{\eg}{e.g.\@ }
+\makeatletter
+\newcommand{\eqnum}{\@ifstar{a}{b}}
+\def\@maketitle{X}
+\renewcommand\@seccntformat[1]{}
+\makeatother
+\ifpdf
+  \usepackage{graphicx}
+\else
+  \usepackage[dvips]{graphicx}
+\fi
+\IfFileExists{x.sty}{\usepackage{x}}{}
+\iffalse\usepackage{dead}\fi
+\begin{document}
+\section{One}
+\ifdraft draft\fi \eg\eqnum \includegraphics[width=\figw]{a}
+\begin{tabularx}{\linewidth}{X} \multirow{2}{*}{a} \end{tabularx}
+\section{Two}
+\end{document}
+`;
+    const thesis = {
+      main: "main.tex",
+      files: files({
+        "main.tex": String.raw`\documentclass{report}
+\usepackage{graphicx}
+\begin{document}
+\end{document}
+`,
+      }),
+      paths: ["main.tex"],
+    };
+    const plan = planChapterImport({
+      thesis,
+      paper: { name: "Plain paper", main: "main.tex", files: files({ "main.tex": paperMain }), assets: [] },
+      slug: "plain",
+    });
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newif\ifdraft
+\drafttrue
+\newlength{\figw}
+\setlength{\figw}{2cm}
+\newcommand{\eg}{e.g.\@ }
+\makeatletter
+\newcommand{\eqnum}{\@ifstar{a}{b}}
+\makeatother
+`);
+    expect(plan.clashes).toEqual([]);
+    expect(plan.lines.slice(0, 2)).toEqual([String.raw`\usepackage{tabularx}`, String.raw`\usepackage{multirow}`]);
+    expect(plan.packages.map((entry) => entry.name)).toEqual(["ifthen", "siunitx"]);
+    expect(written(plan, "chapters/plain/chapter.tex")).toMatch(/^\\chapter\{Plain paper\}\n\n\\section\{One\}/u);
+  });
+
+  function plain(preamble: string, body: string, thesisPreamble = "", extra: Record<string, string> = {}) {
+    return planChapterImport({
+      thesis: {
+        main: "main.tex",
+        files: files({ "main.tex": `\\documentclass{report}\n${thesisPreamble}\\begin{document}\n\\end{document}\n` }),
+        paths: ["main.tex"],
+      },
+      paper: {
+        name: "Plain paper",
+        main: "main.tex",
+        files: files({ "main.tex": `\\documentclass{article}\n${preamble}\\begin{document}\n${body}\n\\end{document}\n`, ...extra }),
+        assets: [],
+      },
+      slug: "plain",
+    });
+  }
+
+  it("lists a package the paper loads in every branch and hides one loaded in a single branch", () => {
+    const plan = plain(
+      String.raw`\ifpdf\usepackage[pdftex]{hyperref}\else\usepackage{hyperref}\fi
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{xurl}}
+\iftoggle{draft}{\usepackage{lineno}}{}
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{footnote}}
+\ifx\a\b\usepackage{one}\fi
+`,
+      String.raw`\section{One}\href{a}{b}`,
+    );
+    expect(plan.packages.map((entry) => entry.name)).toEqual(["hyperref", "xurl"]);
+  });
+
+  it("carries @ counters, page styles and csname lookups the chapter reaches", () => {
+    const plan = plain(
+      String.raw`\makeatletter
+\newcounter{my@step}
+\newcommand{\step}{\stepcounter{my@step}Step \arabic{my@step}}
+\def\ps@firstpage{\let\@oddhead\@empty}
+\def\th@note{\normalfont}
+\newcommand{\my@hidden}{hidden}
+\newcommand{\my@unused}{unused}
+\makeatother
+`,
+      String.raw`\section{One}\thispagestyle{firstpage}\theoremstyle{note}\step\csname my@hidden\endcsname`,
+    );
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newcounter{my@step}
+\newcommand{\step}{\stepcounter{my@step}Step \arabic{my@step}}
+\makeatletter
+\def\ps@firstpage{\let\@oddhead\@empty}
+\def\th@note{\normalfont}
+\newcommand{\my@hidden}{hidden}
+\makeatother
+`);
+  });
+
+  it("keeps a register's value set in another preamble file, and boxes filled with sbox", () => {
+    const plan = plain(
+      String.raw`\input{defs}
+\setlength{\figw}{0.45\linewidth}
+\sbox{\logo}{\textbf{L}}
+\savebox{\mark}[1cm][c]{M}
+`,
+      String.raw`\section{One}\includegraphics[width=\figw]{a}\usebox{\logo}\usebox{\mark}`,
+      "",
+      { "defs.tex": String.raw`\newlength{\figw}
+\newsavebox{\logo}
+\newbox\mark
+` },
+    );
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newlength{\figw}
+\newsavebox{\logo}
+\newbox\mark
+\setlength{\figw}{0.45\linewidth}
+\sbox{\logo}{\textbf{L}}
+\savebox{\mark}[1cm][c]{M}
+`);
+  });
+
+  it("writes each register value where it stood, after what it reads", () => {
+    const plan = plain(
+      String.raw`\input{defs}
+\newcommand{\colfrac}{0.45}
+\setlength{\figw}{\colfrac\linewidth}
+\newlength{\colw}
+\setlength{\colw}{0.48\linewidth}
+\setlength{\gap}{0.9\colw}
+`,
+      String.raw`\section{One}\rule{\figw}{1pt}\rule{\gap}{1pt}`,
+      "",
+      { "defs.tex": String.raw`\newlength{\figw}
+\newlength{\gap}
+` },
+    );
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newlength{\figw}
+\newlength{\gap}
+\newcommand{\colfrac}{0.45}
+\setlength{\figw}{\colfrac\linewidth}
+\newlength{\colw}
+\setlength{\colw}{0.48\linewidth}
+\setlength{\gap}{0.9\colw}
+`);
+  });
+
+  it("lists a package the paper makes sure of, without branch-only options, and skips switch declarations", () => {
+    const plan = plain(
+      String.raw`\newif\ifdraft
+\let\ifhyper\iffalse
+\ifpdf\usepackage{lineno}\newif\ifanon\else\fi
+\usepackage{xcolor}
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{caption}{}{\usepackage{subcaption}}
+\ifpdf\usepackage[pdftex]{hyperref}\else\usepackage{hyperref}\fi
+`,
+      String.raw`\section{One}\href{a}{b}`,
+    );
+    expect(plan.packages).toEqual([
+      { name: "xcolor", line: String.raw`\usepackage{xcolor}` },
+      { name: "tcolorbox", line: String.raw`\usepackage[skins,breakable]{tcolorbox}` },
+      { name: "hyperref", line: String.raw`\usepackage{hyperref}` },
+    ]);
+  });
+
+
+  it("keeps a lone top heading as a section when a wrapper or contents line sits above it", () => {
+    const wrapped = plain(
+      String.raw`\newcommand{\mysec}[1]{\section{#1}}
+`,
+      String.raw`\section{Intro} text \subsection{Detail} \mysec{Method}`,
+    );
+    expect(written(wrapped, "chapters/plain/chapter.tex")).toMatch(/^\\chapter\{Plain paper\}\n\n\\section\{Intro\}/u);
+    for (const level of ["part", "section"]) {
+      const listed = plain("", String.raw`\section{Intro} \subsection{Detail} \addcontentsline{toc}{${level}}{Appendix}`);
+      expect(written(listed, "chapters/plain/chapter.tex")).toContain(String.raw`\addcontentsline{toc}{${level}}{Appendix}`);
+      expect(listed.title).toBe("Plain paper");
+    }
+  });
+
+  it("wraps a macro that only uses a double-@ name", () => {
+    const plan = plain(String.raw`\makeatletter
+\newcommand{\para}{\@@par}
+\makeatother
+`, String.raw`\section{One}\para`);
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\makeatletter
+\newcommand{\para}{\@@par}
+\makeatother
+`);
+  });
+
+  it("writes values from an input file after the allocations that run before it", () => {
+    const flat = plain(
+      String.raw`\newlength{\figw}
+\newif\ifanon
+\input{settings}
+`,
+      String.raw`\section{One}\rule{\figw}{1pt}\ifanon x\fi`,
+      "",
+      { "settings.tex": String.raw`\setlength{\figw}{2cm}
+\anontrue
+` },
+    );
+    expect(written(flat, "chapters/plain/macros.tex")).toBe(String.raw`\newlength{\figw}
+\newif\ifanon
+\setlength{\figw}{2cm}
+\anontrue
+`);
+    const nested = plain(
+      String.raw`\input{a}
+`,
+      String.raw`\section{One}\rule{\figw}{1pt}`,
+      "",
+      { "a.tex": String.raw`\input{b}
+\setlength{\figw}{2cm}
+`, "b.tex": String.raw`\newlength{\figw}
+` },
+    );
+    expect(written(nested, "chapters/plain/macros.tex")).toBe(String.raw`\newlength{\figw}
+\setlength{\figw}{2cm}
+`);
+  });
+
+  it("lists packages loaded through IfPackageLoadedTF and IfPackageLoadedF", () => {
+    const plan = plain(
+      String.raw`\IfPackageLoadedTF{aaa}{}{\usepackage{aaa}}
+\IfPackageLoadedF{bbb}{\usepackage[x]{bbb}}
+\IfPackageLoadedT{ddd}{\usepackage{ddd}}
+`,
+      String.raw`\section{One}`,
+    );
+    expect(plan.packages.map((entry) => entry.line)).toEqual([String.raw`\usepackage{aaa}`, String.raw`\usepackage[x]{bbb}`]);
+  });
+
+  it("renames a register or switch the paper sets whenever the thesis allocates it, and never reuses one", () => {
+    const preamble = String.raw`\newlength{\figw}
+\setlength{\figw}{2cm}
+\newif\ifanon
+\anontrue
+`;
+    const body = String.raw`\section{One}\rule{\figw}{1pt}\ifanon hidden\fi`;
+    const thesisPreamble = String.raw`\newlength{\figw}
+\setlength{\figw}{2cm}
+\newif\ifanon
+`;
+    const first = plain(preamble, body, thesisPreamble);
+    expect(first.clashes.map((clash) => [clash.name, clash.renamed])).toEqual([
+      [String.raw`\figw`, String.raw`\figwPlain`],
+      [String.raw`\ifanon`, String.raw`\ifanonPlain`],
+    ]);
+    expect(written(first, "chapters/plain/macros.tex")).toBe(String.raw`\newlength{\figwPlain}
+\setlength{\figwPlain}{2cm}
+\newif\ifanonPlain
+\anonPlaintrue
+`);
+    expect(written(first, "chapters/plain/chapter.tex")).toContain(String.raw`\rule{\figwPlain}{1pt}\ifanonPlain hidden\fi`);
+    const thesisMain = `\\documentclass{report}\n${thesisPreamble}\\begin{document}\n\\end{document}\n`;
+    const again = planChapterImport({
+      thesis: {
+        main: "main.tex",
+        files: [
+          { path: "main.tex", content: applyTextEdits(thesisMain, first.mainEdits) },
+          ...first.files.filter((file) => file.path.endsWith("macros.tex")),
+        ],
+        paths: ["main.tex", ...first.files.map((file) => file.path)],
+      },
+      paper: {
+        name: "Plain paper",
+        main: "main.tex",
+        files: files({ "main.tex": `\\documentclass{article}\n${preamble}\\begin{document}\n${body}\n\\end{document}\n` }),
+        assets: [],
+      },
+      slug: "plain2",
+    });
+    expect(again.clashes.map((clash) => clash.renamed)).toEqual([String.raw`\figwPlainB`, String.raw`\ifanonPlainB`]);
+  });
+
+  it("shares a switch the paper never sets and renames one it sets", () => {
+    const shared = planChapterImport({
+      thesis: {
+        main: "main.tex",
+        files: files({
+          "main.tex": String.raw`\documentclass{mythesis}
+\begin{document}
+\end{document}
+`,
+          "mythesis.cls": String.raw`\LoadClass{report}
+\newif\ifanon
+\anontrue
+`,
+        }),
+        paths: ["main.tex", "mythesis.cls"],
+      },
+      paper: {
+        name: "Plain paper",
+        main: "main.tex",
+        files: files({ "main.tex": String.raw`\documentclass{article}
+\newif\ifanon
+\begin{document}
+\section{One}\ifanon x\fi
+\end{document}
+` }),
+        assets: [],
+      },
+      slug: "plain",
+    });
+    expect(shared.clashes).toEqual([]);
+    expect(written(shared, "chapters/plain/macros.tex")).toBeUndefined();
+    const flipped = plain(String.raw`\newif\ifanon
+\anontrue
+`, String.raw`\section{One}\ifanon x\fi`, String.raw`\newif\ifanon
+\anonfalse
+`);
+    expect(flipped.clashes.map((clash) => clash.renamed)).toEqual([String.raw`\ifanonPlain`]);
+  });
+
+  it("renames a command that reads a renamed register, in whichever order they come", () => {
+    const plan = plain(
+      String.raw`\newcommand{\gapline}{\rule{\gap}{1pt}}
+\newlength{\colw}
+\setlength{\colw}{0.48\linewidth}
+\newlength{\gap}
+\setlength{\gap}{0.9\colw}
+`,
+      String.raw`\section{One}\gapline`,
+      String.raw`\newcommand{\gapline}{\rule{\gap}{1pt}}
+\newlength{\colw}
+\setlength{\colw}{3cm}
+\newlength{\gap}
+\setlength{\gap}{0.9\colw}
+`,
+    );
+    expect(plan.clashes.map((clash) => clash.renamed)).toEqual([
+      String.raw`\gaplinePlain`,
+      String.raw`\colwPlain`,
+      String.raw`\gapPlain`,
+    ]);
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newcommand{\gaplinePlain}{\rule{\gapPlain}{1pt}}
+\newlength{\colwPlain}
+\setlength{\colwPlain}{0.48\linewidth}
+\newlength{\gapPlain}
+\setlength{\gapPlain}{0.9\colwPlain}
+`);
+    expect(written(plan, "chapters/plain/chapter.tex")).toContain(String.raw`\gaplinePlain`);
+  });
+
+  it("renames a counter the paper sets, in every command that names it", () => {
+    const plan = plain(
+      String.raw`\newcounter{step}
+\setcounter{step}{4}
+\newcounter{none}
+`,
+      String.raw`\section{One}\stepcounter{step}\thestep{} \arabic{step} \value{step}\stepcounter{none}`,
+      String.raw`\newcounter{step}
+\newcounter{none}
+`,
+    );
+    expect(plan.clashes.map((clash) => clash.renamed)).toEqual(["stepPlain"]);
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newcounter{stepPlain}
+\setcounter{stepPlain}{4}
+`);
+    expect(written(plan, "chapters/plain/chapter.tex")).toContain(
+      String.raw`\stepcounter{stepPlain}\thestepPlain{} \arabic{stepPlain} \value{stepPlain}\stepcounter{none}`,
+    );
+  });
+
+  it("orders an input by its first run when a later input loads it again", () => {
+    const plan = plain(
+      String.raw`\input{x}
+\input{a}
+`,
+      String.raw`\section{One}\ifdraft D\fi`,
+      "",
+      { "x.tex": String.raw`\input{a}
+\drafttrue
+`, "a.tex": String.raw`\newif\ifdraft
+` },
+    );
+    expect(written(plan, "chapters/plain/macros.tex")).toBe(String.raw`\newif\ifdraft
+\drafttrue
+`);
   });
 });

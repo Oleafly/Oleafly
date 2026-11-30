@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "abschlussarbeit kapitel aufsatz import zusammenführen kopieren projekt thesis chapter paper merge",
-      "label": "Kapitel aus einem anderen Projekt hinzufügen"
+      "label": "Kapitel aus einem Projekt oder Word-Dokument hinzufügen"
     },
     "insertSnippet": {
       "keywords": "textbausteine snippets vorlagen auslöser durchsuchen einfügen templates triggers insert",

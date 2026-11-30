@@ -105,7 +105,7 @@ test("writing checks underline, list and fix paper style problems", async ({ tau
   await fillCommandPalette(tauriPage, "chapter from");
   await expect
     .poll(
-      async () => (await paletteItems(tauriPage)).some((item) => item.includes("Add chapter from another project")),
+      async () => (await paletteItems(tauriPage)).some((item) => item.includes("Add chapter from a project or Word document")),
       { timeout: 10_000 },
     )
     .toBe(true);

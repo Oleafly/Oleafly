@@ -4,7 +4,7 @@
   "packs": [
     {
       "id": "research-core",
-      "version": "2026.10.19.a5a432d3",
+      "version": "2026.10.19.e81e3a88",
       "kind": "bundled"
     }
   ],
@@ -293,7 +293,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 20979,
+      "bytes": 21022,
       "files": 3,
       "pack": "research-core"
     },

@@ -446,27 +446,32 @@ fn stale_request_cleanup_cannot_remove_replacement_tools() {
 #[tokio::test]
 async fn non_native_tools_fall_through_to_the_webview_runner() {
     assert!(
-        native_agent_tool("some-project", "write_file", "{}")
+        native_agent_tool("some-project", "write_file", "{}", None)
             .await
             .is_none(),
         "mutating tools must keep using the webview path"
     );
-    assert!(native_agent_tool("some-project", "compile", "{}")
+    assert!(native_agent_tool("some-project", "compile", "{}", None)
         .await
         .is_none());
 }
 
 #[tokio::test]
 async fn a_failing_native_tool_answers_natively_instead_of_falling_through() {
-    let output = native_agent_tool("../not-a-project", "read_file", "{\"path\":\"main.tex\"}")
-        .await
-        .expect("read_file is native and must answer natively even on failure");
+    let output = native_agent_tool(
+        "../not-a-project",
+        "read_file",
+        "{\"path\":\"main.tex\"}",
+        None,
+    )
+    .await
+    .expect("read_file is native and must answer natively even on failure");
     assert!(output.output.contains("error"), "got: {}", output.output);
 }
 
 #[tokio::test]
 async fn malformed_native_arguments_become_a_tool_error_not_a_fallthrough() {
-    let output = native_agent_tool("../not-a-project", "read_file", "not json")
+    let output = native_agent_tool("../not-a-project", "read_file", "not json", None)
         .await
         .expect("native tools must not fall through on bad arguments");
     assert!(output.output.contains("error"));
@@ -542,7 +547,7 @@ async fn native_dispatch_reads_note_projects_but_not_other_closed_projects() {
         project_is_note
     ));
 
-    let output = native_agent_tool(&note, "read_file", "{\"path\":\"note.md\"}")
+    let output = native_agent_tool(&note, "read_file", "{\"path\":\"note.md\"}", None)
         .await
         .expect("read_file is native");
     assert!(output.output.contains("64.1%"), "got: {}", output.output);
@@ -561,7 +566,7 @@ async fn native_read_file_answers_with_project_content() {
     std::env::set_var("OLEAFLY_DATA_DIR", &root);
     let project_id = crate::project::create_blank_project("Native Read".into()).unwrap();
 
-    let output = native_agent_tool(&project_id, "read_file", "{\"path\":\"main.tex\"}")
+    let output = native_agent_tool(&project_id, "read_file", "{\"path\":\"main.tex\"}", None)
         .await
         .expect("read_file is native");
     assert!(
@@ -1747,4 +1752,273 @@ fn resolved_provider_cache_keeps_the_latest_few_choices() {
             .model_id,
         "replaced"
     );
+}
+
+const TEXT_LAYER_PDF: &[u8] = include_bytes!("../../fixtures/conversion-matrix/text-layer.pdf");
+const IMAGE_ONLY_PDF: &[u8] = include_bytes!("../../fixtures/conversion-matrix/image-only.pdf");
+
+struct FixedPages(Vec<&'static str>, usize);
+
+#[async_trait::async_trait]
+impl oleafly_research::literature::paper::PdfTextExtractor for FixedPages {
+    async fn pages(
+        &self,
+        pdf: std::path::PathBuf,
+    ) -> Result<oleafly_research::literature::paper::PdfText, String> {
+        assert!(std::fs::read(pdf).unwrap().starts_with(b"%PDF"));
+        Ok(oleafly_research::literature::paper::PdfText {
+            pages: self.0.iter().map(|page| page.to_string()).collect(),
+            page_count: self.1,
+        })
+    }
+}
+
+struct NeverCalled;
+
+#[async_trait::async_trait]
+impl oleafly_research::literature::paper::PdfTextExtractor for NeverCalled {
+    async fn pages(
+        &self,
+        _pdf: std::path::PathBuf,
+    ) -> Result<oleafly_research::literature::paper::PdfText, String> {
+        panic!("a PDF outside the project reached the extractor");
+    }
+}
+
+fn pdf_project(tag: &str) -> (std::path::PathBuf, String, std::path::PathBuf) {
+    let root = std::env::temp_dir().join(format!("oleafly-native-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    std::env::set_var("OLEAFLY_DATA_DIR", &root);
+    let project_id = crate::project::create_blank_project(format!("Native {tag}")).unwrap();
+    let papers = crate::paths::project_dir(&project_id)
+        .unwrap()
+        .join("papers");
+    std::fs::create_dir_all(&papers).unwrap();
+    (root, project_id, papers)
+}
+
+fn finish(root: std::path::PathBuf) {
+    std::env::remove_var("OLEAFLY_DATA_DIR");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+async fn read_json(
+    project_id: &str,
+    arguments: serde_json::Value,
+    pdf: Option<&dyn oleafly_research::literature::paper::PdfTextExtractor>,
+) -> serde_json::Value {
+    let output = native_agent_tool(project_id, "read_file", &arguments.to_string(), pdf)
+        .await
+        .expect("read_file is native");
+    serde_json::from_str(&output.output).unwrap()
+}
+
+#[allow(clippy::await_holding_lock)]
+#[tokio::test]
+async fn native_read_file_reads_a_pdf_as_page_text() {
+    let _env_guard = crate::paths::data_dir_env_lock();
+    let (root, project_id, papers) = pdf_project("pdf-text");
+    std::fs::write(papers.join("Paper.PDF"), TEXT_LAYER_PDF).unwrap();
+    std::fs::write(
+        papers.join("pointer.pdf"),
+        "version https://git-lfs.github.com/spec/v1",
+    )
+    .unwrap();
+    std::fs::File::create(papers.join("huge.pdf"))
+        .unwrap()
+        .set_len(oleafly_research::literature::paper::MAX_LOCAL_BYTES + 1)
+        .unwrap();
+
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/Paper.PDF" }),
+        None,
+    )
+    .await;
+    assert!(
+        read["content"]
+            .as_str()
+            .unwrap()
+            .starts_with("[p. 1]\nConvergence of Iterated Maps"),
+        "{read}"
+    );
+    assert_eq!(read["pages"], 1);
+    assert!(read.get("note").is_none());
+    assert_eq!(
+        read_json(
+            &project_id,
+            serde_json::json!({ "path": "papers/pointer.pdf" }),
+            None
+        )
+        .await["error"],
+        oleafly_research::literature::paper::NOT_A_PDF
+    );
+    assert_eq!(
+        read_json(
+            &project_id,
+            serde_json::json!({ "path": "papers/huge.pdf" }),
+            None
+        )
+        .await["error"],
+        oleafly_research::literature::paper::TOO_LARGE_LOCAL
+    );
+    finish(root);
+}
+
+#[allow(clippy::await_holding_lock)]
+#[tokio::test]
+async fn native_read_file_starts_a_pdf_at_the_page_asked_for() {
+    let _env_guard = crate::paths::data_dir_env_lock();
+    let (root, project_id, papers) = pdf_project("pdf-page");
+    std::fs::write(papers.join("a.pdf"), TEXT_LAYER_PDF).unwrap();
+    let pages = FixedPages(vec!["one", "two", "three"], 3);
+
+    for page in [serde_json::json!(2), serde_json::json!(2.0)] {
+        let read = read_json(
+            &project_id,
+            serde_json::json!({ "path": "papers/a.pdf", "page": page }),
+            Some(&pages),
+        )
+        .await;
+        assert!(
+            read["content"].as_str().unwrap().starts_with("[p. 2]\ntwo"),
+            "{read}"
+        );
+        assert_eq!(read["offset"], 4);
+        assert_eq!(read["pages"], 3);
+    }
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/a.pdf", "page": 4 }),
+        Some(&pages),
+    )
+    .await;
+    assert_eq!(read["error"], "Pick a page from 1 to 3.");
+    let long = FixedPages(vec!["one", "two", "three"], 450);
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/a.pdf" }),
+        Some(&long),
+    )
+    .await;
+    assert_eq!(read["pages"], 450);
+    assert!(
+        read["content"]
+            .as_str()
+            .unwrap()
+            .ends_with("[Oleafly stopped at page 3 of 450.]"),
+        "{read}"
+    );
+    for (page, error) in [
+        (
+            320,
+            "This PDF has 450 pages, but its text can only be read up to page 3.",
+        ),
+        (451, "Pick a page from 1 to 450."),
+    ] {
+        let read = read_json(
+            &project_id,
+            serde_json::json!({ "path": "papers/a.pdf", "page": page }),
+            Some(&long),
+        )
+        .await;
+        assert_eq!(read["error"], error);
+    }
+    let huge = FixedPages(vec!["x".repeat(3 * 1024 * 1024).leak()], 5);
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/a.pdf", "page": 2 }),
+        Some(&huge),
+    )
+    .await;
+    assert_eq!(
+        read["error"],
+        "This PDF's first page alone is too long to read."
+    );
+    for page in [
+        serde_json::json!("2"),
+        serde_json::json!(0),
+        serde_json::json!(1.5),
+    ] {
+        let read = read_json(
+            &project_id,
+            serde_json::json!({ "path": "papers/a.pdf", "page": page }),
+            Some(&pages),
+        )
+        .await;
+        assert_eq!(read["error"], "page must be a whole number from 1");
+    }
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "main.tex", "page": "2" }),
+        Some(&pages),
+    )
+    .await;
+    assert!(
+        read["content"].as_str().unwrap().contains("documentclass"),
+        "{read}"
+    );
+    finish(root);
+}
+
+#[allow(clippy::await_holding_lock)]
+#[tokio::test]
+async fn native_read_file_says_a_scanned_pdf_has_no_text_layer() {
+    let _env_guard = crate::paths::data_dir_env_lock();
+    let (root, project_id, papers) = pdf_project("pdf-scan");
+    std::fs::write(papers.join("scan.pdf"), IMAGE_ONLY_PDF).unwrap();
+
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/scan.pdf" }),
+        None,
+    )
+    .await;
+    assert_eq!(
+        read["note"],
+        oleafly_research::literature::paper::NO_TEXT_LAYER
+    );
+    assert_eq!(read["pages"], 1);
+    let read = read_json(
+        &project_id,
+        serde_json::json!({ "path": "papers/scan.pdf" }),
+        Some(&FixedPages(Vec::new(), 0)),
+    )
+    .await;
+    assert_eq!(
+        read,
+        serde_json::json!({
+            "path": "papers/scan.pdf",
+            "pages": 0,
+            "note": oleafly_research::literature::paper::NO_TEXT_LAYER,
+        })
+    );
+    finish(root);
+}
+
+#[cfg(unix)]
+#[allow(clippy::await_holding_lock)]
+#[tokio::test]
+async fn native_read_file_never_follows_a_pdf_link_out_of_the_project() {
+    let _env_guard = crate::paths::data_dir_env_lock();
+    let (root, project_id, papers) = pdf_project("pdf-escape");
+    let outside = root.join("outside.pdf");
+    std::fs::write(&outside, TEXT_LAYER_PDF).unwrap();
+    std::os::unix::fs::symlink(&outside, papers.join("out.pdf")).unwrap();
+
+    for path in [
+        "papers/out.pdf",
+        "../outside.pdf",
+        outside.to_str().unwrap(),
+    ] {
+        let read = read_json(
+            &project_id,
+            serde_json::json!({ "path": path }),
+            Some(&NeverCalled),
+        )
+        .await;
+        assert!(read["error"].is_string(), "{path}: {read}");
+    }
+    finish(root);
 }

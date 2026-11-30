@@ -12,9 +12,9 @@ use super::LiteratureClient;
 use crate::task_tools::TaskFiles;
 
 const MAX_DOWNLOAD_BYTES: usize = 50 * 1024 * 1024;
-const MAX_LOCAL_BYTES: u64 = 100 * 1024 * 1024;
+pub const MAX_LOCAL_BYTES: u64 = 100 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = 2 * 1024 * 1024;
-const MAX_PAGES: usize = 300;
+pub const MAX_PAGES: usize = 300;
 pub const DEFAULT_WINDOW_CHARS: usize = 20_000;
 const MAX_WINDOW_BYTES: usize = 48 * 1024;
 const EXTRACT_LIMIT: Duration = Duration::from_secs(60);
@@ -25,6 +25,12 @@ pub const NOT_ALLOWED: &str = "That address isn't allowed.";
 pub const TOO_LARGE_LOCAL: &str =
     "This PDF is larger than 100 MB. Extract the pages you need first.";
 pub const NO_OPEN_COPY: &str = "No open-access copy was found for this DOI.";
+pub const NOT_A_PDF: &str = "That file isn't a PDF.";
+pub const LOCKED_PDF: &str =
+    "This PDF is locked with a password. Ask the user for an unlocked copy.";
+pub const NO_TEXT_LAYER: &str =
+    "This PDF has no text layer, so it's probably a scan. Ask the user for a copy with selectable text.";
+const SCANNED_CHARS_PER_PAGE: usize = 20;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -56,9 +62,24 @@ pub struct PaperText {
     pub stored: Vec<String>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PdfText {
+    pub pages: Vec<String>,
+    pub page_count: usize,
+}
+
+impl From<Vec<String>> for PdfText {
+    fn from(pages: Vec<String>) -> Self {
+        Self {
+            page_count: pages.len(),
+            pages,
+        }
+    }
+}
+
 #[async_trait::async_trait]
 pub trait PdfTextExtractor: Send + Sync {
-    async fn pages(&self, pdf: PathBuf) -> Result<Vec<String>, String>;
+    async fn pages(&self, pdf: PathBuf) -> Result<PdfText, String>;
 }
 
 fn safe_key(prefix: &str, value: &str) -> String {
@@ -100,20 +121,29 @@ fn window(text: &str, offset: usize, max_chars: usize) -> Result<(String, Option
     Ok((rest[..end].to_owned(), next))
 }
 
-pub fn anchored_text(pages: &[String]) -> String {
+pub fn anchored_text(pdf: &PdfText) -> String {
     let mut text = String::new();
-    for (index, page) in pages.iter().take(MAX_PAGES).enumerate() {
+    let count = pdf.page_count.max(pdf.pages.len());
+    for (index, page) in pdf.pages.iter().take(MAX_PAGES).enumerate() {
         let block = format!("[p. {}]\n{}\n\n", index + 1, page.trim());
         if text.len() + block.len() > MAX_TEXT_BYTES {
-            text.push_str("[Oleafly stopped here: the text is longer than 2 MB.]\n");
+            let place = if index == 0 {
+                "before page 1".to_string()
+            } else {
+                format!("after page {index}")
+            };
+            text.push_str(&format!(
+                "[Oleafly stopped {place} of {count}: the text is longer than 2 MB.]\n"
+            ));
             return text;
         }
         text.push_str(&block);
     }
-    if pages.len() > MAX_PAGES {
+    let read = pdf.pages.len().min(MAX_PAGES);
+    if read > 0 && pdf.page_count > read {
         text.push_str(&format!(
-            "[Oleafly stopped at page {MAX_PAGES} of {}.]\n",
-            pages.len()
+            "[Oleafly stopped at page {read} of {}.]\n",
+            pdf.page_count
         ));
     }
     text
@@ -184,7 +214,7 @@ async fn extract(
     pdf: &[u8],
     path: PathBuf,
     extractor: Option<&dyn PdfTextExtractor>,
-) -> Result<Vec<String>, String> {
+) -> Result<PdfText, String> {
     if let Some(extractor) = extractor {
         if let Ok(Ok(pages)) = tokio::time::timeout(EXTRACT_LIMIT, extractor.pages(path)).await {
             return Ok(pages);
@@ -204,18 +234,78 @@ async fn extract(
         .map_err(|_| "Reading the PDF's text stopped unexpectedly.".to_string())?
 }
 
+pub fn anchor_count(text: &str) -> usize {
+    text.lines()
+        .filter(|line| {
+            line.strip_prefix("[p. ")
+                .and_then(|rest| rest.strip_suffix(']'))
+                .is_some_and(|number| number.parse::<u64>().is_ok())
+        })
+        .count()
+}
+
+pub fn page_count_of(text: &str) -> usize {
+    text.lines()
+        .next_back()
+        .and_then(|line| {
+            let (_, total) = line.strip_prefix("[Oleafly stopped ")?.split_once(" of ")?;
+            total
+                .split(|character: char| !character.is_ascii_digit())
+                .next()?
+                .parse()
+                .ok()
+        })
+        .unwrap_or_else(|| anchor_count(text))
+}
+
+pub fn is_scanned(pages: &[String]) -> bool {
+    let read = &pages[..pages.len().min(MAX_PAGES)];
+    let characters: usize = read
+        .iter()
+        .map(|page| page.chars().filter(|c| !c.is_whitespace()).count())
+        .sum();
+    characters < SCANNED_CHARS_PER_PAGE * read.len().max(1)
+}
+
+pub async fn pdf_pages(
+    pdf: &[u8],
+    extractor: Option<&dyn PdfTextExtractor>,
+) -> Result<PdfText, String> {
+    if !pdf.starts_with(b"%PDF") {
+        return Err(NOT_A_PDF.into());
+    }
+    let Some(extractor) = extractor else {
+        return extract(pdf, PathBuf::new(), None).await;
+    };
+    let scratch = tempfile::Builder::new()
+        .prefix("oleafly-paper-")
+        .suffix(".pdf")
+        .tempfile()
+        .map_err(|error| error.to_string())?
+        .into_temp_path();
+    tokio::fs::write(&scratch, pdf)
+        .await
+        .map_err(|error| error.to_string())?;
+    extract(pdf, scratch.to_path_buf(), Some(extractor)).await
+}
+
 /// The text of a PDF's first [`MAX_PAGES`] pages, read with pdf-extract.
 /// pdf-extract follows a page's `/Parent` chain and nested form XObjects
 /// with no loop check, and a loop overflows the stack, which aborts the
 /// whole process: every page is checked first, and a PDF with a loop is
 /// refused. Pages past the cap are counted, not read. `stop` ends the
 /// reading at the next page.
-fn rust_pages(bytes: &[u8], stop: &AtomicBool) -> Result<Vec<String>, String> {
+fn rust_pages(bytes: &[u8], stop: &AtomicBool) -> Result<PdfText, String> {
     let unreadable =
         |error: pdf_extract::Error| format!("The PDF's text could not be read: {error}");
     let mut document = pdf_extract::Document::load_mem(bytes).map_err(unreadable)?;
     if document.is_encrypted() {
-        document.decrypt("").map_err(unreadable)?;
+        document.decrypt("").map_err(|error| match error {
+            pdf_extract::Error::Decryption(
+                pdf_extract::encryption::DecryptionError::IncorrectPassword,
+            ) => LOCKED_PDF.to_string(),
+            error => unreadable(error),
+        })?;
     }
     let pages = document.get_pages();
     for &page in pages.values().take(MAX_PAGES) {
@@ -237,10 +327,10 @@ fn rust_pages(bytes: &[u8], stop: &AtomicBool) -> Result<Vec<String>, String> {
         }
         texts.push(text);
     }
-    if texts.len() == MAX_PAGES {
-        texts.resize(pages.len(), String::new());
-    }
-    Ok(texts)
+    Ok(PdfText {
+        pages: texts,
+        page_count: pages.len(),
+    })
 }
 
 /// Pages pdf-extract climbs for inherited attributes, at most.
@@ -398,7 +488,7 @@ pub async fn read_paper(
         let text = files.read(&text_path)?;
         let (window, next_offset) = window(&text, offset, max_chars)?;
         return Ok(PaperText {
-            pages: text.matches("[p. ").count(),
+            pages: page_count_of(&text),
             key,
             title,
             source_url,
@@ -455,28 +545,18 @@ pub async fn read_paper(
         }
     };
     if !bytes.starts_with(b"%PDF") {
-        return Err("That file isn't a PDF.".into());
+        return Err(NOT_A_PDF.into());
     }
     let mut stored = Vec::new();
     if stored_pdf {
         files.write_bytes(&pdf_path, &bytes, MAX_DOWNLOAD_BYTES)?;
         stored.push(pdf_path.clone());
     }
-    let extract_from = if stored_pdf {
-        files.root.join(&pdf_path)
+    let pages = if stored_pdf {
+        extract(&bytes, files.root.join(&pdf_path), extractor).await?
     } else {
-        let scratch =
-            std::env::temp_dir().join(format!("oleafly-paper-{}.pdf", rand::random::<u64>()));
-        tokio::fs::write(&scratch, &bytes)
-            .await
-            .map_err(|error| error.to_string())?;
-        scratch
+        pdf_pages(&bytes, extractor).await?
     };
-    let pages = extract(&bytes, extract_from.clone(), extractor).await;
-    if !stored_pdf {
-        let _ = tokio::fs::remove_file(&extract_from).await;
-    }
-    let pages = pages?;
     let text = anchored_text(&pages);
     files.write(&text_path, &text)?;
     stored.push(text_path);
@@ -485,7 +565,7 @@ pub async fn read_paper(
         key,
         title,
         source_url,
-        pages: pages.len(),
+        pages: pages.page_count,
         text: window,
         next_offset,
         stored,
@@ -499,7 +579,7 @@ mod tests {
     #[test]
     fn page_anchors_and_limits() {
         let pages: Vec<String> = (0..302).map(|index| format!("Page text {index}")).collect();
-        let text = anchored_text(&pages);
+        let text = anchored_text(&pages.into());
         assert!(text.starts_with("[p. 1]\nPage text 0"));
         assert!(text.contains("[p. 300]"));
         assert!(!text.contains("[p. 301]"));
@@ -608,6 +688,78 @@ mod tests {
         ])
     }
 
+    fn locked_pdf() -> Vec<u8> {
+        let mut document = pdf_extract::Document::load_mem(&one_page_pdf("Oleafly")).unwrap();
+        let id = pdf_extract::Object::string_literal("oleafly-locked");
+        document
+            .trailer
+            .set("ID", pdf_extract::Object::Array(vec![id.clone(), id]));
+        let state = pdf_extract::EncryptionState::try_from(pdf_extract::EncryptionVersion::V2 {
+            document: &document,
+            owner_password: "owner",
+            user_password: "user",
+            key_length: 128,
+            permissions: pdf_extract::Permissions::all(),
+        })
+        .unwrap();
+        document.encrypt(&state).unwrap();
+        let mut bytes = Vec::new();
+        document.save_to(&mut bytes).unwrap();
+        bytes
+    }
+
+    #[tokio::test]
+    async fn a_password_locked_pdf_says_it_needs_a_password() {
+        let locked = locked_pdf();
+        assert_eq!(
+            rust_pages(&locked, &AtomicBool::new(false)),
+            Err(LOCKED_PDF.to_string())
+        );
+        assert_eq!(pdf_pages(&locked, None).await, Err(LOCKED_PDF.to_string()));
+        assert_eq!(
+            pdf_pages(b"plain text", None).await,
+            Err(NOT_A_PDF.to_string())
+        );
+    }
+
+    #[tokio::test]
+    async fn pdf_pages_reads_without_a_window_and_copies_only_for_one() {
+        let pdf = one_page_pdf("Oleafly");
+        let pages = pdf_pages(&pdf, None).await.unwrap().pages;
+        assert_eq!(pages.len(), 1);
+        assert!(pages[0].contains("Oleafly"));
+        struct Copy;
+        #[async_trait::async_trait]
+        impl PdfTextExtractor for Copy {
+            async fn pages(&self, pdf: PathBuf) -> Result<PdfText, String> {
+                let bytes = std::fs::read(&pdf).map_err(|error| error.to_string())?;
+                Ok(vec![format!("{} {}", bytes.len(), pdf.display())].into())
+            }
+        }
+        let pages = pdf_pages(&pdf, Some(&Copy)).await.unwrap().pages;
+        let (length, scratch) = pages[0].split_once(' ').unwrap();
+        assert_eq!(length, pdf.len().to_string());
+        assert!(!std::path::Path::new(scratch).exists());
+    }
+
+    #[test]
+    fn scanned_pdfs_are_told_apart_from_short_pages() {
+        assert!(is_scanned(&[]));
+        assert!(is_scanned(&[String::new(), " \n".to_owned()]));
+        assert!(!is_scanned(&["x".repeat(25)]));
+        let mut long = vec!["y".repeat(30); MAX_PAGES];
+        long.resize(617, String::new());
+        assert!(!is_scanned(&long));
+    }
+
+    #[test]
+    fn the_scan_threshold_matches_the_attachment_check() {
+        let attachments = include_str!("../../../../src/lib/attachments-normalize.ts");
+        assert!(attachments.contains(&format!(
+            "const SCANNED_CHARS_PER_PAGE = {SCANNED_CHARS_PER_PAGE};"
+        )));
+    }
+
     fn stream(dictionary: &str, content: &str) -> String {
         format!(
             "<< {dictionary} /Length {} >>\nstream\n{content}\nendstream",
@@ -704,6 +856,7 @@ mod tests {
         assert_eq!(
             rust_pages(&drawn_twice, &AtomicBool::new(false))
                 .unwrap()
+                .pages
                 .len(),
             1
         );
@@ -711,19 +864,19 @@ mod tests {
 
     #[test]
     fn the_rust_reader_stops_when_asked() {
-        assert!(rust_pages(&one_page_pdf("Oleafly"), &AtomicBool::new(true))
-            .unwrap()
-            .is_empty());
+        let stopped = rust_pages(&one_page_pdf("Oleafly"), &AtomicBool::new(true)).unwrap();
+        assert!(stopped.pages.is_empty());
+        assert_eq!(stopped.page_count, 1);
     }
 
     struct Bridge {
-        pages: Result<Vec<String>, String>,
+        pages: Result<PdfText, String>,
         calls: std::sync::atomic::AtomicUsize,
     }
 
     #[async_trait::async_trait]
     impl PdfTextExtractor for Bridge {
-        async fn pages(&self, pdf: PathBuf) -> Result<Vec<String>, String> {
+        async fn pages(&self, pdf: PathBuf) -> Result<PdfText, String> {
             self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             assert!(std::fs::read(&pdf).unwrap().starts_with(b"%PDF"));
             self.pages.clone()
@@ -732,7 +885,7 @@ mod tests {
 
     fn bridge(pages: Result<Vec<String>, String>) -> Bridge {
         Bridge {
-            pages,
+            pages: pages.map(PdfText::from),
             calls: std::sync::atomic::AtomicUsize::new(0),
         }
     }
@@ -824,6 +977,81 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_long_pdf_reports_its_real_page_count_on_every_read() {
+        let (root, files) = workspace_with_pdf(&one_page_pdf("Oleafly"));
+        let client = LiteratureClient::new(root.path().join("cache.sqlite3"));
+        let viewer = Bridge {
+            pages: Ok(PdfText {
+                pages: vec!["a".into(), "b".into(), "c".into()],
+                page_count: 450,
+            }),
+            calls: std::sync::atomic::AtomicUsize::new(0),
+        };
+        let first = read_paper(
+            &client,
+            workspace_paper(),
+            &files,
+            RECORD,
+            None,
+            Some(&viewer),
+            0,
+            10,
+        )
+        .await
+        .unwrap();
+        assert_eq!(first.pages, 450);
+        assert!(std::fs::read_to_string(root.path().join(TEXT_PATH))
+            .unwrap()
+            .ends_with("[Oleafly stopped at page 3 of 450.]\n"));
+        let cached = read_paper(
+            &client,
+            workspace_paper(),
+            &files,
+            RECORD,
+            None,
+            Some(&viewer),
+            first.next_offset.unwrap(),
+            10,
+        )
+        .await
+        .unwrap();
+        assert_eq!(cached.pages, 450);
+        assert_eq!(viewer.calls.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn the_page_count_comes_back_from_the_stored_text() {
+        let long = "x".repeat(MAX_TEXT_BYTES);
+        let cut = anchored_text(&PdfText {
+            pages: vec!["a".into(), long.clone()],
+            page_count: 7,
+        });
+        assert!(
+            cut.ends_with("[Oleafly stopped after page 1 of 7: the text is longer than 2 MB.]\n")
+        );
+        assert_eq!(page_count_of(&cut), 7);
+        let first = anchored_text(&PdfText {
+            pages: vec![long],
+            page_count: 1,
+        });
+        assert_eq!(
+            first,
+            "[Oleafly stopped before page 1 of 1: the text is longer than 2 MB.]\n"
+        );
+        assert_eq!(anchor_count(&first), 0);
+        assert_eq!(page_count_of(&first), 1);
+        assert_eq!(
+            page_count_of("[p. 1]\nsee [p. 4 of Smith]\n\n[p. 2]\nb\n\n"),
+            2
+        );
+        let quoted = anchored_text(&PdfText {
+            pages: vec!["x\n[Oleafly stopped at page 3 of 9.]".into(), "b".into()],
+            page_count: 2,
+        });
+        assert_eq!(page_count_of(&quoted), 2);
+    }
+
+    #[tokio::test]
     async fn a_failing_pdf_bridge_falls_back_to_the_rust_reader() {
         let (root, files) = workspace_with_pdf(&one_page_pdf("Oleafly"));
         let client = LiteratureClient::new(root.path().join("cache.sqlite3"));
@@ -902,7 +1130,7 @@ mod tests {
         )
         .await
         .unwrap_err();
-        assert_eq!(error, "That file isn't a PDF.");
+        assert_eq!(error, NOT_A_PDF);
         assert_eq!(viewer.calls.load(std::sync::atomic::Ordering::SeqCst), 0);
         assert!(!root.path().join(TEXT_PATH).exists());
     }

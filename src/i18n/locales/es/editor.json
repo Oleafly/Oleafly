@@ -1934,7 +1934,7 @@
     "unreadable": "No se pudo leer esta pizarra. Puede que el archivo esté dañado o que no sea un dibujo de Excalidraw."
   },
   "chapterImport": {
-    "title": "Añadir un capítulo desde otro proyecto",
+    "title": "Añadir un capítulo desde un proyecto o un documento de Word",
     "description": "Copia un artículo en esta tesis como capítulo. No se escribe nada hasta que elijas Añadir capítulo.",
     "paper": "Artículo",
     "choosePaper": "Elige un proyecto",
@@ -1943,6 +1943,9 @@
     "folderHint": "Los archivos van en {{root}}.",
     "loading": "Leyendo el proyecto…",
     "loadFailed": "No se pudo leer el proyecto.",
+    "fromWord": "Elige un documento de Word",
+    "converting": "Convirtiendo el documento de Word…",
+    "wordFailed": "No se pudo convertir el documento de Word.",
     "blockers": {
       "slug": "Usa letras, números, guiones o guiones bajos en el nombre de la carpeta.",
       "exists": "{{root}} ya existe. Elige otro nombre de carpeta.",

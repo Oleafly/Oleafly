@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "opinnäyte luku artikkeli tuo yhdistä kopioi projekti thesis chapter paper import merge copy project",
-      "label": "Lisää luku toisesta projektista"
+      "label": "Lisää luku projektista tai Word-dokumentista"
     },
     "insertSnippet": {
       "keywords": "katkelmat mallipohjat laukaisimet selaa lisää snippets templates triggers insert",

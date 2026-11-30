@@ -432,7 +432,7 @@ export function createOleaflyTools(
     },
     read_file: {
       description:
-        "Read a file in the current project. Prefer offset/limit for large files. Returns truncated content when over the size cap. Read another slice if needed.",
+        "Read a file in the current project. Prefer offset/limit for large files. Returns truncated content when over the size cap. Read another slice if needed. A PDF comes back as its text, with a [p. N] line before each page. Pass page to start at a given page.",
       inputSchema: {
         type: "object",
         properties: {
@@ -444,6 +444,10 @@ export function createOleaflyTools(
           limit: {
             type: "number",
             description: "Max number of lines to return (default: all remaining, hard-capped)",
+          },
+          page: {
+            type: "integer",
+            description: "For a PDF, the page to start at, from 1. Used instead of offset.",
           },
         },
         required: ["path"],
@@ -771,7 +775,7 @@ export function createOleaflyTools(
 
     get_pdf_text: {
       description:
-        "Extract and return the text content of the last compiled PDF, page by page. Use to verify the rendered output (e.g. confirm a section, name, or link appears correctly). `stale` means the last compile failed, so this PDF is from an earlier compile or is a partial one from the failed compile.",
+        "Extract and return the text content of the last compiled PDF, page by page. Use to verify the rendered output (e.g. confirm a section, name, or link appears correctly). `stale` means the last compile failed, so this PDF is from an earlier compile or is a partial one from the failed compile. For any other PDF in the project, such as a paper, use read_file.",
       inputSchema: {
         type: "object",
         properties: {},

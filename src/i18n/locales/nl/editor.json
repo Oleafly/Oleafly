@@ -1910,7 +1910,7 @@
     "unreadable": "Dit whiteboard kon niet worden gelezen. Het bestand is mogelijk beschadigd of geen Excalidraw-tekening."
   },
   "chapterImport": {
-    "title": "Een hoofdstuk uit een ander project toevoegen",
+    "title": "Een hoofdstuk uit een project of Word-document toevoegen",
     "description": "Kopieer een artikel als hoofdstuk naar deze scriptie. Er wordt niets geschreven voordat je Hoofdstuk toevoegen kiest.",
     "paper": "Artikel",
     "choosePaper": "Kies een project",
@@ -1919,6 +1919,9 @@
     "folderHint": "De bestanden komen in {{root}}.",
     "loading": "Het project lezen…",
     "loadFailed": "Kon het project niet lezen.",
+    "fromWord": "Kies een Word-document",
+    "converting": "Het Word-document converteren…",
+    "wordFailed": "Kon het Word-document niet converteren.",
     "blockers": {
       "slug": "Gebruik letters, cijfers, koppeltekens of liggende streepjes in de mapnaam.",
       "exists": "{{root}} bestaat al. Kies een andere mapnaam.",

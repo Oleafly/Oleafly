@@ -1910,7 +1910,7 @@
     "unreadable": "Bu beyaz tahta okunamadı. Dosya bozuk olabilir veya bir Excalidraw çizimi değil."
   },
   "chapterImport": {
-    "title": "Başka bir projeden bölüm ekle",
+    "title": "Bir projeden veya Word belgesinden bölüm ekle",
     "description": "Bir makaleyi bu teze bölüm olarak kopyalar. Bölüm ekle'yi seçene kadar hiçbir şey yazılmaz.",
     "paper": "Makale",
     "choosePaper": "Proje seçin",
@@ -1919,6 +1919,9 @@
     "folderHint": "Dosyalar {{root}} içine gider.",
     "loading": "Proje okunuyor…",
     "loadFailed": "Proje okunamadı.",
+    "fromWord": "Word belgesi seçin",
+    "converting": "Word belgesi dönüştürülüyor…",
+    "wordFailed": "Word belgesi dönüştürülemedi.",
     "blockers": {
       "slug": "Klasör adında harf, rakam, tire veya alt çizgi kullanın.",
       "exists": "{{root}} zaten var. Başka bir klasör adı seçin.",

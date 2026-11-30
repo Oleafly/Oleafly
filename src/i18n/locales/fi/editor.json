@@ -1910,7 +1910,7 @@
     "unreadable": "Tätä taulua ei voitu lukea. Tiedosto voi olla vioittunut, tai se ei ole Excalidraw-piirros."
   },
   "chapterImport": {
-    "title": "Lisää luku toisesta projektista",
+    "title": "Lisää luku projektista tai Word-dokumentista",
     "description": "Kopioi artikkeli tähän opinnäytteeseen lukuna. Mitään ei kirjoiteta, ennen kuin valitset Lisää luku.",
     "paper": "Artikkeli",
     "choosePaper": "Valitse projekti",
@@ -1919,6 +1919,9 @@
     "folderHint": "Tiedostot tallennetaan kansioon {{root}}.",
     "loading": "Luetaan projektia…",
     "loadFailed": "Projektia ei voitu lukea.",
+    "fromWord": "Valitse Word-dokumentti",
+    "converting": "Muunnetaan Word-dokumenttia…",
+    "wordFailed": "Word-dokumenttia ei voitu muuntaa.",
     "blockers": {
       "slug": "Käytä kansion nimessä kirjaimia, numeroita, yhdysmerkkejä tai alaviivoja.",
       "exists": "{{root}} on jo olemassa. Valitse toinen kansion nimi.",

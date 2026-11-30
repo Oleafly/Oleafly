@@ -288,7 +288,7 @@ const ENGLISH_KEYWORDS = {
   formatSelection: "format selection tidy indent typstyle typst",
   typstPackages: "typst universe packages import library browse vendor",
   latexPackages: "latex ctan packages usepackage preamble install tlmgr browse",
-  addChapterFromProject: "thesis chapter paper import merge copy project",
+  addChapterFromProject: "thesis chapter paper import merge copy project word docx",
   closeAllEditorTabs: "close all editor tabs files",
   closeAssistantTabs: "close editor tabs files assistant ai agent opened",
   zenMode: "zen distraction free focus full screen hide interface minimal writing",

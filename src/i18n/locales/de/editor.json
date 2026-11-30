@@ -1910,7 +1910,7 @@
     "unreadable": "Dieses Whiteboard konnte nicht gelesen werden. Die Datei ist vielleicht beschädigt oder keine Excalidraw-Zeichnung."
   },
   "chapterImport": {
-    "title": "Kapitel aus einem anderen Projekt hinzufügen",
+    "title": "Kapitel aus einem Projekt oder Word-Dokument hinzufügen",
     "description": "Kopieren Sie einen Aufsatz als Kapitel in diese Abschlussarbeit. Es wird nichts geschrieben, bevor Sie Kapitel hinzufügen wählen.",
     "paper": "Aufsatz",
     "choosePaper": "Projekt wählen",
@@ -1919,6 +1919,9 @@
     "folderHint": "Die Dateien kommen nach {{root}}.",
     "loading": "Das Projekt wird gelesen…",
     "loadFailed": "Das Projekt konnte nicht gelesen werden.",
+    "fromWord": "Word-Dokument wählen",
+    "converting": "Das Word-Dokument wird umgewandelt…",
+    "wordFailed": "Das Word-Dokument konnte nicht umgewandelt werden.",
     "blockers": {
       "slug": "Verwenden Sie im Ordnernamen Buchstaben, Ziffern, Bindestriche oder Unterstriche.",
       "exists": "{{root}} existiert bereits. Wählen Sie einen anderen Ordnernamen.",

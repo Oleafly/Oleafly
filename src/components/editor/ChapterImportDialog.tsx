@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookPlus } from "lucide-react";
+import { BookPlus, FileText } from "lucide-react";
 import { foldLatinDiacritics, slugifyFigureName } from "@oleafly/latex";
 import {
   type ChapterClashChoice,
@@ -11,6 +11,7 @@ import { projectEngine } from "@/components/library/project-search";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { DetailList } from "@/components/ui/detail-list";
+import { FilePickerButton } from "@/components/ui/file-picker-button";
 import {
   Dialog,
   DialogContent,
@@ -29,10 +30,12 @@ import {
   type ChapterImportOutcome,
   loadPaper,
   loadThesis,
+  loadWordPaper,
   type PaperSnapshot,
   type ThesisSnapshot,
   writeChapterImport,
 } from "@/features/chapter-import";
+import { WORD_ACCEPT } from "@/lib/converter-types";
 import { logError } from "@/lib/log";
 import { readOnlyEditMessage } from "@/lib/read-only-files";
 import { useChapterImportStore } from "@/store/chapter-import";
@@ -207,6 +210,7 @@ export function ChapterImportDialog() {
   const [finished, setFinished] = useState<Finished | null>(null);
   const thesisRequest = useRef(0);
   const paperRequest = useRef(0);
+  const [wordName, setWordName] = useState<string | null>(null);
 
   const papers = useMemo(
     () => projects.filter((project) => project.id !== projectId && project.kind !== "note" && projectEngine(project) === "latex"),
@@ -218,6 +222,7 @@ export function ChapterImportDialog() {
     paperRequest.current += 1;
     setThesis(null);
     setPaperId("");
+    setWordName(null);
     setPaper(null);
     setLoading(false);
     setSlug("");
@@ -244,26 +249,39 @@ export function ChapterImportDialog() {
     [thesis, paper, slug, prefix, choices],
   );
 
-  const choosePaper = async (id: string) => {
-    const project = papers.find((entry) => entry.id === id);
-    if (!project) return;
+  const loadSource = async (load: () => Promise<PaperSnapshot>, failed: string) => {
     const request = ++paperRequest.current;
-    setPaperId(id);
     setPaper(null);
     setError(null);
     setLoading(true);
-    setSlug(slugifyFigureName(foldLatinDiacritics(project.name)));
+    setSlug("");
     setPrefix(undefined);
     setChoices({});
     try {
-      const snapshot = await loadPaper(project);
-      if (request === paperRequest.current) setPaper(snapshot);
+      const snapshot = await load();
+      if (request !== paperRequest.current) return;
+      setSlug(slugifyFigureName(foldLatinDiacritics(snapshot.name)));
+      setPaper(snapshot);
     } catch (reason) {
       void logError("chapter import paper", reason);
-      if (request === paperRequest.current) setError(t(($) => $.editor.chapterImport.loadFailed));
+      if (request === paperRequest.current) setError(failed);
     } finally {
       if (request === paperRequest.current) setLoading(false);
     }
+  };
+
+  const choosePaper = (id: string) => {
+    const project = papers.find((entry) => entry.id === id);
+    if (!project) return;
+    setPaperId(id);
+    setWordName(null);
+    void loadSource(() => loadPaper(project), t(($) => $.editor.chapterImport.loadFailed));
+  };
+
+  const chooseWord = (file: File) => {
+    setPaperId("");
+    setWordName(file.name);
+    void loadSource(() => loadWordPaper(file), t(($) => $.editor.chapterImport.wordFailed));
   };
 
   const add = async () => {
@@ -327,12 +345,12 @@ export function ChapterImportDialog() {
             <Summary finished={finished} />
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid items-start gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <label htmlFor="chapter-import-paper" className="text-xs text-muted-foreground">
                     {t(($) => $.editor.chapterImport.paper)}
                   </label>
-                  <Select value={paperId} disabled={busy || papers.length === 0} onValueChange={(id) => void choosePaper(id)}>
+                  <Select value={paperId} disabled={busy || papers.length === 0} onValueChange={choosePaper}>
                     <SelectTrigger id="chapter-import-paper">
                       <SelectValue placeholder={t(($) => $.editor.chapterImport.choosePaper)} />
                     </SelectTrigger>
@@ -343,6 +361,15 @@ export function ChapterImportDialog() {
                     </SelectContent>
                   </Select>
                   {papers.length === 0 && <p className="text-xs text-muted-foreground">{t(($) => $.editor.chapterImport.noPapers)}</p>}
+                  <FilePickerButton
+                    accept={WORD_ACCEPT}
+                    icon={<FileText aria-hidden />}
+                    label={<span className="truncate">{wordName ?? t(($) => $.editor.chapterImport.fromWord)}</span>}
+                    onFile={chooseWord}
+                    busy={busy}
+                    className="min-w-0 justify-start"
+                    testId="chapter-import-word"
+                  />
                 </div>
                 <div className="grid gap-2">
                   <label htmlFor="chapter-import-slug" className="text-xs text-muted-foreground">
@@ -358,7 +385,7 @@ export function ChapterImportDialog() {
                   {plan && <p className="break-all text-xs text-muted-foreground">{t(($) => $.editor.chapterImport.folderHint, { root: plan.root })}</p>}
                 </div>
               </div>
-              {(loading || (paper && !thesis && !error)) && <LoadingState size="compact" label={t(($) => $.editor.chapterImport.loading)} />}
+              {(loading || (paper && !thesis && !error)) && <LoadingState size="compact" label={loading && wordName ? t(($) => $.editor.chapterImport.converting) : t(($) => $.editor.chapterImport.loading)} />}
               {plan && (
                 <Preview
                   plan={plan}

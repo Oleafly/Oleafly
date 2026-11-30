@@ -13,7 +13,7 @@ the end.
 # PDF rebuild progress
 
 - Source: <original file name>, <n> pages
-- Ground truth: <attached page images 1-8 | pdftotext on source.pdf | ask per page>
+- Ground truth: <attached page images 1-8 | read_file on source.pdf | ask per page>
 - Started: <YYYY-MM-DD>
 - Last touched: <YYYY-MM-DD>, section <n>
 

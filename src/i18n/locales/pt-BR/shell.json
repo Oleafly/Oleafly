@@ -409,7 +409,7 @@
     },
     "addChapterFromProject": {
       "keywords": "tese capítulo artigo importar mesclar copiar projeto",
-      "label": "Adicionar capítulo de outro projeto"
+      "label": "Adicionar capítulo de um projeto ou documento do Word"
     },
     "insertSnippet": {
       "keywords": "trechos snippets modelos gatilhos navegar inserir",

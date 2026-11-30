@@ -407,7 +407,7 @@
     },
     "addChapterFromProject": {
       "keywords": "學位論文 章 論文 匯入 合併 複製 專案",
-      "label": "從其他專案加入一章"
+      "label": "從專案或 Word 文件加入一章"
     },
     "insertSnippet": {
       "keywords": "程式碼片段 片段 snippets 範本 觸發詞 瀏覽 插入",

@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "tez bölüm makale içe aktar birleştir kopyala proje",
-      "label": "Başka bir projeden bölüm ekle"
+      "label": "Bir projeden veya Word belgesinden bölüm ekle"
     },
     "insertSnippet": {
       "keywords": "parçacıklar şablonlar tetikleyiciler göz at ekle snippets templates triggers insert",

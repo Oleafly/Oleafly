@@ -408,7 +408,7 @@
     },
     "addChapterFromProject": {
       "keywords": "avhandling kapittel artikkel import slå sammen kopier prosjekt thesis chapter paper merge",
-      "label": "Legg til kapittel fra et annet prosjekt"
+      "label": "Legg til kapittel fra et prosjekt eller et Word-dokument"
     },
     "insertSnippet": {
       "keywords": "kodebiter snippets maler utløsere bla sett inn",

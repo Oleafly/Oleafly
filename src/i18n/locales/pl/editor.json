@@ -1958,7 +1958,7 @@
     "unreadable": "Nie udało się odczytać tej tablicy. Plik może być uszkodzony albo nie jest rysunkiem Excalidraw."
   },
   "chapterImport": {
-    "title": "Dodaj rozdział z innego projektu",
+    "title": "Dodaj rozdział z projektu lub dokumentu Word",
     "description": "Kopiuje artykuł do tej pracy jako rozdział. Nic nie jest zapisywane, dopóki nie wybierzesz Dodaj rozdział.",
     "paper": "Artykuł",
     "choosePaper": "Wybierz projekt",
@@ -1967,6 +1967,9 @@
     "folderHint": "Pliki trafią do {{root}}.",
     "loading": "Odczytywanie projektu…",
     "loadFailed": "Nie udało się odczytać projektu.",
+    "fromWord": "Wybierz dokument Word",
+    "converting": "Konwertowanie dokumentu Word…",
+    "wordFailed": "Nie udało się przekonwertować dokumentu Word.",
     "blockers": {
       "slug": "W nazwie folderu użyj liter, cyfr, myślników lub podkreślników.",
       "exists": "{{root}} już istnieje. Wybierz inną nazwę folderu.",

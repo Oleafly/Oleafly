@@ -409,7 +409,7 @@
     },
     "addChapterFromProject": {
       "keywords": "teză capitol lucrare importă îmbină copiază proiect",
-      "label": "Adaugă un capitol din alt proiect"
+      "label": "Adaugă un capitol dintr-un proiect sau dintr-un document Word"
     },
     "insertSnippet": {
       "keywords": "fragmente snippets șabloane declanșatoare răsfoiește inserează",

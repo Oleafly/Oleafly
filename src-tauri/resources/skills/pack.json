@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "pack": "research-core",
-  "version": "2026.10.19.a5a432d3",
+  "version": "2026.10.19.e81e3a88",
   "skills": [
     {
       "id": "citation-management",
@@ -310,9 +310,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "6a69d1a789ee6d184591b4625ebfcfaf30267dbecf88490ed0317c9e241635cb",
+      "treeSha256": "d2d60b1e903e9e576d3f0a0fbc66492c94d5608ce102d89dc300073bdd4f8f39",
       "files": 3,
-      "bytes": 20979,
+      "bytes": 21022,
       "version": "1.0.0"
     },
     {

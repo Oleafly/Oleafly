@@ -26,3 +26,5 @@ export type ConverterToolId =
   | "typst-to-word"
   | "word-to-latex"
   | "word-to-typst";
+
+export const WORD_ACCEPT = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
