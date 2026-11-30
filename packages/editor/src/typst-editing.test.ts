@@ -2,12 +2,12 @@
 
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, indentWithTab } from "@codemirror/commands";
-import { defineLanguageFacet, indentUnit, Language } from "@codemirror/language";
+import { defineLanguageFacet, ensureSyntaxTree, indentUnit, Language } from "@codemirror/language";
 import { NodeSet, NodeType, Parser, Tree, type Input, type PartialParse } from "@lezer/common";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { afterEach, describe, expect, it } from "vitest";
-import { typstLanguage } from "./typst";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { loadTypstParser, typstLanguage } from "./typst";
 import {
   typstContextAt,
   typstContextInText,
@@ -17,6 +17,10 @@ import {
 import { stubRangeGeometry } from "./test-geometry";
 
 stubRangeGeometry();
+
+beforeAll(async () => {
+  await loadTypstParser();
+});
 
 const views: EditorView[] = [];
 
@@ -279,6 +283,25 @@ describe("typstContextAt with a typst-syntax tree", () => {
     expect(typstContextAt(state, 1)).toBe("math");
     expect(typstContextAt(state, 0)).toBe("markup");
     expect(typstContextAt(state, 4)).toBe("markup");
+  });
+});
+
+describe("typstContextAt with the Typst parser", () => {
+  it.each([
+    "#let x = |",
+    "#let x = 1|",
+    "#set text(|",
+    "#f(|",
+    "$x|$",
+    "$x$|",
+    "See |",
+    '#f("a|")',
+    "// a|",
+  ])("agrees with the text scan at %s", (markedDoc) => {
+    const { doc, cursors } = split(markedDoc);
+    const state = EditorState.create({ doc, extensions: [typstLanguage()] });
+    ensureSyntaxTree(state, doc.length, 5000);
+    expect(typstContextAt(state, cursors[0])).toBe(typstContextInText(doc, cursors[0]));
   });
 });
 
