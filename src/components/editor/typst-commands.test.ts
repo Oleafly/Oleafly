@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 
 const controller = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ vi.mock("@/lib/analysis/interactive-language-service", () => ({
 }));
 
 import { EditorSelection, EditorState } from "@codemirror/state";
-import { typstLanguage } from "../../../packages/editor/src/typst";
+import { loadTypstParser, typstLanguage } from "../../../packages/editor/src/typst";
 import { useFigureDialogStore } from "@/store/figure-dialog";
 import { useFilesStore } from "@/store/files";
 import {
@@ -46,6 +46,10 @@ import {
   insertTypstUnderline,
   TYPST_HEADING_LEVELS,
 } from "./typst-commands";
+
+beforeAll(async () => {
+  await loadTypstParser();
+});
 
 describe("typst commands", () => {
   beforeEach(() => {
