@@ -198,6 +198,8 @@ const ASSIGNMENT = new RegExp(
 const INTERNAL = /\\(?:[\p{L}\p{M}]+@|@[\p{L}\p{M}@])/u;
 const COUNTER_COMMANDS =
   "newcounter|setcounter|addtocounter|stepcounter|refstepcounter|value|arabic|roman|Roman|alph|Alph|fnsymbol|counterwithin|counterwithout";
+const AT_LETTER = String.raw`\makeatletter`;
+const AT_OTHER = String.raw`\makeatother`;
 const TAKES_NAME = new Set(["newif", "let", "def", "gdef", "edef", "xdef", "ifx", "ifdefined"]);
 const TAKES_TWO_NAMES = new Set(["let", "ifx"]);
 const PRECEDING_WORD = /\\([\p{L}@]+)[\s=]*$/u;
@@ -491,6 +493,16 @@ function scanDefinitions(text: string, source: string): { definitions: Definitio
         : definition("command", match[3] ?? match[4], text, range, match[2], source, match[2]),
     );
   }
+  definitions.sort((left, right) => left.at - right.at);
+  return { definitions, assignments: scanAssignments(text, masked, spans, source) };
+}
+
+function scanAssignments(
+  text: string,
+  masked: string,
+  spans: Parameters<typeof insideLatexDefinition>[0],
+  source: string,
+): Assignment[] {
   const assignments: Assignment[] = [];
   for (const match of topLevel(masked, spans, ASSIGNMENT)) {
     const open = match[4] === undefined ? match.index + match[0].length : -1;
@@ -503,8 +515,7 @@ function scanDefinitions(text: string, source: string): { definitions: Definitio
       at: match.index,
     });
   }
-  definitions.sort((left, right) => left.at - right.at);
-  return { definitions, assignments };
+  return assignments;
 }
 
 function scanSources(files: readonly ChapterSourceFile[]): Definition[] {
@@ -513,9 +524,11 @@ function scanSources(files: readonly ChapterSourceFile[]): Definition[] {
   const values = new Map<Definition, Assignment[]>();
   for (const assignment of scans.flatMap((scan) => scan.assignments)) {
     const owners = definitions.filter((entry) => entry.allocator !== null && entry.name === assignment.name);
-    const owner =
-      owners.filter((entry) => entry.source === assignment.source && entry.at < assignment.at).at(-1) ??
-      owners.find((entry) => entry.source !== assignment.source);
+    const earlier = owners.reduce<Definition | undefined>(
+      (latest, entry) => (entry.source === assignment.source && entry.at < assignment.at ? entry : latest),
+      undefined,
+    );
+    const owner = earlier ?? owners.find((entry) => entry.source !== assignment.source);
     if (owner) values.set(owner, [...(values.get(owner) ?? []), assignment]);
   }
   return definitions.map((entry) => ({ ...entry, values: values.get(entry) ?? [] }));
@@ -639,21 +652,24 @@ function resolveDefinitions(
   return { copied, clashes, renames };
 }
 
+function sameRenames(left: readonly Rename[], right: readonly Rename[]): boolean {
+  return (
+    left.length === right.length &&
+    left.every((rename, index) => rename.from === right[index].from && rename.to === right[index].to)
+  );
+}
+
 function settledDefinitions(
   paper: readonly Definition[],
   thesis: readonly Definition[],
   suffix: string,
   choices: Readonly<Record<string, ChapterClashChoice>> | undefined,
+  settled: readonly Rename[] = [],
+  passes = paper.length + 1,
 ): ReturnType<typeof resolveDefinitions> {
-  let resolved = resolveDefinitions(paper, thesis, suffix, choices);
-  for (let pass = 0; pass < paper.length; pass += 1) {
-    const next = resolveDefinitions(paper, thesis, suffix, choices, resolved.renames);
-    const same = (rename: Rename, index: number) =>
-      rename.from === next.renames[index]?.from && rename.to === next.renames[index]?.to;
-    if (next.renames.length === resolved.renames.length && resolved.renames.every(same)) return next;
-    resolved = next;
-  }
-  return resolved;
+  const resolved = resolveDefinitions(paper, thesis, suffix, choices, settled);
+  if (passes === 0 || sameRenames(resolved.renames, settled)) return resolved;
+  return settledDefinitions(paper, thesis, suffix, choices, resolved.renames, passes - 1);
 }
 
 function renamePattern(rename: Rename): RegExp {
@@ -674,16 +690,16 @@ function renamePattern(rename: Rename): RegExp {
   );
 }
 
+function renamedMatch(rename: Rename, match: RegExpExecArray): string {
+  if (rename.kind === "command" && match[1] !== undefined) return `\\${rename.to.slice(2)}${match[1]}`;
+  if (rename.kind === "command") return `\\${rename.to}`;
+  if (rename.kind === "counter" && match[3] !== undefined) return `\\${match[3]}${rename.to}`;
+  return `${match[1] ?? match[3]}${rename.to}${match[2] ?? match[4]}`;
+}
+
 function applyRenames(text: string, renames: readonly Rename[]): string {
   return renames.reduce(
-    (current, rename) =>
-      replaceMatches(current, renamePattern(rename), (match) =>
-        rename.kind === "command"
-          ? `\\${match[1] === undefined ? rename.to : `${rename.to.slice(2)}${match[1]}`}`
-          : rename.kind === "counter" && match[3] !== undefined
-            ? `\\${match[3]}${rename.to}`
-            : `${match[1] ?? match[3]}${rename.to}${match[2] ?? match[4]}`,
-      ),
+    (current, rename) => replaceMatches(current, renamePattern(rename), (match) => renamedMatch(rename, match)),
     text,
   );
 }
@@ -865,38 +881,55 @@ function namesConditional(masked: string, at: number): boolean {
   return (last !== null && TAKES_NAME.has(last[1])) || (before !== null && TAKES_TWO_NAMES.has(before[1]));
 }
 
+interface Branching {
+  readonly found: Branch[];
+  readonly groups: Map<number, number>;
+  readonly braces: number[];
+  readonly conditionals: number[][];
+  readonly heads: { end: number; word: string }[];
+}
+
+function closeGroup(state: Branching, at: number): void {
+  const open = state.braces.pop();
+  if (open !== undefined) state.groups.set(open, at);
+}
+
+function closeConditional(state: Branching, at: number): void {
+  const cuts = state.conditionals.pop();
+  if (cuts) state.found.push({ arms: [...cuts, at].slice(1).map((to, index) => [cuts[index], to] as const), test: null });
+}
+
+function readBranchToken(masked: string, match: RegExpExecArray, state: Branching): void {
+  const [token, word] = match;
+  const end = match.index + token.length;
+  if (token === "{") state.braces.push(match.index);
+  else if (token === "}") closeGroup(state, match.index);
+  else if (word === "fi") closeConditional(state, match.index);
+  else if (word === "else" || word === "or") state.conditionals.at(-1)?.push(match.index);
+  else if (word === "iff" || namesConditional(masked, match.index)) return;
+  else if (word.startsWith("if") && masked[skipSpace(masked, end)] !== "{") state.conditionals.push([match.index]);
+  else state.heads.push({ end, word });
+}
+
+function braceArms(masked: string, groups: ReadonlyMap<number, number>, from: number): Arm[] {
+  const arms: Arm[] = [];
+  let open = skipSpace(masked, from);
+  for (let close = groups.get(open); close !== undefined; close = groups.get(open)) {
+    arms.push([open, close]);
+    open = skipSpace(masked, close + 1);
+  }
+  return arms;
+}
+
 function branches(masked: string): Branch[] {
-  const found: Branch[] = [];
-  const groups = new Map<number, number>();
-  const braces: number[] = [];
-  const conditionals: number[][] = [];
-  const heads: { end: number; word: string }[] = [];
+  const state: Branching = { found: [], groups: new Map(), braces: [], conditionals: [], heads: [] };
   for (const match of masked.matchAll(BRANCHING)) {
-    if (isBackslashEscaped(masked, match.index)) continue;
-    const [token, word] = match;
-    const end = match.index + token.length;
-    if (token === "{") braces.push(match.index);
-    else if (token === "}") {
-      const open = braces.pop();
-      if (open !== undefined) groups.set(open, match.index);
-    } else if (word === "fi") {
-      const cuts = conditionals.pop();
-      if (cuts) found.push({ arms: [...cuts, match.index].slice(1).map((to, index) => [cuts[index], to] as const), test: null });
-    } else if (word === "else" || word === "or") conditionals.at(-1)?.push(match.index);
-    else if (word === "iff" || namesConditional(masked, match.index)) continue;
-    else if (word.startsWith("if") && masked[skipSpace(masked, end)] !== "{") conditionals.push([match.index]);
-    else heads.push({ end, word });
+    if (!isBackslashEscaped(masked, match.index)) readBranchToken(masked, match, state);
   }
-  for (const head of heads) {
-    const arms: Arm[] = [];
-    let open = skipSpace(masked, head.end);
-    for (let close = groups.get(open); close !== undefined; close = groups.get(open)) {
-      arms.push([open, close]);
-      open = skipSpace(masked, close + 1);
-    }
-    if (arms.length > 0) found.push({ arms, test: head.word });
-  }
-  return found;
+  const braced = state.heads
+    .map((head) => ({ arms: braceArms(masked, state.groups, head.end), test: head.word }))
+    .filter((branch) => branch.arms.length > 0);
+  return [...state.found, ...braced];
 }
 
 function packageNames(texts: readonly string[]): { name: string; options: string | undefined; guarded: boolean }[] {
@@ -947,16 +980,28 @@ function missingPackages(
   for (const { name, options, guarded } of loads) {
     if (loaded.has(name) || added.has(name) || manual.has(name)) continue;
     const localPath = local.get(name);
-    if (localPath === undefined && BODY_PACKAGES.get(name)?.test(used)) {
-      added.add(name);
-    } else if (!guarded) {
-      const mapped = localPath === undefined ? undefined : targets.get(localPath);
-      const target = mapped === undefined ? name : `${latexRoot}/${withoutExtension(mapped)}`;
-      const bracketed = options && variants.get(name)?.size === 1 ? `[${options}]` : "";
-      manual.set(name, { name, line: String.raw`\usepackage${bracketed}{${target}}` });
+    if (localPath === undefined && BODY_PACKAGES.get(name)?.test(used)) added.add(name);
+    else if (!guarded) {
+      const target = packageTarget(name, localPath, targets, latexRoot);
+      manual.set(name, { name, line: packageLine(target, variants.get(name)?.size === 1 ? options : undefined) });
     }
   }
   return { added: [...added], manual: [...manual.values()] };
+}
+
+function packageTarget(
+  name: string,
+  localPath: string | undefined,
+  targets: ReadonlyMap<string, string>,
+  latexRoot: string,
+): string {
+  const mapped = localPath === undefined ? undefined : targets.get(localPath);
+  return mapped === undefined ? name : `${latexRoot}/${withoutExtension(mapped)}`;
+}
+
+function packageLine(target: string, options: string | undefined): string {
+  const bracketed = options ? `[${options}]` : "";
+  return String.raw`\usepackage${bracketed}{${target}}`;
 }
 
 function wiring(
@@ -1108,8 +1153,8 @@ export function planChapterImport(input: ChapterImportInput): ChapterImportPlan 
   const internal = texts.map((entry) => INTERNAL.test(entry));
   const macros = texts
     .map((entry, index) => {
-      const open = internal[index] && !internal[index - 1] ? `${String.raw`\makeatletter`}\n` : "";
-      const close = internal[index] && !internal[index + 1] ? `\n${String.raw`\makeatother`}` : "";
+      const open = internal[index] && !internal[index - 1] ? `${AT_LETTER}\n` : "";
+      const close = internal[index] && !internal[index + 1] ? `\n${AT_OTHER}` : "";
       return `${open}${entry}${close}`;
     })
     .join("\n");

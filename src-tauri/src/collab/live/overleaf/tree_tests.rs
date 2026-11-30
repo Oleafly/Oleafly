@@ -706,7 +706,7 @@ fn a_changed_local_binary_replaces_overleafs() {
         })
         .await;
         settle(&rig).await;
-        assert_eq!(on_disk(&rig, "plot.png").await.as_deref(), Some(&newer[..]));
+        disk_matches(&rig, "plot.png", newer).await;
         assert!(rig.host.kept.lock().unwrap().is_empty());
         rig.finish().await;
     });

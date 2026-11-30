@@ -1767,7 +1767,7 @@ impl oleafly_research::literature::paper::PdfTextExtractor for FixedPages {
     ) -> Result<oleafly_research::literature::paper::PdfText, String> {
         assert!(std::fs::read(pdf).unwrap().starts_with(b"%PDF"));
         Ok(oleafly_research::literature::paper::PdfText {
-            pages: self.0.iter().map(|page| page.to_string()).collect(),
+            pages: self.0.iter().map(ToString::to_string).collect(),
             page_count: self.1,
         })
     }
