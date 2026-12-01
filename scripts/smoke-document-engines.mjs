@@ -29,7 +29,7 @@ Equation~\ref{eq:smoke} in Section~\ref{sec:smoke}.
 \begin{tabular}{lr}Case & Result\\Base & 42\end{tabular}
 \end{document}
 `;
-const fontspec = String.raw`\usepackage{fontspec}\setmainfont{${process.platform === "win32" ? "Arial" : "Latin Modern Roman"}}`;
+const fontspec = String.raw`\usepackage{fontspec}\setmainfont{${process.platform === "linux" ? "Latin Modern Roman" : "Arial"}}`;
 const typst = (font = "") => `#set page(margin: 1in)
 #set heading(numbering: "1.")
 ${font}
