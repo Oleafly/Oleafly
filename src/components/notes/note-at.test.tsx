@@ -191,17 +191,25 @@ describe("the @ menu picker", () => {
 
 describe("the @ menu", () => {
   it("shows grouped options and inserts a picked date", () => {
-    const editor = build("- [ ] Ship");
-    render(<NoteAtMenu editor={editor} />);
-    placeCursor(editor, "Ship", 4);
-    type(editor, " @");
-    const menu = screen.getByRole("listbox", { name: enNotes.at.menu });
-    expect(menu.querySelectorAll('[role="group"], fieldset')).toHaveLength(4);
-    expect(screen.getByRole("group", { name: enNotes.at.groups.due })).toBeTruthy();
-    fireEvent.click(screen.getByRole("option", { name: new RegExp(enNotes.at.pick) }));
-    const dialog = screen.getByRole("dialog", { name: enNotes.at.pickerLabel });
-    fireEvent.click(dialog.querySelector<HTMLButtonElement>('[data-day="2026-11-20"] button, button[data-day="2026-11-20"]') ?? dialog.querySelectorAll("button")[20]);
-    expect(kbMarkdown(editor)).toMatch(/^- \[ \] Ship \[due:: 2026-11-\d\d\] $/u);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 15, 12));
+    try {
+      const editor = build("- [ ] Ship");
+      render(<NoteAtMenu editor={editor} />);
+      placeCursor(editor, "Ship", 4);
+      type(editor, " @");
+      const menu = screen.getByRole("listbox", { name: enNotes.at.menu });
+      expect(menu.querySelectorAll('[role="group"], fieldset')).toHaveLength(4);
+      expect(screen.getByRole("group", { name: enNotes.at.groups.due })).toBeTruthy();
+      fireEvent.click(screen.getByRole("option", { name: new RegExp(enNotes.at.pick) }));
+      const dialog = screen.getByRole("dialog", { name: enNotes.at.pickerLabel });
+      const day = dialog.querySelector<HTMLButtonElement>('[data-day="2026-11-20"] button, button[data-day="2026-11-20"]');
+      if (!day) throw new Error("the picker did not open on November 2026");
+      fireEvent.click(day);
+      expect(kbMarkdown(editor)).toBe("- [ ] Ship [due:: 2026-11-20] ");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("colours each tag's icon with that tag's tone", () => {
