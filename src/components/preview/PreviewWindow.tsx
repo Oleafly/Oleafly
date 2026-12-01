@@ -389,6 +389,7 @@ export function PreviewWindow({
   const [retainedLoadFailure, setRetainedLoadFailure] = useState<string | null>(
     null,
   );
+  const [hasRendered, setHasRendered] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState("");
 
@@ -455,7 +456,9 @@ export function PreviewWindow({
       setRotationPending(false);
       previewDocumentRef.current = null;
       lastReadyDocumentRef.current = null;
+      userAdjustedZoomRef.current = false;
       setPreviewDocument(null);
+      setHasRendered(false);
       setPdfLoadState(INITIAL_PDF_LOAD_STATE);
       setSearchState(INITIAL_PDF_SEARCH_STATE);
       setOutlineState(INITIAL_PDF_OUTLINE_STATE);
@@ -467,7 +470,7 @@ export function PreviewWindow({
       setRotation(0);
       setScreenReaderMode(false);
     }
-  }, [setRotationPending, setPdfLoadState, setOutlineState, setPdfPassword, setSearchState, setScreenReaderMode, setPage, setSearchInput, setPasswordDraft, setRotation, setNumPages]);
+  }, [setRotationPending, setPdfLoadState, setOutlineState, setPdfPassword, setSearchState, setScreenReaderMode, setPage, setSearchInput, setPasswordDraft, setRotation, setNumPages, userAdjustedZoomRef]);
 
   const acceptCompileState = useCallback(
     (candidate: unknown) => {
@@ -588,6 +591,7 @@ export function PreviewWindow({
         lastReadyDocumentRef.current = null;
         setCompileState(null);
         setPreviewDocument(null);
+        setHasRendered(false);
         setArtifactLoading(false);
         setArtifactFailure(null);
         setRetainedLoadFailure(null);
@@ -662,16 +666,15 @@ export function PreviewWindow({
         });
         setSearchState(INITIAL_PDF_SEARCH_STATE);
         setOutlineState({ status: "loading", items: [] });
-        setSearchInput("");
         setPdfPassword("");
         setPasswordDraft("");
-        setPage(1);
-        setNumPages(0);
-        setRotation(0);
+        if (!lastReadyDocumentRef.current) {
+          setPage(1);
+          setNumPages(0);
+        }
         setRetainedLoadFailure(null);
         setArtifactFailure(null);
         setArtifactLoading(false);
-        userAdjustedZoomRef.current = false;
       } catch {
         if (
           generation !== artifactLoadGenerationRef.current ||
@@ -691,28 +694,29 @@ export function PreviewWindow({
       }
     };
   }, [
-    artifactRetry, 
-    compileState, 
-    disableNativeBridge, 
-    projectId, setRotation, userAdjustedZoomRef, setPdfPassword, setPage, setPasswordDraft, setOutlineState, setSearchState, setSearchInput, setNumPages, setPdfLoadState
+    artifactRetry,
+    compileState,
+    disableNativeBridge,
+    projectId, setPdfPassword, setPage, setPasswordDraft, setOutlineState, setSearchState, setNumPages, setPdfLoadState
   ]);
 
-  const autoFitIdentityRef = useRef("");
+  const autoFitProjectRef = useRef<string | null>(null);
+  const hasDocument = previewDocument !== null;
   useEffect(() => {
     if (
-      !previewDocument ||
+      !hasDocument ||
       numPages < 1 ||
-      autoFitIdentityRef.current === previewDocument.identity ||
+      autoFitProjectRef.current === projectId ||
       userAdjustedZoomRef.current
     ) {
       return;
     }
-    autoFitIdentityRef.current = previewDocument.identity;
     const frame = requestAnimationFrame(() => {
-      if (!userAdjustedZoomRef.current) fitPreview("height");
+      if (userAdjustedZoomRef.current || !fitPreview("height")) return;
+      autoFitProjectRef.current = projectId;
     });
     return () => cancelAnimationFrame(frame);
-  }, [fitPreview, numPages, previewDocument, userAdjustedZoomRef]);
+  }, [fitPreview, hasDocument, numPages, projectId, userAdjustedZoomRef]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -743,6 +747,7 @@ export function PreviewWindow({
     markLoadState(next);
     if (next.status === "ready") {
       lastReadyDocumentRef.current = current;
+      setHasRendered(true);
       setRetainedLoadFailure(null);
       return;
     }
@@ -922,7 +927,7 @@ export function PreviewWindow({
           }
         >
           <PdfViewer
-            key={`${previewDocument.identity}:${viewerReload}`}
+            key={viewerReload}
             ref={pdfRef}
             data={previewDocument.bytes}
             documentIdentity={previewDocument.identity}
@@ -973,7 +978,8 @@ export function PreviewWindow({
     previewDocument &&
       pdfLoadState.documentIdentity === previewDocument.identity &&
       pdfLoadState.status !== "ready" &&
-      pdfLoadState.status !== "idle" && (
+      pdfLoadState.status !== "idle" &&
+      (!hasRendered || pdfLoadState.status !== "loading") && (
         <PdfViewerOverlay
           loadState={pdfLoadState}
           passwordDraft={passwordDraft}
