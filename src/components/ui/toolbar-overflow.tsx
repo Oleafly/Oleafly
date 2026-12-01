@@ -53,13 +53,17 @@ export const DIVIDER_WIDTH = 9;
 export const MORE_BUTTON_WIDTH = 28;
 export const CONTROL_GAP = 2;
 
-export const TOOLBAR_TRIGGER_CLASS =
+const TOOLBAR_TRIGGER_CLASS =
   "flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent data-[state=open]:bg-accent";
 export const MENU_ICON = "size-4 text-muted-foreground";
 export const MENU_ACTIVE = "bg-primary/10 text-foreground";
 
-export function ToolbarMenuKeys({ keys }: Readonly<{ keys: string }>) {
-  return <span className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">{shortcut(keys)}</span>;
+export function ToolbarMenuKeys({ keys, hidden }: Readonly<{ keys: string; hidden?: boolean }>) {
+  return (
+    <span aria-hidden={hidden} className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">
+      {shortcut(keys)}
+    </span>
+  );
 }
 const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
 

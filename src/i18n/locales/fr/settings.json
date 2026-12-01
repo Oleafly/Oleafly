@@ -2604,6 +2604,18 @@
         "description": "Remet l'application à 100 %.",
         "label": "Réinitialiser le zoom"
       },
+      "copyPath": {
+        "description": "Copier le chemin complet du fichier ouvert ou sélectionné.",
+        "label": "Copier le chemin"
+      },
+      "copyRelativePath": {
+        "description": "Copier le chemin du fichier ouvert ou sélectionné dans le projet.",
+        "label": "Copier le chemin relatif"
+      },
+      "revealInFileManager": {
+        "description": "Afficher le fichier ouvert ou sélectionné dans le Finder, l'Explorateur de fichiers ou votre gestionnaire de fichiers.",
+        "label": "Afficher dans le gestionnaire de fichiers"
+      },
       "notesQuickSwitcher": {
         "description": "Trouver une note par son nom et l'ouvrir.",
         "label": "Notes : aller à une note"

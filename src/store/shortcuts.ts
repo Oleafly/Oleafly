@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { isAltGraphCharacter, isUnbindableKey, keyLabel } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { isWindows } from "@/lib/utils";
 
 export type ShortcutId =
   | "recompile"
@@ -21,6 +22,9 @@ export type ShortcutId =
   | "zoomIn"
   | "zoomOut"
   | "resetZoom"
+  | "copyPath"
+  | "copyRelativePath"
+  | "revealInFileManager"
   | "notesQuickSwitcher"
   | "notesTodayNote"
   | "notesGraph"
@@ -55,9 +59,14 @@ export interface ShortcutDefinition {
 
 const FUNCTION_KEY = /^F(?:[1-9]|1\d|2[0-4])$/;
 const ALT_ARROW_KEY = /^Arrow(?:Left|Right|Up|Down)$/;
+const LATIN_LETTER = /^[a-z]$/i;
 
 function onApplePlatform(): boolean {
   return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+}
+
+function shiftAltChord(alt: boolean, shift: boolean, key: string): boolean {
+  return alt && shift && !onApplePlatform() && LATIN_LETTER.test(key);
 }
 
 function platformDefault(
@@ -72,6 +81,15 @@ function platformDefault(
       return onApplePlatform() ? apple : other;
     },
     ...(scope ? { scope } : {}),
+  };
+}
+
+function vscodeAltDefault(id: ShortcutId, key: string): ShortcutDefinition {
+  return {
+    id,
+    get defaultBinding() {
+      return isWindows ? { key, shift: true, alt: true } : { key, mod: true, alt: true };
+    },
   };
 }
 
@@ -145,6 +163,12 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     id: "resetZoom",
     defaultBinding: { key: "0", mod: true },
   },
+  vscodeAltDefault("copyPath", "c"),
+  {
+    id: "copyRelativePath",
+    defaultBinding: { key: "c", mod: true, shift: true, alt: true },
+  },
+  vscodeAltDefault("revealInFileManager", "r"),
   {
     id: "notesQuickSwitcher",
     defaultBinding: { key: "o", mod: true },
@@ -207,12 +231,24 @@ export function shortcutsDifferFromDefaults(bindings: ShortcutBindings): boolean
 
 export function isValidBinding(value: unknown): value is ShortcutBinding {
   if (!value || typeof value !== "object") return false;
-  const { key, mod, ctrl, alt } = value as { key?: unknown; mod?: unknown; ctrl?: unknown; alt?: unknown };
+  const { key, mod, ctrl, shift, alt } = value as {
+    key?: unknown;
+    mod?: unknown;
+    ctrl?: unknown;
+    shift?: unknown;
+    alt?: unknown;
+  };
   return (
     typeof key === "string" &&
     key !== "" &&
     !isUnbindableKey(key) &&
-    Boolean(mod || ctrl || FUNCTION_KEY.test(key) || (alt && ALT_ARROW_KEY.test(key)))
+    Boolean(
+      mod ||
+        ctrl ||
+        FUNCTION_KEY.test(key) ||
+        (alt && ALT_ARROW_KEY.test(key)) ||
+        shiftAltChord(Boolean(alt), Boolean(shift), key),
+    )
   );
 }
 
@@ -288,8 +324,7 @@ function isBackquoteBinding(key: string): boolean {
 
 export function matchesShortcut(event: KeyboardEvent, binding: ShortcutBinding): boolean {
   if (isAltGraphCharacter(event)) return false;
-  const apple =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const apple = onApplePlatform();
   const ctrl = Boolean(binding.ctrl) || (!apple && Boolean(binding.mod));
   const meta = apple && Boolean(binding.mod);
   const key = binding.key.toLowerCase();
@@ -314,10 +349,13 @@ function bindingKey(event: KeyboardEvent, apple: boolean): string {
 }
 
 export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
-  const apple =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const apple = onApplePlatform();
   if (
-    (!event.metaKey && !event.ctrlKey && !FUNCTION_KEY.test(event.key) && !(event.altKey && ALT_ARROW_KEY.test(event.key))) ||
+    (!event.metaKey &&
+      !event.ctrlKey &&
+      !FUNCTION_KEY.test(event.key) &&
+      !(event.altKey && ALT_ARROW_KEY.test(event.key)) &&
+      !shiftAltChord(event.altKey, event.shiftKey, bindingKey(event, apple))) ||
     (isUnbindableKey(event.key) && !optionLevelKey(event, apple)) ||
     event.key === "Tab" ||
     event.key === "Escape" ||
@@ -348,8 +386,7 @@ export type ReservedShortcutAction =
   | "windowSwitching";
 
 export function reservedShortcutAction(binding: ShortcutBinding): ReservedShortcutAction | null {
-  const apple =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const apple = onApplePlatform();
   const primaryModifier = apple
     ? Boolean(binding.mod) && !binding.ctrl
     : Boolean(binding.mod || binding.ctrl);
@@ -371,8 +408,7 @@ export function reservedShortcutAction(binding: ShortcutBinding): ReservedShortc
 }
 
 export function sameShortcutBinding(left: ShortcutBinding, right: ShortcutBinding): boolean {
-  const apple =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const apple = onApplePlatform();
   const leftCtrl = Boolean(left.ctrl) || (!apple && Boolean(left.mod));
   const rightCtrl = Boolean(right.ctrl) || (!apple && Boolean(right.mod));
   const leftMeta = apple && Boolean(left.mod);
@@ -386,12 +422,8 @@ export function sameShortcutBinding(left: ShortcutBinding, right: ShortcutBindin
   );
 }
 
-function onMacKeyboard(): boolean {
-  return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-}
-
 export function shortcutParts(binding: ShortcutBinding): string[] {
-  const mac = onMacKeyboard();
+  const mac = onApplePlatform();
   const parts: string[] = [];
   if (binding.mod) parts.push(mac ? "⌘" : "Ctrl");
   if (binding.ctrl && (mac || !binding.mod)) parts.push("Ctrl");
@@ -402,5 +434,5 @@ export function shortcutParts(binding: ShortcutBinding): string[] {
 }
 
 export function shortcutLabel(binding: ShortcutBinding): string {
-  return shortcutParts(binding).join(onMacKeyboard() ? "" : "+");
+  return shortcutParts(binding).join(onApplePlatform() ? "" : "+");
 }

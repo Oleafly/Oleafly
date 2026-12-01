@@ -2583,6 +2583,18 @@
         "description": "Uygulamayı %100'e döndürür.",
         "label": "Yakınlaştırmayı sıfırla"
       },
+      "copyPath": {
+        "description": "Açık veya seçili dosyanın tam yolunu kopyalayın.",
+        "label": "Yolu kopyala"
+      },
+      "copyRelativePath": {
+        "description": "Açık veya seçili dosyanın proje içindeki yolunu kopyalayın.",
+        "label": "Göreli yolu kopyala"
+      },
+      "revealInFileManager": {
+        "description": "Açık veya seçili dosyayı Finder'da, Dosya Gezgini'nde veya dosya yöneticisinde gösterin.",
+        "label": "Dosya yöneticisinde göster"
+      },
       "notesQuickSwitcher": {
         "description": "Bir notu adıyla bulun ve açın.",
         "label": "Notlar: nota git"

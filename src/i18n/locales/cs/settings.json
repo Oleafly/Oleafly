@@ -2625,6 +2625,18 @@
         "description": "Vrátí aplikaci na 100 %.",
         "label": "Obnovit přiblížení"
       },
+      "copyPath": {
+        "description": "Zkopírovat úplnou cestu k otevřenému nebo vybranému souboru.",
+        "label": "Kopírovat cestu"
+      },
+      "copyRelativePath": {
+        "description": "Zkopírovat cestu k otevřenému nebo vybranému souboru v rámci projektu.",
+        "label": "Kopírovat relativní cestu"
+      },
+      "revealInFileManager": {
+        "description": "Zobrazit otevřený nebo vybraný soubor ve Finderu, Průzkumníku souborů nebo správci souborů.",
+        "label": "Zobrazit ve správci souborů"
+      },
       "notesQuickSwitcher": {
         "description": "Najít poznámku podle názvu a otevřít ji.",
         "label": "Poznámky: přejít na poznámku"

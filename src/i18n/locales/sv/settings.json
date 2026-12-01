@@ -2583,6 +2583,18 @@
         "description": "Återställer appen till 100 %.",
         "label": "Återställ zoom"
       },
+      "copyPath": {
+        "description": "Kopiera hela sökvägen till den öppna eller valda filen.",
+        "label": "Kopiera sökväg"
+      },
+      "copyRelativePath": {
+        "description": "Kopiera sökvägen till den öppna eller valda filen inom projektet.",
+        "label": "Kopiera relativ sökväg"
+      },
+      "revealInFileManager": {
+        "description": "Visa den öppna eller valda filen i Finder, Utforskaren eller filhanteraren.",
+        "label": "Visa i filhanteraren"
+      },
       "notesQuickSwitcher": {
         "description": "Hitta en anteckning efter namn och öppna den.",
         "label": "Anteckningar: gå till anteckning"

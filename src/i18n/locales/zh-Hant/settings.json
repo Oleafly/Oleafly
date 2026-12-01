@@ -2562,6 +2562,18 @@
         "description": "將應用程式恢復為 100%。",
         "label": "重設縮放"
       },
+      "copyPath": {
+        "description": "複製開啟或選取的檔案的完整路徑。",
+        "label": "複製路徑"
+      },
+      "copyRelativePath": {
+        "description": "複製開啟或選取的檔案在專案中的路徑。",
+        "label": "複製相對路徑"
+      },
+      "revealInFileManager": {
+        "description": "在 Finder、檔案總管或檔案管理員中顯示開啟或選取的檔案。",
+        "label": "在檔案管理員中顯示"
+      },
       "notesQuickSwitcher": {
         "description": "依名稱尋找筆記並開啟。",
         "label": "筆記：前往筆記"

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
+import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { EDITOR_KEY_DEFAULTS, useEditorKeymapStore } from "@/store/editor-keymap";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -133,6 +134,19 @@ describe("HotkeysModal", () => {
     expect(rowFor(hotkeys.actions.openSettings).textContent).toBe(
       `${hotkeys.actions.openSettings}CtrlShiftP`,
     );
+    useShortcutStore.setState({ bindings });
+  });
+
+  it("lists Copy path, Copy relative path and the file manager under Explorer with the keys the user bound", () => {
+    const { bindings } = useShortcutStore.getState();
+    useShortcutStore.setState({ bindings: { ...bindings, copyPath: { key: "y", mod: true, alt: true } } });
+    useSettingsStore.setState({ hotkeysOpen: true });
+    render(<HotkeysModal />);
+
+    const files = enWorkspace.files;
+    expect(rowFor(files.copyPath).textContent).toBe(`${files.copyPath}CtrlAltY`);
+    expect(rowFor(files.copyRelativePath).textContent).toBe(`${files.copyRelativePath}CtrlShiftAltC`);
+    expect(screen.getAllByText(files.title).length).toBeGreaterThan(0);
     useShortcutStore.setState({ bindings });
   });
 

@@ -26,6 +26,9 @@ Windows and Linux.
 | Zoom in | Command-= | Ctrl-= |
 | Zoom out | Command-- | Ctrl-- |
 | Reset zoom | Command-0 | Ctrl-0 |
+| Copy path | Command-Option-C | Shift-Alt-C (Windows), Ctrl-Alt-C (Linux) |
+| Copy relative path | Command-Shift-Option-C | Ctrl-Shift-Alt-C |
+| Show in file manager | Command-Option-R | Shift-Alt-R (Windows), Ctrl-Alt-R (Linux) |
 | Close LaTeX environment | Command-Option-. | Ctrl-Alt-. |
 | Surround with environment | Command-Option-E | Ctrl-Alt-E |
 
@@ -43,6 +46,16 @@ opened. Press Escape twice within half a second, or use the same shortcut, to
 leave. Command-B and Ctrl-B still mean Bold while the editor has focus, so the
 sidebar toggle only works from outside the editor. Settings > Appearance >
 Project has the Zen mode options.
+
+Copy path, Copy relative path and Show in file manager use the same default
+keys as VS Code. In the Explorer they act on the file row that has focus, and
+anywhere else on the file in the front editor tab. If the editor already uses
+one of these keys, the editor wins, so Command-Option-C still makes a code
+block in a Markdown file. The right-click menus on Explorer rows and editor
+tabs show each action's current key. VS Code
+also has two-step chords that start with Command-K or Ctrl-K. Oleafly has none,
+since that key opens the command palette, so Copy relative path on Windows is
+Ctrl-Shift-Alt-C instead.
 
 The reference list is generated from `SHORTCUT_DEFINITIONS` in
 `src/store/shortcuts.ts`; it is the source of truth for labels and defaults.
@@ -244,6 +257,9 @@ and Delete or Backspace closes it.
 - Bindings are validated before being stored in local application state.
 - Reset one binding or restore all defaults.
 - Modifier-only keys and invalid platform combinations are rejected.
+- On Windows and Linux, Shift-Alt with a letter can be recorded without Ctrl,
+  the way VS Code binds Copy path on Windows. macOS leaves Shift-Option with a
+  letter to typing accented characters.
 - Reserved operating-system and browser commands are reported rather than
   silently shadowed.
 

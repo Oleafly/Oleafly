@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { useNoteTabsStore } from "@/store/note-tabs";
+import { useSettingsStore } from "@/store/settings";
 import {
   closeAllEditorTabs,
   closeEditorTab,
@@ -10,6 +11,7 @@ import {
   currentEditorTabs,
   editorTabKey,
   editorTabs,
+  frontFilePath,
   openAssistantTabs,
   reorderEditorTabs,
   tabsToClose,
@@ -178,5 +180,24 @@ describe("personal note tabs in the strip", () => {
     closeAllEditorTabs();
     expect(useNoteTabsStore.getState().tabs.map((tab) => tab.id)).toEqual(["note-b"]);
     expect(useFilesStore.getState().openTabs).toEqual([]);
+  });
+});
+
+describe("the file in front of the editor", () => {
+  it("is the active file, the file of a diff in front, and none while a personal note is in front", () => {
+    expect(frontFilePath()).toBe("a.tex");
+
+    useDiffStore.setState({ activeKey: "staged:refs.bib" });
+    expect(frontFilePath()).toBe("refs.bib");
+
+    useDiffStore.setState({ activeKey: null });
+    useNoteTabsStore.setState({ tabs: [{ id: "note-1", projectId: "project", order: 9 }], active: "note-1" });
+    const notes = useSettingsStore.getState().notes;
+    useSettingsStore.setState({ notes: true });
+    expect(frontFilePath()).toBeNull();
+    useSettingsStore.setState({ notes: false });
+    expect(frontFilePath()).toBe("a.tex");
+    useSettingsStore.setState({ notes });
+    useNoteTabsStore.setState({ tabs: [], active: null });
   });
 });

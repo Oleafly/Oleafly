@@ -2562,6 +2562,18 @@
         "description": "アプリを 100% に戻します。",
         "label": "ズームをリセット"
       },
+      "copyPath": {
+        "description": "開いているファイルまたは選択したファイルのフルパスをコピーします。",
+        "label": "パスをコピー"
+      },
+      "copyRelativePath": {
+        "description": "開いているファイルまたは選択したファイルの、プロジェクト内でのパスをコピーします。",
+        "label": "相対パスをコピー"
+      },
+      "revealInFileManager": {
+        "description": "開いているファイルまたは選択したファイルを、Finder、エクスプローラー、またはファイルマネージャーで表示します。",
+        "label": "ファイルマネージャーで表示"
+      },
       "notesQuickSwitcher": {
         "description": "名前でノートを探して開きます。",
         "label": "ノート: ノートへ移動"

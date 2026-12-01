@@ -2562,6 +2562,18 @@
         "description": "앱을 100%로 되돌립니다.",
         "label": "확대/축소 초기화"
       },
+      "copyPath": {
+        "description": "열린 파일 또는 선택한 파일의 전체 경로를 복사합니다.",
+        "label": "경로 복사"
+      },
+      "copyRelativePath": {
+        "description": "열린 파일 또는 선택한 파일의 프로젝트 내 경로를 복사합니다.",
+        "label": "상대 경로 복사"
+      },
+      "revealInFileManager": {
+        "description": "열린 파일 또는 선택한 파일을 Finder, 파일 탐색기 또는 파일 관리자에서 보여 줍니다.",
+        "label": "파일 관리자에서 보기"
+      },
       "notesQuickSwitcher": {
         "description": "이름으로 노트를 찾아 엽니다.",
         "label": "노트: 노트로 이동"

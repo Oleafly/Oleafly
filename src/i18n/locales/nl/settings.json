@@ -2583,6 +2583,18 @@
         "description": "Zet de app terug op 100%.",
         "label": "Zoom herstellen"
       },
+      "copyPath": {
+        "description": "Kopieer het volledige pad van het geopende of geselecteerde bestand.",
+        "label": "Pad kopiëren"
+      },
+      "copyRelativePath": {
+        "description": "Kopieer het pad van het geopende of geselecteerde bestand binnen het project.",
+        "label": "Relatief pad kopiëren"
+      },
+      "revealInFileManager": {
+        "description": "Toon het geopende of geselecteerde bestand in Finder, Verkenner of je bestandsbeheerder.",
+        "label": "Tonen in de bestandsbeheerder"
+      },
       "notesQuickSwitcher": {
         "description": "Zoek een notitie op naam en open die.",
         "label": "Notities: naar notitie gaan"

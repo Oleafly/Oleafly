@@ -79,7 +79,8 @@ import { chooseMainDocument } from "@/store/main-document";
 import { LinkedFoldersSection } from "@/components/research/LinkedFoldersSection";
 import { TaskOutputsSection } from "@/components/research/TaskOutputsSection";
 import { isFileConflictError, takeDroppedPaths } from "@/lib/tauri";
-import { copyReference, FilePathMenuItems } from "@/components/files/FilePathMenuItems";
+import { FilePathMenuItems } from "@/components/files/FilePathMenuItems";
+import { copyReference, runFilePathShortcut } from "@/components/files/file-path-actions";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { notifyError, toast } from "@/lib/toast";
 import { i18n } from "@/i18n";
@@ -1597,6 +1598,7 @@ function TreeRow({
   };
 
   const onRowKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget && runFilePathShortcut(e.nativeEvent, node.path)) return;
     if ((e.key === "Enter" || e.key === " ") && e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();

@@ -195,6 +195,9 @@ an icon and a label. Radix menus have their own items in
 item's label, for what the action applies to or why it is greyed out. A menu
 that opens from the right edge of the window takes `submenuSide="left"`, so its
 submenus open to the left and their chevrons sit on the left and point that way.
+`ToolbarMenuKeys` from `ui/toolbar-overflow.tsx` puts an item's key at the
+right end of a menu row, in toolbar and right-click menus alike. With `hidden`
+screen readers skip it, so give the item the same text as `aria-keyshortcuts`.
 
 Removed and added text use the diff colours, `bg-diff-delete` and
 `bg-diff-insert`, with `-strong` for the change that's selected or hovered.

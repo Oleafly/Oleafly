@@ -2583,6 +2583,18 @@
         "description": "Setzt die App auf 100 % zurück.",
         "label": "Zoom zurücksetzen"
       },
+      "copyPath": {
+        "description": "Den vollständigen Pfad der geöffneten oder ausgewählten Datei kopieren.",
+        "label": "Pfad kopieren"
+      },
+      "copyRelativePath": {
+        "description": "Den Pfad der geöffneten oder ausgewählten Datei innerhalb des Projekts kopieren.",
+        "label": "Relativen Pfad kopieren"
+      },
+      "revealInFileManager": {
+        "description": "Die geöffnete oder ausgewählte Datei im Finder, im Datei-Explorer oder im Dateimanager anzeigen.",
+        "label": "Im Dateimanager anzeigen"
+      },
       "notesQuickSwitcher": {
         "description": "Eine Notiz nach Namen suchen und öffnen.",
         "label": "Notizen: zu Notiz wechseln"
