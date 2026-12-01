@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DictionaryInfo } from "@oleafly/backend-port";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useSettingsStore } from "@/store/settings";
 
@@ -89,6 +90,8 @@ beforeEach(async () => {
   useSettingsStore.setState({ dictionaryLocale: "en_US", offline: false });
   await refreshDictionaryCatalog();
 });
+
+beforeAll(() => loadLocaleResources("de"), 30_000);
 
 describe("spelling dictionary picker", () => {
   it("names the selected language and lists the whole catalog", async () => {

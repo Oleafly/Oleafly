@@ -656,9 +656,11 @@ describe("detached preview zoom and settings", () => {
     expect(screen.queryByText(win.loadingVerified)).not.toBeInTheDocument();
     loadState("loading");
     loadState("ready");
-    await act(async () => {
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-    });
+    for (let frame = 0; frame < 2; frame++) {
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      });
+    }
 
     const root = screen.getByTestId("detached-preview-window");
     expect(mocks.viewerMounts).toBe(1);
@@ -678,11 +680,8 @@ describe("detached preview zoom and settings", () => {
 
     refresh(state("beta", 3, 3));
     await screen.findByText("3");
-    await act(async () => {
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-    });
 
-    expect(mocks.getFitScale).toHaveBeenCalledWith("height");
+    await waitFor(() => expect(mocks.getFitScale).toHaveBeenCalledWith("height"));
   });
 
   it("offers to retry when a newer PDF could not be read while an older one stays up", async () => {

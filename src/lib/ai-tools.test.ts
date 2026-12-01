@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { beforeAll, describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { ProjectIndex } from "@/lib/index/types";
 
@@ -113,6 +114,8 @@ beforeEach(() => {
   editors.flushVisual.mockReset();
   editors.writeSharedText.mockReset().mockResolvedValue(false);
 });
+
+beforeAll(() => loadLocaleResources("de"), 30_000);
 
 describe("ai-tools: destructive edits require approval (U1)", () => {
   it("delete_file declines and does NOT touch disk when approval is refused", async () => {

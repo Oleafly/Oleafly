@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import { BlockFileTooLargeError } from "./note-blocks";
 import {
   buildTable,
@@ -53,6 +54,8 @@ function table(header: string[], rows: string[][]): TableData {
 }
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+beforeAll(() => loadLocaleResources("de"), 30_000);
 
 describe("delimiters", () => {
   it("follows the fence and reads spreadsheet pastes in csv blocks", () => {

@@ -1,11 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { flattenCatalog, SUPPORTED_LOCALES } from "@oleafly/i18n-contract";
 import { applyLocale, loadNamespace } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
 import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
 import { APP_ERROR_PREFIX, decodeAppError, describeError, errorText, provideErrorParams } from "./app-error";
 
 const encoded = (payload: unknown) => `${APP_ERROR_PREFIX}${JSON.stringify(payload)}`;
+
+beforeAll(() => Promise.all((["de", "ja", "zh-Hans"] as const).map((locale) => loadLocaleResources(locale))), 30_000);
 
 describe("app errors", () => {
   afterEach(async () => {
