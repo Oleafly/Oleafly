@@ -837,7 +837,7 @@ function AppContent() {
         if (e.defaultPrevented) return;
         e.preventDefault();
         useSettingsStore.getState().setSettingsOpen(true);
-      } else if (!projectCovered() && !terminalOwnsKey(e)) {
+      } else if (!projectCovered()) {
         runFilePathShortcut(e, frontFilePath());
       }
     };

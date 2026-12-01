@@ -66,6 +66,20 @@ describe("file path shortcuts", () => {
     const nothingOpen = press({ key: "c", ctrlKey: true, altKey: true });
     expect(runFilePathShortcut(nothingOpen, null)).toBe(false);
     expect(nothingOpen.defaultPrevented).toBe(false);
+
+    const terminal = document.createElement("div");
+    terminal.className = "xterm";
+    const input = terminal.appendChild(document.createElement("textarea"));
+    document.body.append(terminal);
+    const inTerminal = press({ key: "c", ctrlKey: true, altKey: true, bubbles: true });
+    let ran: boolean | null = null;
+    input.addEventListener("keydown", (event) => {
+      ran = runFilePathShortcut(event, "main.tex");
+    });
+    input.dispatchEvent(inTerminal);
+    terminal.remove();
+    expect(ran).toBe(false);
+    expect(inTerminal.defaultPrevented).toBe(false);
     expect(mocks.copyFileReference).not.toHaveBeenCalled();
     expect(mocks.revealProject).not.toHaveBeenCalled();
   });

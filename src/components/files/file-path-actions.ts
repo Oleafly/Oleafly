@@ -2,6 +2,7 @@ import type { FileReference } from "@/features/file-links";
 import { i18n } from "@/i18n";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { revealProject } from "@/lib/tauri";
+import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
 import { notifyError } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { matchesShortcut, type ShortcutId, useShortcutStore } from "@/store/shortcuts";
@@ -35,7 +36,7 @@ export function filePathActionLabel(id: FilePathShortcut): string {
 }
 
 export function runFilePathShortcut(event: KeyboardEvent, path: string | null): boolean {
-  if (event.defaultPrevented || !path) return false;
+  if (event.defaultPrevented || !path || terminalOwnsKey(event)) return false;
   const { bindings } = useShortcutStore.getState();
   const id = FILE_PATH_SHORTCUTS.find((candidate) => matchesShortcut(event, bindings[candidate]));
   if (!id) return false;
