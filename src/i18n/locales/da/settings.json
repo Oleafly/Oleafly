@@ -2583,6 +2583,18 @@
         "description": "Sætter appen tilbage til 100 %.",
         "label": "Nulstil zoom"
       },
+      "copyPath": {
+        "description": "Kopiér den fulde sti til den åbne eller valgte fil.",
+        "label": "Kopiér sti"
+      },
+      "copyRelativePath": {
+        "description": "Kopiér stien til den åbne eller valgte fil inden for projektet.",
+        "label": "Kopiér relativ sti"
+      },
+      "revealInFileManager": {
+        "description": "Vis den åbne eller valgte fil i Finder, Stifinder eller din filhåndtering.",
+        "label": "Vis i filhåndteringen"
+      },
       "notesQuickSwitcher": {
         "description": "Find en note ud fra navnet, og åbn den.",
         "label": "Noter: gå til note"

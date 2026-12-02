@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import { useSettingsStore } from "@/store/settings";
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import zhHansSettings from "@/i18n/locales/zh-Hans/settings.json" with { type: "json" };
@@ -20,6 +21,8 @@ vi.mock("@/lib/theme", () => ({
 }));
 
 import { SettingsModal } from "./SettingsModal";
+
+beforeAll(() => loadLocaleResources("zh-Hans"), 30_000);
 
 describe("Settings language picker", () => {
   beforeEach(async () => {

@@ -2583,6 +2583,18 @@
         "description": "Set the app back to 100%.",
         "label": "Reset zoom"
       },
+      "copyPath": {
+        "description": "Copy the full path of the open or selected file.",
+        "label": "Copy path"
+      },
+      "copyRelativePath": {
+        "description": "Copy the path of the open or selected file within the project.",
+        "label": "Copy relative path"
+      },
+      "revealInFileManager": {
+        "description": "Show the open or selected file in Finder, File Explorer or your file manager.",
+        "label": "Show in file manager"
+      },
       "notesQuickSwitcher": {
         "description": "Find a note by name and open it.",
         "label": "Notes: go to note"

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import zhErrors from "@/i18n/locales/zh-Hans/errors.json" with { type: "json" };
 import type { AcpEvent } from "@/lib/acp";
 import { APP_ERROR_PREFIX } from "@/lib/app-error";
@@ -10,6 +11,8 @@ function event(sequence: number, kind: string, data: Record<string, unknown>, tu
   return { sequence, kind, data, turnId, sessionId: "session-1", projectId: "project-1", agentId: "fixture", modelId: null, taskId: null, timestamp: sequence };
 }
 const chunk = (sequence: number, text: string) => event(sequence, "agent_message_chunk", { content: { type: "text", text } });
+
+beforeAll(() => loadLocaleResources("zh-Hans"), 30_000);
 
 describe("ACP conversation projection", () => {
   afterEach(() => resetDisplayHomes());

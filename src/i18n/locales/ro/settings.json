@@ -2604,6 +2604,18 @@
         "description": "Readuce aplicația la 100%.",
         "label": "Resetează zoomul"
       },
+      "copyPath": {
+        "description": "Copiază calea completă a fișierului deschis sau selectat.",
+        "label": "Copiază calea"
+      },
+      "copyRelativePath": {
+        "description": "Copiază calea fișierului deschis sau selectat în cadrul proiectului.",
+        "label": "Copiază calea relativă"
+      },
+      "revealInFileManager": {
+        "description": "Afișează fișierul deschis sau selectat în Finder, Explorer sau managerul de fișiere.",
+        "label": "Afișează în managerul de fișiere"
+      },
       "notesQuickSwitcher": {
         "description": "Găsește o notiță după nume și deschide-o.",
         "label": "Notițe: mergi la o notiță"

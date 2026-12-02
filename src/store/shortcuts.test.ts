@@ -437,6 +437,82 @@ describe("shortcut bindings", () => {
     ).toEqual([]);
   });
 
+  it.each([
+    [
+      "MacIntel",
+      { key: "c", mod: true, alt: true },
+      { key: "c", mod: true, shift: true, alt: true },
+      { key: "r", mod: true, alt: true },
+    ],
+    [
+      "Win32",
+      { key: "c", shift: true, alt: true },
+      { key: "c", mod: true, shift: true, alt: true },
+      { key: "r", shift: true, alt: true },
+    ],
+    [
+      "Linux x86_64",
+      { key: "c", mod: true, alt: true },
+      { key: "c", mod: true, shift: true, alt: true },
+      { key: "r", mod: true, alt: true },
+    ],
+  ])("copies paths and shows files with VS Code's keys on %s, without clashing with another action", async (platform, copyPath, copyRelativePath, revealInFileManager) => {
+    const originalNavigator = globalThis.navigator;
+    vi.stubGlobal("navigator", { platform });
+    try {
+      const { SHORTCUT_DEFINITIONS, isValidBinding, sameShortcutBinding, useShortcutStore } = await import(
+        "@/store/shortcuts"
+      );
+      const { bindings } = useShortcutStore.getState();
+
+      expect({ copyPath: bindings.copyPath, copyRelativePath: bindings.copyRelativePath, revealInFileManager: bindings.revealInFileManager })
+        .toEqual({ copyPath, copyRelativePath, revealInFileManager });
+      for (const id of ["copyPath", "copyRelativePath", "revealInFileManager"] as const) {
+        expect(isValidBinding(bindings[id])).toBe(true);
+        expect(
+          SHORTCUT_DEFINITIONS.filter(({ id: other, defaultBinding }) =>
+            other !== id && sameShortcutBinding(defaultBinding, bindings[id]),
+          ),
+        ).toEqual([]);
+      }
+    } finally {
+      vi.stubGlobal("navigator", originalNavigator);
+    }
+  });
+
+  it("records Shift+Alt with a letter on Windows and Linux, and leaves it to typing on macOS", async () => {
+    const originalNavigator = globalThis.navigator;
+    const shiftAltC = keyboard("C", { code: "KeyC", shiftKey: true, altKey: true });
+    for (const [platform, recorded] of [
+      ["Win32", { key: "c", shift: true, alt: true }],
+      ["Linux x86_64", { key: "c", shift: true, alt: true }],
+      ["MacIntel", null],
+    ] as const) {
+      vi.stubGlobal("navigator", { platform });
+      try {
+        const { bindingFromEvent, isValidBinding, matchesShortcut } = await import("@/store/shortcuts");
+        expect(bindingFromEvent(shiftAltC)).toEqual(recorded);
+        expect(isValidBinding({ key: "c", shift: true, alt: true })).toBe(recorded !== null);
+        expect(bindingFromEvent(keyboard("!", { code: "Digit1", shiftKey: true, altKey: true }))).toBeNull();
+        if (recorded) expect(matchesShortcut(shiftAltC, recorded)).toBe(true);
+      } finally {
+        vi.stubGlobal("navigator", originalNavigator);
+        vi.resetModules();
+      }
+    }
+    vi.stubGlobal("navigator", { platform: "Win32" });
+    try {
+      const { bindingFromEvent } = await import("@/store/shortcuts");
+      expect(bindingFromEvent(keyboard("С", { code: "KeyC", shiftKey: true, altKey: true }))).toEqual({
+        key: "c",
+        shift: true,
+        alt: true,
+      });
+    } finally {
+      vi.stubGlobal("navigator", originalNavigator);
+    }
+  });
+
   it("opens settings with Cmd or Ctrl+Comma by default, without clashing with another action", async () => {
     const { SHORTCUT_DEFINITIONS, sameShortcutBinding, useShortcutStore } = await import(
       "@/store/shortcuts"

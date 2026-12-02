@@ -2583,6 +2583,18 @@
         "description": "Palauttaa sovelluksen 100 prosenttiin.",
         "label": "Palauta zoomaus"
       },
+      "copyPath": {
+        "description": "Kopioi avoimen tai valitun tiedoston koko polku.",
+        "label": "Kopioi polku"
+      },
+      "copyRelativePath": {
+        "description": "Kopioi avoimen tai valitun tiedoston polku projektin sisällä.",
+        "label": "Kopioi suhteellinen polku"
+      },
+      "revealInFileManager": {
+        "description": "Näytä avoin tai valittu tiedosto Finderissa, Resurssienhallinnassa tai tiedostonhallinnassa.",
+        "label": "Näytä tiedostonhallinnassa"
+      },
       "notesQuickSwitcher": {
         "description": "Etsi muistiinpano nimen perusteella ja avaa se.",
         "label": "Muistiinpanot: siirry muistiinpanoon"

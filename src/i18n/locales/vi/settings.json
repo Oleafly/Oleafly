@@ -2562,6 +2562,18 @@
         "description": "Đặt ứng dụng về 100%.",
         "label": "Đặt lại thu phóng"
       },
+      "copyPath": {
+        "description": "Sao chép đường dẫn đầy đủ của tệp đang mở hoặc đang chọn.",
+        "label": "Sao chép đường dẫn"
+      },
+      "copyRelativePath": {
+        "description": "Sao chép đường dẫn của tệp đang mở hoặc đang chọn trong dự án.",
+        "label": "Sao chép đường dẫn tương đối"
+      },
+      "revealInFileManager": {
+        "description": "Hiện tệp đang mở hoặc đang chọn trong Finder, File Explorer hoặc trình quản lý tệp.",
+        "label": "Hiện trong trình quản lý tệp"
+      },
       "notesQuickSwitcher": {
         "description": "Tìm ghi chú theo tên và mở nó.",
         "label": "Ghi chú: đi tới ghi chú"

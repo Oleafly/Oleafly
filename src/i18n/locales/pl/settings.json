@@ -2625,6 +2625,18 @@
         "description": "Przywraca aplikację do 100%.",
         "label": "Resetuj powiększenie"
       },
+      "copyPath": {
+        "description": "Kopiuj pełną ścieżkę otwartego lub zaznaczonego pliku.",
+        "label": "Kopiuj ścieżkę"
+      },
+      "copyRelativePath": {
+        "description": "Kopiuj ścieżkę otwartego lub zaznaczonego pliku w obrębie projektu.",
+        "label": "Kopiuj ścieżkę względną"
+      },
+      "revealInFileManager": {
+        "description": "Pokaż otwarty lub zaznaczony plik w Finderze, Eksploratorze plików lub menedżerze plików.",
+        "label": "Pokaż w menedżerze plików"
+      },
       "notesQuickSwitcher": {
         "description": "Znajdź notatkę po nazwie i ją otwórz.",
         "label": "Notatki: przejdź do notatki"

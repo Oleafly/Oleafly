@@ -2604,6 +2604,18 @@
         "description": "Riporta l'app al 100%.",
         "label": "Reimposta zoom"
       },
+      "copyPath": {
+        "description": "Copia il percorso completo del file aperto o selezionato.",
+        "label": "Copia percorso"
+      },
+      "copyRelativePath": {
+        "description": "Copia il percorso del file aperto o selezionato all'interno del progetto.",
+        "label": "Copia percorso relativo"
+      },
+      "revealInFileManager": {
+        "description": "Mostra il file aperto o selezionato nel Finder, in Esplora file o nel gestore file.",
+        "label": "Mostra nel gestore file"
+      },
       "notesQuickSwitcher": {
         "description": "Trova una nota per nome e aprila.",
         "label": "Note: vai a una nota"

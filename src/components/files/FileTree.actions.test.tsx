@@ -1081,6 +1081,31 @@ describe("FileTree row actions", () => {
     );
   });
 
+  it("copies the focused row's paths and shows it in the file manager from the keyboard, and lists the keys in its menu", async () => {
+    mocks.copyFileReference.mockClear();
+    render(<FileTree />);
+    const row = screen.getByRole("treeitem", { name: /main\.tex/ });
+
+    const copyPath = new KeyboardEvent("keydown", { key: "c", ctrlKey: true, altKey: true, bubbles: true, cancelable: true });
+    act(() => {
+      row.dispatchEvent(copyPath);
+    });
+    expect(copyPath.defaultPrevented).toBe(true);
+    await waitFor(() => expect(mocks.copyFileReference).toHaveBeenLastCalledWith("main.tex", "path"));
+    fireEvent.keyDown(row, { key: "C", ctrlKey: true, shiftKey: true, altKey: true });
+    await waitFor(() => expect(mocks.copyFileReference).toHaveBeenLastCalledWith("main.tex", "relativePath"));
+    fireEvent.keyDown(row, { key: "r", ctrlKey: true, altKey: true });
+    await waitFor(() =>
+      expect(mocks.invoke).toHaveBeenCalledWith("reveal_project", { projectId: "project", path: "main.tex" }),
+    );
+
+    openRowMenu("main.tex");
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText("Ctrl+Alt+C")).toBeInTheDocument();
+    expect(within(menu).getByText("Ctrl+Shift+Alt+C")).toBeInTheDocument();
+    expect(within(menu).getByText("Ctrl+Alt+R")).toBeInTheDocument();
+  });
+
   it("says when the file manager could not show a file", async () => {
     backend({ reveal_project: new Error("gone") });
     render(<FileTree />);

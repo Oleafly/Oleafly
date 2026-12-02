@@ -1,6 +1,7 @@
-import { diffKey, useDiffStore, type OpenDiff } from "@/store/diff";
+import { activeDiff, diffKey, useDiffStore, type OpenDiff } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { activeNoteTab, noteTabsFor, useNoteTabsStore, type NoteTab } from "@/store/note-tabs";
+import { useSettingsStore } from "@/store/settings";
 import { nextTabSeq } from "@/store/tab-order";
 
 export type EditorTab =
@@ -40,6 +41,12 @@ export function editorTabs(
   return [...fileTabs, ...diffTabs, ...noteTabs].sort((a, b) => a.order - b.order);
 }
 
+export function frontFilePath(): string | null {
+  const { activePath, projectId } = useFilesStore.getState();
+  if (useSettingsStore.getState().notes && activeNoteTab(useNoteTabsStore.getState(), projectId) !== null) return null;
+  return activeDiff(useDiffStore.getState())?.path ?? activePath;
+}
+
 export function editorTabKey(tab: Pick<EditorTab, "kind" | "id">): string {
   return `${TAB_KEY_PREFIX[tab.kind]}:${tab.id}`;
 }
@@ -77,7 +84,7 @@ export function closeEditorTab(tab: EditorTab): void {
   else useNoteTabsStore.getState().close(tab.id);
 }
 
-export function closeEditorTabs(tabs: readonly EditorTab[]): void {
+function closeEditorTabs(tabs: readonly EditorTab[]): void {
   const paths = tabs.flatMap((tab) => (tab.kind === "file" ? [tab.id] : []));
   const keys = tabs.flatMap((tab) => (tab.kind === "diff" ? [tab.id] : []));
   const notes = tabs.flatMap((tab) => (tab.kind === "note" ? [tab.id] : []));

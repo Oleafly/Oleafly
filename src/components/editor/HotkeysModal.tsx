@@ -8,7 +8,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
-import { shortcutParts, useShortcutStore, type ShortcutBinding } from "@/store/shortcuts";
+import { shortcutParts, useShortcutStore, type ShortcutBinding, type ShortcutId } from "@/store/shortcuts";
+import { FILE_PATH_SHORTCUTS, filePathActionLabel } from "@/components/files/file-path-actions";
 import {
   EDITOR_KEY_DEFINITIONS,
   editorKeyTokens,
@@ -279,19 +280,32 @@ const SHORTCUTS: ShortcutRow[] = [
   },
 ];
 
-function openSettingsRow(binding: ShortcutBinding): ShortcutRow {
+function boundRow(
+  id: string,
+  binding: ShortcutBinding,
+  category: () => string,
+  desc: () => string,
+): ShortcutRow {
   const tokens = shortcutParts(binding).map((part) => (part === "⇧" ? "Shift" : part));
-  return {
-    id: "open-settings",
-    category: () => i18n.t(($) => $.editor.hotkeys.categories.settings),
-    keys: tokens.join(" "),
-    desc: () => i18n.t(($) => $.editor.hotkeys.actions.openSettings),
-    tokens,
-  };
+  return { id, category, keys: tokens.join(" "), desc, tokens };
+}
+
+function boundRows(bindings: Readonly<Record<ShortcutId, ShortcutBinding>>): ShortcutRow[] {
+  return [
+    boundRow(
+      "open-settings",
+      bindings.openSettings,
+      () => i18n.t(($) => $.editor.hotkeys.categories.settings),
+      () => i18n.t(($) => $.editor.hotkeys.actions.openSettings),
+    ),
+    ...FILE_PATH_SHORTCUTS.map((id) =>
+      boundRow(id, bindings[id], () => i18n.t(($) => $.workspace.files.title), () => filePathActionLabel(id)),
+    ),
+  ];
 }
 
 export function HotkeysModal() {
-  const { t } = useTranslation(["common", "editor"]);
+  const { t } = useTranslation(["common", "editor", "workspace"]);
   const open = useSettingsStore((s) => s.hotkeysOpen);
   const setOpen = useSettingsStore((s) => s.setHotkeysOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
@@ -299,7 +313,7 @@ export function HotkeysModal() {
   const [q, setQ] = useState("");
   const listRef = useScrollTopOnChange(q);
   const editorKeys = useEditorKeymapStore((s) => s.keys);
-  const settingsBinding = useShortcutStore((s) => s.bindings.openSettings);
+  const bindings = useShortcutStore((s) => s.bindings);
   const activePath = useFilesStore((s) => (open ? s.activePath : null));
 
   const rows = useMemo(() => {
@@ -310,8 +324,8 @@ export function HotkeysModal() {
         activePath === null ||
         (language !== null && row.languages.includes(language)),
     );
-    return [...shown, openSettingsRow(settingsBinding), ...editorKeyRows(editorKeys)];
-  }, [activePath, editorKeys, settingsBinding]);
+    return [...shown, ...boundRows(bindings), ...editorKeyRows(editorKeys)];
+  }, [activePath, bindings, editorKeys]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: t re-runs the filter when the interface language changes.
   const filtered = useMemo(

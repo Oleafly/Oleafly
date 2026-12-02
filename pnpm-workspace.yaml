@@ -36,6 +36,10 @@ overrides:
   # pulls langium > chevrotain > lodash-es 4.17.21 (GHSA-r5fr-rjxr-66jc,
   # GHSA-xxjr-mmjv-4gpg). 1.2.0 is what mermaid itself uses and drops langium.
   "@excalidraw/mermaid-to-excalidraw>@mermaid-js/parser": "1.2.0"
+  # GHSA-ghv9-86vm-4v8m: command injection on Windows when cross-spawn < 7.1.0
+  # spawns batch files, reached through @excalidraw/excalidraw > cross-env,
+  # whose ^7.0.1 range already allows the fix.
+  cross-spawn@<7.1.0: "7.1.2"
   # GHSA-6g55-p6wh-862q: source map disclosure in postcss < 8.5.23.
   postcss@<8.5.23: "8.5.23"
   # GHSA-g9mf-h72j-4rw9 and the later TLS, cache and WebSocket advisories,

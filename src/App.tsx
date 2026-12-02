@@ -32,6 +32,8 @@ import { FolderWatchKeeper } from "@/components/layout/FolderWatchKeeper";
 import { CollabLiveKeeper } from "@/components/layout/CollabLiveKeeper";
 import { CollabLinkKeeper } from "@/components/layout/CollabLinkKeeper";
 import { Editor } from "@/components/editor/Editor";
+import { frontFilePath } from "@/components/editor/editor-tabs";
+import { runFilePathShortcut } from "@/components/files/file-path-actions";
 import {
   editorUndo,
   editorRedo,
@@ -835,6 +837,8 @@ function AppContent() {
         if (e.defaultPrevented) return;
         e.preventDefault();
         useSettingsStore.getState().setSettingsOpen(true);
+      } else if (!projectCovered()) {
+        runFilePathShortcut(e, frontFilePath());
       }
     };
     window.addEventListener("keydown", onKey);

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import {
   compareText,
   formatCompactNumber,
@@ -19,6 +20,8 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const JUST_NOW = "just now";
+
+beforeAll(() => Promise.all((["de", "fr", "sv", "zh-Hans"] as const).map((locale) => loadLocaleResources(locale))), 30_000);
 
 describe("intl helpers", () => {
   afterEach(async () => {

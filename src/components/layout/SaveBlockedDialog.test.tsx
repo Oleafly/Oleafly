@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { applyLocale } from "@/i18n";
+import { loadLocaleResources } from "@/i18n/resources";
 import deCore from "@/i18n/locales/de/core.json" with { type: "json" };
 import deErrors from "@/i18n/locales/de/errors.json" with { type: "json" };
 import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
@@ -16,6 +17,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await applyLocale("en");
 });
+
+beforeAll(() => loadLocaleResources("de"), 30_000);
 
 describe("SaveBlockedDialog", () => {
   it("stays hidden while nothing is blocked", () => {

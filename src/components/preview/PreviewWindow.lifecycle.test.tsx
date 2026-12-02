@@ -20,9 +20,11 @@ const mocks = vi.hoisted(() => ({
   viewer: null as null | {
     documentIdentity: string;
     password?: string;
+    rotation?: number;
     onLoadStateChange?: (state: Record<string, unknown>) => void;
     onPageChange?: (current: number, total: number) => void;
   },
+  viewerMounts: 0,
   pageCount: 3,
 }));
 
@@ -74,6 +76,7 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
         data: Uint8Array;
         documentIdentity: string;
         password?: string;
+        rotation?: number;
         onLoadStateChange?: (state: Record<string, unknown>) => void;
         onPageChange?: (current: number, total: number) => void;
       },
@@ -87,8 +90,9 @@ vi.mock("@/components/pdf/PdfViewer", async () => {
       const latest = React.useRef(props);
       latest.current = props;
       React.useEffect(() => {
+        mocks.viewerMounts += 1;
         latest.current.onPageChange?.(1, mocks.pageCount);
-      }, [props.documentIdentity]);
+      }, []);
       return <div data-testid="detached-pdf-bytes">{Array.from(props.data).join(",")}</div>;
     }),
   };
@@ -170,6 +174,7 @@ beforeEach(() => {
   ]) fn.mockReset();
   mocks.listeners.clear();
   mocks.viewer = null;
+  mocks.viewerMounts = 0;
   mocks.pageCount = 3;
   vi.mocked(emitTo).mockClear();
 });
@@ -632,6 +637,51 @@ describe("detached preview zoom and settings", () => {
     await user.click(await screen.findByRole("menuitem", { name: enPreview.presentation.presentFromStart }));
 
     expect(mocks.present).toHaveBeenCalledWith(expect.objectContaining({ projectId: "alpha", mainDoc: "chapters/main.tex" }));
+  });
+
+  it("keeps the reader's page, zoom, rotation and spread when a recompile replaces the PDF", async () => {
+    await showDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: enPreview.zoom.in }));
+    const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
+    await user.click(screen.getByRole("radio", { name: enPreview.pageLayout.double }));
+    await user.click(screen.getByRole("button", { name: enPreview.actions.rotate }));
+    loadState("ready");
+    act(() => mocks.viewer?.onPageChange?.(3, 3));
+    mocks.getFitScale.mockClear();
+    mocks.readCompiledPdf.mockResolvedValue(buffer(2));
+
+    refresh(state("alpha", 2, 2));
+    await screen.findByText("2");
+    expect(screen.queryByText(win.loadingVerified)).not.toBeInTheDocument();
+    loadState("loading");
+    loadState("ready");
+    for (let frame = 0; frame < 2; frame++) {
+      await act(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      });
+    }
+
+    const root = screen.getByTestId("detached-preview-window");
+    expect(mocks.viewerMounts).toBe(1);
+    expect(root).toHaveAttribute("data-preview-page", "3");
+    expect(root).toHaveAttribute("data-preview-layout", "double");
+    expect(mocks.viewer?.rotation).toBe(90);
+    expect(screen.getByLabelText(/^Zoom \d+ percent$/)).toHaveAttribute("aria-label", zoomed);
+    expect(mocks.getFitScale).not.toHaveBeenCalled();
+  });
+
+  it("fits the page again when the window follows another project", async () => {
+    await showDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: enPreview.zoom.in }));
+    mocks.getFitScale.mockClear();
+    mocks.readCompiledPdf.mockResolvedValue(buffer(3));
+
+    refresh(state("beta", 3, 3));
+    await screen.findByText("3");
+
+    await waitFor(() => expect(mocks.getFitScale).toHaveBeenCalledWith("height"));
   });
 
   it("offers to retry when a newer PDF could not be read while an older one stays up", async () => {

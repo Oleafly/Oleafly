@@ -2562,6 +2562,18 @@
         "description": "将应用恢复为 100%。",
         "label": "重置缩放"
       },
+      "copyPath": {
+        "description": "复制打开或选中的文件的完整路径。",
+        "label": "复制路径"
+      },
+      "copyRelativePath": {
+        "description": "复制打开或选中的文件在项目中的路径。",
+        "label": "复制相对路径"
+      },
+      "revealInFileManager": {
+        "description": "在 Finder、文件资源管理器或文件管理器中显示打开或选中的文件。",
+        "label": "在文件管理器中显示"
+      },
       "notesQuickSwitcher": {
         "description": "按名称查找笔记并打开。",
         "label": "笔记：转到笔记"
