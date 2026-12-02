@@ -50,16 +50,22 @@ async function scriptsGroupAsTyped(page: Page): Promise<string[]> {
   expect(await marked(page)).toBe("$x^{10} + y_{ij} = e^{-x}$ done|");
 
   await mount(page, "latex", "$|$");
-  await typeKeys(page, "x_iy_i + X^TX + x^2y + \\sum_{i=1}^nx_i");
-  expect(await marked(page)).toBe("$x_iy_i + X^TX + x^2y + \\sum_{i=1}^nx_i|$");
+  await typeKeys(page, "a^(0) + e^x+y + x_i+1 + e^-x^2/2 + x_\\mathrm{max} + \\sum_i=1^n");
+  expect(await marked(page)).toBe(
+    "$a^{(0)} + e^{x+y} + x_{i+1} + e^{-x^2/2} + x_{\\mathrm{max}} + \\sum_{i=1}^n|$",
+  );
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "x_iy_i + X^TX + x^2y + a^n+b^n + x_1,x_2 + \\sum_{i=1}^nx_i");
+  expect(await marked(page)).toBe("$x_iy_i + X^TX + x^2y + a^n+b^n + x_1,x_2 + \\sum_{i=1}^nx_i|$");
 
   await mount(page, "latex", "\\begin{equation}\n  |\n\\end{equation}");
   await typeKeys(page, "\\label{eq_ab} \\text{a_bc} x_ab}");
   expect(await marked(page)).toBe("\\begin{equation}\n  \\label{eq_ab} \\text{a_bc} x_{ab}|\n\\end{equation}");
 
   await mount(page, "typst", "$|$");
-  await typeKeys(page, "x^-1 + e^-pi + x^10");
-  expect(await marked(page)).toBe("$x^(-1) + e^(-pi) + x^10|$");
+  await typeKeys(page, "x^-1 + e^-pi + x^10 + e^x+y + x^1/2");
+  expect(await marked(page)).toBe("$x^(-1) + e^(-pi) + x^10 + e^(x+y) + x^(1/2|)$");
   return errors;
 }
 
@@ -74,6 +80,18 @@ async function keysShapeTheGroup(page: Page): Promise<string[]> {
   expect(await marked(page)).toBe("$x^{ac|}$");
   await page.keyboard.press("ControlOrMeta+z");
   expect(await marked(page)).toBe("$x^ac|$");
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "a^(0");
+  await page.keyboard.press("Backspace");
+  expect(await marked(page)).toBe("$a^{(|)}$");
+  await page.keyboard.press("Backspace");
+  expect(await marked(page)).toBe("$a^|$");
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "e^x+y");
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await marked(page)).toBe("$e^x+y|$");
 
   await mount(page, "latex", "\\[\n  |\n\\]");
   await typeKeys(page, "x^ab");

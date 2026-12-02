@@ -569,7 +569,9 @@ interface OpenMath {
   width: number;
 }
 
-const MATH_CONTEXT_WINDOW = 2 * 1024;
+const MATH_CONTEXT_MAX_WINDOW = 16 * 1024;
+const MATH_BOUNDARY_LINE =
+  /^\s*\\(?:part|chapter|(?:sub)*section|(?:begin|end)\{document\})\b/u;
 
 const MATH_ENVIRONMENTS = new Set([
   "equation",
@@ -700,7 +702,7 @@ function mathNewlineStep(
 ): number {
   let scan = cursor + 1;
   while (inlineWhitespace(text[scan])) scan += 1;
-  if (scan >= text.length || text[scan] === "\n") stack.length = 0;
+  if (text[scan] === "\n") stack.length = 0;
   return cursor + 1;
 }
 
@@ -724,11 +726,26 @@ function openMathTokens(text: string): OpenMath[] {
   return stack;
 }
 
+function mathContextStart(state: EditorState, pos: number): number {
+  const floor = Math.max(0, pos - MATH_CONTEXT_MAX_WINDOW);
+  const current = state.doc.lineAt(pos);
+  let from = Math.max(floor, current.from);
+  for (let n = current.number - 1; n >= 1; n -= 1) {
+    const line = state.doc.line(n);
+    if (line.to <= floor) break;
+    const text = state.sliceDoc(line.from, Math.min(line.to, line.from + 256));
+    if (!text.trim()) break;
+    from = Math.max(floor, line.from);
+    if (MATH_BOUNDARY_LINE.test(text)) break;
+  }
+  return from;
+}
+
 export function mathContextAt(
   state: EditorState,
   pos: number,
 ): LatexMathContext {
-  return mathContextInRange(state, Math.max(0, pos - MATH_CONTEXT_WINDOW), pos);
+  return mathContextInRange(state, mathContextStart(state, pos), pos);
 }
 
 export function mathContextInRange(

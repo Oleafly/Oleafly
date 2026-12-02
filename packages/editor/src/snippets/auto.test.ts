@@ -27,6 +27,7 @@ afterEach(() => {
 const ENTRIES = {
   ...FAST_MATH_ENTRIES,
   ...PAPER_ENTRIES,
+  "math.alpha": { languages: ["latex"], prefix: "@a", body: "\\alpha", expand: "auto", where: "math", inWord: true },
   "math.pair": { languages: ["latex"], prefix: "qq", body: "${1:a}=${1/upper}$0", expand: "auto", where: "text" },
   "math.wide": { languages: ["latex"], prefix: "xx", body: "YYYY", expand: "auto", where: "text", inWord: true },
 };
@@ -132,6 +133,24 @@ describe("snippetAutoExpand", () => {
   it("leaves typing inside a script group to the script groups", () => {
     expect(withCursor(type(mathEditor("$x_i|$"), "1"))).toBe("$x_{i1|}$");
     expect(withCursor(type(mathEditor("$x^a|$"), "sr"))).toBe("$x^{asr|}$");
+  });
+
+  it("wraps Fast math auto-expansions that need braces after a script mark", () => {
+    const frac = type(mathEditor("$x^|$"), "//");
+    expect(withCursor(frac)).toBe("$x^{\\frac{|}{}}$");
+    type(frac, "1");
+    press(frac, "Tab");
+    type(frac, "2");
+    press(frac, "Tab");
+    expect(withCursor(frac)).toBe("$x^{\\frac{1}{2}}|$");
+
+    const negFrac = type(mathEditor("$e^-|$"), "//");
+    expect(withCursor(negFrac)).toBe("$e^{-\\frac{|}{}}$");
+    undo(negFrac);
+    expect(withCursor(negFrac)).toBe("$e^-//|$");
+
+    expect(withCursor(type(mathEditor("$e^-|$"), "@a"))).toBe("$e^{-\\alpha|}$");
+    expect(withCursor(type(mathEditor("$x^|$"), "@a"))).toBe("$x^\\alpha|$");
   });
 
   it("fires an in-word trigger outside a script group", () => {

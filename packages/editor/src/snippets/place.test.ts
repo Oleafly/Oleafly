@@ -85,7 +85,8 @@ describe("snippetPlaceAt in LaTeX", () => {
     const doc = `$a$${filler}${tail}`;
     const state = EditorState.create({ doc, extensions: [latexLanguage()] });
     const pos = doc.length;
-    expect(mathContextAt(state, pos).inMath).toBe(true);
+    expect(mathContextInRange(state, pos - 2 * 1024, pos).inMath).toBe(true);
+    expect(mathContextAt(state, pos).inMath).toBe(false);
     expect(mathContextInRange(state, 0, pos).inMath).toBe(false);
     expect(snippetPlaceAt(state, pos, "latex")).toBe("text");
   });
