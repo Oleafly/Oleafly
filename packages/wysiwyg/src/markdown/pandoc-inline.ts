@@ -92,12 +92,11 @@ function nonBreakingEscapedSpaces(tokens: InlineState["tokens"], from: number): 
   }
 }
 
-function pandocEscapedSpaces(state: { tokens: { type: string; children: InlineState["tokens"] | null }[] }): boolean {
-  if (!markdownParseContext().pandoc) return true;
+function pandocEscapedSpaces(state: { tokens: { type: string; children: InlineState["tokens"] | null }[] }): void {
+  if (!markdownParseContext().pandoc) return;
   for (const block of state.tokens) {
     if (block.type === "inline" && block.children) nonBreakingEscapedSpaces(block.children, 0);
   }
-  return true;
 }
 
 function scriptRule(marker: number, tag: "sup" | "sub"): InlineRule {
@@ -147,7 +146,7 @@ export function lastBefore(state: InlineState, needle: string): number {
 
 const inlineNote: InlineRule = (state: InlineState, silent: boolean) => {
   const start = state.pos;
-  if (state.src.charCodeAt(start) !== 0x5e || state.src.charCodeAt(start + 1) !== 0x5b || lastBefore(state, "]") <= start) return false;
+  if (state.src.codePointAt(start) !== 0x5e || state.src.codePointAt(start + 1) !== 0x5b || lastBefore(state, "]") <= start) return false;
   const end = state.md.helpers.parseLinkLabel(state, start + 1);
   if (end < 0) return false;
   const next = state.src.charCodeAt(end + 1);

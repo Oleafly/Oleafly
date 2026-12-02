@@ -10,12 +10,22 @@ const DOCUMENTS = import.meta.glob<string>("../../../../packages/wysiwyg/src/mar
   import: "default",
   eager: true,
 });
+const CASES = Object.entries(DOCUMENTS).flatMap(([name, raw]) => {
+  const lf = raw.replaceAll("\r\n", "\n");
+  return [
+    [`${name} with LF`, lf],
+    [`${name} with CRLF`, lf.replaceAll("\n", "\r\n")],
+  ] as const;
+});
 const MARKER = "Ж";
-const MARKDOWN_NORMALIZATIONS: readonly [string, string][] = [
-  ["Setext heading\n--------------", "## Setext heading"],
-  ['"Title").\nSecond line', '"Title"). Second line'],
-  ["[Quarto][quarto]", "[Quarto](https://quarto.org)"],
-];
+
+function markdownNormalizations(eol: string): readonly [string, string][] {
+  return [
+    [`Setext heading${eol}--------------`, "## Setext heading"],
+    [`"Title").${eol}Second line`, '"Title"). Second line'],
+    ["[Quarto][quarto]", "[Quarto](https://quarto.org)"],
+  ];
+}
 const editors: Editor[] = [];
 
 afterEach(() => {
@@ -40,7 +50,7 @@ function typeIntoEveryBlock(editor: Editor): number {
   return ends.length;
 }
 
-describe.each(Object.entries(DOCUMENTS))("Visual mode on %s", (_name, raw) => {
+describe.each(CASES)("Visual mode on %s", (_name, raw) => {
   it("writes the document back unchanged when nothing is edited", () => {
     expect(open(raw).save()).toBe(raw);
   });
@@ -52,7 +62,10 @@ describe.each(Object.entries(DOCUMENTS))("Visual mode on %s", (_name, raw) => {
     expect(typed).toBeGreaterThan(20);
     expect(saved.split(MARKER).length - 1).toBe(typed);
     expect(saved.replaceAll(MARKER, "")).toBe(
-      MARKDOWN_NORMALIZATIONS.reduce((expected, [from, to]) => expected.replace(from, to), raw),
+      markdownNormalizations(raw.includes("\r\n") ? "\r\n" : "\n").reduce(
+        (expected, [from, to]) => expected.replace(from, to),
+        raw,
+      ),
     );
   });
 });

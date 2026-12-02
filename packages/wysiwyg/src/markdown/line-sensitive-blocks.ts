@@ -8,10 +8,15 @@ const LINE_SENSITIVE_BLOCK = "line_sensitive_block";
 const LINE_BLOCK = /^\|(?:[ \t]|$)/u;
 const TEX_ENVIRONMENT = /^\\begin\{[^{}\n]+\}/u;
 const DEFINITION_MARKER = /^[:~](?:[ \t]|$)/u;
-const FANCY_LIST_MARKER =
-  /^(?:\(@[\p{L}\p{N}_-]*\)[ \t]|\(?(?:#|[a-z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[.)][ \t]|[A-Z]\)[ \t]|[A-Z]\.(?: {2}|\t))/u;
+const EXAMPLE_LIST_MARKER = /^\(@[\p{L}\p{N}_-]*\)[ \t]/u;
+const ENUMERATED_LIST_MARKER = /^\(?(?:#|[a-z]|[ivxlcdm]{1,6}|[IVXLCDM]{1,6})[.)][ \t]/u;
+const CAPITAL_LIST_MARKER = /^[A-Z](?:\)[ \t]|\.(?: {2}|\t))/u;
 const GRID_TABLE_RULE = /^\+(?:[-=:]+\+)+[ \t]*$/u;
 const LONE_SHORTCODE = /^\{\{<[^\n]*>\}\}[ \t]*$/u;
+
+function startsFancyList(text: string): boolean {
+  return EXAMPLE_LIST_MARKER.test(text) || ENUMERATED_LIST_MARKER.test(text) || CAPITAL_LIST_MARKER.test(text);
+}
 
 function laterLineKeepsSource(text: string, indent: number): boolean {
   return (indent <= 2 && DEFINITION_MARKER.test(text)) || LONE_SHORTCODE.test(text);
@@ -41,12 +46,25 @@ const lineSensitiveBlock: BlockRule = (state, startLine, endLine, silent) => {
   const keep =
     LINE_BLOCK.test(first) ||
     TEX_ENVIRONMENT.test(first) ||
-    (multiline && (sensitive || FANCY_LIST_MARKER.test(first) || GRID_TABLE_RULE.test(first) || LONE_SHORTCODE.test(first)));
+    (multiline && (sensitive || startsFancyList(first) || GRID_TABLE_RULE.test(first) || LONE_SHORTCODE.test(first)));
   if (!keep) return false;
   keepLinesAsSource(state, LINE_SENSITIVE_BLOCK, startLine, end);
   state.line = end;
   return true;
 };
+
+export function isMarkdownSourceBlock(source: string): boolean {
+  const [first = "", ...rest] = source.split("\n");
+  const head = first.replace(/^ {0,3}/u, "");
+  return (
+    head.startsWith(":::") ||
+    LINE_BLOCK.test(head) ||
+    GRID_TABLE_RULE.test(head) ||
+    LONE_SHORTCODE.test(head) ||
+    startsFancyList(head) ||
+    rest.some((line) => laterLineKeepsSource(line.replace(/^ {0,2}/u, ""), 0))
+  );
+}
 
 export function setupLineSensitiveBlocks(md: MarkdownIt, render: (source: string) => string): void {
   md.block.ruler.before("paragraph", LINE_SENSITIVE_BLOCK, lineSensitiveBlock);

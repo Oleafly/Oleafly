@@ -17,6 +17,8 @@ const ESCAPED_SOURCE = new RegExp(
 );
 const TEX_LETTER = /[A-Za-z]/u;
 const TITLE_LIMIT = 500;
+const DESTINATION_ENDS = new Set([" ", "\t", "\n", "[", "]", "<"]);
+const PAREN_DEPTH: Readonly<Record<string, number>> = { "(": 1, ")": -1 };
 const groupEnds = new WeakMap<InlineState, { posMax: number; from: number; ends: Map<number, number> }>();
 const BARE_TEX_COMMANDS = new Set([
   "LaTeX",
@@ -126,28 +128,31 @@ function titleEnd(state: InlineState, from: number): number {
   return -1;
 }
 
-function shortcodeDestinationEnd(state: InlineState, from: number): number {
+function scanDestination(state: InlineState, from: number): { at: number; depth: number; shortcodes: number } {
+  let at = from;
   let depth = 0;
   let shortcodes = 0;
-  for (let at = skipBlanks(state, from); at < state.posMax; at++) {
+  while (at < state.posMax) {
     const end = stateShortcodeEnd(state, at);
-    const char = state.src[at];
     if (end >= 0) {
       shortcodes++;
-      at = end - 1;
-    } else if (char === " " || char === "\t") {
-      return shortcodes > 0 && depth === 0 ? titleEnd(state, at) : -1;
-    } else if (char === "\n" || char === "[" || char === "]" || char === "<") {
-      return -1;
-    } else if (char === "\\") {
-      at++;
-    } else if (char === "(") {
-      depth++;
-    } else if (char === ")" && depth-- === 0) {
-      return shortcodes > 0 ? at : -1;
+      at = end;
+      continue;
     }
+    const char = state.src[at];
+    if (DESTINATION_ENDS.has(char) || (char === ")" && depth === 0)) break;
+    depth += PAREN_DEPTH[char] ?? 0;
+    at += char === "\\" ? 2 : 1;
   }
-  return -1;
+  return { at, depth, shortcodes };
+}
+
+function shortcodeDestinationEnd(state: InlineState, from: number): number {
+  const { at, depth, shortcodes } = scanDestination(state, skipBlanks(state, from));
+  const char = state.src[at];
+  if (shortcodes === 0 || at >= state.posMax) return -1;
+  if (char === ")") return at;
+  return (char === " " || char === "\t") && depth === 0 ? titleEnd(state, at) : -1;
 }
 
 function keep(state: InlineState, silent: boolean, end: number): boolean {
@@ -161,7 +166,7 @@ const shortcode: InlineRule = (state, silent) =>
   markdownParseContext().pandoc && keep(state, silent, stateShortcodeEnd(state, state.pos));
 
 const escapedSource: InlineRule = (state, silent) => {
-  if (state.src.charCodeAt(state.pos) !== 0x5c || !markdownParseContext().pandoc) return false;
+  if (state.src.codePointAt(state.pos) !== 0x5c || !markdownParseContext().pandoc) return false;
   ESCAPED_SOURCE.lastIndex = state.pos;
   const match = ESCAPED_SOURCE.exec(state.src);
   return keep(state, silent, match ? state.pos + match[0].length : rawTexEnd(state));
@@ -169,10 +174,10 @@ const escapedSource: InlineRule = (state, silent) => {
 
 const shortcodeLink: InlineRule = (state, silent) => {
   if (!markdownParseContext().pandoc) return false;
-  const open = state.src.charCodeAt(state.pos) === 0x21 ? state.pos + 1 : state.pos;
-  if (state.src.charCodeAt(open) !== 0x5b) return false;
+  const open = state.src.codePointAt(state.pos) === 0x21 ? state.pos + 1 : state.pos;
+  if (state.src.codePointAt(open) !== 0x5b) return false;
   const label = state.md.helpers.parseLinkLabel(state, open, true);
-  if (label < 0 || state.src.charCodeAt(label + 1) !== 0x28) return false;
+  if (label < 0 || state.src.codePointAt(label + 1) !== 0x28) return false;
   const close = shortcodeDestinationEnd(state, label + 2);
   if (close < 0) return false;
   const attributes = ATTRIBUTE_BLOCK.exec(state.src.slice(close + 1, state.posMax));

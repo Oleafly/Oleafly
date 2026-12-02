@@ -99,6 +99,7 @@ describe("rawBlockPresentation labels and previews", () => {
     expect(rawBlockPresentation(String.raw`\begin{tabular}{l}a\\b\end{tabular}`).label).toBe("block.table");
     expect(rawBlockPresentation("+---+---+\n| a | b |\n+---+---+").label).toBe("block.markdownSource");
     expect(rawBlockPresentation("#. one\n#. two").label).toBe("block.markdownSource");
+    expect(rawBlockPresentation("Intro\n{{< include _a.qmd >}}\nmore").label).toBe("block.markdownSource");
     expect(rawBlockPresentation(String.raw`\begin{verbatim}` + "\n: kept\n" + String.raw`\end{verbatim}`).label).toBe(
       "block.environment(verbatim)",
     );
