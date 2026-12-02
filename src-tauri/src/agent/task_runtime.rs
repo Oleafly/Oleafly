@@ -231,7 +231,7 @@ impl WebTools for AppWeb {
             .await
             .ok()
             .flatten()
-            .ok_or("Web search needs a Brave, Tavily or Serper key in Settings.")?;
+            .ok_or("Web search needs a search key. Add one in Settings under Integrations, on the Web search tab.")?;
         let hits = oleafly_agent::tools::web::web_search(&self.client, query, &key)
             .await
             .map_err(|error| error.to_string())?;

@@ -48,7 +48,7 @@ const CHAT_PDF: &str = "This is a PDF, which web_fetch does not read. Ask the us
 const EXTRACT_TIMEOUT: Duration = Duration::from_secs(10);
 const EXTRACT_STACK_BYTES: usize = 16 * 1024 * 1024;
 const NO_SEARCH_KEY: &str =
-    "Web search needs a Brave, Tavily or Serper key. Add one in Settings under Integrations.";
+    "Web search needs a search key. Add one in Settings under Integrations, on the Web search tab.";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WebError {
@@ -145,6 +145,42 @@ pub enum SearchKey {
     Brave(String),
     Tavily(String),
     Serper(String),
+    Keenable(String),
+    Exa(String),
+    Perplexity(String),
+    Parallel(String),
+}
+
+type SearchConnector = (&'static str, fn(String) -> SearchKey);
+
+const SEARCH_CONNECTORS: [SearchConnector; 7] = [
+    ("brave-search", SearchKey::Brave),
+    ("tavily", SearchKey::Tavily),
+    ("serper", SearchKey::Serper),
+    ("keenable", SearchKey::Keenable),
+    ("exa", SearchKey::Exa),
+    ("perplexity-search", SearchKey::Perplexity),
+    ("parallel", SearchKey::Parallel),
+];
+
+impl SearchKey {
+    pub fn is_connector(id: &str) -> bool {
+        SEARCH_CONNECTORS.iter().any(|(known, _)| *known == id)
+    }
+
+    pub fn from_connectors<'a>(
+        chosen: Option<&str>,
+        saved: impl Fn(&str) -> Option<&'a str>,
+    ) -> Option<Self> {
+        SEARCH_CONNECTORS
+            .iter()
+            .filter(|(id, _)| chosen == Some(*id))
+            .chain(&SEARCH_CONNECTORS)
+            .find_map(|(id, key)| {
+                let token = saved(id)?.trim();
+                (!token.is_empty()).then(|| key(token.to_string()))
+            })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq)]

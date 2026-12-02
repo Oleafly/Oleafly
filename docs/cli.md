@@ -603,8 +603,11 @@ steps with `--max-steps` (up to 200) and the time with `--timeout`.
 | `commands` | `run_command` (in the sandbox when this computer has one), and MCP servers that run a program |
 | `network` | `web_search`, `web_fetch`, `literature_search`, `literature_arxiv_lookup`, `fetch_doi_bibtex`, `fetch_arxiv`, `crossref_search`, and remote MCP servers |
 
-`web_search` needs a Brave, Tavily or Serper key in Oleafly's settings. A
-provider that searches the web itself uses its own search instead.
+`web_search` needs a Brave, Tavily, Serper, Keenable, Exa, Perplexity or
+Parallel key in Oleafly's settings, under Integrations. It uses the provider
+picked on the Web search tab there, or on Automatic the first saved key in
+that order. A provider that searches the web itself uses its own search
+instead.
 
 Where the sandbox doesn't work, commands run as you. They run only with
 `--apply`, or in a review run with `--unsandboxed-commands`, and never in a

@@ -558,6 +558,74 @@ async fn search_without_a_key_explains_how_to_add_one() {
 }
 
 #[test]
+fn the_first_saved_search_key_wins_and_keenable_comes_last() {
+    let pick = |saved: &[(&str, &str)]| {
+        let saved: HashMap<&str, &str> = saved.iter().copied().collect();
+        SearchKey::from_connectors(None, |id| saved.get(id).copied())
+    };
+    assert_eq!(pick(&[]), None);
+    assert_eq!(pick(&[("openalex-api-key", "other")]), None);
+    assert_eq!(
+        pick(&[("keenable", " keen_k ")]),
+        Some(SearchKey::Keenable("keen_k".into()))
+    );
+    assert_eq!(
+        pick(&[("keenable", "keen_k"), ("serper", "s")]),
+        Some(SearchKey::Serper("s".into()))
+    );
+    assert_eq!(
+        pick(&[("serper", "s"), ("tavily", " t ")]),
+        Some(SearchKey::Tavily("t".into()))
+    );
+    assert_eq!(
+        pick(&[("tavily", "t"), ("brave-search", "   ")]),
+        Some(SearchKey::Tavily("t".into()))
+    );
+    assert_eq!(
+        pick(&[("keenable", "keen_k"), ("brave-search", "b")]),
+        Some(SearchKey::Brave("b".into()))
+    );
+    assert_eq!(
+        pick(&[("parallel", "pl"), ("exa", "ex"), ("keenable", "k")]),
+        Some(SearchKey::Keenable("k".into()))
+    );
+    assert_eq!(
+        pick(&[
+            ("parallel", "pl"),
+            ("perplexity-search", "px"),
+            ("exa", "ex")
+        ]),
+        Some(SearchKey::Exa("ex".into()))
+    );
+    assert_eq!(
+        pick(&[("parallel", "pl"), ("perplexity-search", "px")]),
+        Some(SearchKey::Perplexity("px".into()))
+    );
+    assert_eq!(
+        pick(&[("parallel", "pl")]),
+        Some(SearchKey::Parallel("pl".into()))
+    );
+}
+
+#[test]
+fn a_chosen_search_provider_wins_while_its_key_is_saved() {
+    let saved = HashMap::from([("tavily", "t"), ("keenable", " keen_k ")]);
+    let pick = |chosen| SearchKey::from_connectors(chosen, |id| saved.get(id).copied());
+    assert_eq!(
+        pick(Some("keenable")),
+        Some(SearchKey::Keenable("keen_k".into()))
+    );
+    assert_eq!(pick(None), Some(SearchKey::Tavily("t".into())));
+    assert_eq!(
+        pick(Some("brave-search")),
+        Some(SearchKey::Tavily("t".into()))
+    );
+    assert_eq!(pick(Some("bing")), Some(SearchKey::Tavily("t".into())));
+    assert!(SearchKey::is_connector("keenable"));
+    assert!(!SearchKey::is_connector("bing"));
+}
+
+#[test]
 fn the_tool_schemas_refuse_extra_arguments() {
     for schema in [web_search_schema(), web_fetch_schema()] {
         assert_eq!(schema.input_schema["additionalProperties"], false);

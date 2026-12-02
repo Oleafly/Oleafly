@@ -27,9 +27,7 @@ use serde_json::{json, Value};
 use super::log::HelperLog;
 use super::notify::Notifier;
 use super::search_dirs;
-use crate::agent::desktop_config::{
-    self, search_key_from, secret_values, DesktopConfig, McpServer, Prefs,
-};
+use crate::agent::desktop_config::{self, secret_values, DesktopConfig, McpServer, Prefs};
 use crate::agent::mcp::{acp_server_specs, McpHub, McpSelection};
 use crate::agent::policy::{AllowSet, RunPolicy, WriteMode};
 use crate::agent::provider::{resolve, Price, ProviderChoice};
@@ -42,7 +40,7 @@ const OPEN_OLEAFLY: &str = "Open Oleafly to continue this task.";
 const PROJECT_MOVED: &str = "The project folder is no longer where it was when Oleafly closed.";
 const LINKED_MOVED: &str =
     "A linked folder of this project is no longer where it was when Oleafly closed.";
-const NO_SEARCH_KEY: &str = "Web search needs a search key. Add one in Oleafly's settings.";
+const NO_SEARCH_KEY: &str = "Web search needs a search key. Add one in Oleafly's settings, on the Web search tab under Integrations.";
 const MAX_WEB_TEXT: usize = 48 * 1024;
 
 fn lock<T>(value: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -621,7 +619,7 @@ impl WebTools for CliWebTools {
         let key = tokio::task::spawn_blocking(move || {
             desktop_config::load(&root)
                 .ok()
-                .and_then(|config| search_key_from(&config.connector))
+                .and_then(|config| config.search_key())
         })
         .await
         .ok()
