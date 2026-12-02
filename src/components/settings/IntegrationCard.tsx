@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AlertCircle, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -127,6 +128,25 @@ export function IntegrationKeyField({
   );
 }
 
+export function IntegrationHeader({
+  icon,
+  tone,
+  title,
+  description,
+}: Readonly<{ icon: ReactNode; tone: string; title: string; description: string }>) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg border", tone)}>
+        {icon}
+      </div>
+      <div>
+        <h3 className="text-sm font-semibold">{title}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 export function IntegrationCard({
   testId,
   framed = false,
@@ -180,21 +200,60 @@ export function IntegrationCard({
             </p>
           ) : null}
           {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-          {docs ? (
-            <a
-              href={docs.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              {docs.label}
-              <ExternalLink aria-hidden className="size-3" />
-            </a>
-          ) : null}
+          {docs ? <DocsLink {...docs} /> : null}
         </div>
         {actions}
       </div>
       {children}
     </Root>
+  );
+}
+
+function DocsLink({ href, label }: Readonly<{ href: string; label: string }>) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+    >
+      {label}
+      <ExternalLink aria-hidden className="size-3" />
+    </a>
+  );
+}
+
+export function IntegrationAccordion({
+  id,
+  icon,
+  title,
+  badge,
+  description,
+  docs,
+  actions,
+  children,
+}: Readonly<{
+  id: string;
+  icon: ReactNode;
+  title: string;
+  badge?: ReactNode;
+  description?: ReactNode;
+  docs?: { href: string; label: string };
+  actions?: ReactNode;
+  children?: ReactNode;
+}>) {
+  return (
+    <CollapsibleSection id={id} leading={icon} title={title} headingLevel="h4" trailing={badge}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          {description ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+          ) : null}
+          {docs ? <DocsLink {...docs} /> : null}
+        </div>
+        {actions}
+      </div>
+      {children}
+    </CollapsibleSection>
   );
 }

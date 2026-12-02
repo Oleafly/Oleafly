@@ -1367,18 +1367,10 @@
       "saveEmail": "Зберегти адресу",
       "saveKey": "Зберегти ключ"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Необов’язково. Дозволяє асистентові шукати у вебі, якщо в його постачальника немає власного пошуку.",
-      "keyLabel": "Ключ Brave Search API",
-      "keyRemoveFailed": "Не вдалося видалити ключ Brave Search API.",
-      "keyRemoved": "Ключ Brave Search API видалено",
-      "keySaveFailed": "Не вдалося зберегти ключ Brave Search API.",
-      "keySaved": "Ключ Brave Search API збережено"
-    },
     "connected": "Підключено",
     "description": "Керуйте обліковими даними, які використовують наукові пошукові джерела.",
     "keyFree": {
+      "about": "Про джерела без облікових даних",
       "description": "Ці джерела доступні без ключа API.",
       "title": "Джерела без облікових даних"
     },
@@ -1408,24 +1400,14 @@
     },
     "serper": {
       "docsLink": "API Serper",
-      "hint": "Необов’язково. Вмикає джерело Google Scholar у пошуку цитувань через Serper. Без ключа це джерело пропускається, навіть якщо вибране.",
+      "hint": "Необов’язково. Вмикає джерело Google Scholar у пошуку цитувань через Serper. Без ключа це джерело пропускається, навіть якщо вибране. Той самий ключ також дозволяє асистентові шукати у вебі.",
       "keyLabel": "Ключ API Serper",
       "keyRemoveFailed": "Не вдалося вилучити ключ API Serper.",
       "keyRemoved": "Ключ API Serper вилучено",
       "keySaveFailed": "Не вдалося зберегти ключ API Serper.",
       "keySaved": "Ключ API Serper збережено"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Необов’язково. Дозволяє асистентові шукати у вебі, якщо в його постачальника немає власного пошуку.",
-      "keyLabel": "Ключ Tavily API",
-      "keyRemoveFailed": "Не вдалося видалити ключ Tavily API.",
-      "keyRemoved": "Ключ Tavily API видалено",
-      "keySaveFailed": "Не вдалося зберегти ключ Tavily API.",
-      "keySaved": "Ключ Tavily API збережено"
-    },
-    "title": "Пошук цитувань",
-    "webSearchOrder": "Для вебпошуку асистент використовує спершу Brave, потім Tavily, потім Serper."
+    "title": "Цитування"
   },
   "cite": {
     "apa": "Те саме джерело у форматі APA є за посиланням «Cite this repository» на GitHub",
@@ -3191,5 +3173,19 @@
         "notPlace": "Не спрацює {{place}}. Налаштування «Де» цього не дозволяє."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Автоматично",
+    "description": "Дозволяє асистентові шукати у вебі, якщо в його постачальника немає власного пошуку.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "Ключ {{name}} API",
+    "keyRemoveFailed": "Не вдалося видалити ключ {{name}} API.",
+    "keyRemoved": "Ключ {{name}} API видалено",
+    "keySaveFailed": "Не вдалося зберегти ключ {{name}} API.",
+    "keySaved": "Ключ {{name}} API збережено",
+    "providerDescription": "В автоматичному режимі використовується перший збережений ключ у такому порядку: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Постачальник вебпошуку",
+    "providerSaveFailed": "Не вдалося змінити постачальника вебпошуку.",
+    "title": "Вебпошук"
   }
 }

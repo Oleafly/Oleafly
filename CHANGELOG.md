@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
 - The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
+- The assistant can search the web with Keenable, Exa, Perplexity or Parallel, on top of Brave, Tavily and Serper. Web search keys have their own tab now, Settings > Integrations > Web search. Serper's key stays under Citations, because it also runs the Google Scholar source. With more than one key saved, you pick the provider the assistant uses. Automatic takes the first saved key in the order Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, so existing setups work as before. Models with a web search of their own still use it.
+
+### Changed
+
+- Citation Search in Settings is now Citations, and it lists only paper sources. Each source folds open like the AI provider list. The note on sources that need no key moved behind an info icon, and the Serper card now says its key also lets the assistant search the web.
+- The Git hosting tab in Settings > Integrations is now just Git, with the Git logo.
 
 ### Fixed
 

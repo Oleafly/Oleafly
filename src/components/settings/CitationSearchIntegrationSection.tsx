@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ComponentType } from "react";
-import { Brave, Tavily, type IconType } from "@lobehub/icons";
 import { LibraryBig } from "lucide-react";
 import { ArxivIcon } from "@/components/icons/ArxivIcon";
 import {
@@ -13,13 +12,15 @@ import {
 } from "@/components/settings/IntegrationBrandIcons";
 import {
   ConnectedBadge,
+  IntegrationAccordion,
   IntegrationBusyButton,
   IntegrationCard,
+  IntegrationHeader,
   IntegrationKeyField,
 } from "@/components/settings/IntegrationCard";
-import { connectorKeySaved, setConnectorKey } from "@/lib/tauri";
-import { logError } from "@/lib/log";
-import { toast } from "@/lib/toast";
+import { useConnectorKeyUpdate } from "@/components/settings/use-connector-key-update";
+import { InfoHint } from "@/components/ui/info-hint";
+import { connectorKeySaved } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 
 const KEY_FREE_SOURCES: readonly {
@@ -32,27 +33,9 @@ const KEY_FREE_SOURCES: readonly {
   { name: "PubMed", Icon: PubMedBrandIcon, tone: "text-[#326599] dark:text-[#6FA0D2]" },
 ];
 
-type WebSearchConnector = "brave-search" | "tavily";
-
-const WEB_SEARCH_CONNECTORS: readonly WebSearchConnector[] = ["brave-search", "tavily"];
-
-const WEB_SEARCH_LOGOS: Readonly<Record<WebSearchConnector, IconType>> = {
-  "brave-search": Brave.Color,
-  tavily: Tavily.Color,
-};
-
-interface WebSearchKeyStrings {
-  hint: string;
-  docsLink: string;
-  keyLabel: string;
-  keySaved: string;
-  keySaveFailed: string;
-  keyRemoved: string;
-  keyRemoveFailed: string;
-}
-
 export function CitationSearchIntegrationSection() {
   const { t } = useTranslation(["common", "settings"]);
+  const { announcement, updateCredential } = useConnectorKeyUpdate("citation search");
   const [apiKey, setApiKey] = useState("");
   const [connected, setConnected] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,20 +55,6 @@ export function CitationSearchIntegrationSection() {
   const [serperKey, setSerperKey] = useState("");
   const [serperConnected, setSerperConnected] = useState<boolean | null>(null);
   const [serperBusy, setSerperBusy] = useState(false);
-
-  const [webKeys, setWebKeys] = useState<Record<WebSearchConnector, string>>({
-    "brave-search": "",
-    tavily: "",
-  });
-  const [webConnected, setWebConnected] = useState<
-    Record<WebSearchConnector, boolean | null>
-  >({ "brave-search": null, tavily: null });
-  const [webBusy, setWebBusy] = useState<Record<WebSearchConnector, boolean>>({
-    "brave-search": false,
-    tavily: false,
-  });
-
-  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -117,43 +86,10 @@ export function CitationSearchIntegrationSection() {
       .catch(() => {
         if (!cancelled) setSerperConnected(false);
       });
-    for (const connector of WEB_SEARCH_CONNECTORS) {
-      void connectorKeySaved(connector)
-        .then((saved) => {
-          if (!cancelled) {
-            setWebConnected((current) => ({ ...current, [connector]: saved }));
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setWebConnected((current) => ({ ...current, [connector]: false }));
-        });
-    }
     return () => {
       cancelled = true;
     };
   }, []);
-
-  const updateCredential = async (
-    connector: string,
-    value: string,
-    setPending: (pending: boolean) => void,
-    apply: () => void,
-    doneMessage: string,
-    failedMessage: string,
-  ) => {
-    setPending(true);
-    setAnnouncement("");
-    try {
-      await setConnectorKey(connector, value);
-      apply();
-      setAnnouncement(doneMessage);
-    } catch (error) {
-      void logError(`citation search ${connector}`, error);
-      toast.error(failedMessage);
-    } finally {
-      setPending(false);
-    }
-  };
 
   const save = async () => {
     const nextKey = apiKey.trim();
@@ -259,100 +195,7 @@ export function CitationSearchIntegrationSection() {
       t(($) => $.settings.citations.serper.keyRemoveFailed),
     );
 
-  const webSearchStrings: Record<WebSearchConnector, WebSearchKeyStrings> = {
-    "brave-search": {
-      hint: t(($) => $.settings.citations.braveSearch.hint),
-      docsLink: t(($) => $.settings.citations.braveSearch.docsLink),
-      keyLabel: t(($) => $.settings.citations.braveSearch.keyLabel),
-      keySaved: t(($) => $.settings.citations.braveSearch.keySaved),
-      keySaveFailed: t(($) => $.settings.citations.braveSearch.keySaveFailed),
-      keyRemoved: t(($) => $.settings.citations.braveSearch.keyRemoved),
-      keyRemoveFailed: t(($) => $.settings.citations.braveSearch.keyRemoveFailed),
-    },
-    tavily: {
-      hint: t(($) => $.settings.citations.tavily.hint),
-      docsLink: t(($) => $.settings.citations.tavily.docsLink),
-      keyLabel: t(($) => $.settings.citations.tavily.keyLabel),
-      keySaved: t(($) => $.settings.citations.tavily.keySaved),
-      keySaveFailed: t(($) => $.settings.citations.tavily.keySaveFailed),
-      keyRemoved: t(($) => $.settings.citations.tavily.keyRemoved),
-      keyRemoveFailed: t(($) => $.settings.citations.tavily.keyRemoveFailed),
-    },
-  };
-
-  const setWebPending = (connector: WebSearchConnector) => (pending: boolean) =>
-    setWebBusy((current) => ({ ...current, [connector]: pending }));
-
-  const saveWebKey = async (connector: WebSearchConnector) => {
-    const key = webKeys[connector].trim();
-    if (!key) return;
-    const strings = webSearchStrings[connector];
-    await updateCredential(
-      connector,
-      key,
-      setWebPending(connector),
-      () => {
-        setWebKeys((current) => ({ ...current, [connector]: "" }));
-        setWebConnected((current) => ({ ...current, [connector]: true }));
-      },
-      strings.keySaved,
-      strings.keySaveFailed,
-    );
-  };
-
-  const removeWebKey = (connector: WebSearchConnector) => {
-    const strings = webSearchStrings[connector];
-    return updateCredential(
-      connector,
-      "",
-      setWebPending(connector),
-      () => setWebConnected((current) => ({ ...current, [connector]: false })),
-      strings.keyRemoved,
-      strings.keyRemoveFailed,
-    );
-  };
-
   const connectedLabel = t(($) => $.settings.citations.connected);
-
-  const webSearchCard = (connector: WebSearchConnector, title: string, docsHref: string) => {
-    const strings = webSearchStrings[connector];
-    const Logo = WEB_SEARCH_LOGOS[connector];
-    return (
-      <IntegrationCard
-        key={connector}
-        framed
-        icon={<Logo size={16} />}
-        title={title}
-        badge={webConnected[connector] ? <ConnectedBadge label={connectedLabel} /> : null}
-        description={strings.hint}
-        docs={{ href: docsHref, label: strings.docsLink }}
-        actions={
-          webConnected[connector] && (
-            <IntegrationBusyButton
-              variant="outline"
-              busy={webBusy[connector]}
-              onClick={() => void removeWebKey(connector)}
-            >
-              {t(($) => $.settings.citations.actions.removeKey)}
-            </IntegrationBusyButton>
-          )
-        }
-      >
-        {!webConnected[connector] && (
-          <IntegrationKeyField
-            inputTestId={`${connector}-api-key-input`}
-            submitTestId={`${connector}-api-key-save`}
-            value={webKeys[connector]}
-            onChange={(value) => setWebKeys((current) => ({ ...current, [connector]: value }))}
-            label={strings.keyLabel}
-            busy={webBusy[connector]}
-            submitLabel={t(($) => $.settings.citations.actions.saveKey)}
-            onSubmit={() => void saveWebKey(connector)}
-          />
-        )}
-      </IntegrationCard>
-    );
-  };
 
   return (
     <div
@@ -360,24 +203,21 @@ export function CitationSearchIntegrationSection() {
       className="space-y-4"
     >
       <output className="sr-only">{announcement}</output>
-      <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-blue-500/10 text-blue-700 dark:text-blue-300">
-          <LibraryBig className="size-5" />
-        </div>
-        <div>
-          <h3 className="text-sm font-semibold">
-            {t(($) => $.settings.citations.title)}
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {t(($) => $.settings.citations.description)}
-          </p>
-        </div>
-      </div>
+      <IntegrationHeader
+        icon={<LibraryBig className="size-5" />}
+        tone="bg-violet-500/10 text-violet-700 dark:text-violet-300"
+        title={t(($) => $.settings.citations.title)}
+        description={t(($) => $.settings.citations.description)}
+      />
 
       <IntegrationCard
         framed
         title={t(($) => $.settings.citations.keyFree.title)}
-        description={t(($) => $.settings.citations.keyFree.description)}
+        badge={
+          <InfoHint label={t(($) => $.settings.citations.keyFree.about)}>
+            {t(($) => $.settings.citations.keyFree.description)}
+          </InfoHint>
+        }
       >
         <div className="mt-3 flex flex-wrap gap-2">
           {KEY_FREE_SOURCES.map(({ name, Icon, tone }) => (
@@ -392,8 +232,8 @@ export function CitationSearchIntegrationSection() {
         </div>
       </IntegrationCard>
 
-      <IntegrationCard
-        framed
+      <IntegrationAccordion
+        id="semantic-scholar-citations"
         icon={<SemanticScholarBrandIcon className="size-4 text-[#1857B6] dark:text-[#5B9BE6]" />}
         title={"Semantic Scholar"}
         badge={connected ? <ConnectedBadge label={connectedLabel} /> : null}
@@ -420,10 +260,10 @@ export function CitationSearchIntegrationSection() {
             onSubmit={() => void save()}
           />
         )}
-      </IntegrationCard>
+      </IntegrationAccordion>
 
-      <IntegrationCard
-        framed
+      <IntegrationAccordion
+        id="openalex-citations"
         icon={<OpenAlexBrandIcon className="size-4 text-foreground" />}
         title={"OpenAlex"}
         badge={
@@ -485,10 +325,10 @@ export function CitationSearchIntegrationSection() {
             onSubmit={() => void saveOpenAlexEmail()}
           />
         )}
-      </IntegrationCard>
+      </IntegrationAccordion>
 
-      <IntegrationCard
-        framed
+      <IntegrationAccordion
+        id="serper-citations"
         icon={<GoogleScholarBrandIcon className="size-4 text-[#4285F4]" />}
         title={"Google Scholar (Serper)"}
         badge={serperConnected ? <ConnectedBadge label={connectedLabel} /> : null}
@@ -521,13 +361,7 @@ export function CitationSearchIntegrationSection() {
             onSubmit={() => void saveSerper()}
           />
         )}
-      </IntegrationCard>
-
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        {t(($) => $.settings.citations.webSearchOrder)}
-      </p>
-      {webSearchCard("brave-search", "Brave Search", "https://brave.com/search/api/")}
-      {webSearchCard("tavily", "Tavily", "https://docs.tavily.com/")}
+      </IntegrationAccordion>
     </div>
   );
 }

@@ -1351,18 +1351,10 @@
       "saveEmail": "Spara e-postadressen",
       "saveKey": "Spara nyckeln"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Valfritt. Låter assistenten söka på webben när dess leverantör inte har någon egen sökning.",
-      "keyLabel": "Nyckel för Brave Search API",
-      "keyRemoveFailed": "Det gick inte att ta bort nyckeln för Brave Search API.",
-      "keyRemoved": "Nyckeln för Brave Search API är borttagen",
-      "keySaveFailed": "Det gick inte att spara nyckeln för Brave Search API.",
-      "keySaved": "Nyckeln för Brave Search API är sparad"
-    },
     "connected": "Ansluten",
     "description": "Hantera uppgifterna som vetenskapliga sökkällor använder.",
     "keyFree": {
+      "about": "Om källor utan uppgifter",
       "description": "De här källorna är tillgängliga utan API-nyckel.",
       "title": "Källor utan uppgifter"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Valfritt. Aktiverar källan Google Scholar i Citeringssökning via Serper. Utan nyckel hoppas den källan över när den är vald.",
+      "hint": "Valfritt. Aktiverar källan Google Scholar i Citeringssökning via Serper. Utan nyckel hoppas den källan över när den är vald. Samma nyckel låter också assistenten söka på webben.",
       "keyLabel": "API-nyckel för Serper",
       "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för Serper.",
       "keyRemoved": "API-nyckeln för Serper är borttagen",
       "keySaveFailed": "Det gick inte att spara API-nyckeln för Serper.",
       "keySaved": "API-nyckeln för Serper är sparad"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Valfritt. Låter assistenten söka på webben när dess leverantör inte har någon egen sökning.",
-      "keyLabel": "API-nyckel för Tavily",
-      "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för Tavily.",
-      "keyRemoved": "API-nyckeln för Tavily är borttagen",
-      "keySaveFailed": "Det gick inte att spara API-nyckeln för Tavily.",
-      "keySaved": "API-nyckeln för Tavily är sparad"
-    },
-    "title": "Citeringssökning",
-    "webSearchOrder": "För webbsökning använder assistenten först Brave, sedan Tavily och sedan Serper."
+    "title": "Citeringar"
   },
   "cite": {
     "apa": "Samma referens i APA ligger bakom Cite this repository på GitHub",
@@ -3131,5 +3113,19 @@
         "notPlace": "Skulle inte aktiveras {{place}}. Inställningen ”Var” tillåter det inte."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatiskt",
+    "description": "Låter assistenten söka på webben när dess leverantör inte har någon egen sökning.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "API-nyckel för {{name}}",
+    "keyRemoveFailed": "Det gick inte att ta bort API-nyckeln för {{name}}.",
+    "keyRemoved": "API-nyckeln för {{name}} är borttagen",
+    "keySaveFailed": "Det gick inte att spara API-nyckeln för {{name}}.",
+    "keySaved": "API-nyckeln för {{name}} är sparad",
+    "providerDescription": "Automatiskt använder den första sparade nyckeln i den här ordningen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Leverantör för webbsökning",
+    "providerSaveFailed": "Det gick inte att byta leverantör för webbsökning.",
+    "title": "Webbsökning"
   }
 }

@@ -304,7 +304,7 @@
   "literatureSources": {
     "arxiv": "Hơn 2,4 triệu preprint trong vật lý, toán học, khoa học máy tính, sinh học định lượng và các lĩnh vực liên quan.",
     "crossref": "Cơ sở đăng ký DOI với metadata cho hơn 150 triệu kết quả nghiên cứu.",
-    "googleScholar": "Kết quả Google Scholar qua Serper. Cần API key Serper trong Cài đặt → Tích hợp → Tìm trích dẫn.",
+    "googleScholar": "Kết quả Google Scholar qua Serper. Cần API key Serper trong Cài đặt → Tích hợp → Trích dẫn.",
     "openalex": "Danh mục mở các công trình học thuật, tác giả, nguồn, tổ chức, chủ đề, nhà xuất bản và nhà tài trợ.",
     "pubmed": "Hơn 40 triệu trích dẫn và tóm tắt từ tài liệu y sinh và khoa học sự sống, gồm cả MEDLINE.",
     "semanticScholar": "Chỉ mục học thuật với đồ thị trích dẫn, dữ liệu trích dẫn ảnh hưởng và tóm tắt TLDR.",

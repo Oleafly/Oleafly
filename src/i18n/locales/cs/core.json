@@ -319,7 +319,7 @@
   "literatureSources": {
     "arxiv": "Přes 2,4 milionu preprintů z fyziky, matematiky, informatiky, kvantitativní biologie a příbuzných oborů.",
     "crossref": "Registr DOI s metadaty více než 150 milionů výzkumných výstupů.",
-    "googleScholar": "Výsledky z Google Scholar přes Serper. Vyžaduje klíč API pro Serper v Nastavení → Integrace → Vyhledávání citací.",
+    "googleScholar": "Výsledky z Google Scholar přes Serper. Vyžaduje klíč API pro Serper v Nastavení → Integrace → Citace.",
     "openalex": "Otevřený katalog odborných prací, autorů, zdrojů, institucí, témat, vydavatelů a poskytovatelů financí.",
     "pubmed": "Přes 40 milionů citací a abstraktů z biomedicínské a biologické literatury, včetně MEDLINE.",
     "semanticScholar": "Odborný rejstřík s citačními grafy, daty o vlivných citacích a shrnutími TLDR.",

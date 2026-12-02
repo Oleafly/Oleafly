@@ -1351,18 +1351,10 @@
       "saveEmail": "E-postayı kaydet",
       "saveKey": "Anahtarı kaydet"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "İsteğe bağlı. Sağlayıcısının kendi araması olmadığında asistanın web'de arama yapmasını sağlar.",
-      "keyLabel": "Brave Search API anahtarı",
-      "keyRemoveFailed": "Brave Search API anahtarı kaldırılamadı.",
-      "keyRemoved": "Brave Search API anahtarı kaldırıldı",
-      "keySaveFailed": "Brave Search API anahtarı kaydedilemedi.",
-      "keySaved": "Brave Search API anahtarı kaydedildi"
-    },
     "connected": "Bağlı",
     "description": "Bilimsel arama kaynaklarının kullandığı kimlik bilgilerini yönetin.",
     "keyFree": {
+      "about": "Kimlik bilgisi gerektirmeyen kaynaklar hakkında",
       "description": "Bu kaynaklar API anahtarı olmadan kullanılabilir.",
       "title": "Kimlik bilgisi gerektirmeyen kaynaklar"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "İsteğe bağlı. Atıf Arama içinde Serper üzerinden Google Scholar kaynağını etkinleştirir. Anahtar olmadan, seçilse bile bu kaynak atlanır.",
+      "hint": "İsteğe bağlı. Atıf Arama içinde Serper üzerinden Google Scholar kaynağını etkinleştirir. Anahtar olmadan, seçilse bile bu kaynak atlanır. Aynı anahtar, asistanın web'de arama yapmasını da sağlar.",
       "keyLabel": "Serper API anahtarı",
       "keyRemoveFailed": "Serper API anahtarı kaldırılamadı.",
       "keyRemoved": "Serper API anahtarı kaldırıldı",
       "keySaveFailed": "Serper API anahtarı kaydedilemedi.",
       "keySaved": "Serper API anahtarı kaydedildi"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "İsteğe bağlı. Sağlayıcısının kendi araması olmadığında asistanın web'de arama yapmasını sağlar.",
-      "keyLabel": "Tavily API anahtarı",
-      "keyRemoveFailed": "Tavily API anahtarı kaldırılamadı.",
-      "keyRemoved": "Tavily API anahtarı kaldırıldı",
-      "keySaveFailed": "Tavily API anahtarı kaydedilemedi.",
-      "keySaved": "Tavily API anahtarı kaydedildi"
-    },
-    "title": "Atıf Arama",
-    "webSearchOrder": "Web araması için asistan önce Brave'i, sonra Tavily'yi, sonra Serper'ı kullanır."
+    "title": "Atıflar"
   },
   "cite": {
     "apa": "Aynı kaynağın APA biçimi GitHub'daki Cite this repository bölümünde",
@@ -3131,5 +3113,19 @@
         "notPlace": "Bu parçacık {{place}} tetiklenmez. Konum ayarı buna izin vermiyor."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Otomatik",
+    "description": "Sağlayıcısının kendi araması olmadığında asistanın web'de arama yapmasını sağlar.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API anahtarı",
+    "keyRemoveFailed": "{{name}} API anahtarı kaldırılamadı.",
+    "keyRemoved": "{{name}} API anahtarı kaldırıldı",
+    "keySaveFailed": "{{name}} API anahtarı kaydedilemedi.",
+    "keySaved": "{{name}} API anahtarı kaydedildi",
+    "providerDescription": "Otomatik, anahtarlara şu sırayla bakar ve kaydedilen ilkini kullanır: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Web araması sağlayıcısı",
+    "providerSaveFailed": "Web araması sağlayıcısı değiştirilemedi.",
+    "title": "Web araması"
   }
 }

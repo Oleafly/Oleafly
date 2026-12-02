@@ -388,7 +388,6 @@ export function installNotesAgentMock(options: MockOptions): NotesAgentMock {
       return null;
     },
     agent_probe_model: () => ({ verdict: "verified", reason: "", probedAt: Date.now() }),
-    agent_web_support: () => ({ search: "unavailable", fetch: "unavailable", searchProvider: null }),
     agent_provider_credit: () => null,
     agent_thread_claim_prewarmed: () => null,
     budget_get_cmd: () => null,

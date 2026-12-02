@@ -314,7 +314,7 @@
   "literatureSources": {
     "arxiv": "Plus de 2,4 millions de préprints en physique, mathématiques, informatique, biologie quantitative et domaines voisins.",
     "crossref": "Le registre DOI, avec les métadonnées de plus de 150 millions de productions de recherche.",
-    "googleScholar": "Résultats Google Scholar via Serper. Nécessite une clé API Serper dans Paramètres → Intégrations → Recherche de citations.",
+    "googleScholar": "Résultats Google Scholar via Serper. Nécessite une clé API Serper dans Paramètres → Intégrations → Citations.",
     "openalex": "Un catalogue ouvert de travaux scientifiques, d'auteurs, de sources, d'institutions, de sujets, d'éditeurs et de financeurs.",
     "pubmed": "Plus de 40 millions de citations et de résumés de la littérature biomédicale et des sciences du vivant, dont MEDLINE.",
     "semanticScholar": "Un index scientifique avec graphes de citations, données de citations influentes et résumés TLDR.",

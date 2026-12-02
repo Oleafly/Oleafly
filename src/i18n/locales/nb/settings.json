@@ -1351,18 +1351,10 @@
       "saveEmail": "Lagre e-postadressen",
       "saveKey": "Lagre nøkkelen"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Valgfritt. Lar assistenten søke på nettet når leverandøren ikke har et eget søk.",
-      "keyLabel": "Nøkkel for Brave Search API",
-      "keyRemoveFailed": "Kunne ikke fjerne nøkkelen for Brave Search API.",
-      "keyRemoved": "Nøkkelen for Brave Search API er fjernet",
-      "keySaveFailed": "Kunne ikke lagre nøkkelen for Brave Search API.",
-      "keySaved": "Nøkkelen for Brave Search API er lagret"
-    },
     "connected": "Tilkoblet",
     "description": "Administrer nøklene som de vitenskapelige søkekildene bruker.",
     "keyFree": {
+      "about": "Om kilder uten nøkler",
       "description": "Disse kildene er tilgjengelige uten API-nøkkel.",
       "title": "Kilder uten nøkler"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Valgfritt. Slår på Google Scholar som kilde i Siteringssøk via Serper. Uten en nøkkel hoppes den kilden over selv om du velger den.",
+      "hint": "Valgfritt. Slår på Google Scholar som kilde i Siteringssøk via Serper. Uten en nøkkel hoppes den kilden over selv om du velger den. Den samme nøkkelen lar også assistenten søke på nettet.",
       "keyLabel": "API-nøkkel for Serper",
       "keyRemoveFailed": "Kunne ikke fjerne API-nøkkelen for Serper.",
       "keyRemoved": "API-nøkkelen for Serper er fjernet",
       "keySaveFailed": "Kunne ikke lagre API-nøkkelen for Serper.",
       "keySaved": "API-nøkkelen for Serper er lagret"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Valgfritt. Lar assistenten søke på nettet når leverandøren ikke har et eget søk.",
-      "keyLabel": "API-nøkkel for Tavily",
-      "keyRemoveFailed": "Kunne ikke fjerne API-nøkkelen for Tavily.",
-      "keyRemoved": "API-nøkkelen for Tavily er fjernet",
-      "keySaveFailed": "Kunne ikke lagre API-nøkkelen for Tavily.",
-      "keySaved": "API-nøkkelen for Tavily er lagret"
-    },
-    "title": "Siteringssøk",
-    "webSearchOrder": "For nettsøk bruker assistenten først Brave, deretter Tavily og deretter Serper."
+    "title": "Siteringer"
   },
   "cite": {
     "apa": "Den samme referansen i APA ligger bak Cite this repository på GitHub",
@@ -3131,5 +3113,19 @@
         "notPlace": "Ville ikke blitt aktivert {{place}}. Innstillingen «Hvor» tillater det ikke."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatisk",
+    "description": "Lar assistenten søke på nettet når leverandøren ikke har et eget søk.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "API-nøkkel for {{name}}",
+    "keyRemoveFailed": "Kunne ikke fjerne API-nøkkelen for {{name}}.",
+    "keyRemoved": "API-nøkkelen for {{name}} er fjernet",
+    "keySaveFailed": "Kunne ikke lagre API-nøkkelen for {{name}}.",
+    "keySaved": "API-nøkkelen for {{name}} er lagret",
+    "providerDescription": "Automatisk bruker den første lagrede nøkkelen i denne rekkefølgen: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Leverandør for nettsøk",
+    "providerSaveFailed": "Kunne ikke endre leverandøren for nettsøk.",
+    "title": "Nettsøk"
   }
 }

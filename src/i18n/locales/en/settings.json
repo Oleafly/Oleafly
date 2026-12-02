@@ -1351,18 +1351,10 @@
       "saveEmail": "Save email",
       "saveKey": "Save key"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Optional. Lets the assistant search the web when its provider has no search of its own.",
-      "keyLabel": "Brave Search API key",
-      "keyRemoveFailed": "Could not remove the Brave Search API key.",
-      "keyRemoved": "Brave Search API key removed",
-      "keySaveFailed": "Could not save the Brave Search API key.",
-      "keySaved": "Brave Search API key saved"
-    },
     "connected": "Connected",
     "description": "Manage credentials used by scholarly search sources.",
     "keyFree": {
+      "about": "About sources without credentials",
       "description": "These sources are available without an API key.",
       "title": "Sources without credentials"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Optional. Enables the Google Scholar source in Citation Search via Serper. Without a key, that source is skipped when selected.",
+      "hint": "Optional. Enables the Google Scholar source in Citation Search via Serper. Without a key, that source is skipped when selected. The same key also lets the assistant search the web.",
       "keyLabel": "Serper API key",
       "keyRemoveFailed": "Could not remove the Serper API key.",
       "keyRemoved": "Serper API key removed",
       "keySaveFailed": "Could not save the Serper API key.",
       "keySaved": "Serper API key saved"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Optional. Lets the assistant search the web when its provider has no search of its own.",
-      "keyLabel": "Tavily API key",
-      "keyRemoveFailed": "Could not remove the Tavily API key.",
-      "keyRemoved": "Tavily API key removed",
-      "keySaveFailed": "Could not save the Tavily API key.",
-      "keySaved": "Tavily API key saved"
-    },
-    "title": "Citation Search",
-    "webSearchOrder": "For web search the assistant uses Brave first, then Tavily, then Serper."
+    "title": "Citations"
   },
   "cite": {
     "apa": "The same reference in APA is behind Cite this repository on GitHub",
@@ -3131,5 +3113,19 @@
         "notPlace": "Would not fire {{place}}. The Where setting doesn't allow it."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatic",
+    "description": "Lets the assistant search the web when its provider has no search of its own.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API key",
+    "keyRemoveFailed": "Could not remove the {{name}} API key.",
+    "keyRemoved": "{{name}} API key removed",
+    "keySaveFailed": "Could not save the {{name}} API key.",
+    "keySaved": "{{name}} API key saved",
+    "providerDescription": "Automatic uses the first saved key in this order: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Web search provider",
+    "providerSaveFailed": "Could not change the web search provider.",
+    "title": "Web search"
   }
 }

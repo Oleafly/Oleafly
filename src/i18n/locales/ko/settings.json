@@ -1343,18 +1343,10 @@
       "saveEmail": "이메일 저장",
       "saveKey": "키 저장"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "선택 사항. 제공업체에 자체 검색 기능이 없을 때 어시스턴트가 웹을 검색할 수 있게 합니다.",
-      "keyLabel": "Brave Search API 키",
-      "keyRemoveFailed": "Brave Search API 키를 삭제하지 못했습니다.",
-      "keyRemoved": "Brave Search API 키를 삭제했습니다",
-      "keySaveFailed": "Brave Search API 키를 저장하지 못했습니다.",
-      "keySaved": "Brave Search API 키를 저장했습니다"
-    },
     "connected": "연결됨",
     "description": "학술 검색 출처가 쓰는 자격 증명을 관리합니다.",
     "keyFree": {
+      "about": "자격 증명이 없는 출처 정보",
       "description": "이 출처들은 API 키 없이 쓸 수 있습니다.",
       "title": "자격 증명이 없는 출처"
     },
@@ -1384,24 +1376,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "선택 사항입니다. Serper를 통해 인용 검색에서 Google Scholar 출처를 쓸 수 있게 합니다. 키가 없으면 그 출처를 골라도 건너뜁니다.",
+      "hint": "선택 사항입니다. Serper를 통해 인용 검색에서 Google Scholar 출처를 쓸 수 있게 합니다. 키가 없으면 그 출처를 골라도 건너뜁니다. 같은 키로 어시스턴트가 웹을 검색할 수도 있습니다.",
       "keyLabel": "Serper API 키",
       "keyRemoveFailed": "Serper API 키를 제거하지 못했습니다.",
       "keyRemoved": "Serper API 키를 제거했습니다",
       "keySaveFailed": "Serper API 키를 저장하지 못했습니다.",
       "keySaved": "Serper API 키를 저장했습니다"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "선택 사항. 제공업체에 자체 검색 기능이 없을 때 어시스턴트가 웹을 검색할 수 있게 합니다.",
-      "keyLabel": "Tavily API 키",
-      "keyRemoveFailed": "Tavily API 키를 삭제하지 못했습니다.",
-      "keyRemoved": "Tavily API 키를 삭제했습니다",
-      "keySaveFailed": "Tavily API 키를 저장하지 못했습니다.",
-      "keySaved": "Tavily API 키를 저장했습니다"
-    },
-    "title": "인용 검색",
-    "webSearchOrder": "웹 검색에는 어시스턴트가 Brave, Tavily, Serper 순서로 사용합니다."
+    "title": "인용"
   },
   "cite": {
     "apa": "같은 참고문헌의 APA 형식은 GitHub의 Cite this repository에 있습니다",
@@ -3101,5 +3083,19 @@
         "notPlace": "{{place}}는 작동하지 않습니다. 적용 범위 설정에서 허용하지 않습니다."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "자동",
+    "description": "제공업체에 자체 검색 기능이 없을 때 어시스턴트가 웹을 검색할 수 있게 합니다.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API 키",
+    "keyRemoveFailed": "{{name}} API 키를 삭제하지 못했습니다.",
+    "keyRemoved": "{{name}} API 키를 삭제했습니다",
+    "keySaveFailed": "{{name}} API 키를 저장하지 못했습니다.",
+    "keySaved": "{{name}} API 키를 저장했습니다",
+    "providerDescription": "자동은 저장된 키를 Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel 순서로 찾아 처음 찾은 키를 사용합니다.",
+    "providerLabel": "웹 검색 제공업체",
+    "providerSaveFailed": "웹 검색 제공업체를 변경하지 못했습니다.",
+    "title": "웹 검색"
   }
 }

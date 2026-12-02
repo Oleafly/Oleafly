@@ -304,7 +304,7 @@
   "literatureSources": {
     "arxiv": "超過 240 萬篇預印本，涵蓋物理、數學、電腦科學、計量生物學及相關領域。",
     "crossref": "DOI 註冊機構，提供超過 1.5 億筆研究成果的中繼資料。",
-    "googleScholar": "透過 Serper 取得 Google Scholar 結果。需要在「設定 → 整合 → 引用搜尋」中設定 Serper API 金鑰。",
+    "googleScholar": "透過 Serper 取得 Google Scholar 結果。需要在「設定 → 整合 → 引用」中設定 Serper API 金鑰。",
     "openalex": "涵蓋學術成果、作者、來源、機構、主題、出版商與贊助機構的開放目錄。",
     "pubmed": "收錄超過 4000 萬筆生物醫學與生命科學文獻的引用與摘要，包含 MEDLINE。",
     "semanticScholar": "提供引用關係圖、重要引用資料與 TLDR 摘要的學術索引。",

@@ -309,7 +309,7 @@
   "literatureSources": {
     "arxiv": "Mer än 2,4 miljoner preprints inom fysik, matematik, datavetenskap, kvantitativ biologi och närliggande områden.",
     "crossref": "DOI-registret med metadata för mer än 150 miljoner forskningsresultat.",
-    "googleScholar": "Resultat från Google Scholar via Serper. Kräver en Serper-API-nyckel under Inställningar → Integrationer → Citeringssökning.",
+    "googleScholar": "Resultat från Google Scholar via Serper. Kräver en Serper-API-nyckel under Inställningar → Integrationer → Citeringar.",
     "openalex": "En öppen katalog över vetenskapliga verk, författare, källor, lärosäten, ämnen, förlag och finansiärer.",
     "pubmed": "Mer än 40 miljoner citeringar och sammanfattningar från biomedicinsk och livsvetenskaplig litteratur, inklusive MEDLINE.",
     "semanticScholar": "Ett vetenskapligt index med citeringsgrafer, data om inflytelserika citeringar och TLDR-sammanfattningar.",

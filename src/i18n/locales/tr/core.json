@@ -309,7 +309,7 @@
   "literatureSources": {
     "arxiv": "Fizik, matematik, bilgisayar bilimi, niceliksel biyoloji ve ilgili alanlarda 2,4 milyondan fazla ön baskı.",
     "crossref": "150 milyondan fazla araştırma çıktısının üst verisini tutan DOI kayıt sistemi.",
-    "googleScholar": "Serper üzerinden Google Scholar sonuçları. Ayarlar → Tümleştirmeler → Atıf Arama bölümünde bir Serper API anahtarı gerekir.",
+    "googleScholar": "Serper üzerinden Google Scholar sonuçları. Ayarlar → Tümleştirmeler → Atıflar bölümünde bir Serper API anahtarı gerekir.",
     "openalex": "Bilimsel çalışmaların, yazarların, kaynakların, kurumların, konuların, yayıncıların ve fon sağlayıcıların açık kataloğu.",
     "pubmed": "MEDLINE dahil, biyomedikal ve yaşam bilimleri literatüründen 40 milyondan fazla atıf ve özet.",
     "semanticScholar": "Atıf grafikleri, etkili atıf verileri ve TLDR özetleri içeren bilimsel bir dizin.",

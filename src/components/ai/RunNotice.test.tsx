@@ -21,7 +21,7 @@ describe("RunNotice", () => {
     const settings = useSettingsStore.getState();
     expect(settings.settingsOpen).toBe(true);
     expect(settings.settingsInitialSection).toBe("integrations");
-    expect(settings.settingsScrollTarget).toBe("citation-search");
+    expect(settings.settingsScrollTarget).toBe("web-search");
   });
 
   it("shows any other notice as plain text", () => {
