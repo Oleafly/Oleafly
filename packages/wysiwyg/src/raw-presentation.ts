@@ -20,6 +20,8 @@ const BLOCK_LABEL_KEYS: Record<string, WysiwygMessageKey> = {
 
 const PREVIEW_SOURCE_LIMIT = 12_000;
 const PREVIEW_TEXT_LIMIT = 360;
+const MARKDOWN_BLOCK =
+  /^ {0,3}(?::{3,}|\|[ \t\r\n]|\+[-=:]|\{\{<|\(@|\(?(?:#|[a-zA-Z]|[ivxlcdmIVXLCDM]{1,6})[.)][ \t])|\n {0,2}[:~][ \t\r\n]/u;
 
 function commandName(source: string): string | null {
   return /^\\([A-Za-z@]+\*?)/u.exec(source.trimStart())?.[1] ?? null;
@@ -120,6 +122,13 @@ export function rawBlockPresentation(source: string): {
   const environment = environmentName(source);
   const command = commandName(source);
   const name = environment ?? command ?? "";
+  if (!name && !source.trimStart().startsWith("%") && MARKDOWN_BLOCK.test(source)) {
+    const lines = source.slice(0, PREVIEW_SOURCE_LIMIT).split(/\r?\n/u).map((line) => line.replaceAll(/\s+/gu, " ").trim());
+    return {
+      label: wysiwygMessage("block.markdownSource"),
+      preview: clippedPreview(lines.filter(Boolean).join(" · ")) || wysiwygMessage("block.sourcePreserved"),
+    };
+  }
   const label = blockLabel(source, environment, command, name);
 
   if (name === "maketitle") {

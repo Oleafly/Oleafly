@@ -4,18 +4,29 @@ import type { MarkdownNodeSpec } from "tiptap-markdown";
 import { markdownParseContext } from "./engine";
 import { guardInlineDelimiters, markAtom } from "./inline-delimiters";
 import { ATTRIBUTE_BLOCK } from "./pandoc-inline";
+import { BOOKDOWN_REFERENCE, CITATION_KEY, lastShortcodeClose, shortcodeEnd } from "./verbatim-inline";
 
 type MarkdownIt = Parameters<NonNullable<NonNullable<MarkdownNodeSpec["parse"]>["setup"]>>[0];
 
 const FOOTNOTE_REFERENCE = /\[\^[^\]\s[]+\]/uy;
 const BRACKETED_CITATION = /\[(?:[^[\]\n]*?[\s;])?-?@[\p{L}\p{N}_][^[\]\n]*\]/uy;
-const BARE_CITATION =
-  /(?<![\p{L}\p{N}_.@\\])@[\p{L}\p{N}_](?:[\p{L}\p{N}_]|[:.#$%&+?~/-](?=[\p{L}\p{N}_]))*/uy;
+const BARE_CITATION = new RegExp(
+  String.raw`(?<![\p{L}\p{N}_.@\\])@${CITATION_KEY}(?:[ \t]+\[[^[\]\n]*\](?![(\[]))?`,
+  "uy",
+);
+const TYPED_BOOKDOWN_REFERENCE = new RegExp(BOOKDOWN_REFERENCE, "uy");
 const WIKI_LINK = /!?\[\[[^[\]\n]+\]\]/uy;
 export const DOLLAR_MATH = /\$\$[^$]+?\$\$|\$(?![\s$])[^$\n]*?(?<![\s\\])\$(?!\d)/uy;
 const PANDOC_SPAN = new RegExp(String.raw`\[[^[\]\n*_~\x60\\<$^]*\]` + ATTRIBUTE_BLOCK.source.slice(1), "uy");
-const VERBATIM_PATTERNS = [WIKI_LINK, FOOTNOTE_REFERENCE, BRACKETED_CITATION, BARE_CITATION, PANDOC_SPAN];
-const VERBATIM_STARTS = new Set(["[", "@", "!"]);
+const VERBATIM_PATTERNS = [
+  WIKI_LINK,
+  FOOTNOTE_REFERENCE,
+  BRACKETED_CITATION,
+  BARE_CITATION,
+  PANDOC_SPAN,
+  TYPED_BOOKDOWN_REFERENCE,
+];
+const VERBATIM_STARTS = new Set(["[", "@", "!", "\\"]);
 const PANDOC_SPACE = /[ \t\r\n]/u;
 const BLOCK_MARKERS: [node: string, marker: RegExp][] = [
   ["taskItem", /^\[[ xX]\](?=[ \t]|$)/u],
@@ -57,9 +68,11 @@ function verbatimMatchLength(text: string, index: number): number {
 
 function verbatimTextRanges(text: string, marker: number): { from: number; to: number }[] {
   const ranges: { from: number; to: number }[] = marker ? [{ from: 0, to: marker }] : [];
+  const lastClose = lastShortcodeClose(text);
   let from = marker;
   while (from < text.length) {
-    const length = verbatimMatchLength(text, from);
+    const shortcode = shortcodeEnd(text, from, lastClose);
+    const length = shortcode < 0 ? verbatimMatchLength(text, from) : shortcode - from;
     if (length === 0) {
       from++;
       continue;
@@ -70,6 +83,16 @@ function verbatimTextRanges(text: string, marker: number): { from: number; to: n
     from = to;
   }
   return ranges;
+}
+
+export function escapeOutsideVerbatim(text: string, escape: (piece: string) => string): string {
+  let written = "";
+  let cursor = 0;
+  for (const range of verbatimTextRanges(text, 0)) {
+    written += escape(text.slice(cursor, range.from)) + text.slice(range.from, range.to);
+    cursor = range.to;
+  }
+  return written + escape(text.slice(cursor));
 }
 
 interface BlockStartState {

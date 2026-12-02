@@ -1209,6 +1209,7 @@
         "environment": "{{environment}}-miljø",
         "command": "\\{{command}}-kommando",
         "latexSource": "LaTeX-kilde",
+        "markdownSource": "Markdown-kilde",
         "html": "HTML",
         "maketitlePreview": "Dannet ud fra dokumentets titel og forfattermetadata.",
         "figurePreserved": "Figurens kilde er bevaret præcis som den er.",

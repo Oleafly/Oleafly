@@ -39,6 +39,13 @@ it("renders the unsaved Markdown buffer and follows edits and file changes", asy
   await waitFor(() => expect(screen.queryByRole("heading")).not.toBeInTheDocument());
 });
 
+it("leaves YAML front matter out of the preview", () => {
+  openContent("---\ntitle: Soil carbon\nformat:\n  pdf: default\n---\n\n# Results\n");
+  render(<MarkdownPreview />);
+  expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Results"]);
+  expect(screen.queryByText(/Soil carbon/u)).not.toBeInTheDocument();
+});
+
 it("resolves relative images and ignores an old project response", async () => {
   let resolveFirst!: (url: string) => void;
   const first = new Promise<string>((resolve) => { resolveFirst = resolve; });

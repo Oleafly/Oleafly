@@ -2,6 +2,7 @@ import { Extension, flattenExtensions, type Mark } from "@tiptap/core";
 import type { Mark as ProseMirrorMark, Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { StarterKit } from "@tiptap/starter-kit";
 import type { MarkdownNodeSpec } from "tiptap-markdown";
+import { markdownParseContext } from "./engine";
 
 type MarkdownIt = Parameters<NonNullable<NonNullable<MarkdownNodeSpec["parse"]>["setup"]>>[0];
 type InlineRule = Parameters<MarkdownIt["inline"]["ruler"]["before"]>[2];
@@ -65,7 +66,7 @@ export const MarkdownUnderline = StarterUnderline.extend({
     return { ...this.parent?.(), markdown: { serialize: pandocOrHtml(["<u>", "</u>"], ["[", "]{.underline}"]), parse: {} } };
   },
 });
-const lastClosers = new WeakMap<InlineState, { posMax: number; at: number }>();
+const lastNeedles = new WeakMap<InlineState, Map<string, { posMax: number; at: number }>>();
 
 function wrapInline(state: InlineState, tag: string, from: number, to: number, markup = ""): number {
   const max = state.posMax;
@@ -83,10 +84,20 @@ function wrapInline(state: InlineState, tag: string, from: number, to: number, m
 
 function nonBreakingEscapedSpaces(tokens: InlineState["tokens"], from: number): void {
   for (let index = from; index < tokens.length - 1; index++) {
-    if (tokens[index].info !== "escape" || tokens[index].markup !== "\\") continue;
-    tokens[index].content = "\u00a0";
-    tokens[index + 1].content = tokens[index + 1].content.slice(1);
+    const escape = tokens[index];
+    const next = tokens[index + 1];
+    if (escape.info !== "escape" || escape.markup !== "\\" || escape.content !== "\\" || !next.content.startsWith(" ")) continue;
+    escape.content = "\u00a0";
+    next.content = next.content.slice(1);
   }
+}
+
+function pandocEscapedSpaces(state: { tokens: { type: string; children: InlineState["tokens"] | null }[] }): boolean {
+  if (!markdownParseContext().pandoc) return true;
+  for (const block of state.tokens) {
+    if (block.type === "inline" && block.children) nonBreakingEscapedSpaces(block.children, 0);
+  }
+  return true;
 }
 
 function scriptRule(marker: number, tag: "sup" | "sub"): InlineRule {
@@ -120,18 +131,23 @@ const bracketedSpan: InlineRule = (state: InlineState, silent: boolean) => {
   return true;
 };
 
-function lastCloser(state: InlineState): number {
-  let last = lastClosers.get(state);
+export function lastBefore(state: InlineState, needle: string): number {
+  let needles = lastNeedles.get(state);
+  if (!needles) {
+    needles = new Map();
+    lastNeedles.set(state, needles);
+  }
+  let last = needles.get(needle);
   if (last?.posMax !== state.posMax) {
-    last = { posMax: state.posMax, at: state.src.lastIndexOf("]", state.posMax - 1) };
-    lastClosers.set(state, last);
+    last = { posMax: state.posMax, at: state.src.lastIndexOf(needle, state.posMax - needle.length) };
+    needles.set(needle, last);
   }
   return last.at;
 }
 
 const inlineNote: InlineRule = (state: InlineState, silent: boolean) => {
   const start = state.pos;
-  if (state.src.charCodeAt(start) !== 0x5e || state.src.charCodeAt(start + 1) !== 0x5b || lastCloser(state) <= start) return false;
+  if (state.src.charCodeAt(start) !== 0x5e || state.src.charCodeAt(start + 1) !== 0x5b || lastBefore(state, "]") <= start) return false;
   const end = state.md.helpers.parseLinkLabel(state, start + 1);
   if (end < 0) return false;
   const next = state.src.charCodeAt(end + 1);
@@ -148,6 +164,7 @@ function setupPandocInline(md: MarkdownIt): void {
   md.inline.ruler.after("emphasis", "pandoc_superscript", scriptRule(0x5e, "sup"));
   md.inline.ruler.after("emphasis", "pandoc_subscript", scriptRule(0x7e, "sub"));
   md.inline.ruler.before("pandoc_superscript", "pandoc_note", inlineNote);
+  md.core.ruler.after("inline", "pandoc_escaped_spaces", pandocEscapedSpaces);
   md.renderer.rules.pandoc_note = (tokens, index) =>
     `<sup data-type="footnote" source="${md.utils.escapeHtml(tokens[index].content)}"></sup>`;
 }

@@ -121,11 +121,16 @@ const SOURCE_LANGUAGE_BY_EXTENSION: ReadonlyMap<string, SourceLanguage> = new Ma
   ["rmd", "markdown"],
 ]);
 
-export function sourceLanguageForPath(path: string | null): SourceLanguage | null {
+export function sourceLanguageForPath(path: string | null | undefined): SourceLanguage | null {
   const name = path?.split("/").pop() ?? "";
   const dot = name.lastIndexOf(".");
   if (dot < 0) return null;
   return SOURCE_LANGUAGE_BY_EXTENSION.get(name.slice(dot + 1).toLowerCase()) ?? null;
+}
+
+export function visualSourceLanguage(path: string | null | undefined): "latex" | "markdown" | null {
+  const language = sourceLanguageForPath(path);
+  return language === "latex" || language === "markdown" ? language : null;
 }
 
 export function completionSyntaxForPath(

@@ -4,6 +4,7 @@ import { footnoteReferenceId, footnoteReferenceView } from "./markdown/footnote-
 import { parsingMarkdownSource } from "./markdown/engine";
 import { keepsInlineHtml } from "./markdown/raw-html";
 import { writeVerbatim } from "./markdown/table";
+import { setupVerbatimInline } from "./markdown/verbatim-inline";
 import { wysiwygMessage } from "./messages";
 import {
   compactRawInlineSource,
@@ -65,9 +66,11 @@ export const RawInline = Node.create({
       },
       parse: {
         setup(markdownit) {
-          const render = markdownit.renderer.rules.html_inline;
-          if (!render || withRawHtml.has(markdownit)) return;
+          if (withRawHtml.has(markdownit)) return;
           withRawHtml.add(markdownit);
+          setupVerbatimInline(markdownit, (source) => rawInlineMarkup(source, markdownit.utils.escapeHtml));
+          const render = markdownit.renderer.rules.html_inline;
+          if (!render) return;
           markdownit.renderer.rules.html_inline = (tokens, index, options, env, self) => {
             if (keepsInlineHtml(tokens, index)) return render(tokens, index, options, env, self);
             return rawInlineMarkup(tokens[index].content, markdownit.utils.escapeHtml);

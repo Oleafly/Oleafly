@@ -5,6 +5,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { MarkdownNodeSpec } from "tiptap-markdown";
 import { rawBlockMarkup } from "../raw-block";
 import { type TextAlign, textAlignOf } from "../text-align-values";
+import { type BlockRule, type BlockState, keepLinesAsSource, lineText } from "./block-source";
 import { parsingMarkdownSource } from "./engine";
 import { isFootnoteDefinitionStart } from "./footnote-reference";
 import { escapePairedDollars, nestMarks } from "./inline-delimiters";
@@ -12,8 +13,6 @@ import { escapePairedDollars, nestMarks } from "./inline-delimiters";
 export { TEXT_ALIGNS, type TextAlign, textAlignOf } from "../text-align-values";
 
 type MarkdownIt = Parameters<NonNullable<NonNullable<MarkdownNodeSpec["parse"]>["setup"]>>[0];
-type BlockRule = Parameters<MarkdownIt["block"]["ruler"]["before"]>[2];
-type BlockState = Parameters<BlockRule>[0];
 type BlockToken = BlockState["tokens"][number];
 type SerializerState = Parameters<MarkdownNodeSpec["serialize"]>[0];
 
@@ -39,10 +38,6 @@ const LEADING_BLOCK = "blockquote, pre, ul, ol, h1, h2, h3, h4, h5, h6, table, h
 const ITEM_TYPES = new Set(["listItem", "taskItem"]);
 const CALLOUT_MARKER = /^\[![\w-]+\][+-]?$/u;
 const withDivs = new WeakSet<MarkdownIt>();
-
-function lineText(state: BlockState, line: number): string {
-  return state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]);
-}
 
 function closingLine(state: BlockState, startLine: number, endLine: number): number | null {
   let depth = 0;
@@ -72,13 +67,6 @@ function alignedBlocks(tokens: readonly BlockToken[], level: number): BlockToken
   return opens.length > 0 || nested ? opens : null;
 }
 
-function keepAsSource(state: BlockState, startLine: number, close: number): void {
-  const raw = state.push("align_div_source", "div", 0);
-  raw.block = true;
-  raw.content = state.getLines(startLine, close + 1, state.blkIndent, false).replace(/\n$/u, "");
-  raw.map = [startLine, close + 1];
-}
-
 const alignDiv: BlockRule = (state, startLine, endLine, silent) => {
   if (silent || state.sCount[startLine] - state.blkIndent >= 4) return false;
   const line = lineText(state, startLine);
@@ -87,7 +75,7 @@ const alignDiv: BlockRule = (state, startLine, endLine, silent) => {
   if (close === null) return false;
   if (!fence) {
     if (!parsingMarkdownSource()) return false;
-    keepAsSource(state, startLine, close);
+    keepLinesAsSource(state, "align_div_source", startLine, close + 1);
     state.line = close + 1;
     return true;
   }
@@ -113,7 +101,7 @@ const alignDiv: BlockRule = (state, startLine, endLine, silent) => {
       state.line = startLine;
       return false;
     }
-    keepAsSource(state, startLine, close);
+    keepLinesAsSource(state, "align_div_source", startLine, close + 1);
   }
   for (const block of blocks ?? []) block.attrSet(ALIGN_ATTRIBUTE, align);
   state.line = close + 1;

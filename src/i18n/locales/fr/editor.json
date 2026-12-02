@@ -1224,6 +1224,7 @@
         "environment": "Environnement {{environment}}",
         "command": "Commande \\{{command}}",
         "latexSource": "Source LaTeX",
+        "markdownSource": "Source Markdown",
         "html": "HTML",
         "maketitlePreview": "Généré à partir du titre du document et des métadonnées d'auteur.",
         "figurePreserved": "Source exact de la figure préservé.",

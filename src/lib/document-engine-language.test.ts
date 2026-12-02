@@ -5,6 +5,7 @@ import {
   formattingProfileForPath,
   LATEX_ENGINE,
   sourceLanguageForPath,
+  visualSourceLanguage,
   UNKNOWN_ENGINE,
 } from "./document-engine";
 import type { DocumentEngineDescriptor } from "./tauri";
@@ -44,6 +45,20 @@ describe("sourceLanguageForPath", () => {
       expect(sourceLanguageForPath(path)).toBeNull();
     },
   );
+});
+
+describe("visualSourceLanguage", () => {
+  it.each([
+    ["main.tex", "latex"],
+    ["README.md", "markdown"],
+    ["paper.qmd", "markdown"],
+    ["analysis/report.Rmd", "markdown"],
+    ["main.typ", null],
+    ["refs.bib", null],
+    [null, null],
+  ] as const)("reads %s as %s", (path, language) => {
+    expect(visualSourceLanguage(path)).toBe(language);
+  });
 });
 
 describe("completionSyntaxForPath", () => {

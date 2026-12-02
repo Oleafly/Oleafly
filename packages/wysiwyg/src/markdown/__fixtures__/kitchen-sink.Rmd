@@ -1,0 +1,67 @@
+---
+title: "Kitchen sink"
+output:
+  bookdown::html_document2:
+    toc: true
+  bookdown::pdf_document2: default
+params:
+  n: 100
+bibliography: refs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction {#intro}
+
+The mean is `r mean(cars$speed)` mph, see Figure \@ref(fig:cars-plot) and Table \@ref(tab:cars-table).
+
+```{r cars-plot, fig.cap="(ref:cars-cap)", echo=FALSE}
+plot(cars)
+```
+
+(ref:cars-cap) Speed against distance, see Section \@ref(intro).
+
+```{r cars-table}
+knitr::kable(head(cars), caption = "First rows")
+```
+
+\begin{equation}
+  f(x) = x^2 (\#eq:square)
+\end{equation}
+
+Equation \@ref(eq:square) is a parabola, cited as @R-base and [@xie2015, ch. 2].
+
+Table: (\#tab:manual) A manual table.
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+```{python}
+print("reticulate")
+```
+
+```{sql, connection=con}
+SELECT * FROM cars
+```
+
+<!-- A comment -->
+
+Text with an inline footnote^[An inline footnote.] and a reference footnote[^1].
+
+[^1]: Footnote text with `r 1 + 1`.
+
+- item
+- item with `r 2 + 2`
+  1. nested
+
+> Quote with *emphasis*.
+
+Term
+:   A definition.
+
+---
+
+Last paragraph.

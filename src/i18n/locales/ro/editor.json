@@ -1224,6 +1224,7 @@
         "environment": "Mediul {{environment}}",
         "command": "Comanda \\{{command}}",
         "latexSource": "Sursă LaTeX",
+        "markdownSource": "Sursă Markdown",
         "html": "HTML",
         "maketitlePreview": "Generat din titlul documentului și din metadatele autorilor.",
         "figurePreserved": "Sursa exactă a figurii este păstrată.",

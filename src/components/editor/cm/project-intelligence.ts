@@ -6,6 +6,7 @@ import {
   type CompletionSource,
   insertCompletionText,
 } from "@codemirror/autocomplete";
+import { isMarkdownPath } from "@/lib/wysiwyg-mode";
 import {
   completionRequestIsCurrent,
   createCompletionRequestGuard,
@@ -1537,7 +1538,7 @@ function linkDestinationCompletion(
   path: string,
 ): CompletionResult | null | undefined {
   const before = context.state.sliceDoc(Math.max(0, context.pos - 1_000), context.pos);
-  if (/\.(?:md|markdown|qmd|rmd)$/i.test(path)) return markdownPathCompletion(context, path, before);
+  if (isMarkdownPath(path)) return markdownPathCompletion(context, path, before);
   if (/\.(?:tex|latex|ltx)$/i.test(path)) return latexHrefCompletion(context, path, before);
   return undefined;
 }
@@ -1573,7 +1574,7 @@ export const projectIntelligenceCompletion: CompletionSource = (
   if (/\.(?:tex|latex|ltx|sty|cls)$/.test(normalizedPath)) {
     return latexCompletion(context, current.snapshot, guard, before);
   }
-  if (/\.(?:md|markdown|qmd|rmd)$/.test(normalizedPath)) {
+  if (isMarkdownPath(current.path)) {
     return markdownCompletion(context, current.snapshot, guard, before);
   }
   if (normalizedPath.endsWith(".bib")) {
@@ -2075,7 +2076,6 @@ export function typstCompletionWithLanguageService(
   return source;
 }
 
-const MARKDOWN_SOURCE_RE = /\.(?:md|markdown|qmd|rmd)$/i;
 const latexCitationSource = zoteroCitationSource(
   "latex",
   gateCompletionSource(projectIntelligenceCompletion, "latex"),
@@ -2104,7 +2104,7 @@ export function editorCompletionSourcesForPath(
   if (path && LATEX_SOURCE_RE.test(path)) {
     return [languageService, latexCitationSource];
   }
-  if (path && MARKDOWN_SOURCE_RE.test(path)) {
+  if (isMarkdownPath(path)) {
     return [languageService, markdownCitationSource];
   }
   return [languageService, ...projectCompletionSourcesForPath(path)];

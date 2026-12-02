@@ -88,6 +88,22 @@ describe("rawBlockPresentation labels and previews", () => {
     expect(rawBlockPresentation("</details>")).toEqual({ label: "block.html", preview: "block.sourcePreserved" });
   });
 
+  it("labels fenced divs, definition lists and line blocks as Markdown and keeps their lines apart", () => {
+    expect(rawBlockPresentation("::: {.callout-note}\n## Note\nIn g/kg.\n:::")).toEqual({
+      label: "block.markdownSource",
+      preview: "::: {.callout-note} · ## Note · In g/kg. · :::",
+    });
+    expect(rawBlockPresentation("Term\n:   Definition").preview).toBe("Term · : Definition");
+    expect(rawBlockPresentation("Term\n~ Definition").label).toBe("block.markdownSource");
+    expect(rawBlockPresentation("| The verse\n|    indented").label).toBe("block.markdownSource");
+    expect(rawBlockPresentation(String.raw`\begin{tabular}{l}a\\b\end{tabular}`).label).toBe("block.table");
+    expect(rawBlockPresentation("+---+---+\n| a | b |\n+---+---+").label).toBe("block.markdownSource");
+    expect(rawBlockPresentation("#. one\n#. two").label).toBe("block.markdownSource");
+    expect(rawBlockPresentation(String.raw`\begin{verbatim}` + "\n: kept\n" + String.raw`\end{verbatim}`).label).toBe(
+      "block.environment(verbatim)",
+    );
+  });
+
   it("falls back to a preserved-source note when nothing readable is left", () => {
     expect(rawBlockPresentation(String.raw`\begin{center}\end{center}`).preview).toBe("block.sourcePreserved");
     expect(rawBlockPresentation("% only a comment").preview).toBe("block.sourcePreserved");

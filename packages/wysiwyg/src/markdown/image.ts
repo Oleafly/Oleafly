@@ -7,6 +7,7 @@ import { rawInlineMarkup } from "../raw-inline";
 import type { AssetUrlResolver } from "../options";
 import { parsingMarkdownSource } from "./engine";
 import { ATTRIBUTE_BLOCK } from "./pandoc-inline";
+import { escapeOutsideVerbatim } from "./text";
 
 const ESCAPED_QUOTE = String.raw`\"`;
 const WIDTH_DATA = "data-width-percent";
@@ -259,7 +260,8 @@ export const MarkdownImage = Image.extend<MarkdownImageOptions>({
           const width = imageWidthPercent(node.attrs.widthPercent);
           const attributes = typeof node.attrs.pandocAttributes === "string" ? node.attrs.pandocAttributes : null;
           const widthSuffix = attributes ? withImageWidth(attributes, width) : width === null ? "" : `{width=${width}%}`;
-          state.write(`![${state.esc(String(node.attrs.alt ?? ""))}](${destination}${title})${widthSuffix}`);
+          const alt = escapeOutsideVerbatim(String(node.attrs.alt ?? ""), (piece) => state.esc(piece));
+          state.write(`![${alt}](${destination}${title})${widthSuffix}`);
           if (node.isBlock) state.closeBlock(node);
         },
         parse: {

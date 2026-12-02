@@ -75,6 +75,7 @@ function prepare(source: string, options: ParseMarkdownBodyOptions) {
   const context = {
     definitionLead: definitionLead(tokenPrefix, sources),
     tab: body.includes("\t") ? (TAB_STAND_INS.find((standIn) => !body.includes(standIn)) ?? null) : null,
+    pandoc: projectFile,
   };
   const plan = withMarkdownParseContext(context, () =>
     planMarkdownUnits(protectedContent, markdownTokens(editor, protectedContent, env)),
