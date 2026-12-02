@@ -1239,6 +1239,7 @@
         "environment": "Prostředí {{environment}}",
         "command": "Příkaz \\{{command}}",
         "latexSource": "Zdroj LaTeX",
+        "markdownSource": "Zdroj Markdown",
         "html": "HTML",
         "maketitlePreview": "Vygenerováno z názvu dokumentu a metadat autorů.",
         "figurePreserved": "Přesný zdroj obrázku je zachován.",

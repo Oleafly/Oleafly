@@ -1,3 +1,4 @@
+import { isMarkdownSourceBlock } from "./markdown/line-sensitive-blocks";
 import { wysiwygMessage, type WysiwygMessageKey } from "./messages";
 
 const BLOCK_LABEL_KEYS: Record<string, WysiwygMessageKey> = {
@@ -120,6 +121,13 @@ export function rawBlockPresentation(source: string): {
   const environment = environmentName(source);
   const command = commandName(source);
   const name = environment ?? command ?? "";
+  if (!name && !source.trimStart().startsWith("%") && isMarkdownSourceBlock(source)) {
+    const lines = source.slice(0, PREVIEW_SOURCE_LIMIT).split(/\r?\n/u).map((line) => line.replaceAll(/\s+/gu, " ").trim());
+    return {
+      label: wysiwygMessage("block.markdownSource"),
+      preview: clippedPreview(lines.filter(Boolean).join(" · ")) || wysiwygMessage("block.sourcePreserved"),
+    };
+  }
   const label = blockLabel(source, environment, command, name);
 
   if (name === "maketitle") {

@@ -1,4 +1,5 @@
 import { revealSourceEditor } from "@/components/editor/wysiwyg/controller";
+import { visualSourceLanguage } from "@/lib/document-engine";
 import { isEditorNoteFile, projectNoteKey } from "@/lib/project-notes";
 import { isBinaryProjectPath } from "@/lib/project-paths";
 import { useFilesStore, type TabOpener } from "@/store/files";
@@ -23,7 +24,6 @@ export interface OpenLocationOptions {
 }
 
 export const EDITOR_DOCUMENT_WAIT_MS = 4000;
-const VISUAL_SOURCE = /\.(?:tex|latex|ltx|md|markdown)$/i;
 
 type EditorController = typeof import("@/components/editor/cm/controller");
 type ReadyView = NonNullable<Awaited<ReturnType<EditorController["waitForEditorDocument"]>>>;
@@ -217,7 +217,7 @@ async function openLocation(
   if (opensAsNote(useFilesStore.getState(), target.path)) {
     return revealInNoteEditor(projectId, target, options, abort, current);
   }
-  const visualSource = options.showEditor !== false && VISUAL_SOURCE.test(target.path);
+  const visualSource = options.showEditor !== false && visualSourceLanguage(target.path) !== null;
   if (visualSource && (await showInVisualMode(target, options, abort, current))) return true;
   return revealInCodeEditor(target, options, abort, current);
 }

@@ -182,3 +182,186 @@ describe("Markdown source-preserving serialization", () => {
     expect(raw).toEqual(["<!-- b -->", "[^n]"]);
   });
 });
+
+describe("Quarto and R Markdown syntax", () => {
+  const INLINE = [
+    "By {{< meta author_name >}} for *emphasis*.",
+    "",
+    "{{< include _appendix.qmd >}}",
+    "",
+    "Literal {{{< var version >}}} and `{{< kbd Ctrl-C >}}` in code.",
+    "",
+    "See \\@ref(fig:scatter), \\@doe2020 and \\\\@doe2021.",
+    "",
+    "[Get it]({{< var download_url >}}) and ![Logo]({{< meta logo >}}){width=30%}",
+    "",
+    "Unclosed {{< meta",
+    "",
+  ].join("\n");
+
+  const LINE_SENSITIVE = [
+    "Term",
+    ":   Definition of_term",
+    "",
+    "Other",
+    "~ First",
+    "~ Second",
+    "",
+    "| The verse",
+    "|    keeps its indent",
+    "",
+    "- Item",
+    "- Nested term",
+    "  : Nested definition",
+    "",
+    "#. one",
+    "#. two",
+    "",
+    "(@) first",
+    "(@) second",
+    "",
+    "+---+---+",
+    "| a | b |",
+    "+---+---+",
+    "",
+    "Intro text",
+    "{{< include _a.qmd >}}",
+    "more text",
+    "",
+    "\\begin{equation}",
+    "  a = b (\\#eq:one)",
+    "\\end{equation}",
+    "",
+    "| single    line",
+    "",
+  ].join("\n");
+
+  const PANDOC = [
+    "A \\textbf{*b*} and \\cite[p.~5]{x_y}.",
+    "",
+    "Text then \\newpage and \\LaTeX here.",
+    "",
+    "Table: (\\#tab:foo) A caption.",
+    "",
+    "As @doe2020 [p. 5] and \\@{doe} say.",
+    "",
+    '[Get]({{< var url >}}/path), [Doc](https://x.org/{{< var v >}}) and [T]({{< var url >}} "title")',
+    "",
+    "Path C:\\Users\\me stays text.",
+    "",
+  ].join("\n");
+
+  function rawSources(editor: Editor): string[] {
+    const sources: string[] = [];
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === "rawInline" || node.type.name === "rawBlock") sources.push(String(node.attrs.source));
+    });
+    return sources;
+  }
+
+  function prefixEachTextblock(editor: Editor, text: string) {
+    const starts: number[] = [];
+    editor.state.doc.descendants((node, position) => {
+      if (node.isTextblock && node.content.size > 0) starts.push(position + 1);
+      return !node.isTextblock;
+    });
+    for (const start of starts.reverse()) editor.view.dispatch(editor.state.tr.insertText(text, start));
+  }
+
+  it("reads shortcodes and escaped keys outside code as raw inlines", () => {
+    const { editor, snapshot } = load(INLINE);
+    expect(rawSources(editor)).toEqual([
+      "{{< meta author_name >}}",
+      "{{< include _appendix.qmd >}}",
+      "{{< var version >}}",
+      "\\@ref(fig:scatter)",
+      "\\@doe2020",
+      "[Get it]({{< var download_url >}})",
+      "![Logo]({{< meta logo >}}){width=30%}",
+    ]);
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(INLINE);
+  });
+
+  it("writes them back as they were when their paragraph is edited", () => {
+    const { editor, snapshot } = load(INLINE);
+    prefixEachTextblock(editor, "X ");
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(
+      INLINE.split("\n").map((line) => (line ? `X ${line}` : line)).join("\n"),
+    );
+  });
+
+  it("keeps a shortcode typed in Visual mode as written", () => {
+    const { editor, snapshot } = load("Lead.\n");
+    editor.commands.insertContentAt(editor.state.doc.content.size, {
+      type: "paragraph",
+      content: [{ type: "text", text: "{{< include _intro.qmd >}} then _x_ {{< meta a_b, see \\@ref(fig:a)" }],
+    });
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(
+      "Lead.\n\n{{< include _intro.qmd >}} then \\_x\\_ {{< meta a_b, see \\@ref(fig:a)\n",
+    );
+  });
+
+  it("keeps definition lists and line blocks line by line", () => {
+    const { editor, snapshot } = load(LINE_SENSITIVE);
+    expect(rawSources(editor)).toEqual([
+      "Term\n:   Definition of_term",
+      "Other\n~ First\n~ Second",
+      "| The verse\n|    keeps its indent",
+      "Nested term\n: Nested definition",
+      "#. one\n#. two",
+      "(@) first\n(@) second",
+      "+---+---+\n| a | b |\n+---+---+",
+      "Intro text\n{{< include _a.qmd >}}\nmore text",
+      "\\begin{equation}\n  a = b (\\#eq:one)\n\\end{equation}",
+      "| single    line",
+    ]);
+    prefixEachTextblock(editor, "X ");
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(LINE_SENSITIVE.replace("- Item", "- X Item"));
+  });
+
+  it("keeps raw LaTeX, bookdown labels, citation forms and shortcode links as written", () => {
+    const { editor, snapshot } = load(PANDOC);
+    expect(rawSources(editor)).toEqual([
+      "\\textbf{*b*}",
+      "\\cite[p.~5]{x_y}",
+      "\\newpage",
+      "\\LaTeX",
+      "\\#tab:foo",
+      "\\@{doe}",
+      "[Get]({{< var url >}}/path)",
+      "[Doc](https://x.org/{{< var v >}})",
+      '[T]({{< var url >}} "title")',
+    ]);
+    prefixEachTextblock(editor, "X ");
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(
+      PANDOC.split("\n")
+        .map((line) => (line ? `X ${line}` : line))
+        .join("\n")
+        .replace("C:\\Users\\me", "C:\\\\Users\\\\me"),
+    );
+  });
+
+  it("reads a Pandoc escaped space as a non-breaking space", () => {
+    const { editor, snapshot } = load("Fig.\\ \\@ref(fig:a) and Dr.\\ Smith, not a\\\\ b.\n");
+    prefixEachTextblock(editor, "X ");
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe(
+      "X Fig.\u00a0\\@ref(fig:a) and Dr.\u00a0Smith, not a\\\\ b.\n",
+    );
+  });
+
+  it("keeps a shortcode in an image caption when the image changes", () => {
+    const { editor, snapshot } = load("![Cap {{< meta fig_cap >}}](a.png){#fig-a}\n");
+    let image = -1;
+    editor.state.doc.descendants((node, position) => {
+      if (node.type.name === "image") image = position;
+    });
+    const node = editor.state.doc.nodeAt(image);
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(image, undefined, { ...node?.attrs, widthPercent: 40 }));
+    expect(serializeMarkdownBody(editor.getJSON(), snapshot)).toBe("![Cap {{< meta fig_cap >}}](a.png){#fig-a width=40%}\n");
+  });
+
+  it("leaves one-line captions and ordinary paragraphs editable", () => {
+    const { editor } = load(": Summary {#tbl-summary}\n\nPlain text\nover two lines\n");
+    expect(rawSources(editor)).toEqual([]);
+  });
+});

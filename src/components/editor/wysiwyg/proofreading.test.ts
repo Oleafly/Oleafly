@@ -10,6 +10,21 @@ import {
 } from "./proofreading";
 
 describe("Visual semantic raw-block proofreading", () => {
+  it("reads a Markdown raw block as Markdown, leaving fences and attributes out", () => {
+    const editor = new Editor({
+      element: document.createElement("div"),
+      extensions: [StarterKit, RawBlock],
+      content: {
+        type: "doc",
+        content: [{ type: "rawBlock", attrs: { source: "::: {.callout-note}\nValues are fine.\n:::" } }],
+      },
+    });
+    const text = extractVisualProofreadingProse(editor.state.doc, "markdown").text;
+    expect(text).toContain("Values are fine.");
+    expect(text).not.toContain("callout");
+    editor.destroy();
+  });
+
   it("extracts abstract prose and maps findings to exact source offsets safely", () => {
     const source =
       "\\begin{abstract}This abstrakt remains visible.\\end{abstract}";

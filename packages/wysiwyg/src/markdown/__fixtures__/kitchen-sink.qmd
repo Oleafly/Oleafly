@@ -1,0 +1,174 @@
+---
+title: "Kitchen sink"
+author:
+  - name: Ada Lovelace
+    affiliations: Oleafly University
+format:
+  html:
+    toc: true
+  pdf:
+    keep-tex: true
+execute:
+  echo: false
+bibliography: refs.bib
+params:
+  alpha: 0.05
+---
+
+# Heading one {#sec-one}
+
+## Heading two {.unnumbered}
+
+### Heading three
+
+Setext heading
+--------------
+
+Plain paragraph with *emphasis*, **strong**, ~~strike~~, H~2~O, x^2^, [underlined]{.underline}, [marked]{.mark}, [small caps]{.smallcaps}, `code`, and a [link](https://oleafly.edu "Title").
+Second line of the same paragraph with a hard break\
+and a reference link [Quarto][quarto].
+
+- Bullet one
+- Bullet two
+  - Nested bullet
+- [ ] Task open
+- [x] Task done
+
+1. First
+2. Second
+   1. Nested ordered
+
+#. Fancy one
+#. Fancy two
+
+(@) Example one
+(@) Example two
+
+> Block quote with **strong** text.
+>
+> > Nested quote.
+
+---
+
+Inline R `r mean(x)`, inline Python `{python} len(xs)` and inline math $E = mc^2$.
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$ {#eq-integral}
+
+```{r}
+#| label: fig-scatter
+#| fig-cap: "Scatter of x and y"
+#| echo: true
+plot(x, y)
+```
+
+```{python}
+#| label: tbl-summary
+import pandas as pd
+```
+
+```{mermaid}
+flowchart LR
+  A --> B
+```
+
+```{=latex}
+\newpage
+```
+
+```{=html}
+<div class="note">Raw HTML</div>
+```
+
+```bash
+echo "plain fenced code"
+```
+
+| Column A | Column B |
+|:---------|---------:|
+| a | 1 |
+| {{< meta title >}} | 2 |
+
+: Summary table {#tbl-plain}
+
++---------+---------+
+| Grid A  | Grid B  |
++=========+=========+
+| 1       | 2       |
++---------+---------+
+
+![Site map](map.png){#fig-map width=50% fig-align="center"}
+
+See @fig-scatter, @tbl-summary, @sec-one and @eq-integral. As @doe2020 [p. 5] argues, and [see @roe2021, pp. 3-4; -@poe2019].
+
+A footnote reference[^note] and an inline note^[Inline note text.].
+
+[^note]: The footnote text.
+
+::: {.callout-note}
+## Callout title
+Callout body with {{< kbd Ctrl-C >}}.
+:::
+
+::: {.callout-warning collapse="true"}
+Warning body.
+:::
+
+::: {.panel-tabset}
+## R
+
+R tab.
+
+## Python
+
+Python tab.
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+Left column.
+:::
+::: {.column width="50%"}
+Right column.
+:::
+::::
+
+::: {.content-visible when-format="html"}
+Only in HTML.
+:::
+
+{{< include _appendix.qmd >}}
+
+{{< pagebreak >}}
+
+{{< video https://www.youtube.com/watch?v=a_b >}}
+
+{{< embed notebook.ipynb#fig-cars >}}
+
+Version {{< var version >}} by {{< meta author_name >}} in {{< env HOME >}}.
+
+[Download]({{< var download_url >}}/file.zip)
+
+Term
+:   Definition of the term
+
+| Line block one
+|    indented line two
+
+<!-- An HTML comment -->
+
+<details>
+<summary>Raw HTML block</summary>
+Hidden text.
+</details>
+
+Raw LaTeX \textbf{bold} and \cite{knuth1984} in text.
+
+\newpage
+
+Escaped \*stars\* and a literal \_underscore\_.
+
+Last paragraph.
+
+[quarto]: https://quarto.org

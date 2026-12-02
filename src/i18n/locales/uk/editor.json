@@ -1239,6 +1239,7 @@
         "environment": "Середовище {{environment}}",
         "command": "Команда \\{{command}}",
         "latexSource": "Код LaTeX",
+        "markdownSource": "Код Markdown",
         "html": "HTML",
         "maketitlePreview": "Згенеровано із заголовка документа та метаданих автора.",
         "figurePreserved": "Точний код рисунка збережено.",

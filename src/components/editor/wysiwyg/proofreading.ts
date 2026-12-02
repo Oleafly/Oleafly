@@ -1,5 +1,6 @@
 import {
   EMAIL_ADDRESS_PATTERN,
+  markdownToProse,
   maskToProse,
   type ProofreadingDiagnostic,
   type ProofreadingFormat,
@@ -23,6 +24,7 @@ import {
   DecorationSet,
   type EditorView,
 } from "@tiptap/pm/view";
+import { visualSourceLanguage } from "@/lib/document-engine";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import {
   cancelProofreading,
@@ -149,10 +151,7 @@ function checksSpelling(mode: ProofreadingMode | null): boolean {
 }
 
 function formatForPath(path: string): ProofreadingFormat | null {
-  if (isVendoredTypstPackagePath(path)) return null;
-  if (/\.(?:tex|latex|ltx)$/iu.test(path)) return "latex";
-  if (/\.(?:md|markdown)$/iu.test(path)) return "markdown";
-  return null;
+  return isVendoredTypstPackagePath(path) ? null : visualSourceLanguage(path);
 }
 
 function currentIdentity(): ProofreadingDocument | null {
@@ -211,9 +210,10 @@ function appendRawBlockProse(
   accumulator: ProseAccumulator,
   node: ProseMirrorNode,
   position: number,
+  format: ProofreadingFormat,
 ): void {
   const source = String(node.attrs.source ?? "");
-  const prose = maskToProse(source);
+  const prose = format === "markdown" ? markdownToProse(source) : maskToProse(source);
   if (!prose.prose.trim()) return;
   appendStructuralGap(accumulator, position);
   const region = accumulator.rawBlocks.push({
@@ -346,7 +346,7 @@ export function extractVisualProofreadingProse(
 
   doc.descendants((node, position, parent) => {
     if (node.type.name === "rawBlock") {
-      appendRawBlockProse(accumulator, node, position);
+      appendRawBlockProse(accumulator, node, position, format);
       return false;
     }
     if (

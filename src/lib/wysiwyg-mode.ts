@@ -1,4 +1,5 @@
 import { isDeckPath } from "@/components/editor/deck/deck-path";
+import { sourceLanguageForPath } from "@/lib/document-engine";
 import { readJson, readString, removeKey, writeJson, writeString } from "@/lib/local-storage";
 
 export type EditorMode = "code" | "visual" | "both";
@@ -7,7 +8,6 @@ type ViewKind = SourcePreview | "markdown" | "source";
 export type KindModes = Readonly<Partial<Record<ViewKind, EditorMode>>>;
 export type MarkdownSplitLayout = "stacked" | "split";
 
-const MARKDOWN_FILE = /\.(?:md|markdown)$/iu;
 const VIEW_KINDS: readonly ViewKind[] = ["html", "bib", "sheet", "deck", "markdown", "source"];
 const EDITOR_MODES: readonly unknown[] = ["code", "visual", "both"] satisfies EditorMode[];
 const KIND_DEFAULTS: KindModes = { sheet: "visual" };
@@ -21,7 +21,7 @@ export function sourcePreviewKind(path: string | null): SourcePreview | null {
 }
 
 export function isMarkdownPath(path: string | null | undefined): boolean {
-  return !!path && MARKDOWN_FILE.test(path);
+  return sourceLanguageForPath(path) === "markdown";
 }
 
 export function viewKind(path: string): ViewKind {

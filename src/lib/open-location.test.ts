@@ -303,8 +303,8 @@ describe("openProjectLocation", () => {
       expect(mocks.revealVisualLocation).not.toHaveBeenCalled();
     });
 
-    it("shows a Markdown location in the Visual editor instead of switching to Code", async () => {
-      const target = { path: "notes/README.md", range: { from: 12, to: 20 } };
+    it.each(["notes/README.md", "paper/report.qmd", "analysis/notes.Rmd"])("shows a location in %s in the Visual editor instead of switching to Code", async (path) => {
+      const target = { path, range: { from: 12, to: 20 } };
       expect(await openProjectLocation(target)).toBe(true);
       expect(mocks.revealVisualLocation).toHaveBeenCalledWith(target, expect.any(AbortSignal), {
         select: true,

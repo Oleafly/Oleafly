@@ -1,5 +1,6 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import type { MarkdownNodeSpec } from "tiptap-markdown";
+import { setupLineSensitiveBlocks } from "./markdown/line-sensitive-blocks";
 import { keepsBlockHtml } from "./markdown/raw-html";
 import { wysiwygMessage } from "./messages";
 import { rawBlockPresentation } from "./raw-presentation";
@@ -43,9 +44,11 @@ export const RawBlock = Node.create({
       },
       parse: {
         setup(markdownit) {
-          const render = markdownit.renderer.rules.html_block;
-          if (!render || withRawHtml.has(markdownit)) return;
+          if (withRawHtml.has(markdownit)) return;
           withRawHtml.add(markdownit);
+          setupLineSensitiveBlocks(markdownit, (source) => rawBlockMarkup(source, markdownit.utils.escapeHtml));
+          const render = markdownit.renderer.rules.html_block;
+          if (!render) return;
           markdownit.renderer.rules.html_block = (tokens, index, options, env, self) => {
             const html = tokens[index].content;
             if (keepsBlockHtml(html)) return render(tokens, index, options, env, self);
