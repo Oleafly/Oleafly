@@ -1239,6 +1239,7 @@
         "environment": "Środowisko {{environment}}",
         "command": "Polecenie \\{{command}}",
         "latexSource": "Kod LaTeX",
+        "markdownSource": "Kod Markdown",
         "html": "HTML",
         "maketitlePreview": "Wygenerowane z tytułu dokumentu i metadanych autora.",
         "figurePreserved": "Zachowano dokładny kod rysunku.",

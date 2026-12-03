@@ -1209,6 +1209,7 @@
         "environment": "{{environment}} ortamı",
         "command": "\\{{command}} komutu",
         "latexSource": "LaTeX kaynağı",
+        "markdownSource": "Markdown kaynağı",
         "html": "HTML",
         "maketitlePreview": "Belge başlığı ve yazar üst verisinden oluşturuldu.",
         "figurePreserved": "Şeklin özgün kaynağı korundu.",

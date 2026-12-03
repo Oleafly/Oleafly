@@ -1351,18 +1351,10 @@
       "saveEmail": "E-mailadres opslaan",
       "saveKey": "Sleutel opslaan"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Optioneel. Laat de assistent op het web zoeken als zijn provider geen eigen zoekfunctie heeft.",
-      "keyLabel": "Brave Search API-sleutel",
-      "keyRemoveFailed": "Kon de Brave Search API-sleutel niet verwijderen.",
-      "keyRemoved": "Brave Search API-sleutel verwijderd",
-      "keySaveFailed": "Kon de Brave Search API-sleutel niet opslaan.",
-      "keySaved": "Brave Search API-sleutel opgeslagen"
-    },
     "connected": "Verbonden",
     "description": "Beheer de gegevens waarmee wetenschappelijke zoekbronnen worden benaderd.",
     "keyFree": {
+      "about": "Over bronnen zonder inloggegevens",
       "description": "Deze bronnen zijn beschikbaar zonder API-sleutel.",
       "title": "Bronnen zonder inloggegevens"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Optioneel. Maakt de bron Google Scholar in Citaties zoeken beschikbaar via Serper. Zonder sleutel wordt die bron overgeslagen als je hem kiest.",
+      "hint": "Optioneel. Maakt de bron Google Scholar in Citaties zoeken beschikbaar via Serper. Zonder sleutel wordt die bron overgeslagen als je hem kiest. Met dezelfde sleutel kan de assistent ook op het web zoeken.",
       "keyLabel": "Serper API-sleutel",
       "keyRemoveFailed": "Kon de Serper API-sleutel niet verwijderen.",
       "keyRemoved": "Serper API-sleutel verwijderd",
       "keySaveFailed": "Kon de Serper API-sleutel niet opslaan.",
       "keySaved": "Serper API-sleutel opgeslagen"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Optioneel. Laat de assistent op het web zoeken als zijn provider geen eigen zoekfunctie heeft.",
-      "keyLabel": "Tavily API-sleutel",
-      "keyRemoveFailed": "Kon de Tavily API-sleutel niet verwijderen.",
-      "keyRemoved": "Tavily API-sleutel verwijderd",
-      "keySaveFailed": "Kon de Tavily API-sleutel niet opslaan.",
-      "keySaved": "Tavily API-sleutel opgeslagen"
-    },
-    "title": "Citaties zoeken",
-    "webSearchOrder": "Om op het web te zoeken gebruikt de assistent eerst Brave, dan Tavily en dan Serper."
+    "title": "Citaties"
   },
   "cite": {
     "apa": "Dezelfde referentie in APA staat achter Cite this repository op GitHub",
@@ -3131,5 +3113,19 @@
         "notPlace": "Zou {{place}} niet worden geactiveerd. De instelling “Waar” staat dat niet toe."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatisch",
+    "description": "Laat de assistent op het web zoeken als zijn provider geen eigen zoekfunctie heeft.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API-sleutel",
+    "keyRemoveFailed": "Kon de {{name}} API-sleutel niet verwijderen.",
+    "keyRemoved": "{{name}} API-sleutel verwijderd",
+    "keySaveFailed": "Kon de {{name}} API-sleutel niet opslaan.",
+    "keySaved": "{{name}} API-sleutel opgeslagen",
+    "providerDescription": "Automatisch gebruikt de eerste opgeslagen sleutel in deze volgorde: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Provider voor zoeken op het web",
+    "providerSaveFailed": "Kon de provider voor zoeken op het web niet wijzigen.",
+    "title": "Zoeken op het web"
   }
 }

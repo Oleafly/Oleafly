@@ -8,9 +8,10 @@ let markTagModelled = false;
 export interface MarkdownParseContext {
   definitionLead: RegExp | null;
   tab: string | null;
+  pandoc: boolean;
 }
 
-let parseContext: MarkdownParseContext = { definitionLead: null, tab: null };
+let parseContext: MarkdownParseContext = { definitionLead: null, tab: null, pandoc: false };
 
 export function markdownParseContext(): MarkdownParseContext {
   return parseContext;

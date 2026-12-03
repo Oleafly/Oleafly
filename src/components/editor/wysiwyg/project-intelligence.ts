@@ -5,6 +5,7 @@ import {
   DecorationSet,
   type EditorView,
 } from "@tiptap/pm/view";
+import { visualSourceLanguage } from "@/lib/document-engine";
 import { currentProjectIntelligence } from "@/lib/project-intelligence/current";
 import { latexCommandKeyTokens } from "@/lib/project-intelligence/analyze-file";
 import {
@@ -366,7 +367,7 @@ function decorationsFor(state: EditorState): DecorationSet {
   const pluginState = visualProjectIntelligenceKey.getState(state);
   if (pluginState?.dirty) return DecorationSet.empty;
   const current = currentProjectIntelligence();
-  if (!current || !/\.(?:tex|latex|ltx|md|markdown)$/i.test(current.path)) {
+  if (!current || visualSourceLanguage(current.path) === null) {
     return DecorationSet.empty;
   }
 

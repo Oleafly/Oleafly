@@ -309,7 +309,7 @@
   "literatureSources": {
     "arxiv": "Yli 2,4 miljoonaa preprinttiä fysiikasta, matematiikasta, tietojenkäsittelytieteestä, kvantitatiivisesta biologiasta ja lähialoilta.",
     "crossref": "DOI-rekisteri, jossa on metatiedot yli 150 miljoonalle tutkimusjulkaisulle.",
-    "googleScholar": "Google Scholar -tulokset Serperin kautta. Vaatii Serper-API-avaimen kohdassa Asetukset → Integraatiot → Viitehaku.",
+    "googleScholar": "Google Scholar -tulokset Serperin kautta. Vaatii Serper-API-avaimen kohdassa Asetukset → Integraatiot → Viittaukset.",
     "openalex": "Avoin luettelo tieteellisistä julkaisuista, tekijöistä, lähteistä, organisaatioista, aiheista, kustantajista ja rahoittajista.",
     "pubmed": "Yli 40 miljoonaa viitettä ja tiivistelmää biolääketieteen ja biotieteiden kirjallisuudesta, MEDLINE mukaan lukien.",
     "semanticScholar": "Tieteellinen hakemisto, jossa on viitegraafit, vaikuttavien viittausten tiedot ja TLDR-tiivistelmät.",

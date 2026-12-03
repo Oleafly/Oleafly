@@ -21,7 +21,6 @@ use oleafly_research::test_support::FakeHost;
 use oleafly_sandbox::process::identity::ProcessIdentity;
 use serde_json::json;
 use tokio::sync::mpsc;
-use zeroize::Zeroizing;
 
 use super::*;
 
@@ -1556,30 +1555,4 @@ fn acp_event_mapping_matches() {
         assert_eq!(app, cli, "{kind}");
     }
     assert_eq!(app_outcome, cli_outcome);
-}
-
-#[test]
-fn search_key_order_matches() {
-    let cases: [&[(&str, &str)]; 5] = [
-        &[],
-        &[("serper", "serper-key"), ("tavily", "tavily-key")],
-        &[("brave-search", "   "), ("serper", "serper-key")],
-        &[("brave-search", " brave-key "), ("tavily", "tavily-key")],
-        &[("openalex-api-key", "other-key")],
-    ];
-    for case in cases {
-        let app: HashMap<String, String> = case
-            .iter()
-            .map(|(name, value)| (name.to_string(), value.to_string()))
-            .collect();
-        let cli: BTreeMap<String, Zeroizing<String>> = case
-            .iter()
-            .map(|(name, value)| (name.to_string(), Zeroizing::new(value.to_string())))
-            .collect();
-        assert_eq!(
-            crate::agent::web::search_key_from(&app),
-            oleafly_cli::agent::desktop_config::search_key_from(&cli),
-            "{case:?}"
-        );
-    }
 }

@@ -31,6 +31,9 @@ vi.mock("@/components/settings/CitationSearchIntegrationSection", () => ({
     <div data-testid="citation-search-settings-stub" />
   ),
 }));
+vi.mock("@/components/settings/WebSearchIntegrationSection", () => ({
+  WebSearchIntegrationSection: () => <div data-testid="web-search-settings-stub" />,
+}));
 
 const mockInvoke = vi.mocked(invoke);
 
@@ -73,6 +76,9 @@ describe("IntegrationsSection", () => {
     expect(
       screen.getByTestId("citation-search-settings-stub"),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: enSettings.webSearch.title }));
+    expect(screen.getByTestId("web-search-settings-stub")).toBeInTheDocument();
+    expect(screen.queryByTestId("citation-search-settings-stub")).toBeNull();
     await user.click(screen.getByRole("tab", { name: "Oleafly MCP" }));
     expect(
       await screen.findByRole("heading", { name: enSettings.mcp.section.title }),
@@ -81,7 +87,7 @@ describe("IntegrationsSection", () => {
       screen.getByRole("switch", { name: enSettings.mcp.section.enable.ariaLabel }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: enSettings.gitHosting.title }));
+    await user.click(screen.getByRole("tab", { name: "Git" }));
     await user.click(screen.getByRole("tab", { name: "Oleafly MCP" }));
     expect(
       mockInvoke.mock.calls.filter(([command]) => command === "get_config"),
@@ -101,6 +107,11 @@ describe("IntegrationsSection", () => {
     expect(
       screen.getByTestId("citation-search-settings-stub"),
     ).toBeInTheDocument();
+    expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
+
+    useSettingsStore.setState({ settingsScrollTarget: "web-search" });
+    rerender(<IntegrationsSection />);
+    expect(screen.getByTestId("web-search-settings-stub")).toBeInTheDocument();
     expect(useSettingsStore.getState().settingsScrollTarget).toBeNull();
 
     useSettingsStore.setState({ settingsScrollTarget: "git-hosting" });

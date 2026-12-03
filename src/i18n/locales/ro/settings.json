@@ -1359,18 +1359,10 @@
       "saveEmail": "Salvează adresa de e-mail",
       "saveKey": "Salvează cheia"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Opțional. Permite asistentului să caute pe web când furnizorul lui nu are propria căutare.",
-      "keyLabel": "Cheie Brave Search API",
-      "keyRemoveFailed": "Cheia Brave Search API nu a putut fi eliminată.",
-      "keyRemoved": "Cheia Brave Search API a fost eliminată",
-      "keySaveFailed": "Cheia Brave Search API nu a putut fi salvată.",
-      "keySaved": "Cheia Brave Search API a fost salvată"
-    },
     "connected": "Conectat",
     "description": "Gestionează credențialele folosite de sursele de căutare științifică.",
     "keyFree": {
+      "about": "Despre sursele fără credențiale",
       "description": "Aceste surse sunt disponibile fără cheie API.",
       "title": "Surse fără credențiale"
     },
@@ -1400,24 +1392,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Opțional. Activează sursa Google Scholar din Căutarea de citări, prin Serper. Fără o cheie, acea sursă este sărită atunci când o selectezi.",
+      "hint": "Opțional. Activează sursa Google Scholar din Căutarea de citări, prin Serper. Fără o cheie, acea sursă este sărită atunci când o selectezi. Aceeași cheie îi permite și asistentului să caute pe web.",
       "keyLabel": "Cheie API Serper",
       "keyRemoveFailed": "Cheia API Serper nu a putut fi eliminată.",
       "keyRemoved": "Cheia API Serper a fost eliminată",
       "keySaveFailed": "Cheia API Serper nu a putut fi salvată.",
       "keySaved": "Cheia API Serper a fost salvată"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Opțional. Permite asistentului să caute pe web când furnizorul lui nu are propria căutare.",
-      "keyLabel": "Cheie Tavily API",
-      "keyRemoveFailed": "Cheia Tavily API nu a putut fi eliminată.",
-      "keyRemoved": "Cheia Tavily API a fost eliminată",
-      "keySaveFailed": "Cheia Tavily API nu a putut fi salvată.",
-      "keySaved": "Cheia Tavily API a fost salvată"
-    },
-    "title": "Căutare de citări",
-    "webSearchOrder": "Pentru căutarea pe web, asistentul folosește întâi Brave, apoi Tavily, apoi Serper."
+    "title": "Citări"
   },
   "cite": {
     "apa": "Aceeași referință în stil APA se află în spatele opțiunii Cite this repository de pe GitHub",
@@ -3161,5 +3143,19 @@
         "notPlace": "Nu s-ar declanșa {{place}}. Setarea Context nu permite."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automat",
+    "description": "Permite asistentului să caute pe web când furnizorul lui nu are propria căutare.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "Cheie {{name}} API",
+    "keyRemoveFailed": "Cheia {{name}} API nu a putut fi eliminată.",
+    "keyRemoved": "Cheia {{name}} API a fost eliminată",
+    "keySaveFailed": "Cheia {{name}} API nu a putut fi salvată.",
+    "keySaved": "Cheia {{name}} API a fost salvată",
+    "providerDescription": "Automat folosește prima cheie salvată în această ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Furnizor pentru căutarea pe web",
+    "providerSaveFailed": "Furnizorul pentru căutarea pe web nu a putut fi schimbat.",
+    "title": "Căutare pe web"
   }
 }

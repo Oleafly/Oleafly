@@ -58,6 +58,7 @@ vi.mock("@lobehub/icons", () => {
     Volcengine: stub(),
     Brave: stub(),
     Tavily: stub(),
+    Exa: stub(),
     MCP: stub(),
     Browserless: stub(),
   };

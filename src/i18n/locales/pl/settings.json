@@ -1367,18 +1367,10 @@
       "saveEmail": "Zapisz adres e-mail",
       "saveKey": "Zapisz klucz"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Opcjonalnie. Pozwala asystentowi szukać w sieci, gdy jego dostawca nie ma własnego wyszukiwania.",
-      "keyLabel": "Klucz Brave Search API",
-      "keyRemoveFailed": "Nie udało się usunąć klucza Brave Search API.",
-      "keyRemoved": "Usunięto klucz Brave Search API",
-      "keySaveFailed": "Nie udało się zapisać klucza Brave Search API.",
-      "keySaved": "Zapisano klucz Brave Search API"
-    },
     "connected": "Połączono",
     "description": "Zarządzaj poświadczeniami używanymi przez naukowe źródła wyszukiwania.",
     "keyFree": {
+      "about": "Informacje o źródłach bez poświadczeń",
       "description": "Te źródła są dostępne bez klucza API.",
       "title": "Źródła bez poświadczeń"
     },
@@ -1408,24 +1400,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Opcjonalne. Włącza źródło Google Scholar w wyszukiwaniu cytowań przez Serper. Bez klucza to źródło jest pomijane, nawet gdy jest wybrane.",
+      "hint": "Opcjonalne. Włącza źródło Google Scholar w wyszukiwaniu cytowań przez Serper. Bez klucza to źródło jest pomijane, nawet gdy jest wybrane. Ten sam klucz pozwala też asystentowi szukać w sieci.",
       "keyLabel": "Klucz API Serper",
       "keyRemoveFailed": "Nie udało się usunąć klucza API Serper.",
       "keyRemoved": "Usunięto klucz API Serper",
       "keySaveFailed": "Nie udało się zapisać klucza API Serper.",
       "keySaved": "Zapisano klucz API Serper"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Opcjonalnie. Pozwala asystentowi szukać w sieci, gdy jego dostawca nie ma własnego wyszukiwania.",
-      "keyLabel": "Klucz Tavily API",
-      "keyRemoveFailed": "Nie udało się usunąć klucza Tavily API.",
-      "keyRemoved": "Usunięto klucz Tavily API",
-      "keySaveFailed": "Nie udało się zapisać klucza Tavily API.",
-      "keySaved": "Zapisano klucz Tavily API"
-    },
-    "title": "Wyszukiwanie cytowań",
-    "webSearchOrder": "Do wyszukiwania w sieci asystent używa najpierw Brave, potem Tavily, a potem Serper."
+    "title": "Cytowania"
   },
   "cite": {
     "apa": "To samo odwołanie w stylu APA znajdziesz pod Cite this repository w GitHub",
@@ -3191,5 +3173,19 @@
         "notPlace": "Nie zadziała {{place}}. Ustawienie „Gdzie” na to nie pozwala."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatycznie",
+    "description": "Pozwala asystentowi szukać w sieci, gdy jego dostawca nie ma własnego wyszukiwania.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "Klucz {{name}} API",
+    "keyRemoveFailed": "Nie udało się usunąć klucza {{name}} API.",
+    "keyRemoved": "Usunięto klucz {{name}} API",
+    "keySaveFailed": "Nie udało się zapisać klucza {{name}} API.",
+    "keySaved": "Zapisano klucz {{name}} API",
+    "providerDescription": "Automatycznie używany jest pierwszy zapisany klucz w tej kolejności: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Dostawca wyszukiwania w sieci",
+    "providerSaveFailed": "Nie udało się zmienić dostawcy wyszukiwania w sieci.",
+    "title": "Wyszukiwanie w sieci"
   }
 }

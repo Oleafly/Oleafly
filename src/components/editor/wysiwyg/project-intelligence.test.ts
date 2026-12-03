@@ -405,6 +405,12 @@ describe("visual project intelligence in richer documents", () => {
     expect(mocks.showLookupResult).toHaveBeenCalledWith("No definition found for “missing”.");
   });
 
+  it.each(["paper.qmd", "analysis/report.Rmd"])("marks references in %s like Markdown", (path) => {
+    mocks.current.mockReturnValue({ path, snapshot: RICH });
+    const editor = mountRich();
+    expect(chip(editor, "dup").className).toContain("is-duplicate");
+  });
+
   it("decorates nothing for files the visual mode cannot analyse", () => {
     mocks.current.mockReturnValue({ path: "main.typ", snapshot: RICH });
     const editor = mountRich();

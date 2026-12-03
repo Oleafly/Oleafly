@@ -1837,6 +1837,9 @@ export const connectorKeySaved = (connectorId: string) =>
   invoke<boolean>("connector_key_saved", { connectorId });
 export const setConnectorKey = (connectorId: string, value: string) =>
   invoke<void>("set_connector_key", { connectorId, value });
+export const webSearchProvider = () => invoke<string | null>("web_search_provider");
+export const setWebSearchProvider = (provider: string | null) =>
+  invoke<void>("set_web_search_provider", { provider });
 export const zoteroVerify = (userId: string, apiKey: string) =>
   invoke<ZoteroAccount>("zotero_verify", { userId, apiKey });
 export const zoteroLibraryBibtex = () =>

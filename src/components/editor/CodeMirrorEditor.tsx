@@ -3,6 +3,7 @@ import { aiCompletionExtension } from "@/lib/ai-completion";
 import { functionKeyTextInput } from "@/lib/function-key-text";
 import { collabDocumentSession } from "@/lib/collab-live-bridge";
 import { activeFileReadOnly, useActiveFileReadOnly } from "@/lib/read-only-files";
+import { isMarkdownPath } from "@/lib/wysiwyg-mode";
 import { useEffect } from "react";
 import type { Extension } from "@codemirror/state";
 import type { KeyBinding } from "@codemirror/view";
@@ -380,7 +381,7 @@ export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean 
           return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
         }
         if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
-        return /\.(?:md|markdown|qmd|rmd)$/i.test(path)
+        return isMarkdownPath(path)
           ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
           : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
       }}

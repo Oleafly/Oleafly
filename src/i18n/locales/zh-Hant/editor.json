@@ -1194,6 +1194,7 @@
         "environment": "{{environment}} 環境",
         "command": "\\{{command}} 指令",
         "latexSource": "LaTeX 原始碼",
+        "markdownSource": "Markdown 原始碼",
         "html": "HTML",
         "maketitlePreview": "由文件標題與作者中繼資料產生。",
         "figurePreserved": "已完整保留圖片的原始碼。",

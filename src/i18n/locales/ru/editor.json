@@ -1239,6 +1239,7 @@
         "environment": "Окружение {{environment}}",
         "command": "Команда \\{{command}}",
         "latexSource": "Исходник LaTeX",
+        "markdownSource": "Исходник Markdown",
         "html": "HTML",
         "maketitlePreview": "Построено по заголовку документа и метаданным авторов.",
         "figurePreserved": "Точный исходник рисунка сохранён.",

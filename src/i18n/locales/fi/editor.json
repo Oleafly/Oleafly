@@ -1209,6 +1209,7 @@
         "environment": "{{environment}}-ympäristö",
         "command": "\\{{command}}-komento",
         "latexSource": "LaTeX-lähdekoodi",
+        "markdownSource": "Markdown-lähdekoodi",
         "html": "HTML",
         "maketitlePreview": "Muodostettu dokumentin otsikosta ja tekijätiedoista.",
         "figurePreserved": "Kuvan alkuperäinen lähdekoodi säilytetty.",

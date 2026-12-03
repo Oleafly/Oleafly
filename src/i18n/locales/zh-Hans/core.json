@@ -304,7 +304,7 @@
   "literatureSources": {
     "arxiv": "收录超过 240 万篇预印本，涵盖物理学、数学、计算机科学、定量生物学及相关领域。",
     "crossref": "DOI 注册机构，提供超过 1.5 亿项研究成果的元数据。",
-    "googleScholar": "通过 Serper 获取 Google Scholar 搜索结果。需要在“设置 → 集成 → 引用搜索”中配置 Serper API 密钥。",
+    "googleScholar": "通过 Serper 获取 Google Scholar 搜索结果。需要在“设置 → 集成 → 引用”中配置 Serper API 密钥。",
     "openalex": "涵盖学术成果、作者、来源、机构、主题、出版商和资助机构的开放目录。",
     "pubmed": "收录生物医学与生命科学文献的超过 4000 万条引用和摘要，包含 MEDLINE。",
     "semanticScholar": "提供引文图谱、高影响力引用数据和 TLDR 摘要的学术索引。",

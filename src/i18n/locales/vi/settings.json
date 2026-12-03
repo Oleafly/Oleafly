@@ -1343,18 +1343,10 @@
       "saveEmail": "Lưu email",
       "saveKey": "Lưu khoá"
     },
-    "braveSearch": {
-      "docsLink": "API Brave Search",
-      "hint": "Tuỳ chọn. Cho phép trợ lý tìm kiếm web khi nhà cung cấp của nó không có công cụ tìm kiếm riêng.",
-      "keyLabel": "Khoá API Brave Search",
-      "keyRemoveFailed": "Không thể gỡ khoá API Brave Search.",
-      "keyRemoved": "Đã gỡ khoá API Brave Search",
-      "keySaveFailed": "Không thể lưu khoá API Brave Search.",
-      "keySaved": "Đã lưu khoá API Brave Search"
-    },
     "connected": "Đã kết nối",
     "description": "Quản lý thông tin xác thực dùng cho các nguồn tìm kiếm học thuật.",
     "keyFree": {
+      "about": "Giới thiệu nguồn không cần thông tin xác thực",
       "description": "Các nguồn này dùng được mà không cần khoá API.",
       "title": "Nguồn không cần thông tin xác thực"
     },
@@ -1384,24 +1376,14 @@
     },
     "serper": {
       "docsLink": "API Serper",
-      "hint": "Tuỳ chọn. Bật nguồn Google Scholar trong Tìm trích dẫn qua Serper. Nếu không có khoá, nguồn đó sẽ bị bỏ qua khi được chọn.",
+      "hint": "Tuỳ chọn. Bật nguồn Google Scholar trong Tìm trích dẫn qua Serper. Nếu không có khoá, nguồn đó sẽ bị bỏ qua khi được chọn. Cùng khoá này cũng cho phép trợ lý tìm kiếm web.",
       "keyLabel": "Khoá API Serper",
       "keyRemoveFailed": "Không thể gỡ khoá API Serper.",
       "keyRemoved": "Đã gỡ khoá API Serper",
       "keySaveFailed": "Không thể lưu khoá API Serper.",
       "keySaved": "Đã lưu khoá API Serper"
     },
-    "tavily": {
-      "docsLink": "API Tavily",
-      "hint": "Tuỳ chọn. Cho phép trợ lý tìm kiếm web khi nhà cung cấp của nó không có công cụ tìm kiếm riêng.",
-      "keyLabel": "Khoá API Tavily",
-      "keyRemoveFailed": "Không thể gỡ khoá API Tavily.",
-      "keyRemoved": "Đã gỡ khoá API Tavily",
-      "keySaveFailed": "Không thể lưu khoá API Tavily.",
-      "keySaved": "Đã lưu khoá API Tavily"
-    },
-    "title": "Tìm trích dẫn",
-    "webSearchOrder": "Khi tìm kiếm web, trợ lý dùng Brave trước, rồi Tavily, rồi Serper."
+    "title": "Trích dẫn"
   },
   "cite": {
     "apa": "Cùng tài liệu tham khảo đó theo APA nằm sau Cite this repository trên GitHub",
@@ -3101,5 +3083,19 @@
         "notPlace": "Sẽ không kích hoạt {{place}}. Thiết lập Vị trí không cho phép."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Tự động",
+    "description": "Cho phép trợ lý tìm kiếm web khi nhà cung cấp của nó không có công cụ tìm kiếm riêng.",
+    "docsLink": "API {{name}}",
+    "keyLabel": "Khoá API {{name}}",
+    "keyRemoveFailed": "Không thể gỡ khoá API {{name}}.",
+    "keyRemoved": "Đã gỡ khoá API {{name}}",
+    "keySaveFailed": "Không thể lưu khoá API {{name}}.",
+    "keySaved": "Đã lưu khoá API {{name}}",
+    "providerDescription": "Tự động sẽ dùng khoá đã lưu đầu tiên theo thứ tự này: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Nhà cung cấp tìm kiếm web",
+    "providerSaveFailed": "Không thể đổi nhà cung cấp tìm kiếm web.",
+    "title": "Tìm kiếm web"
   }
 }

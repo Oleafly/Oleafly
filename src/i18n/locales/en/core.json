@@ -309,7 +309,7 @@
   "literatureSources": {
     "arxiv": "More than 2.4 million preprints in physics, mathematics, computer science, quantitative biology, and related fields.",
     "crossref": "The DOI registry with metadata for more than 150 million research outputs.",
-    "googleScholar": "Google Scholar results via Serper. Requires a Serper API key under Settings → Integrations → Citation Search.",
+    "googleScholar": "Google Scholar results via Serper. Requires a Serper API key under Settings → Integrations → Citations.",
     "openalex": "An open catalog of scholarly works, authors, sources, institutions, topics, publishers, and funders.",
     "pubmed": "More than 40 million citations and abstracts from biomedical and life sciences literature, including MEDLINE.",
     "semanticScholar": "A scholarly index with citation graphs, influential citation data, and TLDR summaries.",

@@ -5,7 +5,7 @@ import { useSettingsStore } from "@/store/settings";
 function openSearchKeySettings() {
   const settings = useSettingsStore.getState();
   settings.setSettingsInitialSection("integrations");
-  settings.setSettingsScrollTarget("citation-search");
+  settings.setSettingsScrollTarget("web-search");
   settings.setSettingsOpen(true);
 }
 

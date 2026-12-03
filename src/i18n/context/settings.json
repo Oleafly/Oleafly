@@ -391,9 +391,6 @@
     }
   },
   "citations": {
-    "braveSearch": {
-      "docsLink": "Link text. Brave Search API is a product name, keep it unchanged."
-    },
     "connected": "Badge showing that a credential is stored for this search source.",
     "openAlex": {
       "emailPlaceholder": "A literal example address. Keep you@example.com unchanged."
@@ -401,10 +398,7 @@
     "serper": {
       "docsLink": "Link text. Serper is a product name, keep it unchanged."
     },
-    "tavily": {
-      "docsLink": "Link text. Tavily is a product name, keep it unchanged."
-    },
-    "title": "Name of the Oleafly feature that searches scholarly databases."
+    "title": "Name of the Settings tab that holds the keys for scholarly citation sources."
   },
   "cite": {
     "apa": "Link text. Cite this repository is the name of a GitHub feature, keep it recognizable.",
@@ -747,5 +741,10 @@
       "openLog": "Button that shows the helper's log file in the file manager.",
       "statusFailed": "Error in the Background tasks card when the helper's state could not be read; a Retry button follows"
     }
+  },
+  "webSearch": {
+    "automatic": "Option in the web search provider list. Oleafly then uses the first saved key.",
+    "docsLink": "Link text. {{name}} is a product name such as Tavily or Brave Search. Keep the placeholder.",
+    "providerDescription": "Brave, Tavily, Serper, Keenable, Exa, Perplexity and Parallel are product names, keep them unchanged."
   }
 }

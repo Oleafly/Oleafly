@@ -1351,18 +1351,10 @@
       "saveEmail": "Tallenna sähköpostiosoite",
       "saveKey": "Tallenna avain"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Valinnainen. Antaa avustajan hakea verkosta, kun sen palvelulla ei ole omaa hakua.",
-      "keyLabel": "Brave Search API -avain",
-      "keyRemoveFailed": "Brave Search API -avainta ei voitu poistaa.",
-      "keyRemoved": "Brave Search API -avain poistettiin",
-      "keySaveFailed": "Brave Search API -avainta ei voitu tallentaa.",
-      "keySaved": "Brave Search API -avain tallennettiin"
-    },
     "connected": "Yhdistetty",
     "description": "Hallitse tunnistetietoja, joita tieteelliset hakulähteet käyttävät.",
     "keyFree": {
+      "about": "Tietoa lähteistä ilman tunnistetietoja",
       "description": "Nämä lähteet ovat käytettävissä ilman API-avainta.",
       "title": "Lähteet ilman tunnistetietoja"
     },
@@ -1392,24 +1384,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Valinnainen. Ottaa käyttöön Google Scholar -lähteen viitehaussa Serperin kautta. Ilman avainta tuo lähde ohitetaan, vaikka se olisi valittu.",
+      "hint": "Valinnainen. Ottaa käyttöön Google Scholar -lähteen viitehaussa Serperin kautta. Ilman avainta tuo lähde ohitetaan, vaikka se olisi valittu. Sama avain antaa avustajan myös hakea verkosta.",
       "keyLabel": "Serperin API-avain",
       "keyRemoveFailed": "Serperin API-avainta ei voitu poistaa.",
       "keyRemoved": "Serperin API-avain poistettiin",
       "keySaveFailed": "Serperin API-avainta ei voitu tallentaa.",
       "keySaved": "Serperin API-avain tallennettiin"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Valinnainen. Antaa avustajan hakea verkosta, kun sen palvelulla ei ole omaa hakua.",
-      "keyLabel": "Tavily API -avain",
-      "keyRemoveFailed": "Tavily API -avainta ei voitu poistaa.",
-      "keyRemoved": "Tavily API -avain poistettiin",
-      "keySaveFailed": "Tavily API -avainta ei voitu tallentaa.",
-      "keySaved": "Tavily API -avain tallennettiin"
-    },
-    "title": "Viitehaku",
-    "webSearchOrder": "Verkkohaussa avustaja käyttää ensin Brave-palvelua, sitten Tavily-palvelua ja sitten Serper-palvelua."
+    "title": "Viittaukset"
   },
   "cite": {
     "apa": "Sama viite APA-muodossa on GitHubissa kohdan Cite this repository takana",
@@ -3131,5 +3113,19 @@
         "notPlace": "Ei laukeaisi {{place}}. Sijainti-asetus ei salli sitä."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automaattinen",
+    "description": "Antaa avustajan hakea verkosta, kun sen palvelulla ei ole omaa hakua.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API -avain",
+    "keyRemoveFailed": "{{name}} API -avainta ei voitu poistaa.",
+    "keyRemoved": "{{name}} API -avain poistettiin",
+    "keySaveFailed": "{{name}} API -avainta ei voitu tallentaa.",
+    "keySaved": "{{name}} API -avain tallennettiin",
+    "providerDescription": "Automaattinen käyttää ensimmäistä tallennettua avainta tässä järjestyksessä: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Verkkohaun palvelu",
+    "providerSaveFailed": "Verkkohaun palvelua ei voitu vaihtaa.",
+    "title": "Verkkohaku"
   }
 }

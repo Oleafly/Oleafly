@@ -23,7 +23,8 @@ describe("wysiwyg-mode", () => {
     expect(viewKind("refs.bib")).toBe("bib");
     expect(viewKind("data/runs.tsv")).toBe("sheet");
     expect(viewKind("README.markdown")).toBe("markdown");
-    expect(viewKind("report.qmd")).toBe("source");
+    expect(viewKind("report.qmd")).toBe("markdown");
+    expect(viewKind("analysis/notes.Rmd")).toBe("markdown");
     expect(viewKind("main.typ")).toBe("source");
     expect(sourcePreviewKind(null)).toBeNull();
     expect(sourcePreviewKind("main.tex")).toBeNull();

@@ -1343,18 +1343,10 @@
       "saveEmail": "儲存電子郵件",
       "saveKey": "儲存金鑰"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "選用。當助理的供應商沒有自己的搜尋功能時，讓助理搜尋網頁。",
-      "keyLabel": "Brave Search API 金鑰",
-      "keyRemoveFailed": "無法移除 Brave Search API 金鑰。",
-      "keyRemoved": "Brave Search API 金鑰已移除",
-      "keySaveFailed": "無法儲存 Brave Search API 金鑰。",
-      "keySaved": "Brave Search API 金鑰已儲存"
-    },
     "connected": "已連線",
     "description": "管理學術搜尋來源使用的憑證。",
     "keyFree": {
+      "about": "關於不需憑證的來源",
       "description": "這些來源不需要 API 金鑰即可使用。",
       "title": "不需憑證的來源"
     },
@@ -1384,24 +1376,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "選填。透過 Serper 在引用搜尋中啟用 Google Scholar 來源。沒有金鑰時，即使選取該來源也會略過。",
+      "hint": "選填。透過 Serper 在引用搜尋中啟用 Google Scholar 來源。沒有金鑰時，即使選取該來源也會略過。同一個金鑰也能讓助理搜尋網頁。",
       "keyLabel": "Serper API 金鑰",
       "keyRemoveFailed": "無法移除 Serper API 金鑰。",
       "keyRemoved": "Serper API 金鑰已移除",
       "keySaveFailed": "無法儲存 Serper API 金鑰。",
       "keySaved": "Serper API 金鑰已儲存"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "選用。當助理的供應商沒有自己的搜尋功能時，讓助理搜尋網頁。",
-      "keyLabel": "Tavily API 金鑰",
-      "keyRemoveFailed": "無法移除 Tavily API 金鑰。",
-      "keyRemoved": "Tavily API 金鑰已移除",
-      "keySaveFailed": "無法儲存 Tavily API 金鑰。",
-      "keySaved": "Tavily API 金鑰已儲存"
-    },
-    "title": "引用搜尋",
-    "webSearchOrder": "進行網頁搜尋時，助理會依序使用 Brave、Tavily 和 Serper。"
+    "title": "引用"
   },
   "cite": {
     "apa": "同一筆參考文獻的 APA 格式，放在 GitHub 的 Cite this repository 裡",
@@ -3101,5 +3083,19 @@
         "notPlace": "{{place}}不會觸發。「適用範圍」設定不允許。"
       }
     }
+  },
+  "webSearch": {
+    "automatic": "自動",
+    "description": "當助理的供應商沒有自己的搜尋功能時，讓助理搜尋網頁。",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API 金鑰",
+    "keyRemoveFailed": "無法移除 {{name}} API 金鑰。",
+    "keyRemoved": "{{name}} API 金鑰已移除",
+    "keySaveFailed": "無法儲存 {{name}} API 金鑰。",
+    "keySaved": "{{name}} API 金鑰已儲存",
+    "providerDescription": "自動模式會依 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel 的順序使用第一個已儲存的金鑰。",
+    "providerLabel": "網頁搜尋供應商",
+    "providerSaveFailed": "無法變更網頁搜尋供應商。",
+    "title": "網頁搜尋"
   }
 }

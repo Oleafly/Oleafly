@@ -13,7 +13,7 @@ use oleafly_agent::{
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use super::desktop_config::{self, search_key_from, secret_values, DesktopConfig};
+use super::desktop_config::{self, secret_values, DesktopConfig};
 use super::events::RunEvent;
 use super::mcp::{McpHub, McpSelection};
 use super::policy::{policy, AllowSet, PolicyRequest, RunPolicy, WriteMode};
@@ -1043,12 +1043,12 @@ fn with_web_tools(
     config: &DesktopConfig,
     run_tools: ToolRunner,
 ) -> ToolRunner {
-    let key = search_key_from(&config.connector);
+    let key = config.search_key();
     let has_key = key.is_some();
     if add_local_web_tools(completion, resolved, has_key) {
         ctx.warn(
             "agent.web_search_unavailable",
-            "Web search needs a Brave, Tavily or Serper key in Oleafly's settings, so this run only reads pages.",
+            "Web search needs a search key in Oleafly's settings, on the Web search tab under Integrations, so this run only reads pages.",
         );
     }
     match WebToolContext::new(key, &web_user_agent()) {
