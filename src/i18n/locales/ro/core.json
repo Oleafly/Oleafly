@@ -314,7 +314,7 @@
   "literatureSources": {
     "arxiv": "Peste 2,4 milioane de preprinturi din fizică, matematică, informatică, biologie cantitativă și domenii înrudite.",
     "crossref": "Registrul DOI, cu metadate pentru peste 150 de milioane de rezultate ale cercetării.",
-    "googleScholar": "Rezultate Google Scholar prin Serper. Necesită o cheie API Serper în Setări → Integrări → Căutare de citări.",
+    "googleScholar": "Rezultate Google Scholar prin Serper. Necesită o cheie API Serper în Setări → Integrări → Citări.",
     "openalex": "Un catalog deschis de lucrări științifice, autori, surse, instituții, subiecte, editori și finanțatori.",
     "pubmed": "Peste 40 de milioane de citări și rezumate din literatura biomedicală și din științele vieții, inclusiv MEDLINE.",
     "semanticScholar": "Un index științific cu grafuri de citare, date despre citările influente și rezumate TLDR.",

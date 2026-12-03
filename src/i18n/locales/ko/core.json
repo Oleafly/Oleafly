@@ -304,7 +304,7 @@
   "literatureSources": {
     "arxiv": "물리학, 수학, 전산학, 계량생물학 및 관련 분야의 프리프린트 240만 편 이상.",
     "crossref": "1억 5천만 건이 넘는 연구 성과의 메타데이터를 담은 DOI 등록 기관.",
-    "googleScholar": "Serper를 거친 Google Scholar 결과입니다. 설정 → 연동 → 인용 검색에서 Serper API 키가 필요합니다.",
+    "googleScholar": "Serper를 거친 Google Scholar 결과입니다. 설정 → 연동 → 인용에서 Serper API 키가 필요합니다.",
     "openalex": "학술 저작물, 저자, 출처, 기관, 주제, 출판사, 후원 기관을 담은 공개 목록.",
     "pubmed": "MEDLINE을 포함한 생의학 및 생명과학 문헌의 인용 정보와 초록 4천만 건 이상.",
     "semanticScholar": "인용 그래프, 영향력 있는 인용 데이터, TLDR 요약을 제공하는 학술 색인.",

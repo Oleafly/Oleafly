@@ -1367,18 +1367,10 @@
       "saveEmail": "Uložit e-mail",
       "saveKey": "Uložit klíč"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Volitelné. Umožní asistentovi hledat na webu, když jeho poskytovatel nemá vlastní vyhledávání.",
-      "keyLabel": "Klíč Brave Search API",
-      "keyRemoveFailed": "Klíč Brave Search API se nepodařilo odebrat.",
-      "keyRemoved": "Klíč Brave Search API byl odebrán",
-      "keySaveFailed": "Klíč Brave Search API se nepodařilo uložit.",
-      "keySaved": "Klíč Brave Search API byl uložen"
-    },
     "connected": "Připojeno",
     "description": "Spravujte přihlašovací údaje používané odbornými vyhledávacími zdroji.",
     "keyFree": {
+      "about": "O zdrojích bez přihlašovacích údajů",
       "description": "Tyto zdroje jsou k dispozici bez klíče API.",
       "title": "Zdroje bez přihlašovacích údajů"
     },
@@ -1408,24 +1400,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "Volitelné. Zpřístupní zdroj Google Scholar ve Vyhledávání citací přes Serper. Bez klíče se tento zdroj při výběru přeskočí.",
+      "hint": "Volitelné. Zpřístupní zdroj Google Scholar ve Vyhledávání citací přes Serper. Bez klíče se tento zdroj při výběru přeskočí. Stejný klíč také umožní asistentovi hledat na webu.",
       "keyLabel": "Klíč API pro Serper",
       "keyRemoveFailed": "Klíč API pro Serper se nepodařilo odebrat.",
       "keyRemoved": "Klíč API pro Serper byl odebrán",
       "keySaveFailed": "Klíč API pro Serper se nepodařilo uložit.",
       "keySaved": "Klíč API pro Serper byl uložen"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Volitelné. Umožní asistentovi hledat na webu, když jeho poskytovatel nemá vlastní vyhledávání.",
-      "keyLabel": "Klíč Tavily API",
-      "keyRemoveFailed": "Klíč Tavily API se nepodařilo odebrat.",
-      "keyRemoved": "Klíč Tavily API byl odebrán",
-      "keySaveFailed": "Klíč Tavily API se nepodařilo uložit.",
-      "keySaved": "Klíč Tavily API byl uložen"
-    },
-    "title": "Vyhledávání citací",
-    "webSearchOrder": "Pro vyhledávání na webu asistent používá nejdřív Brave, pak Tavily a pak Serper."
+    "title": "Citace"
   },
   "cite": {
     "apa": "Tutéž referenci ve stylu APA najdete pod Cite this repository na GitHubu",
@@ -3191,5 +3173,19 @@
         "notPlace": "Nespustí se {{place}}. Nastavení „Kde“ to nedovoluje."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automaticky",
+    "description": "Umožní asistentovi hledat na webu, když jeho poskytovatel nemá vlastní vyhledávání.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "Klíč {{name}} API",
+    "keyRemoveFailed": "Klíč {{name}} API se nepodařilo odebrat.",
+    "keyRemoved": "Klíč {{name}} API byl odebrán",
+    "keySaveFailed": "Klíč {{name}} API se nepodařilo uložit.",
+    "keySaved": "Klíč {{name}} API byl uložen",
+    "providerDescription": "Automaticky se použije první uložený klíč v tomto pořadí: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Poskytovatel vyhledávání na webu",
+    "providerSaveFailed": "Poskytovatele vyhledávání na webu se nepodařilo změnit.",
+    "title": "Vyhledávání na webu"
   }
 }

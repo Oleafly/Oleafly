@@ -4,7 +4,6 @@ import type {
   AgentUsage,
   EffortLevel,
   ProviderCredit,
-  WebSupport,
   WebToggle,
 } from "@oleafly/ai-core";
 
@@ -378,12 +377,6 @@ export async function providerCredit(providerId: string): Promise<ProviderCredit
     return null;
   }
 }
-
-export const agentWebSupport = (providerId?: string, modelId?: string) =>
-  invoke<WebSupport>("agent_web_support", {
-    providerId: providerId ?? null,
-    modelId: modelId ?? null,
-  });
 
 export const agentThreadClaimPrewarmed = (projectId: string) =>
   invoke<string | null>("agent_thread_claim_prewarmed", { projectId });

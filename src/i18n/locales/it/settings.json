@@ -1359,18 +1359,10 @@
       "saveEmail": "Salva l'email",
       "saveKey": "Salva la chiave"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "Facoltativo. Permette all'assistente di cercare sul web quando il suo provider non ha una ricerca propria.",
-      "keyLabel": "Chiave Brave Search API",
-      "keyRemoveFailed": "Impossibile rimuovere la chiave Brave Search API.",
-      "keyRemoved": "Chiave Brave Search API rimossa",
-      "keySaveFailed": "Impossibile salvare la chiave Brave Search API.",
-      "keySaved": "Chiave Brave Search API salvata"
-    },
     "connected": "Collegato",
     "description": "Gestisci le credenziali usate dalle fonti di ricerca scientifica.",
     "keyFree": {
+      "about": "Informazioni sulle fonti senza credenziali",
       "description": "Queste fonti sono disponibili senza chiave API.",
       "title": "Fonti senza credenziali"
     },
@@ -1400,24 +1392,14 @@
     },
     "serper": {
       "docsLink": "API di Serper",
-      "hint": "Facoltativa. Abilita la fonte Google Scholar nella ricerca di citazioni tramite Serper. Senza chiave, quella fonte viene saltata anche se selezionata.",
+      "hint": "Facoltativa. Abilita la fonte Google Scholar nella ricerca di citazioni tramite Serper. Senza chiave, quella fonte viene saltata anche se selezionata. La stessa chiave permette anche all'assistente di cercare sul web.",
       "keyLabel": "Chiave API di Serper",
       "keyRemoveFailed": "Non è stato possibile rimuovere la chiave API di Serper.",
       "keyRemoved": "Chiave API di Serper rimossa",
       "keySaveFailed": "Non è stato possibile salvare la chiave API di Serper.",
       "keySaved": "Chiave API di Serper salvata"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "Facoltativo. Permette all'assistente di cercare sul web quando il suo provider non ha una ricerca propria.",
-      "keyLabel": "Chiave Tavily API",
-      "keyRemoveFailed": "Impossibile rimuovere la chiave Tavily API.",
-      "keyRemoved": "Chiave Tavily API rimossa",
-      "keySaveFailed": "Impossibile salvare la chiave Tavily API.",
-      "keySaved": "Chiave Tavily API salvata"
-    },
-    "title": "Ricerca citazioni",
-    "webSearchOrder": "Per la ricerca web l'assistente usa prima Brave, poi Tavily, poi Serper."
+    "title": "Citazioni"
   },
   "cite": {
     "apa": "Lo stesso riferimento in APA si trova sotto Cite this repository su GitHub",
@@ -3161,5 +3143,19 @@
         "notPlace": "Non si attiverebbe {{place}}. L'impostazione Contesto non lo consente."
       }
     }
+  },
+  "webSearch": {
+    "automatic": "Automatico",
+    "description": "Permette all'assistente di cercare sul web quando il suo provider non ha una ricerca propria.",
+    "docsLink": "{{name}} API",
+    "keyLabel": "Chiave {{name}} API",
+    "keyRemoveFailed": "Impossibile rimuovere la chiave {{name}} API.",
+    "keyRemoved": "Chiave {{name}} API rimossa",
+    "keySaveFailed": "Impossibile salvare la chiave {{name}} API.",
+    "keySaved": "Chiave {{name}} API salvata",
+    "providerDescription": "Automatico usa la prima chiave salvata in questo ordine: Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel.",
+    "providerLabel": "Provider della ricerca web",
+    "providerSaveFailed": "Impossibile cambiare il provider della ricerca web.",
+    "title": "Ricerca web"
   }
 }

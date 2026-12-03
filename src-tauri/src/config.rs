@@ -241,6 +241,8 @@ pub struct AppConfig {
     pub download_mirror_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tex_package_repository: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub web_search_provider: Option<String>,
     #[serde(default = "default_true")]
     pub research_keep_awake: bool,
     #[serde(default = "default_true")]
@@ -327,6 +329,7 @@ impl Default for AppConfig {
             download_source: None,
             download_mirror_url: None,
             tex_package_repository: None,
+            web_search_provider: None,
             research_keep_awake: true,
             research_notifications: true,
             research_command_network: false,
@@ -656,6 +659,25 @@ pub(crate) fn set_latex_default_engine_choice(engine: &str) -> Result<(), String
     }
     update_config(|config| {
         config.latex_default_engine = choice;
+        Ok(())
+    })
+}
+
+pub(crate) fn web_search_provider_choice() -> Option<String> {
+    stored_text("web_search_provider")
+}
+
+pub(crate) fn set_web_search_provider_choice(provider: Option<&str>) -> Result<(), String> {
+    let choice = match provider.map(str::trim).filter(|id| !id.is_empty()) {
+        Some(id) if oleafly_agent::tools::web::SearchKey::is_connector(id) => Some(id.to_owned()),
+        Some(other) => return Err(format!("unknown web search provider \"{other}\"")),
+        None => None,
+    };
+    if web_search_provider_choice() == choice {
+        return Ok(());
+    }
+    update_config(|config| {
+        config.web_search_provider = choice;
         Ok(())
     })
 }
@@ -1291,6 +1313,7 @@ fn set_config_blocking(mut config: AppConfig) -> Result<(), String> {
     config.download_source = stored.download_source;
     config.download_mirror_url = stored.download_mirror_url;
     config.tex_package_repository = stored.tex_package_repository;
+    config.web_search_provider = stored.web_search_provider;
     config.cua_driver = stored.cua_driver;
     config.research_tasks_enabled = stored.research_tasks_enabled;
     config.ai_agent_max_steps = stored.ai_agent_max_steps;
@@ -1389,6 +1412,48 @@ mod tests {
         incoming.research_tasks_enabled = false;
         tauri::async_runtime::block_on(set_config(incoming)).unwrap();
         assert!(read_config().unwrap().research_tasks_enabled);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_web_search_provider_only_changes_through_its_own_command() {
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let dir = temp_dir();
+        std::env::set_var("OLEAFLY_DATA_DIR", &dir);
+        let _guard = DataDirGuard;
+        write_config(&AppConfig::default()).unwrap();
+        assert_eq!(web_search_provider_choice(), None);
+        set_web_search_provider_choice(Some("keenable")).unwrap();
+        let mut incoming = get_config_blocking().unwrap();
+        incoming.web_search_provider = None;
+        tauri::async_runtime::block_on(set_config(incoming)).unwrap();
+        assert_eq!(web_search_provider_choice().as_deref(), Some("keenable"));
+        assert!(set_web_search_provider_choice(Some("bing")).is_err());
+        assert_eq!(web_search_provider_choice().as_deref(), Some("keenable"));
+        set_web_search_provider_choice(None).unwrap();
+        assert_eq!(web_search_provider_choice(), None);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn the_assistant_searches_with_the_chosen_provider_while_its_key_is_saved() {
+        use oleafly_agent::tools::web::SearchKey;
+        let _env_guard = crate::paths::data_dir_env_lock();
+        let dir = temp_dir();
+        std::env::set_var("OLEAFLY_DATA_DIR", &dir);
+        let _guard = DataDirGuard;
+        write_config(&AppConfig::default()).unwrap();
+        crate::secrets::write_connector_secrets(&HashMap::from([
+            ("tavily".to_string(), "tvly-k".to_string()),
+            ("keenable".to_string(), "keen_k".to_string()),
+        ]))
+        .unwrap();
+        let search_key = crate::agent::web::configured_search_key;
+        assert_eq!(search_key(), Some(SearchKey::Tavily("tvly-k".into())));
+        set_web_search_provider_choice(Some("keenable")).unwrap();
+        assert_eq!(search_key(), Some(SearchKey::Keenable("keen_k".into())));
+        set_web_search_provider_choice(Some("brave-search")).unwrap();
+        assert_eq!(search_key(), Some(SearchKey::Tavily("tvly-k".into())));
         std::fs::remove_dir_all(dir).ok();
     }
 

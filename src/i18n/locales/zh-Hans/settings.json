@@ -1343,18 +1343,10 @@
       "saveEmail": "保存邮箱",
       "saveKey": "保存密钥"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "可选。当助手的提供商没有自己的搜索功能时，让助手搜索网页。",
-      "keyLabel": "Brave Search API 密钥",
-      "keyRemoveFailed": "无法移除 Brave Search API 密钥。",
-      "keyRemoved": "Brave Search API 密钥已移除",
-      "keySaveFailed": "无法保存 Brave Search API 密钥。",
-      "keySaved": "Brave Search API 密钥已保存"
-    },
     "connected": "已连接",
     "description": "管理学术搜索源使用的凭据。",
     "keyFree": {
+      "about": "关于无需凭据的源",
       "description": "这些源无需 API 密钥即可使用。",
       "title": "无需凭据的源"
     },
@@ -1384,24 +1376,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "可选。通过 Serper 在引用搜索中启用 Google Scholar 来源。如果没有密钥，选中该来源时将被跳过。",
+      "hint": "可选。通过 Serper 在引用搜索中启用 Google Scholar 来源。如果没有密钥，选中该来源时将被跳过。同一个密钥也能让助手搜索网页。",
       "keyLabel": "Serper API 密钥",
       "keyRemoveFailed": "无法移除 Serper API 密钥。",
       "keyRemoved": "已移除 Serper API 密钥。",
       "keySaveFailed": "无法保存 Serper API 密钥。",
       "keySaved": "已保存 Serper API 密钥。"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "可选。当助手的提供商没有自己的搜索功能时，让助手搜索网页。",
-      "keyLabel": "Tavily API 密钥",
-      "keyRemoveFailed": "无法移除 Tavily API 密钥。",
-      "keyRemoved": "Tavily API 密钥已移除",
-      "keySaveFailed": "无法保存 Tavily API 密钥。",
-      "keySaved": "Tavily API 密钥已保存"
-    },
-    "title": "引用搜索",
-    "webSearchOrder": "进行网页搜索时，助手会依次使用 Brave、Tavily 和 Serper。"
+    "title": "引用"
   },
   "cite": {
     "apa": "同一文献的 APA 格式可在 GitHub 的“Cite this repository”中找到。",
@@ -3101,5 +3083,19 @@
         "notPlace": "{{place}}不会触发。“适用范围”设置不允许。"
       }
     }
+  },
+  "webSearch": {
+    "automatic": "自动",
+    "description": "当助手的提供商没有自己的搜索功能时，让助手搜索网页。",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API 密钥",
+    "keyRemoveFailed": "无法移除 {{name}} API 密钥。",
+    "keyRemoved": "{{name}} API 密钥已移除",
+    "keySaveFailed": "无法保存 {{name}} API 密钥。",
+    "keySaved": "{{name}} API 密钥已保存",
+    "providerDescription": "自动模式会按 Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel 的顺序使用第一个已保存的密钥。",
+    "providerLabel": "网页搜索提供商",
+    "providerSaveFailed": "无法更改网页搜索提供商。",
+    "title": "网页搜索"
   }
 }

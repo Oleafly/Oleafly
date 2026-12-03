@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,6 +30,15 @@ async function expectAnnounced(message: string) {
   expect(mocks.success).not.toHaveBeenCalled();
 }
 
+function renderSection() {
+  const user = userEvent.setup();
+  render(<CitationSearchIntegrationSection />);
+  for (const id of ["semantic-scholar-citations", "openalex-citations", "serper-citations"]) {
+    fireEvent.click(screen.getByTestId(`${id}-toggle`));
+  }
+  return user;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.connectorKeySaved.mockResolvedValue(false);
@@ -38,7 +47,7 @@ beforeEach(() => {
 
 describe("CitationSearchIntegrationSection", () => {
   it("offers a credential field for each keyed source when nothing is stored", async () => {
-    render(<CitationSearchIntegrationSection />);
+    renderSection();
 
     expect(await screen.findByText(citations.title)).toBeInTheDocument();
     expect(screen.getByText(citations.description)).toBeInTheDocument();
@@ -49,7 +58,8 @@ describe("CitationSearchIntegrationSection", () => {
     expect(screen.getByTestId("serper-api-key-input")).toBeInTheDocument();
     expect(screen.queryByText(citations.connected)).not.toBeInTheDocument();
     expect(screen.getByText(citations.keyFree.title)).toBeInTheDocument();
-    expect(screen.getByText(citations.keyFree.description)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: citations.keyFree.about })).toBeInTheDocument();
+    expect(screen.queryByText(citations.keyFree.description)).not.toBeInTheDocument();
     expect(screen.getByText(citations.semanticScholar.hint)).toBeInTheDocument();
     // The sources that need no key come first, above Semantic Scholar.
     expect(
@@ -71,7 +81,7 @@ describe("CitationSearchIntegrationSection", () => {
 
   it("marks OpenAlex connected when only its API key is stored", async () => {
     mocks.connectorKeySaved.mockImplementation(async (id: string) => id === "openalex-api-key");
-    render(<CitationSearchIntegrationSection />);
+    renderSection();
 
     await waitFor(() =>
       expect(screen.getAllByText(citations.connected)).toHaveLength(1),
@@ -83,7 +93,7 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("points the OpenAlex link at the authentication help page", async () => {
-    render(<CitationSearchIntegrationSection />);
+    renderSection();
 
     expect(
       await screen.findByRole("link", { name: citations.openAlex.docsLink }),
@@ -92,14 +102,14 @@ describe("CitationSearchIntegrationSection", () => {
 
   it("marks every source connected and offers removal when keys are stored", async () => {
     mocks.connectorKeySaved.mockResolvedValue(true);
-    render(<CitationSearchIntegrationSection />);
+    renderSection();
 
     await waitFor(() =>
-      expect(screen.getAllByText(citations.connected)).toHaveLength(5),
+      expect(screen.getAllByText(citations.connected)).toHaveLength(3),
     );
     expect(
       screen.getAllByRole("button", { name: citations.actions.removeKey }),
-    ).toHaveLength(4);
+    ).toHaveLength(2);
     expect(
       screen.getByRole("button", { name: citations.actions.removeEmail }),
     ).toBeInTheDocument();
@@ -109,8 +119,7 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("saves and then removes the Semantic Scholar key", async () => {
-    const user = userEvent.setup();
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     const field = await screen.findByLabelText(
       citations.semanticScholar.keyLabel,
@@ -144,8 +153,7 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("saves and then removes the OpenAlex contact email", async () => {
-    const user = userEvent.setup();
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     await user.type(
       await screen.findByTestId("openalex-email-input"),
@@ -171,8 +179,7 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("saves and then removes the Serper key", async () => {
-    const user = userEvent.setup();
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     await user.type(
       await screen.findByTestId("serper-api-key-input"),
@@ -198,9 +205,8 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("reports a failure for every save and every removal", async () => {
-    const user = userEvent.setup();
     mocks.setConnectorKey.mockRejectedValue(new Error("keychain locked"));
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     await user.type(
       await screen.findByLabelText(citations.semanticScholar.keyLabel),
@@ -236,10 +242,9 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("reports a failure when removing a stored credential", async () => {
-    const user = userEvent.setup();
     mocks.connectorKeySaved.mockResolvedValue(true);
     mocks.setConnectorKey.mockRejectedValue(new Error("keychain locked"));
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     const removeKeys = await screen.findAllByRole("button", {
       name: citations.actions.removeKey,
@@ -270,8 +275,7 @@ describe("CitationSearchIntegrationSection", () => {
   });
 
   it("saves and then removes the OpenAlex API key", async () => {
-    const user = userEvent.setup();
-    render(<CitationSearchIntegrationSection />);
+    const user = renderSection();
 
     await user.type(
       await screen.findByTestId("openalex-api-key-input"),
@@ -298,7 +302,7 @@ describe("CitationSearchIntegrationSection", () => {
 
   it("treats a failed credential read as not connected", async () => {
     mocks.connectorKeySaved.mockRejectedValue(new Error("no keychain"));
-    render(<CitationSearchIntegrationSection />);
+    renderSection();
 
     expect(
       await screen.findByLabelText(citations.semanticScholar.keyLabel),
@@ -306,47 +310,23 @@ describe("CitationSearchIntegrationSection", () => {
     expect(screen.queryByText(citations.connected)).not.toBeInTheDocument();
   });
 
-  it("saves and removes the Brave Search key", async () => {
+  it("keeps each keyed source folded until it is opened", async () => {
     const user = userEvent.setup();
     render(<CitationSearchIntegrationSection />);
 
-    await user.type(await screen.findByTestId("brave-search-api-key-input"), "  bk  ");
-    await user.click(screen.getByTestId("brave-search-api-key-save"));
-    await waitFor(() =>
-      expect(mocks.setConnectorKey).toHaveBeenCalledWith("brave-search", "bk"),
-    );
-    await expectAnnounced(citations.braveSearch.keySaved);
-    expect(screen.queryByTestId("brave-search-api-key-input")).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: citations.actions.removeKey }));
-    await waitFor(() =>
-      expect(mocks.setConnectorKey).toHaveBeenCalledWith("brave-search", ""),
-    );
-    await expectAnnounced(citations.braveSearch.keyRemoved);
+    expect(screen.getByTestId("serper-citations-toggle")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByTestId("serper-api-key-input")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Google Scholar (Serper)" }));
+    expect(await screen.findByTestId("serper-api-key-input")).toBeInTheDocument();
+    expect(screen.getByText(citations.serper.hint)).toBeInTheDocument();
   });
 
-  it("saves the Tavily key under its connector id", async () => {
-    const user = userEvent.setup();
-    render(<CitationSearchIntegrationSection />);
+  it("keeps web search keys out of the scholarly sources", async () => {
+    renderSection();
 
-    await user.type(await screen.findByTestId("tavily-api-key-input"), "tk");
-    await user.click(screen.getByTestId("tavily-api-key-save"));
-    await waitFor(() => expect(mocks.setConnectorKey).toHaveBeenCalledWith("tavily", "tk"));
-    await expectAnnounced(citations.tavily.keySaved);
-  });
-
-  it("explains which web search key the assistant uses first", async () => {
-    render(<CitationSearchIntegrationSection />);
-
-    expect(
-      await screen.findByText(/Brave first, then Tavily, then Serper/),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText(citations.braveSearch.hint)).toHaveLength(2);
-    expect(
-      screen.getByRole("link", { name: citations.braveSearch.docsLink }),
-    ).toHaveAttribute("href", "https://brave.com/search/api/");
-    expect(
-      screen.getByRole("link", { name: citations.tavily.docsLink }),
-    ).toHaveAttribute("href", "https://docs.tavily.com/");
+    expect(await screen.findByTestId("serper-api-key-input")).toBeInTheDocument();
+    for (const connector of ["brave-search", "tavily", "keenable"]) {
+      expect(screen.queryByTestId(`${connector}-api-key-input`)).not.toBeInTheDocument();
+    }
   });
 });

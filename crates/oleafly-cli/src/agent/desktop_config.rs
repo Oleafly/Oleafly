@@ -4,6 +4,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use oleafly_agent::provider::catalog_entry;
+use oleafly_agent::tools::web::SearchKey;
 use oleafly_secrets::{SecretFile, SecretStore};
 use serde::Deserialize;
 use serde_json::Value;
@@ -17,7 +18,6 @@ const MAX_CONFIG_BYTES: u64 = 4 * 1024 * 1024;
 const STORED: &str = "__stored__";
 const STORED_PREFIX: &str = "__stored__:";
 const STORED_REFERENCE_PREFIX: &str = "__stored__:v1:";
-const SEARCH_KEY_IDS: [&str; 3] = ["brave-search", "tavily", "serper"];
 
 pub struct DesktopConfig {
     pub ai: oleafly_agent::ProviderConfig,
@@ -26,6 +26,7 @@ pub struct DesktopConfig {
     pub task_mcp_servers: Vec<String>,
     pub prefs: Prefs,
     pub connector: BTreeMap<String, Zeroizing<String>>,
+    pub web_search_provider: Option<String>,
     pub keyless_custom: BTreeSet<String>,
 }
 
@@ -72,8 +73,15 @@ impl DesktopConfig {
             task_mcp_servers: Vec::new(),
             prefs: Prefs::default(),
             connector: BTreeMap::new(),
+            web_search_provider: None,
             keyless_custom: BTreeSet::new(),
         }
+    }
+
+    pub fn search_key(&self) -> Option<SearchKey> {
+        SearchKey::from_connectors(self.web_search_provider.as_deref(), |id| {
+            self.connector.get(id).map(|key| key.as_str())
+        })
     }
 }
 
@@ -180,6 +188,7 @@ struct RawConfig {
     ai_custom_providers: Vec<RawCustomProvider>,
     mcp_servers: Vec<RawMcpServer>,
     research_task_mcp_servers: Vec<String>,
+    web_search_provider: Option<String>,
     #[serde(default = "yes")]
     research_background_enabled: bool,
     research_background_at_login: bool,
@@ -200,6 +209,7 @@ impl Default for RawConfig {
             ai_custom_providers: Vec::new(),
             mcp_servers: Vec::new(),
             research_task_mcp_servers: Vec::new(),
+            web_search_provider: None,
             research_background_enabled: true,
             research_background_at_login: false,
             research_keep_awake: true,
@@ -500,6 +510,7 @@ pub fn load(root: &Path) -> Result<DesktopConfig, ConfigError> {
             .into_iter()
             .map(|(name, value)| (name, Zeroizing::new(value)))
             .collect(),
+        web_search_provider: raw.web_search_provider,
         keyless_custom,
     })
 }
@@ -532,23 +543,6 @@ pub fn secret_values(config: &DesktopConfig) -> Vec<String> {
     values.sort_by_key(|value| std::cmp::Reverse(value.len()));
     values.dedup();
     values
-}
-
-pub fn search_key_from(
-    connector: &BTreeMap<String, Zeroizing<String>>,
-) -> Option<oleafly_agent::tools::web::SearchKey> {
-    use oleafly_agent::tools::web::SearchKey;
-    SEARCH_KEY_IDS.iter().find_map(|id| {
-        let key = connector.get(*id)?.trim().to_string();
-        if key.is_empty() {
-            return None;
-        }
-        Some(match *id {
-            "brave-search" => SearchKey::Brave(key),
-            "tavily" => SearchKey::Tavily(key),
-            _ => SearchKey::Serper(key),
-        })
-    })
 }
 
 fn snapshot_entry(path: &Path, provider: &str, model: &str) -> Option<Value> {
@@ -853,15 +847,31 @@ mod tests {
     }
 
     #[test]
-    fn search_keys_prefer_brave_then_tavily_then_serper() {
-        use oleafly_agent::tools::web::SearchKey;
-        let all = BTreeMap::from([
-            ("serper".to_string(), Zeroizing::new("s".to_string())),
-            ("tavily".to_string(), Zeroizing::new(" t ".to_string())),
-            ("brave-search".to_string(), Zeroizing::new(String::new())),
-        ]);
-        assert_eq!(search_key_from(&all), Some(SearchKey::Tavily("t".into())));
-        assert_eq!(search_key_from(&BTreeMap::new()), None);
+    fn the_search_key_comes_from_the_saved_connector_keys() {
+        let root = data_root_with("{}");
+        assert_eq!(load(root.path()).unwrap().search_key(), None);
+        SecretStore::at(root.path())
+            .write(
+                SecretFile::Connector,
+                &HashMap::from([
+                    ("keenable".to_string(), "keen_k".to_string()),
+                    ("tavily".to_string(), "tvly-k".to_string()),
+                ]),
+            )
+            .unwrap();
+        assert_eq!(
+            load(root.path()).unwrap().search_key(),
+            Some(SearchKey::Tavily("tvly-k".into()))
+        );
+        std::fs::write(
+            root.path().join(CONFIG_FILE),
+            r#"{"web_search_provider":"keenable"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            load(root.path()).unwrap().search_key(),
+            Some(SearchKey::Keenable("keen_k".into()))
+        );
     }
 
     #[test]

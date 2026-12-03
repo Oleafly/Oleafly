@@ -1343,18 +1343,10 @@
       "saveEmail": "メールアドレスを保存",
       "saveKey": "キーを保存"
     },
-    "braveSearch": {
-      "docsLink": "Brave Search API",
-      "hint": "任意。プロバイダーに検索機能がない場合に、アシスタントがウェブを検索できるようにします。",
-      "keyLabel": "Brave Search API キー",
-      "keyRemoveFailed": "Brave Search API キーを削除できませんでした。",
-      "keyRemoved": "Brave Search API キーを削除しました",
-      "keySaveFailed": "Brave Search API キーを保存できませんでした。",
-      "keySaved": "Brave Search API キーを保存しました"
-    },
     "connected": "接続済み",
     "description": "学術検索のソースが使う資格情報を管理します。",
     "keyFree": {
+      "about": "資格情報の不要なソースについて",
       "description": "これらのソースは API キーなしで利用できます。",
       "title": "資格情報の不要なソース"
     },
@@ -1384,24 +1376,14 @@
     },
     "serper": {
       "docsLink": "Serper API",
-      "hint": "任意です。引用検索で、Serper 経由の Google Scholar のソースを使えるようになります。キーがない場合、そのソースを選んでも読み飛ばされます。",
+      "hint": "任意です。引用検索で、Serper 経由の Google Scholar のソースを使えるようになります。キーがない場合、そのソースを選んでも読み飛ばされます。同じキーで、アシスタントがウェブを検索することもできます。",
       "keyLabel": "Serper の API キー",
       "keyRemoveFailed": "Serper の API キーを削除できませんでした。",
       "keyRemoved": "Serper の API キーを削除しました",
       "keySaveFailed": "Serper の API キーを保存できませんでした。",
       "keySaved": "Serper の API キーを保存しました"
     },
-    "tavily": {
-      "docsLink": "Tavily API",
-      "hint": "任意。プロバイダーに検索機能がない場合に、アシスタントがウェブを検索できるようにします。",
-      "keyLabel": "Tavily API キー",
-      "keyRemoveFailed": "Tavily API キーを削除できませんでした。",
-      "keyRemoved": "Tavily API キーを削除しました",
-      "keySaveFailed": "Tavily API キーを保存できませんでした。",
-      "keySaved": "Tavily API キーを保存しました"
-    },
-    "title": "引用検索",
-    "webSearchOrder": "ウェブ検索では、アシスタントは Brave、Tavily、Serper の順に使います。"
+    "title": "引用"
   },
   "cite": {
     "apa": "同じ文献の APA 形式は、GitHub の「Cite this repository」から確認できます",
@@ -3101,5 +3083,19 @@
         "notPlace": "{{place}}では発動しません。「適用範囲」の設定で許可されていません。"
       }
     }
+  },
+  "webSearch": {
+    "automatic": "自動",
+    "description": "プロバイダーに検索機能がない場合に、アシスタントがウェブを検索できるようにします。",
+    "docsLink": "{{name}} API",
+    "keyLabel": "{{name}} API キー",
+    "keyRemoveFailed": "{{name}} API キーを削除できませんでした。",
+    "keyRemoved": "{{name}} API キーを削除しました",
+    "keySaveFailed": "{{name}} API キーを保存できませんでした。",
+    "keySaved": "{{name}} API キーを保存しました",
+    "providerDescription": "自動では、保存済みのキーを Brave、Tavily、Serper、Keenable、Exa、Perplexity、Parallel の順に探し、最初に見つかったものを使います。",
+    "providerLabel": "ウェブ検索のプロバイダー",
+    "providerSaveFailed": "ウェブ検索のプロバイダーを変更できませんでした。",
+    "title": "ウェブ検索"
   }
 }

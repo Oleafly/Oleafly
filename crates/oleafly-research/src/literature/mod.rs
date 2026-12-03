@@ -477,7 +477,7 @@ async fn search_google_scholar(
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty())
         .ok_or_else(|| {
-            "Google Scholar via Serper needs an API key. Add it under Settings → Integrations → Citation Search."
+            "Google Scholar via Serper needs an API key. Add it under Settings → Integrations → Citations."
                 .to_string()
         })?;
     let body = json!({ "q": query, "num": limit });

@@ -304,7 +304,7 @@
   "literatureSources": {
     "arxiv": "物理、数学、計算機科学、定量生物学などの分野の 240 万件を超えるプレプリント。",
     "crossref": "1 億 5000 万件を超える研究成果のメタデータを持つ DOI の登録機関。",
-    "googleScholar": "Serper 経由の Google Scholar の検索結果。設定 → 連携 → 引用検索で Serper の API キーが必要です。",
+    "googleScholar": "Serper 経由の Google Scholar の検索結果。設定 → 連携 → 引用で Serper の API キーが必要です。",
     "openalex": "学術文献、著者、情報源、機関、トピック、出版社、助成機関のオープンなカタログ。",
     "pubmed": "MEDLINE を含む、生物医学と生命科学分野の 4000 万件を超える文献情報と抄録。",
     "semanticScholar": "引用グラフ、影響力のある引用データ、TLDR 要約を備えた学術索引。",

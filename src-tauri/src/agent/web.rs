@@ -1,11 +1,9 @@
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use oleafly_agent::tools::web::{
     web_fetch_schema, web_search_schema, SearchKey, WebToolContext, WEB_FETCH_TOOL, WEB_SEARCH_TOOL,
 };
 use oleafly_agent::{native_web, AgentEvent, CompletionRequest, NativeWeb, Resolved, WebTools};
-use serde::Serialize;
 
 pub(crate) const WEB_USER_AGENT: &str = concat!(
     "Oleafly/",
@@ -13,27 +11,20 @@ pub(crate) const WEB_USER_AGENT: &str = concat!(
     " (+https://oleafly.com)"
 );
 
-const SEARCH_KEY_IDS: [&str; 3] = ["brave-search", "tavily", "serper"];
-
-pub(crate) fn search_key_from(secrets: &HashMap<String, String>) -> Option<SearchKey> {
-    SEARCH_KEY_IDS.iter().find_map(|id| {
-        let key = secrets.get(*id)?.trim();
-        if key.is_empty() {
-            return None;
-        }
-        let key = key.to_string();
-        Some(match *id {
-            "brave-search" => SearchKey::Brave(key),
-            "tavily" => SearchKey::Tavily(key),
-            _ => SearchKey::Serper(key),
-        })
-    })
+pub(crate) fn configured_search_key() -> Option<SearchKey> {
+    let secrets = crate::secrets::read_connector_secrets().ok()?;
+    let chosen = crate::config::web_search_provider_choice();
+    SearchKey::from_connectors(chosen.as_deref(), |id| secrets.get(id).map(String::as_str))
 }
 
-pub(crate) fn configured_search_key() -> Option<SearchKey> {
-    crate::secrets::read_connector_secrets()
-        .ok()
-        .and_then(|secrets| search_key_from(&secrets))
+#[tauri::command]
+pub fn web_search_provider() -> Option<String> {
+    crate::config::web_search_provider_choice()
+}
+
+#[tauri::command]
+pub fn set_web_search_provider(provider: Option<String>) -> Result<(), String> {
+    crate::config::set_web_search_provider_choice(provider.as_deref())
 }
 
 pub(crate) struct RunWeb {
@@ -146,82 +137,6 @@ pub(crate) fn web_tool_names(ctx: &WebToolContext) -> Vec<String> {
     names
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-pub enum WebMode {
-    Native,
-    Local,
-    Unavailable,
-}
-
-#[derive(Debug, Clone, Serialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct WebSupport {
-    pub search: WebMode,
-    pub fetch: WebMode,
-    pub search_provider: Option<String>,
-}
-
-pub(crate) fn web_support_for(resolved: &Resolved, key: Option<&SearchKey>) -> WebSupport {
-    let native = native_web(
-        &resolved.provider_id,
-        &resolved.wire,
-        &resolved.model_id,
-        Some(oleafly_agent::WebTools {
-            search: true,
-            fetch: true,
-        }),
-    );
-    let (search, search_provider) = if native.search {
-        (WebMode::Native, None)
-    } else {
-        match key {
-            Some(key) => (
-                WebMode::Local,
-                Some(
-                    match key {
-                        SearchKey::Brave(_) => "brave",
-                        SearchKey::Tavily(_) => "tavily",
-                        SearchKey::Serper(_) => "serper",
-                    }
-                    .to_string(),
-                ),
-            ),
-            None => (WebMode::Unavailable, None),
-        }
-    };
-    WebSupport {
-        search,
-        fetch: if native.fetch {
-            WebMode::Native
-        } else {
-            WebMode::Local
-        },
-        search_provider,
-    }
-}
-
-#[tauri::command]
-pub async fn agent_web_support(
-    provider_id: Option<String>,
-    model_id: Option<String>,
-) -> Result<WebSupport, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let provider_override = match (provider_id, model_id) {
-            (Some(provider_id), Some(model_id)) => Some(super::ProviderOverride {
-                provider_id,
-                model_id,
-            }),
-            _ => None,
-        };
-        let resolved = super::resolve_for(provider_override)?;
-        let key = configured_search_key();
-        Ok(web_support_for(&resolved, key.as_ref()))
-    })
-    .await
-    .map_err(|error| error.to_string())?
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -254,16 +169,6 @@ mod tests {
             model,
             Wire::Google {
                 base_url: "https://generativelanguage.googleapis.com/v1beta".into(),
-            },
-        )
-    }
-
-    fn responses_resolved(model: &str) -> Resolved {
-        resolved(
-            "openai",
-            model,
-            Wire::OpenAiResponses {
-                base_url: "https://api.openai.com/v1".into(),
             },
         )
     }
@@ -472,45 +377,5 @@ mod tests {
         assert_eq!(names, ["web_fetch", "web_search"]);
         let ctx = WebToolContext::new(None, WEB_USER_AGENT).unwrap();
         assert_eq!(web_tool_names(&ctx), ["web_fetch"]);
-    }
-
-    #[test]
-    fn search_keys_prefer_brave_then_tavily_then_serper() {
-        let all = HashMap::from([
-            ("serper".to_string(), "s".to_string()),
-            ("tavily".to_string(), " t ".to_string()),
-            ("brave-search".to_string(), "".to_string()),
-        ]);
-        assert_eq!(search_key_from(&all), Some(SearchKey::Tavily("t".into())));
-        assert_eq!(search_key_from(&HashMap::new()), None);
-    }
-
-    #[test]
-    fn web_support_reports_native_local_and_unavailable() {
-        assert_eq!(
-            web_support_for(&anthropic_resolved("claude-opus-5-5"), None),
-            WebSupport {
-                search: WebMode::Native,
-                fetch: WebMode::Native,
-                search_provider: None
-            }
-        );
-        assert_eq!(
-            web_support_for(&responses_resolved("gpt-6.1-sol"), None).fetch,
-            WebMode::Local
-        );
-        assert_eq!(
-            web_support_for(&google_resolved("gemini-3.8-flash"), None).search,
-            WebMode::Unavailable
-        );
-        assert_eq!(
-            web_support_for(
-                &google_resolved("gemini-3.8-flash"),
-                Some(&SearchKey::Serper("k".into()))
-            )
-            .search_provider
-            .as_deref(),
-            Some("serper")
-        );
     }
 }

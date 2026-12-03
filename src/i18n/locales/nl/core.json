@@ -309,7 +309,7 @@
   "literatureSources": {
     "arxiv": "Meer dan 2,4 miljoen preprints in natuurkunde, wiskunde, informatica, kwantitatieve biologie en verwante vakgebieden.",
     "crossref": "Het DOI-register met metagegevens van meer dan 150 miljoen onderzoeksresultaten.",
-    "googleScholar": "Resultaten van Google Scholar via Serper. Vereist een Serper API-sleutel bij Instellingen → Integraties → Citaties zoeken.",
+    "googleScholar": "Resultaten van Google Scholar via Serper. Vereist een Serper API-sleutel bij Instellingen → Integraties → Citaties.",
     "openalex": "Een open catalogus van wetenschappelijke werken, auteurs, bronnen, instellingen, onderwerpen, uitgevers en financiers.",
     "pubmed": "Meer dan 40 miljoen verwijzingen en samenvattingen uit biomedische en levenswetenschappelijke literatuur, inclusief MEDLINE.",
     "semanticScholar": "Een wetenschappelijke index met citatiegrafieken, gegevens over invloedrijke citaties en TLDR-samenvattingen.",

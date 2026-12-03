@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GitBranch, LibraryBig, MousePointer2 } from "lucide-react";
+import { Globe, LibraryBig, MousePointer2 } from "lucide-react";
 import { McpBrandIcon } from "@/components/ai/McpBrandIcon";
+import { GitBrandIcon } from "@/components/settings/GitBrandIcon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GitHostingSection } from "@/components/settings/git-hosting/GitHostingSection";
 import { AlphaXivSection } from "@/components/settings/AlphaXivSection";
@@ -9,6 +10,7 @@ import { ZoteroSection } from "@/components/settings/ZoteroSection";
 import { CitationSearchIntegrationSection } from "@/components/settings/CitationSearchIntegrationSection";
 import { McpSection } from "@/components/settings/McpSection";
 import { OverleafSection } from "@/components/settings/OverleafSection";
+import { WebSearchIntegrationSection } from "@/components/settings/WebSearchIntegrationSection";
 import {
   AlphaXivBrandIcon,
   OverleafBrandIcon,
@@ -24,6 +26,7 @@ const INTEGRATIONS_TABS = [
   "alphaxiv",
   "zotero",
   "citation-search",
+  "web-search",
   "oleafly-mcp",
   "desktop-apps",
 ] as const;
@@ -56,8 +59,8 @@ export function IntegrationsSection() {
     } else if (scrollTarget === "zotero") {
       setTab("zotero");
       setScrollTarget(null);
-    } else if (scrollTarget === "citation-search") {
-      setTab("citation-search");
+    } else if (scrollTarget === "citation-search" || scrollTarget === "web-search") {
+      setTab(scrollTarget);
       setScrollTarget(null);
     } else if (scrollTarget === "oleafly-mcp") {
       setTab("oleafly-mcp");
@@ -77,8 +80,8 @@ export function IntegrationsSection() {
     >
       <TabsList scrollable>
         <TabsTrigger value="git-hosting" data-testid="integrations-tab-git-hosting">
-          <GitBranch className="mr-1.5 size-3.5" />
-          {t(($) => $.settings.gitHosting.title)}
+          <GitBrandIcon className="mr-1.5 size-3.5 text-[#F03C2E]" />
+          {"Git"}
         </TabsTrigger>
         <TabsTrigger value="overleaf" data-testid="integrations-tab-overleaf">
           <OverleafBrandIcon className="mr-1.5 size-3.5 text-[#47A141]" />
@@ -99,8 +102,12 @@ export function IntegrationsSection() {
           value="citation-search"
           data-testid="integrations-tab-citation-search"
         >
-          <LibraryBig className="mr-1.5 size-3.5 text-blue-600 dark:text-blue-300" />
+          <LibraryBig className="mr-1.5 size-3.5 text-violet-600 dark:text-violet-300" />
           {t(($) => $.settings.citations.title)}
+        </TabsTrigger>
+        <TabsTrigger value="web-search" data-testid="integrations-tab-web-search">
+          <Globe className="mr-1.5 size-3.5 text-blue-600 dark:text-blue-300" />
+          {t(($) => $.settings.webSearch.title)}
         </TabsTrigger>
         <TabsTrigger
           value="oleafly-mcp"
@@ -128,6 +135,9 @@ export function IntegrationsSection() {
       </TabsContent>
       <TabsContent value="citation-search">
         <CitationSearchIntegrationSection />
+      </TabsContent>
+      <TabsContent value="web-search">
+        <WebSearchIntegrationSection />
       </TabsContent>
       {oleaflyMcpVisited ? (
         <TabsContent
