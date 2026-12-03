@@ -26,11 +26,14 @@ import {
   limitPrefixBefore,
   markUsableAt,
   operandStarts,
+  operatorPrefixBefore,
+  operatorSplitAt,
   parseScriptBody,
   readBasicAtom,
   scalarTakes,
   scriptGroups,
   scriptMark,
+  scriptOperators,
   SIMPLE_CLOSERS,
   tokenStartBefore,
   trailingOperatorLength,
@@ -261,18 +264,15 @@ function scanBackSimpleAtom(text: string, end: number): number | null {
   return scan === start ? start : null;
 }
 
-function limitPrefixAt(
+function continuedMarkAt(
   state: EditorState,
   window: string,
   windowFrom: number,
+  ops: ReadonlySet<string>,
 ): number | null {
-  return limitPrefixBefore(
-    state,
-    window,
-    windowFrom,
-    LIMIT_OPS,
-    scanBackSimpleAtom,
-    baseTakesLimits,
+  return (
+    limitPrefixBefore(state, window, windowFrom, LIMIT_OPS, scanBackSimpleAtom, baseTakesLimits) ??
+    operatorPrefixBefore(window, windowFrom, ops, scanBackSimpleAtom)
   );
 }
 
@@ -324,6 +324,7 @@ function matchDelimiterStart(
   window: string,
   windowFrom: number,
   text: string,
+  ops: ReadonlySet<string>,
 ): number | null {
   if (window.length === 0) return null;
   const sized = latexDelimiterPrefixBefore(window);
@@ -342,7 +343,7 @@ function matchDelimiterStart(
   return (
     markBeforeOptionalSign(window, windowFrom, window.length) ??
     (text === "[" ? commandBeforeMark(window, windowFrom) : null) ??
-    limitPrefixAt(state, window, windowFrom) ??
+    continuedMarkAt(state, window, windowFrom, ops) ??
     relationPrefixAt(state, window, windowFrom)?.markAt ??
     null
   );
@@ -368,15 +369,16 @@ function matchTwoCharStart(
   return mark === "^" && TRANSPOSE_LETTERS.has(first) ? null : at;
 }
 
-function matchLimitStart(
+function matchContinuedStart(
   state: EditorState,
   window: string,
   windowFrom: number,
   text: string,
+  ops: ReadonlySet<string>,
 ): number | null {
   const operand = isScriptDigit(text) || isScriptLetter(text) || text === "\\";
   if (operand) {
-    const at = limitPrefixAt(state, window, windowFrom);
+    const at = continuedMarkAt(state, window, windowFrom, ops);
     if (at !== null) return at;
   }
   const rel = relationPrefixAt(state, window, windowFrom);
@@ -389,6 +391,7 @@ function planLatexStart(
   state: EditorState,
   pos: number,
   text: string,
+  ops: ReadonlySet<string>,
 ): ScriptStartPlan | null {
   if (pos < 1) return null;
   const after = state.sliceDoc(pos, pos + 1);
@@ -397,9 +400,9 @@ function planLatexStart(
   const window = state.sliceDoc(windowFrom, pos);
   const opening = text === "(" || text === "[" || text === "{";
   const markAt = opening
-    ? matchDelimiterStart(state, window, windowFrom, text)
+    ? matchDelimiterStart(state, window, windowFrom, text, ops)
     : (matchTwoCharStart(window, windowFrom, text) ??
-      matchLimitStart(state, window, windowFrom, text));
+      matchContinuedStart(state, window, windowFrom, text, ops));
   if (markAt === null) return null;
   const mark = scriptMark(state.sliceDoc(markAt, markAt + 1));
   return mark && markUsableAt(state, latexScriptAt, markAt, mark)
@@ -423,11 +426,12 @@ function completionMarkAt(
   windowFrom: number,
   cmdFrom: number,
   hasGroup: boolean,
+  ops: ReadonlySet<string>,
 ): number | null {
   if (scriptMark(window.at(-1))) return hasGroup ? cmdFrom - 1 : null;
   if (isScriptSign(window.at(-1)) && scriptMark(window.at(-2))) return cmdFrom - 2;
   return (
-    limitPrefixAt(state, window, windowFrom) ??
+    continuedMarkAt(state, window, windowFrom, ops) ??
     relationPrefixAt(state, window, windowFrom)?.markAt ??
     null
   );
@@ -437,6 +441,7 @@ function planLatexCompletion(
   state: EditorState,
   changedFrom: number,
   changedTo: number,
+  ops: ReadonlySet<string>,
 ): ScriptCompletionPlan | null {
   const cmdFrom = completionCommandStart(state, changedFrom);
   const inserted = state.sliceDoc(cmdFrom, changedTo);
@@ -444,7 +449,7 @@ function planLatexCompletion(
   const windowFrom = Math.max(0, cmdFrom - COMMAND_WINDOW);
   const window = state.sliceDoc(windowFrom, cmdFrom);
   const hasGroup = inserted.includes("{") || delimiterOpenerAt(inserted, 0) !== null;
-  const markAt = completionMarkAt(state, window, windowFrom, cmdFrom, hasGroup);
+  const markAt = completionMarkAt(state, window, windowFrom, cmdFrom, hasGroup, ops);
   if (markAt === null) return null;
   const mark = scriptMark(state.sliceDoc(markAt, markAt + 1));
   return mark && markUsableAt(state, latexScriptAt, markAt, mark)
@@ -476,9 +481,10 @@ function readLatexSeparator(
   body: string,
   cursor: number,
   mark: ScriptMark,
+  ops: ReadonlySet<string>,
 ): ScriptSeparator | null {
   const ch = body[cursor];
-  if (ch === "^" || ch === "_") return { next: cursor + 1, allowsSign: true };
+  if (ch === "^" || ch === "_" || ops.has(ch)) return { next: cursor + 1, allowsSign: true };
   if (mark !== "_") return null;
   if (LIMIT_OPS.has(ch)) return { next: cursor + 1, allowsSign: true };
   const cmd = CMD_START_AT.exec(body.slice(cursor))?.[0];
@@ -490,9 +496,10 @@ function readLatexSeparator(
 function parseLatexBody(
   body: string,
   mark: ScriptMark,
+  ops: ReadonlySet<string>,
 ): ParsedScriptBody<AtomKind> | null {
   return parseScriptBody(body, readLatexAtom, (text, cursor) =>
-    readLatexSeparator(text, cursor, mark),
+    readLatexSeparator(text, cursor, mark, ops),
   );
 }
 
@@ -509,8 +516,9 @@ function latexBodyTakes(
   state: EditorState,
   group: ActiveScriptGroup,
   text: string,
+  ops: ReadonlySet<string>,
 ): boolean {
-  const parsed = parseLatexBody(group.body, group.mark);
+  const parsed = parseLatexBody(group.body, group.mark, ops);
   if (!parsed) return false;
   if (parsed.trailingOp) {
     return (
@@ -522,6 +530,7 @@ function latexBodyTakes(
   if (parsed.lastAtomKind === "stars") return false;
   if (LIMIT_OPS.has(text) && takesLimits(state, group)) return true;
   const atom = parsed.lastAtom;
+  if (ops.has(text) && atom !== "\\") return true;
   if (parsed.lastAtomKind === "group" || atom.endsWith("}") || atom.endsWith("]")) {
     if (text === "{") return groupTakesNextBrace(group.body);
     return (
@@ -537,19 +546,23 @@ function latexBodyTakes(
   return scalarTakes(group, parsed, text);
 }
 
-function latexSplitsAt(
+function latexSplitAt(
   state: EditorState,
   group: ActiveScriptGroup,
   mark: ScriptMark,
-): boolean {
-  return (
-    LETTERS.test(group.body) &&
-    (mark === group.mark || baseCarries(state, "{", "}", group.from - 1, mark))
-  );
+  ops: ReadonlySet<string>,
+): number | null {
+  const parsed = parseLatexBody(group.body, group.mark, ops);
+  const atOperator = parsed ? operatorSplitAt(parsed, group.body, ops, mark === group.mark) : null;
+  if (atOperator !== null) return atOperator;
+  const carries = mark === group.mark || baseCarries(state, "{", "}", group.from - 1, mark);
+  return LETTERS.test(group.body) && carries
+    ? group.body.length - lastCodePointLength(group.body)
+    : null;
 }
 
-function latexTrailingOpLength(body: string): number {
-  const op = trailingOperatorLength(body, LIMIT_OPS);
+function latexTrailingOpLength(body: string, endOps: ReadonlySet<string>): number {
+  const op = trailingOperatorLength(body, endOps);
   if (op > 0) return op;
   const rel = RELATION_TAIL.exec(body);
   return rel && LIMIT_RELATIONS.has(rel[1]) && !isBackslashEscaped(body, rel.index)
@@ -557,15 +570,15 @@ function latexTrailingOpLength(body: string): number {
     : 0;
 }
 
-function unwrapsAfterShrink(remaining: string): boolean {
+function unwrapsAfterShrink(remaining: string, endOps: ReadonlySet<string>): boolean {
   if (remaining.length === 0) return true;
   if (remaining.endsWith(" ")) return false;
   if (isSimpleLatexToken(remaining)) return true;
-  const opLen = latexTrailingOpLength(remaining);
+  const opLen = latexTrailingOpLength(remaining, endOps);
   return opLen > 0 && isSimpleLatexToken(remaining.slice(0, -opLen));
 }
 
-function latexPlanShrink(group: ActiveScriptGroup): string | null {
+function latexPlanShrink(group: ActiveScriptGroup, endOps: ReadonlySet<string>): string | null {
   if (group.innerDepth > 0) {
     const last = group.head.at(-1);
     const closer = last === undefined ? undefined : SIMPLE_CLOSERS[last];
@@ -577,27 +590,30 @@ function latexPlanShrink(group: ActiveScriptGroup): string | null {
         : latexEmptyDelimiterPairAt(group.head, group.tail);
     if (!pair || group.tail.length > pair.closer) return null;
     const rest = group.head.slice(0, -pair.opener);
-    return unwrapsAfterShrink(rest) ? rest : null;
+    return unwrapsAfterShrink(rest, endOps) ? rest : null;
   }
   if (INNER_CLOSERS.has(group.body.at(-1) ?? "")) return null;
   const remaining = group.body.slice(0, -lastCodePointLength(group.body));
-  return unwrapsAfterShrink(remaining) ? remaining : null;
+  return unwrapsAfterShrink(remaining, endOps) ? remaining : null;
 }
 
-const LATEX_SYNTAX: ScriptGroupSyntax = {
-  open: "{",
-  close: "}",
-  innerDepth: latexInnerDepth,
-  planStart: planLatexStart,
-  planCompletion: planLatexCompletion,
-  validBody: (body, mark) => parseLatexBody(body, mark) !== null,
-  bodyTakes: latexBodyTakes,
-  splitsAt: latexSplitsAt,
-  planShrink: latexPlanShrink,
-  trailingOpLength: latexTrailingOpLength,
-  isSimple: isSimpleLatexToken,
-};
+function latexSyntax(ops: ReadonlySet<string>): ScriptGroupSyntax {
+  const endOps = new Set([...LIMIT_OPS, ...ops]);
+  return {
+    open: "{",
+    close: "}",
+    innerDepth: latexInnerDepth,
+    planStart: (state, pos, text) => planLatexStart(state, pos, text, ops),
+    planCompletion: (state, from, to) => planLatexCompletion(state, from, to, ops),
+    validBody: (body, mark) => parseLatexBody(body, mark, ops) !== null,
+    bodyTakes: (state, group, text) => latexBodyTakes(state, group, text, ops),
+    splitAt: (state, group, mark) => latexSplitAt(state, group, mark, ops),
+    planShrink: (group) => latexPlanShrink(group, endOps),
+    trailingOpLength: (body) => latexTrailingOpLength(body, endOps),
+    isSimple: isSimpleLatexToken,
+  };
+}
 
-export function latexScriptGroups(): Extension {
-  return scriptGroups(LATEX_SYNTAX);
+export function latexScriptGroups(operators = false): Extension {
+  return scriptGroups(latexSyntax(scriptOperators(operators)));
 }

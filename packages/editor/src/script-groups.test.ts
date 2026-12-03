@@ -135,6 +135,15 @@ function typed(markedDoc: string, text: string, engine: Engine = "latex"): strin
   return marked(type(editor(markedDoc, engine), text));
 }
 
+function withOperators(markedDoc: string, engine: Engine = "latex"): EditorView {
+  const groups = engine === "typst" ? typstScriptGroups(true) : latexScriptGroups(true);
+  return editor(markedDoc, engine, false, [groups]);
+}
+
+function typedWithOperators(markedDoc: string, text: string, engine: Engine = "latex"): string {
+  return marked(type(withOperators(markedDoc, engine), text));
+}
+
 function press(view: EditorView, key: string): EditorView {
   view.contentDOM.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
@@ -698,5 +707,80 @@ describe("Typst script groups", () => {
     const limit = type(editor("$sum_|$", "typst"), "i=1");
     press(limit, "Backspace");
     expect(marked(limit)).toBe("$sum_i=|$");
+  });
+});
+
+describe("operators in scripts", () => {
+  it.each([
+    ["e^x+y", "$e^{x+y|}$"],
+    ["2^n+1", "$2^{n+1|}$"],
+    ["x_i-1", "$x_{i-1|}$"],
+    ["x^10+1", "$x^{10+1|}$"],
+    ["e^-x/2", "$e^{-x/2|}$"],
+    ["e^\\alpha+1", "$e^{\\alpha+1|}$"],
+    ["a^(0)+1", "$a^{(0)+1|}$"],
+    ["e^x+-1", "$e^{x+-1|}$"],
+    ["e^-x^2/2", "$e^{-x^2/2|}$"],
+    ["x_i+1^2", "$x_{i+1}^2|$"],
+    ["e^x+y ", "$e^{x+y} |$"],
+    ["x^10+ ", "$x^{10}+ |$"],
+    ["\\sum_i=1+n", "$\\sum_{i=1+n|}$"],
+  ])("keeps the operators in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it.each([
+    ["e^x +y", "$e^x +y|$"],
+    ["e^x+ y", "$e^x+ y|$"],
+    ["x^2=4", "$x^2=4|$"],
+    ["(x_i,y)", "$(x_i,y)|$"],
+    ["e^{x}+y", "$e^{x}+y|$"],
+  ])("ends the script at a space or another sign in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it.each([
+    ["x_1+x_2", "$x_1+x_2|$"],
+    ["a^2+b^2", "$a^2+b^2|$"],
+    ["x^10+y^2", "$x^{10}+y^2|$"],
+    ["e^x+y_1", "$e^x+y_1|$"],
+    ["e^-x+\\alpha^2", "$e^{-x}+\\alpha^2|$"],
+    ["a_ij+b_ij", "$a_{ij}+b_{ij|}$"],
+  ])("starts a new base after the operator in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it("only groups in math", () => {
+    expect(typedWithOperators("|", "e^x+y")).toBe("e^x+y|");
+  });
+
+  it("drops the braces with Backspace and groups again at the next operand", () => {
+    const view = type(withOperators("$|$"), "e^x+y");
+    press(view, "Backspace");
+    expect(marked(view)).toBe("$e^x+|$");
+    type(view, "z");
+    expect(marked(view)).toBe("$e^{x+z|}$");
+  });
+
+  it.each([
+    ["e^x+y", "$e^(x+y|)$"],
+    ["2^n+1", "$2^(n+1|)$"],
+    ["x^10+1", "$x^(10+1|)$"],
+    ["e^pi-1", "$e^(pi-1|)$"],
+    ["x^1/2 ", "$x^(1/2) |$"],
+    ["e^x +y", "$e^x +y|$"],
+    ["x_i,j", "$x_i,j|$"],
+    ["sum_i=1", "$sum_(i=1|)$"],
+    ["e^-x^2/2", "$e^(-x^2/2|)$"],
+    ["x_1+x_2", "$x_1+x_2|$"],
+    ["a^2+b^2", "$a^2+b^2|$"],
+  ])("keeps the operators in Typst %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text, "typst")).toBe(expected);
+  });
+
+  it("drops the Typst parentheses with Backspace", () => {
+    const view = type(withOperators("$|$", "typst"), "e^x+y");
+    press(view, "Backspace");
+    expect(marked(view)).toBe("$e^x+|$");
   });
 });

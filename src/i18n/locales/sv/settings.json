@@ -824,6 +824,10 @@
         "description": "Sätter klammerparenteser runt ett nedsänkt eller upphöjt index så fort det blir längre än ett tecken, så x^10 blir x^{10}. I Typst blir x^-1 till x^(-1).",
         "label": "Klammerparenteser runt index och exponenter"
       },
+      "scriptOperators": {
+        "description": "Ett +, - eller / som skrivs direkt efter ett nedsänkt eller upphöjt index stannar i det, så e^x+y blir e^{x+y}. Skriv ett mellanslag före operatorn för att avsluta det, som i e^x +y.",
+        "label": "Behåll operatorer i index och exponenter"
+      },
       "autocomplete": {
         "description": "Visa kodkompletteringar medan du skriver. Ctrl+Space öppnar dem ändå när det här är av.",
         "label": "Automatisk komplettering"

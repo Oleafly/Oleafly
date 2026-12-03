@@ -45,6 +45,7 @@ describe("on/off preferences", () => {
     ["setAiCompletion", "aiCompletion", "oleafly.aiCompletion"],
     ["setEditorAutoCloseMath", "editorAutoCloseMath", "oleafly.editor.closeMath"],
     ["setEditorGroupScripts", "editorGroupScripts", "oleafly.editor.groupScripts"],
+    ["setEditorScriptOperators", "editorScriptOperators", "oleafly.editor.scriptOperators"],
     ["setEditorAutoCloseEnvironments", "editorAutoCloseEnvironments", "oleafly.editor.closeEnvironments"],
     ["setEditorStickyScroll", "editorStickyScroll", "oleafly.editor.stickyScroll"],
     ["setEditorMathPreview", "editorMathPreview", "oleafly.editor.mathPreview"],

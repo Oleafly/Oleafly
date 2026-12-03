@@ -831,6 +831,10 @@
         "description": "Racchiude un pedice o un apice tra graffe appena supera un carattere, così x^10 diventa x^{10}. In Typst, x^-1 diventa x^(-1).",
         "label": "Graffe per pedici e apici"
       },
+      "scriptOperators": {
+        "description": "Un +, - o / digitato subito dopo un pedice o un apice resta al suo interno, così e^x+y diventa e^{x+y}. Uno spazio prima dell'operatore lo chiude, come in e^x +y.",
+        "label": "Operatori dentro pedici e apici"
+      },
       "autocomplete": {
         "description": "Mostra i completamenti di codice mentre scrivi. Ctrl+Space li apre comunque quando è disattivato.",
         "label": "Completamento automatico"

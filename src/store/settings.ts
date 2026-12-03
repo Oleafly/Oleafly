@@ -955,6 +955,8 @@ interface SettingsState {
   setEditorAutoCloseMath: (v: boolean) => void;
   editorGroupScripts: boolean;
   setEditorGroupScripts: (v: boolean) => void;
+  editorScriptOperators: boolean;
+  setEditorScriptOperators: (v: boolean) => void;
   editorAutoCloseEnvironments: boolean;
   setEditorAutoCloseEnvironments: (v: boolean) => void;
   editorGhostCompletion: boolean;
@@ -1328,6 +1330,7 @@ const PREF_DEFAULTS = {
   editorAutoCloseBrackets: true,
   editorAutoCloseMath: true,
   editorGroupScripts: true,
+  editorScriptOperators: false,
   editorAutoCloseEnvironments: true,
   editorGhostCompletion: true,
   snippetsInList: true,
@@ -1454,6 +1457,7 @@ export const SECTION_SETTINGS = {
     editorAutoCloseBrackets: "oleafly.editor.closeBrackets",
     editorAutoCloseMath: "oleafly.editor.closeMath",
     editorGroupScripts: "oleafly.editor.groupScripts",
+    editorScriptOperators: "oleafly.editor.scriptOperators",
     editorAutoCloseEnvironments: "oleafly.editor.closeEnvironments",
     editorGhostCompletion: "oleafly.editor.ghostCompletion",
     editorCursorBlinking: "oleafly.editor.cursorBlinking",
@@ -1716,6 +1720,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setEditorGroupScripts: (v) => {
     saveLs("oleafly.editor.groupScripts", v ? "1" : "0");
     set({ editorGroupScripts: v });
+  },
+  editorScriptOperators: ls("oleafly.editor.scriptOperators", "0") === "1",
+  setEditorScriptOperators: (v) => {
+    saveLs("oleafly.editor.scriptOperators", v ? "1" : "0");
+    set({ editorScriptOperators: v });
   },
   editorAutoCloseEnvironments:
     ls("oleafly.editor.closeEnvironments", "1") !== "0",

@@ -13,19 +13,19 @@ type Engine = "latex" | "typst";
 
 let view: EditorView | null = null;
 
-function engineExtensions(engine: Engine): Extension[] {
+function engineExtensions(engine: Engine, operators: boolean): Extension[] {
   if (engine === "typst") {
-    return [typstLanguage(), typstScriptGroups(), typstEditing({ math: true, wrap: true })];
+    return [typstLanguage(), typstScriptGroups(operators), typstEditing({ math: true, wrap: true })];
   }
   return [
     latexLanguage(),
-    latexScriptGroups(),
+    latexScriptGroups(operators),
     latexPairInputHandler({ math: true, brackets: true }),
     Prec.highest(keymap.of(latexPairKeymap)),
   ];
 }
 
-function mount(engine: Engine, doc: string, caret: number): void {
+function mount(engine: Engine, doc: string, caret: number, operators = false): void {
   view?.destroy();
   const host = document.getElementById("host");
   if (!host) throw new Error("host is missing");
@@ -37,7 +37,7 @@ function mount(engine: Engine, doc: string, caret: number): void {
       extensions: [
         history(),
         closeBrackets(),
-        ...engineExtensions(engine),
+        ...engineExtensions(engine, operators),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
       ],
     }),

@@ -824,6 +824,10 @@
         "description": "Zet een subscript of superscript tussen accolades zodra het langer is dan één teken, zodat x^10 x^{10} wordt. In Typst wordt x^-1 x^(-1).",
         "label": "Accolades om sub- en superscript"
       },
+      "scriptOperators": {
+        "description": "Een +, - of / die je direct na een subscript of superscript typt, blijft erin, zodat e^x+y e^{x+y} wordt. Typ een spatie voor de operator om het af te sluiten, zoals in e^x +y.",
+        "label": "Operatoren in sub- en superscript houden"
+      },
       "autocomplete": {
         "description": "Toon code-aanvullingen terwijl je typt. Ctrl+Space opent ze nog steeds als dit uitstaat.",
         "label": "Automatisch aanvullen"

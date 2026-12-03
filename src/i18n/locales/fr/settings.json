@@ -831,6 +831,10 @@
         "description": "Entoure un indice ou un exposant d'accolades dès qu'il dépasse un caractère : x^10 devient x^{10}. En Typst, x^-1 devient x^(-1).",
         "label": "Accolades autour des indices et exposants"
       },
+      "scriptOperators": {
+        "description": "Un +, - ou / tapé juste après un indice ou un exposant y reste : e^x+y devient e^{x+y}. Tapez une espace avant l'opérateur pour le terminer, comme dans e^x +y.",
+        "label": "Garder les opérateurs dans les indices et exposants"
+      },
       "autocomplete": {
         "description": "Afficher les complétions de code au fil de la frappe. Ctrl+Space les ouvre toujours quand l'option est désactivée.",
         "label": "Autocomplétion"

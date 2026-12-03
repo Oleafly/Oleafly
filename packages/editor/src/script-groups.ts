@@ -58,7 +58,7 @@ export interface ScriptGroupSyntax {
   ): ScriptCompletionPlan | null;
   validBody(body: string, mark: ScriptMark): boolean;
   bodyTakes(state: EditorState, group: ActiveScriptGroup, text: string): boolean;
-  splitsAt?(state: EditorState, group: ActiveScriptGroup, mark: ScriptMark): boolean;
+  splitAt?(state: EditorState, group: ActiveScriptGroup, mark: ScriptMark): number | null;
   planShrink(group: ActiveScriptGroup): string | null;
   trailingOpLength(body: string): number;
   isSimple(body: string): boolean;
@@ -232,14 +232,48 @@ export function scalarTakes(
   );
 }
 
+export const SCRIPT_OPERATORS = words("+ - /");
+
+export function scriptOperators(enabled: boolean): ReadonlySet<string> {
+  return enabled ? SCRIPT_OPERATORS : new Set<string>();
+}
+
 export function trailingOperatorLength(
   body: string,
   ops: ReadonlySet<string>,
 ): number {
   const last = body.at(-1);
   if (last === undefined) return 0;
-  if (ops.has(last)) return 1;
-  return isScriptSign(last) && ops.has(body.at(-2) ?? "") ? 2 : 0;
+  if (isScriptSign(last) && ops.has(body.at(-2) ?? "")) return 2;
+  return ops.has(last) ? 1 : 0;
+}
+
+export function operatorSplitAt(
+  parsed: ParsedScriptBody<string>,
+  body: string,
+  ops: ReadonlySet<string>,
+  sameMark: boolean,
+): number | null {
+  if (parsed.trailingOp || (!sameMark && parsed.lastAtomKind === "digit")) return null;
+  let cut = body.length - parsed.lastAtom.length;
+  if (isScriptSign(body[cut - 1]) && ops.has(body[cut - 2] ?? "")) cut -= 1;
+  return ops.has(body[cut - 1] ?? "") ? cut - 1 : null;
+}
+
+export function operatorPrefixBefore(
+  window: string,
+  windowFrom: number,
+  ops: ReadonlySet<string>,
+  atomStart: (text: string, end: number) => number | null,
+): number | null {
+  let cursor = window.length;
+  if (cursor >= 2 && isScriptSign(window[cursor - 1]) && ops.has(window[cursor - 2])) {
+    cursor -= 1;
+  }
+  if (cursor < 3 || !ops.has(window[cursor - 1])) return null;
+  const lhsStart = atomStart(window, cursor - 1);
+  if (lhsStart === null || lhsStart < 1 || !scriptMark(window[lhsStart - 1])) return null;
+  return windowFrom + lhsStart - 1;
 }
 
 export function limitPrefixBefore(
@@ -250,15 +284,10 @@ export function limitPrefixBefore(
   atomStart: (text: string, end: number) => number | null,
   takesLimits: (state: EditorState, markAt: number) => boolean,
 ): number | null {
-  let cursor = window.length;
-  if (cursor >= 2 && isScriptSign(window[cursor - 1]) && ops.has(window[cursor - 2])) {
-    cursor -= 1;
-  }
-  if (cursor < 3 || !ops.has(window[cursor - 1])) return null;
-  const lhsStart = atomStart(window, cursor - 1);
-  if (lhsStart === null || lhsStart < 1 || window[lhsStart - 1] !== "_") return null;
-  const markAt = windowFrom + lhsStart - 1;
-  return takesLimits(state, markAt) ? markAt : null;
+  const markAt = operatorPrefixBefore(window, windowFrom, ops, atomStart);
+  return markAt !== null && window[markAt - windowFrom] === "_" && takesLimits(state, markAt)
+    ? markAt
+    : null;
 }
 
 export function simpleInnerDepth(head: string, tail: string): number | null {
@@ -692,10 +721,11 @@ function splitGroups(
   syntax: ScriptGroupSyntax,
   groups: readonly ActiveScriptGroup[],
   mark: ScriptMark,
+  cuts: readonly number[],
 ): void {
   view.dispatch({
-    ...changeEachGroup(view.state, groups, (group) => {
-      const cut = group.body.length - lastCodePointLength(group.body);
+    ...changeEachGroup(view.state, groups, (group, i) => {
+      const cut = cuts[i];
       const kept = group.body.slice(0, cut);
       const insert = `${braceUnlessSimple(syntax, kept)}${group.body.slice(cut)}${mark}`;
       return {
@@ -725,8 +755,9 @@ function groupInput(
     return true;
   }
   const mark = scriptMark(text);
-  if (mark && groups.every((group) => syntax.splitsAt?.(view.state, group, mark))) {
-    splitGroups(view, syntax, groups, mark);
+  const cuts = mark ? groups.map((group) => syntax.splitAt?.(view.state, group, mark) ?? null) : [];
+  if (mark && cuts.every((cut): cut is number => cut !== null)) {
+    splitGroups(view, syntax, groups, mark, cuts);
     return true;
   }
   leaveGroups(view, syntax, groups);

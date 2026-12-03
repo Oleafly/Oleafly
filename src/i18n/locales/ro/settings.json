@@ -831,6 +831,10 @@
         "description": "Pune între acolade un indice sau un exponent imediat ce are mai mult de un caracter, astfel x^10 devine x^{10}. În Typst, x^-1 devine x^(-1).",
         "label": "Acolade pentru indici și exponenți"
       },
+      "scriptOperators": {
+        "description": "Un +, - sau / tastat imediat după un indice sau un exponent rămâne în el, astfel e^x+y devine e^{x+y}. Un spațiu înaintea operatorului îl încheie, ca în e^x +y.",
+        "label": "Operatori în indici și exponenți"
+      },
       "autocomplete": {
         "description": "Arată completările de cod pe măsură ce scrii. Ctrl+Space le deschide oricum, chiar dacă este dezactivată.",
         "label": "Completare automată"

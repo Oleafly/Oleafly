@@ -7,11 +7,14 @@ import {
   limitPrefixBefore,
   markUsableAt,
   operandStarts,
+  operatorPrefixBefore,
+  operatorSplitAt,
   parseScriptBody,
   readBasicAtom,
   scalarTakes,
   scriptGroups,
   scriptMark,
+  scriptOperators,
   simpleInnerDepth,
   trailingOperatorLength,
   words,
@@ -41,8 +44,10 @@ function baseTakesLimits(state: EditorState, markAt: number): boolean {
 }
 
 function atomStartBefore(text: string, end: number): number | null {
-  const start = end - 1;
-  return isScriptDigit(text[start]) || isScriptLetter(text[start]) ? start : null;
+  const inAtom = isScriptDigit(text[end - 1]) ? isScriptDigit : isScriptLetter;
+  let start = end;
+  while (start > 0 && inAtom(text[start - 1])) start -= 1;
+  return start < end ? start : null;
 }
 
 function isSingleToken(body: string): boolean {
@@ -53,6 +58,7 @@ function planTypstStart(
   state: EditorState,
   pos: number,
   text: string,
+  ops: ReadonlySet<string>,
 ): ScriptStartPlan | null {
   if (pos < 2) return null;
   const after = state.sliceDoc(pos, pos + 1);
@@ -64,7 +70,8 @@ function planTypstStart(
   const signed = !opening && isScriptSign(window.at(-1)) && scriptMark(window.at(-2)) !== null;
   const markAt = signed
     ? pos - 2
-    : limitPrefixBefore(state, window, windowFrom, LIMIT_OPS, atomStartBefore, baseTakesLimits);
+    : (limitPrefixBefore(state, window, windowFrom, LIMIT_OPS, atomStartBefore, baseTakesLimits) ??
+      operatorPrefixBefore(window, windowFrom, ops, atomStartBefore));
   if (markAt === null) return null;
   const mark = scriptMark(state.sliceDoc(markAt, markAt + 1));
   return mark && markUsableAt(state, typstScriptAt, markAt, mark)
@@ -76,9 +83,10 @@ function readTypstSeparator(
   body: string,
   cursor: number,
   mark: ScriptMark,
+  ops: ReadonlySet<string>,
 ): ScriptSeparator | null {
   const ch = body[cursor];
-  return ch === "^" || ch === "_" || (mark === "_" && LIMIT_OPS.has(ch))
+  return ch === "^" || ch === "_" || ops.has(ch) || (mark === "_" && LIMIT_OPS.has(ch))
     ? { next: cursor + 1, allowsSign: true }
     : null;
 }
@@ -86,9 +94,10 @@ function readTypstSeparator(
 function parseTypstBody(
   body: string,
   mark: ScriptMark,
+  ops: ReadonlySet<string>,
 ): ParsedScriptBody<BasicAtomKind> | null {
   return parseScriptBody(body, readBasicAtom, (text, cursor) =>
-    readTypstSeparator(text, cursor, mark),
+    readTypstSeparator(text, cursor, mark, ops),
   );
 }
 
@@ -96,40 +105,51 @@ function typstBodyTakes(
   state: EditorState,
   group: ActiveScriptGroup,
   text: string,
+  ops: ReadonlySet<string>,
 ): boolean {
-  const parsed = parseTypstBody(group.body, group.mark);
+  const parsed = parseTypstBody(group.body, group.mark, ops);
   if (!parsed) return false;
   if (parsed.trailingOp) return operandStarts(parsed, text);
+  if (ops.has(text)) return true;
   if (group.mark === "_" && LIMIT_OPS.has(text) && baseTakesLimits(state, group.from - 1)) {
     return true;
   }
   return parsed.lastAtomKind !== "group" && scalarTakes(group, parsed, text);
 }
 
-function typstTrailingOpLength(body: string): number {
-  return trailingOperatorLength(body, LIMIT_OPS);
+function typstSplitAt(
+  group: ActiveScriptGroup,
+  mark: ScriptMark,
+  ops: ReadonlySet<string>,
+): number | null {
+  const parsed = parseTypstBody(group.body, group.mark, ops);
+  return parsed ? operatorSplitAt(parsed, group.body, ops, mark === group.mark) : null;
 }
 
-function typstPlanShrink(group: ActiveScriptGroup): string | null {
+function typstPlanShrink(group: ActiveScriptGroup, endOps: ReadonlySet<string>): string | null {
   if (group.innerDepth > 0) return null;
   const rest = group.body.slice(0, -lastCodePointLength(group.body));
   if (isSingleToken(rest)) return rest;
-  const op = typstTrailingOpLength(rest);
+  const op = trailingOperatorLength(rest, endOps);
   return op > 0 && isSingleToken(rest.slice(0, -op)) ? rest : null;
 }
 
-const TYPST_SYNTAX: ScriptGroupSyntax = {
-  open: "(",
-  close: ")",
-  innerDepth: simpleInnerDepth,
-  planStart: planTypstStart,
-  validBody: (body, mark) => parseTypstBody(body, mark) !== null,
-  bodyTakes: typstBodyTakes,
-  planShrink: typstPlanShrink,
-  trailingOpLength: typstTrailingOpLength,
-  isSimple: isSingleToken,
-};
+function typstSyntax(ops: ReadonlySet<string>): ScriptGroupSyntax {
+  const endOps = new Set([...LIMIT_OPS, ...ops]);
+  return {
+    open: "(",
+    close: ")",
+    innerDepth: simpleInnerDepth,
+    planStart: (state, pos, text) => planTypstStart(state, pos, text, ops),
+    validBody: (body, mark) => parseTypstBody(body, mark, ops) !== null,
+    bodyTakes: (state, group, text) => typstBodyTakes(state, group, text, ops),
+    splitAt: (_state, group, mark) => typstSplitAt(group, mark, ops),
+    planShrink: (group) => typstPlanShrink(group, endOps),
+    trailingOpLength: (body) => trailingOperatorLength(body, endOps),
+    isSimple: isSingleToken,
+  };
+}
 
-export function typstScriptGroups(): Extension {
-  return scriptGroups(TYPST_SYNTAX);
+export function typstScriptGroups(operators = false): Extension {
+  return scriptGroups(typstSyntax(scriptOperators(operators)));
 }
