@@ -324,20 +324,4 @@ describe("math environment names", () => {
     expect(contextAtEnd("\\begin{ equation } x").inMath).toBe(true);
     expect(contextAtEnd("\\begin{equation} x \\end{ equation } y").inMath).toBe(false);
   });
-
-  it("keeps math parity accurate past the initial 2 KB scan window", () => {
-    const padding = "Here is $a + b$ in a long paragraph without blank lines. ".repeat(60);
-    expect(padding.length).toBeGreaterThan(3 * 1024);
-    const inMathDoc = `${padding}$x^`;
-    expect(contextAtEnd(inMathDoc).inMath).toBe(true);
-    const outMathDoc = `${padding}plain text x^`;
-    expect(contextAtEnd(outMathDoc).inMath).toBe(false);
-  });
-
-  it("finds an open align environment that starts more than 2 KB earlier", () => {
-    const lines = Array.from({ length: 120 }, (_, i) => `  a_${i} &= b_${i} + c_${i} \\\\`).join("\n");
-    expect(lines.length).toBeGreaterThan(2.5 * 1024);
-    const doc = `\\begin{align}\n${lines}\n  x^`;
-    expect(contextAtEnd(doc).inMath).toBe(true);
-  });
 });

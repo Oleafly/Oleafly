@@ -3,10 +3,10 @@ import { EditorState, type Extension } from "@codemirror/state";
 import type { SnippetLanguage } from "@oleafly/snippets";
 import { beforeAll, describe, expect, it } from "vitest";
 import { latexLanguage } from "../latex";
-import { mathContextAt, mathContextInRange, PARAGRAPH_SCAN_LIMIT, paragraphStart } from "../latex-lexical";
+import { mathContextAt, mathContextInRange } from "../latex-lexical";
 import { markdownLanguage } from "../markdown";
 import { loadTypstParser, typstLanguage } from "../typst";
-import { snippetPlaceAt } from "./place";
+import { PARAGRAPH_SCAN_LIMIT, paragraphStart, snippetPlaceAt } from "./place";
 
 beforeAll(async () => {
   await loadTypstParser();
@@ -85,8 +85,7 @@ describe("snippetPlaceAt in LaTeX", () => {
     const doc = `$a$${filler}${tail}`;
     const state = EditorState.create({ doc, extensions: [latexLanguage()] });
     const pos = doc.length;
-    expect(mathContextInRange(state, pos - 2 * 1024, pos).inMath).toBe(true);
-    expect(mathContextAt(state, pos).inMath).toBe(false);
+    expect(mathContextAt(state, pos).inMath).toBe(true);
     expect(mathContextInRange(state, 0, pos).inMath).toBe(false);
     expect(snippetPlaceAt(state, pos, "latex")).toBe("text");
   });

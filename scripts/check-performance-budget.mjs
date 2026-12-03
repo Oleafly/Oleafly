@@ -75,10 +75,9 @@ const limits = {
   // GitLab, Codeberg, Gitea and Forgejo logos the remote menu shows (4.2 KB of
   // it). The Dropbox and Google Drive logos moved to the Cloud tab and left the
   // entry. The entry measures 4,657,262 bytes with them.
-  // +1 KB so math context starts at the paragraph instead of a fixed 2 KB
-  // window, which keeps $ parity right in long paragraphs. The paragraph scan
-  // moved from the lazy snippet module into the startup lexer: 5,149,980 bytes
-  // before, 5,150,394 after.
+  // +1 KB because the lazy script-group rules reuse six delimiter helpers and
+  // the brace matcher that the entry already holds, so the entry exports those
+  // seven names: 5,149,938 bytes before, 5,150,044 after.
   largestJavaScript: 5_151_000,
   entryJavaScript: 5_151_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for

@@ -1,20 +1,18 @@
 import { syntaxTree } from "@codemirror/language";
-import type { EditorState } from "@codemirror/state";
+import type { EditorState, Line } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 import { isBackslashEscaped } from "@oleafly/latex";
 import type { ResolvedPlace, SnippetLanguage } from "@oleafly/snippets";
-import {
-  inLatexIgnoredRegion,
-  latexMaskedSlice,
-  mathContextInRange,
-  PARAGRAPH_SCAN_LIMIT,
-  paragraphStart,
-} from "../latex-lexical";
+import { inLatexIgnoredRegion, latexMaskedSlice, mathContextInRange } from "../latex-lexical";
 import { typstContextAt } from "../typst-editing";
 
+export const PARAGRAPH_SCAN_LIMIT = 16 * 1024;
+
+const BLANK_LINE_PROBE = 256;
 const ARGUMENTS_SKIPPED = 4;
 const COMMAND_LETTER = /[A-Za-z@]/;
 const SPACE = /\s/;
+const BLANK = /^\s*$/;
 
 const NO_FIRE_COMMANDS: ReadonlySet<string> = new Set([
   "label",
@@ -59,6 +57,23 @@ const placeCache = new WeakMap<EditorState, Map<number, ResolvedPlace | null>>()
 interface OpenGroup {
   at: number;
   command: string | null;
+}
+
+function blankLine(line: Line): boolean {
+  return line.length === 0 || (line.length <= BLANK_LINE_PROBE && BLANK.test(line.text));
+}
+
+export function paragraphStart(state: EditorState, pos: number): number | null {
+  const doc = state.doc;
+  let line = doc.lineAt(pos);
+  if (blankLine(line)) return line.from;
+  for (;;) {
+    if (pos - line.from > PARAGRAPH_SCAN_LIMIT) return null;
+    if (line.number === 1) return 0;
+    const previous = doc.line(line.number - 1);
+    if (blankLine(previous)) return line.from;
+    line = previous;
+  }
 }
 
 function groupStartBefore(text: string, close: number, opening: string, closing: string): number | null {

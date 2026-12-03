@@ -12,10 +12,10 @@ const limits = {
   // +12 KB for 0.4.13's manual-test fixes, the figure layer that keeps
   // pictures in their own colors in PDF dark mode, and the sidebar's More
   // menu: 7,591,288 bytes before them, 7,603,699 after.
-  // +11 KB for the script-group rules that load with the editor: a^(0) and
+  // +13 KB for the script-group rules that load with the editor: a^(0) and
   // \frac{x^10}{2} keep their braces, and \sum_i=1 groups its limit.
-  // 6,301,923 bytes before them, 6,315,190 after.
-  totalJavaScript: 6_316_000,
+  // 6,302,740 bytes before them, 6,315,723 after.
+  totalJavaScript: 6_318_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

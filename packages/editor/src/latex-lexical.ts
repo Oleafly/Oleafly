@@ -1,4 +1,4 @@
-import { StateField, type EditorState, type Line, type Text } from "@codemirror/state";
+import { StateField, type EditorState, type Text } from "@codemirror/state";
 
 export type LatexIgnoredKind =
   | "comment"
@@ -569,9 +569,7 @@ interface OpenMath {
   width: number;
 }
 
-export const PARAGRAPH_SCAN_LIMIT = 16 * 1024;
-const BLANK_LINE_PROBE = 256;
-const BLANK = /^\s*$/u;
+const MATH_CONTEXT_WINDOW = 2 * 1024;
 
 const MATH_ENVIRONMENTS = new Set([
   "equation",
@@ -726,29 +724,11 @@ function openMathTokens(text: string): OpenMath[] {
   return stack;
 }
 
-function blankLine(line: Line): boolean {
-  return line.length === 0 || (line.length <= BLANK_LINE_PROBE && BLANK.test(line.text));
-}
-
-export function paragraphStart(state: EditorState, pos: number): number | null {
-  const doc = state.doc;
-  let line = doc.lineAt(pos);
-  if (blankLine(line)) return line.from;
-  for (;;) {
-    if (pos - line.from > PARAGRAPH_SCAN_LIMIT) return null;
-    if (line.number === 1) return 0;
-    const previous = doc.line(line.number - 1);
-    if (blankLine(previous)) return line.from;
-    line = previous;
-  }
-}
-
 export function mathContextAt(
   state: EditorState,
   pos: number,
 ): LatexMathContext {
-  const from = paragraphStart(state, pos) ?? Math.max(0, pos - PARAGRAPH_SCAN_LIMIT);
-  return mathContextInRange(state, from, pos);
+  return mathContextInRange(state, Math.max(0, pos - MATH_CONTEXT_WINDOW), pos);
 }
 
 export function mathContextInRange(
