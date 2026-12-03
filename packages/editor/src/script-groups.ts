@@ -17,6 +17,7 @@ import {
 } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { isBackslashEscaped } from "@oleafly/latex";
+import { latexBalancedGroupEnd } from "./latex-lexical";
 import { typedAtSelection, vimOwnsInput } from "./latex-structure-commands";
 import { autoExpandYieldsTo } from "./snippets/loader";
 
@@ -37,22 +38,12 @@ export interface ActiveScriptGroup {
 
 export interface ScriptStartPlan {
   readonly markAt: number;
-  readonly requiresPair?: boolean;
+  readonly requiresPair: boolean;
 }
 
 export interface ScriptCompletionPlan {
   readonly from: number;
   readonly to: number;
-}
-
-export interface ScriptSplitPlan {
-  readonly kept: string;
-  readonly tail: string;
-  readonly unwrapKept: boolean;
-}
-
-export interface ScriptShrinkPlan {
-  readonly insert: string;
 }
 
 export interface ScriptGroupSyntax {
@@ -65,26 +56,31 @@ export interface ScriptGroupSyntax {
     from: number,
     to: number,
   ): ScriptCompletionPlan | null;
-  validBody(
-    state: EditorState,
-    mark: ScriptMark,
-    markAt: number,
-    body: string,
-  ): boolean;
-  bodyTakes(
-    state: EditorState,
-    group: ActiveScriptGroup,
-    text: string,
-  ): boolean;
-  planSplit?(
-    state: EditorState,
-    group: ActiveScriptGroup,
-    mark: ScriptMark,
-  ): ScriptSplitPlan | null;
-  planShrink?(group: ActiveScriptGroup): ScriptShrinkPlan | null;
-  trailingOpLength?(body: string): number;
-  unwrapSimple?(body: string): boolean;
-  scriptAt(state: EditorState, at: number): boolean;
+  validBody(body: string, mark: ScriptMark): boolean;
+  bodyTakes(state: EditorState, group: ActiveScriptGroup, text: string): boolean;
+  splitsAt?(state: EditorState, group: ActiveScriptGroup, mark: ScriptMark): boolean;
+  planShrink(group: ActiveScriptGroup): string | null;
+  trailingOpLength(body: string): number;
+  isSimple(body: string): boolean;
+}
+
+export interface ScriptAtom<Kind extends string> {
+  readonly next: number;
+  readonly kind: Kind;
+}
+
+export interface ScriptSeparator {
+  readonly next: number;
+  readonly allowsSign: boolean;
+}
+
+export interface ParsedScriptBody<Kind extends string> {
+  readonly leadingSign: boolean;
+  readonly hasOperator: boolean;
+  readonly trailingOp: boolean;
+  readonly trailingOpAllowsSign: boolean;
+  readonly lastAtom: string;
+  readonly lastAtomKind: Kind;
 }
 
 const ESCAPE_WINDOW = 64;
@@ -121,9 +117,11 @@ export function scriptMark(character: string | undefined): ScriptMark | null {
 
 export function lastCodePointLength(text: string): number {
   if (text.length < 2) return text.length;
-  const hi = text.charCodeAt(text.length - 2);
-  const lo = text.charCodeAt(text.length - 1);
-  return hi >= 0xd800 && hi <= 0xdbff && lo >= 0xdc00 && lo <= 0xdfff ? 2 : 1;
+  return (text.codePointAt(text.length - 2) ?? 0) > 0xffff ? 2 : 1;
+}
+
+function braceUnlessSimple(syntax: ScriptGroupSyntax, body: string): string {
+  return syntax.isSimple(body) ? body : `${syntax.open}${body}${syntax.close}`;
 }
 
 export type BasicAtomKind = "digit" | "letter" | "group";
@@ -131,10 +129,11 @@ export type BasicAtomKind = "digit" | "letter" | "group";
 export function readBasicAtom(
   body: string,
   start: number,
-): { next: number; kind: BasicAtomKind } | null {
+): ScriptAtom<BasicAtomKind> | null {
   const ch = body[start];
-  if (ch === "(" || ch === "[" || ch === "{") {
-    const end = skipBalancedGroup(body, start);
+  const closer = SIMPLE_CLOSERS[ch];
+  if (closer) {
+    const end = latexBalancedGroupEnd(body, start, ch, closer);
     return end === null ? null : { next: end, kind: "group" };
   }
   if (isScriptDigit(ch)) {
@@ -155,33 +154,116 @@ export function readBasicAtom(
   return null;
 }
 
-export function skipBalancedGroup(body: string, start: number): number | null {
-  const opener = body[start];
-  const closer = SIMPLE_CLOSERS[opener];
-  if (!closer) return null;
-  let depth = 1;
-  for (let i = start + 1; i < body.length; i += 1) {
-    if (body[i] === "\\") {
-      i += 1;
-      continue;
+export function parseScriptBody<Kind extends string>(
+  body: string,
+  readAtom: (body: string, start: number) => ScriptAtom<Kind> | null,
+  readSeparator: (body: string, cursor: number) => ScriptSeparator | null,
+): ParsedScriptBody<Kind> | null {
+  if (body.length < 2) return null;
+  const leadingSign = isScriptSign(body[0]);
+  let cursor = leadingSign ? 1 : 0;
+  const first = readAtom(body, cursor);
+  if (!first) return null;
+  let lastAtom = body.slice(cursor, first.next);
+  let lastAtomKind = first.kind;
+  let hasOperator = false;
+  cursor = first.next;
+  while (cursor < body.length) {
+    const separator = readSeparator(body, cursor);
+    if (!separator) return null;
+    hasOperator = true;
+    cursor = separator.next;
+    let allowsSign = separator.allowsSign;
+    if (allowsSign && isScriptSign(body[cursor])) {
+      cursor += 1;
+      allowsSign = false;
     }
-    if (body[i] === opener) depth += 1;
-    else if (body[i] === closer) {
-      depth -= 1;
-      if (depth === 0) return i + 1;
+    if (cursor === body.length) {
+      return {
+        leadingSign,
+        hasOperator,
+        trailingOp: true,
+        trailingOpAllowsSign: allowsSign,
+        lastAtom,
+        lastAtomKind,
+      };
     }
+    const atom = readAtom(body, cursor);
+    if (!atom) return null;
+    lastAtom = body.slice(cursor, atom.next);
+    lastAtomKind = atom.kind;
+    cursor = atom.next;
   }
-  return null;
+  return {
+    leadingSign,
+    hasOperator,
+    trailingOp: false,
+    trailingOpAllowsSign: false,
+    lastAtom,
+    lastAtomKind,
+  };
+}
+
+export function operandStarts(
+  parsed: ParsedScriptBody<string>,
+  text: string,
+): boolean {
+  return (
+    isScriptDigit(text) ||
+    isScriptLetter(text) ||
+    text === "(" ||
+    text === "[" ||
+    (parsed.trailingOpAllowsSign && isScriptSign(text))
+  );
+}
+
+export function scalarTakes(
+  group: ActiveScriptGroup,
+  parsed: ParsedScriptBody<string>,
+  text: string,
+): boolean {
+  if (isScriptDigit(text)) return true;
+  if (isScriptLetter(text)) return parsed.lastAtomKind !== "digit";
+  return (
+    text === group.mark &&
+    parsed.leadingSign &&
+    !parsed.hasOperator &&
+    parsed.lastAtomKind === "letter"
+  );
+}
+
+export function trailingOperatorLength(
+  body: string,
+  ops: ReadonlySet<string>,
+): number {
+  const last = body.at(-1);
+  if (last === undefined) return 0;
+  if (ops.has(last)) return 1;
+  return isScriptSign(last) && ops.has(body.at(-2) ?? "") ? 2 : 0;
+}
+
+export function limitPrefixBefore(
+  state: EditorState,
+  window: string,
+  windowFrom: number,
+  ops: ReadonlySet<string>,
+  atomStart: (text: string, end: number) => number | null,
+  takesLimits: (state: EditorState, markAt: number) => boolean,
+): number | null {
+  let cursor = window.length;
+  if (cursor >= 2 && isScriptSign(window[cursor - 1]) && ops.has(window[cursor - 2])) {
+    cursor -= 1;
+  }
+  if (cursor < 3 || !ops.has(window[cursor - 1])) return null;
+  const lhsStart = atomStart(window, cursor - 1);
+  if (lhsStart === null || lhsStart < 1 || window[lhsStart - 1] !== "_") return null;
+  const markAt = windowFrom + lhsStart - 1;
+  return takesLimits(state, markAt) ? markAt : null;
 }
 
 export function simpleInnerDepth(head: string, tail: string): number | null {
   const closers: string[] = [];
-  for (let i = 0; i < head.length; i += 1) {
-    const ch = head[i];
-    if (ch === "\\") {
-      i += 1;
-      continue;
-    }
+  for (const ch of head) {
     const closer = SIMPLE_CLOSERS[ch];
     if (closer) closers.push(closer);
     else if (INNER_CLOSERS.has(ch)) {
@@ -190,21 +272,6 @@ export function simpleInnerDepth(head: string, tail: string): number | null {
     }
   }
   return tail === closers.slice().reverse().join("") ? closers.length : null;
-}
-
-export function splitOperatorTail(
-  body: string,
-  mark: ScriptMark,
-  isSimple: (kept: string) => boolean,
-): ScriptSplitPlan | null {
-  if (body.length < 3 || !isScriptLetter(body.at(-1))) return null;
-  const op = body[body.length - 2];
-  if (op !== "+" && op !== "-" && op !== "/" && !(mark === "_" && op === ",")) {
-    return null;
-  }
-  const kept = body.slice(0, -2);
-  if (kept.length === 0 || isScriptSign(kept)) return null;
-  return { kept, tail: body.slice(-2), unwrapKept: isSimple(kept) };
 }
 
 export function escapedAt(state: EditorState, pos: number): boolean {
@@ -223,7 +290,7 @@ export function markUsableAt(
   return !escapedAt(state, markAt) && scriptAt(state, markAt);
 }
 
-function groupStartIn(
+export function groupStartIn(
   text: string,
   last: number,
   open: string,
@@ -394,7 +461,7 @@ function activeGroupAt(
     const innerDepth = syntax.innerDepth(head, tail);
     if (innerDepth === null) return;
     const body = head + tail;
-    if (!syntax.validBody(state, mark, from - 1, body)) return;
+    if (!syntax.validBody(body, mark)) return;
     found = { mark, from, bodyFrom, caret: pos, bodyTo, to, head, tail, body, innerDepth };
     return false;
   });
@@ -474,7 +541,7 @@ function startGroups(
     plans.push({
       bodyFrom: plan.markAt + 1,
       pos: range.head,
-      requiresPair: plan.requiresPair === true,
+      requiresPair: plan.requiresPair,
     });
   }
   let step1: ChangeDesc | null;
@@ -531,7 +598,7 @@ function leaveGroups(
   groups: readonly ActiveScriptGroup[],
 ): void {
   const trailing = groups.map((group) =>
-    group.innerDepth === 0 ? (syntax.trailingOpLength?.(group.body) ?? 0) : 0,
+    group.innerDepth === 0 ? syntax.trailingOpLength(group.body) : 0,
   );
   if (trailing.some((len) => len > 0)) {
     view.dispatch({
@@ -540,8 +607,7 @@ function leaveGroups(
         if (len === 0) return { changes: [], range: EditorSelection.cursor(group.to) };
         const kept = group.body.slice(0, -len);
         const op = group.body.slice(-len);
-        const unwrap = syntax.unwrapSimple?.(kept) ?? kept.length === 1;
-        const insert = `${unwrap ? kept : `${syntax.open}${kept}${syntax.close}`}${op}`;
+        const insert = braceUnlessSimple(syntax, kept) + op;
         return {
           changes: [{ from: group.from, to: group.to, insert }],
           range: EditorSelection.cursor(group.from + insert.length),
@@ -582,6 +648,66 @@ function stepOverInnerCloser(
   return true;
 }
 
+function outerGroupUnclosed(
+  state: EditorState,
+  syntax: ScriptGroupSyntax,
+  group: ActiveScriptGroup,
+  after: string,
+): boolean {
+  const { open, close } = syntax;
+  const before = state.sliceDoc(Math.max(0, group.from - 1 - BASE_SCAN_LIMIT), group.from - 1);
+  return (
+    groupStartIn(`${before}${close}`, before.length, open, close) !== null &&
+    latexBalancedGroupEnd(`${open}${after}`, 0, open, close) === null
+  );
+}
+
+function stepOverCloser(
+  view: EditorView,
+  syntax: ScriptGroupSyntax,
+  groups: readonly ActiveScriptGroup[],
+): void {
+  const { close } = syntax;
+  const state = view.state;
+  view.dispatch({
+    ...changeEachGroup(state, groups, (group) => {
+      const changes: ChangeSpec[] = [{ from: group.caret, to: group.to, insert: close }];
+      const after = state.sliceDoc(group.to, group.to + BASE_SCAN_LIMIT);
+      let head = group.to;
+      if (after.startsWith(close)) {
+        head += close.length;
+      } else if (outerGroupUnclosed(state, syntax, group, after)) {
+        changes.push({ from: group.to, insert: close });
+        head += close.length;
+      }
+      return { changes, range: EditorSelection.cursor(head) };
+    }),
+    userEvent: "input.type",
+    scrollIntoView: true,
+  });
+}
+
+function splitGroups(
+  view: EditorView,
+  syntax: ScriptGroupSyntax,
+  groups: readonly ActiveScriptGroup[],
+  mark: ScriptMark,
+): void {
+  view.dispatch({
+    ...changeEachGroup(view.state, groups, (group) => {
+      const cut = group.body.length - lastCodePointLength(group.body);
+      const kept = group.body.slice(0, cut);
+      const insert = `${braceUnlessSimple(syntax, kept)}${group.body.slice(cut)}${mark}`;
+      return {
+        changes: [{ from: group.from, to: group.to, insert }],
+        range: EditorSelection.cursor(group.from + insert.length),
+      };
+    }),
+    userEvent: "input.type",
+    scrollIntoView: true,
+  });
+}
+
 function groupInput(
   view: EditorView,
   syntax: ScriptGroupSyntax,
@@ -595,37 +721,13 @@ function groupInput(
     return false;
   }
   if (text === syntax.close) {
-    view.dispatch({
-      ...changeEachGroup(view.state, groups, (group) => ({
-        changes: [{ from: group.caret, to: group.to, insert: syntax.close }],
-        range: EditorSelection.cursor(group.to),
-      })),
-      userEvent: "input.type",
-      scrollIntoView: true,
-    });
+    stepOverCloser(view, syntax, groups);
     return true;
   }
   const mark = scriptMark(text);
-  if (mark && syntax.planSplit) {
-    const splits = groups.map((group) => syntax.planSplit?.(view.state, group, mark) ?? null);
-    if (splits.every((split): split is ScriptSplitPlan => split !== null)) {
-      view.dispatch({
-        ...changeEachGroup(view.state, groups, (group, i) => {
-          const split = splits[i];
-          const head = split.unwrapKept
-            ? split.kept
-            : `${syntax.open}${split.kept}${syntax.close}`;
-          const insert = `${head}${split.tail}${mark}`;
-          return {
-            changes: [{ from: group.from, to: group.to, insert }],
-            range: EditorSelection.cursor(group.from + insert.length),
-          };
-        }),
-        userEvent: "input.type",
-        scrollIntoView: true,
-      });
-      return true;
-    }
+  if (mark && groups.every((group) => syntax.splitsAt?.(view.state, group, mark))) {
+    splitGroups(view, syntax, groups, mark);
+    return true;
   }
   leaveGroups(view, syntax, groups);
   retype(view, text);
@@ -659,17 +761,11 @@ function shrinkGroups(
   if (view.state.readOnly || vimOwnsInput(view)) return false;
   const groups = activeGroups(view.state, syntax, field);
   if (!groups) return false;
-  const plans = groups.map((group) =>
-    syntax.planShrink
-      ? syntax.planShrink(group)
-      : group.innerDepth === 0 && group.body.length === 2
-        ? { insert: group.body[0] }
-        : null,
-  );
-  if (plans.some((plan) => plan === null)) return false;
+  const inserts = groups.map((group) => syntax.planShrink(group));
+  if (!inserts.every((insert): insert is string => insert !== null)) return false;
   view.dispatch({
     ...changeEachGroup(view.state, groups, (group, i) => {
-      const insert = (plans[i] as ScriptShrinkPlan).insert;
+      const insert = inserts[i];
       return {
         changes: [{ from: group.from, to: group.to, insert }],
         range: EditorSelection.cursor(group.from + insert.length),
@@ -694,7 +790,7 @@ function leaveBeforeNewline(
     return;
   }
   const groups = activeGroups(view.state, syntax, field);
-  if (groups && groups.every((group) => group.innerDepth === 0)) {
+  if (groups?.every((group) => group.innerDepth === 0)) {
     leaveGroups(view, syntax, groups);
   }
 }

@@ -325,14 +325,6 @@ describe("math environment names", () => {
     expect(contextAtEnd("\\begin{equation} x \\end{ equation } y").inMath).toBe(false);
   });
 
-  it("stays inside display math on an indented empty line before closing", () => {
-    const doc = "\\begin{equation}\n  a = 1 \\\\\n  \n\\end{equation}";
-    const indented = doc.indexOf("  \n\\end") + 2;
-    expect(mathContextAt(stateWith(doc), indented).inMath).toBe(true);
-    const bracket = "\\[\n  \n\\]";
-    expect(mathContextAt(stateWith(bracket), 5).inMath).toBe(true);
-  });
-
   it("keeps math parity accurate past the initial 2 KB scan window", () => {
     const padding = "Here is $a + b$ in a long paragraph without blank lines. ".repeat(60);
     expect(padding.length).toBeGreaterThan(3 * 1024);

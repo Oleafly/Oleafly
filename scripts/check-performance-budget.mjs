@@ -75,8 +75,12 @@ const limits = {
   // GitLab, Codeberg, Gitea and Forgejo logos the remote menu shows (4.2 KB of
   // it). The Dropbox and Google Drive logos moved to the Cloud tab and left the
   // entry. The entry measures 4,657,262 bytes with them.
-  largestJavaScript: 5_160_000,
-  entryJavaScript: 5_160_000,
+  // +1 KB so math context starts at the paragraph instead of a fixed 2 KB
+  // window, which keeps $ parity right in long paragraphs. The paragraph scan
+  // moved from the lazy snippet module into the startup lexer: 5,149,980 bytes
+  // before, 5,150,394 after.
+  largestJavaScript: 5_151_000,
+  entryJavaScript: 5_151_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
@@ -226,7 +230,7 @@ const limits = {
   // refusals shown on the live button, the windowed Logs list and five new
   // strings in every locale. macOS measured 27,259,966 bytes before them and
   // 27,300,271 after.
-  totalJavaScript: 27_970_000,
+  totalJavaScript: 27_940_000,
   // Russian is the largest catalog. Main measures 983,290 bytes, and the
   // translated Notes settings, shortcuts, errors and agent strings add 13,383.
   // Live editing with an online LaTeX service adds 17,172 more, for 1,013,845.

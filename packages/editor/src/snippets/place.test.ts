@@ -3,10 +3,10 @@ import { EditorState, type Extension } from "@codemirror/state";
 import type { SnippetLanguage } from "@oleafly/snippets";
 import { beforeAll, describe, expect, it } from "vitest";
 import { latexLanguage } from "../latex";
-import { mathContextAt, mathContextInRange } from "../latex-lexical";
+import { mathContextAt, mathContextInRange, PARAGRAPH_SCAN_LIMIT, paragraphStart } from "../latex-lexical";
 import { markdownLanguage } from "../markdown";
 import { loadTypstParser, typstLanguage } from "../typst";
-import { PARAGRAPH_SCAN_LIMIT, paragraphStart, snippetPlaceAt } from "./place";
+import { snippetPlaceAt } from "./place";
 
 beforeAll(async () => {
   await loadTypstParser();

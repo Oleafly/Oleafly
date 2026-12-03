@@ -1,4 +1,4 @@
-import { StateField, type EditorState, type Text } from "@codemirror/state";
+import { StateField, type EditorState, type Line, type Text } from "@codemirror/state";
 
 export type LatexIgnoredKind =
   | "comment"
@@ -569,9 +569,9 @@ interface OpenMath {
   width: number;
 }
 
-const MATH_CONTEXT_MAX_WINDOW = 16 * 1024;
-const MATH_BOUNDARY_LINE =
-  /^\s*\\(?:part|chapter|(?:sub)*section|(?:begin|end)\{document\})\b/u;
+export const PARAGRAPH_SCAN_LIMIT = 16 * 1024;
+const BLANK_LINE_PROBE = 256;
+const BLANK = /^\s*$/u;
 
 const MATH_ENVIRONMENTS = new Set([
   "equation",
@@ -702,7 +702,7 @@ function mathNewlineStep(
 ): number {
   let scan = cursor + 1;
   while (inlineWhitespace(text[scan])) scan += 1;
-  if (text[scan] === "\n") stack.length = 0;
+  if (scan >= text.length || text[scan] === "\n") stack.length = 0;
   return cursor + 1;
 }
 
@@ -726,26 +726,29 @@ function openMathTokens(text: string): OpenMath[] {
   return stack;
 }
 
-function mathContextStart(state: EditorState, pos: number): number {
-  const floor = Math.max(0, pos - MATH_CONTEXT_MAX_WINDOW);
-  const current = state.doc.lineAt(pos);
-  let from = Math.max(floor, current.from);
-  for (let n = current.number - 1; n >= 1; n -= 1) {
-    const line = state.doc.line(n);
-    if (line.to <= floor) break;
-    const text = state.sliceDoc(line.from, Math.min(line.to, line.from + 256));
-    if (!text.trim()) break;
-    from = Math.max(floor, line.from);
-    if (MATH_BOUNDARY_LINE.test(text)) break;
+function blankLine(line: Line): boolean {
+  return line.length === 0 || (line.length <= BLANK_LINE_PROBE && BLANK.test(line.text));
+}
+
+export function paragraphStart(state: EditorState, pos: number): number | null {
+  const doc = state.doc;
+  let line = doc.lineAt(pos);
+  if (blankLine(line)) return line.from;
+  for (;;) {
+    if (pos - line.from > PARAGRAPH_SCAN_LIMIT) return null;
+    if (line.number === 1) return 0;
+    const previous = doc.line(line.number - 1);
+    if (blankLine(previous)) return line.from;
+    line = previous;
   }
-  return from;
 }
 
 export function mathContextAt(
   state: EditorState,
   pos: number,
 ): LatexMathContext {
-  return mathContextInRange(state, mathContextStart(state, pos), pos);
+  const from = paragraphStart(state, pos) ?? Math.max(0, pos - PARAGRAPH_SCAN_LIMIT);
+  return mathContextInRange(state, from, pos);
 }
 
 export function mathContextInRange(
