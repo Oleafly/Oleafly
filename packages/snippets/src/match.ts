@@ -171,6 +171,10 @@ function regexHits(
   }
 }
 
+export function visualCandidates(index: LanguageIndex, char: string, ctx: MatchContext): SnippetRecord[] {
+  return (index.visualByChar.get(char) ?? []).filter((record) => versionAllows(record, ctx));
+}
+
 export function autoCandidates(
   index: LanguageIndex,
   ctx: MatchContext,

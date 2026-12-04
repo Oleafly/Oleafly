@@ -9,6 +9,11 @@ export interface RenderEnv {
   fileName: string | null;
   projectName: string | null;
   lineComment: string;
+  blockComment?: readonly [string, string] | null;
+  line?: string;
+  lineNumber?: number;
+  word?: string;
+  cursor?: number;
   captures: string[];
   indent: string;
   indentUnit: string;
@@ -50,8 +55,15 @@ const DATE_VARIABLES: Readonly<Record<string, string>> = {
   CURRENT_SECOND: "ss",
 };
 
+const PATH_SEPARATOR = /[\\/]/u;
+
 function baseName(fileName: string | null): string {
-  return fileName?.split(/[\\/]/u).at(-1) ?? "";
+  return fileName?.split(PATH_SEPARATOR).at(-1) ?? "";
+}
+
+function directory(fileName: string | null): string {
+  const parts = fileName?.split(PATH_SEPARATOR) ?? [];
+  return parts.slice(0, -1).join("/");
 }
 
 function withoutExtension(name: string): string {
@@ -73,32 +85,93 @@ function randomDigits(): string {
   return digits;
 }
 
-function variableValue(name: string, format: string | undefined, env: RenderEnv): string {
-  const dateFormat = DATE_VARIABLES[name];
-  if (dateFormat) return formatDate(env.now, dateFormat);
+function randomHex(): string {
+  const bytes = new Uint8Array(3);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function timezoneOffset(now: Date): string {
+  const offset = now.getTimezoneOffset();
+  const minutes = Math.abs(offset);
+  return `${offset > 0 ? "-" : "+"}${String(Math.trunc(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function fileVariable(name: string, env: RenderEnv): string | null {
   switch (name) {
     case "TM_FILENAME":
       return baseName(env.fileName);
     case "TM_FILENAME_BASE":
       return withoutExtension(baseName(env.fileName));
-    case "CLIPBOARD":
-      return env.clipboard;
+    case "TM_FILEPATH":
+    case "RELATIVE_FILEPATH":
+      return env.fileName?.replace(/\\/gu, "/") ?? "";
+    case "TM_DIRECTORY":
+      return directory(env.fileName);
+    case "TM_DIRECTORY_BASE":
+      return directory(env.fileName).split("/").at(-1) || (env.projectName ?? "");
+    case "WORKSPACE_NAME":
+    case "WORKSPACE_FOLDER":
+    case "PROJECT_NAME":
+      return env.projectName ?? "";
+    default:
+      return null;
+  }
+}
+
+function placeVariable(name: string, env: RenderEnv): string | null {
+  switch (name) {
+    case "TM_CURRENT_LINE":
+      return env.line ?? "";
+    case "TM_CURRENT_WORD":
+      return env.word ?? "";
+    case "TM_LINE_INDEX":
+      return env.lineNumber === undefined ? "" : String(env.lineNumber - 1);
+    case "TM_LINE_NUMBER":
+      return env.lineNumber === undefined ? "" : String(env.lineNumber);
+    case "CURSOR_INDEX":
+      return String(env.cursor ?? 0);
+    case "CURSOR_NUMBER":
+      return String((env.cursor ?? 0) + 1);
     case "LINE_COMMENT":
       return env.lineComment;
+    case "BLOCK_COMMENT_START":
+      return env.blockComment?.[0] ?? "";
+    case "BLOCK_COMMENT_END":
+      return env.blockComment?.[1] ?? "";
+    default:
+      return null;
+  }
+}
+
+function variableValue(name: string, format: string | undefined, env: RenderEnv): string {
+  const dateFormat = DATE_VARIABLES[name];
+  if (dateFormat) return formatDate(env.now, dateFormat);
+  const fromFile = fileVariable(name, env) ?? placeVariable(name, env);
+  if (fromFile !== null) return fromFile;
+  switch (name) {
+    case "CURRENT_SECONDS_UNIX":
+      return String(Math.floor(env.now.getTime() / 1000));
+    case "CURRENT_TIMEZONE_OFFSET":
+      return timezoneOffset(env.now);
+    case "CLIPBOARD":
+      return env.clipboard;
     case "SELECTION":
       return env.selection;
     case "UUID":
       return crypto.randomUUID();
     case "RANDOM":
       return randomDigits();
-    case "DATE":
-      return formatDate(env.now, format ?? "YYYY-MM-DD");
+    case "RANDOM_HEX":
+      return randomHex();
     default:
-      return env.projectName ?? "";
+      return formatDate(env.now, format ?? "YYYY-MM-DD");
   }
 }
 
 type Variable = Extract<BodyNode, { kind: "variable" }>;
+
+const LEADING_SPACE = /^[ \t]*/u;
 
 class Emitter {
   text = "";
@@ -118,6 +191,19 @@ class Emitter {
 
   private pushIndented(value: string): void {
     this.push(value.replaceAll("\t", this.env.indentUnit).replaceAll("\n", `\n${this.env.indent}`));
+  }
+
+  private pushSelection(value: string): void {
+    if (!value.includes("\n")) {
+      this.push(value);
+      return;
+    }
+    const lineStart = this.text.lastIndexOf("\n") + 1;
+    const before = LEADING_SPACE.exec(this.text.slice(lineStart))?.[0] ?? "";
+    const own = lineStart === 0 ? this.env.indent + before : before;
+    let common = 0;
+    while (common < own.length && own[common] === this.env.indent[common]) common += 1;
+    this.push(value.replace(/\r?\n/gu, (newline) => `${newline}${own.slice(common)}`));
   }
 
   private addField(index: number, from: number, extra: Omit<FieldSpec, "index" | "ranges">): void {
@@ -164,9 +250,9 @@ class Emitter {
         }
         case "variable": {
           const value = this.variable(node);
-          if (value) this.push(value);
+          if (value && node.name === "SELECTION" && !node.regex) this.pushSelection(value);
+          else if (value) this.push(value);
           else if (node.fallback.length > 0) this.emit(node.fallback);
-          else if (!KNOWN_VARIABLES.has(node.name)) this.push(node.name);
           break;
         }
         case "capture":
@@ -186,7 +272,7 @@ function fieldOrder(a: FieldSpec, b: FieldSpec): number {
 export function renderBody(nodes: BodyNode[], env: RenderEnv): Rendered {
   const values = new Map<string, string>();
   const variable = (node: Variable): string => {
-    if (!KNOWN_VARIABLES.has(node.name)) return "";
+    if (!KNOWN_VARIABLES.has(node.name)) return node.regex ? applyRegexTransform("", node.regex) : "";
     const key = `${node.name}\u0000${node.format ?? ""}`;
     let value = values.get(key);
     if (value === undefined) {

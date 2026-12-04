@@ -63,7 +63,7 @@ export interface SnippetStore {
 
 export const EMPTY_STATE: SnippetState = { disabledCollections: [], knownCollections: [], overrides: [], disabledRegex: [] };
 
-const EMPTY_INDEX: LanguageIndex = { prefixSorted: [], autoByLastChar: new Map(), regexByEnd: new Map(), wrappers: [], triggerless: [] };
+const EMPTY_INDEX: LanguageIndex = { prefixSorted: [], autoByLastChar: new Map(), regexByEnd: new Map(), visualByChar: new Map() };
 
 const EMPTY_LIBRARY: SnippetLibrary = { records: [], all: [], problems: [], byId: () => undefined, forLanguage: () => EMPTY_INDEX };
 

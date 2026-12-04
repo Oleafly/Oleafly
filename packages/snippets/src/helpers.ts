@@ -23,8 +23,28 @@ function trimDashes(value: string): string {
   return value.slice(start, end);
 }
 
-function camelWords(value: string): string[] {
-  return value.split(/[-_\s]+/u).filter((word) => word.length > 0);
+const CASE_WORD = /[\p{L}0-9]+/gu;
+const KEBAB_WORD =
+  /\p{Lu}{2,}(?=\p{Lu}\p{Ll}+[0-9]*|[\s_-]|$)|\p{Lu}?\p{Ll}+[0-9]*|\p{Lu}(?=\p{Lu}\p{Ll})|\p{Lu}(?=[\s_-]|$)|[0-9]+/gu;
+
+function kebabCase(value: string): string {
+  if (!/[\p{L}0-9]/u.test(value)) return value.trim().toLowerCase().replace(/^_+|_+$/gu, "").replace(/[\s_]+/gu, "-");
+  const cleaned = value.trim().replace(/^_+|_+$/gu, "");
+  const words = cleaned.match(KEBAB_WORD);
+  if (!words) {
+    return cleaned
+      .split(/[\s_-]+/u)
+      .filter((word) => word.length > 0)
+      .map((word) => word.toLowerCase())
+      .join("-");
+  }
+  return words.map((word) => word.toLowerCase()).join("-");
+}
+
+function joinedCase(value: string, first: (word: string) => string): string {
+  const words = value.match(CASE_WORD);
+  if (!words) return value;
+  return words.map((word, index) => (index === 0 ? first(word) : capitalize(word))).join("");
 }
 
 export function applyHelper(helper: Helper, value: string): string {
@@ -61,19 +81,25 @@ export function validRegexTransform(transform: RegexTransform): boolean {
 type Groups = readonly (string | undefined)[];
 
 function caseChange(value: string, change: string): string {
+  if (!value) return "";
   switch (change) {
     case "upcase":
-      return value.toUpperCase();
+      return value.toLocaleUpperCase();
     case "downcase":
-      return value.toLowerCase();
+      return value.toLocaleLowerCase();
     case "capitalize":
-      return capitalize(value);
-    case "camelcase": {
-      const [first = "", ...rest] = camelWords(value);
-      return first.charAt(0).toLowerCase() + first.slice(1) + rest.map(capitalize).join("");
-    }
+      return value[0].toLocaleUpperCase() + value.slice(1);
+    case "camelcase":
+      return joinedCase(value, (word) => word.charAt(0).toLowerCase() + word.slice(1));
     case "pascalcase":
-      return camelWords(value).map(capitalize).join("");
+      return joinedCase(value, capitalize);
+    case "kebabcase":
+      return kebabCase(value);
+    case "snakecase":
+      return value
+        .replace(/(\p{Ll})(\p{Lu})/gu, "$1_$2")
+        .replace(/[\s-]+/gu, "_")
+        .toLowerCase();
     default:
       return value;
   }
@@ -147,13 +173,32 @@ function expandFormat(format: string, groups: Groups): string {
   return out;
 }
 
+const FORMAT_FIELD = /\$\{\d+:((?:\\[\s\S]|[^}\\])*)\}/gu;
+
+function elseValue(body: string): string {
+  if (body.startsWith("/") || body.startsWith("+")) return "";
+  if (body.startsWith("?")) {
+    const colon = unescapedColon(body.slice(1));
+    return colon < 0 ? "" : body.slice(colon + 2);
+  }
+  return body.startsWith("-") ? body.slice(1) : body;
+}
+
+function hasElseBranch(format: string): boolean {
+  for (const match of format.matchAll(FORMAT_FIELD)) if (elseValue(match[1])) return true;
+  return false;
+}
+
 export function applyRegexTransform(value: string, transform: RegexTransform): string {
   const pattern = transformPattern(transform);
   if (!pattern) return value;
-  return value.replace(pattern, (...args: unknown[]) => {
+  let matched = false;
+  const result = value.replace(pattern, (...args: unknown[]) => {
+    matched = true;
     const tail = typeof args.at(-1) === "object" ? 3 : 2;
     return expandFormat(transform.format, args.slice(0, args.length - tail) as Groups);
   });
+  return matched || !hasElseBranch(transform.format) ? result : expandFormat(transform.format, []);
 }
 
 const MONTHS = [

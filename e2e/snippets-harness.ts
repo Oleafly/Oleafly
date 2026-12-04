@@ -10,7 +10,7 @@ import { latexScriptGroups } from "/packages/editor/src/latex-scripts.ts";
 import { snippetEditorExtensions } from "/packages/editor/src/snippets/runtime.ts";
 import type { SnippetPort } from "/packages/editor/src/snippets/port.ts";
 
-type Options = { fastMath: boolean; ai: string | null };
+type Options = { fastMath: boolean; ai: string | null; user: Record<string, unknown> | null; anchor: number | null };
 
 let view: EditorView | null = null;
 let library: SnippetLibrary | null = null;
@@ -68,12 +68,14 @@ async function mount(doc: string, caret: number, options: Options): Promise<void
   expanded.length = 0;
   const host = document.getElementById("host");
   if (!host) throw new Error("host is missing");
-  const snippets = port(options, await packs());
+  const files = await packs();
+  if (options.user) files.push(parseSnippetFile(JSON.stringify(options.user), "vscode", "user"));
+  const snippets = port(options, files);
   view = new EditorView({
     parent: host,
     state: EditorState.create({
       doc,
-      selection: EditorSelection.cursor(caret),
+      selection: options.anchor === null ? EditorSelection.cursor(caret) : EditorSelection.range(options.anchor, caret),
       extensions: [
         history(),
         closeBrackets(),

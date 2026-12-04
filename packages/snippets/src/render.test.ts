@@ -166,9 +166,103 @@ describe("renderBody", () => {
     expect(render("${TM_FILENAME/(.*)\\..+$/${1:/upcase}/}").text).toBe("INTRO");
   });
 
-  it("writes an unknown variable's name unless it has a fallback", () => {
-    expect(render("${TM_LINE_NUMBER}").text).toBe("TM_LINE_NUMBER");
-    expect(render("${TM_LINE_NUMBER:3}").text).toBe("3");
+  it("changes case the way VS Code does", () => {
+    const cases = (value: string) =>
+      ["upcase", "downcase", "capitalize", "camelcase", "pascalcase", "kebabcase", "snakecase"].map(
+        (change) => render(`\${CLIPBOARD/(.*)/\${1:/${change}}/}`, { clipboard: value }).text,
+      );
+    expect(cases("my snippet-name")).toEqual([
+      "MY SNIPPET-NAME",
+      "my snippet-name",
+      "My snippet-name",
+      "mySnippetName",
+      "MySnippetName",
+      "my-snippet-name",
+      "my_snippet_name",
+    ]);
+    expect(cases("parseHTTPResponse2")[5]).toBe("parse-http-response2");
+    expect(cases("parseHTTPResponse")[6]).toBe("parse_httpresponse");
+    expect(cases("")).toEqual(["", "", "", "", "", "", ""]);
+  });
+
+  it("runs the else branch when the transform does not match", () => {
+    expect(render("${TM_FILENAME/^(z.*)$/${1:?yes:no}/}").text).toBe("no");
+    expect(render("${TM_FILENAME/^(z.*)$/${1:-fallback}/}").text).toBe("fallback");
+    expect(render("${TM_FILENAME/^(z.*)$/${1:+yes}/}").text).toBe("intro.tex");
+    expect(render("${TM_FILENAME/^(z.*)$/${1:-}/}").text).toBe("intro.tex");
+    expect(render("${TM_FILENAME/^(i.*)$/${1:?yes:no}/}").text).toBe("yes");
+  });
+
+  it("turns an unknown variable into a field holding its name, unless it has a fallback", () => {
+    const rendered = render("${FOO}-${FOO}");
+    expect(rendered.text).toBe("FOO-FOO");
+    expect(rendered.fields).toEqual([{ index: 1, ranges: [{ from: 0, to: 3 }] }]);
+    expect(render("${FOO:3}").text).toBe("3");
+    expect(render("${FOO/^$/none/}").text).toBe("none");
+  });
+
+  it("resolves the VS Code place, file and comment variables", () => {
+    const env = {
+      line: "  \\section{hl}",
+      lineNumber: 12,
+      word: "hl",
+      cursor: 1,
+      blockComment: ["/*", "*/"] as const,
+      fileName: "chapters/intro/a.typ",
+    };
+    const names = [
+      "TM_CURRENT_LINE",
+      "TM_CURRENT_WORD",
+      "TM_LINE_INDEX",
+      "TM_LINE_NUMBER",
+      "CURSOR_INDEX",
+      "CURSOR_NUMBER",
+      "TM_FILEPATH",
+      "RELATIVE_FILEPATH",
+      "TM_DIRECTORY",
+      "TM_DIRECTORY_BASE",
+      "WORKSPACE_NAME",
+      "WORKSPACE_FOLDER",
+      "BLOCK_COMMENT_START",
+      "BLOCK_COMMENT_END",
+    ];
+    expect(render(names.map((name) => `\${${name}}`).join("|"), env).text.split("|")).toEqual([
+      "  \\section{hl}",
+      "hl",
+      "11",
+      "12",
+      "1",
+      "2",
+      "chapters/intro/a.typ",
+      "chapters/intro/a.typ",
+      "chapters/intro",
+      "intro",
+      "EdgeSense",
+      "EdgeSense",
+      "/*",
+      "*/",
+    ]);
+    expect(render("${TM_DIRECTORY}|${TM_DIRECTORY_BASE}", { fileName: "main.tex" }).text).toBe("|EdgeSense");
+    expect(render("${BLOCK_COMMENT_START}", { blockComment: null }).text).toBe("");
+  });
+
+  it("writes the Unix time, the time zone offset and six hex digits", () => {
+    const now = new Date(Date.UTC(2026, 11, 4, 16, 0, 0));
+    const [seconds, offset, hex] = render("$CURRENT_SECONDS_UNIX|$CURRENT_TIMEZONE_OFFSET|$RANDOM_HEX", { now }).text.split("|");
+    expect(seconds).toBe(String(Date.UTC(2026, 11, 4, 16, 0, 0) / 1000));
+    expect(offset).toMatch(/^[+-]\d{2}:\d{2}$/u);
+    const minutes = -now.getTimezoneOffset();
+    expect(offset).toBe(`${minutes < 0 ? "-" : "+"}${String(Math.trunc(Math.abs(minutes) / 60)).padStart(2, "0")}:${String(Math.abs(minutes) % 60).padStart(2, "0")}`);
+    expect(hex).toMatch(/^[0-9a-f]{6}$/u);
+  });
+
+  it("indents the later lines of a multi-line selection like the snippet line it sits on", () => {
+    const body = "\\begin{itemize}\n\t\\item ${TM_SELECTED_TEXT}\n\\end{itemize}";
+    expect(render(body, { selection: "one\n  two", indent: "    " }).text).toBe(
+      "\\begin{itemize}\n      \\item one\n    two\n    \\end{itemize}",
+    );
+    expect(render("\\hl{${TM_SELECTED_TEXT}}", { selection: "a\n    b", indent: "    " }).text).toBe("\\hl{a\n    b}");
+    expect(render("${SELECTION/\\n/ /g}", { selection: "a\nb" }).text).toBe("a b");
   });
 
   it("inserts regex captures", () => {

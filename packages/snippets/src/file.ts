@@ -24,10 +24,20 @@ const BODY_KEYS: readonly BodyKey[] = [...SNIPPET_LANGUAGES, "default"];
 const SCOPES: Readonly<Record<string, SnippetLanguage>> = {
   latex: "latex",
   tex: "latex",
+  doctex: "latex",
+  "latex-expl3": "latex",
+  rsweave: "latex",
+  jlweave: "latex",
+  pweave: "latex",
   typst: "typst",
   markdown: "markdown",
+  quarto: "markdown",
+  qmd: "markdown",
+  rmd: "markdown",
+  rmarkdown: "markdown",
   bibtex: "bibtex",
 };
+const NUMBERED_COPY = /-\d+$/u;
 const ORDINARY_WORD = /^\p{Ll}+$/u;
 
 class Skip {
@@ -154,6 +164,11 @@ function regexWarnings(id: string, trigger: string, aliases: readonly string[]):
   return warnings;
 }
 
+function collectionLanguages(collection: string): SnippetLanguage[] {
+  const language = SCOPES[collection.toLowerCase().replace(NUMBERED_COPY, "")];
+  return language ? [language] : [];
+}
+
 function readRecord(id: string, entry: unknown, collection: string, layer: LayerId): RecordResult {
   if (!isObject(entry)) throw new Skip("entry-not-object", `"${id}" is not a snippet object, so it was left out`);
   const warnings: RecordResult["warnings"] = [];
@@ -172,12 +187,17 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   const lineStart = optional(entry, id, "lineStart", isBoolean) ?? false;
   const priority = optional(entry, id, "priority", isNumber) ?? 0;
   const typstSince = optional(entry, id, "typstSince", isVersion);
+  const visual = optional(entry, id, "visual", isBoolean) ?? false;
+  if (visual && (isRegex || first === null || [...first].length !== 1 || rest.length > 0)) {
+    throw new Skip("visual-trigger", `"${id}" is a visual snippet, so its trigger must be one character, and it was left out`);
+  }
   const texts = readBodies(id, entry.body);
   const bodies = parseBodies(id, texts, isRegex);
   const aliases = rest.filter((alias) => alias !== trigger && alias !== first);
   const regex = isRegex ? triggerRegex(id, trigger as string) : null;
   if (isRegex) warnings.push(...regexWarnings(id, trigger as string, aliases));
-  let languages: SnippetLanguage[] | "any" = languagesValue ?? "any";
+  const fileLanguages = layer === "user" || layer === "project" ? collectionLanguages(collection) : [];
+  let languages: SnippetLanguage[] | "any" = languagesValue ?? (fileLanguages.length > 0 ? fileLanguages : "any");
   if (languagesValue === undefined && scope !== undefined) {
     languages = scopeLanguages(scope);
     if (languages.length === 0) {
@@ -216,6 +236,7 @@ function readRecord(id: string, entry: unknown, collection: string, layer: Layer
   if (nameKey !== undefined) record.nameKey = nameKey;
   if (description !== undefined) record.description = description;
   if (typstSince !== undefined) record.typstSince = typstSince;
+  if (visual) record.visual = true;
   return { record, warnings };
 }
 
@@ -300,6 +321,7 @@ function recordJson(record: SnippetRecord): Record<string, unknown> {
   if (record.inWord) json.inWord = true;
   if (record.lineStart) json.lineStart = true;
   if (record.priority !== 0) json.priority = record.priority;
+  if (record.visual) json.visual = true;
   if (record.typstSince !== undefined) json.typstSince = record.typstSince;
   return json;
 }
