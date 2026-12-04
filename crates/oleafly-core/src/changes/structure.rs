@@ -208,28 +208,33 @@ pub(crate) fn join_touching(hunks: Vec<Hunk>) -> Vec<Hunk> {
 }
 
 struct Chars {
-    masked: Vec<char>,
+    view: Vec<char>,
     offsets: Vec<usize>,
 }
 
 impl Chars {
-    fn new(text: &str) -> Self {
-        let chars: Vec<char> = text.chars().collect();
-        let mut offsets = Vec::with_capacity(chars.len() + 1);
+    fn plain(text: &str) -> Self {
+        let view: Vec<char> = text.chars().collect();
+        let mut offsets = Vec::with_capacity(view.len() + 1);
         let mut at = 0;
-        for character in &chars {
+        for character in &view {
             offsets.push(at);
             at += character.len_utf8();
         }
         offsets.push(at);
+        Self { view, offsets }
+    }
+
+    fn masked(text: &str) -> Self {
+        let plain = Self::plain(text);
         Self {
-            masked: mask_ignored(&chars),
-            offsets,
+            view: mask_ignored(&plain.view),
+            offsets: plain.offsets,
         }
     }
 
     fn get(&self, at: usize) -> Option<char> {
-        self.masked.get(at).copied()
+        self.view.get(at).copied()
     }
 
     fn bytes(&self, range: Range<usize>) -> Range<usize> {
@@ -237,8 +242,8 @@ impl Chars {
     }
 
     fn group_end(&self, at: usize, open: char, close: char) -> Option<usize> {
-        let limit = self.masked.len().min(at.saturating_add(GROUP_REACH));
-        balanced_group_end(&self.masked[..limit], at, open, close)
+        let limit = self.view.len().min(at.saturating_add(GROUP_REACH));
+        balanced_group_end(&self.view[..limit], at, open, close)
     }
 
     fn groups_after(&self, mut at: usize) -> (usize, Vec<Range<usize>>) {
@@ -249,7 +254,7 @@ impl Chars {
                 Some('[') => ']',
                 _ => return (at, interiors),
             };
-            let open = self.masked[at];
+            let open = self.view[at];
             let Some(end) = self.group_end(at, open, close) else {
                 return (at, interiors);
             };
@@ -271,14 +276,14 @@ impl Chars {
 
     fn find_closing(&self, from: usize, closing: &[char]) -> Option<usize> {
         let mut cursor = from;
-        while cursor < self.masked.len() {
-            if self.masked[cursor..].starts_with(closing) {
+        while cursor < self.view.len() {
+            if self.view[cursor..].starts_with(closing) {
                 return Some(cursor + closing.len());
             }
             if self.breaks_paragraph(cursor) {
                 return None;
             }
-            cursor += if self.masked[cursor] == '\\' { 2 } else { 1 };
+            cursor += if self.view[cursor] == '\\' { 2 } else { 1 };
         }
         None
     }
@@ -291,12 +296,12 @@ struct OpenEnvironment {
 }
 
 fn tex(text: &str) -> Vec<Structure> {
-    let chars = Chars::new(text);
+    let chars = Chars::masked(text);
     let mut out = Vec::new();
     let mut open: Vec<OpenEnvironment> = Vec::new();
     let mut at = 0;
-    while at < chars.masked.len() {
-        match chars.masked[at] {
+    while at < chars.view.len() {
+        match chars.view[at] {
             '\\' => at = command(&chars, at, &mut open, &mut out),
             '$' => {
                 let display = chars.get(at + 1) == Some('$');
@@ -327,7 +332,7 @@ fn command(
     out: &mut Vec<Structure>,
 ) -> usize {
     let mut name_end = at + 1;
-    while is_command_character(chars.masked.get(name_end)) {
+    while is_command_character(chars.view.get(name_end)) {
         name_end += 1;
     }
     if name_end == at + 1 {
@@ -346,7 +351,7 @@ fn command(
         }
         return at + 2;
     }
-    let name: String = chars.masked[at + 1..name_end].iter().collect();
+    let name: String = chars.view[at + 1..name_end].iter().collect();
     match name.as_str() {
         "begin" | "end" => {
             let Some(close) = chars
@@ -356,7 +361,7 @@ fn command(
             else {
                 return name_end;
             };
-            let environment: String = chars.masked[name_end + 1..close - 1]
+            let environment: String = chars.view[name_end + 1..close - 1]
                 .iter()
                 .collect::<String>()
                 .trim()
@@ -402,11 +407,7 @@ fn command(
             if !interiors.is_empty() {
                 let prose = interiors
                     .into_iter()
-                    .filter(|range| {
-                        chars.masked[range.clone()]
-                            .iter()
-                            .any(|c| c.is_whitespace())
-                    })
+                    .filter(|range| chars.view[range.clone()].iter().any(|c| c.is_whitespace()))
                     .map(|range| chars.bytes(range))
                     .collect();
                 out.push(Structure {
@@ -421,64 +422,18 @@ fn command(
 }
 
 fn dollar_math(text: &str, pandoc: bool) -> Vec<Structure> {
-    let chars: Vec<char> = text.chars().collect();
-    let mut offsets = Vec::with_capacity(chars.len() + 1);
-    let mut position = 0;
-    for character in &chars {
-        offsets.push(position);
-        position += character.len_utf8();
-    }
-    offsets.push(position);
-    let paragraph_break = |at: usize| {
-        if chars.get(at) != Some(&'\n') {
-            return false;
-        }
-        let mut cursor = at + 1;
-        while matches!(chars.get(cursor), Some(' ' | '\t' | '\r')) {
-            cursor += 1;
-        }
-        chars.get(cursor) == Some(&'\n')
-    };
+    let chars = Chars::plain(text);
     let mut out = Vec::new();
     let mut at = 0;
-    while at < chars.len() {
-        match chars[at] {
+    while at < chars.view.len() {
+        match chars.view[at] {
             '\\' => at += 2,
             '$' => {
-                let display = chars.get(at + 1) == Some(&'$');
-                let width = if display { 2 } else { 1 };
-                let opens = !pandoc
-                    || display
-                    || chars
-                        .get(at + 1)
-                        .is_some_and(|character| !character.is_whitespace());
-                let mut cursor = at + width;
-                let mut end = None;
-                while opens && cursor < chars.len() && !paragraph_break(cursor) {
-                    if chars[cursor] == '\\' {
-                        cursor += 2;
-                        continue;
-                    }
-                    let closes = if display {
-                        chars[cursor] == '$' && chars.get(cursor + 1) == Some(&'$')
-                    } else {
-                        chars[cursor] == '$'
-                            && (!pandoc
-                                || (!chars[cursor - 1].is_whitespace()
-                                    && !chars
-                                        .get(cursor + 1)
-                                        .is_some_and(|character| character.is_ascii_digit())))
-                    };
-                    if closes {
-                        end = Some(cursor + width);
-                        break;
-                    }
-                    cursor += 1;
-                }
-                match end {
+                let width = if chars.get(at + 1) == Some('$') { 2 } else { 1 };
+                match dollar_end(&chars, at, width, pandoc) {
                     Some(end) => {
                         out.push(Structure {
-                            span: offsets[at]..offsets[end],
+                            span: chars.bytes(at..end),
                             kind: UnitKind::Math,
                             rule: Rule::Whole,
                         });
@@ -491,4 +446,28 @@ fn dollar_math(text: &str, pandoc: bool) -> Vec<Structure> {
         }
     }
     out
+}
+
+fn dollar_end(chars: &Chars, at: usize, width: usize, pandoc: bool) -> Option<usize> {
+    let display = width == 2;
+    if pandoc && !display && chars.get(at + 1).is_none_or(char::is_whitespace) {
+        return None;
+    }
+    let mut cursor = at + width;
+    while cursor < chars.view.len() && !chars.breaks_paragraph(cursor) {
+        match chars.view[cursor] {
+            '\\' => cursor += 2,
+            '$' if closes_dollar(chars, cursor, display, pandoc) => return Some(cursor + width),
+            _ => cursor += 1,
+        }
+    }
+    None
+}
+
+fn closes_dollar(chars: &Chars, at: usize, display: bool, pandoc: bool) -> bool {
+    if display {
+        return chars.get(at + 1) == Some('$');
+    }
+    !pandoc
+        || (!chars.view[at - 1].is_whitespace() && !matches!(chars.get(at + 1), Some('0'..='9')))
 }
