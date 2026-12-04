@@ -168,7 +168,6 @@ function ReviewList({
   threads,
   selectedId,
   suggestionId,
-  focus,
   suggestionFocus,
   context,
   canAccept,
@@ -180,7 +179,6 @@ function ReviewList({
   threads: readonly CollabCommentThread[];
   selectedId: string | null;
   suggestionId: string | null;
-  focus: number;
   suggestionFocus: number;
   context: SuggestionContext;
   canAccept: boolean;
@@ -196,7 +194,6 @@ function ReviewList({
             key={item.thread.id}
             thread={item.thread}
             selected={item.thread.id === selectedId}
-            focus={focus}
             context={context}
             path={path}
             quoteState={quoteStateOf(item.thread, outdated)}
@@ -336,7 +333,6 @@ function FileSection({
           threads={threads}
           selectedId={null}
           suggestionId={null}
-          focus={focus}
           suggestionFocus={focus}
           context={context}
           canAccept={canAccept}
@@ -372,7 +368,6 @@ type PaneComments = Pick<
   | "phase"
   | "error"
   | "selectedId"
-  | "focus"
   | "filter"
   | "draft"
   | "emptied"
@@ -621,7 +616,6 @@ function PaneBody({
             threads={state.threads}
             selectedId={state.selectedId}
             suggestionId={review.hoveredId ?? review.selectedId}
-            focus={state.focus}
             suggestionFocus={review.focus}
             context={context}
             canAccept={review.canAccept}
@@ -646,7 +640,6 @@ function PaneBody({
                 key={thread.id}
                 thread={thread}
                 selected={thread.id === state.selectedId}
-                focus={state.focus}
                 context={context}
                 quoteState="detached"
               />
@@ -662,7 +655,7 @@ function PaneBody({
           suggested={review.elsewhere[tally.path]}
           commentsOn={commentsOn}
           filter={state.filter}
-          focus={state.focus}
+          focus={review.focus}
           context={context}
         />
       ))}
@@ -756,7 +749,6 @@ export function CommentsPane() {
       phase: store.phase,
       error: store.error,
       selectedId: store.selectedId,
-      focus: store.focus,
       filter: store.filter,
       draft: store.draft,
       emptied: store.emptied,

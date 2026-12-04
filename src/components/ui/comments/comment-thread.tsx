@@ -4,6 +4,7 @@ import { AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Tooltip } from "@/components/ui/tooltip";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 import { useFreshIds } from "./comment-arrivals";
 import { CommentComposer } from "./comment-composer";
@@ -32,10 +33,22 @@ export interface CommentThreadActions extends CommentMessageActions {
   removeThread: () => Promise<void>;
 }
 
-export function commentCardClass(selected: boolean): string {
-  return cn(
-    "rounded-lg border px-4 py-3.5 transition-colors",
-    selected ? "border-transparent bg-accent" : "border-sidebar-border bg-background hover:border-foreground/25",
+export const COMMENT_CARD = "rounded-lg border border-sidebar-border px-4 py-3.5 transition-colors hover:border-foreground/25";
+
+export const CARD_HIGHLIGHT_MS = 3_000;
+
+export function highlightCard(card: HTMLElement | null): void {
+  if (typeof card?.animate !== "function") return;
+  const tokens = getComputedStyle(card);
+  card.animate(
+    [
+      {
+        offset: 0,
+        backgroundColor: tokens.getPropertyValue("--background").trim(),
+        borderColor: tokens.getPropertyValue("--comment-underline").trim(),
+      },
+    ],
+    { duration: CARD_HIGHLIGHT_MS, easing: prefersReducedMotion() ? "step-end" : "ease-in" },
   );
 }
 
@@ -289,7 +302,7 @@ export function CommentThread({
       aria-label={thread.label}
       aria-current={selected ? "true" : undefined}
       data-comment-thread={thread.id}
-      className={cn("group/thread space-y-3", !embedded && commentCardClass(selected))}
+      className={cn("group/thread space-y-3", !embedded && COMMENT_CARD)}
     >
       {resolved ? (
         <div className="flex flex-wrap items-start gap-1">
@@ -319,7 +332,6 @@ export function CommentThread({
               quote={thread.quote}
               labels={labels}
               state={thread.quoteState}
-              active={selected}
               title={quoteTitle}
               onJump={onJump}
               onJumpKeyDown={onJumpKeyDown}

@@ -15,7 +15,14 @@ import { CommentQuote } from "./comment-quote";
 import { chatGroups } from "./comment-bubble";
 import type { CommentEntry } from "./comment-entry";
 import { CommentItem } from "./comment-item";
-import { commentCardClass, CommentThread, type CommentThreadActions, type CommentThreadModel } from "./comment-thread";
+import {
+  CARD_HIGHLIGHT_MS,
+  COMMENT_CARD,
+  CommentThread,
+  type CommentThreadActions,
+  type CommentThreadModel,
+  highlightCard,
+} from "./comment-thread";
 
 const SELF = "alice";
 const NO = "No";
@@ -416,8 +423,9 @@ describe("live comment states", () => {
     const other = screen.getByText("Median or mean?").closest("[data-comment-entry]") as HTMLElement;
     fireEvent.pointerDown(within(other).getByRole("button", { name: LABELS.messageActions }), { button: 0, ctrlKey: false });
     await user.click(screen.getByRole("menuitem", { name: "Remove…" }));
-    await user.click(within(screen.getByRole("alertdialog", { name: "Remove this comment?" })).getByRole("button", { name: "Remove…" }));
-    expect(moderate).toHaveBeenCalledWith("m1");
+    const confirm = await screen.findByRole("alertdialog", { name: "Remove this comment?" });
+    await user.click(within(confirm).getByRole("button", { name: "Remove…" }));
+    await waitFor(() => expect(moderate).toHaveBeenCalledWith("m1"));
   });
 
   it("marks a comment that waits to send with a clock and a muted body, and nothing to act on", () => {
@@ -676,14 +684,16 @@ describe("resolve button", () => {
     expect(resolve.closest('[data-slot="comment-quote"]')).not.toBeNull();
     expect(resolve).toHaveClass("opacity-0", "group-hover/thread:opacity-100", "group-has-[:focus-visible]/thread:opacity-100");
     expect(resolve.className).not.toMatch(/focus-within/u);
-    expect(resolve.closest("article")).toHaveClass("group/thread", "bg-background");
+    expect(resolve.closest("article")).toHaveClass("group/thread", "border-sidebar-border");
+    expect(resolve.closest("article")).not.toHaveClass("bg-background");
     rerender(
       <CommentKitProvider value={kit()}>
         <CommentThread thread={model([entry("m1", "bob", "Bob Smith", "Root")])} actions={actions()} canWrite selected />
       </CommentKitProvider>,
     );
     expect(screen.getByRole("button", { name: LABELS.resolve })).toHaveClass("opacity-100");
-    expect(screen.getByRole("article")).toHaveClass("bg-accent", "border-transparent");
+    expect(screen.getByRole("article")).toHaveClass("border-sidebar-border");
+    expect(screen.getByRole("article")).not.toHaveClass("bg-background");
   });
 
   it("goes to the first message's header when the thread shows no quote", () => {
@@ -1142,10 +1152,30 @@ describe("thread polish", () => {
     expect(screen.getByText("Root").closest("[data-comment-entry]")).toHaveClass("gap-2.5");
   });
 
-  it("makes the card's hover border visibly darker than its rest border in light and dark", () => {
+  it("lights a card up in white with the comment border, then fades it back over three seconds", () => {
+    const card = document.createElement("article");
+    card.style.setProperty("--background", "white");
+    card.style.setProperty("--comment-underline", "indigo");
+    document.body.append(card);
+    const animate = vi.fn();
+    card.animate = animate;
+    try {
+      highlightCard(card);
+      expect(CARD_HIGHLIGHT_MS).toBe(3_000);
+      expect(animate).toHaveBeenCalledWith([{ offset: 0, backgroundColor: "white", borderColor: "indigo" }], {
+        duration: CARD_HIGHLIGHT_MS,
+        easing: "ease-in",
+      });
+      expect(() => highlightCard(null)).not.toThrow();
+    } finally {
+      card.remove();
+    }
+  });
+
+  it("makes the card's hover border visibly darker than its rest border on the sidebar in light and dark", () => {
     // Windows checks the file out with CRLF line ends.
     const globals = readFileSync(resolve(process.cwd(), "src/styles/globals.css"), "utf8").replaceAll("\r\n", "\n");
-    const alpha = Number(/hover:border-foreground\/(\d+)/u.exec(commentCardClass(false))?.[1]) / 100;
+    const alpha = Number(/hover:border-foreground\/(\d+)/u.exec(COMMENT_CARD)?.[1]) / 100;
     const block = (selector: string) => {
       const start = globals.indexOf(`${selector} {`);
       return globals.slice(start, globals.indexOf("}", start));
@@ -1160,7 +1190,7 @@ describe("thread polish", () => {
     };
     const lightnessOf = (value: number) => Math.cbrt(value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
     for (const css of [block(":root,\n.light"), block(".dark")]) {
-      const [background] = token(css, "background");
+      const [background] = token(css, "sidebar");
       const [foreground] = token(css, "foreground");
       const [border, borderAlpha] = token(css, "sidebar-border");
       const over = (lightness: number, amount: number) => channel(lightness) * amount + channel(background) * (1 - amount);

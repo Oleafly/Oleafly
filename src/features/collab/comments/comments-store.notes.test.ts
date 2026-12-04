@@ -16,7 +16,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useCollabLiveStore } from "../live/live-store";
 import { useCollabActivity } from "../sharing/activity-store";
 import { ALICE_ID, BOB, person, projectMember, shareInfo } from "../tests/fixtures";
-import { commentsStatus, commentThread, threadList } from "../tests/comment-fixtures";
+import { AT, commentsStatus, commentThread, threadList } from "../tests/comment-fixtures";
 
 const mocks = vi.hoisted(() => ({
   collabCommentsStatus: vi.fn(),
@@ -46,7 +46,7 @@ vi.mock("@/components/editor/cm/editor-slots", async (importOriginal) => ({
   setCommentsEditorExtension: () => () => undefined,
 }));
 
-import { createThread, startComments, useComments } from "./comments-store";
+import { commentsSeenKey, createThread, pickComment, startComments, useComments } from "./comments-store";
 
 const NOTE = "note-1";
 const NOTE_PATH = "Masking.md";
@@ -88,6 +88,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.listeners.clear();
   localStorage.clear();
+  for (const project of ["paper", NOTE]) localStorage.setItem(commentsSeenKey(project), String(AT));
   mocks.collabCommentsStatus.mockResolvedValue(commentsStatus());
   mocks.collabCommentThreadList.mockResolvedValue(threadList([]));
   mocks.collabCommentCounts.mockResolvedValue([]);
@@ -171,8 +172,24 @@ describe("comments in a shared note", () => {
     stop = startComments();
     await waitFor(() => expect(useComments.getState().threads).toHaveLength(1));
     const before = useNoteCommentsRequest.getState().count;
-    act(() => openNoteComment("t1", "marker"));
+    act(() => openNoteComment(["t1"], "marker"));
     expect(useComments.getState().selectedId).toBe("t1");
+    expect(useNoteCommentsRequest.getState().count).toBe(before + 1);
+  });
+
+  it("lists the threads behind a note marker that holds several, and opens the one picked in Notes", async () => {
+    mocks.collabCommentThreadList.mockResolvedValue(
+      threadList([commentThread("t1", { from: 4, to: 11 }), commentThread("t2", { from: 12, to: 18 })]),
+    );
+    noteSurface();
+    stop = startComments();
+    await waitFor(() => expect(useComments.getState().threads).toHaveLength(2));
+    const marker = document.createElement("button");
+    act(() => openNoteComment(["t1", "t2"], "marker", marker));
+    expect(useComments.getState()).toMatchObject({ choice: { threadIds: ["t1", "t2"], marker }, selectedId: null });
+    const before = useNoteCommentsRequest.getState().count;
+    act(() => pickComment("t2"));
+    expect(useComments.getState()).toMatchObject({ choice: null, selectedId: "t2" });
     expect(useNoteCommentsRequest.getState().count).toBe(before + 1);
   });
 
