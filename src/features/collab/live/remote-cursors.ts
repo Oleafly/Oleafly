@@ -12,7 +12,7 @@ import { remoteChange } from "@oleafly/editor/collaboration";
 import { REMOTE_PART_STYLES } from "@/lib/peer-colors";
 import { createPeerNames, peerCaretElement } from "@/lib/peer-carets";
 import type { PeerNameModeSource } from "@/lib/peer-name-modes";
-import { lagsBehind, type LoggedChange, logChange, mapSpot, type Spot } from "./presence";
+import { lagsBehind, type LoggedChange, logChange, mapSpot, type Spot } from "./late-spots";
 
 export interface RemoteCursor {
   id: string;

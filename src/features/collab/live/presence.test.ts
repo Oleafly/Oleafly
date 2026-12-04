@@ -1,15 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChangeSet } from "@codemirror/state";
 import { LocalDocumentSession } from "@oleafly/editor/document-session";
+import { ECHO_CHANGES, ECHO_WINDOW_MS, lagsBehind, type LoggedChange, logChange, mapSpot } from "./late-spots";
 import {
   announcePeerJoined,
   createPresencePublisher,
-  ECHO_CHANGES,
-  ECHO_WINDOW_MS,
-  lagsBehind,
-  type LoggedChange,
-  logChange,
-  mapSpot,
   PRESENCE_ANNOUNCE_JITTER_MS,
   PRESENCE_INTERVAL_MS,
   PRESENCE_KEEP_ALIVE_MS,

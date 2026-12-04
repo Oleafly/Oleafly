@@ -7,7 +7,7 @@ import { remoteChange } from "@oleafly/editor/collaboration";
 import { labelLightness, REMOTE_PART_STYLES } from "@/lib/peer-colors";
 import { PEER_NAME_SHOW_MS } from "@/lib/peer-carets";
 import type { PeerNameMode } from "@/lib/peer-name-modes";
-import { ECHO_WINDOW_MS } from "./presence";
+import { ECHO_WINDOW_MS } from "./late-spots";
 import {
   flashRemoteCursor,
   REMOTE_CURSOR_STYLES,
