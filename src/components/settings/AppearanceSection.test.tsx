@@ -74,6 +74,7 @@ describe("Appearance settings tabs", () => {
       editorAutocomplete: false,
       editorAutoCloseBrackets: false,
       editorGroupScripts: false,
+      editorScriptOperators: false,
       editorGhostCompletion: false,
       editorCursorBlinking: "blink",
       editorStickyScroll: false,
@@ -271,6 +272,7 @@ describe("Appearance settings tabs", () => {
       appearance.editor.autocomplete.label,
       appearance.editor.autoCloseBrackets.label,
       appearance.editor.groupScripts.label,
+      appearance.editor.scriptOperators.label,
       appearance.editor.ghostCompletion.label,
       appearance.editor.stickyScroll.label,
     ]) {
@@ -281,6 +283,7 @@ describe("Appearance settings tabs", () => {
       editorAutocomplete: true,
       editorAutoCloseBrackets: true,
       editorGroupScripts: true,
+      editorScriptOperators: true,
       editorGhostCompletion: true,
       editorStickyScroll: true,
     });

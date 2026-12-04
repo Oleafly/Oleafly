@@ -268,6 +268,7 @@ describe("useSettingsStore reset", () => {
     settings.setEditorAutoCloseBrackets(false);
     settings.setEditorAutoCloseMath(false);
     settings.setEditorGroupScripts(false);
+    settings.setEditorScriptOperators(true);
     settings.setEditorAutoCloseEnvironments(false);
     settings.setEditorGhostCompletion(false);
     settings.setEditorCursorBlinking("off");
@@ -278,6 +279,7 @@ describe("useSettingsStore reset", () => {
 
     expect(localStorage.getItem("oleafly.editor.closeMath")).toBe("0");
     expect(localStorage.getItem("oleafly.editor.groupScripts")).toBe("0");
+    expect(localStorage.getItem("oleafly.editor.scriptOperators")).toBe("1");
     expect(localStorage.getItem("oleafly.editor.closeEnvironments")).toBe("0");
     expect(localStorage.getItem("oleafly.editor.keymap")).toBe("emacs");
     expect(localStorage.getItem("oleafly.editor.tabSize")).toBe("2");
@@ -291,6 +293,7 @@ describe("useSettingsStore reset", () => {
       editorAutoCloseBrackets: true,
       editorAutoCloseMath: true,
       editorGroupScripts: true,
+      editorScriptOperators: false,
       editorAutoCloseEnvironments: true,
       editorGhostCompletion: true,
       editorCursorBlinking: "blink",
@@ -304,6 +307,7 @@ describe("useSettingsStore reset", () => {
     expect(localStorage.getItem("oleafly.editor.closeBrackets")).toBe("1");
     expect(localStorage.getItem("oleafly.editor.closeMath")).toBe("1");
     expect(localStorage.getItem("oleafly.editor.groupScripts")).toBe("1");
+    expect(localStorage.getItem("oleafly.editor.scriptOperators")).toBe("0");
     expect(localStorage.getItem("oleafly.editor.closeEnvironments")).toBe("1");
     expect(localStorage.getItem("oleafly.editor.ghostCompletion")).toBe("1");
     expect(localStorage.getItem("oleafly.editor.cursorBlinking")).toBe("blink");

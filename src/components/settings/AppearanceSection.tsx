@@ -632,6 +632,12 @@ function EditorAppearanceTab() {
   const setEditorGroupScripts = useSettingsStore(
     (state) => state.setEditorGroupScripts,
   );
+  const editorScriptOperators = useSettingsStore(
+    (state) => state.editorScriptOperators,
+  );
+  const setEditorScriptOperators = useSettingsStore(
+    (state) => state.setEditorScriptOperators,
+  );
   const editorAutoCloseEnvironments = useSettingsStore(
     (state) => state.editorAutoCloseEnvironments,
   );
@@ -955,6 +961,12 @@ function EditorAppearanceTab() {
         description={t(($) => $.settings.appearance.editor.groupScripts.description)}
         checked={editorGroupScripts}
         onChange={setEditorGroupScripts}
+      />
+      <SettingsToggleRow
+        label={t(($) => $.settings.appearance.editor.scriptOperators.label)}
+        description={t(($) => $.settings.appearance.editor.scriptOperators.description)}
+        checked={editorScriptOperators}
+        onChange={setEditorScriptOperators}
       />
       <SettingsToggleRow
         label={t(($) => $.settings.appearance.editor.autoCloseEnvironments.label)}

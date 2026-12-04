@@ -838,6 +838,10 @@
         "description": "Obejmuje indeks dolny lub górny nawiasami klamrowymi, gdy ma więcej niż jeden znak, więc x^10 zmienia się w x^{10}. W Typst x^-1 zmienia się w x^(-1).",
         "label": "Nawiasy klamrowe w indeksach"
       },
+      "scriptOperators": {
+        "description": "Znak +, - lub / wpisany zaraz po indeksie dolnym lub górnym zostaje w nim, więc e^x+y zmienia się w e^{x+y}. Spacja przed operatorem kończy indeks, jak w e^x +y.",
+        "label": "Operatory w indeksach"
+      },
       "autocomplete": {
         "description": "Pokazuj uzupełnienia kodu podczas pisania. Ctrl+Space nadal je otwiera, gdy ta opcja jest wyłączona.",
         "label": "Autouzupełnianie"

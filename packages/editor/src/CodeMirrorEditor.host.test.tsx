@@ -196,7 +196,12 @@ describe("CodeMirrorEditor settings", () => {
     await settings(store, { groupScripts: true, autoCloseBrackets: false });
     expect(typeAfter("$x^$", "x^", "10")).toBe("$x^10$");
     await settings(store, { autoCloseBrackets: true });
+    expect(typeAfter("$x^$", "x^", "n+1")).toBe("$x^n+1$");
+    await settings(store, { scriptOperators: true });
+    await vi.waitFor(() => expect(typeAfter("$x^$", "x^", "n+1")).toBe("$x^{n+1}$"));
     await act(async () => store.setState({ path: "paper.typ" }));
+    await vi.waitFor(() => expect(typeAfter("$x^$", "x^", "n+1")).toBe("$x^(n+1)$"));
+    await settings(store, { scriptOperators: false });
     await vi.waitFor(() => expect(typeAfter("$x^$", "x^", "-1")).toBe("$x^(-1)$"));
     await act(async () => store.setState({ path: "notes.md" }));
     expect(typeAfter("$x^$", "x^", "10")).toBe("$x^10$");

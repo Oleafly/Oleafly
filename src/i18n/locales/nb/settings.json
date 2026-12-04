@@ -824,6 +824,10 @@
         "description": "Setter krøllparenteser rundt senket eller hevet skrift så snart det er mer enn ett tegn, så x^10 blir x^{10}. I Typst blir x^-1 til x^(-1).",
         "label": "Klammer rundt senket og hevet skrift"
       },
+      "scriptOperators": {
+        "description": "Et +, - eller / skrevet rett etter senket eller hevet skrift blir værende i det, så e^x+y blir e^{x+y}. Skriv et mellomrom før operatoren for å avslutte det, som i e^x +y.",
+        "label": "Behold operatorer i senket og hevet skrift"
+      },
       "autocomplete": {
         "description": "Vis kodefullføringer mens du skriver. Ctrl+Space åpner dem fortsatt når dette er av.",
         "label": "Autofullføring"

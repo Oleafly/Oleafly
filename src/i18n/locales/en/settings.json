@@ -824,6 +824,10 @@
         "description": "Wrap a subscript or superscript in braces once it is longer than one character, so x^10 becomes x^{10}. In Typst, x^-1 becomes x^(-1).",
         "label": "Brace subscripts and superscripts"
       },
+      "scriptOperators": {
+        "description": "A +, - or / typed right after a subscript or superscript stays in it, so e^x+y becomes e^{x+y}. Type a space before the operator to end the script, as in e^x +y.",
+        "label": "Keep operators in subscripts and superscripts"
+      },
       "autocomplete": {
         "description": "Show code completions as you type. Ctrl+Space still opens them when this is off.",
         "label": "Auto-complete"

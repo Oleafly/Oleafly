@@ -92,20 +92,35 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
   already pending replaces it rather than adding a second one.
 - Subscripts and superscripts: in LaTeX math, a script that gets longer than
   one character gets braces as you type. `x^10` becomes `x^{10}`, `x_ij`
-  becomes `x_{ij}` and `x^-1` becomes `x^{-1}`. Letters and digits go inside
-  the braces, and a number stops at the first letter, so `x^2y` stays as you
-  typed it. Anything else, such as a space, an operator, `$`, `\` or Enter,
-  lands after the closing brace, so `x^ab + c` comes out as `x^{ab} + c`.
-  Typing `}` steps over the brace. A Backspace that leaves one character
-  removes the braces, and undo right after they appear puts back what you
-  typed. When the next script cannot belong to the same base, the last letter
-  becomes a new base instead, so `x_iy_i`, `a^nb^n` and `\sum_{i=1}^nx_i` stay
-  as typed. A superscript `T` or `H` reads as a transpose, so `X^TX` is left
-  alone. Text arguments such as `\text{...}`, `\label{...}` and `\ref{...}`
-  are never changed. In Typst, `x^10` is already one superscript and `x^ab` is
-  a variable name, so only a leading sign gets grouped there: `x^-1` becomes
-  `x^(-1)`. To turn it off, use Settings > Appearance > Editor > Brace
-  subscripts and superscripts, or switch off Auto-close brackets.
+  becomes `x_{ij}` and `x^-1` becomes `x^{-1}`. Brackets, commands with
+  arguments, and a sign in front of a command or another script are grouped
+  too: `a^(0)` becomes `a^{(0)}`, `x_\mathrm{max}` becomes `x_{\mathrm{max}}`,
+  `x^\frac{1}{2}` becomes `x^{\frac{1}{2}}` and `e^-x^2` becomes `e^{-x^2}`.
+  Letters and digits go inside the braces, and a number stops at the first
+  letter, so `x^2y` stays as you typed it. Anything else, such as a space, an
+  operator, `$`, `\` or Enter, lands after the closing brace, so `x^ab + c`
+  comes out as `x^{ab} + c` and `x^n+1` stays as typed. Under `\sum`, `\prod`,
+  `\lim`, `\max` and the other operators that take limits, `=`, `,` and
+  relations stay in the subscript: `\sum_i=1^n` becomes `\sum_{i=1}^n` and
+  `\lim_n\to\infty` becomes `\lim_{n\to\infty}`. Typing `}` steps over the
+  brace, and also closes the argument around the script when that is still
+  open, so `\frac{x^10}{2}` comes out as `\frac{x^{10}}{2}`. A Backspace that
+  leaves one character removes the braces, and undo right after they appear
+  puts back what you typed. When the next script cannot belong to the same
+  base, the last letter becomes a new base instead, so `x_iy_i`, `a^nb^n` and
+  `\sum_{i=1}^nx_i` stay as typed. A superscript `T` or `H` reads as a
+  transpose, so `X^TX` is left alone. Text arguments such as `\text{...}`,
+  `\label{...}` and `\ref{...}` are never changed. In Typst, `x^10` is
+  already one superscript and `x^ab` is a variable name, so only a leading
+  sign and limits get grouped there: `x^-1` becomes `x^(-1)` and `sum_i=1`
+  becomes `sum_(i=1)`. If you'd rather keep `+`, `-` and `/` in the script,
+  so that `e^x+y` becomes `e^{x+y}` (`e^(x+y)` in Typst), turn on Settings >
+  Appearance > Editor > Keep operators in subscripts and superscripts. A space
+  before the operator still ends the script, as in `e^x +y`, and a script on
+  the operand after the operator gives it its own base, so `x_1+x_2` and
+  `a^2+b^2` stay as typed. To turn grouping
+  off, use Brace subscripts and superscripts in the same place, or switch off
+  Auto-close brackets.
 - Turning the syntax check off: a comment line that reads `%novalidate` and
   nothing else silences the LaTeX syntax check for the whole file, wherever
   it sits. `%begin novalidate` and `%end novalidate` silence a region, and
@@ -428,8 +443,9 @@ Reset to defaults at the foot of Appearance.
 - Wrap long lines: on by default. Turn it off and the editor scrolls
   sideways instead.
 - Auto-complete, auto-close brackets, auto-close math, brace subscripts and
-  superscripts, auto-close environments, inline suggestion, non-blinking
-  cursor and sticky scroll.
+  superscripts, keep operators in subscripts and superscripts (off by
+  default), auto-close environments, inline suggestion, non-blinking cursor
+  and sticky scroll.
 - Typst: Format on save, Formatter line width, Formatter indent, Parameter
   name hints and Typst lint checks.
 
