@@ -64,7 +64,7 @@ test("a Markdown Visual edit reaches Overleaf, and a coauthor's typing keeps the
 
   await openInEditor(page, NOTES);
   await waitEditorShowsFile(page, NOTES, 30_000);
-  await page.click('[aria-label="Switch to WYSIWYG view"]');
+  await page.click('[data-testid="editor-mode-visual"]');
   await waitRichEditorText(page, "visual", ["First point."], 30_000);
   await waitLong(
     page,
@@ -86,7 +86,7 @@ test("a Markdown Visual edit reaches Overleaf, and a coauthor's typing keeps the
   await typeInRichEditorAtCaret(page, "visual", "!", 0);
   await stack.textShows(NOTES, `${APP_VISUAL}! point.`, 30_000);
 
-  await page.click('[aria-label="Switch to source view"]');
+  await page.click('[data-testid="editor-mode-code"]');
   const merged = await expectSameEverywhere(page, NOTES, [`${APP_VISUAL}!`, COAUTHOR_VISUAL]);
   await waitLong(page, `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => getEditorView()?.state.doc.toString() === ${scriptValue(merged)})`, 30_000);
   expect(await editorSource(page)).toBe(merged);

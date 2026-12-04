@@ -6,7 +6,6 @@ import userEvent from "@testing-library/user-event";
 import { createPortal } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
-import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { NoteDocument as NoteDocumentComponent } from "./NoteDocument";
 import type { NotesLibrary as NotesLibraryComponent } from "./NotesLibrary";
 import type { NoteItem } from "./types";
@@ -126,9 +125,9 @@ describe("NotesWorkspace note info", () => {
     renderWorkspace();
     await user.click(screen.getByRole("button", { name: label.open1 }));
     await user.hover(infoButton());
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      enShell.rail.withShortcut.replace("{{label}}", copy.show).replace("{{shortcut}}", "Ctrl+Shift+T"),
-    );
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent(copy.show);
+    expect(tooltip).toHaveTextContent("CtrlShiftT");
     const properties = useNotesPrefsStore.getState().propertiesOpen;
     infoShortcut();
     expect(screen.getByRole("tab", { name: copy.title })).toBeInTheDocument();

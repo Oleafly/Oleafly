@@ -2589,6 +2589,14 @@
         "description": "Vis den åpne eller valgte filen i Finder, Filutforsker eller filbehandleren.",
         "label": "Vis i filbehandleren"
       },
+      "focusNextPart": {
+        "label": "Flytt fokus til neste område",
+        "description": "Flytt tastaturfokuset til neste område i vinduet: sidepanelet, editoren, PDF-en, assistenten eller terminalen. Virker også inne i terminalen."
+      },
+      "focusPreviousPart": {
+        "label": "Flytt fokus til forrige område",
+        "description": "Flytt tastaturfokuset til forrige område i vinduet."
+      },
       "notesQuickSwitcher": {
         "description": "Finn et notat etter navn og åpne det.",
         "label": "Notater: gå til notat"
@@ -2656,7 +2664,9 @@
       "prompt": "Trykk den nye tastekombinasjonen",
       "recordAriaLabel": "Tar opp {{action}}. Trykk en hurtigtast.",
       "recording": "Tar opp",
-      "resetAriaLabel": "Tilbakestill {{action}}"
+      "resetAriaLabel": "Tilbakestill {{action}}",
+      "recorded": "{{action}}: nå {{shortcut}}",
+      "resetDone": "{{action}}: tilbake til {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2699,7 +2709,61 @@
         "noteRedo": "Gjør om",
         "noteInsertMenu": "Åpne innsettingsmenyen på starten av en linje",
         "noteLinkMenu": "Lenk til et notat",
-        "noteTag": "Legg til en etikett"
+        "noteTag": "Legg til en etikett",
+        "typstContinueList": "Fortsett listen med et nytt punkt",
+        "typstItemNewLine": "Start en ny linje inne i listepunktet",
+        "typstRemoveMarker": "Fjern listetegnet foran markøren",
+        "typstIndentItem": "Flytt listepunktet ett nivå inn",
+        "typstOutdentItem": "Flytt listepunktet ett nivå ut",
+        "typstMathPair": "Lukk $-matematikk automatisk, og Mellomrom gjør den til matematikk i egen blokk",
+        "typstWrapSelection": "Pakk utvalget inn som halvfet, utheving, rå tekst eller matematikk",
+        "formatTypstDocument": "Formater Typst-dokumentet",
+        "cut": "Klipp ut",
+        "copy": "Kopier",
+        "paste": "Lim inn",
+        "selectAll": "Marker alt",
+        "addComment": "Legg til en kommentar",
+        "findNext": "Finn neste",
+        "findPrevious": "Finn forrige",
+        "moveLineUp": "Flytt linjen opp",
+        "moveLineDown": "Flytt linjen ned",
+        "copyLineUp": "Kopier linjen opp",
+        "copyLineDown": "Kopier linjen ned",
+        "selectAllMatches": "Merk alle forekomster av utvalget",
+        "insertBlankLine": "Sett inn en linje under",
+        "selectLine": "Merk linjen",
+        "indentLess": "Rykk ut linjen",
+        "indentMore": "Rykk inn linjen",
+        "reindentSelection": "Rykk inn de merkede linjene på nytt",
+        "jumpToMatchingBracket": "Gå til tilhørende parentes",
+        "toggleBlockComment": "Legg til eller fjern blokkommentar",
+        "toggleTabFocusMode": "La Tab flytte fokus ut av editoren",
+        "foldRegion": "Fold sammen",
+        "unfoldRegion": "Fold ut",
+        "foldAll": "Fold sammen alt",
+        "unfoldAll": "Fold ut alt",
+        "undoSelection": "Angre den siste markørflyttingen",
+        "redoSelection": "Gjør om den siste markørflyttingen",
+        "nextDiagnostic": "Gå til neste problem",
+        "previousDiagnostic": "Gå til forrige problem",
+        "closeEnvironment": "Lukk det åpne LaTeX-miljøet",
+        "surroundEnvironment": "Omslutt utvalget med et miljø",
+        "latexContinueItem": "Fortsett listen eller lukk miljøet",
+        "latexPlainNewline": "Ny linje uten listepunkt",
+        "latexRemoveItem": "Fjern listetegnet eller det tomme matematikkparet",
+        "saveAndFormatTypst": "Lagre og formater Typst-dokumentet",
+        "pdfFind": "Søk i PDF-en",
+        "pdfRotate": "Roter sidene",
+        "expandSelection": "Utvid utvalget",
+        "changeAllOccurrences": "Endre alle forekomster",
+        "findWithSelection": "Finn den merkede teksten",
+        "findSelectionNext": "Finn neste treff for utvalget",
+        "findSelectionPrevious": "Finn forrige treff for utvalget",
+        "openReplace": "Finn og erstatt, med erstatningsfeltet åpent",
+        "wordPartLeft": "Gå til forrige orddel",
+        "wordPartRight": "Gå til neste orddel",
+        "toggleWordWrap": "Slå linjebryting på eller av",
+        "saveFile": "Lagre filen"
       },
       "managed": "Styres av editoren"
     },
@@ -2752,7 +2816,8 @@
         "toggleComment": "Kommenter eller fjern kommentar",
         "uppercase": "Store bokstaver"
       },
-      "unbound": "Ikke satt"
+      "unbound": "Ikke satt",
+      "cleared": "{{action}}: nå uten tast"
     },
     "quickCapture": {
       "label": "Hurtignotat fra hvor som helst",

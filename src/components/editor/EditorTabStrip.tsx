@@ -4,9 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
@@ -30,7 +28,6 @@ import { useDiffStore, type DiffSide, type OpenDiff } from "@/store/diff";
 import { activeNoteTab, editsAsMarkdown, noteTabsFor, useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
 import { isMarkdownFile, noteFileFacts, noteFileStem } from "@/lib/project-notes";
-import { openContextMenuFromKey } from "@/lib/context-menu-key";
 import { logError } from "@/lib/log";
 import { basename } from "@/lib/path-utils";
 import { cn } from "@/lib/utils";
@@ -211,18 +208,15 @@ function EditorTabItem({
   onActivate: () => void;
   children: ReactNode;
 }>) {
-  const rowRef = useRef<HTMLDivElement | null>(null);
   const onAuxClick = (event: ReactMouseEvent) => {
     if (event.button !== MIDDLE_BUTTON) return;
     event.preventDefault();
     closeEditorTab(tab);
   };
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => openContextMenuFromKey(event, rowRef.current);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild onMouseDown={preventMiddleScroll} onAuxClick={onAuxClick}>
         <div
-          ref={rowRef}
           {...reorderItem(editorTabKey(tab))}
           data-active-tab={active ? "" : undefined}
           className={cn(
@@ -235,7 +229,6 @@ function EditorTabItem({
           <button
             type="button"
             onClick={onActivate}
-            onKeyDown={onTabKeyDown}
             className="flex items-center gap-1.5"
           >
             {children}
@@ -466,7 +459,7 @@ export function CloseAssistantTabsButton() {
         aria-label={label}
         data-testid="editor-close-assistant-tabs"
         onClick={closeAssistantTabs}
-        className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+        className="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         <Sparkles className="size-3.5" aria-hidden />
         <span aria-hidden>{count}</span>

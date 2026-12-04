@@ -1426,7 +1426,7 @@ const ChangeRow = memo(function ChangeRow({
         data-testid={`git-change-${change.path}`}
         aria-describedby={statusId}
         onClick={() => actions.open(change)}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:bg-accent/60"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         <FileIcon name={name} className="size-4 shrink-0" />
         <span className="min-w-0">

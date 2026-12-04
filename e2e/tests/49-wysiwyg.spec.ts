@@ -6,10 +6,10 @@ test("toggling into WYSIWYG shows parsed content, editing round-trips back to so
 }) => {
   await createBlankProject(tauriPage, "E2E WYSIWYG LaTeX");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.getByText("Introduction")).toBeVisible({ timeout: 10_000 });
 
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 10_000 });
   await expect(tauriPage.locator(".cm-content")).toContainText("Introduction");
 });
@@ -19,10 +19,10 @@ test("toggling into WYSIWYG shows parsed markdown content, editing round-trips b
 }) => {
   await createProjectFromTemplate(tauriPage, "blank-markdown", "E2E MD Doc");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.getByText("Untitled Markdown Document")).toBeVisible({ timeout: 10_000 });
 
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 10_000 });
   await expect(tauriPage.locator(".cm-content")).toContainText("Untitled Markdown Document");
 });

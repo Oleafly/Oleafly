@@ -463,7 +463,7 @@
     },
     "options": "Options de compilation",
     "recompile": "Recompiler",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Arrêter la compilation",
     "syntax": {
       "check": "Vérifier la syntaxe avant de compiler",
@@ -552,12 +552,12 @@
     },
     "settings": "Paramètres",
     "sidebar": {
-      "hide": "Masquer la barre latérale ({{shortcut}})",
-      "show": "Afficher la barre latérale ({{shortcut}})"
+      "hide": "Masquer la barre latérale",
+      "show": "Afficher la barre latérale"
     },
     "terminal": {
-      "hide": "Masquer le terminal ({{shortcut}})",
-      "show": "Afficher le terminal ({{shortcut}})"
+      "hide": "Masquer le terminal",
+      "show": "Afficher le terminal"
     }
   },
   "enginePicker": {
@@ -750,8 +750,23 @@
     "scansGoTo": "Les numérisations sont envoyées à {{provider}}"
   },
   "keys": {
-    "enter": "Enter",
-    "esc": "esc"
+    "enter": "Entrée",
+    "ctrl": "Ctrl",
+    "shift": "Maj",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Échap",
+    "space": "Espace",
+    "tab": "Tab",
+    "backspace": "Retour arrière",
+    "delete": "Suppr",
+    "insert": "Inser",
+    "home": "Début",
+    "end": "Fin",
+    "pageUp": "Pg préc.",
+    "pageDown": "Pg suiv.",
+    "click": "Clic"
   },
   "mcpActivity": {
     "clearLog": "Effacer le journal",
@@ -898,7 +913,6 @@
     "research": "Espace de recherche",
     "search": "Rechercher dans le projet",
     "sourceControl": "Contrôle de version",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notes",
     "more": "Autres vues"
   },
@@ -1863,5 +1877,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Barre latérale",
+    "editor": "Éditeur",
+    "preview": "Aperçu PDF",
+    "terminal": "Terminal",
+    "assistant": "Assistant IA",
+    "notifications": "Notifications"
   }
 }

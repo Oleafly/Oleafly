@@ -101,6 +101,7 @@ import { documentFamily, mainDocumentMissing } from "@/lib/main-document";
 import { compiledHtmlOutput, isNotebookEngine, notebookOutput } from "@/lib/notebook-engines";
 import type { NotebookTool } from "@/lib/notebook-commands";
 import { runtimeNeedFor, type RuntimeNeed } from "@/lib/runtime-needs";
+import { runningCompileOrigin, setRunningCompileOrigin } from "@/store/compile-origin";
 
 let compileSeq = 0;
 let rerunQueued = false;
@@ -126,7 +127,6 @@ function queueRerun(origin: CompileOrigin): void {
 let activeCompileIntent: number | null = null;
 
 const NEARLY_DONE_SHARE = 0.75;
-let runningOrigin: CompileOrigin | null = null;
 let runningSnapshotAt = 0;
 let runningIsRestart = false;
 let runningRunsNotebook = false;
@@ -143,7 +143,7 @@ export function automaticCompileStillWanted(editedAt: number, stopsAtEdit: numbe
 }
 
 function forgetOutdatedStops(): void {
-  runningOrigin = null;
+  setRunningCompileOrigin(null);
   nextIsRestart = false;
   outdatedStopRequested = false;
 }
@@ -1297,7 +1297,7 @@ export function reportCompileSaveFailure(
 export function stopOutdatedAutomaticCompile(editedAt: number, now = Date.now()): boolean {
   const { status, phase, compileTimeMs } = useCompileStore.getState();
   if (status !== "compiling" || phase !== "building") return false;
-  if (runningOrigin !== "automatic" || runningIsRestart || outdatedStopRequested) return false;
+  if (runningCompileOrigin() !== "automatic" || runningIsRestart || outdatedStopRequested) return false;
   if (runningRunsNotebook) return false;
   if (runningSnapshotAt >= editedAt) return false;
   if (compileTimeMs && now - runningSnapshotAt >= compileTimeMs * NEARLY_DONE_SHARE) return false;
@@ -2634,7 +2634,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       abortIntent();
       return undefined;
     }
-    runningOrigin = origin;
+    setRunningCompileOrigin(origin);
     runningRunsNotebook = isNotebookEngine(engine) || documentFamily(mainDoc) === "quarto";
     runningSnapshotAt = captureStartedAt;
     runningIsRestart = nextIsRestart;

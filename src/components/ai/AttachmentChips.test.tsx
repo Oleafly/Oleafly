@@ -87,7 +87,7 @@ describe("AttachmentChips", () => {
     render(<AttachmentChips items={[item({})]} onRemove={vi.fn()} />);
     const button = screen.getByRole("button", { name: "Remove plot.png" });
     expect(button.className).toContain("size-6");
-    expect(button.className).toContain("focus-visible:bg-accent");
+    expect(button.className).toContain("focus-visible:bg-focus");
     expect(button.className).not.toMatch(/outline|ring/);
   });
 });

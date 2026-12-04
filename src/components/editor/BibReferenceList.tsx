@@ -200,8 +200,8 @@ function BibList({
                   className={cn(
                     "flex h-14 w-full min-w-0 flex-col justify-center gap-0.5 border-b px-4 text-left transition-colors motion-reduce:transition-none",
                     selected
-                      ? "bg-primary/10 hover:bg-primary/15 focus-visible:bg-primary/15"
-                      : "hover:bg-accent focus-visible:bg-accent",
+                      ? "bg-primary/10 hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground"
+                      : "hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
                   )}
                 >
                   <span className="flex w-full min-w-0 items-center gap-2">

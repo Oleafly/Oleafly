@@ -131,9 +131,7 @@
     "findReferences": "Buscar referencias",
     "renameSymbol": "Renombrar el símbolo",
     "bold": "Negrita",
-    "boldWithShortcut": "Negrita ({{shortcut}})",
     "italic": "Cursiva",
-    "italicWithShortcut": "Cursiva ({{shortcut}})",
     "underline": "Subrayado",
     "strikethrough": "Tachado",
     "highlight": "Resaltado",
@@ -164,9 +162,9 @@
     "codeBlock": "Bloque de código",
     "moreOptions": "Más opciones de formato",
     "citeOleafly": "Añadir la cita de Oleafly a este archivo",
-    "undo": "Deshacer ({{shortcut}})",
-    "redo": "Rehacer ({{shortcut}})",
-    "find": "Buscar ({{shortcut}})",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "find": "Buscar",
     "goToPdf": "Ir al PDF (SyncTeX)",
     "goToPdfTypst": "Ir al PDF",
     "linkUrl": "URL del enlace",
@@ -506,39 +504,12 @@
       "codeIntelligence": "Inteligencia de código",
       "navigation": "Navegación",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Ajustes",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Recompilar",
-      "viaCommandPalette": "Desde la paleta de comandos",
-      "askAiEditSelection": "Pedir a la IA que edite la selección",
-      "bold": "Negrita",
-      "italic": "Cursiva",
-      "findAndReplace": "Buscar y reemplazar",
-      "undo": "Deshacer",
-      "redo": "Rehacer",
-      "triggerAutocomplete": "Abrir el autocompletado",
-      "slashCommandMenu": "Menú de inserción con barra",
-      "indentOrAccept": "Sangrar o aceptar el autocompletado",
-      "goToDefinition": "Ir a la definición",
-      "findReferences": "Buscar referencias",
-      "renameSymbol": "Renombrar el símbolo o el archivo (en todo el proyecto)",
-      "formatDocument": "Formatear el documento Typst",
-      "commandPalette": "Paleta de comandos",
-      "searchAllDocuments": "Buscar en todos los documentos",
-      "goToPdf": "Ir al PDF (SyncTeX hacia delante)",
-      "jumpToSource": "Saltar del PDF al código",
-      "commitAndPush": "Hacer commit y subir",
-      "openSettings": "Abrir los ajustes",
-      "typstContinueList": "Continuar la lista con un elemento nuevo",
-      "typstItemNewLine": "Empezar una línea nueva dentro del elemento de la lista",
-      "typstRemoveMarker": "Quitar el marcador de lista antes del cursor",
-      "typstIndentItem": "Anidar el elemento de la lista un nivel más",
-      "typstOutdentItem": "Subir el elemento de la lista un nivel",
-      "typstMathPair": "Cerrar $ automáticamente, Space lo convierte en fórmula en bloque",
-      "typstWrapSelection": "Envolver la selección en negrita, énfasis, código literal o fórmula"
+      "typst": "Typst",
+      "view": "Vista",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1989,5 +1960,18 @@
     "linesByHand": "{{path}} cambió mientras se añadía el capítulo. Añade estas líneas a mano.",
     "openChapter": "Abrir el capítulo",
     "close": "Cerrar"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab aplica sangría. Para salir del editor con Tab, pulsa Esc y luego Tab, o activa con {{keys}} el modo en que Tab mueve el foco.",
+    "tabFocusOn": "Tab mueve el foco",
+    "tabFocusOff": "Tab aplica sangría",
+    "problem": {
+      "error": "Error: {{message}}",
+      "warning": "Advertencia: {{message}}",
+      "info": "Información: {{message}}",
+      "hint": "Sugerencia: {{message}}"
+    }
   }
 }

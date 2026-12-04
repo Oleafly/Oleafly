@@ -58,7 +58,8 @@ import { useFilesStore } from "@/store/files";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
 import { useSettingsStore } from "@/store/settings";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
-import { useShortcutStore, shortcutLabel, shortcutParts } from "@/store/shortcuts";
+import { bindingKey, useShortcutStore } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyTokens } from "@/lib/keyboard";
 
 import { useZenStore } from "@/store/zen";
 import { exitZenMode } from "@/lib/zen-mode";
@@ -304,8 +305,8 @@ describe("TopToolbar layout menu and Zen mode", () => {
     expect(zen).toHaveAccessibleName(toolbar.layouts.zenMode);
     expect(items).toHaveLength(Object.keys(toolbar.layouts).length + 1);
     const binding = useShortcutStore.getState().bindings.toggleZenMode;
-    expect(keyChips(zen)).toEqual(shortcutParts(binding));
-    expect(zen).toHaveAttribute("aria-keyshortcuts", shortcutLabel(binding));
+    expect(keyChips(zen)).toEqual(keyTokens(bindingKey(binding)));
+    expect(zen).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(binding)));
     expect(zen.querySelector("svg.lucide-focus")).not.toBeNull();
     const separators = within(menu).getAllByRole("separator");
     expect(separators).toHaveLength(2);
@@ -322,7 +323,7 @@ describe("TopToolbar layout menu and Zen mode", () => {
     try {
       const { menu } = await openLayoutMenu();
       const zen = within(menu).getByRole("menuitem", { name: toolbar.layouts.zenMode });
-      expect(keyChips(zen)).toEqual(shortcutParts({ key: "z", mod: true, alt: true }));
+      expect(keyChips(zen)).toEqual(keyTokens("Mod-Alt-z"));
     } finally {
       useShortcutStore.getState().resetBinding("toggleZenMode");
     }
@@ -640,7 +641,7 @@ describe("TopToolbar fork dialog", () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId("workspace-menu"));
     await user.click(forkButton());
-    await user.click(await screen.findByLabelText(toolbar.closeForkDialog));
+    await user.click(await screen.findByLabelText(toolbar.closeForkDialog, { selector: "button[aria-hidden]" }));
     await waitFor(() =>
       expect(
         screen.queryByPlaceholderText(toolbar.newProjectName),

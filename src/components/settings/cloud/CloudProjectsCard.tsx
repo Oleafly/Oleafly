@@ -230,7 +230,7 @@ function ProjectSwitch({ project }: Readonly<{ project: CloudProject }>) {
       aria-label={t(($) => $.cloud.row.syncSwitch, { name: project.name })}
       disabled={busy}
       onClick={() => void setProjectMode(localId, on ? "pause" : "sync")}
-      className="inline-flex shrink-0 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex shrink-0 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:cursor-not-allowed disabled:opacity-50"
     >
       <SettingsSwitchIndicator checked={on} />
     </button>
@@ -328,7 +328,7 @@ function HeldNotice({ project, onDelete }: Readonly<{ project: CloudProject; onD
             variant="ghost"
             disabled={busy}
             onClick={onDelete}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             {remote ? t(($) => $.cloud.row.deleteHere) : t(($) => $.cloud.row.deleteToo, { provider })}
           </Button>
@@ -454,7 +454,7 @@ function SkippedFiles({ project }: Readonly<{ project: CloudProject }>) {
         aria-controls={open ? listId : undefined}
         data-testid="cloud-project-skipped"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+        className="inline-flex items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         {label}
         <ChevronRight

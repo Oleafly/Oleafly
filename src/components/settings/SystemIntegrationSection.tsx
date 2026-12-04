@@ -75,7 +75,7 @@ function repairsOnItsOwn(item: SystemIntegrationItem): boolean {
 }
 
 const ACTION =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:bg-accent disabled:opacity-50";
+  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
 
 function StateBadge({
   state,
@@ -179,7 +179,7 @@ function RowControls({
           aria-label={t(($) => $.settings.systemIntegration.explorerMenu.toggle)}
           disabled={working}
           onClick={() => onChange(on ? "remove" : "install")}
-          className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-accent disabled:opacity-50"
+          className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50"
         >
           <SettingsSwitchIndicator checked={on} />
         </button>

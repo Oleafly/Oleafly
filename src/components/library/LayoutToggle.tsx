@@ -38,7 +38,7 @@ export function LayoutToggle<T extends HomeProjectLayout | "table" = HomeProject
             aria-label={label}
             aria-pressed={value === mode}
             className={cn(
-              "flex items-center justify-center text-muted-foreground transition-colors focus-visible:bg-accent/60 focus-visible:text-foreground",
+              "flex items-center justify-center text-muted-foreground transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground",
               size === "sm" ? "h-6 w-[1.875rem] rounded-[0.4375rem]" : "size-8 rounded-lg",
               value === mode ? "bg-accent text-foreground" : "hover:text-foreground",
             )}

@@ -21,7 +21,7 @@ type Busy = "install" | "remove" | "replace" | null;
 
 type Change = Exclude<Busy, null>;
 
-const FOCUS_TINT = "focus-visible:bg-accent focus-visible:text-accent-foreground";
+const FOCUS_TINT = "focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 interface RowView {
   state: ShellCommandState | undefined;

@@ -11,7 +11,7 @@ import {
 import { useSettingsStore } from "@/store/settings";
 import { useFilesStore } from "@/store/files";
 import { useGitStatusStore } from "@/store/git-status";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutStore } from "@/store/shortcuts";
 import { i18n } from "@/i18n";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { ThemeProvider } from "@/lib/theme";
@@ -60,10 +60,9 @@ describe("WorkspaceControls", () => {
         <SidebarCollapseToggle />
       </ThemeProvider>,
     );
-    const hideSidebar = i18n.t(($) => $.shell.dock.sidebar.hide, {
-      shortcut: shortcutLabel(useShortcutStore.getState().bindings.toggleSidebar),
-    });
-    fireEvent.click(screen.getByLabelText(hideSidebar));
+    const toggle = screen.getByLabelText(enShell.dock.sidebar.hide);
+    expect(toggle).toHaveAttribute("aria-keyshortcuts", "Control+B");
+    fireEvent.click(toggle);
     expect(useSettingsStore.getState().showTree).toBe(false);
   });
 
@@ -111,7 +110,7 @@ describe("WorkspaceControls", () => {
     useSettingsStore.setState({ settingsOpen: false });
     render(<ThemeProvider><WorkspaceDockControls overflow={TOOLBAR_OVERFLOW.export} /></ThemeProvider>);
     expect(screen.getByTestId("rail-assistant-toggle")).toBeVisible();
-    expect(screen.getByRole("button", { name: /Show terminal/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: enShell.regions.terminal })).toBeVisible();
     expect(screen.getByTestId("rail-terminal-toggle").closest("[inert]")).toBeNull();
     fireEvent.click(screen.getByTestId("rail-terminal-toggle"));
     expect(useSettingsStore.getState().terminalOpen).toBe(true);
@@ -144,10 +143,9 @@ describe("WorkspaceControls", () => {
     expect(screen.queryByRole("button", { name: enShell.dock.settings })).not.toBeInTheDocument();
     openThemeMenu(screen.getByTestId("workspace-menu"));
     expect(screen.getByRole("menuitem", { name: "Appearance: Dark" })).toBeVisible();
-    const settingsItem = enShell.rail.withShortcut
-      .replace("{{label}}", enShell.dock.settings)
-      .replace("{{shortcut}}", "Ctrl+,");
-    fireEvent.click(screen.getByRole("menuitem", { name: settingsItem }));
+    const settingsItem = screen.getByRole("menuitem", { name: enShell.dock.settings });
+    expect(settingsItem).toHaveAttribute("aria-keyshortcuts", "Control+,");
+    fireEvent.click(settingsItem);
     expect(useSettingsStore.getState().settingsOpen).toBe(true);
   });
 
@@ -164,11 +162,12 @@ describe("WorkspaceControls", () => {
     expect(await screen.findByTestId("theme-option-dark")).toHaveAttribute("aria-checked", "true");
   });
 
-  it("keeps shortcut labels in the grouped actions", () => {
+  it("names the terminal toggle plainly and exposes its live key", () => {
     render(<ThemeProvider><WorkspaceDockControls /></ThemeProvider>);
-    const bindings = useShortcutStore.getState().bindings;
-    expect(screen.getByTestId("rail-terminal-toggle")).toHaveAttribute("aria-label",
-      i18n.t(($) => $.shell.dock.terminal.show, { shortcut: shortcutLabel(bindings.toggleTerminal) }));
+    const toggle = screen.getByTestId("rail-terminal-toggle");
+    expect(toggle).toHaveAttribute("aria-label", enShell.regions.terminal);
+    expect(toggle).toHaveAttribute("aria-keyshortcuts", "Control+`");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
   it("opens settings from the toolbar itself", () => {

@@ -19,6 +19,7 @@ import { installSelectAllRouting } from "@/lib/select-all";
 import { installPlainFieldHistory } from "@/lib/field-history";
 import { installFunctionKeyTextGuard } from "@/lib/function-key-text";
 import { installExternalDropGuard } from "@/lib/external-drop-guard";
+import { installContextMenuKey } from "@/lib/context-menu-key";
 import "@/styles/globals.css";
 import { isTauri } from "@tauri-apps/api/core";
 import { isMac } from "@/lib/utils";
@@ -96,6 +97,7 @@ async function bootstrap(): Promise<void> {
   installPlainFieldHistory();
   installFunctionKeyTextGuard();
   installExternalDropGuard();
+  installContextMenuKey();
   prepareWindow(view);
   const root = document.getElementById("root");
   if (!root) throw new Error("Oleafly root element is missing");

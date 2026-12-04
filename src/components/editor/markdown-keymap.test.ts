@@ -79,8 +79,8 @@ describe("formatting shortcuts in a Markdown file", () => {
     expect(await pressed("A word b.", "word", "u")).toBe("A <u>word</u> b.");
   });
 
-  it("leaves Ctrl+U to the Uppercase editor key on Windows and Linux", async () => {
-    expect(await pressed("A word b.", "word", "u")).toBe("A WORD b.");
+  it("underlines with Ctrl+U on Windows and Linux, where Uppercase has no default key", async () => {
+    expect(await pressed("A word b.", "word", "u")).toBe("A <u>word</u> b.");
   });
 
   it("gives way to an editor key bound to the same chord", async () => {

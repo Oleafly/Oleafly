@@ -128,7 +128,7 @@ function BookmarkCard({ bookmark }: Readonly<{ bookmark: Bookmark }>) {
       }}
       className={cn(
         BLOCK_CARD,
-        "flex min-w-0 items-center gap-3 text-foreground no-underline transition-colors hover:bg-muted focus-visible:bg-muted motion-reduce:transition-none",
+        "flex min-w-0 items-center gap-3 text-foreground no-underline transition-colors hover:bg-muted focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none",
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">

@@ -79,7 +79,7 @@ export default function EmojiGrid({
         />
         <EmojiPicker.SkinToneSelector
           aria-label={labels.skinTone}
-          className="flex size-8 shrink-0 items-center justify-center rounded text-base transition-colors hover:bg-accent focus-visible:bg-accent"
+          className="flex size-8 shrink-0 items-center justify-center rounded text-base transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
         />
       </div>
       <EmojiPicker.Viewport className="relative min-h-0 flex-1">

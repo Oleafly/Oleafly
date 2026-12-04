@@ -67,7 +67,7 @@ describe("Breadcrumb", () => {
     const button = screen.getByRole("button", { name: "Home" });
     expect(button).toHaveAttribute("data-slot", "breadcrumb-link");
     for (const crumb of [link, button]) {
-      expect(crumb).toHaveClass("hover:bg-accent", "focus-visible:bg-accent", "data-[state=open]:bg-accent");
+      expect(crumb).toHaveClass("hover:bg-accent", "focus-visible:bg-focus", "data-[state=open]:bg-accent");
       expect(crumb.className).not.toMatch(/(?:^|\s)(?:\S+:)?(?:ring|outline)(?:-|\s|$)/);
     }
     fireEvent.click(button);

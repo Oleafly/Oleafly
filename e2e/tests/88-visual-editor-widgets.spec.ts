@@ -48,7 +48,7 @@ async function freshDocument(
 }
 
 async function openVisual(page: Page) {
-  await page.click('[aria-label="Switch to WYSIWYG view"]');
+  await page.click('[data-testid="editor-mode-visual"]');
   await page.waitForFunction(
     `Promise.all([import("/src/store/visual-mode.ts"), import("/src/store/files.ts")]).then(
       ([{ fileMode, useVisualModeStore }, { useFilesStore }]) =>
@@ -62,7 +62,7 @@ async function openVisual(page: Page) {
 }
 
 async function openSource(page: Page) {
-  await page.click('[aria-label="Switch to source view"]');
+  await page.click('[data-testid="editor-mode-code"]');
   await page.waitForFunction(
     `Promise.all([import("/src/store/visual-mode.ts"), import("/src/store/files.ts")]).then(
       ([{ fileMode, useVisualModeStore }, { useFilesStore }]) =>

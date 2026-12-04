@@ -8,7 +8,7 @@ import { useCommentsRail } from "@/components/collab/comments-rail";
 import { loadNamespace } from "@/i18n";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { DocumentEngineDescriptor } from "@/lib/tauri";
-import { shortcut } from "@/lib/utils";
+import { keyText } from "@/lib/keyboard";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 
@@ -79,7 +79,7 @@ describe("Comment in the editor menu", () => {
     openMenu(engine, path);
     const item = screen.getByTestId("context-comment");
     expect(item).toHaveTextContent(enCollab.comments.add);
-    expect(item).toHaveTextContent(shortcut("⌘⌥M"));
+    expect(item).toHaveTextContent(keyText("Mod-Alt-m"));
     fireEvent.click(item);
     expect(useCommentsRail.getState().request).toEqual({ path, from: 5, to: 10, quote: "words" });
     expect(useSettingsStore.getState().railTab).toBe("comments");

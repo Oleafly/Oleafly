@@ -15,6 +15,7 @@ import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" }
 import { i18n } from "@/i18n";
 import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
 import { PANE_BAR_CLASS } from "@/components/layout/pane-reorder";
+import { installContextMenuKey } from "@/lib/context-menu-key";
 
 const mocks = vi.hoisted(() => ({
   panes: [] as Array<Record<string, unknown>>,
@@ -437,23 +438,28 @@ describe("TerminalDock", () => {
   });
 
   it("opens the menu from the keyboard and hands focus back to the tab", async () => {
-    render(<TerminalDock projectId="project-1" visible />);
-    tabs()[0].focus();
+    const uninstall = installContextMenuKey(window);
+    try {
+      render(<TerminalDock projectId="project-1" visible />);
+      tabs()[0].focus();
 
-    fireEvent.keyDown(tabs()[0], { key: "F10", shiftKey: true });
+      fireEvent.keyDown(tabs()[0], { key: "F10", shiftKey: true });
 
-    const menu = await screen.findByTestId("dock-terminal-tab-menu");
-    fireEvent.keyDown(menu, { key: "ArrowDown" });
-    await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByTestId("dock-terminal-menu-rename")),
-    );
+      const menu = await screen.findByTestId("dock-terminal-tab-menu");
+      fireEvent.keyDown(menu, { key: "ArrowDown" });
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByTestId("dock-terminal-menu-rename")),
+      );
 
-    fireEvent.keyDown(menu, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByTestId("dock-terminal-tab-menu")).toBeNull());
-    expect(document.activeElement).toBe(tabs()[0]);
+      fireEvent.keyDown(menu, { key: "Escape" });
+      await waitFor(() => expect(screen.queryByTestId("dock-terminal-tab-menu")).toBeNull());
+      expect(document.activeElement).toBe(tabs()[0]);
 
-    fireEvent.keyDown(tabs()[0], { key: "ContextMenu" });
-    expect(await screen.findByTestId("dock-terminal-tab-menu")).toBeInTheDocument();
+      fireEvent.keyDown(tabs()[0], { key: "ContextMenu" });
+      expect(await screen.findByTestId("dock-terminal-tab-menu")).toBeInTheDocument();
+    } finally {
+      uninstall();
+    }
   });
 
   it("passes each tab's id, folder, env and launch to its pane", () => {

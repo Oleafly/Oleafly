@@ -33,7 +33,7 @@ export function RemoteImageNotice({
             event.stopPropagation();
             onLoad();
           }}
-          className="shrink-0 rounded px-1.5 py-0.5 font-medium text-foreground transition-colors hover:bg-accent focus-visible:bg-accent"
+          className="shrink-0 rounded px-1.5 py-0.5 font-medium text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {t(($) => $.common.remoteImage.load)}
         </button>

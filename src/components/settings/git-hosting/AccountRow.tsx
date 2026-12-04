@@ -119,7 +119,7 @@ export function AccountRow({
             aria-label={t(($) => $.settings.gitHosting.account.signOut)}
             disabled={busy}
             onClick={onSignOut}
-            className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive [&_svg]:size-3.5"
+            className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground [&_svg]:size-3.5"
           >
             <LogOut />
           </Button>

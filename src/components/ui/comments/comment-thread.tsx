@@ -94,7 +94,7 @@ function RepliesToggle({
       aria-expanded={expanded}
       aria-controls={controls}
       onClick={onToggle}
-      className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 pr-1 text-[0.6875rem] font-medium text-foreground/80 transition-colors hover:text-foreground focus-visible:bg-accent"
+      className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 pr-1 text-[0.6875rem] font-medium text-foreground/80 transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
     >
       <span className="shrink-0">{expanded ? kit.labels.hideReplies : kit.labels.replies(replies.length)}</span>
       <Icon aria-hidden className="size-3.5 shrink-0" />
@@ -129,7 +129,7 @@ function ResolvedSummary({
       type="button"
       aria-expanded={expanded}
       onClick={onToggle}
-      className="flex min-w-0 grow basis-34 items-start gap-2 rounded-md text-left transition-colors focus-visible:bg-accent"
+      className="flex min-w-0 grow basis-34 items-start gap-2 rounded-md text-left transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground"
     >
       <CheckCircle2 aria-hidden className="mt-0.5 size-3.5 shrink-0 text-success" />
       <span className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ function ResolveButton({
                 "size-5.5 opacity-0 transition-opacity group-hover/thread:opacity-100 group-has-[:focus-visible]/thread:opacity-100 [@media(hover:none)]:opacity-100",
                 onChip
                   ? "text-comment-ink hover:bg-comment-active hover:text-comment-ink focus-visible:bg-comment-active"
-                  : "text-muted-foreground hover:text-foreground focus-visible:bg-accent",
+                  : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
                 shown && "opacity-100",
               ),
         )}

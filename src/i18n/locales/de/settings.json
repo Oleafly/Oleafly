@@ -2589,6 +2589,14 @@
         "description": "Die geöffnete oder ausgewählte Datei im Finder, im Datei-Explorer oder im Dateimanager anzeigen.",
         "label": "Im Dateimanager anzeigen"
       },
+      "focusNextPart": {
+        "label": "Zum nächsten Bereich wechseln",
+        "description": "Den Tastaturfokus in den nächsten Bereich des Fensters verschieben: Seitenleiste, Editor, PDF, Assistent oder Terminal. Funktioniert auch im Terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Zum vorherigen Bereich wechseln",
+        "description": "Den Tastaturfokus in den vorherigen Bereich des Fensters verschieben."
+      },
       "notesQuickSwitcher": {
         "description": "Eine Notiz nach Namen suchen und öffnen.",
         "label": "Notizen: zu Notiz wechseln"
@@ -2656,7 +2664,9 @@
       "prompt": "Drücken Sie die neue Tastenkombination",
       "recordAriaLabel": "{{action}} wird aufgenommen. Drücken Sie ein Kürzel.",
       "recording": "Aufnahme",
-      "resetAriaLabel": "{{action}} zurücksetzen"
+      "resetAriaLabel": "{{action}} zurücksetzen",
+      "recorded": "{{action}}: jetzt {{shortcut}}",
+      "resetDone": "{{action}}: zurückgesetzt auf {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2699,7 +2709,61 @@
         "noteRedo": "Wiederholen",
         "noteInsertMenu": "Einfügemenü am Zeilenanfang öffnen",
         "noteLinkMenu": "Auf eine Notiz verlinken",
-        "noteTag": "Tag hinzufügen"
+        "noteTag": "Tag hinzufügen",
+        "typstContinueList": "Liste mit einem neuen Eintrag fortsetzen",
+        "typstItemNewLine": "Neue Zeile im Listeneintrag beginnen",
+        "typstRemoveMarker": "Listenzeichen vor dem Cursor entfernen",
+        "typstIndentItem": "Listeneintrag eine Ebene tiefer einrücken",
+        "typstOutdentItem": "Listeneintrag eine Ebene höher setzen",
+        "typstMathPair": "$ für Formeln automatisch schließen, die Leertaste macht daraus eine abgesetzte Formel",
+        "typstWrapSelection": "Auswahl als fett, betont, Rohtext oder Formel umschließen",
+        "formatTypstDocument": "Typst-Dokument formatieren",
+        "cut": "Ausschneiden",
+        "copy": "Kopieren",
+        "paste": "Einfügen",
+        "selectAll": "Alles auswählen",
+        "addComment": "Kommentar hinzufügen",
+        "findNext": "Nächsten Treffer suchen",
+        "findPrevious": "Vorherigen Treffer suchen",
+        "moveLineUp": "Zeile nach oben verschieben",
+        "moveLineDown": "Zeile nach unten verschieben",
+        "copyLineUp": "Zeile nach oben kopieren",
+        "copyLineDown": "Zeile nach unten kopieren",
+        "selectAllMatches": "Alle Vorkommen der Auswahl auswählen",
+        "insertBlankLine": "Zeile darunter einfügen",
+        "selectLine": "Zeile auswählen",
+        "indentLess": "Zeile ausrücken",
+        "indentMore": "Zeile einrücken",
+        "reindentSelection": "Ausgewählte Zeilen neu einrücken",
+        "jumpToMatchingBracket": "Zur passenden Klammer springen",
+        "toggleBlockComment": "Blockkommentar ein- oder ausschalten",
+        "toggleTabFocusMode": "Tab den Fokus aus dem Editor verschieben lassen",
+        "foldRegion": "Einklappen",
+        "unfoldRegion": "Aufklappen",
+        "foldAll": "Alles einklappen",
+        "unfoldAll": "Alles aufklappen",
+        "undoSelection": "Letzte Cursorbewegung rückgängig machen",
+        "redoSelection": "Letzte Cursorbewegung wiederholen",
+        "nextDiagnostic": "Zum nächsten Problem springen",
+        "previousDiagnostic": "Zum vorherigen Problem springen",
+        "closeEnvironment": "Offene LaTeX-Umgebung schließen",
+        "surroundEnvironment": "Auswahl mit einer Umgebung umschließen",
+        "latexContinueItem": "Liste fortsetzen oder Umgebung schließen",
+        "latexPlainNewline": "Neue Zeile ohne Listeneintrag",
+        "latexRemoveItem": "Listenzeichen oder leere Formel entfernen",
+        "saveAndFormatTypst": "Typst-Dokument speichern und formatieren",
+        "pdfFind": "PDF durchsuchen",
+        "pdfRotate": "Seiten drehen",
+        "expandSelection": "Auswahl erweitern",
+        "changeAllOccurrences": "Alle Vorkommen ändern",
+        "findWithSelection": "Ausgewählten Text suchen",
+        "findSelectionNext": "Nächsten Treffer der Auswahl suchen",
+        "findSelectionPrevious": "Vorherigen Treffer der Auswahl suchen",
+        "openReplace": "Suchen und ersetzen, mit geöffnetem Ersetzungsfeld",
+        "wordPartLeft": "Zum vorherigen Wortteil springen",
+        "wordPartRight": "Zum nächsten Wortteil springen",
+        "toggleWordWrap": "Zeilenumbruch ein- oder ausschalten",
+        "saveFile": "Datei speichern"
       },
       "managed": "Vom Editor verwaltet"
     },
@@ -2752,7 +2816,8 @@
         "toggleComment": "Kommentar ein- oder ausschalten",
         "uppercase": "Großbuchstaben"
       },
-      "unbound": "Nicht belegt"
+      "unbound": "Nicht belegt",
+      "cleared": "{{action}}: jetzt nicht belegt"
     },
     "quickCapture": {
       "label": "Schnellerfassung von überall",

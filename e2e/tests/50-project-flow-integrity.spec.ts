@@ -143,7 +143,7 @@ test("reopening a project in persisted Visual mode keeps the workspace chrome an
   const projectName = `E2E Visual Reopen ${RUN}`;
   await createBlankProject(tauriPage, projectName);
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.locator(".cm-content .ofl-visual-end-document")).toBeVisible({
     timeout: 20_000,
   });
@@ -197,9 +197,9 @@ test("a document paints source on reopen after switching back from Visual", asyn
   const projectName = `E2E First Source Paint ${RUN}`;
   await createProjectFromTemplate(tauriPage, "resume", projectName);
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.locator(".cm-editor.ofl-visual-parsed")).toBeVisible({ timeout: 20_000 });
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await tauriPage.click('[aria-label="Home"]');
   await expect(tauriPage.getByTestId("library")).toBeVisible({ timeout: 20_000 });
 

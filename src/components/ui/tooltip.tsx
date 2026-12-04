@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 type Side = "top" | "bottom" | "left" | "right";
@@ -73,8 +74,13 @@ function focusIsVisible(el: Element) {
 export const TOOLTIP_BUBBLE_CLASS =
   "pointer-events-none fixed z-[200] rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md";
 
+const HOVER_GRACE_MS = 120;
+
+let closeOpenTooltip: (() => void) | null = null;
+
 export function Tooltip({
   label,
+  keys,
   children,
   side = "bottom",
   delay = 300,
@@ -85,6 +91,7 @@ export function Tooltip({
   relative = true,
 }: Readonly<{
   label: ReactNode;
+  keys?: string;
   children: ReactNode;
   side?: Side;
   delay?: number;
@@ -130,13 +137,23 @@ export function Tooltip({
   const enter = () => {
     if (suppressed) return;
     hovering.current = true;
-    open(delay);
+    const handOff = closeOpenTooltip !== null && closeOpenTooltip !== close;
+    if (handOff) closeOpenTooltip?.();
+    open(handOff ? 0 : delay);
   };
 
   const leave = () => {
     hovering.current = false;
     if (timer.current) clearTimeout(timer.current);
-    if (!focused.current) close();
+    if (focused.current) return;
+    timer.current = setTimeout(() => {
+      if (!hovering.current && !focused.current) setShow(false);
+    }, HOVER_GRACE_MS);
+  };
+
+  const enterBubble = () => {
+    hovering.current = true;
+    if (timer.current) clearTimeout(timer.current);
   };
 
   const press = () => {
@@ -149,6 +166,15 @@ export function Tooltip({
   useEffect(() => {
     if (suppressed) close();
   }, [suppressed, close]);
+
+  useEffect(() => {
+    if (!show) return;
+    if (closeOpenTooltip && closeOpenTooltip !== close) closeOpenTooltip();
+    closeOpenTooltip = close;
+    return () => {
+      if (closeOpenTooltip === close) closeOpenTooltip = null;
+    };
+  }, [show, close]);
 
   const activate = (event: ReactKeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Enter" || event.key === " ") press();
@@ -173,10 +199,12 @@ export function Tooltip({
   useEffect(() => {
     if (!show) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      close();
     };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [show, close]);
 
   useEffect(() => {
@@ -188,17 +216,19 @@ export function Tooltip({
       active && host.contains(active)
         ? active
         : (host.querySelector<HTMLElement>(FOCUSABLE_TRIGGER) ?? host);
+    if (typeof label === "string" && label.trim() === target.getAttribute("aria-label")?.trim()) return;
     const prior = target.getAttribute("aria-describedby");
     target.setAttribute("aria-describedby", prior ? `${prior} ${tipId}` : tipId);
     return () => {
       if (prior === null) target.removeAttribute("aria-describedby");
       else target.setAttribute("aria-describedby", prior);
     };
-  }, [show, tipId]);
+  }, [show, tipId, label]);
 
   useLayoutEffect(() => {
     if (!show) return;
     void label;
+    void keys;
     const place = () => {
       const trig = triggerRef.current?.getBoundingClientRect();
       const tip = tipRef.current?.getBoundingClientRect();
@@ -233,7 +263,7 @@ export function Tooltip({
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [show, side, label]);
+  }, [show, side, label, keys]);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover is supplementary; the wrapped control remains keyboard accessible
@@ -256,8 +286,11 @@ export function Tooltip({
             ref={tipRef}
             id={tipId}
             role="tooltip"
+            onMouseEnter={enterBubble}
+            onMouseLeave={leave}
             className={cn(
               TOOLTIP_BUBBLE_CLASS,
+              "pointer-events-auto",
               wide
                 ? "max-w-xs whitespace-normal font-normal leading-relaxed [overflow-wrap:anywhere]"
                 : "w-max max-w-[260px] whitespace-normal font-medium [overflow-wrap:anywhere]",
@@ -265,7 +298,14 @@ export function Tooltip({
             )}
             style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}
           >
-            {label}
+            {keys ? (
+              <span className="inline-flex items-center gap-1.5">
+                {label}
+                <KbdShortcut aria-hidden keys={keys} size="sm" />
+              </span>
+            ) : (
+              label
+            )}
           </span>,
           document.body
         )}

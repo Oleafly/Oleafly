@@ -81,7 +81,7 @@ function markerElement(ids: readonly string[]): HTMLElement {
   root.tabIndex = -1;
   root.dataset.noteCommentMarker = ids.join(" ");
   root.className =
-    "absolute -right-9 top-0.5 z-10 flex size-5 select-none items-center justify-center rounded transition-colors hover:bg-accent focus-visible:bg-accent";
+    "absolute -right-9 top-0.5 z-10 flex size-5 select-none items-center justify-center rounded transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground";
   root.style.color = "var(--comment-active-underline)";
   const icon = markerIcon();
   icon.setAttribute("class", "size-3.5 shrink-0");

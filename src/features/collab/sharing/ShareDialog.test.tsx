@@ -195,8 +195,7 @@ describe("ShareDialog before sharing", () => {
     const dialog = screen.getByRole("dialog");
     const header = within(dialog).getByRole("button", { name: enCommon.actions.close });
     expect(header).toBeDisabled();
-    const backdrop = screen.getAllByRole("button", { name: enCommon.actions.close }).find((button) => button !== header);
-    fireEvent.mouseDown(backdrop as HTMLElement);
+    fireEvent.mouseDown(screen.getByLabelText(enCommon.actions.close, { selector: "button[aria-hidden]" }));
     await user.keyboard("{Escape}");
     useShareDialog.getState().close();
     expect(useShareDialog.getState().projectId).toBe("grant");

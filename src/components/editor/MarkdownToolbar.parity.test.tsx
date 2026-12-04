@@ -83,7 +83,7 @@ describe("Markdown toolbar in Code, Visual and Both", () => {
 
   it("keeps underline, highlight, superscript, subscript, image, table and the pen tool in both modes, and no Find", async () => {
     widenToolbar(2000);
-    const find = toolbar.find.split(" (")[0];
+    const find = toolbar.find;
     for (const mode of ["visual", "code"] as const) {
       const list = await shown(mode);
       for (const label of [toolbar.underline, toolbar.highlight, toolbar.superscript, toolbar.subscript, toolbar.drawDiagram, toolbar.insertTable]) {

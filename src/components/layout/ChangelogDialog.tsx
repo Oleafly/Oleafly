@@ -72,7 +72,7 @@ export function ChangelogView({
           type="button"
           onClick={onClose}
           aria-label={t(($) => $.common.actions.close)}
-          className="-mr-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground"
+          className="-mr-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <X className="size-4" />
         </button>

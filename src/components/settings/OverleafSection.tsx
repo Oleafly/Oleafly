@@ -291,7 +291,7 @@ function GitTokenField({
         onClick={() => {
           openExternal(overleafTokenPage(server)).catch((error) => void logError("open overleaf settings", error));
         }}
-        className="-ml-1 inline-flex w-fit items-center gap-1 rounded px-1 text-xs font-medium text-primary hover:bg-accent focus-visible:bg-accent"
+        className="-ml-1 inline-flex w-fit items-center gap-1 rounded px-1 text-xs font-medium text-primary hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         {t(($) => $.settings.integrations.overleaf.gitOpenSettings)}
         <ExternalLink aria-hidden className="size-3" />

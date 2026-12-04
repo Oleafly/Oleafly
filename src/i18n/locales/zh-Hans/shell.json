@@ -461,7 +461,7 @@
     },
     "options": "编译选项",
     "recompile": "重新编译",
-    "runTooltip": "{{action}} {{engine}}（{{shortcut}}）",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "停止编译",
     "syntax": {
       "check": "在编译前检查语法。",
@@ -550,12 +550,12 @@
     },
     "settings": "设置",
     "sidebar": {
-      "hide": "隐藏侧边栏（{{shortcut}}）",
-      "show": "显示侧边栏（{{shortcut}}）"
+      "hide": "隐藏侧边栏",
+      "show": "显示侧边栏"
     },
     "terminal": {
-      "hide": "隐藏终端（{{shortcut}}）",
-      "show": "显示终端（{{shortcut}}）"
+      "hide": "隐藏终端",
+      "show": "显示终端"
     }
   },
   "enginePicker": {
@@ -747,7 +747,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "点击"
   },
   "mcpActivity": {
     "clearLog": "清空日志",
@@ -892,7 +907,6 @@
     "research": "研究工作区",
     "search": "搜索项目",
     "sourceControl": "源代码管理",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "笔记",
     "more": "更多视图"
   },
@@ -1791,5 +1805,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "侧边栏",
+    "editor": "编辑器",
+    "preview": "PDF 预览",
+    "terminal": "终端",
+    "assistant": "AI 助手",
+    "notifications": "通知"
   }
 }

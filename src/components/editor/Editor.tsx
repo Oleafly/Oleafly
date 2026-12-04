@@ -390,7 +390,7 @@ export function Editor() {
               disableDoubleClick
               aria-label={`${t(($) => $.editor.toolbar.code)} / ${sourcePreview ? t(($) => $.editor.toolbar.preview) : t(($) => $.editor.preview.markdown)}`}
               onKeyDownCapture={onMarkdownSeparatorKeyDown}
-              className={cn("shrink-0 select-none bg-border/60 transition-colors hover:bg-primary/30 focus-visible:bg-primary/30",
+              className={cn("shrink-0 select-none bg-border/60 transition-colors hover:bg-primary/30 focus-visible:bg-focus focus-visible:text-focus-foreground",
                 stackMarkdownSplit ? "h-1" : "w-1")}
             />
             <Panel
@@ -562,7 +562,7 @@ export function Editor() {
                 type="button"
                 aria-label={t(($) => $.editor.shell.editorSettings)}
                 onClick={() => useSettingsStore.getState().openSettingsAt("appearance", appearanceTab)}
-                className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+                className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <Settings2 className="size-4" aria-hidden />
               </button>

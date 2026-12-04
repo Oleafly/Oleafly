@@ -63,7 +63,7 @@ function SetUpProviderCard({ onOpenSettings }: Readonly<{ onOpenSettings: () => 
         ref={buttonRef}
         type="button"
         onClick={onOpenSettings}
-        className="mt-2 rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:bg-primary/85"
+        className="mt-2 rounded-md border-2 border-transparent bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:border-primary-foreground"
       >
         {t(($) => $.editor.inlineAi.openAiSettings)}
       </button>

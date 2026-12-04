@@ -7,7 +7,8 @@ import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { NoteSearchHit } from "@/lib/tauri";
 import { isMac } from "@/lib/utils";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, useShortcutStore } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyTokens } from "@/lib/keyboard";
 import type { TagNode } from "./note-search";
 import { tagTone } from "./note-tags";
 import type { NoteItem } from "./types";
@@ -381,9 +382,10 @@ describe("vault footer", () => {
     for (const [label, binding] of shortcuts) {
       const button = screen.getByRole("button", { name: label });
       fireEvent.mouseEnter(button.parentElement as HTMLElement);
-      expect(await screen.findByRole("tooltip")).toHaveTextContent(
-        enShell.rail.withShortcut.replace("{{label}}", label).replace("{{shortcut}}", shortcutLabel(binding)),
-      );
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip).toHaveTextContent(label);
+      expect(tooltip).toHaveTextContent(keyTokens(bindingKey(binding)).join(""));
+      expect(button).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(binding)));
       fireEvent.mouseLeave(button.parentElement as HTMLElement);
       await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
     }

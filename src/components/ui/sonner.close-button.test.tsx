@@ -2,6 +2,7 @@
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import { Toaster } from "./sonner";
 import { toast } from "@/lib/toast";
 import { useToastStore } from "@/store/toast";
@@ -24,7 +25,7 @@ beforeEach(() => {
 });
 
 function closeButtons() {
-  return screen.getAllByRole("button", { name: "Close toast" });
+  return screen.getAllByRole("button", { name: enCommon.actions.close });
 }
 
 describe("Toaster close button", () => {
@@ -38,7 +39,7 @@ describe("Toaster close button", () => {
       show();
     });
 
-    const [button] = await screen.findAllByRole("button", { name: "Close toast" });
+    const [button] = await screen.findAllByRole("button", { name: enCommon.actions.close });
     for (const name of PLACEMENT) expect(button).toHaveClass(name);
   });
 
@@ -48,7 +49,7 @@ describe("Toaster close button", () => {
       toast.success(MOVED);
     });
 
-    await screen.findAllByRole("button", { name: "Close toast" });
+    await screen.findAllByRole("button", { name: enCommon.actions.close });
     const toaster = document.querySelector<HTMLElement>("[data-sonner-toaster]");
     expect(toaster?.style.getPropertyValue("--width")).toBe("400px");
   });
@@ -59,9 +60,9 @@ describe("Toaster close button", () => {
       toast.success(MOVED);
     });
 
-    const [button] = await screen.findAllByRole("button", { name: "Close toast" });
+    const [button] = await screen.findAllByRole("button", { name: enCommon.actions.close });
     expect(button).toHaveClass("group-[.toast]:hover:!bg-accent");
-    expect(button).toHaveClass("group-[.toast]:focus-visible:!bg-accent");
+    expect(button).toHaveClass("group-[.toast]:focus-visible:!bg-focus");
     expect(button).toHaveClass("group-[.toast]:focus-visible:!shadow-none");
     expect(button.className).not.toMatch(/\b(?:outline|ring)-/);
   });

@@ -1368,7 +1368,7 @@ The integrated preview renders a second page.
   );
   await replaceEditorSource(tauriPage, source);
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.getByText("Core section", { exact: true })).toBeVisible({
     timeout: 20_000,
   });
@@ -1377,7 +1377,7 @@ The integrated preview renders a second page.
   ).toBeVisible({
     timeout: 20_000,
   });
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await compileAndProbe(tauriPage, 180_000);
   await expect(tauriPage.locator(".pdf-canvas").first()).toBeVisible({
     timeout: 30_000,

@@ -160,7 +160,9 @@ import { logError } from "@/lib/log";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
 import { useChapterImportStore } from "@/store/chapter-import";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { shortcutKey } from "@/store/shortcuts";
+import { useEditorKeymapStore } from "@/store/editor-keymap";
+import { builtInKey } from "@/lib/built-in-keys";
 import { toggleZenMode } from "@/lib/zen-mode";
 import { togglePreviewPane } from "@/lib/compile-preview";
 import {
@@ -177,7 +179,6 @@ import {
 import { SAVED_LAYOUT_LIMIT, useSavedLayoutsStore } from "@/store/saved-layouts";
 import { zoomApp } from "@/lib/app-zoom";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
-import { shortcut } from "@/lib/utils";
 import {
   formatWithLanguageService,
   languageServiceFormattingAvailable,
@@ -497,7 +498,7 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
       keywords: () =>
         `${i18n.t(($) => $.shell.commands.goToDefinition.keywords)} ${TYPST_NAVIGATION_KEYWORDS.goToDefinition}`,
       icon: ArrowRightToLine,
-      hint: "F12",
+      keyId: "goToDefinition",
       order: 482,
       run: goToDefinition,
     },
@@ -508,7 +509,7 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
       keywords: () =>
         `${i18n.t(($) => $.shell.commands.findReferences.keywords)} ${TYPST_NAVIGATION_KEYWORDS.findReferences}`,
       icon: SearchCode,
-      hint: "⇧F12",
+      keyId: "findReferences",
       order: 483,
       run: findReferences,
     },
@@ -519,7 +520,7 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
       keywords: () =>
         `${i18n.t(($) => $.shell.commands.renameSymbol.keywords)} ${TYPST_NAVIGATION_KEYWORDS.renameSymbol}`,
       icon: Pencil,
-      hint: "F2",
+      keyId: "renameSymbol",
       order: 484,
       run: startRename,
     },
@@ -531,7 +532,7 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
       label: entry.label,
       keywords: entry.keywords,
       icon: () => <entry.icon className="size-4" />,
-      hint: () => shortcut(entry.hint),
+      keys: () => builtInKey(entry.keyId),
       order: entry.order,
       when: () => activeIsTypstSource() && typstLanguageServiceOffers(entry.feature),
       run: () => runWithEditorView(entry.run),
@@ -544,7 +545,7 @@ function registerTypstPaletteCommands(palette: PaletteRegistrar, editing: Palett
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.toggleComment.keywords)} ${TYPST_NAVIGATION_KEYWORDS.toggleComment}`,
     icon: () => <MessageSquareCode className="size-4" />,
-    hint: () => shortcut("⌘/"),
+    keys: () => useEditorKeymapStore.getState().keys.toggleComment,
     order: 485,
     when: activeIsTypstSource,
     run: toggleTypstComment,
@@ -617,6 +618,7 @@ export function registerOmnibarCommands() {
     label: () => i18n.t(($) => $.shell.commands.notesQuickCapture.label),
     keywords: () => `${i18n.t(($) => $.shell.commands.notesQuickCapture.keywords)} quick capture jot inbox`,
     icon: () => <NotebookPen className="size-4" />,
+    keys: () => shortcutKey("notesQuickCapture"),
     order: 22,
     when: () => isTauri() && useSettingsStore.getState().notes === true,
     run: () => void quickCaptureOpen().catch((error: unknown) => logError("open quick capture", error)),
@@ -663,7 +665,7 @@ export function registerOmnibarCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.settings.keywords)} ${ENGLISH_KEYWORDS.settings}`,
     icon: () => <Settings className="size-4" />,
-    hint: () => shortcutLabel(useShortcutStore.getState().bindings.openSettings),
+    keys: () => shortcutKey("openSettings"),
     order: 50,
     run: () => useSettingsStore.getState().setSettingsOpen(true),
   });
@@ -700,7 +702,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.openFolder.keywords)} ${ENGLISH_KEYWORDS.openFolder}`,
     icon: () => <FolderOpen className="size-4" />,
-    hint: () => shortcutLabel(useShortcutStore.getState().bindings.openFolder),
+    keys: () => shortcutKey("openFolder"),
     order: 110,
     run: () => void openFolderWithPicker(),
   });
@@ -773,7 +775,7 @@ export function registerPaletteCommands() {
     group: () => i18n.t(($) => $.shell.commandGroups.compile),
     label: () => i18n.t(($) => $.shell.commands.recompile.label),
     icon: () => <Play className="size-4" />,
-    hint: "⌘↵",
+    keys: () => shortcutKey("recompile"),
     order: 200,
     run: () => void useCompileStore.getState().recompile(),
   });
@@ -799,7 +801,7 @@ export function registerPaletteCommands() {
         ? i18n.t(($) => $.shell.commands.synctex.typstLabel)
         : i18n.t(($) => $.shell.commands.synctex.label),
     icon: () => <Crosshair className="size-4" />,
-    hint: "⌘⇧J",
+    keys: () => shortcutKey("forwardSync"),
     order: 220,
     when: supportsSyncTeX,
     run: () => void forwardFromCursor(),
@@ -873,7 +875,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.newTerminal.keywords)} ${ENGLISH_KEYWORDS.newTerminal}`,
     icon: () => <SquareTerminal className="size-4" />,
-    hint: () => shortcutLabel(useShortcutStore.getState().bindings.newTerminal),
+    keys: () => shortcutKey("newTerminal"),
     order: 318,
     when: (ctx) => !!ctx.projectId,
     run: () => openNewTerminal(),
@@ -991,7 +993,7 @@ export function registerPaletteCommands() {
     group: () => i18n.t(($) => $.shell.commandGroups.insert),
     label: () => i18n.t(($) => $.shell.commands.bold.label),
     icon: () => <Bold className="size-4" />,
-    hint: "⌘B",
+    keys: () => builtInKey("bold"),
     order: 400,
     when: engineFormattingAvailable,
     run: () => runEngineFormatting("bold"),
@@ -1001,7 +1003,7 @@ export function registerPaletteCommands() {
     group: () => i18n.t(($) => $.shell.commandGroups.insert),
     label: () => i18n.t(($) => $.shell.commands.italic.label),
     icon: () => <Italic className="size-4" />,
-    hint: "⌘I",
+    keys: () => builtInKey("italic"),
     order: 410,
     when: engineFormattingAvailable,
     run: () => runEngineFormatting("italic"),
@@ -1140,7 +1142,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.formatDocument.keywords)} ${ENGLISH_KEYWORDS.formatDocument}`,
     icon: () => <AlignLeft className="size-4" />,
-    hint: () => shortcut("⇧⌥F"),
+    keys: () => builtInKey("formatTypstDocument"),
     order: 488,
     when: languageServiceFormattingAvailable,
     run: () => runLanguageServiceFormat("document"),
@@ -1164,6 +1166,7 @@ export function registerPaletteCommands() {
       keywords: () =>
         `${i18n.t(($) => $.shell.commands.editorCommands.keywords[entry.id])} ${EDITOR_COMMAND_KEYWORDS[entry.id]}`,
       icon: () => <entry.icon className="size-4" />,
+      keys: () => useEditorKeymapStore.getState().keys[entry.id],
       order: entry.order,
       run: () => {
         const view = getEditorView();
@@ -1269,7 +1272,7 @@ export function registerPaletteCommands() {
     keywords: () =>
       `${i18n.t(($) => $.shell.commands.zenMode.keywords)} ${ENGLISH_KEYWORDS.zenMode}`,
     icon: () => <Focus className="size-4" />,
-    hint: () => shortcutLabel(useShortcutStore.getState().bindings.toggleZenMode),
+    keys: () => shortcutKey("toggleZenMode"),
     order: 515,
     when: (ctx) => !!ctx.projectId,
     run: () => {
@@ -1296,7 +1299,7 @@ export function registerPaletteCommands() {
       const Icon = LAYOUT_PRESET_ICONS["editor-preview"];
       return <Icon className="size-4" />;
     },
-    hint: () => shortcutLabel(useShortcutStore.getState().bindings.togglePreview),
+    keys: () => shortcutKey("togglePreview"),
     order: 516,
     when: (ctx) => !!ctx.projectId,
     run: () => {
@@ -1389,7 +1392,7 @@ export function registerPaletteCommands() {
       label: () => i18n.t(($) => $.shell.commands[id].label),
       keywords: () => `${i18n.t(($) => $.shell.commands[id].keywords)} ${ENGLISH_KEYWORDS[id]}`,
       icon: () => <Icon className="size-4" />,
-      hint: () => shortcutLabel(useShortcutStore.getState().bindings[id]),
+      keys: () => shortcutKey(id),
       order,
       run: () => zoomApp(direction),
     });

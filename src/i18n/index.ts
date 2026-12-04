@@ -20,6 +20,7 @@ import {
   type Catalog,
 } from "./resources";
 import { createEmitter } from "@/lib/emitter";
+import { setKeyNames } from "@/lib/keyboard";
 
 export const LOCALE_STORAGE_KEY = "oleafly.locale";
 export const LOCALE_CHANGED_EVENT = "i18n:locale-changed";
@@ -32,6 +33,7 @@ i18n.use(initReactI18next);
 let current: SupportedLocale = DEFAULT_LOCALE;
 i18n.on("languageChanged", (language: string) => {
   if (isSupportedLocale(language)) current = language;
+  applyKeyNames();
 });
 let target: SupportedLocale = DEFAULT_LOCALE;
 const requestedNamespaces = new Set<string>();
@@ -59,6 +61,28 @@ export function cachePreference(preference: LocalePreference): void {
   } catch {
     return;
   }
+}
+
+function applyKeyNames(): void {
+  setKeyNames({
+    ctrl: i18n.t(($) => $.shell.keys.ctrl),
+    shift: i18n.t(($) => $.shell.keys.shift),
+    alt: i18n.t(($) => $.shell.keys.alt),
+    win: i18n.t(($) => $.shell.keys.win),
+    super: i18n.t(($) => $.shell.keys.super),
+    enter: i18n.t(($) => $.shell.keys.enter),
+    escape: i18n.t(($) => $.shell.keys.escape),
+    space: i18n.t(($) => $.shell.keys.space),
+    tab: i18n.t(($) => $.shell.keys.tab),
+    backspace: i18n.t(($) => $.shell.keys.backspace),
+    delete: i18n.t(($) => $.shell.keys.delete),
+    insert: i18n.t(($) => $.shell.keys.insert),
+    home: i18n.t(($) => $.shell.keys.home),
+    end: i18n.t(($) => $.shell.keys.end),
+    pageUp: i18n.t(($) => $.shell.keys.pageUp),
+    pageDown: i18n.t(($) => $.shell.keys.pageDown),
+    click: i18n.t(($) => $.shell.keys.click),
+  });
 }
 
 function setDocumentLocale(locale: SupportedLocale): void {

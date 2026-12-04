@@ -564,7 +564,7 @@ export function ColorChoiceRow({
             onClick={() => setColor("")}
             className={cn(
               "h-7 gap-1.5 rounded-full px-2.5 text-xs",
-              color === "" && "border-primary bg-primary/5 focus-visible:bg-primary/15",
+              color === "" && "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground",
             )}
           >
             <ColorDot color={matchColor} />

@@ -2610,6 +2610,14 @@
         "description": "Mostre o arquivo aberto ou selecionado no Finder, no Explorador de Arquivos ou no seu gerenciador de arquivos.",
         "label": "Mostrar no gerenciador de arquivos"
       },
+      "focusNextPart": {
+        "label": "Ir para a próxima área",
+        "description": "Mova o foco do teclado para a próxima área da janela: a barra lateral, o editor, o PDF, o assistente ou o terminal. Também funciona de dentro do terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Ir para a área anterior",
+        "description": "Mova o foco do teclado para a área anterior da janela."
+      },
       "notesQuickSwitcher": {
         "description": "Encontre uma nota pelo nome e abra-a.",
         "label": "Notas: ir para uma nota"
@@ -2677,7 +2685,9 @@
       "prompt": "Pressione a nova combinação de teclas",
       "recordAriaLabel": "Gravando {{action}}. Pressione um atalho.",
       "recording": "Gravando",
-      "resetAriaLabel": "Redefinir {{action}}"
+      "resetAriaLabel": "Redefinir {{action}}",
+      "recorded": "{{action}}: novo atalho {{shortcut}}",
+      "resetDone": "{{action}}: voltou ao atalho {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2720,7 +2730,61 @@
         "noteRedo": "Refazer",
         "noteInsertMenu": "Abrir o menu de inserção no início de uma linha",
         "noteLinkMenu": "Vincular a uma nota",
-        "noteTag": "Adicionar uma tag"
+        "noteTag": "Adicionar uma tag",
+        "typstContinueList": "Continuar a lista com um novo item",
+        "typstItemNewLine": "Começar uma nova linha dentro do item da lista",
+        "typstRemoveMarker": "Remover o marcador da lista antes do cursor",
+        "typstIndentItem": "Aninhar o item da lista um nível abaixo",
+        "typstOutdentItem": "Subir o item da lista um nível",
+        "typstMathPair": "Fechar $ automaticamente, Space transforma em matemática destacada",
+        "typstWrapSelection": "Envolver a seleção em negrito, ênfase, código literal ou matemática",
+        "formatTypstDocument": "Formatar documento Typst",
+        "cut": "Recortar",
+        "copy": "Copiar",
+        "paste": "Colar",
+        "selectAll": "Selecionar tudo",
+        "addComment": "Adicionar um comentário",
+        "findNext": "Localizar a próxima ocorrência",
+        "findPrevious": "Localizar a ocorrência anterior",
+        "moveLineUp": "Mover a linha para cima",
+        "moveLineDown": "Mover a linha para baixo",
+        "copyLineUp": "Copiar a linha para cima",
+        "copyLineDown": "Copiar a linha para baixo",
+        "selectAllMatches": "Selecionar todas as ocorrências da seleção",
+        "insertBlankLine": "Inserir uma linha abaixo",
+        "selectLine": "Selecionar a linha",
+        "indentLess": "Diminuir o recuo da linha",
+        "indentMore": "Aumentar o recuo da linha",
+        "reindentSelection": "Recalcular o recuo das linhas selecionadas",
+        "jumpToMatchingBracket": "Ir para o colchete correspondente",
+        "toggleBlockComment": "Alternar comentário de bloco",
+        "toggleTabFocusMode": "Permitir que Tab mova o foco para fora do editor",
+        "foldRegion": "Recolher",
+        "unfoldRegion": "Expandir",
+        "foldAll": "Recolher tudo",
+        "unfoldAll": "Expandir tudo",
+        "undoSelection": "Desfazer o último movimento do cursor",
+        "redoSelection": "Refazer o último movimento do cursor",
+        "nextDiagnostic": "Ir para o próximo problema",
+        "previousDiagnostic": "Ir para o problema anterior",
+        "closeEnvironment": "Fechar o ambiente LaTeX aberto",
+        "surroundEnvironment": "Envolver a seleção com um ambiente",
+        "latexContinueItem": "Continuar a lista ou fechar o ambiente",
+        "latexPlainNewline": "Nova linha sem item de lista",
+        "latexRemoveItem": "Remover o marcador do item ou o par $ $ vazio",
+        "saveAndFormatTypst": "Salvar e formatar o documento Typst",
+        "pdfFind": "Localizar no PDF",
+        "pdfRotate": "Girar as páginas",
+        "expandSelection": "Expandir a seleção",
+        "changeAllOccurrences": "Alterar todas as ocorrências",
+        "findWithSelection": "Localizar o texto selecionado",
+        "findSelectionNext": "Localizar a próxima ocorrência da seleção",
+        "findSelectionPrevious": "Localizar a ocorrência anterior da seleção",
+        "openReplace": "Localizar e substituir, com o campo Substituir aberto",
+        "wordPartLeft": "Ir para a parte anterior da palavra",
+        "wordPartRight": "Ir para a próxima parte da palavra",
+        "toggleWordWrap": "Alternar a quebra automática de linha",
+        "saveFile": "Salvar o arquivo"
       },
       "managed": "Gerenciado pelo editor"
     },
@@ -2773,7 +2837,8 @@
         "toggleComment": "Alternar comentário",
         "uppercase": "Maiúsculas"
       },
-      "unbound": "Não definido"
+      "unbound": "Não definido",
+      "cleared": "{{action}}: agora sem atalho"
     },
     "quickCapture": {
       "label": "Captura rápida de qualquer lugar",

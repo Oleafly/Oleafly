@@ -87,7 +87,9 @@ import { i18n } from "@/i18n";
 import { logError, logWarning } from "@/lib/log";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, describeError } from "@/lib/app-error";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { keyText } from "@/lib/keyboard";
+import { useShortcutKey } from "@/store/shortcuts";
 import { basename, exportFileStem, UNSAFE_FILE_NAME_CHARACTERS } from "@/lib/path-utils";
 import { sessionZoomByProject } from "./preview-zoom";
 import { Spinner } from "@/components/ui/spinner";
@@ -1717,6 +1719,7 @@ export function DocumentStartupProgress({
   onCompile?: () => void;
 }>) {
   const { t } = useTranslation(["common", "preview"]);
+  const recompileKey = useShortcutKey("recompile");
   const activeStage = [...stages]
     .reverse()
     .find((stage) => stage.status === "running");
@@ -1843,7 +1846,7 @@ export function DocumentStartupProgress({
             <Trans
               ns="preview"
               i18nKey={($) => $.preview.startup.orPress}
-              values={{ keys: shortcut("⌘↵") }}
+              values={{ keys: keyText(recompileKey) }}
               components={{
                 shortcutKey: (
                   <kbd className="rounded bg-muted px-1.5 py-0.5 font-medium" />

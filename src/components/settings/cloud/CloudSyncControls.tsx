@@ -88,7 +88,7 @@ function ComputerNameRow({ deviceName }: Readonly<{ deviceName: string }>) {
                 aria-label={t(($) => $.common.actions.save)}
                 disabled={saving}
                 onClick={() => void save()}
-                className="flex size-7 items-center justify-center rounded text-emerald-600 hover:bg-accent focus-visible:bg-accent dark:text-emerald-400"
+                className="flex size-7 items-center justify-center rounded text-emerald-600 hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground dark:text-emerald-400"
               >
                 {saving ? <Spinner size="sm" /> : <Check aria-hidden className="size-3.5" />}
               </button>
@@ -99,7 +99,7 @@ function ComputerNameRow({ deviceName }: Readonly<{ deviceName: string }>) {
                 aria-label={t(($) => $.common.actions.cancel)}
                 disabled={saving}
                 onClick={cancel}
-                className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+                className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <X aria-hidden className="size-3.5" />
               </button>
@@ -116,7 +116,7 @@ function ComputerNameRow({ deviceName }: Readonly<{ deviceName: string }>) {
                 setError(null);
                 setEditing(true);
               }}
-              className="flex min-w-0 max-w-56 shrink-0 items-center rounded px-1.5 py-0.5 text-sm text-foreground hover:bg-accent focus-visible:bg-accent"
+              className="flex min-w-0 max-w-56 shrink-0 items-center rounded px-1.5 py-0.5 text-sm text-foreground hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               <span className="min-w-0 truncate">{deviceName}</span>
             </button>

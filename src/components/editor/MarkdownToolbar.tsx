@@ -16,7 +16,8 @@ import { useEditorHistory } from "@/components/editor/history-signal";
 import { noteCommentSurface, onNoteCommentSurfaces, useCollabRichTextLock } from "@/lib/collab-live-bridge";
 import { requestLiveNoteComment, showCommentsTab, useCommentsRail } from "@/components/collab/comments-rail";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { builtInKey } from "@/lib/built-in-keys";
 import { useFilesStore } from "@/store/files";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 
@@ -132,7 +133,8 @@ function VisualCommentButton({ projectId, path }: Readonly<{ projectId: string; 
       onClick={() => {
         if (requestLiveNoteComment(projectId, path)) showCommentsTab();
       }}
-      title={`${t(($) => $.collab.comments.add)} (${shortcut("⌘⌥M")})`}
+      title={t(($) => $.collab.comments.add)}
+      keys={builtInKey("addComment")}
     >
       <MessageSquarePlus data-testid="visual-comment-button" className="size-4" />
     </IconBtn>
@@ -195,10 +197,10 @@ export function MarkdownToolbar({
       ) : null}
       <div ref={groupRef} className={cn("flex min-w-0 grow items-center gap-0.5", showProjectInfo ? "basis-90" : "basis-82")}>
         {onToggleWysiwyg && !wrapped ? <Divider /> : null}
-        <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo, { shortcut: shortcut("⌘Z") })}>
+        <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
           <Undo2 className="size-4" />
         </IconBtn>
-        <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo, { shortcut: shortcut("⌘⇧Z") })}>
+        <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo)} keys={builtInKey("redo")}>
           <Redo2 className="size-4" />
         </IconBtn>
 

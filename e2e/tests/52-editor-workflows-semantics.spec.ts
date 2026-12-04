@@ -573,7 +573,7 @@ WYSKEYBOARDSEMANTIC
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   await selectWysiwygText(tauriPage, "WYSKEYBOARDSEMANTIC");
@@ -583,7 +583,7 @@ WYSKEYBOARDSEMANTIC
     '[aria-label="Insert footnote"]',
     "Insert footnote",
   );
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\footnote{note text}"),
@@ -591,7 +591,7 @@ WYSKEYBOARDSEMANTIC
   );
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   for (let attempt = 0; ; attempt++) {
     await tauriPage.waitForFunction(
       `!!document.querySelector(".cm-content .ofl-visual-end-document")`,
@@ -599,7 +599,7 @@ WYSKEYBOARDSEMANTIC
     );
     await new Promise((resolve) => setTimeout(resolve, 500));
     await tauriPage.click('[aria-label^="Undo ("]');
-    await tauriPage.click('[aria-label="Switch to source view"]');
+    await tauriPage.click('[data-testid="editor-mode-code"]');
     const undone = await waitForSource(
       tauriPage,
       (source) => !source.includes("\\footnote{note text}"),
@@ -611,13 +611,13 @@ WYSKEYBOARDSEMANTIC
         return false;
       });
     if (undone) break;
-    await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+    await tauriPage.click('[data-testid="editor-mode-visual"]');
   }
   expect((await compileAndProbe(tauriPage)).text).not.toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await tauriPage.click('[aria-label^="Redo ("]');
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\footnote{note text}"),
@@ -625,20 +625,20 @@ WYSKEYBOARDSEMANTIC
   );
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await selectWysiwygText(tauriPage, "WYSKEYBOARDSEMANTIC");
   await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
   await pressEditorChord(tauriPage, "z", "KeyZ", 90);
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => !source.includes("\\textbf{WYSKEYBOARDSEMANTIC}"),
     "Ctrl-Z did not undo WYSIWYG bold",
   );
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await pressEditorChord(tauriPage, "Z", "KeyZ", 90, true);
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\textbf{WYSKEYBOARDSEMANTIC}"),
@@ -681,7 +681,7 @@ WYSQUOTE
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   await selectWysiwygText(tauriPage, "WYSBOLD");
@@ -710,7 +710,7 @@ WYSQUOTE
     "Insert blockquote",
   );
 
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 10_000 });
   const deadline = Date.now() + 10_000;
   let source = "";
@@ -799,7 +799,7 @@ WYSPARAGRAPHANCHOR
 `,
   );
   await writeProjectBinary(tauriPage, "visual.png", RED_PNG);
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   const atAnchor = async () => {
@@ -969,7 +969,7 @@ WYSPARAGRAPHANCHOR
   await tauriPage.click('[aria-label="Project info"]');
   await expect(tauriPage.getByText("Words", { exact: true })).toBeVisible();
   await tauriPage.press("body", "Escape");
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
 
   await waitForSource(
     tauriPage,

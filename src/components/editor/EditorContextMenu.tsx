@@ -42,7 +42,9 @@ import {
   Type,
   Underline,
 } from "lucide-react";
-import { shortcut } from "@/lib/utils";
+import { builtInKey } from "@/lib/built-in-keys";
+import { useShortcutKey } from "@/store/shortcuts";
+import { useEditorKeymapStore } from "@/store/editor-keymap";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -163,7 +165,7 @@ function RenameFileMenuItem({ separator = false }: Readonly<{ separator?: boolea
   if (!fileRename || !view || !fileRename.pathReferenceUnderCursor(view)) return null;
   return (
     <>
-      <ContextMenuItem
+      <ContextMenuItem keys={builtInKey("renameSymbol")}
         data-testid="context-rename-file"
         onClick={() => {
           const current = getEditorView();
@@ -171,7 +173,6 @@ function RenameFileMenuItem({ separator = false }: Readonly<{ separator?: boolea
         }}
       >
         <FilePen className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.renameFile)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("F2")}</span>
       </ContextMenuItem>
       {separator && <ContextMenuSeparator />}
     </>
@@ -182,13 +183,12 @@ function CommentMenuEntry() {
   const { t } = useTranslation(["collab"]);
   const target = commentTarget(getEditorView());
   return (
-    <ContextMenuItem
+    <ContextMenuItem keys={builtInKey("addComment")}
       data-testid="context-comment"
       disabled={!target}
       onClick={() => requestComment(getEditorView())}
     >
       <MessageSquarePlus className="mr-2 size-4" /> {t(($) => $.collab.comments.add)}
-      <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘⌥M")}</span>
     </ContextMenuItem>
   );
 }
@@ -206,21 +206,17 @@ function ClipboardMenuItems() {
   const readOnly = !view || view.state.readOnly;
   return (
     <>
-      <ContextMenuItem disabled={!selected || readOnly} onClick={() => withView(cutSelection)}>
+      <ContextMenuItem keys={builtInKey("cut")} disabled={!selected || readOnly} onClick={() => withView(cutSelection)}>
         <Scissors className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.cut)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘X")}</span>
       </ContextMenuItem>
-      <ContextMenuItem disabled={!selected} onClick={() => withView(copySelection)}>
+      <ContextMenuItem keys={builtInKey("copy")} disabled={!selected} onClick={() => withView(copySelection)}>
         <Copy className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.copy)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘C")}</span>
       </ContextMenuItem>
-      <ContextMenuItem disabled={readOnly} onClick={() => withView(pasteClipboard)}>
+      <ContextMenuItem keys={builtInKey("paste")} disabled={readOnly} onClick={() => withView(pasteClipboard)}>
         <ClipboardPaste className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.paste)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘V")}</span>
       </ContextMenuItem>
-      <ContextMenuItem disabled={!view} onClick={() => withView(selectAllText)}>
+      <ContextMenuItem keys={builtInKey("selectAll")} disabled={!view} onClick={() => withView(selectAllText)}>
         <TextSelect className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.selectAll)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘A")}</span>
       </ContextMenuItem>
     </>
   );
@@ -232,9 +228,8 @@ function EditMenuItems() {
   const selected = view !== null && hasSelectedText(view.state);
   return (
     <>
-      <ContextMenuItem onClick={() => withView(openInlineEdit)}>
+      <ContextMenuItem keys={builtInKey("askAiEditSelection")} onClick={() => withView(openInlineEdit)}>
         <Sparkles className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.askAi)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘L")}</span>
       </ContextMenuItem>
       <ContextMenuItem data-testid="context-save-snippet" disabled={!selected} onClick={() => openSaveSnippet()}>
         <Braces className="mr-2 size-4" /> {t(($) => $.shell.snippets.saveAsSnippet)}
@@ -284,6 +279,7 @@ function ImportExportSubmenu({ children }: Readonly<{ children?: ReactNode }>) {
 
 function TypstNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const forwardSyncKey = useShortcutKey("forwardSync");
   const definition = typstLanguageServiceOffers("definition");
   const references = typstLanguageServiceOffers("references");
   const rename = typstLanguageServiceOffers("rename");
@@ -292,26 +288,23 @@ function TypstNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   return (
     <>
       {pdfSync && (
-        <ContextMenuItem onClick={goToSyncTex}>
+        <ContextMenuItem keys={forwardSyncKey} onClick={goToSyncTex}>
           <ArrowRight className="mr-2 size-4" /> {t(($) => $.editor.toolbar.goToPdfTypst)}
         </ContextMenuItem>
       )}
       {definition && (
-        <ContextMenuItem onClick={() => withView(goToDefinition)}>
+        <ContextMenuItem keys={builtInKey("goToDefinition")} onClick={() => withView(goToDefinition)}>
           <ArrowRightToLine className="mr-2 size-4" /> {t(($) => $.editor.toolbar.goToDefinition)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("F12")}</span>
         </ContextMenuItem>
       )}
       {references && (
-        <ContextMenuItem onClick={() => withView(findReferences)}>
+        <ContextMenuItem keys={builtInKey("findReferences")} onClick={() => withView(findReferences)}>
           <SearchCode className="mr-2 size-4" /> {t(($) => $.editor.toolbar.findReferences)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⇧F12")}</span>
         </ContextMenuItem>
       )}
       {rename && (
-        <ContextMenuItem onClick={() => withView(startRename)}>
+        <ContextMenuItem keys={builtInKey("renameSymbol")} onClick={() => withView(startRename)}>
           <Pencil className="mr-2 size-4" /> {t(($) => $.editor.toolbar.renameSymbol)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("F2")}</span>
         </ContextMenuItem>
       )}
       <RenameFileMenuItem />
@@ -322,17 +315,16 @@ function TypstNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
 
 function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const toggleCommentKey = useEditorKeymapStore((state) => state.keys.toggleComment);
   return (
     <>
       <TypstNavigationItems pdfSync={pdfSync} />
       <Submenu icon={Type} label={t(($) => $.editor.contextMenu.format)}>
-        <ContextMenuItem onClick={insertTypstBold}>
+        <ContextMenuItem keys={builtInKey("bold")} onClick={insertTypstBold}>
           <Bold className="mr-2 size-4" /> {t(($) => $.editor.toolbar.bold)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘B")}</span>
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertTypstItalic}>
+        <ContextMenuItem keys={builtInKey("italic")} onClick={insertTypstItalic}>
           <Italic className="mr-2 size-4" /> {t(($) => $.editor.toolbar.italic)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘I")}</span>
         </ContextMenuItem>
         <ContextMenuItem onClick={insertTypstUnderline}>
           <Underline className="mr-2 size-4" /> {t(($) => $.editor.toolbar.underline)}
@@ -346,9 +338,8 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         <ContextMenuItem onClick={insertTypstLink}>
           <Link className="mr-2 size-4" /> {t(($) => $.editor.toolbar.insertLink)}
         </ContextMenuItem>
-        <ContextMenuItem onClick={toggleTypstComment}>
+        <ContextMenuItem keys={toggleCommentKey} onClick={toggleTypstComment}>
           <MessageSquareCode className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.toggleComment)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘/")}</span>
         </ContextMenuItem>
       </Submenu>
       <Submenu icon={Plus} label={t(($) => $.editor.contextMenu.insert)}>
@@ -406,9 +397,8 @@ function TypstMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         </ContextMenuItem>
       </ImportExportSubmenu>
       <ContextMenuSeparator />
-      <ContextMenuItem onClick={() => runLanguageServiceFormat("document")}>
+      <ContextMenuItem keys={builtInKey("formatTypstDocument")} onClick={() => runLanguageServiceFormat("document")}>
         <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatDocument)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⇧⌥F")}</span>
       </ContextMenuItem>
       <ContextMenuItem onClick={() => runLanguageServiceFormat("selection")}>
         <AlignLeft className="mr-2 size-4" /> {t(($) => $.editor.contextMenu.formatSelection)}
@@ -456,14 +446,15 @@ function MarkdownMenuItems() {
 
 function LatexNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
   const { t } = useTranslation(["common", "editor"]);
+  const forwardSyncKey = useShortcutKey("forwardSync");
   return (
     <>
       {pdfSync && (
-        <ContextMenuItem onClick={goToSyncTex}>
+        <ContextMenuItem keys={forwardSyncKey} onClick={goToSyncTex}>
           <ArrowRight className="mr-2 size-4" /> {t(($) => $.editor.toolbar.goToPdf)}
         </ContextMenuItem>
       )}
-      <ContextMenuItem
+      <ContextMenuItem keys={builtInKey("goToDefinition")}
         onClick={() => {
           const view = getEditorView();
           if (view && !goToDefinition(view)) {
@@ -472,9 +463,8 @@ function LatexNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         }}
       >
         <ArrowRightToLine className="mr-2 size-4" /> {t(($) => $.editor.toolbar.goToDefinition)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("F12")}</span>
       </ContextMenuItem>
-      <ContextMenuItem
+      <ContextMenuItem keys={builtInKey("findReferences")}
         onClick={() => {
           const view = getEditorView();
           if (view && !findReferences(view)) {
@@ -483,9 +473,8 @@ function LatexNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         }}
       >
         <SearchCode className="mr-2 size-4" /> {t(($) => $.editor.toolbar.findReferences)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("⇧F12")}</span>
       </ContextMenuItem>
-      <ContextMenuItem
+      <ContextMenuItem keys={builtInKey("renameSymbol")}
         onClick={() => {
           const view = getEditorView();
           if (!view || startRename(view)) return;
@@ -497,7 +486,6 @@ function LatexNavigationItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
         }}
       >
         <Pencil className="mr-2 size-4" /> {t(($) => $.editor.toolbar.renameSymbol)}
-        <span className="ml-auto text-xs text-muted-foreground">{shortcut("F2")}</span>
       </ContextMenuItem>
       <RenameFileMenuItem />
       <ContextMenuSeparator />
@@ -518,13 +506,11 @@ function LatexMenuItems({ pdfSync }: Readonly<{ pdfSync: boolean }>) {
     <>
       <LatexNavigationItems pdfSync={pdfSync} />
       <Submenu icon={Type} label={t(($) => $.editor.contextMenu.format)}>
-        <ContextMenuItem onClick={insertBold}>
+        <ContextMenuItem keys={builtInKey("bold")} onClick={insertBold}>
           <Bold className="mr-2 size-4" /> {t(($) => $.editor.toolbar.bold)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘B")}</span>
         </ContextMenuItem>
-        <ContextMenuItem onClick={insertItalic}>
+        <ContextMenuItem keys={builtInKey("italic")} onClick={insertItalic}>
           <Italic className="mr-2 size-4" /> {t(($) => $.editor.toolbar.italic)}
-          <span className="ml-auto text-xs text-muted-foreground">{shortcut("⌘I")}</span>
         </ContextMenuItem>
         <ContextMenuItem onClick={insertUnderline}>
           <Underline className="mr-2 size-4" /> {t(($) => $.editor.toolbar.underline)}

@@ -456,7 +456,7 @@ export function SettingsSearchRows({
             onClick={() => onReveal(row)}
             className={cn(
               "block w-full truncate rounded-md py-1 pl-9 pr-2 text-left text-xs text-muted-foreground transition-colors",
-              "hover:bg-background/60 hover:text-foreground focus-visible:bg-background/60 focus-visible:text-foreground",
+              "hover:bg-background/60 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
             )}
           >
             {row.label}

@@ -2589,6 +2589,14 @@
         "description": "Toon het geopende of geselecteerde bestand in Finder, Verkenner of je bestandsbeheerder.",
         "label": "Tonen in de bestandsbeheerder"
       },
+      "focusNextPart": {
+        "label": "Naar het volgende onderdeel",
+        "description": "Verplaats de toetsenbordfocus naar het volgende onderdeel van het venster: de zijbalk, de editor, de PDF, de assistent of de terminal. Werkt ook vanuit de terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Naar het vorige onderdeel",
+        "description": "Verplaats de toetsenbordfocus naar het vorige onderdeel van het venster."
+      },
       "notesQuickSwitcher": {
         "description": "Zoek een notitie op naam en open die.",
         "label": "Notities: naar notitie gaan"
@@ -2656,7 +2664,9 @@
       "prompt": "Druk op de nieuwe toetsencombinatie",
       "recordAriaLabel": "{{action}} opnemen. Druk op een sneltoets.",
       "recording": "Opnemen",
-      "resetAriaLabel": "{{action}} resetten"
+      "resetAriaLabel": "{{action}} resetten",
+      "recorded": "{{action}}: nu {{shortcut}}",
+      "resetDone": "{{action}}: terug naar {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2699,7 +2709,61 @@
         "noteRedo": "Opnieuw",
         "noteInsertMenu": "Het invoegmenu openen aan het begin van een regel",
         "noteLinkMenu": "Naar een notitie linken",
-        "noteTag": "Een tag toevoegen"
+        "noteTag": "Een tag toevoegen",
+        "typstContinueList": "De lijst voortzetten met een nieuw item",
+        "typstItemNewLine": "Een nieuwe regel beginnen binnen het lijstitem",
+        "typstRemoveMarker": "Het lijstteken voor de cursor verwijderen",
+        "typstIndentItem": "Het lijstitem één niveau dieper zetten",
+        "typstOutdentItem": "Het lijstitem één niveau omhoog zetten",
+        "typstMathPair": "$ voor wiskunde automatisch sluiten, met Spatie wordt het wiskunde op een eigen regel",
+        "typstWrapSelection": "De selectie omsluiten met vet, nadruk, ruwe tekst of wiskunde",
+        "formatTypstDocument": "Typst-document opmaken",
+        "cut": "Knippen",
+        "copy": "Kopiëren",
+        "paste": "Plakken",
+        "selectAll": "Alles selecteren",
+        "addComment": "Opmerking toevoegen",
+        "findNext": "Volgende zoeken",
+        "findPrevious": "Vorige zoeken",
+        "moveLineUp": "Regel omhoog verplaatsen",
+        "moveLineDown": "Regel omlaag verplaatsen",
+        "copyLineUp": "Regel omhoog kopiëren",
+        "copyLineDown": "Regel omlaag kopiëren",
+        "selectAllMatches": "Alle voorkomens van de selectie selecteren",
+        "insertBlankLine": "Regel eronder invoegen",
+        "selectLine": "Regel selecteren",
+        "indentLess": "Regel minder laten inspringen",
+        "indentMore": "Regel laten inspringen",
+        "reindentSelection": "Geselecteerde regels opnieuw laten inspringen",
+        "jumpToMatchingBracket": "Naar het bijbehorende haakje",
+        "toggleBlockComment": "Blokcommentaar aan- of uitzetten",
+        "toggleTabFocusMode": "Tab de focus uit de editor laten verplaatsen",
+        "foldRegion": "Inklappen",
+        "unfoldRegion": "Uitklappen",
+        "foldAll": "Alles inklappen",
+        "unfoldAll": "Alles uitklappen",
+        "undoSelection": "Laatste cursorbeweging ongedaan maken",
+        "redoSelection": "Laatste cursorbeweging opnieuw uitvoeren",
+        "nextDiagnostic": "Naar het volgende probleem",
+        "previousDiagnostic": "Naar het vorige probleem",
+        "closeEnvironment": "De openstaande LaTeX-omgeving sluiten",
+        "surroundEnvironment": "De selectie omsluiten met een omgeving",
+        "latexContinueItem": "De lijst voortzetten of de omgeving sluiten",
+        "latexPlainNewline": "Nieuwe regel zonder lijstitem",
+        "latexRemoveItem": "Het lijstteken of het lege wiskundepaar verwijderen",
+        "saveAndFormatTypst": "Het Typst-document opslaan en opmaken",
+        "pdfFind": "De PDF doorzoeken",
+        "pdfRotate": "De pagina's draaien",
+        "expandSelection": "De selectie uitbreiden",
+        "changeAllOccurrences": "Alle voorkomens wijzigen",
+        "findWithSelection": "De geselecteerde tekst zoeken",
+        "findSelectionNext": "De volgende treffer van de selectie zoeken",
+        "findSelectionPrevious": "De vorige treffer van de selectie zoeken",
+        "openReplace": "Zoeken en vervangen, met het vervangveld open",
+        "wordPartLeft": "Naar het vorige woorddeel",
+        "wordPartRight": "Naar het volgende woorddeel",
+        "toggleWordWrap": "Lange regels afbreken aan- of uitzetten",
+        "saveFile": "Het bestand opslaan"
       },
       "managed": "Beheerd door de editor"
     },
@@ -2752,7 +2816,8 @@
         "toggleComment": "Commentaar aan- of uitzetten",
         "uppercase": "Hoofdletters"
       },
-      "unbound": "Niet ingesteld"
+      "unbound": "Niet ingesteld",
+      "cleared": "{{action}}: nu zonder toets"
     },
     "quickCapture": {
       "label": "Snel noteren vanuit elke app",

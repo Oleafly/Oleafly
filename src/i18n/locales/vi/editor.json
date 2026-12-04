@@ -131,9 +131,7 @@
     "findReferences": "Tìm tham chiếu",
     "renameSymbol": "Đổi tên ký hiệu",
     "bold": "In đậm",
-    "boldWithShortcut": "In đậm ({{shortcut}})",
     "italic": "In nghiêng",
-    "italicWithShortcut": "In nghiêng ({{shortcut}})",
     "underline": "Gạch chân",
     "strikethrough": "Gạch ngang",
     "highlight": "Đánh dấu",
@@ -164,9 +162,9 @@
     "codeBlock": "Khối mã",
     "moreOptions": "Thêm tuỳ chọn định dạng",
     "citeOleafly": "Thêm trích dẫn Oleafly vào tệp này",
-    "undo": "Hoàn tác ({{shortcut}})",
-    "redo": "Làm lại ({{shortcut}})",
-    "find": "Tìm ({{shortcut}})",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "find": "Tìm",
     "goToPdf": "Tới PDF (SyncTeX)",
     "goToPdfTypst": "Tới PDF",
     "linkUrl": "URL liên kết",
@@ -492,39 +490,12 @@
       "codeIntelligence": "Hiểu mã",
       "navigation": "Điều hướng",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Cài đặt",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Biên dịch lại",
-      "viaCommandPalette": "Qua bảng lệnh",
-      "askAiEditSelection": "Nhờ AI sửa vùng chọn",
-      "bold": "In đậm",
-      "italic": "In nghiêng",
-      "findAndReplace": "Tìm & thay thế",
-      "undo": "Hoàn tác",
-      "redo": "Làm lại",
-      "triggerAutocomplete": "Kích hoạt tự động hoàn thành",
-      "slashCommandMenu": "Menu chèn lệnh gạch chéo",
-      "indentOrAccept": "Thụt lề / chấp nhận tự động hoàn thành",
-      "goToDefinition": "Tới định nghĩa",
-      "findReferences": "Tìm tham chiếu",
-      "renameSymbol": "Đổi tên ký hiệu hoặc tệp (toàn dự án)",
-      "formatDocument": "Định dạng tài liệu Typst",
-      "commandPalette": "Bảng lệnh",
-      "searchAllDocuments": "Tìm trong mọi tài liệu",
-      "goToPdf": "Tới PDF (SyncTeX tiến)",
-      "jumpToSource": "Nhảy tới mã nguồn từ PDF",
-      "commitAndPush": "Commit & push",
-      "openSettings": "Mở cài đặt",
-      "typstContinueList": "Tiếp tục danh sách với mục mới",
-      "typstItemNewLine": "Bắt đầu dòng mới trong mục danh sách",
-      "typstRemoveMarker": "Gỡ dấu danh sách trước con trỏ",
-      "typstIndentItem": "Lồng mục danh sách sâu một cấp",
-      "typstOutdentItem": "Nâng mục danh sách lên một cấp",
-      "typstMathPair": "Tự đóng toán $, Space biến thành toán hiển thị",
-      "typstWrapSelection": "Bọc vùng chọn trong strong, emphasis, raw hoặc math"
+      "typst": "Typst",
+      "view": "Xem",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1933,5 +1904,18 @@
     "linesByHand": "{{path}} đã thay đổi trong lúc thêm chương. Hãy thêm các dòng này vào đó thủ công.",
     "openChapter": "Mở chương",
     "close": "Đóng"
+  },
+  "a11y": {
+    "editor": "Trình soạn thảo",
+    "editorLabel": "Trình soạn thảo: {{file}}",
+    "tabExit": "Phím Tab dùng để thụt lề. Để rời trình soạn thảo bằng Tab, hãy nhấn Esc rồi Tab, hoặc nhấn {{keys}} để bật chế độ Tab chuyển tiêu điểm.",
+    "tabFocusOn": "Phím Tab sẽ chuyển tiêu điểm",
+    "tabFocusOff": "Phím Tab sẽ thụt lề",
+    "problem": {
+      "error": "Lỗi: {{message}}",
+      "warning": "Cảnh báo: {{message}}",
+      "info": "Thông tin: {{message}}",
+      "hint": "Gợi ý: {{message}}"
+    }
   }
 }

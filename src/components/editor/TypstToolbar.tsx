@@ -81,7 +81,8 @@ import {
 } from "@/components/editor/typst-commands";
 import { imageToTypst } from "@/features/image-to-latex";
 import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
-import { shortcut } from "@/lib/utils";
+import { builtInKey } from "@/lib/built-in-keys";
+import { useShortcutKey } from "@/store/shortcuts";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { goToSyncTex } from "@/features/synctex";
@@ -126,6 +127,7 @@ export function TypstToolbar({
   const visionReady = useToolsImageReady();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const fastMath = useFastMath("typst");
+  const forwardSyncKey = useShortcutKey("forwardSync");
 
   const controls = useMemo<ToolbarControl[]>(() => {
     const list: ToolbarControl[] = [
@@ -133,20 +135,8 @@ export function TypstToolbar({
         <HeadingDropdown variant={variant} levels={TYPST_HEADING_LEVELS} insert={insertTypstHeading} />
       )),
       dividerControl("divider-1"),
-      btnControl(
-        "bold",
-        Bold,
-        t(($) => $.editor.toolbar.bold),
-        insertTypstBold,
-        { tooltip: t(($) => $.editor.toolbar.boldWithShortcut, { shortcut: shortcut("⌘B") }) },
-      ),
-      btnControl(
-        "italic",
-        Italic,
-        t(($) => $.editor.toolbar.italic),
-        insertTypstItalic,
-        { tooltip: t(($) => $.editor.toolbar.italicWithShortcut, { shortcut: shortcut("⌘I") }) },
-      ),
+      btnControl("bold", Bold, t(($) => $.editor.toolbar.bold), insertTypstBold, { keys: builtInKey("bold") }),
+      btnControl("italic", Italic, t(($) => $.editor.toolbar.italic), insertTypstItalic, { keys: builtInKey("italic") }),
       btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertTypstUnderline),
       btnControl(
         "strikethrough",
@@ -239,10 +229,10 @@ export function TypstToolbar({
           <Divider />
         </>
       ) : null}
-      <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo, { shortcut: shortcut("⌘Z") })}>
+      <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
         <Undo2 className="size-4" />
       </IconBtn>
-      <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo, { shortcut: shortcut("⌘⇧Z") })}>
+      <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo)} keys={builtInKey("redo")}>
         <Redo2 className="size-4" />
       </IconBtn>
 
@@ -282,13 +272,13 @@ export function TypstToolbar({
           <SlidersHorizontal data-testid="typst-settings-button" className="size-4" />
         </IconBtn>
         <ProjectInfoButton surface="source" />
-        <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find, { shortcut: shortcut("⌘F") })}>
+        <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>
         {pdfSyncSupported && (
           <>
             <Divider />
-            <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdfTypst)}>
+            <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdfTypst)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>
           </>

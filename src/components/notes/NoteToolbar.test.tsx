@@ -170,14 +170,14 @@ describe("NoteToolbar", () => {
 
   it("undoes and redoes edits and disables each button when there is nothing to step to", async () => {
     const { editor, user } = mount("Hello");
-    expect(button(enEditor.hotkeys.actions.undo)).toBeDisabled();
-    expect(button(enEditor.hotkeys.actions.redo)).toBeDisabled();
+    expect(button(enEditor.toolbar.undo)).toBeDisabled();
+    expect(button(enEditor.toolbar.redo)).toBeDisabled();
     act(() => {
       editor.chain().insertContentAt(6, " world").run();
     });
-    await user.click(button(enEditor.hotkeys.actions.undo));
+    await user.click(button(enEditor.toolbar.undo));
     expect(kbMarkdown(editor)).toBe("Hello");
-    await user.click(button(enEditor.hotkeys.actions.redo));
+    await user.click(button(enEditor.toolbar.redo));
     expect(kbMarkdown(editor)).toBe("Hello world");
   });
 
@@ -471,7 +471,7 @@ describe("NoteToolbar", () => {
     mount("One two", [{ key: "he2022mae", label: "He et al., 2022" }], { readOnly: true, attach: vi.fn() });
     const toolbar = screen.getByRole("toolbar");
     for (const name of [
-      enEditor.hotkeys.actions.undo,
+      enEditor.toolbar.undo,
       enNotes.toolbar.blockType,
       enEditor.contextMenu.quote,
       enEditor.toolbar.codeBlock,
@@ -494,8 +494,8 @@ describe("NoteToolbar", () => {
     const toolbar = screen.getByRole("toolbar", { name: enNotes.toolbar.label });
     expect(toolbar).toHaveAttribute("data-note-toolbar-floating");
     for (const name of [
-      enEditor.hotkeys.actions.undo,
-      enEditor.hotkeys.actions.redo,
+      enEditor.toolbar.undo,
+      enEditor.toolbar.redo,
       enNotes.toolbar.width,
       enNotes.toolbar.outline,
       enNotes.toolbar.citation,
@@ -876,7 +876,7 @@ describe("NoteToolbar in a narrow panel", () => {
   }
 
   const GROUPS = [
-    ["history", enEditor.hotkeys.actions.undo],
+    ["history", enEditor.toolbar.undo],
     ["marks", enEditor.toolbar.bold],
     ["link", enNotes.toolbar.link],
     ["lists", enNotes.toolbar.bulletList],

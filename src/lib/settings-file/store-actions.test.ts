@@ -73,10 +73,10 @@ describe("editor key batch", () => {
   it("normalizes, unbinds and saves the keys that differ", () => {
     const listener = vi.fn();
     const stop = useEditorKeymapStore.subscribe(listener);
-    applyEditorKeys({ titleCase: "shift-mod-t", uppercase: "", deleteLine: EDITOR_KEY_DEFAULTS.deleteLine });
+    applyEditorKeys({ titleCase: "shift-mod-t", toggleComment: "", deleteLine: EDITOR_KEY_DEFAULTS.deleteLine });
     stop();
     expect(listener).toHaveBeenCalledTimes(2);
-    expect(useEditorKeymapStore.getState().keys).toMatchObject({ titleCase: "Mod-Shift-t", uppercase: "" });
+    expect(useEditorKeymapStore.getState().keys).toMatchObject({ titleCase: "Mod-Shift-t", toggleComment: "" });
   });
 });
 

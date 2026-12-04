@@ -528,7 +528,7 @@ export function QuerySearch<T>({
               inputRef.current?.focus();
               apply({ value: "", caret: 0 }, true);
             }}
-            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <X aria-hidden className="size-3.5" />
           </button>

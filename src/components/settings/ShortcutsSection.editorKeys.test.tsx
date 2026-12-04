@@ -39,7 +39,8 @@ describe("ShortcutsSection editor keys", () => {
 
     expect(rowFor("deleteLine")).toHaveTextContent(labels.deleteLine);
     expect(within(rowFor("deleteLine")).getByText("Ctrl")).toBeInTheDocument();
-    expect(within(rowFor("deleteLine")).getByText("D")).toBeInTheDocument();
+    expect(within(rowFor("deleteLine")).getByText("Shift")).toBeInTheDocument();
+    expect(within(rowFor("deleteLine")).getByText("K")).toBeInTheDocument();
     expect(rowFor("titleCase")).toHaveTextContent(enSettings.shortcuts.editorKeys.unbound);
   });
 
@@ -48,24 +49,24 @@ describe("ShortcutsSection editor keys", () => {
     await openEditorTab();
     const capture = startCapture("deleteLine");
 
-    fireEvent.keyDown(capture, { key: "K", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(capture, { key: "Y", ctrlKey: true, shiftKey: true });
 
-    expect(useEditorKeymapStore.getState().keys.deleteLine).toBe("Mod-Shift-k");
+    expect(useEditorKeymapStore.getState().keys.deleteLine).toBe("Mod-Shift-y");
     expect(
       JSON.parse(localStorage.getItem("oleafly.editorKeymap") ?? "{}").deleteLine,
-    ).toBe("Mod-Shift-k");
+    ).toBe("Mod-Shift-y");
   });
 
   it("lets an editor key share a chord with a shortcut that only works in Notes", async () => {
     Object.defineProperty(navigator, "platform", { value: "Win32", configurable: true });
     useShortcutStore.getState().resetAll();
-    expect(useShortcutStore.getState().bindings.notesOutline).toMatchObject({ key: "k", mod: true, shift: true });
+    expect(useShortcutStore.getState().bindings.notesOutline).toMatchObject({ key: "q", mod: true, shift: true });
     render(<ShortcutsSection />);
     await openEditorTab();
 
-    fireEvent.keyDown(startCapture("deleteLine"), { key: "K", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(startCapture("deleteLine"), { key: "Q", ctrlKey: true, shiftKey: true });
 
-    expect(useEditorKeymapStore.getState().keys.deleteLine).toBe("Mod-Shift-k");
+    expect(useEditorKeymapStore.getState().keys.deleteLine).toBe("Mod-Shift-q");
   });
 
   it.each([
@@ -80,6 +81,7 @@ describe("ShortcutsSection editor keys", () => {
 
   it("rejects a Windows Ctrl chord already stored with the Ctrl prefix", async () => {
     Object.defineProperty(navigator, "platform", { value: "Win32", configurable: true });
+    useEditorKeymapStore.getState().setKey("uppercase", "Ctrl-u");
     render(<ShortcutsSection />);
     await openEditorTab();
     fireEvent.keyDown(startCapture("titleCase"), { key: "u", ctrlKey: true });
@@ -113,7 +115,7 @@ describe("ShortcutsSection editor keys", () => {
     fireEvent.keyDown(capture, { key: "d", ctrlKey: true });
 
     expect(rowFor("titleCase")).toHaveTextContent(
-      enSettings.shortcuts.error.conflict.replace("{{action}}", labels.deleteLine),
+      enSettings.shortcuts.error.conflict.replace("{{action}}", labels.selectNextOccurrence),
     );
   });
 

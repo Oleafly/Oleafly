@@ -345,7 +345,7 @@ function viewPlacements(layout: WorkspaceLayout, visibleGroups: ReadonlySet<stri
 }
 
 const BAR_BUTTON =
-  "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent";
+  "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 interface ViewHostProps {
   id: string;
@@ -929,7 +929,7 @@ export function Workspace({
                   onEven={() => change(evenPair(layoutRef.current, node.id, index, other))}
                   onResizing={resizingChange}
                   className={[
-                    "absolute z-20 rounded-full transition-colors hover:bg-primary/40 focus-visible:bg-primary/50",
+                    "absolute z-20 rounded-full transition-colors hover:bg-primary/40 focus-visible:bg-focus focus-visible:text-focus-foreground",
                     row ? "-right-1 top-2 bottom-2 w-1 cursor-col-resize" : "-bottom-1 left-2 right-2 h-1 cursor-row-resize",
                   ].join(" ")}
                 />
