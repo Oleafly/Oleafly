@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "연구 작업 공간",
-    "configureAgents": "연구 에이전트 구성",
     "openSettings": "연구 설정",
     "configError": "어시스턴트 설정을 불러오지 못했습니다.",
     "tabTasks": "작업",
@@ -243,8 +242,6 @@
       "dependencies": "의존 관계",
       "dependencyUnavailable": "쓸 수 없음",
       "noActivity": "이번 실행에서 기록된 활동이 없습니다.",
-      "activityGap_other": "사이에 있는 항목 {{count}}개는 표시되지 않습니다.",
-      "activityMore": "나머지 활동은 아직 표시되지 않습니다.",
       "keepRunningDesktopApps": "이 작업은 데스크톱 앱을 사용하므로 컴퓨터 앞에 있어야 합니다.",
       "startToRecord": "활동을 기록하려면 이 작업을 시작하세요.",
       "reasoning": "보고된 추론 과정",

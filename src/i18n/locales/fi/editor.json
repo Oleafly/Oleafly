@@ -1760,8 +1760,6 @@
     "loading": "Haetaan fontteja Typst-kääntäjältä",
     "summary_one": "{{count}} fonttiperhe, Typst {{version}}",
     "summary_other": "{{count}} fonttiperhettä, Typst {{version}}",
-    "systemOff": "Järjestelmän fontit ovat pois käytöstä tässä projektissa, joten vain projektin ja sisäänrakennetut fontit luetellaan.",
-    "noSources": "Tämä Typst-versio ei kerro, mistä kukin fontti tulee.",
     "empty": "Hakuasi vastaavia fonttiperheitä ei ole.",
     "copy": "Kopioi nimi",
     "copyAria": "Kopioi fonttiperheen nimi {{name}}",
@@ -1770,8 +1768,7 @@
       "system": "Järjestelmä",
       "embedded": "Sisäänrakennettu",
       "pack": "Fonttipaketti"
-    },
-    "fontsFolder": "Jos haluat käyttää fonttia tässä projektissa, lisää sen tiedosto projektin fonts-kansioon."
+    }
   },
   "typstVariants": {
     "title": "Käännösmuunnelmat",

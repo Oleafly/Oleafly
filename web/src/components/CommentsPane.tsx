@@ -1,6 +1,6 @@
 import type { CollabCommentThread } from "@oleafly/backend-port";
 import { Check, Undo2, X } from "lucide-react";
-import { type CSSProperties, memo, useCallback, useMemo, useState } from "react";
+import { type CSSProperties, memo, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,11 @@ import { CommentQuote } from "@/components/ui/comments/comment-quote";
 import { CommentByline } from "@/components/ui/comments/comment-byline";
 import { type CommentEntry, messageEntry } from "@/components/ui/comments/comment-entry";
 import {
-  commentCardClass,
+  COMMENT_CARD,
   CommentThread,
   type CommentThreadActions,
   type CommentThreadModel,
+  useCardHighlight,
 } from "@/components/ui/comments/comment-thread";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { peerHue } from "@/features/collab/live/peer-hue";
@@ -107,6 +108,8 @@ export const ThreadCard = memo(function ThreadCard({
     [outbox, thread.id],
   );
   const selected = useWeb((state) => state.selectedThreadId === thread.id);
+  const cardRef = useRef<HTMLElement>(null);
+  useCardHighlight(cardRef, selected && !embedded);
   const author = nameOf(thread.createdBy, thread.verified);
   const resolver = thread.resolved ? nameOf(thread.resolved.by, thread.resolved.verified) : null;
   const model: CommentThreadModel = {
@@ -133,6 +136,7 @@ export const ThreadCard = memo(function ThreadCard({
   );
   const card = (
     <CommentThread
+      cardRef={cardRef}
       thread={model}
       actions={threadActions}
       canWrite={canWrite}
@@ -178,6 +182,8 @@ export function SuggestionCard({
   const features = useWeb((state) => state.features);
   const self = useWeb((state) => state.me?.accountId ?? null);
   const selected = useWeb((state) => state.selectedSuggestionId === suggestion.id);
+  const cardRef = useRef<HTMLElement>(null);
+  useCardHighlight(cardRef, selected);
   const abilities = abilitiesFor(role, features);
   const withdraw = !abilities.resolve && suggestion.verified && canWithdraw(role, suggestion.author, self);
   const { error, run, busy } = useCommentAction(useCommentKit().describeError);
@@ -185,9 +191,10 @@ export function SuggestionCard({
   return (
     <li>
       <article
+        ref={cardRef}
         aria-label={t(($) => $.web.suggestions.card, { name })}
         aria-current={selected ? "true" : undefined}
-        className={cn("space-y-3", commentCardClass(selected))}
+        className={cn("space-y-3", COMMENT_CARD)}
       >
         <div className="flex min-w-0 items-center gap-1.5 text-xs">
           <PersonAvatar accountId={suggestion.author} name={name} verified={suggestion.verified} />

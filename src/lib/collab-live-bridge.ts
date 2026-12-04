@@ -105,7 +105,9 @@ export interface NoteCommentSurface {
 
 const noteCommentSurfaces = new Set<NoteCommentSurface>();
 const noteCommentListeners = new Set<() => void>();
-let noteCommentOpener: ((threadId: string, from: NoteCommentOpenedFrom) => void) | null = null;
+export type NoteCommentOpener = (threadIds: readonly string[], from: NoteCommentOpenedFrom, marker?: HTMLElement) => void;
+
+let noteCommentOpener: NoteCommentOpener | null = null;
 
 export function registerNoteCommentSurface(surface: NoteCommentSurface): () => void {
   noteCommentSurfaces.add(surface);
@@ -131,15 +133,15 @@ export function onNoteCommentSurfaces(listener: () => void): () => void {
   };
 }
 
-export function installNoteCommentOpener(open: (threadId: string, from: NoteCommentOpenedFrom) => void): () => void {
+export function installNoteCommentOpener(open: NoteCommentOpener): () => void {
   noteCommentOpener = open;
   return () => {
     if (noteCommentOpener === open) noteCommentOpener = null;
   };
 }
 
-export function openNoteComment(threadId: string, from: NoteCommentOpenedFrom): void {
-  noteCommentOpener?.(threadId, from);
+export function openNoteComment(threadIds: readonly string[], from: NoteCommentOpenedFrom, marker?: HTMLElement): void {
+  noteCommentOpener?.(threadIds, from, marker);
 }
 
 export const useNoteCommentsRequest = create<{ count: number }>(() => ({ count: 0 }));

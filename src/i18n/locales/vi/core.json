@@ -492,8 +492,7 @@
     "staleResponse": "Hiệu đính ngoại tuyến trả về phản hồi đã cũ.",
     "stopped": "Hiệu đính ngoại tuyến dừng ngoài dự kiến.",
     "superseded": "Một yêu cầu hiệu đính mới hơn đã thay thế yêu cầu này.",
-    "timedOut": "Hiệu đính ngoại tuyến hết thời gian chờ và sẽ khởi động lại ở lần sửa tiếp theo.",
-    "dictionaryUnavailable": "Từ điển chính tả đã chọn chưa được cài. Hãy tải trong Cài đặt."
+    "timedOut": "Hiệu đính ngoại tuyến hết thời gian chờ và sẽ khởi động lại ở lần sửa tiếp theo."
   },
   "skillGroups": {
     "shelf": "Kệ lĩnh vực",

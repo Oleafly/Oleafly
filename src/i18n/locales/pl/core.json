@@ -543,8 +543,7 @@
     "staleResponse": "Korekta offline zwróciła nieaktualną odpowiedź.",
     "stopped": "Korekta offline nieoczekiwanie się zatrzymała.",
     "superseded": "Nowsze żądanie korekty zastąpiło to żądanie.",
-    "timedOut": "Korekta offline przekroczyła limit czasu i uruchomi się ponownie przy następnej edycji.",
-    "dictionaryUnavailable": "Wybrany słownik pisowni nie jest zainstalowany. Pobierz go w Ustawieniach."
+    "timedOut": "Korekta offline przekroczyła limit czasu i uruchomi się ponownie przy następnej edycji."
   },
   "skillGroups": {
     "shelf": "Półka dziedzinowa",

@@ -68,9 +68,6 @@
       "unknownTokens": "Shown instead of a token count the runtime did not report",
       "isolationWorktree": "The task ran in a separate Git worktree",
       "isolationStaged": "The task ran in a copied staging folder",
-      "activityGap_one": "Note in a task's Activity tab, between the first saved items and the newest live ones. {{count}} is how many items in between have not been loaded yet (here, one); a Load more button follows",
-      "activityGap_other": "Note in a task's Activity tab, between the first saved items and the newest live ones. {{count}} is how many items in between have not been loaded yet; a Load more button follows",
-      "activityMore": "The same note when the number of missing items is not known",
       "keepRunningDesktopApps": "Shown under the disabled Keep running when Oleafly is closed checkbox of a task that uses desktop apps"
     },
     "progress": {

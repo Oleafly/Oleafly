@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "リサーチワークスペース",
-    "configureAgents": "リサーチのエージェントを設定",
     "openSettings": "研究の設定",
     "configError": "アシスタントの設定を読み込めませんでした。",
     "tabTasks": "タスク",
@@ -243,8 +242,6 @@
       "dependencies": "依存関係",
       "dependencyUnavailable": "利用できません",
       "noActivity": "この実行では経過が記録されませんでした。",
-      "activityGap_other": "この間の {{count}} 件は表示していません。",
-      "activityMore": "表示していない経過がまだあります。",
       "keepRunningDesktopApps": "このタスクはデスクトップアプリを使うため、コンピュータの前にいる必要があります。",
       "startToRecord": "このタスクを開始すると、経過が記録されます。",
       "reasoning": "報告された推論",

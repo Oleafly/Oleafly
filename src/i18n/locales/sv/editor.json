@@ -1760,8 +1760,6 @@
     "loading": "Frågar Typst efter dess typsnitt",
     "summary_one": "{{count}} typsnittsfamilj från Typst {{version}}",
     "summary_other": "{{count}} typsnittsfamiljer från Typst {{version}}",
-    "systemOff": "Systemtypsnitt är avstängda för projektet, så bara projektets och de inbyggda typsnitten listas.",
-    "noSources": "Den här Typst-versionen anger inte var varje typsnitt kommer ifrån.",
     "empty": "Inga typsnittsfamiljer matchar sökningen.",
     "copy": "Kopiera namn",
     "copyAria": "Kopiera namnet på typsnittsfamiljen {{name}}",
@@ -1770,8 +1768,7 @@
       "system": "System",
       "embedded": "Inbyggt",
       "pack": "Typsnittspaket"
-    },
-    "fontsFolder": "Lägg typsnittets fil i projektets mapp fonts för att använda det i projektet."
+    }
   },
   "typstVariants": {
     "title": "Kompileringsvarianter",

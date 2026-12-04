@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Forskningsarbejdsområde",
-    "configureAgents": "Konfigurer forskningsagenter",
     "openSettings": "Forskningsindstillinger",
     "configError": "Assistentens indstillinger kunne ikke indlæses.",
     "tabTasks": "Opgaver",
@@ -244,9 +243,6 @@
       "dependencies": "Afhængigheder",
       "dependencyUnavailable": "Ikke tilgængelig",
       "noActivity": "Der blev ikke registreret nogen aktivitet for denne kørsel.",
-      "activityGap_one": "{{count}} element imellem er ikke vist.",
-      "activityGap_other": "{{count}} elementer imellem er ikke vist.",
-      "activityMore": "Mere aktivitet vises endnu ikke.",
       "keepRunningDesktopApps": "Denne opgave bruger skrivebordsapps, som kræver, at du er ved computeren.",
       "startToRecord": "Start denne opgave for at registrere dens aktivitet.",
       "reasoning": "Rapporteret ræsonnement",

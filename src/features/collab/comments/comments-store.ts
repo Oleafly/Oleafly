@@ -95,6 +95,12 @@ export interface RefusedComment {
   path?: string;
 }
 
+export interface CommentChoice {
+  threadIds: readonly string[];
+  marker: HTMLElement;
+  open: (threadId: string) => void;
+}
+
 export interface CommentsState {
   projectId: string | null;
   status: CollabCommentsStatus | null;
@@ -103,13 +109,14 @@ export interface CommentsState {
   phase: CommentsPhase;
   error: CollabErrorCode | null;
   selectedId: string | null;
-  focus: number;
+  jumped: string | null;
   filter: CommentFilter;
   refused: readonly RefusedComment[];
   draft: CommentRequest | null;
   emptied: readonly string[];
   counts: readonly CollabCommentCount[] | null;
   elsewhere: Readonly<Record<string, FileThreads>>;
+  choice: CommentChoice | null;
 }
 
 const RELOAD_DELAY_MS = 150;
@@ -120,7 +127,7 @@ const CREATE_ATTEMPTS = 3;
 const CATCH_UP_MS = 250;
 const ANCHOR_RELOAD_MS = 800;
 
-function blank(projectId: string | null): Omit<CommentsState, "filter" | "focus"> {
+function blank(projectId: string | null): Omit<CommentsState, "filter"> {
   return {
     projectId,
     status: null,
@@ -129,15 +136,61 @@ function blank(projectId: string | null): Omit<CommentsState, "filter" | "focus"
     phase: "idle",
     error: null,
     selectedId: null,
+    jumped: null,
     refused: [],
     draft: null,
     emptied: [],
     counts: null,
     elsewhere: {},
+    choice: null,
   };
 }
 
-export const useComments = create<CommentsState>(() => ({ ...blank(null), focus: 0, filter: "open" }));
+export const useComments = create<CommentsState>(() => ({ ...blank(null), filter: "open" }));
+
+const SEEN_KEY = "oleafly.comments.seen.";
+
+export function commentsSeenKey(projectId: string): string {
+  return SEEN_KEY + projectId;
+}
+
+function seenSince(projectId: string): number {
+  try {
+    const at = Number(localStorage.getItem(commentsSeenKey(projectId)));
+    return Number.isFinite(at) ? at : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function markCommentsSeen(): void {
+  const { projectId } = useComments.getState();
+  if (!projectId) return;
+  try {
+    localStorage.setItem(commentsSeenKey(projectId), String(Date.now()));
+  } catch {
+    return;
+  }
+}
+
+export function unseenSince(threads: readonly CollabCommentThread[], since: number, self: string | null): boolean {
+  const other = (who: string, verified: boolean) => !verified || who !== self;
+  return threads.some(
+    (thread) =>
+      (thread.resolved !== null && thread.resolved.at > since && other(thread.resolved.by, thread.resolved.verified)) ||
+      thread.messages.some(
+        (message) =>
+          !message.deleted && other(message.author, message.verified) && Math.max(message.at, message.editedAt ?? 0) > since,
+      ),
+  );
+}
+
+function noteUnseen(threads: readonly CollabCommentThread[]): void {
+  const { projectId } = useComments.getState();
+  if (!projectId) return;
+  if (commentsTabOpen()) markCommentsSeen();
+  else if (unseenSince(threads, seenSince(projectId), commentSelf())) noteCommentsUnseen();
+}
 
 export function commentsShown(status: CollabCommentsStatus | null): boolean {
   return status?.serverAllowed === true && status.projectEnabled;
@@ -331,8 +384,24 @@ export function revealSoon(reveal: () => boolean): void {
 }
 
 export function selectThread(id: string | null, options: { reveal?: boolean; focus?: boolean } = {}): void {
-  useComments.setState((state) => ({ selectedId: id, focus: options.focus ? state.focus + 1 : state.focus }));
+  useComments.setState({ selectedId: id, jumped: options.focus ? id : null });
   if (id && options.reveal) revealSoon(() => revealInEditor(id));
+}
+
+export function chooseComment(threadIds: readonly string[], marker: HTMLElement, open: (threadId: string) => void): void {
+  const shown = useComments.getState().choice?.marker === marker;
+  useComments.setState({ choice: shown ? null : { threadIds, marker, open } });
+}
+
+export function closeCommentChoice(): void {
+  if (useComments.getState().choice) useComments.setState({ choice: null });
+}
+
+export function pickComment(threadId: string): void {
+  const choice = useComments.getState().choice;
+  closeCommentChoice();
+  choice?.open(threadId);
+  revealSoon(() => revealInEditor(threadId));
 }
 
 export function openCommentFromEditor(id: string, from: CommentOpenedFrom): void {
@@ -441,6 +510,7 @@ async function loadElsewhere(path: string): Promise<void> {
       error: null,
       threads: keepUnchanged(entry.threads, byDocument(listed.threads)),
     }));
+    noteUnseen(listed.threads);
   } catch (error) {
     if (stale()) return;
     const code = collabErrorCode(error);
@@ -519,6 +589,7 @@ async function load(path: string | null): Promise<CollabCommentThread[] | null> 
     error: null,
     selectedId: threads.some((thread) => thread.id === state.selectedId) ? state.selectedId : null,
   }));
+  noteUnseen(threads);
   applyReveal();
   return threads;
 }
@@ -847,6 +918,7 @@ const source: EditorCommentsSource = {
     };
   },
   open: openCommentFromEditor,
+  choose: (threadIds, marker) => chooseComment(threadIds, marker, (id) => openCommentFromEditor(id, "marker")),
   anchorsChanged: (change) => anchorListener?.(change),
 };
 
@@ -960,9 +1032,13 @@ export function startComments(): () => void {
   const marks = noteMarks();
   const stopNoteMarks = useComments.subscribe(() => marks.sync());
   const stopNoteSurfaces = onNoteCommentSurfaces(() => marks.sync());
-  const stopNoteOpener = installNoteCommentOpener((id) => {
+  const openFromNote = (id: string) => {
     selectThread(id, { focus: true });
     requestNoteComments();
+  };
+  const stopNoteOpener = installNoteCommentOpener((threadIds, _from, marker) => {
+    if (threadIds.length > 1 && marker) chooseComment(threadIds, marker, openFromNote);
+    else if (threadIds[0]) openFromNote(threadIds[0]);
   });
 
   anchorListener = ({ emptied, edited }) => {
@@ -1040,7 +1116,9 @@ export function startComments(): () => void {
   });
   const stopSettings = useSettingsStore.subscribe((settings, previous) => {
     if (settings.railTab === previous.railTab && settings.showTree === previous.showTree) return;
-    if (commentsTabOpen() && useCommentsRail.getState().unread) useCommentsRail.setState({ unread: false });
+    const open = commentsTabOpen();
+    if (open || (previous.railTab === "comments" && previous.showTree)) markCommentsSeen();
+    if (open && useCommentsRail.getState().unread) useCommentsRail.setState({ unread: false });
   });
   const listening = [
     onCollabCommentsChanged(onChanged),

@@ -1804,8 +1804,6 @@
     "summary_few": "{{count}} rodiny písem, Typst {{version}}",
     "summary_many": "{{count}} rodiny písem, Typst {{version}}",
     "summary_other": "{{count}} rodin písem, Typst {{version}}",
-    "systemOff": "Systémová písma jsou pro tento projekt vypnutá, proto se vypisují jen písma projektu a vestavěná písma.",
-    "noSources": "Tato verze Typst neuvádí, odkud jednotlivá písma pocházejí.",
     "empty": "Hledání neodpovídají žádné rodiny písem.",
     "copy": "Kopírovat název",
     "copyAria": "Kopírovat název rodiny písem {{name}}",
@@ -1814,8 +1812,7 @@
       "system": "Systém",
       "embedded": "Vestavěné",
       "pack": "Balíček písem"
-    },
-    "fontsFolder": "Chcete-li v tomto projektu použít písmo, přidejte jeho soubor do složky fonts v projektu."
+    }
   },
   "typstVariants": {
     "title": "Varianty sestavení",

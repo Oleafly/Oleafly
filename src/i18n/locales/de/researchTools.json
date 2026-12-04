@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Forschungsbereich",
-    "configureAgents": "Forschungsagenten einrichten",
     "openSettings": "Forschungseinstellungen",
     "configError": "Die Einstellungen des Assistenten konnten nicht geladen werden.",
     "tabTasks": "Aufgaben",
@@ -244,9 +243,6 @@
       "dependencies": "Abhängigkeiten",
       "dependencyUnavailable": "Nicht verfügbar",
       "noActivity": "Für diesen Lauf wurde keine Aktivität erfasst.",
-      "activityGap_one": "{{count}} Eintrag dazwischen wird nicht angezeigt.",
-      "activityGap_other": "{{count}} Einträge dazwischen werden nicht angezeigt.",
-      "activityMore": "Weitere Aktivität wird noch nicht angezeigt.",
       "keepRunningDesktopApps": "Diese Aufgabe verwendet Desktop-Apps und braucht Sie dafür am Computer.",
       "startToRecord": "Starten Sie diese Aufgabe, um ihre Aktivität zu erfassen.",
       "reasoning": "Gemeldeter Gedankengang",

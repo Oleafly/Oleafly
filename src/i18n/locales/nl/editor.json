@@ -1760,8 +1760,6 @@
     "loading": "Typst om zijn lettertypen vragen",
     "summary_one": "{{count}} lettertypefamilie uit Typst {{version}}",
     "summary_other": "{{count}} lettertypefamilies uit Typst {{version}}",
-    "systemOff": "Systeemlettertypen staan uit voor dit project, dus alleen project- en ingebouwde lettertypen worden getoond.",
-    "noSources": "Deze Typst-versie geeft niet aan waar elk lettertype vandaan komt.",
     "empty": "Geen lettertypefamilies gevonden voor je zoekopdracht.",
     "copy": "Naam kopiëren",
     "copyAria": "De naam van lettertypefamilie {{name}} kopiëren",
@@ -1770,8 +1768,7 @@
       "system": "Systeem",
       "embedded": "Ingebouwd",
       "pack": "Lettertypepakket"
-    },
-    "fontsFolder": "Wil je een lettertype in dit project gebruiken, zet het bestand dan in de map fonts van het project."
+    }
   },
   "typstVariants": {
     "title": "Compileervarianten",

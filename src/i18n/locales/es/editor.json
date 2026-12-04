@@ -1782,8 +1782,6 @@
     "summary_one": "{{count}} familia tipográfica de Typst {{version}}",
     "summary_many": "{{count}} familias tipográficas de Typst {{version}}",
     "summary_other": "{{count}} familias tipográficas de Typst {{version}}",
-    "systemOff": "Las tipografías del sistema están desactivadas en este proyecto, así que solo se muestran las del proyecto y las incluidas.",
-    "noSources": "Esta versión de Typst no indica de dónde viene cada tipografía.",
     "empty": "Ninguna familia tipográfica coincide con tu búsqueda.",
     "copy": "Copiar el nombre",
     "copyAria": "Copiar el nombre de la familia tipográfica {{name}}",
@@ -1792,8 +1790,7 @@
       "system": "Sistema",
       "embedded": "Incluida",
       "pack": "Paquete de fuentes"
-    },
-    "fontsFolder": "Para usar una tipografía en este proyecto, añade su archivo a la carpeta fonts del proyecto."
+    }
   },
   "typstVariants": {
     "title": "Variantes de compilación",

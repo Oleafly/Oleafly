@@ -1782,8 +1782,6 @@
     "summary_one": "{{count}} familie de fonturi din Typst {{version}}",
     "summary_few": "{{count}} familii de fonturi din Typst {{version}}",
     "summary_other": "{{count}} de familii de fonturi din Typst {{version}}",
-    "systemOff": "Fonturile sistemului sunt dezactivate pentru acest proiect, așa că apar doar fonturile proiectului și cele incluse.",
-    "noSources": "Această versiune Typst nu spune de unde provine fiecare font.",
     "empty": "Nicio familie de fonturi nu se potrivește căutării.",
     "copy": "Copiază numele",
     "copyAria": "Copiază numele familiei de fonturi {{name}}",
@@ -1792,8 +1790,7 @@
       "system": "Sistem",
       "embedded": "Inclus",
       "pack": "Pachet de fonturi"
-    },
-    "fontsFolder": "Ca să folosești un font în acest proiect, adaugă fișierul lui în folderul fonts al proiectului."
+    }
   },
   "typstVariants": {
     "title": "Variante de compilare",

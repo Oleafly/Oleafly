@@ -10,7 +10,6 @@
       "checkInstalled": "檢查已安裝的代理程式",
       "checkingAction": "檢查中",
       "checkingDescription": "這可能需要一點時間，Oleafly 正在檢查這台電腦上的命令列工具。",
-      "checkingInstalled": "正在檢查已安裝的代理程式",
       "checkingTitle": "正在尋找 CLI 代理程式",
       "cliPathLabel": "偵測位置",
       "cliTitle": "命令列工具",

@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Không gian nghiên cứu",
-    "configureAgents": "Cấu hình agent nghiên cứu",
     "openSettings": "Cài đặt nghiên cứu",
     "configError": "Không thể tải cài đặt trợ lý.",
     "tabTasks": "Tác vụ",
@@ -243,8 +242,6 @@
       "dependencies": "Phụ thuộc",
       "dependencyUnavailable": "Không khả dụng",
       "noActivity": "Không có hoạt động nào được ghi lại cho lượt chạy này.",
-      "activityGap_other": "{{count}} mục ở giữa không được hiển thị.",
-      "activityMore": "Chưa hiển thị thêm hoạt động nào khác.",
       "keepRunningDesktopApps": "Tác vụ này dùng ứng dụng máy tính nên cần bạn ngồi trước máy.",
       "startToRecord": "Bắt đầu tác vụ này để ghi lại hoạt động của nó.",
       "reasoning": "Lý luận được báo cáo",

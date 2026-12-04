@@ -531,7 +531,6 @@
     "resumeTask": "Open the research task to resume this work.",
     "delegatedConversation": "This conversation belongs to a delegated agent run.",
     "noResume": "This agent cannot resume saved conversations. Start a new conversation when you are ready.",
-    "imageReadFailed": "The image could not be read.",
     "composerAriaLabel": "Message CLI agent",
     "composerPlaceholderReady": "Ask the agent to work on this project",
     "composerPlaceholderIdle": "Start or reconnect a conversation to send a message",

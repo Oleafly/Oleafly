@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Forskningsarbeidsområde",
-    "configureAgents": "Sett opp forskningsagenter",
     "openSettings": "Forskningsinnstillinger",
     "configError": "Innstillingene for assistenten kunne ikke lastes.",
     "tabTasks": "Oppgaver",
@@ -244,9 +243,6 @@
       "dependencies": "Avhengigheter",
       "dependencyUnavailable": "Utilgjengelig",
       "noActivity": "Det ble ikke registrert noen aktivitet for denne kjøringen.",
-      "activityGap_one": "{{count}} element imellom vises ikke.",
-      "activityGap_other": "{{count}} elementer imellom vises ikke.",
-      "activityMore": "Mer aktivitet vises ikke ennå.",
       "keepRunningDesktopApps": "Denne oppgaven bruker skrivebordsapper, som krever at du er ved maskinen.",
       "startToRecord": "Start denne oppgaven for å registrere aktiviteten.",
       "reasoning": "Rapportert resonnering",

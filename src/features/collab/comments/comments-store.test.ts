@@ -13,7 +13,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useCollabLiveStore } from "../live/live-store";
 import { useCollabActivity } from "../sharing/activity-store";
 import { LIVE_SEEDS, liveReset, OVERLEAF_SEED, overleafLink, projectMember } from "../tests/fixtures";
-import { commentFixtures, commentsStatus, fakeSession, threadList } from "../tests/comment-fixtures";
+import { AT, commentFixtures, commentsStatus, fakeSession, threadList } from "../tests/comment-fixtures";
 
 const mocks = vi.hoisted(() => ({
   collabCommentsStatus: vi.fn(),
@@ -68,6 +68,8 @@ vi.mock("@/components/editor/cm/editor-slots", async (importOriginal) => ({
 
 import { commentSpansIn } from "./editor-comments";
 import {
+  chooseComment,
+  commentsSeenKey,
   collapseFile,
   createThread,
   deleteMessage,
@@ -75,6 +77,7 @@ import {
   editMessage,
   expandFile,
   openCommentFromEditor,
+  pickComment,
   reopenThread,
   replyToThread,
   resolveThread,
@@ -114,6 +117,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.listeners.clear();
   localStorage.clear();
+  localStorage.setItem(commentsSeenKey("paper"), String(AT));
   mocks.collabCommentsStatus.mockResolvedValue(commentsStatus());
   mocks.collabCommentThreadList.mockResolvedValue(threadList([]));
   mocks.collabCommentCounts.mockResolvedValue([]);
@@ -270,6 +274,41 @@ describe.each(LIVE_SEEDS)("comments for a project live on the $name backend", (s
     expect(useCommentsRail.getState().unread).toBe(false);
   });
 
+  it("marks comments others left since this project's comments were last viewed as unseen, until the tab opens", async () => {
+    localStorage.removeItem(commentsSeenKey("paper"));
+    mocks.collabCommentThreadList.mockResolvedValue(threadList([commentThread("t1", { from: 0, to: 4 })]));
+    start();
+    await loaded(1);
+    expect(useCommentsRail.getState().unread).toBe(true);
+    act(() => useSettingsStore.setState({ railTab: "comments" }));
+    expect(useCommentsRail.getState().unread).toBe(false);
+    expect(Number(localStorage.getItem(commentsSeenKey("paper")))).toBeGreaterThan(AT);
+    act(() => useSettingsStore.setState({ railTab: "files" }));
+    stop?.();
+    start();
+    await loaded(1);
+    expect(useCommentsRail.getState().unread).toBe(false);
+  });
+
+  it("marks a reply or a resolve by someone else after the last view as unseen, and nothing of the person's own", async () => {
+    const later = AT + 60_000;
+    mocks.collabCommentThreadList.mockResolvedValue(
+      threadList([
+        commentThread("t1", { from: 0, to: 4 }, { messages: [commentMessage("t1-first"), commentMessage("t1-mine", ALICE_ID, "Mine", { at: later })] }),
+      ]),
+    );
+    start();
+    await loaded(1);
+    expect(useCommentsRail.getState().unread).toBe(false);
+    stop?.();
+    mocks.collabCommentThreadList.mockResolvedValue(
+      threadList([commentThread("t1", { from: 0, to: 4 }, { resolved: { by: BOB_ID, at: later, verified: true } })]),
+    );
+    start();
+    await waitFor(() => expect(useComments.getState().threads[0]?.resolved).not.toBeNull());
+    expect(useCommentsRail.getState().unread).toBe(true);
+  });
+
   it("never marks the person's own changes as unseen", async () => {
     mocks.collabCommentThreadList.mockResolvedValue(threadList([commentThread("t1", { from: 0, to: 4 })]));
     start();
@@ -391,10 +430,9 @@ describe.each(LIVE_SEEDS)("comments for a project live on the $name backend", (s
     mocks.collabCommentThreadList.mockResolvedValue(threadList([commentThread("t1", { from: 0, to: 4 }), commentThread("t2", { from: 9, to: 12 })]));
     start();
     await loaded(2);
-    const before = useComments.getState().focus;
     act(() => useCommentsRail.setState({ reveal: { path: "intro.tex", threadId: "t2" } }));
     await waitFor(() => expect(useComments.getState().selectedId).toBe("t2"));
-    expect(useComments.getState().focus).toBeGreaterThan(before);
+    expect(useComments.getState().jumped).toBe("t2");
     expect(useCommentsRail.getState().reveal).toBeNull();
   });
 
@@ -410,10 +448,10 @@ describe.each(LIVE_SEEDS)("comments for a project live on the $name backend", (s
     act(() => openCommentFromEditor("t1", "text"));
     expect(useSettingsStore.getState().railTab).toBe("comments");
     act(() => useSettingsStore.setState({ railTab: "files", showTree: false }));
-    const focus = useComments.getState().focus;
+    act(() => useComments.setState({ jumped: null }));
     act(() => openCommentFromEditor("t1", "marker"));
     expect(useSettingsStore.getState()).toMatchObject({ railTab: "comments", showTree: true });
-    expect(useComments.getState().focus).toBe(focus + 1);
+    expect(useComments.getState().jumped).toBe("t1");
   });
 
   it("clears everything when the project stops being live", async () => {
@@ -533,6 +571,52 @@ describe.each(LIVE_SEEDS)("comments for a project live on the $name backend", (s
     emit("collab-comments-changed", changed({ local: true }));
     await waitFor(() => expect(useComments.getState().threads[0].messages).toHaveLength(2));
     expect(useCommentsRail.getState().unread).toBe(false);
+  });
+
+  it("lists the threads behind a line's marker, closes the list from the same marker and opens the thread picked", async () => {
+    mocks.collabCommentThreadList.mockResolvedValue(
+      threadList([commentThread("t1", { from: 4, to: 9 }), commentThread("t2", { from: 10, to: 15 })]),
+    );
+    start();
+    await loaded(2);
+    const extension = mocks.installed.mock.calls[0]?.[0] as Extension;
+    const view = new EditorView({
+      state: EditorState.create({ doc: "The quick brown fox", extensions: extension }),
+      parent: document.body,
+    });
+    try {
+      act(() => setEditorDocumentPath("intro.tex"));
+      await waitFor(() => expect(view.dom.querySelector(".cm-comment-marker")?.textContent).toBe("2"));
+      act(() => useSettingsStore.setState({ railTab: "files", showTree: false }));
+      const marker = view.dom.querySelector<HTMLElement>(".cm-comment-marker") as HTMLElement;
+      act(() => {
+        marker.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      });
+      expect(useComments.getState().choice).toMatchObject({ threadIds: ["t1", "t2"], marker });
+      expect(useComments.getState().selectedId).toBeNull();
+      act(() => {
+        marker.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      });
+      expect(useComments.getState().choice).toBeNull();
+      act(() => {
+        marker.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      });
+      act(() => pickComment("t2"));
+      expect(useComments.getState()).toMatchObject({ choice: null, selectedId: "t2", jumped: "t2" });
+      expect(useSettingsStore.getState()).toMatchObject({ railTab: "comments", showTree: true });
+    } finally {
+      view.destroy();
+      setEditorDocumentPath(null);
+    }
+  });
+
+  it("forgets an open list of a line's threads when the project changes", async () => {
+    start();
+    await waitFor(() => expect(useCommentsRail.getState().visible).toBe(true));
+    act(() => chooseComment(["t1", "t2"], document.createElement("span"), vi.fn()));
+    expect(useComments.getState().choice).not.toBeNull();
+    act(() => useCollabLiveStore.setState(seed.unlive()));
+    expect(useComments.getState().choice).toBeNull();
   });
 
   it("marks a thread whose text was deleted in the editor at once, then reloads the threads from the server", async () => {

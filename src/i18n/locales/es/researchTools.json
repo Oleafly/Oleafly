@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Espacio de investigación",
-    "configureAgents": "Configurar los agentes de investigación",
     "openSettings": "Ajustes de investigación",
     "configError": "No se pudieron cargar los ajustes del asistente.",
     "tabTasks": "Tareas",
@@ -245,11 +244,7 @@
       "dependencies": "Dependencias",
       "dependencyUnavailable": "No disponible",
       "noActivity": "No se registró ninguna actividad en esta ejecución.",
-      "activityGap_one": "No se muestra {{count}} elemento intermedio.",
-      "activityGap_other": "No se muestran {{count}} elementos intermedios.",
-      "activityMore": "Hay más actividad que todavía no se muestra.",
       "keepRunningDesktopApps": "Esta tarea usa aplicaciones de escritorio, que necesitan que estés frente al equipo.",
-      "activityGap_many": "No se muestran {{count}} elementos intermedios.",
       "startToRecord": "Inicia esta tarea para registrar su actividad.",
       "reasoning": "Razonamiento reportado",
       "savedArtifact": "Se guardó {{label}}",

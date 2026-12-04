@@ -509,8 +509,7 @@
     "staleResponse": "Offlinekorrekturlæsningen gav et forældet svar.",
     "stopped": "Offlinekorrekturlæsningen stoppede uventet.",
     "superseded": "En nyere anmodning om korrekturlæsning erstattede denne.",
-    "timedOut": "Offlinekorrekturlæsningen fik timeout og starter igen ved næste redigering.",
-    "dictionaryUnavailable": "Den valgte staveordbog er ikke installeret. Download den under Indstillinger."
+    "timedOut": "Offlinekorrekturlæsningen fik timeout og starter igen ved næste redigering."
   },
   "skillGroups": {
     "shelf": "Fagområdehylde",
