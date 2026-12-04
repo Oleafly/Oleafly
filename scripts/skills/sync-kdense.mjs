@@ -7,6 +7,7 @@ import {
   injectOleaflyMetadata,
   readFrontmatterField,
   validateSkillMarkdown,
+  assertAgentSkillsSpec,
 } from "./frontmatter.mjs";
 import { assertPythonYamlParses } from "./yaml-check.mjs";
 
@@ -168,6 +169,7 @@ async function main() {
       finalText = appendOleaflyNote(finalText);
     }
     validateSkillMarkdown(finalText, `${entry.id}/SKILL.md`);
+    assertAgentSkillsSpec(finalText, `${entry.id}/SKILL.md`, entry.id);
     const destSkillMd = join(destDir, "SKILL.md");
     await writeFile(destSkillMd, finalText, "utf8");
     writtenSkillMd.push(destSkillMd);

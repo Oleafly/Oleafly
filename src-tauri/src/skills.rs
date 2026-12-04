@@ -582,10 +582,18 @@ fn parse_skill_markdown(markdown: &str) -> Result<SkillDocument, SkillValidation
         .and_then(serde_norway::Value::as_mapping)
         .cloned()
         .unwrap_or_default();
-    let oleafly = yaml_field(&metadata, "oleafly")
+    let legacy = yaml_field(&metadata, "oleafly")
         .and_then(serde_norway::Value::as_mapping)
         .cloned()
         .unwrap_or_default();
+    let oleafly_text = |field: &str| {
+        optional_text(&metadata, &format!("oleafly-{field}"))
+            .or_else(|| optional_text(&legacy, field))
+    };
+    let tools = match optional_text_list(&metadata, "oleafly-tools") {
+        tools if tools.is_empty() => optional_text_list(&legacy, "tools"),
+        tools => tools,
+    };
     Ok(SkillDocument {
         name,
         description,
@@ -595,10 +603,141 @@ fn parse_skill_markdown(markdown: &str) -> Result<SkillDocument, SkillValidation
         allowed_tools: optional_text_list(&mapping, "allowed-tools"),
         version: optional_text(&metadata, "version"),
         author: optional_text(&metadata, "skill-author"),
-        tier: optional_text(&oleafly, "tier").and_then(|tier| SkillTier::parse(&tier)),
-        phase: optional_text(&oleafly, "phase"),
-        tools: optional_text_list(&oleafly, "tools"),
+        tier: oleafly_text("tier").and_then(|tier| SkillTier::parse(&tier)),
+        phase: oleafly_text("phase"),
+        tools,
     })
+}
+
+fn flatten_metadata(key: &str, value: &serde_norway::Value, flat: &mut serde_norway::Mapping) {
+    match value {
+        serde_norway::Value::Mapping(children) => {
+            for (child, nested) in children {
+                if let Some(child) = scalar_text(child).filter(|child| !child.is_empty()) {
+                    flatten_metadata(&format!("{key}-{child}"), nested, flat);
+                }
+            }
+        }
+        serde_norway::Value::Sequence(items) => {
+            let words: Option<Vec<String>> = items
+                .iter()
+                .map(|item| {
+                    scalar_text(item)
+                        .filter(|word| !word.is_empty() && !word.contains(char::is_whitespace))
+                })
+                .collect();
+            if let Some(words) = words.filter(|words| !words.is_empty()) {
+                flat.insert(key.into(), words.join(" ").into());
+            }
+        }
+        serde_norway::Value::Tagged(tagged) => flatten_metadata(key, &tagged.value, flat),
+        scalar => {
+            if let Some(text) = scalar_text(scalar) {
+                flat.insert(key.into(), text.into());
+            }
+        }
+    }
+}
+
+fn frontmatter_end(markdown: &str) -> Option<usize> {
+    let mut offset = 0;
+    for (index, line) in markdown.split_inclusive('\n').enumerate() {
+        let bare = line.trim_end_matches(['\n', '\r']);
+        if index == 0 && bare != "---" {
+            return None;
+        }
+        offset += line.len();
+        if index > 0 && bare == "---" {
+            return Some(offset);
+        }
+    }
+    None
+}
+
+pub(crate) fn spec_conformed_markdown(markdown: &str) -> Option<String> {
+    let (frontmatter, _) = split_frontmatter(markdown).ok()?;
+    let serde_norway::Value::Mapping(mut mapping) =
+        serde_norway::from_str::<serde_norway::Value>(&frontmatter).ok()?
+    else {
+        return None;
+    };
+    let metadata = yaml_field(&mapping, "metadata")?.as_mapping()?;
+    if metadata
+        .iter()
+        .all(|(key, value)| key.is_string() && value.is_string())
+    {
+        return None;
+    }
+    let mut flat = serde_norway::Mapping::new();
+    for (key, value) in metadata {
+        if let Some(key) = scalar_text(key).filter(|key| !key.is_empty()) {
+            flatten_metadata(&key, value, &mut flat);
+        }
+    }
+    if flat.is_empty() {
+        mapping.remove("metadata");
+    } else {
+        mapping.insert("metadata".into(), serde_norway::Value::Mapping(flat));
+    }
+    let yaml = serde_norway::to_string(&mapping).ok()?;
+    let body = &markdown[frontmatter_end(markdown)?..];
+    let conformed = format!("---\n{}---\n{body}", yaml.trim_start_matches("---\n"));
+    parse_skill_markdown(&conformed).ok()?;
+    Some(conformed)
+}
+
+fn conform_skill_metadata(directory: &Path) -> Result<(), String> {
+    let markdown = read_skill_markdown(directory).map_err(|error| error.message)?;
+    let Some(conformed) = spec_conformed_markdown(&markdown) else {
+        return Ok(());
+    };
+    crate::sandbox::atomic_write(&directory.join("SKILL.md"), conformed.as_bytes())
+        .map_err(|error| format!("Could not rewrite the skill's front matter: {error}"))
+}
+
+fn conform_installed_skills(skills: &Path) {
+    let Ok(entries) = std::fs::read_dir(skills) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let directory = entry.path();
+        let Ok(metadata) = std::fs::symlink_metadata(&directory) else {
+            continue;
+        };
+        if !metadata.is_dir() || metadata.file_type().is_symlink() || is_reparse_point(&metadata) {
+            continue;
+        }
+        let Some(mut manifest) = read_managed_manifest(&directory) else {
+            continue;
+        };
+        if manifest.source == SkillSource::User {
+            continue;
+        }
+        let Some(conformed) = read_skill_markdown(&directory)
+            .ok()
+            .and_then(|markdown| spec_conformed_markdown(&markdown))
+        else {
+            continue;
+        };
+        if tree_sha256(&directory).ok().as_deref() != Some(manifest.tree_sha256.as_str()) {
+            continue;
+        }
+        let rewritten =
+            crate::sandbox::atomic_write(&directory.join("SKILL.md"), conformed.as_bytes())
+                .map_err(|error| error.to_string())
+                .and_then(|()| tree_sha256(&directory))
+                .and_then(|hash| {
+                    manifest.tree_sha256 = hash;
+                    write_managed_manifest(&directory, &manifest)
+                });
+        if let Err(error) = rewritten {
+            crate::logsafe::warning(
+                "skill metadata left nested",
+                serde_json::json!({ "skill": manifest.id, "error": error }),
+                serde_json::Value::Null,
+            );
+        }
+    }
 }
 
 fn read_skill_markdown(directory: &Path) -> Result<String, SkillValidationError> {
@@ -1142,6 +1281,7 @@ fn list_unlocked(
         let _ = crate::skills_pack::seed_from_pack_in(&skills, pack_root, &manifest);
         Some(manifest)
     });
+    conform_installed_skills(&skills);
     let pack_ids: BTreeSet<String> = pack
         .as_ref()
         .map(|manifest| {
@@ -1483,6 +1623,9 @@ pub(crate) fn install_tree(
             0,
             &mut CopyBudget::default(),
         )?;
+        if manifest.source != SkillSource::User {
+            conform_skill_metadata(&staging)?;
+        }
         let markdown = read_skill_markdown(&staging).map_err(|error| error.message)?;
         parse_skill_markdown(&markdown).map_err(|error| error.message)?;
         let mut manifest = manifest.clone();
@@ -2408,6 +2551,243 @@ mod tests {
         assert_eq!(parsed.tier, Some(SkillTier::Vendored));
         assert_eq!(parsed.phase.as_deref(), Some("research"));
         assert_eq!(parsed.tools, vec!["literature_search", "verify_citation"]);
+    }
+
+    #[test]
+    fn reads_the_flat_oleafly_metadata_keys() {
+        let parsed = parse_skill_markdown(
+            "---\nname: paper-lookup\ndescription: Find papers.\nmetadata:\n  version: \"2.1.0\"\n  oleafly-tier: vendored\n  oleafly-phase: research\n  oleafly-tools: literature_search verify_citation\n---\n\nLook the paper up.\n",
+        )
+        .unwrap();
+
+        assert_eq!(parsed.version.as_deref(), Some("2.1.0"));
+        assert_eq!(parsed.tier, Some(SkillTier::Vendored));
+        assert_eq!(parsed.phase.as_deref(), Some("research"));
+        assert_eq!(parsed.tools, vec!["literature_search", "verify_citation"]);
+    }
+
+    const NESTED_METADATA: &str = "---\nname: citation-management\ndescription: Manage citations.\nlicense: MIT\nmetadata:\n  version: 2.3\n  skill-author: K-Dense Inc.\n  openclaw:\n    envVars:\n    - name: NCBI_EMAIL\n      required: false\n  oleafly:\n    tier: vendored\n    phase: research\n    tools:\n      - literature_search\n      - verify_citation\n    origin:\n      repo: https://github.com/K-Dense-AI/scientific-agent-skills\n      commit: 1e5eeff\ncompatibility: Python 3.9+\n---\n\n# Citations\n\nThe body stays byte for byte.\n";
+
+    fn metadata_pairs(markdown: &str) -> Vec<(String, String)> {
+        let (frontmatter, _) = split_frontmatter(markdown).unwrap();
+        let value: serde_norway::Value = serde_norway::from_str(&frontmatter).unwrap();
+        value
+            .get("metadata")
+            .and_then(serde_norway::Value::as_mapping)
+            .map(|metadata| {
+                metadata
+                    .iter()
+                    .map(|(key, value)| {
+                        (
+                            key.as_str().unwrap().to_string(),
+                            value
+                                .as_str()
+                                .expect("metadata values are strings")
+                                .to_string(),
+                        )
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn nested_metadata_is_flattened_into_string_values() {
+        let conformed = spec_conformed_markdown(NESTED_METADATA).unwrap();
+
+        let pairs: Vec<(&str, &str)> = vec![
+            ("version", "2.3"),
+            ("skill-author", "K-Dense Inc."),
+            ("oleafly-tier", "vendored"),
+            ("oleafly-phase", "research"),
+            ("oleafly-tools", "literature_search verify_citation"),
+            (
+                "oleafly-origin-repo",
+                "https://github.com/K-Dense-AI/scientific-agent-skills",
+            ),
+            ("oleafly-origin-commit", "1e5eeff"),
+        ];
+        assert_eq!(
+            metadata_pairs(&conformed),
+            pairs
+                .into_iter()
+                .map(|(key, value)| (key.to_string(), value.to_string()))
+                .collect::<Vec<_>>()
+        );
+        assert!(conformed.contains("\ncompatibility: Python 3.9+\n"));
+        assert!(conformed.ends_with("---\n\n# Citations\n\nThe body stays byte for byte.\n"));
+        let parsed = parse_skill_markdown(&conformed).unwrap();
+        assert_eq!(parsed.tier, Some(SkillTier::Vendored));
+        assert_eq!(parsed.tools, vec!["literature_search", "verify_citation"]);
+        assert_eq!(spec_conformed_markdown(&conformed), None);
+    }
+
+    #[test]
+    fn metadata_with_nothing_left_after_flattening_is_dropped() {
+        let conformed = spec_conformed_markdown(
+            "---\nname: alpha\ndescription: An alpha skill.\nmetadata:\n  openclaw:\n    envVars:\n    - name: TOKEN\n---\n\nUse it.\n",
+        )
+        .unwrap();
+
+        assert_eq!(
+            conformed,
+            "---\nname: alpha\ndescription: An alpha skill.\n---\n\nUse it.\n"
+        );
+    }
+
+    #[test]
+    fn every_bundled_skill_meets_the_agent_skills_spec() {
+        let bundled = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("resources")
+            .join("skills");
+        let spec_keys = [
+            "name",
+            "description",
+            "license",
+            "compatibility",
+            "metadata",
+            "allowed-tools",
+        ];
+        let mut checked = 0;
+        for entry in std::fs::read_dir(&bundled).unwrap().flatten() {
+            if !entry.path().is_dir() {
+                continue;
+            }
+            let id = entry.file_name().to_string_lossy().into_owned();
+            let markdown = std::fs::read_to_string(entry.path().join("SKILL.md")).unwrap();
+            let (frontmatter, _) = split_frontmatter(&markdown).unwrap();
+            let value: serde_norway::Value = serde_norway::from_str(&frontmatter).unwrap();
+            let mapping = value.as_mapping().unwrap();
+            for key in mapping.keys() {
+                assert!(
+                    spec_keys.contains(&key.as_str().unwrap_or_default()),
+                    "{id}: {key:?}"
+                );
+            }
+            let text = |field: &str| mapping.get(field).and_then(serde_norway::Value::as_str);
+            let name = text("name").unwrap();
+            assert_eq!(name, id);
+            assert!(
+                name.chars().count() <= MAX_SPEC_NAME_CHARS
+                    && name.split('-').all(|part| {
+                        !part.is_empty()
+                            && part
+                                .chars()
+                                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                    }),
+                "{id}: name"
+            );
+            assert!(
+                text("description").unwrap().chars().count() <= 1024,
+                "{id}: description"
+            );
+            assert!(
+                text("compatibility").map_or(0, |value| value.chars().count()) <= 500,
+                "{id}: compatibility"
+            );
+            metadata_pairs(&markdown);
+            assert_eq!(spec_conformed_markdown(&markdown), None, "{id}");
+            let parsed = parse_skill_markdown(&markdown).unwrap();
+            assert!(
+                parsed.tier.is_some() && parsed.phase.is_some(),
+                "{id}: tier and phase"
+            );
+            checked += 1;
+        }
+        assert!(checked >= 39, "only {checked} bundled skills found");
+    }
+
+    fn shelf_manifest(id: &str, source: SkillSource) -> ManagedManifest {
+        ManagedManifest {
+            schema_version: MANAGED_MANIFEST_SCHEMA_VERSION,
+            id: id.into(),
+            source,
+            pack: Some("shelf".into()),
+            pack_version: Some("2.3".into()),
+            tree_sha256: String::new(),
+            license: Some("MIT".into()),
+            tier: Some(SkillTier::Shelf),
+            phase: Some("research".into()),
+            origin: None,
+        }
+    }
+
+    #[test]
+    fn a_shelf_install_flattens_its_metadata_and_a_user_import_keeps_it() {
+        let root = tempfile::tempdir().unwrap();
+        let skills = managed_skills_root(root.path()).unwrap();
+        let source = tempfile::tempdir().unwrap();
+        std::fs::write(source.path().join("SKILL.md"), NESTED_METADATA).unwrap();
+
+        install_tree(
+            &skills,
+            "citation-management",
+            source.path(),
+            &shelf_manifest("citation-management", SkillSource::Catalog),
+            false,
+        )
+        .unwrap();
+        install_tree(
+            &skills,
+            "mine",
+            source.path(),
+            &shelf_manifest("mine", SkillSource::User),
+            false,
+        )
+        .unwrap();
+
+        let shelf = skills.join("citation-management");
+        let installed = std::fs::read_to_string(shelf.join("SKILL.md")).unwrap();
+        assert_eq!(spec_conformed_markdown(&installed), None);
+        assert!(installed.contains("\n  oleafly-tools: literature_search verify_citation\n"));
+        assert_eq!(
+            read_managed_manifest(&shelf).unwrap().tree_sha256,
+            tree_sha256(&shelf).unwrap()
+        );
+        assert_eq!(
+            std::fs::read_to_string(skills.join("mine").join("SKILL.md")).unwrap(),
+            NESTED_METADATA
+        );
+    }
+
+    #[test]
+    fn listing_flattens_unchanged_shelf_installs_only() {
+        let root = tempfile::tempdir().unwrap();
+        for (id, source) in [
+            ("untouched", SkillSource::Catalog),
+            ("edited", SkillSource::Catalog),
+            ("mine", SkillSource::User),
+        ] {
+            let markdown =
+                NESTED_METADATA.replace("name: citation-management", &format!("name: {id}"));
+            let directory = write_skill(root.path(), id, &markdown);
+            let mut manifest = shelf_manifest(id, source);
+            manifest.tree_sha256 = tree_sha256(&directory).unwrap();
+            write_managed_manifest(&directory, &manifest).unwrap();
+        }
+        let skills = skills_root(root.path());
+        std::fs::write(skills.join("edited").join("notes.md"), "My own notes.").unwrap();
+
+        let records = list(root.path()).unwrap();
+
+        let untouched = skills.join("untouched");
+        let markdown = std::fs::read_to_string(untouched.join("SKILL.md")).unwrap();
+        assert_eq!(spec_conformed_markdown(&markdown), None);
+        assert_eq!(
+            read_managed_manifest(&untouched).unwrap().tree_sha256,
+            tree_sha256(&untouched).unwrap()
+        );
+        assert_eq!(
+            record(&records, "untouched").tools,
+            vec!["literature_search", "verify_citation"]
+        );
+        for id in ["edited", "mine"] {
+            let markdown = std::fs::read_to_string(skills.join(id).join("SKILL.md")).unwrap();
+            assert!(
+                spec_conformed_markdown(&markdown).is_some(),
+                "{id} was rewritten"
+            );
+        }
     }
 
     #[test]

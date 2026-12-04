@@ -2,9 +2,9 @@
 import { runCommand } from "./exec.mjs";
 import { mkdtemp, mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateSkillMarkdown } from "./frontmatter.mjs";
+import { assertAgentSkillsSpec, injectOleaflyMetadata, validateSkillMarkdown } from "./frontmatter.mjs";
 import { assertPythonYamlParses } from "./yaml-check.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +81,9 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const bundled = await bundledSkillMdPaths();
   for (const path of bundled) {
-    validateSkillMarkdown(await readFile(path, "utf8"), path);
+    const text = await readFile(path, "utf8");
+    validateSkillMarkdown(text, path);
+    assertAgentSkillsSpec(text, path, basename(dirname(path)));
   }
   console.log(`Checked ${bundled.length} bundled SKILL.md files`);
   assertPythonYamlParses(bundled, "bundled skills");
@@ -102,7 +104,10 @@ async function main() {
       await mkdir(destination, { recursive: true });
       extract(archive.path, destination);
       const skillMd = join(destination, archive.id, "SKILL.md");
-      validateSkillMarkdown(await readFile(skillMd, "utf8"), `${archive.id}.tar.gz:${archive.id}/SKILL.md`);
+      const label = `${archive.id}.tar.gz:${archive.id}/SKILL.md`;
+      const text = await readFile(skillMd, "utf8");
+      validateSkillMarkdown(text, label);
+      assertAgentSkillsSpec(injectOleaflyMetadata(text, null), `${label} (as installed)`, archive.id);
       extracted.push(skillMd);
       const licensePath = join(destination, archive.id, "LICENSE.md");
       try {
@@ -111,7 +116,7 @@ async function main() {
         throw new Error(`${archive.id}.tar.gz is missing ${archive.id}/LICENSE.md`);
       }
     }
-    console.log(`Checked ${sample.length} of ${archives.length} shelf archives (SKILL.md parses, LICENSE.md present)`);
+    console.log(`Checked ${sample.length} of ${archives.length} shelf archives (SKILL.md parses and meets the Agent Skills spec once installed, LICENSE.md present)`);
     assertPythonYamlParses(extracted, "shelf archives");
   } finally {
     await rm(staging, { recursive: true, force: true });

@@ -7,20 +7,9 @@ allowed-tools: run_command read_file write_file replace_in_file create_file list
 metadata:
   version: "1.1.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: research
-    tools:
-      - run_command
-      - write_file
-      - replace_in_file
-      - create_file
-      - read_file
-      - search_project
-      - update_todos
-      - remember_note
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: research
+  oleafly-tools: run_command write_file replace_in_file create_file read_file search_project update_todos remember_note load_skill read_skill_file
 ---
 
 # OpenResearch (orx)

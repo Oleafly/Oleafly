@@ -7,12 +7,10 @@ allowed-tools: Read Write Bash Glob Python
 metadata:
   version: "2.2"
   skill-author: K-Dense Inc.
-  oleafly:
-    tier: vendored
-    phase: review
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  oleafly-tier: vendored
+  oleafly-phase: review
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Scholar Evaluation

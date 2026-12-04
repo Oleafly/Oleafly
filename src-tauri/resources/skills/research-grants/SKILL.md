@@ -7,12 +7,10 @@ compatibility: Works in Agent Skills-compatible hosts. Grant-writing guidance ne
 metadata:
   version: "1.3"
   skill-author: K-Dense Inc.
-  oleafly:
-    tier: vendored
-    phase: communication
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  oleafly-tier: vendored
+  oleafly-phase: communication
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Research Grant Writing

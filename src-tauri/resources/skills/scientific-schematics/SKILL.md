@@ -6,18 +6,11 @@ license: MIT license
 metadata:
   version: "1.7"
   skill-author: K-Dense Inc.
-  openclaw:
-    primaryEnv: OPENROUTER_API_KEY
-    envVars:
-    - name: OPENROUTER_API_KEY
-      required: false
-      description: OpenRouter API key for the skill's LLM-powered steps.
-  oleafly:
-    tier: vendored
-    phase: figures
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  openclaw-primaryEnv: OPENROUTER_API_KEY
+  oleafly-tier: vendored
+  oleafly-phase: figures
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Scientific Schematics and Diagrams

@@ -6,24 +6,10 @@ compatibility: Needs a project with a bibliography and an engine that can compil
 allowed-tools: project_map search_project project_library_search read_file write_file replace_in_file create_file compile get_log get_pdf_text verify_citation update_todos load_skill
 metadata:
   version: "1.0.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: authoring
-    tools:
-      - project_map
-      - search_project
-      - project_library_search
-      - read_file
-      - write_file
-      - replace_in_file
-      - create_file
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_citation
-      - update_todos
-      - load_skill
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: authoring
+  oleafly-tools: project_map search_project project_library_search read_file write_file replace_in_file create_file compile get_log get_pdf_text verify_citation update_todos load_skill
 ---
 
 # Oleafly Related Work
