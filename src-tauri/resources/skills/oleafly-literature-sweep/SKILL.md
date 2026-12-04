@@ -6,29 +6,10 @@ compatibility: Needs network approval for literature_search and verify_citation.
 allowed-tools: literature_search read_paper verify_citation alphaxiv_search alphaxiv_paper_content project_library_search project_map search_project read_file write_file replace_in_file create_file compile update_todos remember_note load_skill read_skill_file run_command
 metadata:
   version: "1.1.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: research
-    tools:
-      - literature_search
-      - read_paper
-      - verify_citation
-      - alphaxiv_search
-      - alphaxiv_paper_content
-      - project_library_search
-      - project_map
-      - search_project
-      - read_file
-      - write_file
-      - replace_in_file
-      - create_file
-      - compile
-      - update_todos
-      - remember_note
-      - load_skill
-      - read_skill_file
-      - run_command
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: research
+  oleafly-tools: literature_search read_paper verify_citation alphaxiv_search alphaxiv_paper_content project_library_search project_map search_project read_file write_file replace_in_file create_file compile update_todos remember_note load_skill read_skill_file run_command
 ---
 
 # Oleafly Literature Sweep

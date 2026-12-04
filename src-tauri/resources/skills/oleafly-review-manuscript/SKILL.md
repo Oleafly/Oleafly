@@ -6,24 +6,10 @@ compatibility: Any Oleafly project. The rendered-page pass needs a successful co
 allowed-tools: read_file list_files search_project project_map compile get_log get_pdf_text create_file write_file load_skill read_skill_file show_location update_todos
 metadata:
   version: "1.0.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: review
-    tools:
-      - read_file
-      - list_files
-      - search_project
-      - project_map
-      - compile
-      - get_log
-      - get_pdf_text
-      - create_file
-      - write_file
-      - load_skill
-      - read_skill_file
-      - show_location
-      - update_todos
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: review
+  oleafly-tools: read_file list_files search_project project_map compile get_log get_pdf_text create_file write_file load_skill read_skill_file show_location update_todos
 ---
 
 # Review a manuscript

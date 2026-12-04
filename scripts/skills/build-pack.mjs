@@ -104,13 +104,11 @@ async function main() {
     const description = text(frontmatter.description) ?? "";
     const license = text(frontmatter.license);
     const metadata = mappingOf(frontmatter.metadata);
-    const oleafly = mappingOf(metadata.oleafly);
-    const origin = mappingOf(oleafly.origin);
-    const tier = text(oleafly.tier) ?? "native";
-    const phase = text(oleafly.phase) ?? "tooling";
+    const tier = text(metadata["oleafly-tier"]) ?? "native";
+    const phase = text(metadata["oleafly-phase"]) ?? "tooling";
     const version = text(metadata.version);
-    const originRepo = text(origin.repo);
-    const originCommit = text(origin.commit);
+    const originRepo = text(metadata["oleafly-origin-repo"]);
+    const originCommit = text(metadata["oleafly-origin-commit"]);
 
     const { sha256, files, bytes } = await computeTreeSha256(skillDir);
 

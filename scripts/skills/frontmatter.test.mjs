@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  assertAgentSkillsSpec,
   injectOleaflyMetadata,
   parseFrontmatterMapping,
   readFrontmatterField,
@@ -53,24 +54,25 @@ license: MIT
 test("injection keeps a metadata-last frontmatter parseable", () => {
   const output = injectOleaflyMetadata(METADATA_LAST, OLEAFLY);
   const mapping = parseFrontmatterMapping(output);
-  assert.equal(mapping.metadata.oleafly.tier, "shelf");
-  assert.equal(mapping.metadata.oleafly.origin.commit, "1e5eeff");
+  assert.equal(mapping.metadata["oleafly-tier"], "shelf");
+  assert.equal(mapping.metadata["oleafly-origin-commit"], "1e5eeff");
   assert.equal(mapping.metadata.version, "1.1");
+  assertAgentSkillsSpec(output, "alpha", "alpha");
 });
 
 test("injection lands inside metadata when another key follows it", () => {
   const output = injectOleaflyMetadata(METADATA_IN_THE_MIDDLE, OLEAFLY);
   const mapping = parseFrontmatterMapping(output);
-  assert.equal(mapping.metadata.oleafly.domain, "data-tools");
+  assert.equal(mapping.metadata["oleafly-domain"], "data-tools");
   assert.equal(mapping.compatibility, "Requires Python 3.10+.");
-  assert.match(output, /metadata:\n {2}version: "1.1"\n {2}skill-author: K-Dense Inc\.\n {2}oleafly:/);
-  assert.match(output, /\n {6}commit: 1e5eeff\ncompatibility:/);
+  assert.match(output, /metadata:\n {2}version: "1.1"\n {2}skill-author: K-Dense Inc\.\n {2}oleafly-tier: shelf\n/);
+  assert.match(output, /\n {2}oleafly-origin-commit: "1e5eeff"\ncompatibility:/);
 });
 
 test("injection creates a metadata block when the frontmatter has none", () => {
   const output = injectOleaflyMetadata(NO_METADATA, OLEAFLY);
   const mapping = parseFrontmatterMapping(output);
-  assert.equal(mapping.metadata.oleafly.phase, "domain");
+  assert.equal(mapping.metadata["oleafly-phase"], "domain");
   assert.equal(mapping.license, "MIT");
 });
 
@@ -161,7 +163,7 @@ metadata:
   assert.equal(mapping.metadata.openclaw.envVars.length, 2);
   assert.equal(mapping.metadata.openclaw.envVars[1].name, "MODAL_TOKEN_SECRET");
   const output = injectOleaflyMetadata(withSequence, OLEAFLY);
-  assert.equal(parseFrontmatterMapping(output).metadata.oleafly.tier, "shelf");
+  assert.equal(parseFrontmatterMapping(output).metadata["oleafly-tier"], "shelf");
 });
 
 test("quoted scalars keep their escapes", () => {
@@ -203,4 +205,53 @@ license: MIT
 # Alpha
 `;
   assert.throws(() => validateSkillMarkdown(multiline, "alpha"), /non-empty single line/);
+});
+
+const UPSTREAM_NESTED = `---
+name: citation-management
+description: Manage citations.
+license: MIT License
+metadata:
+  version: "2.3"
+  skill-author: K-Dense Inc.
+  openclaw:
+    envVars:
+    - name: NCBI_EMAIL
+      required: false
+      description: Email for NCBI Entrez identification.
+compatibility: Requires Python 3.9+.
+---
+
+# Citation Management
+`;
+
+test("upstream nested metadata comes out flat, with lists of objects dropped", () => {
+  const output = injectOleaflyMetadata(UPSTREAM_NESTED, { tier: "vendored", phase: "research", tools: ["read_file", "search_project"] });
+  assert.deepEqual(parseFrontmatterMapping(output).metadata, {
+    version: "2.3",
+    "skill-author": "K-Dense Inc.",
+    "oleafly-tier": "vendored",
+    "oleafly-phase": "research",
+    "oleafly-tools": "read_file search_project",
+  });
+  assert.ok(output.endsWith("compatibility: Requires Python 3.9+.\n---\n\n# Citation Management\n"));
+  assertAgentSkillsSpec(output, "citation-management", "citation-management");
+});
+
+test("flattening alone leaves a flat skill unchanged", () => {
+  const flat = injectOleaflyMetadata(UPSTREAM_NESTED, null);
+  assert.equal(injectOleaflyMetadata(flat, null), flat);
+  assert.ok(!flat.includes("openclaw"));
+});
+
+test("the spec check names what a strict Agent Skills client rejects", () => {
+  assert.throws(() => assertAgentSkillsSpec(UPSTREAM_NESTED, "upstream"), /metadata values must be strings: openclaw/);
+  const renamed = injectOleaflyMetadata(UPSTREAM_NESTED, null);
+  assert.throws(() => assertAgentSkillsSpec(renamed, "renamed", "citations"), /does not match its folder "citations"/);
+  const shouting = renamed.replace("name: citation-management", "name: Citation_Management");
+  assert.throws(() => assertAgentSkillsSpec(shouting, "shouting"), /lowercase letters, digits and single hyphens/);
+  const long = renamed.replace("description: Manage citations.", `description: ${"x".repeat(1025)}`);
+  assert.throws(() => assertAgentSkillsSpec(long, "long"), /description must be 1-1024 characters/);
+  const extra = renamed.replace("license: MIT License", "license: MIT License\nversion: 2");
+  assert.throws(() => assertAgentSkillsSpec(extra, "extra"), /keys outside the Agent Skills spec: version/);
 });

@@ -7,13 +7,9 @@ allowed-tools: Bash(oleafly:*) Read Edit
 metadata:
   version: "1.0.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - run_command
-      - read_file
-      - replace_in_file
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: run_command read_file replace_in_file
 ---
 
 # The oleafly command

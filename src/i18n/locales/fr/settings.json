@@ -974,6 +974,15 @@
         "pickDark": "Choisir la couleur du curseur pour les thèmes sombres de l'éditeur",
         "useTheme": "Utiliser les couleurs du thème"
       },
+      "collaboratorNames": {
+        "label": "Noms des collaborateurs",
+        "description": "Choisir quand le nom d'un collaborateur s'affiche au-dessus de son curseur. Pendant l'activité l'affiche quelques secondes après qu'il a déplacé son curseur ou tapé.",
+        "options": {
+          "always": "Toujours",
+          "active": "Pendant l'activité",
+          "hover": "Au survol"
+        }
+      },
       "lineWrap": {
         "description": "Renvoyer les longues lignes à la ligne au lieu de défiler horizontalement.",
         "label": "Renvoyer les longues lignes"

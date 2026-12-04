@@ -6,12 +6,10 @@ compatibility: Requires Python 3.11+ only for optional dependency-free local CLI
 metadata:
   version: "2.1"
   skill-author: K-Dense Inc.
-  oleafly:
-    tier: vendored
-    phase: authoring
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  oleafly-tier: vendored
+  oleafly-phase: authoring
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Scientific Writing

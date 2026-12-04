@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "pack": "research-core",
-  "version": "2026.10.19.e81e3a88",
+  "version": "2026.10.19.8fa64e1f",
   "skills": [
     {
       "id": "citation-management",
@@ -10,9 +10,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT License",
-      "treeSha256": "cd7fcc655cfd436e6b19733e5b9027a494f614825d2416ee3e0ad0a978ae8148",
+      "treeSha256": "7977d78890fcff2b8bf2c703f53c7bf609b08fb15984926977270e0c2814f110",
       "files": 22,
-      "bytes": 282416,
+      "bytes": 282077,
       "version": "2.1.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -26,9 +26,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "990a65a3aa733467669c4fee5f2c22a80dbe7dc140b643e9f38a2913329743c1",
+      "treeSha256": "a22bc55bb2dd508db23e1dfafed6ca078f9fc86948b422387e19c358e0de838e",
       "files": 1,
-      "bytes": 4823,
+      "bytes": 4822,
       "version": "1.0.0"
     },
     {
@@ -38,9 +38,9 @@
       "tier": "vendored",
       "phase": "authoring",
       "license": "MIT license",
-      "treeSha256": "4cd743eedd6ad526d831f43345ce8588d379d66f48766b179a4e76af91e5aa11",
+      "treeSha256": "c5025235b90c5f19403e9e796e2fb8a9e27bbc35e8c6611c8711bd636a1dedc9",
       "files": 7,
-      "bytes": 55288,
+      "bytes": 55303,
       "version": "1.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -54,9 +54,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "732ceb5db173a0a451c9347f12bd0d761d885fa3db65b368d221bc9f774b4966",
+      "treeSha256": "662fbd654c78905f7d4971bc7ac6701c9ab169ea6190bfcb9cbd49339de4b3ed",
       "files": 21,
-      "bytes": 206619,
+      "bytes": 206634,
       "version": "1.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -70,9 +70,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "50dc3e59709e2e2d915d20da335da913b3254e08b0596fefd67155ec2696eb96",
+      "treeSha256": "1880c32d93eeb952578f869ca60a5ec300efca6f95124cff84a5df7f01ace37d",
       "files": 27,
-      "bytes": 256352,
+      "bytes": 256367,
       "version": "2.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -86,9 +86,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "ec995c7d1807b9016db7a1d2110cb88186bb21ab55aaf7bf729ff80520e36050",
+      "treeSha256": "da66591151b04735a7f88e2d13364e2f6f57ff84fccaabc14e3ada4c6a330dd0",
       "files": 2,
-      "bytes": 26091,
+      "bytes": 25994,
       "version": "1.1.0"
     },
     {
@@ -98,9 +98,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT license",
-      "treeSha256": "f83e3b7b7f49d364e4750d541f407d7654fbc1e1e514cf30a705ce12caf5af07",
+      "treeSha256": "155d8ff0d77535e3ab2eb6d7db0e7a2bb08800d71cf1bff3c76de43ed58c22ec",
       "files": 10,
-      "bytes": 88269,
+      "bytes": 88140,
       "version": "1.8",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -114,9 +114,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "f3e632026dcf3d2ccd4630077e695be98867c2584f67106ab7f018c19d2d1ef9",
+      "treeSha256": "2e995a2f86726e33c492ac22167e70fa19b449b4ad5dbbeed49ea5540c1e4e68",
       "files": 2,
-      "bytes": 11489,
+      "bytes": 11472,
       "version": "1.0.0"
     },
     {
@@ -126,9 +126,9 @@
       "tier": "native",
       "phase": "authoring",
       "license": "MIT",
-      "treeSha256": "825bb2063e1116a329d72532188bb67372fc289b6e0948496fd3469a3fd177ed",
+      "treeSha256": "79881ae772ce560f8d920efb43c1f32caf98fea7a20001be97a343b0b01155a6",
       "files": 3,
-      "bytes": 27544,
+      "bytes": 27447,
       "version": "1.0.1"
     },
     {
@@ -138,9 +138,9 @@
       "tier": "native",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "336fdb448dc78f4261eb11d90e96458fd71c763e44bcae88bb10e609c83644fe",
+      "treeSha256": "e4debca606d2873c00b4b9314c93cad7eb3a1b8aacf7e135bbe6956ceeb09ebb",
       "files": 2,
-      "bytes": 6559,
+      "bytes": 6444,
       "version": "1.0.0"
     },
     {
@@ -150,9 +150,9 @@
       "tier": "native",
       "phase": "figures",
       "license": "MIT",
-      "treeSha256": "9e5a8375aaf1347b4f737ae83d6ac9199d43e31502779798d5ab4476dca1cc89",
+      "treeSha256": "d965f9218f06ec057125dd936f3ee0edda157fc5255913f749dccec31354efc7",
       "files": 3,
-      "bytes": 22323,
+      "bytes": 22218,
       "version": "1.1.1"
     },
     {
@@ -162,9 +162,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "f3ae1cfdee382df00daff6cf0a166b2e473c1352c1a46d3cd170be33312181e2",
+      "treeSha256": "7b763298efde63a6b6fabff95ae5322e3d06e519917d525167d905fc7d8a752f",
       "files": 3,
-      "bytes": 31727,
+      "bytes": 31622,
       "version": "1.1.2"
     },
     {
@@ -174,9 +174,9 @@
       "tier": "native",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "925e55ff815c2d0d4e59b8c1f2ecd55b0ad131dd7df97c0e79c7db3158a48530",
+      "treeSha256": "685d325d35eca8e3fc50be16353712091a045391f21c7a1154e5efb78811ab27",
       "files": 5,
-      "bytes": 27230,
+      "bytes": 27091,
       "version": "1.1.1"
     },
     {
@@ -186,9 +186,9 @@
       "tier": "native",
       "phase": "authoring",
       "license": "MIT",
-      "treeSha256": "2b80230c849c4acaec3c19f6fde50578ad8f10ee482c2e56fa0f3838f8cb4f6b",
+      "treeSha256": "0469c5666d7d80a75f20f0c59f7199185ef2f329b34e037abcc60ab8b83c0e11",
       "files": 5,
-      "bytes": 22483,
+      "bytes": 22378,
       "version": "1.0.1"
     },
     {
@@ -198,9 +198,9 @@
       "tier": "native",
       "phase": "submission",
       "license": "MIT",
-      "treeSha256": "0fe6c06dc6c251473e4b987c33a1322eaf45ab18cebee04c76e30421a90f07d0",
+      "treeSha256": "246228ae7ae1d8c2bb52b65c4d066666f65447edabddcaaddbc8bd93dd302adb",
       "files": 5,
-      "bytes": 32418,
+      "bytes": 32303,
       "version": "1.1.1"
     },
     {
@@ -210,9 +210,9 @@
       "tier": "native",
       "phase": "authoring",
       "license": "MIT",
-      "treeSha256": "5c89d26998fc826af5b9ac03cfe9b431584ab99a27dc70dd8146b553e992c03e",
+      "treeSha256": "8ae463cd3431099a9746d715845f2439d96cb5d3244206c4671bf96ec58ea6a7",
       "files": 6,
-      "bytes": 20851,
+      "bytes": 20752,
       "version": "1.0.1"
     },
     {
@@ -222,9 +222,9 @@
       "tier": "native",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "a85fd8e9527aebeaa2ad6bc2181b99c4af2d8096f3a7fa0684cec8f53db018f8",
+      "treeSha256": "c368441e65cee7bc64a65e99e16f3c29c6c1dad97d7248ae1a51bc6344d9bdd3",
       "files": 7,
-      "bytes": 31773,
+      "bytes": 31658,
       "version": "1.0.1"
     },
     {
@@ -234,9 +234,9 @@
       "tier": "native",
       "phase": "review",
       "license": "MIT",
-      "treeSha256": "3bb461f7a4669dde81061979d641bf365431399cc577c743c4f71b9cee0c3b01",
+      "treeSha256": "8f8ba8c4407e6ec9435be284a15bb7f929171e83e864476a3e0112cee0baf8c1",
       "files": 5,
-      "bytes": 18001,
+      "bytes": 17902,
       "version": "1.1.1"
     },
     {
@@ -246,9 +246,9 @@
       "tier": "native",
       "phase": "review",
       "license": "MIT",
-      "treeSha256": "c37b4780214e1b0f1c27ca25b93f2bec6885aea54f2db05f019aeba3b672a3cf",
+      "treeSha256": "df1b83e14e8d69671080d1e43c5bc88efc7d45e695827013affe64be18433062",
       "files": 4,
-      "bytes": 20868,
+      "bytes": 20769,
       "version": "1.0.1"
     },
     {
@@ -258,9 +258,9 @@
       "tier": "native",
       "phase": "communication",
       "license": "MIT",
-      "treeSha256": "1a117eca1ccb87b0c1169e6f118e5e1666235533b0f36bdcd78d4ee5286ed308",
+      "treeSha256": "dbd9d739c4f301cd5b86904e8070958a65e17c5bccd3d9ae31362259b8782318",
       "files": 8,
-      "bytes": 36160,
+      "bytes": 36037,
       "version": "1.0.2"
     },
     {
@@ -270,9 +270,9 @@
       "tier": "native",
       "phase": "review",
       "license": "MIT",
-      "treeSha256": "3c8de8a084fcdab03627f77f6efee623dac2c7485d7c55751332506562174ef7",
+      "treeSha256": "15aa6285fd7994f69107c692c9d1f23887254b96bde589ae322aaf1f0d770892",
       "files": 4,
-      "bytes": 19296,
+      "bytes": 19197,
       "version": "1.0.1"
     },
     {
@@ -282,9 +282,9 @@
       "tier": "native",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "bf60626ea8a95ec87e01a24de6a0fe58e0478d6b06ff5a879224e8380b6a4e31",
+      "treeSha256": "1839e6cfc02c6b63a851c71634693b780305456426f98b938268a37d598962bc",
       "files": 3,
-      "bytes": 21620,
+      "bytes": 21547,
       "version": "1.1.0"
     },
     {
@@ -294,9 +294,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "f2e75b030e72755419c4181d7b7f50a6d6cf0f63bfd937c726a8b3a284f6ec1b",
+      "treeSha256": "ae4977b1e8c5d2074f5e5663bc9707e863b83fbe0b8be55b1b88c149129eac86",
       "files": 17,
-      "bytes": 141638,
+      "bytes": 141651,
       "version": "2.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -310,9 +310,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "d2d60b1e903e9e576d3f0a0fbc66492c94d5608ce102d89dc300073bdd4f8f39",
+      "treeSha256": "2192c88885bc5dafbe1190ec62a9efb96acb8292305953b8c070e70dc57e1b02",
       "files": 3,
-      "bytes": 21022,
+      "bytes": 20901,
       "version": "1.0.0"
     },
     {
@@ -322,9 +322,9 @@
       "tier": "vendored",
       "phase": "review",
       "license": "MIT",
-      "treeSha256": "c63b3663106b761d00bdfd89d65a00ba82e4df9259dc31299c636a528d44ede1",
+      "treeSha256": "510ed352dfbb785af2929ac6b8471753a010814633b7c8ad113772d93cee79d6",
       "files": 24,
-      "bytes": 189585,
+      "bytes": 189600,
       "version": "2.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -338,9 +338,9 @@
       "tier": "vendored",
       "phase": "communication",
       "license": "MIT",
-      "treeSha256": "df0ad8c37bc95dfb8cbc7ed1353c9d48eead5869bb00b62fee2109582529ce60",
+      "treeSha256": "512746e3460e2dc847115774f70439aa2cded0a9628bd3524bbc7f690b67cfb6",
       "files": 21,
-      "bytes": 246228,
+      "bytes": 246243,
       "version": "2.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -354,9 +354,9 @@
       "tier": "vendored",
       "phase": "communication",
       "license": "MIT license",
-      "treeSha256": "68d1a4c6be126ccad156e139980172839a470c75aa36698ea62c32a59a4654d4",
+      "treeSha256": "82ddde24e3bab5c4964e3992ac45a9562556366e7a466e3cec53e38e266b595e",
       "files": 16,
-      "bytes": 252582,
+      "bytes": 252597,
       "version": "1.3",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -370,9 +370,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT license",
-      "treeSha256": "d2bbb44d7e2dc3b16bd63f2cbbf5da32a6c98fdadddabb0f054e64de85c75685",
+      "treeSha256": "20812ac66e7edd0f974a14668f42904ed71b94c4d100b5eadb4d9765ebdcda87",
       "files": 4,
-      "bytes": 91042,
+      "bytes": 90795,
       "version": "1.5",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -386,9 +386,9 @@
       "tier": "vendored",
       "phase": "review",
       "license": "MIT",
-      "treeSha256": "27e77ad224685d9aa0e728b5a5162dd38542b65527e97b1b959f319e174e3be2",
+      "treeSha256": "69d28ba533b531b00161d6728f8bc546cb46a6951975cf14ec56e3f9a613f25c",
       "files": 19,
-      "bytes": 157887,
+      "bytes": 157902,
       "version": "2.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -402,9 +402,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT",
-      "treeSha256": "683ced0df12451990b8011be6bc1e551af5e1e08f22b65d3ee353cceaa226a86",
+      "treeSha256": "b06126608f382b4eb1288da246e41b630bc418d6e0bae5142d70c7498d0234c3",
       "files": 10,
-      "bytes": 129843,
+      "bytes": 129856,
       "version": "1.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -418,9 +418,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT license",
-      "treeSha256": "bcefd0a3d8256711f322adae20c6ae8ef7287b23c8223e46eeee089a44b6b86e",
+      "treeSha256": "b2b79850307d32a45ef19ddb8ef52cdbf1c11b5dcfa4156909403fe8bb5acdfc",
       "files": 8,
-      "bytes": 107364,
+      "bytes": 107379,
       "version": "1.3",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -434,9 +434,9 @@
       "tier": "vendored",
       "phase": "figures",
       "license": "MIT license",
-      "treeSha256": "03018e0e823ab74d5e72e0e6926738e5376c1877c1fc64a21d4a95b66d04c299",
+      "treeSha256": "35bcfe1c1964e229e84e99d972aa08b0eeeb6ba4d042663a2928a5d83fbde465",
       "files": 4,
-      "bytes": 49196,
+      "bytes": 49067,
       "version": "1.7",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -450,9 +450,9 @@
       "tier": "vendored",
       "phase": "communication",
       "license": "MIT license",
-      "treeSha256": "3d8c0433e50510e558f0bc8831fe830d3f5cc576a0ba5916e0aec35ed8bec68f",
+      "treeSha256": "3768089047f10ad754d5d222f9336b673a10c4dbf217d76241340cc96177da8b",
       "files": 20,
-      "bytes": 295851,
+      "bytes": 295722,
       "version": "1.8",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -466,9 +466,9 @@
       "tier": "vendored",
       "phase": "figures",
       "license": "MIT",
-      "treeSha256": "de0b1ec1e6c281049b75928a989469bad12a44b2a3ae14ab7577a6a9c3e2ac51",
+      "treeSha256": "be2985b6a443ac3dc69fcb849729f63f4871360eb628e68067b7f339a5fc3a8b",
       "files": 18,
-      "bytes": 191255,
+      "bytes": 191270,
       "version": "1.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -482,9 +482,9 @@
       "tier": "vendored",
       "phase": "authoring",
       "license": "MIT",
-      "treeSha256": "9cf6560519662adb6cfb2c970110bf1dba10ec60ea1700b3b56b556db455f25f",
+      "treeSha256": "827476a82fe10278f605f02f950308a620c055379dc6e9eef78491438946efa5",
       "files": 31,
-      "bytes": 173665,
+      "bytes": 173680,
       "version": "2.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -498,9 +498,9 @@
       "tier": "vendored",
       "phase": "authoring",
       "license": "MIT license",
-      "treeSha256": "5d75363f100b32b15843a33e35697489ce3b6e8da49117efded36f53dcceb790",
+      "treeSha256": "eb1cc88e5429368c209b6ce8972dbfefc06216d2dbb64197fbafbd445c47a465",
       "files": 7,
-      "bytes": 118115,
+      "bytes": 118130,
       "version": "1.2",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -514,9 +514,9 @@
       "tier": "vendored",
       "phase": "authoring",
       "license": "MIT license",
-      "treeSha256": "d65f7891dd1f0c04cdf0a4b0edf0619fa6462ede3b8166fa78e5899e3aa668db",
+      "treeSha256": "34f3f731cedd78d161e7b27d404e517a470476f35147639afc02ba0af47e8c95",
       "files": 6,
-      "bytes": 53440,
+      "bytes": 53455,
       "version": "1.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -530,9 +530,9 @@
       "tier": "native",
       "phase": "tooling",
       "license": "MIT",
-      "treeSha256": "703ce2b02ed35ba37d450ba96544bdadbdc4b2a7cfb28830da2726c84548d1a2",
+      "treeSha256": "caa473d0a61c34a5802713375ead6d3e70300241a51932593a91f1aa96dfde1f",
       "files": 4,
-      "bytes": 17447,
+      "bytes": 17358,
       "version": "1.0.0"
     },
     {
@@ -542,9 +542,9 @@
       "tier": "vendored",
       "phase": "authoring",
       "license": "MIT license",
-      "treeSha256": "b95ff6ead1dccc34337af43a934d77827f59fb444c325c224d0d82accb74a84a",
+      "treeSha256": "42b09ebc2e461a20cf94a8238593b9b272d87674b510c1b3cb926ae211af7203",
       "files": 31,
-      "bytes": 404939,
+      "bytes": 404954,
       "version": "1.3.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",

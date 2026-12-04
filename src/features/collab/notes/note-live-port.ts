@@ -17,7 +17,14 @@ import { collabPresenceLeave, collabPresenceSet } from "@/lib/tauri-collab";
 import type { CollabProjectRole } from "@/lib/tauri";
 import { settledWithin } from "../live/live-sessions";
 import { type LivePeer, useCollabLiveStore } from "../live/live-store";
-import { createPresencePublisher, inOrder, type PresencePublisher, peerCursors } from "../live/presence";
+import {
+  createPresencePublisher,
+  inOrder,
+  type PresencePublisher,
+  peerCursors,
+  type SpotTracker,
+  trackSpots,
+} from "../live/presence";
 import { RemoteDocumentSession, type RemoteSessionTransport } from "../live/remote-session";
 import { collabSessionTransport } from "../live/transport";
 import { canEditProjectRole } from "../roles";
@@ -125,7 +132,13 @@ export function peerCaretsFor(peers: Readonly<Record<string, LivePeer>>, path: s
   return peerCursors(peers, path).sort((left, right) => left.id.localeCompare(right.id));
 }
 
-function presenceFor(noteId: string, path: string, editor: NoteLiveEditor, send: NotePresenceSender) {
+function presenceFor(
+  noteId: string,
+  path: string,
+  editor: NoteLiveEditor,
+  send: NotePresenceSender,
+  spots: SpotTracker,
+) {
   const key = bindingKey(noteId, path);
   const queue = inOrder("live note presence");
   let publisher: PresencePublisher | null = null;
@@ -151,7 +164,11 @@ function presenceFor(noteId: string, path: string, editor: NoteLiveEditor, send:
   const unknownName = () => i18n.t(($) => $.notes.live.someone);
   const marks = () => {
     const state = useCollabLiveStore.getState();
-    return state.projectId === noteId ? peerMarksFor(state.peers, path, editor.blockAt, unknownName()) : [];
+    if (state.projectId !== noteId) return [];
+    const placed = Object.fromEntries(
+      Object.entries(state.peers).map(([id, peer]) => [id, { ...peer, cursor: spots.spotOf(id)?.head ?? peer.cursor }]),
+    );
+    return peerMarksFor(placed, path, editor.blockAt, unknownName());
   };
   let applied = 0;
   const reports = new Map<string, { head: number; anchor: number; applied: number }>();
@@ -161,22 +178,29 @@ function presenceFor(noteId: string, path: string, editor: NoteLiveEditor, send:
     if (remoteEdit) applied += 1;
     const replace = new Set<string>();
     const present = new Set<string>();
-    for (const caret of carets) {
+    const shown = carets.map((caret) => {
       present.add(caret.id);
       const seen = reports.get(caret.id);
-      if (seen?.head !== caret.head || seen.anchor !== caret.anchor) {
+      const moved = seen?.head !== caret.head || seen.anchor !== caret.anchor;
+      if (moved && seen && spots.lagsBehind(caret.id, caret)) return { ...caret, head: seen.head, anchor: seen.anchor };
+      if (moved) {
         reports.set(caret.id, { head: caret.head, anchor: caret.anchor, applied });
+        spots.place(caret.id, caret);
       } else if (remoteEdit && seen.applied === applied - 1) {
         replace.add(caret.id);
         reports.set(caret.id, { ...seen, applied: Number.NaN });
+        spots.place(caret.id, caret);
       }
-    }
+      return caret;
+    });
     for (const id of reports.keys()) {
-      if (!present.has(id)) reports.delete(id);
+      if (present.has(id)) continue;
+      reports.delete(id);
+      spots.forget(id);
     }
     editor.batch(() => {
       editor.setPeerMarks(marks());
-      editor.setPeerCarets(carets, replace);
+      editor.setPeerCarets(shown, replace);
     });
   };
   let deferred: ReturnType<typeof setTimeout> | null = null;
@@ -201,6 +225,7 @@ function presenceFor(noteId: string, path: string, editor: NoteLiveEditor, send:
     refresh,
     dispose: (leave: boolean) => {
       publisher?.dispose();
+      spots.stop();
       stopCaret();
       if (deferred !== null) clearTimeout(deferred);
       unsubscribe();
@@ -306,6 +331,7 @@ export function bindNoteLive(request: NoteLiveBindRequest, deps: NoteLiveDeps = 
     if (phase === "detached" || (shared && phase === "closed")) end("dropped");
     else if (phase === "open") request.onOpen?.();
   });
+  const spots = trackSpots(session);
   const binding = new NoteLiveBinding({
     session: shared ? liveView(shared, writable) : session,
     editor: surface,
@@ -332,7 +358,7 @@ export function bindNoteLive(request: NoteLiveBindRequest, deps: NoteLiveDeps = 
     target: () => (ended ? null : (editor.commentTarget?.() ?? null)),
     reveal: (threadId) => !ended && (editor.revealComment?.(threadId) ?? false),
   });
-  const presence = presenceFor(noteId, path, editor, deps.presence ?? tauriPresence);
+  const presence = presenceFor(noteId, path, editor, deps.presence ?? tauriPresence, spots);
   refreshMarks = presence.refresh;
   if (shared) {
     if (shared.phase === "open") request.onOpen?.();

@@ -7,24 +7,9 @@ allowed-tools: read_file write_file create_file replace_in_file rename_file list
 metadata:
   version: "1.0.1"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: authoring
-    tools:
-      - read_file
-      - write_file
-      - create_file
-      - replace_in_file
-      - list_files
-      - project_map
-      - set_main_doc
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_pdf_pages
-      - update_todos
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: authoring
+  oleafly-tools: read_file write_file create_file replace_in_file list_files project_map set_main_doc compile get_log get_pdf_text verify_pdf_pages update_todos load_skill read_skill_file
 ---
 
 # Manuscript scaffold

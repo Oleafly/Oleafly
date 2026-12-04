@@ -1,5 +1,48 @@
+import { ChangeSet } from "@codemirror/state";
+import { type DocumentSession, type RemoteChange, subscribeEdits } from "@oleafly/editor/document-session";
 import { logError } from "@/lib/log";
+import { lagsBehind, type LoggedChange, logChange, mapSpot, type Spot } from "./late-spots";
 import type { LivePeer } from "./live-store";
+
+export interface SpotTracker {
+  place(id: string, spot: Spot): void;
+  spotOf(id: string): Spot | undefined;
+  lagsBehind(id: string, report: Spot): boolean;
+  forget(id: string): void;
+  stop(): void;
+}
+
+export function trackSpots(session: Pick<DocumentSession, "subscribe" | "subscribeLocal" | "text">): SpotTracker {
+  let recent: readonly LoggedChange[] = [];
+  const shown = new Map<string, Spot>();
+  const record = ({ edits }: RemoteChange, remote: boolean) => {
+    try {
+      const grown = edits.reduce((total, edit) => total + edit.insert.length - (edit.to - edit.from), 0);
+      const changes = ChangeSet.of(edits, session.text().length - grown);
+      recent = logChange(recent, changes, Date.now(), remote);
+      for (const [id, spot] of shown) shown.set(id, mapSpot(spot, changes, remote));
+    } catch (error) {
+      recent = [];
+      shown.clear();
+      void logError("collab caret tracking", error);
+    }
+  };
+  const stop = subscribeEdits(
+    session,
+    (change) => record(change, true),
+    (change) => record(change, false),
+  );
+  return {
+    place: (id, spot) => shown.set(id, spot),
+    spotOf: (id) => shown.get(id),
+    lagsBehind: (id, report) => {
+      const spot = shown.get(id);
+      return spot !== undefined && lagsBehind(report, spot, recent, Date.now());
+    },
+    forget: (id) => shown.delete(id),
+    stop,
+  };
+}
 
 export interface Presence {
   path: string | null;
@@ -35,14 +78,17 @@ export function createPresencePublisher(
   let timer: ReturnType<typeof setTimeout> | null = null;
   let disposed = false;
   let announce: ReturnType<typeof setTimeout> | null = null;
-  const keepAlive = setInterval(() => {
-    if (!disposed && lastSent !== null) send(lastSent);
-  }, PRESENCE_KEEP_ALIVE_MS);
+  const resend = () => {
+    if (disposed || lastSent === null) return;
+    lastSent = read() ?? lastSent;
+    send(lastSent);
+  };
+  const keepAlive = setInterval(resend, PRESENCE_KEEP_ALIVE_MS);
   const onPeerJoined = () => {
     if (disposed || lastSent === null || announce !== null) return;
     announce = setTimeout(() => {
       announce = null;
-      if (!disposed && lastSent !== null) send(lastSent);
+      resend();
     }, Math.floor(Math.random() * PRESENCE_ANNOUNCE_JITTER_MS));
   };
   peerJoinedListeners.add(onPeerJoined);

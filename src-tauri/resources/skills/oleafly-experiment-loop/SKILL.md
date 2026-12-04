@@ -6,26 +6,10 @@ compatibility: Made for Oleafly research tasks, which provide start_run, wait_ru
 allowed-tools: start_run wait_runs run_status read_run_log cancel_run ledger_append results_table read_file write_file list_files search_project update_todos get_todos remember_note compile
 metadata:
   version: "1.0.0"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: research
-    tools:
-      - start_run
-      - wait_runs
-      - run_status
-      - read_run_log
-      - cancel_run
-      - ledger_append
-      - results_table
-      - read_file
-      - write_file
-      - list_files
-      - search_project
-      - update_todos
-      - get_todos
-      - remember_note
-      - compile
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: research
+  oleafly-tools: start_run wait_runs run_status read_run_log cancel_run ledger_append results_table read_file write_file list_files search_project update_todos get_todos remember_note compile
 ---
 
 # Oleafly Experiment Loop
