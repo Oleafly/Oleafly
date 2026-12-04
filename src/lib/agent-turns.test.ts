@@ -1,5 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { turnChangesFrom } from "./agent-turns";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+
+import { invoke } from "@tauri-apps/api/core";
+import { agentTurnRedoUnits, agentTurnRevertUnits, turnChangesFrom } from "./agent-turns";
+
+describe("changes inside a file", () => {
+  it("asks the backend to undo or redo the named changes of one file", async () => {
+    vi.mocked(invoke).mockResolvedValue({ done: ["a1"], skipped: [], projectState: {} });
+    await agentTurnRevertUnits("paper", "snap", 2, ["a1"], 9);
+    await agentTurnRedoUnits("paper", "snap", 2, ["b2"], 10);
+    expect(vi.mocked(invoke).mock.calls).toEqual([
+      ["agent_turn_revert_units", { projectId: "paper", snapshotId: "snap", index: 2, ids: ["a1"], expectedGeneration: 9 }],
+      ["agent_turn_redo_units", { projectId: "paper", snapshotId: "snap", index: 2, ids: ["b2"], expectedGeneration: 10 }],
+    ]);
+  });
+});
 
 describe("turnChangesFrom", () => {
   it("reads the turn_changes event payload the runtime emits", () => {

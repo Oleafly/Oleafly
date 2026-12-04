@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { EditorState } from "@codemirror/state";
+import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
-import { getChunks, unifiedMergeView } from "@codemirror/merge";
+import { type DiffConfig, getChunks, unifiedMergeView } from "@codemirror/merge";
 import { scrollEditorPositionLocally } from "@oleafly/editor";
 import { editorTheme } from "../cm/theme";
 import { languageForPath } from "../cm/languages";
@@ -11,6 +11,12 @@ import { MERGE_DIFF_CONFIG } from "./diff-config";
 
 const MAX = 400_000;
 
+export interface DiffSetup {
+  diffConfig: DiffConfig;
+  extension: Extension;
+  mounted(view: EditorView | null): void;
+}
+
 export function InlineDiffPreview({
   path,
   oldText,
@@ -18,6 +24,7 @@ export function InlineDiffPreview({
   className,
   scrollToLine,
   ariaLabel,
+  setup,
 }: Readonly<{
   path: string;
   oldText: string;
@@ -25,6 +32,7 @@ export function InlineDiffPreview({
   className?: string;
   scrollToLine?: number;
   ariaLabel?: string;
+  setup?: DiffSetup;
 }>) {
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +53,8 @@ export function InlineDiffPreview({
     const view = new EditorView({
       doc: newText,
       extensions: [
-        unifiedMergeView({ original: oldText, mergeControls: false, diffConfig: MERGE_DIFF_CONFIG }),
+        unifiedMergeView({ original: oldText, mergeControls: false, diffConfig: setup?.diffConfig ?? MERGE_DIFF_CONFIG }),
+        setup?.extension ?? [],
         lineNumbers(),
         editorTheme(),
         ...(lang ? [lang] : []),
@@ -70,6 +79,7 @@ export function InlineDiffPreview({
       view.scrollDOM.tabIndex = 0;
       view.scrollDOM.setAttribute("aria-label", ariaLabel);
     }
+    setup?.mounted(view);
 
     const scrollToChange = () => {
       const chunks = getChunks(view.state)?.chunks;
@@ -99,10 +109,11 @@ export function InlineDiffPreview({
 
     return () => {
       cancelAnimationFrame(frame);
+      setup?.mounted(null);
       view.destroy();
       host.innerHTML = "";
     };
-  }, [path, oldText, newText, scrollToLine, ariaLabel]);
+  }, [path, oldText, newText, scrollToLine, ariaLabel, setup]);
 
   return (
     <div

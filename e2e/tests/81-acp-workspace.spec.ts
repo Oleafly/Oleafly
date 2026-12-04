@@ -421,6 +421,48 @@ test("an agent's edit shows as a turn change that can be reviewed, undone and re
   });
 });
 
+test("one change inside a file is undone and redone on its own while PDF review is on", async ({ tauriPage }) => {
+  test.setTimeout(180_000);
+  await withAgent(tauriPage, false, async (fixture) => {
+    const assistant = tauriPage.locator(assistantSelector);
+    const line = `Alpha beta gamma delta epsilon zeta eta theta ${fixture.run}`;
+    await sendPrompt(tauriPage, `edit main.tex ${line}`);
+    await expect(assistant).toContainText("ACP fixture edited main.tex", { timeout: 30_000 });
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", line, true), 20_000);
+    await tauriPage.evaluate(`import("/src/store/settings.ts").then(({ useSettingsStore }) => {
+      useSettingsStore.getState().setPdfReview(true);
+      return true;
+    })`);
+
+    await sendPrompt(tauriPage, "swap main.tex beta=BETA theta=THETA");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma", true), 20_000);
+    const card = `[...document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="turn-changes"]`)})].at(-1)`;
+    const button = (label: string) => `[...((${card})?.querySelectorAll("button") ?? [])].find((entry) => (entry.getAttribute("aria-label") ?? entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
+    const press = async (label: string) => {
+      await tauriPage.waitForFunction(`(() => { const control = ${button(label)}; return !!control && !control.disabled; })()`, 20_000);
+      await tauriPage.evaluate(`(() => { (${button(label)}).click(); return true; })()`);
+    };
+    await tauriPage.waitForFunction(`(${card})?.textContent?.includes("Changed 1 file") === true`, 30_000);
+    await press("Review");
+    await press("main.tex");
+
+    await press("Undo change 1,");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha beta gamma delta epsilon zeta eta THETA", true), 20_000);
+    await tauriPage.waitForFunction(`(${card})?.textContent?.includes("Partly undone") === true`, 20_000);
+    await tauriPage.waitForFunction(`!!(${button("Redo change 1,")})`, 20_000);
+
+    await press("Undo main.tex");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", line, true), 20_000);
+    await press("Redo main.tex");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta THETA", true), 20_000);
+
+    await press("Undo change 2,");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta theta", true), 20_000);
+    await press("Redo change 2,");
+    await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma delta epsilon zeta eta THETA", true), 20_000);
+  });
+});
+
 test("a long agent name never pushes the assistant panel sideways", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await withAgent(tauriPage, false, async (fixture) => {

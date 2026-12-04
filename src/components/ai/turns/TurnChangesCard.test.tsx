@@ -2,25 +2,49 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TurnChange, TurnChanges, TurnFilePreview, TurnRevertResult } from "@/lib/agent-turns";
-
+import type { ComponentProps } from "react";
 vi.mock("@/lib/agent-turns", async (original) => ({
   ...(await original<typeof import("@/lib/agent-turns")>()),
   agentTurnStatus: vi.fn(),
   agentTurnPreview: vi.fn(),
   agentTurnRevert: vi.fn(),
   agentTurnRedo: vi.fn(),
+  agentTurnRevertUnits: vi.fn(),
+  agentTurnRedoUnits: vi.fn(),
 }));
-vi.mock("@/components/editor/diff/InlineDiffPreview", () => ({
-  InlineDiffPreview: ({ path, oldText, newText, ariaLabel }: { path: string; oldText: string; newText: string; ariaLabel?: string }) => (
-    <section data-testid="inline-diff" data-path={path} aria-label={ariaLabel}>{`${oldText} -> ${newText}`}</section>
-  ),
-}));
+vi.mock("@/components/editor/cm/theme", () => ({ editorTheme: () => [] }));
+vi.mock("@/components/editor/diff/InlineDiffPreview", async (original) => {
+  const actual = await original<typeof import("@/components/editor/diff/InlineDiffPreview")>();
+  return {
+    InlineDiffPreview: (props: ComponentProps<typeof actual.InlineDiffPreview>) =>
+      props.setup ? (
+        <actual.InlineDiffPreview {...props} />
+      ) : (
+        <section data-testid="inline-diff" data-path={props.path} aria-label={props.ariaLabel}>
+          {`${props.oldText} -> ${props.newText}`}
+        </section>
+      ),
+  };
+});
 
-import { agentTurnPreview, agentTurnRedo, agentTurnRevert, agentTurnStatus } from "@/lib/agent-turns";
+import {
+  agentTurnPreview,
+  agentTurnRedo,
+  agentTurnRedoUnits,
+  agentTurnRevert,
+  agentTurnRevertUnits,
+  agentTurnStatus,
+  type TurnChange,
+  type TurnChanges,
+  type TurnFilePreview,
+  type TurnRevertResult,
+  type TurnUnit,
+  type TurnUnitsResult,
+} from "@/lib/agent-turns";
 import type { ProjectStateChanged } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
+import { useSettingsStore } from "@/store/settings";
 import { beginChatRun, endChatRun } from "@/components/ai/chat-run-registry";
 import { deferred, initTestI18n, session } from "@/components/ai/acp/tests/ui-fixtures";
 import { useTurnReviewStore } from "./turn-review-store";
@@ -53,7 +77,18 @@ function changes(overrides: Partial<TurnChanges> = {}): TurnChanges {
 }
 
 function preview(index: number, path: string, overrides: Partial<TurnFilePreview> = {}): TurnFilePreview {
-  return { index, path, change: "modified", before: "old text", after: "new text", binary: false, tooLarge: false, state: "applied", ...overrides };
+  return {
+    index,
+    path,
+    change: "modified",
+    before: "old text",
+    after: "new text",
+    binary: false,
+    tooLarge: false,
+    state: "applied",
+    units: [],
+    ...overrides,
+  };
 }
 
 function result(reverted: number[], skipped: TurnRevertResult["skipped"] = []): TurnRevertResult {
@@ -64,6 +99,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   useTurnReviewStore.getState().reset();
   useAcpSessionsStore.setState({ sessions: {} });
+  useSettingsStore.setState({ pdfReview: false });
   vi.mocked(agentTurnStatus).mockResolvedValue({ expired: false, files: [] });
   mutation.mockImplementation(async (_projectId: string, action: (generation: number) => Promise<unknown>) => action(7));
   useFilesStore.setState({ runExternalProjectMutation: mutation as never });
@@ -474,6 +510,148 @@ describe("TurnChangesCard edge states", () => {
     const undo = within(card()).getByRole("button", { name: "Undo main.tex" });
     expect(undo).toBeDisabled();
     expect(undo).toHaveAttribute("title", "Undo is available when the agent finishes.");
+  });
+});
+
+describe("Changes inside a file", () => {
+  const BEFORE = "alpha beta gamma delta\n";
+  const AFTER = "ALPHA beta GAMMA DELTA\n";
+  const UNITS: TurnUnit[] = [
+    { id: "u1", kind: "text", fromA: 0, toA: 5, fromB: 0, toB: 5, line: 1, state: "applied" },
+    { id: "u2", kind: "text", fromA: 11, toA: 16, fromB: 11, toB: 16, line: 1, state: "undone" },
+    { id: "u3", kind: "text", fromA: 17, toA: 22, fromB: 17, toB: 22, line: 1, state: "edited" },
+  ];
+  const withUnits = (overrides: Partial<TurnFilePreview> = {}) =>
+    preview(0, "main.tex", { before: BEFORE, after: AFTER, units: UNITS, ...overrides });
+  const unitResult = (done: string[], skipped: TurnUnitsResult["skipped"] = []): TurnUnitsResult => ({
+    done,
+    skipped,
+    projectState: PROJECT_STATE,
+  });
+  const UNDO_FIRST = "Undo change 1, on line 1 of main.tex";
+  const REDO_SECOND = "Redo change 2, on line 1 of main.tex";
+
+  async function openMain() {
+    await expand();
+    fireEvent.click(within(card()).getByRole("button", { name: "main.tex" }));
+  }
+
+  it("gives each change its own Undo or Redo while PDF review is on", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());
+    vi.mocked(agentTurnRevertUnits).mockResolvedValue(unitResult(["u1"]));
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+
+    const undo = await within(card()).findByRole("button", { name: UNDO_FIRST });
+    expect(undo).toHaveTextContent("Undo");
+    expect(within(card()).getByRole("button", { name: REDO_SECOND })).toHaveTextContent("Redo");
+    expect(card().querySelector(".cm-change-undone")?.textContent).toBe("GAMMA");
+    const edited = within(card()).getByText("Change 3, on line 1 of main.tex, was edited after this turn").parentElement;
+    expect(edited).toHaveTextContent("Edited");
+    expect(edited).toHaveAttribute("title", "Changed after this turn");
+
+    fireEvent.click(undo);
+    await waitFor(() => expect(agentTurnRevertUnits).toHaveBeenCalledWith("paper", "snap-1", 0, ["u1"], 7));
+    expect(mutation).toHaveBeenCalledWith("paper", expect.any(Function));
+    await waitFor(() => expect(within(card()).getByRole("status")).toHaveTextContent("Undid 1 change."));
+    expect(agentTurnPreview).toHaveBeenCalledTimes(2);
+  });
+
+  it("redoes a change and says when it was edited in the meantime", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());
+    vi.mocked(agentTurnRedoUnits)
+      .mockResolvedValueOnce(unitResult(["u2"]))
+      .mockResolvedValueOnce(unitResult([], [{ id: "u2", reason: "edited" }]));
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+
+    fireEvent.click(await within(card()).findByRole("button", { name: REDO_SECOND }));
+    await waitFor(() => expect(agentTurnRedoUnits).toHaveBeenCalledWith("paper", "snap-1", 0, ["u2"], 7));
+    await waitFor(() => expect(within(card()).getByRole("status")).toHaveTextContent("Redid 1 change."));
+    await waitFor(() => expect(within(card()).getByRole("button", { name: REDO_SECOND })).toBeEnabled());
+    fireEvent.click(within(card()).getByRole("button", { name: REDO_SECOND }));
+    await waitFor(() =>
+      expect(within(card()).getByRole("status")).toHaveTextContent(
+        "That change was edited after this turn, so Oleafly left it alone.",
+      ),
+    );
+  });
+
+  it("marks the change being undone busy and holds every other action", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    const pending = deferred<TurnUnitsResult>();
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());
+    vi.mocked(agentTurnRevertUnits).mockReturnValue(pending.promise);
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+    const undo = await within(card()).findByRole("button", { name: UNDO_FIRST });
+
+    fireEvent.click(undo);
+    await waitFor(() => expect(within(card()).getByRole("button", { name: UNDO_FIRST })).toHaveAttribute("aria-busy", "true"));
+    expect(within(card()).getByRole("button", { name: UNDO_FIRST })).toBeEnabled();
+    expect(within(card()).getByRole("button", { name: REDO_SECOND })).toBeDisabled();
+    expect(within(card()).getByRole("button", { name: "Undo all" })).toBeDisabled();
+    expect(within(card()).getByRole("button", { name: "Undo main.tex" })).toBeDisabled();
+    fireEvent.click(within(card()).getByRole("button", { name: UNDO_FIRST }));
+    pending.resolve(unitResult(["u1"]));
+    await waitFor(() => expect(within(card()).getByRole("button", { name: UNDO_FIRST })).not.toHaveAttribute("aria-busy"));
+    expect(agentTurnRevertUnits).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the plain diff while PDF review is off, for committed files and for files without changes listed", async () => {
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());
+    const { unmount } = render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+    expect(await within(card()).findByTestId("inline-diff")).toHaveTextContent(`${BEFORE.trim()} -> ${AFTER.trim()}`);
+    unmount();
+    useTurnReviewStore.getState().reset();
+
+    useSettingsStore.setState({ pdfReview: true });
+    const second = render(
+      <TurnChangesCard projectId="paper" changes={{ ...changes(), committed: { "main.tex": "abc1234def" } }} />,
+    );
+    await openMain();
+    expect(await within(card()).findByTestId("inline-diff")).toBeInTheDocument();
+    second.unmount();
+    useTurnReviewStore.getState().reset();
+
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits({ units: [] }));
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+    expect(await within(card()).findByTestId("inline-diff")).toBeInTheDocument();
+  });
+
+  it("asks the user to wait on each change while the agent is still running", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    useAcpSessionsStore.setState({ sessions: { live: session("live", { projectId: "paper", status: "running" }) } });
+    vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+
+    const undo = await within(card()).findByRole("button", { name: UNDO_FIRST });
+    expect(undo).toBeDisabled();
+    expect(undo).toHaveAttribute("title", "Undo is available when the agent finishes.");
+  });
+
+  it("shows a partly undone file with Undo, and Undo all takes the rest", async () => {
+    vi.mocked(agentTurnStatus).mockResolvedValue({
+      expired: false,
+      files: [
+        { index: 0, state: "partial" },
+        { index: 1, state: "applied" },
+      ],
+    });
+    vi.mocked(agentTurnRevert).mockResolvedValue(result([0, 1]));
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await expand();
+    const row = within(card()).getAllByRole("listitem")[0];
+    await waitFor(() => expect(row).toHaveTextContent("Partly undone"));
+    expect(within(row).getByRole("button", { name: "Undo main.tex" })).toBeEnabled();
+
+    fireEvent.click(within(card()).getByRole("button", { name: "Undo all" }));
+    await waitFor(() => expect(agentTurnRevert).toHaveBeenCalledWith("paper", "snap-1", null, 7));
   });
 });
 

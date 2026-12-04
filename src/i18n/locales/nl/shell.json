@@ -1062,7 +1062,7 @@
         "saveFailed": "De schakelaar voor PhiTeX kon niet worden opgeslagen. Probeer het opnieuw."
       },
       "pdfReview": {
-        "description": "Annoteer de gecompileerde PDF: selecteer tekst of sleep een kader om een vergelijking of figuur en schrijf een opmerking. Stuur je annotaties naar de assistent, samen met de bronregels waar ze naar wijzen. Annotaties blijven op deze computer. Standaard uit zolang de functie in bèta is.",
+        "description": "Annoteer de gecompileerde PDF: selecteer tekst of sleep een kader om een vergelijking of figuur en schrijf een opmerking. Stuur je annotaties naar de assistent, samen met de bronregels waar ze naar wijzen. Annotaties blijven op deze computer. In de lijst Bekijken van de assistent kun je ook één wijziging in een bestand ongedaan maken of opnieuw toepassen. Standaard uit zolang de functie in bèta is.",
         "label": "PDF-review"
       },
       "researchTasks": {

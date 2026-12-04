@@ -1062,7 +1062,7 @@
         "saveFailed": "PhiTeX anahtarı kaydedilemedi. Yeniden deneyin."
       },
       "pdfReview": {
-        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
+        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın İncele listesinde bir dosyadaki tek bir değişikliği de geri alabilir veya yineleyebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
         "label": "PDF incelemesi"
       },
       "researchTasks": {

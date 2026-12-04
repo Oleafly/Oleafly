@@ -1062,7 +1062,7 @@
         "saveFailed": "PhiTeX-kytkintä ei voitu tallentaa. Yritä uudelleen."
       },
       "pdfReview": {
-        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
+        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Avustajan Tarkista-luettelossa voit myös kumota tai tehdä uudelleen yksittäisen muutoksen tiedoston sisällä. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
         "label": "PDF-tarkastus"
       },
       "researchTasks": {

@@ -1,18 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TurnFilePreview, TurnRevertResult, TurnStatus } from "@/lib/agent-turns";
-
 vi.mock("@/lib/agent-turns", async (original) => ({
   ...(await original<typeof import("@/lib/agent-turns")>()),
   agentTurnStatus: vi.fn(),
   agentTurnPreview: vi.fn(),
   agentTurnRevert: vi.fn(),
   agentTurnRedo: vi.fn(),
+  agentTurnRevertUnits: vi.fn(),
+  agentTurnRedoUnits: vi.fn(),
 }));
 
-import { agentTurnPreview, agentTurnRedo, agentTurnRevert, agentTurnStatus } from "@/lib/agent-turns";
+import {
+  agentTurnPreview,
+  agentTurnRedo,
+  agentTurnRedoUnits,
+  agentTurnRevert,
+  agentTurnRevertUnits,
+  agentTurnStatus,
+  type TurnFilePreview,
+  type TurnRevertResult,
+  type TurnStatus,
+  type TurnUnitsResult,
+} from "@/lib/agent-turns";
 import type { ProjectStateChanged } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
-import { EMPTY_TURN_REVIEW, useTurnReviewStore } from "./turn-review-store";
+import { changeKey, EMPTY_TURN_REVIEW, useTurnReviewStore } from "./turn-review-store";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -25,7 +36,17 @@ function deferred<T>() {
 }
 
 function preview(index: number): TurnFilePreview {
-  return { index, path: `f${index}.tex`, change: "modified", before: "a", after: "b", binary: false, tooLarge: false, state: "applied" };
+  return {
+    index,
+    path: `f${index}.tex`,
+    change: "modified",
+    before: "a",
+    after: "b",
+    binary: false,
+    tooLarge: false,
+    state: "applied",
+    units: [],
+  };
 }
 
 function review(snapshotId = "snap") {
@@ -166,5 +187,93 @@ describe("turn review actions", () => {
       outcome: { action: "redo", done: 1, edited: true, failedWrites: false, failed: false },
     });
     expect(agentTurnStatus).toHaveBeenCalledWith("paper", "snap");
+  });
+});
+
+describe("turn review changes inside a file", () => {
+  const units = (done: string[], skipped: TurnUnitsResult["skipped"] = []): TurnUnitsResult => ({
+    done,
+    skipped,
+    projectState: STATE,
+  });
+
+  it("undoes one change, reports it, and reloads the open diff and the file states", async () => {
+    vi.mocked(agentTurnPreview).mockResolvedValueOnce(preview(0)).mockResolvedValueOnce({ ...preview(0), state: "partial" });
+    vi.mocked(agentTurnRevertUnits).mockResolvedValue(units(["a1"]));
+    vi.mocked(agentTurnStatus).mockResolvedValue({ expired: false, files: [{ index: 0, state: "partial" }] });
+    const store = useTurnReviewStore.getState();
+    await store.togglePreview("paper", "snap", 0);
+
+    await store.runChange("paper", "snap", "undo", 0, "a1");
+
+    expect(agentTurnRevertUnits).toHaveBeenCalledExactlyOnceWith("paper", "snap", 0, ["a1"], 3);
+    expect(review()).toMatchObject({
+      pending: null,
+      states: { 0: "partial" },
+      outcome: { action: "undo", scope: "changes", done: 1, edited: false, failedWrites: false, failed: false },
+    });
+    expect(review().previews[0].state).toBe("partial");
+    expect(agentTurnPreview).toHaveBeenCalledTimes(2);
+  });
+
+  it("redoes a change and flags one that was edited or could not be written", async () => {
+    vi.mocked(agentTurnRedoUnits).mockResolvedValue(
+      units([], [{ id: "b2", reason: "edited" }, { id: "c3", reason: "write_failed" }]),
+    );
+
+    await useTurnReviewStore.getState().runChange("paper", "snap", "redo", 1, "b2");
+
+    expect(agentTurnRedoUnits).toHaveBeenCalledWith("paper", "snap", 1, ["b2"], 3);
+    expect(review().outcome).toEqual({
+      action: "redo",
+      scope: "changes",
+      done: 0,
+      edited: true,
+      failedWrites: true,
+      failed: false,
+    });
+  });
+
+  it("holds other actions while a change is being undone and reports a failure", async () => {
+    const pending = deferred<TurnUnitsResult>();
+    vi.mocked(agentTurnRevertUnits).mockReturnValueOnce(pending.promise);
+    const store = useTurnReviewStore.getState();
+
+    const first = store.runChange("paper", "snap", "undo", 0, "a1");
+    expect(review().pending).toBe(changeKey(0, "a1"));
+    await store.run("paper", "snap", "undo", null, "all");
+    await store.runChange("paper", "snap", "undo", 0, "b2");
+    pending.reject(new Error("disk full"));
+    await first;
+
+    expect(agentTurnRevert).not.toHaveBeenCalled();
+    expect(agentTurnRevertUnits).toHaveBeenCalledTimes(1);
+    expect(review()).toMatchObject({
+      pending: null,
+      outcome: { action: "undo", scope: "changes", done: 0, failed: true },
+    });
+  });
+
+  it("drops cached diffs after a file action and keeps the open one when it cannot reload", async () => {
+    vi.mocked(agentTurnPreview)
+      .mockResolvedValueOnce(preview(0))
+      .mockResolvedValueOnce(preview(1))
+      .mockRejectedValueOnce(new Error("gone"));
+    vi.mocked(agentTurnRevert).mockResolvedValue(result([0, 1]));
+    const store = useTurnReviewStore.getState();
+    await store.togglePreview("paper", "snap", 0);
+    await store.togglePreview("paper", "snap", 1);
+
+    await store.run("paper", "snap", "undo", null, "all");
+
+    expect(Object.keys(review().previews)).toEqual(["1"]);
+    expect(review().previews[1]).toEqual(preview(1));
+    expect(review().outcome).toMatchObject({ scope: "files", done: 2 });
+
+    await store.togglePreview("paper", "snap", 1);
+    vi.mocked(agentTurnPreview).mockClear();
+    await store.run("paper", "snap", "redo", null, "all");
+    expect(review().previews).toEqual({});
+    expect(agentTurnPreview).not.toHaveBeenCalled();
   });
 });

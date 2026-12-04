@@ -133,13 +133,18 @@ if (process.argv.includes("--child")) {
               ],
             },
           });
-        } else if (prompt.startsWith("edit ")) {
+        } else if (prompt.startsWith("edit ") || prompt.startsWith("swap ")) {
           // "edit <relative path> <line>" appends a line to a project file,
           // the way a CLI agent writes to disk with its own tools.
-          const [, relative, ...words] = prompt.split(" ");
+          const [command, relative, ...words] = prompt.split(" ");
           const target = join(projectRoot, relative);
           const before = existsSync(target) ? readFileSync(target, "utf8") : null;
-          const after = `${before ?? ""}${words.join(" ")}\n`;
+          const after = command === "edit"
+            ? `${before ?? ""}${words.join(" ")}\n`
+            : words.reduce((text, pair) => {
+              const [from, to] = pair.split("=");
+              return text.replace(from, to);
+            }, before ?? "");
           writeFileSync(target, after);
           const editId = `e2e-edit-${turn}`;
           update("tool_call", { toolCallId: editId, title: `Edit ${relative}`, kind: "edit", status: "in_progress", locations: [{ path: target }] });

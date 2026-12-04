@@ -90,6 +90,14 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
   lists each change with its own Undo and Redo, and Undo all or Redo all
   covers the whole turn. Oleafly keeps the pre-turn copy in its own data
   folder, never in your project.
+- With PDF review turned on in Settings > Experimentation, a file you open in
+  Review shows each change in its diff with its own Undo or Redo. In LaTeX a
+  change is a word or phrase of prose, a command with its arguments, a
+  formula, or a whole environment when its `\begin` or `\end` changed. In a
+  `.bib` file it's a whole entry, and in code it's a group of lines. A change
+  that was edited after the turn is marked Edited and left alone, and the
+  others still undo. A file with some changes undone shows Partly undone, and
+  its Undo, or Undo all, puts back the rest.
 - Deletes remain separately visible and can require an explicit confirmation.
 - Tool results are scoped to the project and are not an authorization to read
   unrelated local files.

@@ -1090,7 +1090,7 @@
         "saveFailed": "Přepínač PhiTeX se nepodařilo uložit. Zkuste to znovu."
       },
       "pdfReview": {
-        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
+        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. V seznamu Zkontrolovat u asistenta můžete také vrátit zpět nebo znovu provést jedinou změnu v souboru. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
         "label": "Revize PDF"
       },
       "researchTasks": {

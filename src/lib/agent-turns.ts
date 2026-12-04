@@ -25,8 +25,20 @@ export interface TurnChanges {
   unavailable: TurnUnavailable | null;
 }
 export interface TurnBegin { snapshotId: string | null; unavailable: TurnUnavailable | null }
-export type TurnFileState = "applied" | "undone" | "edited";
+export type TurnFileState = "applied" | "undone" | "partial" | "edited";
 export interface TurnStatus { expired: boolean; files: { index: number; state: TurnFileState }[] }
+export type TurnUnitKind = "text" | "lines" | "command" | "math" | "environment" | "entry";
+export type TurnUnitState = "applied" | "undone" | "edited";
+export interface TurnUnit {
+  id: string;
+  kind: TurnUnitKind;
+  fromA: number;
+  toA: number;
+  fromB: number;
+  toB: number;
+  line: number;
+  state: TurnUnitState;
+}
 export interface TurnFilePreview {
   index: number;
   path: string;
@@ -36,11 +48,17 @@ export interface TurnFilePreview {
   binary: boolean;
   tooLarge: boolean;
   state: TurnFileState;
+  units: TurnUnit[];
 }
 export type TurnRevertSkipReason = "edited" | "expired" | "write_failed";
 export interface TurnRevertResult {
   reverted: number[];
   skipped: { index: number; reason: TurnRevertSkipReason }[];
+  projectState: ProjectStateChanged;
+}
+export interface TurnUnitsResult {
+  done: string[];
+  skipped: { id: string; reason: TurnRevertSkipReason }[];
   projectState: ProjectStateChanged;
 }
 
@@ -54,6 +72,10 @@ export const agentTurnRevert = (projectId: string, snapshotId: string, indices: 
   invoke<TurnRevertResult>("agent_turn_revert", { projectId, snapshotId, indices, expectedGeneration });
 export const agentTurnRedo = (projectId: string, snapshotId: string, indices: number[] | null, expectedGeneration: number) =>
   invoke<TurnRevertResult>("agent_turn_redo", { projectId, snapshotId, indices, expectedGeneration });
+export const agentTurnRevertUnits = (projectId: string, snapshotId: string, index: number, ids: string[], expectedGeneration: number) =>
+  invoke<TurnUnitsResult>("agent_turn_revert_units", { projectId, snapshotId, index, ids, expectedGeneration });
+export const agentTurnRedoUnits = (projectId: string, snapshotId: string, index: number, ids: string[], expectedGeneration: number) =>
+  invoke<TurnUnitsResult>("agent_turn_redo_units", { projectId, snapshotId, index, ids, expectedGeneration });
 
 const UNAVAILABLE: readonly TurnUnavailable[] = ["too_large", "too_many_files", "timeout", "error"];
 const SKIP_REASONS: readonly TurnSkipReason[] = ["too_large", "symlink", "unreadable", "cloud_placeholder", "store_full"];
