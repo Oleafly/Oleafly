@@ -19,6 +19,7 @@ import {
 import type { CollabErrorCode } from "@/lib/tauri";
 import { isProjectIntelligencePath } from "@/lib/project-intelligence/source";
 import { onPathsDeleted, onPathsMoved, useFilesStore } from "@/store/files";
+import { collaboratorNameModes } from "@/store/settings";
 import { useIndexStore } from "@/store/project-index";
 import { collabErrorMessage } from "../errors";
 import { canEditProjectRole, isReadOnlyProjectRole } from "../roles";
@@ -61,6 +62,7 @@ function peerCursorSource(activity: () => void): RemoteCursorSource {
         stopDocument();
       };
     },
+    names: collaboratorNameModes,
     activity,
   };
 }

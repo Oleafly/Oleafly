@@ -7,8 +7,12 @@ import {
   ViewPlugin,
   WidgetType,
 } from "@codemirror/view";
+import { remoteChange } from "@oleafly/editor/collaboration";
 
-import { labelLightness, REMOTE_PART_STYLES } from "@/lib/peer-colors";
+import { REMOTE_PART_STYLES } from "@/lib/peer-colors";
+import { createPeerNames, peerCaretElement } from "@/lib/peer-carets";
+import type { PeerNameModeSource } from "@/lib/peer-name-modes";
+import { lagsBehind, type LoggedChange, logChange, mapSpot, type Spot } from "./presence";
 
 export interface RemoteCursor {
   id: string;
@@ -21,13 +25,12 @@ export interface RemoteCursor {
 export interface RemoteCursorSource {
   cursors(): readonly RemoteCursor[];
   subscribe(listener: () => void): () => void;
+  names: PeerNameModeSource;
   activity?(view: EditorView): void;
 }
 
 export const REMOTE_CURSOR_STYLES = {
   ".cm-remote-selection": REMOTE_PART_STYLES.selection,
-  ".cm-remote-caret": REMOTE_PART_STYLES.caret,
-  ".cm-remote-caret-label": REMOTE_PART_STYLES.label,
   ".cm-remote-flash": REMOTE_PART_STYLES.flash,
 };
 
@@ -40,8 +43,12 @@ function isLowSurrogate(code: number | undefined): boolean {
   return code !== undefined && code >= 0xdc00 && code <= 0xdfff;
 }
 
+function wholePosition(position: number): number {
+  return Math.max(0, Number.isFinite(position) ? Math.trunc(position) : 0);
+}
+
 function clampPosition(doc: Text, position: number): number {
-  const clamped = Math.max(0, Math.min(doc.length, Number.isFinite(position) ? Math.trunc(position) : 0));
+  const clamped = Math.min(doc.length, wholePosition(position));
   if (clamped > 0 && clamped < doc.length && isLowSurrogate(doc.sliceString(clamped, clamped + 1).codePointAt(0))) {
     return clamped - 1;
   }
@@ -50,6 +57,7 @@ function clampPosition(doc: Text, position: number): number {
 
 class CaretWidget extends WidgetType {
   constructor(
+    readonly id: string,
     readonly name: string | null,
     readonly hue: number,
   ) {
@@ -57,22 +65,11 @@ class CaretWidget extends WidgetType {
   }
 
   eq(other: CaretWidget): boolean {
-    return other.name === this.name && other.hue === this.hue;
+    return other.id === this.id && other.name === this.name && other.hue === this.hue;
   }
 
-  toDOM(): HTMLElement {
-    const caret = document.createElement("span");
-    caret.className = "cm-remote-caret";
-    caret.setAttribute("aria-hidden", "true");
-    caret.style.setProperty("--remote-hue", String(this.hue));
-    if (this.name) {
-      const label = document.createElement("span");
-      label.className = "cm-remote-caret-label";
-      label.style.setProperty("--remote-label-lightness", `${labelLightness(this.hue)}%`);
-      label.textContent = this.name;
-      caret.appendChild(label);
-    }
-    return caret;
+  toDOM(view: EditorView): HTMLElement {
+    return peerCaretElement(this, "cm", view.contentDOM);
   }
 
   ignoreEvent(): boolean {
@@ -101,48 +98,81 @@ function decorationsFor(doc: Text, cursors: readonly RemoteCursor[], flash: stri
         }).range(from, to),
       );
     }
-    ranges.push(Decoration.widget({ widget: new CaretWidget(cursor.name, cursor.hue), side: 1 }).range(cursor.head));
+    ranges.push(
+      Decoration.widget({ widget: new CaretWidget(cursor.id, cursor.name, cursor.hue), side: 1 }).range(cursor.head),
+    );
   }
   return Decoration.set(ranges, true);
 }
 
 interface CursorField {
   cursors: readonly RemoteCursor[];
-  reported: ReadonlyMap<string, RemoteCursor>;
+  reported: ReadonlyMap<string, Spot>;
+  recent: readonly LoggedChange[];
+  moved: readonly string[];
   flash: string | null;
   decorations: DecorationSet;
 }
 
+const NONE_MOVED: readonly string[] = [];
+
+function sameSpot(left: Spot, right: Spot): boolean {
+  return left.head === right.head && left.anchor === right.anchor;
+}
+
 const cursorField = StateField.define<CursorField>({
-  create: () => ({ cursors: [], reported: new Map(), flash: null, decorations: Decoration.none }),
+  create: () => ({
+    cursors: [],
+    reported: new Map(),
+    recent: [],
+    moved: NONE_MOVED,
+    flash: null,
+    decorations: Decoration.none,
+  }),
   update(value, transaction) {
-    let cursors = value.cursors;
-    let flash = value.flash;
-    if (transaction.docChanged && cursors.length > 0) {
-      cursors = cursors.map((cursor) => ({
-        ...cursor,
-        head: transaction.changes.mapPos(cursor.head),
-        anchor: transaction.changes.mapPos(cursor.anchor),
-      }));
+    let { cursors, flash, recent, reported } = value;
+    let moved = NONE_MOVED;
+    if (transaction.docChanged) {
+      const remote = transaction.annotation(remoteChange) === true;
+      recent = logChange(recent, transaction.changes, Date.now(), remote);
+      if (cursors.length > 0) {
+        const touched: string[] = [];
+        cursors = cursors.map((cursor) => {
+          if (remote && transaction.changes.touchesRange(cursor.head)) touched.push(cursor.id);
+          return { ...cursor, ...mapSpot(cursor, transaction.changes, remote) };
+        });
+        moved = touched;
+      }
     }
-    let reported = value.reported;
     for (const effect of transaction.effects) {
       if (effect.is(setRemoteFlash)) flash = effect.value;
       if (!effect.is(setRemoteCursors)) continue;
       const doc = transaction.state.doc;
       const placed = new Map(cursors.map((cursor) => [cursor.id, cursor]));
+      const now = Date.now();
+      const changed: string[] = [];
+      const reports = new Map(
+        effect.value.map((cursor) => [cursor.id, { head: wholePosition(cursor.head), anchor: wholePosition(cursor.anchor) }]),
+      );
       cursors = effect.value.map((cursor) => {
+        const report = reports.get(cursor.id) ?? cursor;
         const before = reported.get(cursor.id);
         const kept = placed.get(cursor.id);
-        if (kept && before && before.head === cursor.head && before.anchor === cursor.anchor) {
+        if (kept && ((before && sameSpot(before, report)) || lagsBehind(report, kept, recent, now))) {
           return { ...cursor, head: kept.head, anchor: kept.anchor };
         }
-        return { ...cursor, head: clampPosition(doc, cursor.head), anchor: clampPosition(doc, cursor.anchor) };
+        changed.push(cursor.id);
+        return { ...cursor, head: clampPosition(doc, report.head), anchor: clampPosition(doc, report.anchor) };
       });
-      reported = new Map(effect.value.map((cursor) => [cursor.id, cursor]));
+      reported = reports;
+      moved = [...moved, ...changed];
     }
-    if (cursors === value.cursors && flash === value.flash) return value;
-    return { cursors, reported, flash, decorations: decorationsFor(transaction.state.doc, cursors, flash) };
+    if (cursors === value.cursors && flash === value.flash && recent === value.recent) return value;
+    const decorations =
+      cursors === value.cursors && flash === value.flash
+        ? value.decorations
+        : decorationsFor(transaction.state.doc, cursors, flash);
+    return { cursors, reported, recent, moved, flash, decorations };
   },
   provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
 });
@@ -151,6 +181,7 @@ function cursorPlugin(source: RemoteCursorSource) {
   return ViewPlugin.define((view) => {
     let scheduled = false;
     let destroyed = false;
+    const names = createPeerNames(view.contentDOM, source.names);
     const refresh = () => {
       if (scheduled) return;
       scheduled = true;
@@ -163,10 +194,18 @@ function cursorPlugin(source: RemoteCursorSource) {
     refresh();
     return {
       update: (update: ViewUpdate) => {
-        if (update.selectionSet || update.docChanged) source.activity?.(update.view);
+        if (update.selectionSet) source.activity?.(update.view);
+        const field = update.state.field(cursorField);
+        if (field !== update.startState.field(cursorField)) for (const id of field.moved) names.touch(id);
+        for (const transaction of update.transactions) {
+          for (const effect of transaction.effects) {
+            if (effect.is(setRemoteFlash) && effect.value !== null) names.touch(effect.value);
+          }
+        }
       },
       destroy: () => {
         destroyed = true;
+        names.dispose();
         unsubscribe();
       },
     };

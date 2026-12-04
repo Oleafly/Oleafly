@@ -967,6 +967,15 @@
         "pickDark": "Välj markörfärg för mörka redigerarteman",
         "useTheme": "Använd temats färger"
       },
+      "collaboratorNames": {
+        "label": "Medarbetares namn",
+        "description": "Välj när en medarbetares namn visas ovanför deras markör. När aktiv visar det i några sekunder efter att de flyttar markören eller skriver.",
+        "options": {
+          "always": "Alltid",
+          "active": "När aktiv",
+          "hover": "Vid hovring"
+        }
+      },
       "lineWrap": {
         "description": "Bryt långa rader i stället för att rulla i sidled.",
         "label": "Bryt långa rader"

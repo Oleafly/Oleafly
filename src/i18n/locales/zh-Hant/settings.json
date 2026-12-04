@@ -960,6 +960,15 @@
         "pickDark": "選擇深色編輯器主題的游標顏色",
         "useTheme": "使用主題顏色"
       },
+      "collaboratorNames": {
+        "label": "協作者名稱",
+        "description": "選擇何時在協作者的游標上方顯示其名稱。選擇「活動時」時，對方移動游標或輸入後會顯示幾秒。",
+        "options": {
+          "always": "一律顯示",
+          "active": "活動時",
+          "hover": "滑過時"
+        }
+      },
       "lineWrap": {
         "description": "讓長行自動換行，不必左右捲動。",
         "label": "長行自動換行"

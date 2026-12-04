@@ -960,6 +960,15 @@
         "pickDark": "选择深色编辑器主题的光标颜色",
         "useTheme": "使用主题颜色"
       },
+      "collaboratorNames": {
+        "label": "协作者名字",
+        "description": "选择何时在协作者的光标上方显示其名字。选择“活动时”时，对方移动光标或输入后会显示几秒。",
+        "options": {
+          "always": "始终",
+          "active": "活动时",
+          "hover": "悬停时"
+        }
+      },
       "lineWrap": {
         "description": "自动换行显示长行，而不是左右滚动。",
         "label": "长行自动换行"

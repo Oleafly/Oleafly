@@ -3,7 +3,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { labelLightness } from "@/lib/peer-colors";
+import { remoteChange } from "@oleafly/editor/collaboration";
+import { labelLightness, REMOTE_PART_STYLES } from "@/lib/peer-colors";
+import { PEER_NAME_SHOW_MS } from "@/lib/peer-carets";
+import type { PeerNameMode } from "@/lib/peer-name-modes";
+import { ECHO_WINDOW_MS } from "./presence";
 import {
   flashRemoteCursor,
   REMOTE_CURSOR_STYLES,
@@ -16,8 +20,17 @@ import {
 
 class Source implements RemoteCursorSource {
   list: RemoteCursor[] = [];
+  mode: PeerNameMode = "always";
   readonly listeners = new Set<() => void>();
+  readonly modeListeners = new Set<() => void>();
   readonly activity = vi.fn();
+  readonly names = {
+    mode: () => this.mode,
+    subscribe: (listener: () => void) => {
+      this.modeListeners.add(listener);
+      return () => this.modeListeners.delete(listener);
+    },
+  };
 
   cursors(): readonly RemoteCursor[] {
     return this.list;
@@ -31,6 +44,11 @@ class Source implements RemoteCursorSource {
   set(list: RemoteCursor[]): void {
     this.list = list;
     for (const listener of this.listeners) listener();
+  }
+
+  setMode(mode: PeerNameMode): void {
+    this.mode = mode;
+    for (const listener of this.modeListeners) listener();
   }
 }
 
@@ -118,14 +136,17 @@ describe("remote cursors", () => {
     ]);
   });
 
-  it("reports this person's activity on selection and document changes", async () => {
+  it("reports this person's activity when they move or type, not when someone else's edit shifts their caret", async () => {
     const source = new Source();
     const view = editor(source);
     await tick();
     view.dispatch({ selection: EditorSelection.cursor(2) });
-    view.dispatch({ changes: { from: 0, insert: "x" } });
+    view.dispatch({ changes: { from: 2, insert: "x" }, selection: EditorSelection.cursor(3) });
     expect(source.activity).toHaveBeenCalledTimes(2);
     expect(source.activity).toHaveBeenCalledWith(view);
+    view.dispatch({ changes: { from: 0, insert: "remote " } });
+    expect(view.state.selection.main.head).toBe(10);
+    expect(source.activity).toHaveBeenCalledTimes(2);
   });
 
   it("stops listening when the editor goes away", async () => {
@@ -138,15 +159,19 @@ describe("remote cursors", () => {
   });
 
   it("styles with tints and borders only, with text sized in rem", () => {
-    const styles = JSON.stringify(REMOTE_CURSOR_STYLES);
+    const styles = JSON.stringify([REMOTE_CURSOR_STYLES, REMOTE_PART_STYLES]);
     expect(styles).not.toMatch(/outline|boxShadow|box-shadow|ring/i);
     expect(REMOTE_CURSOR_STYLES[".cm-remote-selection"].backgroundColor).toMatch(/^hsl\(/);
-    expect(REMOTE_CURSOR_STYLES[".cm-remote-caret-label"].fontSize).toMatch(/rem$/);
+    expect(REMOTE_PART_STYLES.label.fontSize).toMatch(/rem$/);
     expect(REMOTE_CURSOR_STYLES[".cm-remote-flash"].backgroundColor).toMatch(/^hsl\(/);
   });
 
-  it("gives the name label its own compositing layer, so WebKit repaints it when the caret moves", () => {
-    expect(REMOTE_CURSOR_STYLES[".cm-remote-caret-label"].willChange).toBe("transform");
+  it("gives the name label its own compositing layer, so WebKit repaints it when the caret moves", async () => {
+    const source = new Source();
+    source.list = [bob];
+    const view = editor(source);
+    await tick();
+    expect(view.contentDOM.querySelector<HTMLElement>(".cm-remote-caret-label")?.style.willChange).toBe("transform");
   });
 
   it("tints the line a peer's caret is on for a moment, in their colour", async () => {
@@ -212,7 +237,7 @@ describe("remote cursor label contrast", () => {
     await tick();
     const label = view.contentDOM.querySelector(".cm-remote-caret-label") as HTMLElement;
     expect(label.style.getPropertyValue("--remote-label-lightness")).toBe(`${labelLightness(60)}%`);
-    expect(REMOTE_CURSOR_STYLES[".cm-remote-caret-label"].backgroundColor).toContain("var(--remote-label-lightness");
+    expect(REMOTE_PART_STYLES.label.backgroundColor).toContain("var(--remote-label-lightness");
   });
 });
 
@@ -275,3 +300,209 @@ describe("remote cursor edges", () => {
   });
 });
 
+
+function labelOf(view: EditorView): HTMLElement | null {
+  return view.contentDOM.querySelector<HTMLElement>(".cm-remote-caret-label");
+}
+
+function typeAt(view: EditorView, at: number, text: string): void {
+  for (const [index, letter] of Array.from(text).entries()) {
+    view.dispatch({ changes: { from: at + index, insert: letter }, selection: EditorSelection.cursor(at + index + 1) });
+  }
+}
+
+describe("a collaborator's late position while you type", () => {
+  const doc = "first line\nsecond line";
+  const lineTwo = doc.indexOf("second");
+
+  it("keeps their caret on its line when their position only lags behind your typing", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: lineTwo, anchor: lineTwo }];
+    const view = editor(source, doc);
+    await tick();
+    typeAt(view, 5, "abc");
+    const shown = remoteCursorsIn(view.state)[0].head;
+    expect(view.state.doc.lineAt(shown).number).toBe(2);
+    for (const seen of [1, 2, 3]) {
+      source.set([{ ...bob, head: lineTwo + seen, anchor: lineTwo + seen }]);
+      await tick();
+      expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: shown, anchor: shown });
+    }
+  });
+
+  it("follows a real move that arrives while you type", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: lineTwo, anchor: lineTwo }];
+    const view = editor(source, doc);
+    await tick();
+    typeAt(view, 5, "abc");
+    source.set([{ ...bob, head: 20, anchor: 20 }]);
+    await tick();
+    expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: 20, anchor: 20 });
+  });
+
+  it("keeps both ends of their selection when a late copy of it arrives", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: lineTwo + 6, anchor: lineTwo }];
+    const view = editor(source, doc);
+    await tick();
+    typeAt(view, 0, "xy");
+    source.set([{ ...bob, head: lineTwo + 7, anchor: lineTwo + 1 }]);
+    await tick();
+    expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: lineTwo + 8, anchor: lineTwo + 2 });
+    expect(view.contentDOM.querySelector(".cm-remote-selection")?.textContent).toBe("second");
+  });
+
+  it("places a position as sent once your edits are older than the echo window", async () => {
+    vi.useFakeTimers();
+    try {
+      const source = new Source();
+      source.list = [{ ...bob, head: lineTwo, anchor: lineTwo }];
+      const view = editor(source, doc);
+      await tick();
+      typeAt(view, 5, "abc");
+      vi.advanceTimersByTime(ECHO_WINDOW_MS + 1);
+      source.set([{ ...bob, head: lineTwo + 1, anchor: lineTwo + 1 }]);
+      await tick();
+      expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: lineTwo + 1, anchor: lineTwo + 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("collaborator names", () => {
+  it("shows a name while the person moves and hides it a few seconds after they stop", async () => {
+    vi.useFakeTimers();
+    try {
+      const source = new Source();
+      source.mode = "active";
+      source.list = [{ ...bob, head: 2, anchor: 2 }];
+      const view = editor(source);
+      await tick();
+      expect(labelOf(view)?.style.opacity).toBe("1");
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      expect(labelOf(view)?.style.opacity).toBe("0");
+      source.set([{ ...bob, head: 4, anchor: 4 }]);
+      await tick();
+      expect(labelOf(view)?.style.opacity).toBe("1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps a name hidden when only your typing moved their caret", async () => {
+    vi.useFakeTimers();
+    try {
+      const source = new Source();
+      source.mode = "active";
+      source.list = [{ ...bob, head: 6, anchor: 6 }];
+      const view = editor(source);
+      await tick();
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      typeAt(view, 0, "ab");
+      for (const late of [7, 8]) {
+        source.set([{ ...bob, head: late, anchor: late }]);
+        await tick();
+        expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: 8, anchor: 8 });
+        expect(labelOf(view)?.style.opacity).toBe("0");
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows a name when you point at the caret, and only then in hover mode", async () => {
+    const source = new Source();
+    source.mode = "hover";
+    source.list = [{ ...bob, head: 2, anchor: 2 }];
+    const view = editor(source);
+    await tick();
+    const caret = view.contentDOM.querySelector<HTMLElement>(".cm-remote-caret");
+    if (!caret) throw new Error("No caret was drawn.");
+    expect(labelOf(view)?.style.opacity).toBe("0");
+    caret.getBoundingClientRect = () => new DOMRect(100, 10, 2, 20);
+    view.contentDOM.dispatchEvent(new MouseEvent("mousemove", { clientX: 103, clientY: 20 }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(labelOf(view)?.style.opacity).toBe("1");
+    view.contentDOM.dispatchEvent(new MouseEvent("mouseleave"));
+    expect(labelOf(view)?.style.opacity).toBe("0");
+  });
+
+  it("shows every name in always mode and follows a change of the setting", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: 2, anchor: 2 }];
+    const view = editor(source);
+    await tick();
+    expect(labelOf(view)?.style.opacity).toBe("1");
+    source.setMode("hover");
+    expect(labelOf(view)?.style.opacity).toBe("0");
+  });
+
+  it("shows the name of the person you go to", async () => {
+    vi.useFakeTimers();
+    try {
+      const source = new Source();
+      source.mode = "active";
+      source.list = [{ ...bob, head: 2, anchor: 2 }];
+      const view = editor(source);
+      await tick();
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      expect(labelOf(view)?.style.opacity).toBe("0");
+      flashRemoteCursor(view, bob.id);
+      expect(labelOf(view)?.style.opacity).toBe("1");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("a collaborator's own typing", () => {
+  const theirs = (view: EditorView, at: number, text: string) =>
+    view.dispatch({ changes: { from: at, insert: text }, annotations: remoteChange.of(true) });
+
+  it("carries their caret past each letter they type, before their position arrives", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: 5, anchor: 5 }];
+    const view = editor(source);
+    await tick();
+    for (const [index, letter] of Array.from("abc").entries()) {
+      theirs(view, 5 + index, letter);
+      expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: 6 + index, anchor: 6 + index });
+    }
+    for (const late of [6, 7, 8]) {
+      source.set([{ ...bob, head: late, anchor: late }]);
+      await tick();
+      expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: 8, anchor: 8 });
+    }
+  });
+
+  it("leaves their caret before what you type at the same spot, as their own editor does", async () => {
+    const source = new Source();
+    source.list = [{ ...bob, head: 5, anchor: 5 }];
+    const view = editor(source);
+    await tick();
+    typeAt(view, 5, "xy");
+    expect(remoteCursorsIn(view.state)[0]).toMatchObject({ head: 5, anchor: 5 });
+  });
+
+  it("shows their name while they type", async () => {
+    vi.useFakeTimers();
+    try {
+      const source = new Source();
+      source.mode = "active";
+      source.list = [{ ...bob, head: 5, anchor: 5 }];
+      const view = editor(source);
+      await tick();
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      expect(labelOf(view)?.style.opacity).toBe("0");
+      theirs(view, 5, "a");
+      expect(labelOf(view)?.style.opacity).toBe("1");
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      theirs(view, 0, ">> ");
+      expect(labelOf(view)?.style.opacity).toBe("0");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

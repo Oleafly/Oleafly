@@ -960,6 +960,15 @@
         "pickDark": "Chọn màu con trỏ cho giao diện trình biên tập tối",
         "useTheme": "Dùng màu giao diện"
       },
+      "collaboratorNames": {
+        "label": "Tên cộng tác viên",
+        "description": "Chọn khi nào tên của cộng tác viên hiện phía trên con trỏ của họ. Khi hoạt động sẽ hiện tên trong vài giây sau khi họ di chuyển con trỏ hoặc gõ.",
+        "options": {
+          "always": "Luôn luôn",
+          "active": "Khi hoạt động",
+          "hover": "Khi di chuột"
+        }
+      },
       "lineWrap": {
         "description": "Ngắt dòng dài thay vì cuộn ngang.",
         "label": "Ngắt dòng dài"
