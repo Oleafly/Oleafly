@@ -436,13 +436,14 @@ test("one change inside a file is undone and redone on its own while PDF review 
 
     await sendPrompt(tauriPage, "swap main.tex beta=BETA theta=THETA");
     await tauriPage.waitForFunction(projectFileIncludes(fixture, "main.tex", "Alpha BETA gamma", true), 20_000);
-    const card = `[...document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="turn-changes"]`)})].at(-1)`;
+    const cards = `[...document.querySelectorAll(${scriptValue(`${assistantSelector} [data-testid="turn-changes"]`)})]`;
+    const card = `${cards}.at(-1)`;
     const button = (label: string) => `[...((${card})?.querySelectorAll("button") ?? [])].find((entry) => (entry.getAttribute("aria-label") ?? entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
     const press = async (label: string) => {
       await tauriPage.waitForFunction(`(() => { const control = ${button(label)}; return !!control && !control.disabled; })()`, 20_000);
       await tauriPage.evaluate(`(() => { (${button(label)}).click(); return true; })()`);
     };
-    await tauriPage.waitForFunction(`(${card})?.textContent?.includes("Changed 1 file") === true`, 30_000);
+    await tauriPage.waitForFunction(`${cards}.length === 2 && (${card})?.textContent?.includes("Changed 1 file") === true`, 30_000);
     await press("Review");
     await press("main.tex");
 
