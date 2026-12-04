@@ -817,6 +817,10 @@
         "description": "上標或下標超過一個字元時自動加上大括號，例如 x^10 變成 x^{10}。在 Typst 中，x^-1 變成 x^(-1)。",
         "label": "上下標自動加大括號"
       },
+      "scriptOperators": {
+        "description": "緊接在上標或下標後輸入的 +、- 或 / 會留在其中，例如 e^x+y 變成 e^{x+y}。在運算子前加空格即可結束上下標，例如 e^x +y。",
+        "label": "運算子留在上下標內"
+      },
       "autocomplete": {
         "description": "輸入時顯示程式碼補完。關閉後仍可按 Ctrl+Space 開啟。",
         "label": "自動完成"

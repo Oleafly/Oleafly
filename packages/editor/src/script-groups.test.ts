@@ -5,6 +5,7 @@ import {
   closeBrackets,
   closeBracketsKeymap,
   completionStatus,
+  pickedCompletion,
   startCompletion,
 } from "@codemirror/autocomplete";
 import { defaultKeymap, history, undo } from "@codemirror/commands";
@@ -18,8 +19,13 @@ import {
 import { EditorView, keymap } from "@codemirror/view";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { latexLanguage } from "./latex";
-import { latexPairInputHandler, latexPairKeymap } from "./latex-pairs";
+import {
+  latexDelimiterCompletionApply,
+  latexPairInputHandler,
+  latexPairKeymap,
+} from "./latex-pairs";
 import { latexScriptGroups } from "./latex-scripts";
+import { templateApply } from "./snippets/template";
 import { stubRangeGeometry } from "./test-geometry";
 import { loadTypstParser, typstLanguage } from "./typst";
 import { typstEditing } from "./typst-editing";
@@ -129,6 +135,15 @@ function typed(markedDoc: string, text: string, engine: Engine = "latex"): strin
   return marked(type(editor(markedDoc, engine), text));
 }
 
+function withOperators(markedDoc: string, engine: Engine = "latex"): EditorView {
+  const groups = engine === "typst" ? typstScriptGroups(true) : latexScriptGroups(true);
+  return editor(markedDoc, engine, false, [groups]);
+}
+
+function typedWithOperators(markedDoc: string, text: string, engine: Engine = "latex"): string {
+  return marked(type(withOperators(markedDoc, engine), text));
+}
+
 function press(view: EditorView, key: string): EditorView {
   view.contentDOM.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
@@ -201,6 +216,23 @@ describe("LaTeX script groups", () => {
     const view = type(editor("$x^|$"), "ab}");
     expect(marked(view)).toBe("$x^{ab}|$");
     expect(marked(type(view, "c"))).toBe("$x^{ab}c|$");
+  });
+
+  it.each([
+    ["\\frac{a^(0)}{2}", "$\\frac{a^{(0)}}{2}|$"],
+    ["\\frac{x^10}{2}", "$\\frac{x^{10}}{2}|$"],
+    ["\\sqrt{e^-x}", "$\\sqrt{e^{-x}}|$"],
+    ["\\frac{x_\\mathrm{max}}{2}", "$\\frac{x_{\\mathrm{max}}}{2}|$"],
+  ])("lets } close the argument around a group in %s", (text, expected) => {
+    expect(typed("$|$", text)).toBe(expected);
+  });
+
+  it("types the closing brace an unclosed argument still needs", () => {
+    expect(typed("$\\frac{|$", "x^10}{2}")).toBe("$\\frac{x^{10}}{2}|$");
+  });
+
+  it("only leaves the group when the argument closes further on", () => {
+    expect(typed("$\\frac{x^1| + 1}{2}$", "0}")).toBe("$\\frac{x^{10}| + 1}{2}$");
   });
 
   it("hands the next character to the other typing rules after leaving", () => {
@@ -377,6 +409,227 @@ describe("LaTeX script groups", () => {
     expect(marked(view)).toBe("$x^ab|$");
     expect(marked(type(editor("$x^|$", "latex", false), "ab"))).toBe("$x^ab|$");
   });
+
+  it.each([
+    ["a^", "(0)", "$a^{(0)|}$"],
+    ["a^", "(0) ", "$a^{(0)} |$"],
+    ["a^", "(0)$", "$a^{(0)}$|"],
+    ["a^", "(0)}", "$a^{(0)}|$"],
+    ["a^", "(n)", "$a^{(n)|}$"],
+    ["a^", "(k+1)", "$a^{(k+1)|}$"],
+    ["a^", "(0,1)", "$a^{(0,1)|}$"],
+    ["x_", "(i)", "$x_{(i)|}$"],
+    ["f^", "[n]", "$f^{[n]|}$"],
+    ["W^", "[l] ", "$W^{[l]} |$"],
+    ["x_", "[k-1]", "$x_{[k-1]|}$"],
+    ["e^", "-(x+y)", "$e^{-(x+y)|}$"],
+    ["e^", "+(a+b)", "$e^{+(a+b)|}$"],
+    ["e^", "((x+y)/2)", "$e^{((x+y)/2)|}$"],
+    ["a^", "([0])", "$a^{([0])|}$"],
+    ["a^", "\\left(0)", "$a^{\\left(0\\right)|}$"],
+    ["a^", "\\left(\\alpha) ", "$a^{\\left(\\alpha\\right)} |$"],
+    ["a^", "\\left(\\left(0)) ", "$a^{\\left(\\left(0\\right)\\right)} |$"],
+    ["a^", "\\bigl[k]", "$a^{\\bigl[k\\bigr]|}$"],
+    ["a^", "\\left\\{0}", "$a^{\\left\\{0\\right\\}|}$"],
+    ["a_i^", "(0) + b", "$a_i^{(0)} + b|$"],
+    ["f^", "(n)(x)", "$f^{(n)}(x)|$"],
+    ["W^", "(l)x", "$W^{(l)}x|$"],
+    ["a^", "(0)+a^(1)", "$a^{(0)}+a^{(1)|}$"],
+    ["a^", "(0)/2", "$a^{(0)}/2|$"],
+    ["e^", "-(x-\\mu)^2", "$e^{-(x-\\mu)^2|}$"],
+  ])("groups parenthesized and bracketed script %s%s", (before, text, expected) => {
+    expect(typed(`$${before}|$`, text)).toBe(expected);
+  });
+
+  it.each([
+    ["e^", "x+y", "$e^x+y|$"],
+    ["x^", "n+1", "$x^n+1|$"],
+    ["x^", "n+1=0", "$x^n+1=0|$"],
+    ["2^", "n-1", "$2^n-1|$"],
+    ["x_", "i+1", "$x_i+1|$"],
+    ["x^", "1/2", "$x^1/2|$"],
+    ["a_", "n/2", "$a_n/2|$"],
+    ["x_", "i,j", "$x_i,j|$"],
+    ["x_", "1:n", "$x_1:n|$"],
+    ["x^", "\\alpha+1", "$x^\\alpha+1|$"],
+    ["e^", "xy+z", "$e^{xy}+z|$"],
+    ["e^", "-x+1", "$e^{-x}+1|$"],
+    ["e^", "-t/2", "$e^{-t}/2|$"],
+    ["e^", "-x^2/2", "$e^{-x^2}/2|$"],
+    ["e^", "-\\alpha+1", "$e^{-\\alpha}+1|$"],
+    ["e^", "(x+y)/2", "$e^{(x+y)}/2|$"],
+    ["x^", "(k+1)_i+1", "$x^{(k+1)}_i+1|$"],
+  ])("leaves an operator after %s%s outside the script", (before, text, expected) => {
+    expect(typed(`$${before}|$`, text)).toBe(expected);
+  });
+
+  it.each([
+    ["e^", "-x^2", "$e^{-x^2|}$"],
+    ["e^", "-x^{2n} ", "$e^{-x^{2n}} |$"],
+    ["x^", "**", "$x^{**|}$"],
+  ])("keeps a nested script in %s%s", (before, text, expected) => {
+    expect(typed(`$${before}|$`, text)).toBe(expected);
+  });
+
+  it.each([
+    ["e^", "-\\infty", "$e^{-\\infty|}$"],
+    ["e^", "-\\alpha ", "$e^{-\\alpha} |$"],
+    ["e^", "-\\frac{1}{2} ", "$e^{-\\frac{1}{2}} |$"],
+    ["x_", "\\mathrm{max} ", "$x_{\\mathrm{max}} |$"],
+    ["x_", "\\text{in} ", "$x_{\\text{in}} |$"],
+    ["x^", "\\frac{1}{2} ", "$x^{\\frac{1}{2}} |$"],
+    ["x^", "\\sqrt[3]{2} ", "$x^{\\sqrt[3]{2}} |$"],
+    ["x^", "\\hat{a} ", "$x^{\\hat{a}} |$"],
+    ["\\sum_", "i=1^n", "$\\sum_{i=1}^n|$"],
+    ["\\sum_", "i=1^nx_i", "$\\sum_{i=1}^nx_i|$"],
+    ["\\sum^n_", "i=1 ", "$\\sum^n_{i=1} |$"],
+    ["\\sum\\limits_", "i=1 ", "$\\sum\\limits_{i=1} |$"],
+    ["\\prod_", "k=0^n", "$\\prod_{k=0}^n|$"],
+    ["f\\rvert_", "x=0 ", "$f\\rvert_{x=0} |$"],
+    ["\\lim_", "n\\to\\infty ", "$\\lim_{n\\to\\infty} |$"],
+    ["\\lim_", "x\\to 0 ", "$\\lim_{x\\to 0} |$"],
+    ["\\lim_", "n\\to-\\infty ", "$\\lim_{n\\to-\\infty} |$"],
+    ["\\sum_", "i\\in S ", "$\\sum_{i\\in S} |$"],
+    ["\\sum_", "i\\le n ", "$\\sum_{i\\le n} |$"],
+    ["\\sum_", "i,j ", "$\\sum_{i,j} |$"],
+    ["\\sum_", "\\alpha,\\beta ", "$\\sum_{\\alpha,\\beta} |$"],
+    ["\\sum_", "k=-n^n", "$\\sum_{k=-n}^n|$"],
+    ["\\sum_", "i=1, ", "$\\sum_{i=1}, |$"],
+    ["\\max_", "x\\in X ", "$\\max_{x\\in X} |$"],
+  ])("groups command and big-operator script %s%s", (before, text, expected) => {
+    expect(typed(`$${before}|$`, text)).toBe(expected);
+  });
+
+  it.each([
+    ["$|$", "e^x + y", "$e^x + y|$"],
+    ["$|$", "x^2-1", "$x^2-1|$"],
+    ["$|$", "x^2+y^2", "$x^2+y^2|$"],
+    ["$|$", "x_1+x_2", "$x_1+x_2|$"],
+    ["$|$", "X^T+Y", "$X^T+Y|$"],
+    ["$|$", "A^H+B", "$A^H+B|$"],
+    ["$|$", "X^\\top+Y", "$X^\\top+Y|$"],
+    ["$|$", "x^\\prime+1", "$x^\\prime+1|$"],
+    ["$|$", "f_n(x)", "$f_n(x)|$"],
+    ["$|$", "f^n(x)", "$f^n(x)|$"],
+    ["$|$", "x^2(x+1)", "$x^2(x+1)|$"],
+    ["$|$", "x_i=0", "$x_i=0|$"],
+    ["$|$", "(x^2,y)", "$(x^2,y)|$"],
+    ["$|$", "f^2: X", "$f^2: X|$"],
+    ["$|$", "x^10+1", "$x^{10}+1|$"],
+    ["$|$", "x^-10+1", "$x^{-10}+1|$"],
+    ["$|$", "x_1,x_2,x_3", "$x_1,x_2,x_3|$"],
+    ["$|$", "x_i,x_j", "$x_i,x_j|$"],
+    ["$|$", "a^n+b^n", "$a^n+b^n|$"],
+    ["$|$", "x_i+y_i", "$x_i+y_i|$"],
+    ["$|$", "x_i-x_j", "$x_i-x_j|$"],
+    ["$|$", "e^x+e^-x", "$e^x+e^{-x|}$"],
+    ["$|$", "e^x+y+e^z", "$e^x+y+e^z|$"],
+    ["$|$", "(x_i,y)", "$(x_i,y)|$"],
+    ["$|$", "a^n/b^n", "$a^n/b^n|$"],
+    ["$|$", "x_i+1+y_i", "$x_i+1+y_i|$"],
+    ["$|$", "e^xy+ z", "$e^{xy}+ z|$"],
+    ["$|$", "\\sum_i\\infty", "$\\sum_i\\infty|$"],
+    ["$a^|, b$", "(", "$a^(|, b$"],
+    ["$x^|$", "{a+b}", "$x^{a+b}|$"],
+  ])("avoids false positives and splits cleanly for %s + %s", (doc, text, expected) => {
+    expect(typed(doc, text)).toBe(expected);
+  });
+
+  it("handles Backspace and Undo cleanly for parenthesized, limit, and command groups", () => {
+    const paren = type(editor("$a^|$"), "(");
+    expect(marked(paren)).toBe("$a^{(|)}$");
+    undo(paren);
+    expect(marked(paren)).toBe("$a^(|)$");
+
+    const parenBs = type(editor("$a^|$"), "(0");
+    press(parenBs, "Backspace");
+    expect(marked(parenBs)).toBe("$a^{(|)}$");
+    press(parenBs, "Backspace");
+    expect(marked(parenBs)).toBe("$a^|$");
+
+    const negParen = type(editor("$e^|$"), "-(");
+    expect(marked(negParen)).toBe("$e^{-(|)}$");
+    press(negParen, "Backspace");
+    expect(marked(negParen)).toBe("$e^-|$");
+
+    const cmdBs = type(editor("$x_|$"), "\\mathrm{");
+    expect(marked(cmdBs)).toBe("$x_{\\mathrm{|}}$");
+    press(cmdBs, "Backspace");
+    expect(marked(cmdBs)).toBe("$x_\\mathrm|$");
+
+    const limBs = type(editor("$\\lim_|$"), "n\\to 0");
+    press(limBs, "Backspace");
+    expect(marked(limBs)).toBe("$\\lim_{n\\to |}$");
+    expect(marked(type(limBs, "\\infty "))).toBe("$\\lim_{n\\to \\infty} |$");
+
+    const starBs = type(editor("$x^|$"), "**");
+    press(starBs, "Backspace");
+    expect(marked(starBs)).toBe("$x^*|$");
+  });
+
+  it("wraps command and delimiter completions inserted right after ^ or _", () => {
+    const mathrmView = editor("$x_\\m|$");
+    templateApply("\\mathrm{${1}}")(
+      mathrmView,
+      { label: "\\mathrm" },
+      3,
+      5,
+    );
+    expect(marked(mathrmView)).toBe("$x_{\\mathrm{|}}$");
+    expect(marked(type(mathrmView, "max} "))).toBe("$x_{\\mathrm{max}} |$");
+
+    const fracView = editor("$x^\\f|$");
+    templateApply("\\frac{${1}}{${2}}")(
+      fracView,
+      { label: "\\frac" },
+      3,
+      5,
+    );
+    expect(marked(fracView)).toBe("$x^{\\frac{|}{}}$");
+    undo(fracView);
+    expect(marked(fracView)).toBe("$x^\\f|$");
+
+    const leftView = editor("$a^\\l|$");
+    latexDelimiterCompletionApply({
+      kind: "pair",
+      label: "\\left(",
+      detail: "\\left( ... \\right)",
+      closer: { command: "right", glyph: ")" },
+    })(leftView, { label: "\\left(" }, 3, 5);
+    expect(marked(leftView)).toBe("$a^{\\left(|\\right)}$");
+    expect(marked(type(leftView, "0) "))).toBe("$a^{\\left(0\\right)} |$");
+
+    const negInfView = editor("$e^-\\in|$");
+    negInfView.dispatch({
+      changes: { from: 4, to: 7, insert: "\\infty" },
+      selection: EditorSelection.cursor(10),
+      annotations: pickedCompletion.of({ label: "\\infty" }),
+      userEvent: "input.complete",
+    });
+    expect(marked(negInfView)).toBe("$e^{-\\infty|}$");
+    expect(marked(type(negInfView, " "))).toBe("$e^{-\\infty} |$");
+
+    const alphaView = editor("$x^\\al|$");
+    alphaView.dispatch({
+      changes: { from: 3, to: 6, insert: "\\alpha" },
+      selection: EditorSelection.cursor(9),
+      annotations: pickedCompletion.of({ label: "\\alpha" }),
+      userEvent: "input.complete",
+    });
+    expect(marked(alphaView)).toBe("$x^\\alpha|$");
+  });
+
+  it("groups parenthesized scripts across multiple carets", () => {
+    const view = type(editor("$a^|$ and $b^|$"), "(0) ");
+    expect(marked(view)).toBe("$a^{(0)} |$ and $b^{(0)} |$");
+  });
+
+  it("keeps grouping inside long paragraphs past 2 KB", () => {
+    const prose = "Consider $a + b$ in a long paragraph without breaks. ".repeat(55);
+    expect(prose.length).toBeGreaterThan(2.5 * 1024);
+    expect(typed(`${prose}$a^|$`, "(0)")).toBe(`${prose}$a^{(0)|}$`);
+    expect(typed(`${prose}$x^|$`, "10")).toBe(`${prose}$x^{10|}$`);
+  });
 });
 
 describe("Typst script groups", () => {
@@ -384,6 +637,55 @@ describe("Typst script groups", () => {
     expect(typed("$x^|$", "-1", "typst")).toBe("$x^(-1|)$");
     expect(typed("$x^|$", "-12 ", "typst")).toBe("$x^(-12) |$");
     expect(typed("$e^|$", "-pi)", "typst")).toBe("$e^(-pi)|$");
+  });
+
+  it.each([
+    ["sum_", "i=1", "$sum_(i=1|)$"],
+    ["sum_", "i=1^n", "$sum_(i=1)^n|$"],
+    ["sum_", "i,j ", "$sum_(i,j) |$"],
+    ["sum_", "i=1,j", "$sum_(i=1,j|)$"],
+    ["e^", "-x^2", "$e^(-x^2|)$"],
+  ])("groups Typst script %s%s", (before, text, expected) => {
+    expect(typed(`$${before}|$`, text, "typst")).toBe(expected);
+  });
+
+  it("groups inside display math and lets ) close the call around it", () => {
+    expect(typed("$ e^| $", "-x ", "typst")).toBe("$ e^(-x) | $");
+    expect(typed("$ sum_| $", "i=(1) ", "typst")).toBe("$ sum_(i=(1)) | $");
+    expect(typed("$|$", "f(x^-1)", "typst")).toBe("$f(x^(-1))|$");
+  });
+
+  it("groups evaluation-bar subscripts in LaTeX", () => {
+    const doc = "$f|_x=$";
+    const barView = new EditorView({
+      parent: document.body.appendChild(document.createElement("div")),
+      state: EditorState.create({
+        doc,
+        selection: EditorSelection.cursor(6),
+        extensions: [
+          history(),
+          closeBrackets(),
+          ...engineExtensions("latex", true),
+          keymap.of([...closeBracketsKeymap, ...defaultKeymap]),
+        ],
+      }),
+    });
+    views.push(barView);
+    expect(marked(type(barView, "0 "))).toBe("$f|_{x=0} |$");
+  });
+
+  it("splits and avoids false positives in Typst", () => {
+    expect(typed("$|$", "x^2+1", "typst")).toBe("$x^2+1|$");
+    expect(typed("$|$", "a^n+b^n", "typst")).toBe("$a^n+b^n|$");
+    expect(typed("$|$", "x_i+y_i", "typst")).toBe("$x_i+y_i|$");
+    expect(typed("$|$", "x_1,x_2", "typst")).toBe("$x_1,x_2|$");
+    expect(typed("$|$", "a^(0)", "typst")).toBe("$a^(0)|$");
+    expect(typed("$|$", "e^x+y", "typst")).toBe("$e^x+y|$");
+    expect(typed("$|$", "x^n-1", "typst")).toBe("$x^n-1|$");
+    expect(typed("$|$", "x^1/2", "typst")).toBe("$x^1/2|$");
+    expect(typed("$|$", "x_i,j", "typst")).toBe("$x_i,j|$");
+    expect(typed("$|$", "e^-x+y", "typst")).toBe("$e^(-x)+y|$");
+    expect(typed("$|$", "e^-x^2/2", "typst")).toBe("$e^(-x^2)/2|$");
   });
 
   it("leaves numbers and names to Typst", () => {
@@ -394,11 +696,91 @@ describe("Typst script groups", () => {
 
   it("does nothing in markup", () => {
     expect(typed("x^|", "-1", "typst")).toBe("x^-1|");
+    expect(typed("e^|", "x+y", "typst")).toBe("e^x+y|");
   });
 
   it("drops the parentheses with Backspace", () => {
     const view = type(editor("$x^|$", "typst"), "-1");
     press(view, "Backspace");
     expect(marked(view)).toBe("$x^-|$");
+
+    const limit = type(editor("$sum_|$", "typst"), "i=1");
+    press(limit, "Backspace");
+    expect(marked(limit)).toBe("$sum_i=|$");
+  });
+});
+
+describe("operators in scripts", () => {
+  it.each([
+    ["e^x+y", "$e^{x+y|}$"],
+    ["2^n+1", "$2^{n+1|}$"],
+    ["x_i-1", "$x_{i-1|}$"],
+    ["x^10+1", "$x^{10+1|}$"],
+    ["e^-x/2", "$e^{-x/2|}$"],
+    ["e^\\alpha+1", "$e^{\\alpha+1|}$"],
+    ["a^(0)+1", "$a^{(0)+1|}$"],
+    ["e^x+-1", "$e^{x+-1|}$"],
+    ["e^-x^2/2", "$e^{-x^2/2|}$"],
+    ["x_i+1^2", "$x_{i+1}^2|$"],
+    ["e^x+y ", "$e^{x+y} |$"],
+    ["x^10+ ", "$x^{10}+ |$"],
+    ["\\sum_i=1+n", "$\\sum_{i=1+n|}$"],
+  ])("keeps the operators in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it.each([
+    ["e^x +y", "$e^x +y|$"],
+    ["e^x+ y", "$e^x+ y|$"],
+    ["x^2=4", "$x^2=4|$"],
+    ["(x_i,y)", "$(x_i,y)|$"],
+    ["e^{x}+y", "$e^{x}+y|$"],
+  ])("ends the script at a space or another sign in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it.each([
+    ["x_1+x_2", "$x_1+x_2|$"],
+    ["a^2+b^2", "$a^2+b^2|$"],
+    ["x^10+y^2", "$x^{10}+y^2|$"],
+    ["e^x+y_1", "$e^x+y_1|$"],
+    ["e^-x+\\alpha^2", "$e^{-x}+\\alpha^2|$"],
+    ["a_ij+b_ij", "$a_{ij}+b_{ij|}$"],
+  ])("starts a new base after the operator in %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text)).toBe(expected);
+  });
+
+  it("only groups in math", () => {
+    expect(typedWithOperators("|", "e^x+y")).toBe("e^x+y|");
+  });
+
+  it("drops the braces with Backspace and groups again at the next operand", () => {
+    const view = type(withOperators("$|$"), "e^x+y");
+    press(view, "Backspace");
+    expect(marked(view)).toBe("$e^x+|$");
+    type(view, "z");
+    expect(marked(view)).toBe("$e^{x+z|}$");
+  });
+
+  it.each([
+    ["e^x+y", "$e^(x+y|)$"],
+    ["2^n+1", "$2^(n+1|)$"],
+    ["x^10+1", "$x^(10+1|)$"],
+    ["e^pi-1", "$e^(pi-1|)$"],
+    ["x^1/2 ", "$x^(1/2) |$"],
+    ["e^x +y", "$e^x +y|$"],
+    ["x_i,j", "$x_i,j|$"],
+    ["sum_i=1", "$sum_(i=1|)$"],
+    ["e^-x^2/2", "$e^(-x^2/2|)$"],
+    ["x_1+x_2", "$x_1+x_2|$"],
+    ["a^2+b^2", "$a^2+b^2|$"],
+  ])("keeps the operators in Typst %s", (text, expected) => {
+    expect(typedWithOperators("$|$", text, "typst")).toBe(expected);
+  });
+
+  it("drops the Typst parentheses with Backspace", () => {
+    const view = type(withOperators("$|$", "typst"), "e^x+y");
+    press(view, "Backspace");
+    expect(marked(view)).toBe("$e^x+|$");
   });
 });

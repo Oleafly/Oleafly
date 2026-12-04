@@ -831,6 +831,10 @@
         "description": "Pone entre llaves un subíndice o superíndice en cuanto tiene más de un carácter, así x^10 pasa a ser x^{10}. En Typst, x^-1 pasa a ser x^(-1).",
         "label": "Llaves en subíndices y superíndices"
       },
+      "scriptOperators": {
+        "description": "Un +, - o / escrito justo después de un subíndice o superíndice se queda dentro, así e^x+y pasa a ser e^{x+y}. Escribe un espacio antes del operador para cerrarlo, como en e^x +y.",
+        "label": "Operadores dentro de subíndices y superíndices"
+      },
       "autocomplete": {
         "description": "Muestra el autocompletado mientras escribes. Con esto desactivado, Ctrl+Space sigue abriéndolo.",
         "label": "Autocompletado"

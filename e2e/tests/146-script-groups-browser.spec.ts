@@ -6,7 +6,7 @@ const BASE_URL = process.env.OLEAFLY_BROWSER_TEST_URL ?? "http://localhost:1420"
 type Engine = "latex" | "typst";
 type Snapshot = { doc: string; head: number };
 type Harness = {
-  mount(engine: Engine, doc: string, caret: number): void;
+  mount(engine: Engine, doc: string, caret: number, operators: boolean): void;
   snapshot(): Snapshot;
 };
 
@@ -21,13 +21,18 @@ async function open(page: Page): Promise<string[]> {
   return errors;
 }
 
-async function mount(page: Page, engine: Engine, marked: string): Promise<void> {
+async function mount(page: Page, engine: Engine, marked: string, operators = false): Promise<void> {
   const caret = marked.indexOf("|");
   const doc = marked.slice(0, caret) + marked.slice(caret + 1);
   await page.evaluate(
-    ([kind, text, at]) =>
-      (window as unknown as { __scriptGroups: Harness }).__scriptGroups.mount(kind as Engine, text as string, at as number),
-    [engine, doc, caret] as const,
+    ([kind, text, at, withOperators]) =>
+      (window as unknown as { __scriptGroups: Harness }).__scriptGroups.mount(
+        kind as Engine,
+        text as string,
+        at as number,
+        withOperators as boolean,
+      ),
+    [engine, doc, caret, operators] as const,
   );
 }
 
@@ -50,16 +55,39 @@ async function scriptsGroupAsTyped(page: Page): Promise<string[]> {
   expect(await marked(page)).toBe("$x^{10} + y_{ij} = e^{-x}$ done|");
 
   await mount(page, "latex", "$|$");
-  await typeKeys(page, "x_iy_i + X^TX + x^2y + \\sum_{i=1}^nx_i");
-  expect(await marked(page)).toBe("$x_iy_i + X^TX + x^2y + \\sum_{i=1}^nx_i|$");
+  await typeKeys(page, "a^(0) + e^-x^2 + x_\\mathrm{max} + \\sum_i=1^n + \\frac{a^(0)}{2}");
+  expect(await marked(page)).toBe(
+    "$a^{(0)} + e^{-x^2} + x_{\\mathrm{max}} + \\sum_{i=1}^n + \\frac{a^{(0)}}{2}|$",
+  );
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "e^x+y + x^n+1 + 2^n-1 + x_i+1 + a_n/2 + (x_i,y)");
+  expect(await marked(page)).toBe("$e^x+y + x^n+1 + 2^n-1 + x_i+1 + a_n/2 + (x_i,y)|$");
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "x_iy_i + X^TX + x^2y + a^n+b^n + x_1,x_2 + \\sum_{i=1}^nx_i");
+  expect(await marked(page)).toBe("$x_iy_i + X^TX + x^2y + a^n+b^n + x_1,x_2 + \\sum_{i=1}^nx_i|$");
 
   await mount(page, "latex", "\\begin{equation}\n  |\n\\end{equation}");
   await typeKeys(page, "\\label{eq_ab} \\text{a_bc} x_ab}");
   expect(await marked(page)).toBe("\\begin{equation}\n  \\label{eq_ab} \\text{a_bc} x_{ab}|\n\\end{equation}");
 
   await mount(page, "typst", "$|$");
-  await typeKeys(page, "x^-1 + e^-pi + x^10");
-  expect(await marked(page)).toBe("$x^(-1) + e^(-pi) + x^10|$");
+  await typeKeys(page, "x^-1 + e^-pi + x^10 + e^x+y + x^1/2 + sin(x^-1)");
+  expect(await marked(page)).toBe("$x^(-1) + e^(-pi) + x^10 + e^x+y + x^1/2 + sin(x^(-1))|$");
+  return errors;
+}
+
+async function operatorsStayInScripts(page: Page): Promise<string[]> {
+  const errors = await open(page);
+
+  await mount(page, "latex", "$|$", true);
+  await typeKeys(page, "e^x+y + 2^n+1 + x_i-1 + e^x +y + x_1+x_2 + a^2+b^2 + x_i+1^2");
+  expect(await marked(page)).toBe("$e^{x+y} + 2^{n+1} + x_{i-1} + e^x +y + x_1+x_2 + a^2+b^2 + x_{i+1}^2|$");
+
+  await mount(page, "typst", "$|$", true);
+  await typeKeys(page, "e^x+y + x^10+1 + e^-x^2/2 + x_1+x_2");
+  expect(await marked(page)).toBe("$e^(x+y) + x^(10+1) + e^(-x^2/2) + x_1+x_2|$");
   return errors;
 }
 
@@ -74,6 +102,13 @@ async function keysShapeTheGroup(page: Page): Promise<string[]> {
   expect(await marked(page)).toBe("$x^{ac|}$");
   await page.keyboard.press("ControlOrMeta+z");
   expect(await marked(page)).toBe("$x^ac|$");
+
+  await mount(page, "latex", "$|$");
+  await typeKeys(page, "a^(0");
+  await page.keyboard.press("Backspace");
+  expect(await marked(page)).toBe("$a^{(|)}$");
+  await page.keyboard.press("Backspace");
+  expect(await marked(page)).toBe("$a^|$");
 
   await mount(page, "latex", "\\[\n  |\n\\]");
   await typeKeys(page, "x^ab");
@@ -90,6 +125,10 @@ test.describe("subscript and superscript groups in Chromium", () => {
 
   test("Backspace, undo and Enter shape the group", async ({ page }) => {
     expect(await keysShapeTheGroup(page)).toEqual([]);
+  });
+
+  test("keeps operators in the script when that is switched on", async ({ page }) => {
+    expect(await operatorsStayInScripts(page)).toEqual([]);
   });
 });
 
@@ -120,5 +159,9 @@ test.describe("subscript and superscript groups in WebKit", () => {
 
   test("Backspace, undo and Enter shape the group", async () => {
     expect(await inWebKit(keysShapeTheGroup)).toEqual([]);
+  });
+
+  test("keeps operators in the script when that is switched on", async () => {
+    expect(await inWebKit(operatorsStayInScripts)).toEqual([]);
   });
 });

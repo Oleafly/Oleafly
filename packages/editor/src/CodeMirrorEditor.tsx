@@ -142,6 +142,7 @@ export interface EditorHost {
     autoCloseBrackets: boolean;
     autoCloseMath?: boolean;
     groupScripts?: boolean;
+    scriptOperators?: boolean;
     cursorBlinking: EditorCursorBlinking;
     highlightCurrentLine: boolean;
     cursorHeight: EditorCursorHeight;
@@ -799,18 +800,25 @@ function stickyScrollFor(host: EditorHost, path: string | null): Extension[] {
   return kind && host.stickyScroll ? [host.stickyScroll(kind)] : [];
 }
 
-const latexScriptGroups = lazyExtension(() =>
-  import("./latex-scripts").then((module) => module.latexScriptGroups()),
-);
+function scriptGroupsFor(operators: boolean) {
+  return {
+    latex: lazyExtension(() =>
+      import("./latex-scripts").then((module) => module.latexScriptGroups(operators)),
+    ),
+    typst: lazyExtension(() =>
+      import("./typst-scripts").then((module) => module.typstScriptGroups(operators)),
+    ),
+  };
+}
 
-const typstScriptGroups = lazyExtension(() =>
-  import("./typst-scripts").then((module) => module.typstScriptGroups()),
-);
+const plainScriptGroups = scriptGroupsFor(false);
+const operatorScriptGroups = scriptGroupsFor(true);
 
 interface EditorPrefs {
   autoCloseBrackets: boolean;
   autoCloseMath: boolean;
   groupScripts: boolean;
+  scriptOperators: boolean;
   cursorBlinking: EditorCursorBlinking;
   highlightCurrentLine: boolean;
   cursorHeight: EditorCursorHeight;
@@ -822,6 +830,7 @@ function editorPrefExtensions(
     autoCloseBrackets,
     autoCloseMath,
     groupScripts,
+    scriptOperators,
     cursorBlinking,
     highlightCurrentLine,
     cursorHeight,
@@ -829,17 +838,18 @@ function editorPrefExtensions(
   snippets: boolean,
 ): Extension[] {
   const math = autoCloseBrackets && autoCloseMath;
-  const scripts = autoCloseBrackets && groupScripts;
+  const scriptVariant = scriptOperators ? operatorScriptGroups : plainScriptGroups;
+  const scripts = autoCloseBrackets && groupScripts ? scriptVariant : null;
   const latexPairs = isLatexSourcePath(path)
     ? [
-        scripts ? latexScriptGroups() : [],
+        scripts ? scripts.latex() : [],
         latexPairInputHandler({ math, brackets: autoCloseBrackets }),
         ...(math ? [Prec.highest(keymap.of(latexPairKeymap))] : []),
       ]
     : [];
   const typstPairs = isTypstSourcePath(path)
     ? [
-        scripts ? typstScriptGroups() : [],
+        scripts ? scripts.typst() : [],
         typstEditing({ math, wrap: autoCloseBrackets }),
       ]
     : [];
@@ -923,6 +933,7 @@ export function CodeMirrorEditor({
     autoCloseBrackets,
     autoCloseMath = true,
     groupScripts = true,
+    scriptOperators = false,
     cursorBlinking,
     highlightCurrentLine,
     cursorHeight,
@@ -1054,6 +1065,7 @@ export function CodeMirrorEditor({
               autoCloseBrackets,
               autoCloseMath,
               groupScripts,
+              scriptOperators,
               cursorBlinking,
               highlightCurrentLine,
               cursorHeight,
@@ -1438,6 +1450,7 @@ export function CodeMirrorEditor({
             autoCloseBrackets,
             autoCloseMath,
             groupScripts,
+            scriptOperators,
             cursorBlinking,
             highlightCurrentLine,
             cursorHeight,
@@ -1446,7 +1459,7 @@ export function CodeMirrorEditor({
         ),
       ),
     });
-  }, [activePath, autoCloseBrackets, autoCloseMath, groupScripts, cursorBlinking, highlightCurrentLine, cursorHeight, snippets]);
+  }, [activePath, autoCloseBrackets, autoCloseMath, groupScripts, scriptOperators, cursorBlinking, highlightCurrentLine, cursorHeight, snippets]);
 
   useEffect(() => {
     const view = viewRef.current;
