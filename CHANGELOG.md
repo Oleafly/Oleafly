@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a shared project, a collaborator's cursor jumped back a few characters while you typed, often onto the line above, and then jumped forward again. Their app sent its cursor back after each of your keystrokes, and that position arrived after you had typed more. A cursor now stays put when a late position only trails your own typing, and Oleafly no longer sends your cursor when only someone else's edit moved it.
 - While a collaborator typed, their cursor sat one letter behind their text and caught up in small jumps. It now moves past each letter as it arrives. In Notes, the mark beside a collaborator's paragraph no longer hops to the paragraph above while you type.
 - Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
+- Clicking Ignore, or a fix such as Use ~, in the hover card over an underline left the card open, so it looked like nothing had happened. The card now closes when you click (#566).
 
 ## [0.4.14] - 2026-11-28
 

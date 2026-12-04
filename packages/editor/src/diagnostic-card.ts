@@ -2,6 +2,7 @@ import { forEachDiagnostic, type Action, type Diagnostic } from "@codemirror/lin
 import { isSpellingDiagnosticKind } from "./proofreading";
 import {
   ViewPlugin,
+  closeHoverTooltips,
   hoverTooltip,
   repositionTooltips,
   type EditorView,
@@ -196,11 +197,9 @@ function fillHeaderText(
 
 function fillSuggestionList(
   list: HTMLElement,
-  view: EditorView,
   card: ProofreadingCard,
   suggestions: readonly ProofreadingCardSuggestion[],
-  from: number,
-  to: number,
+  run: (action: Action) => void,
 ): void {
   list.replaceChildren();
   list.removeAttribute("aria-busy");
@@ -210,7 +209,7 @@ function fillSuggestionList(
       index === 0 && card.word
         ? "cm-proofread-suggestion cm-proofread-suggestion-top"
         : "cm-proofread-suggestion",
-      () => suggestion.action.apply(view, from, to),
+      () => run(suggestion.action),
     );
     list.append(row);
   });
@@ -238,7 +237,12 @@ function renderCard(
   card: ProofreadingCard,
   from: number,
   to: number,
+  dismiss: () => void,
 ): HTMLElement {
+  const run = (action: Action) => {
+    dismiss();
+    action.apply(view, from, to);
+  };
   const root = document.createElement("div");
   root.className = "cm-proofread-card";
 
@@ -275,11 +279,11 @@ function renderCard(
       void pending.then((suggestions) => {
         fillHeaderText(headerText, card, suggestions);
         if (suggestions.length === 0) list.remove();
-        else fillSuggestionList(list, view, card, suggestions, from, to);
+        else fillSuggestionList(list, card, suggestions, run);
         if (root.isConnected) repositionTooltips(view);
       });
     } else {
-      fillSuggestionList(list, view, card, card.suggestions, from, to);
+      fillSuggestionList(list, card, card.suggestions, run);
     }
     root.append(list);
   }
@@ -289,7 +293,7 @@ function renderCard(
     footer.className = "cm-proofread-footer";
     for (const ignore of card.ignores) {
       const row = button(ignore.label, "cm-proofread-ignore", () =>
-        ignore.action.apply(view, from, to),
+        run(ignore.action),
       );
       if (ignore.icon) row.prepend(iconElement(ignore.icon));
       footer.append(row);
@@ -318,7 +322,11 @@ export function diagnosticCardSource(
     pos: hit.from,
     end: hit.to,
     above: false,
-    create: () => ({ dom: renderCard(view, card, hit.from, hit.to) }),
+    create: () => ({
+      dom: renderCard(view, card, hit.from, hit.to, () =>
+        view.dispatch({ effects: closeHoverTooltips }),
+      ),
+    }),
   };
 }
 
@@ -373,7 +381,7 @@ export function diagnosticCardGutter(): Extension {
       const found = cardForLine(view, (rect.top + rect.bottom) / 2);
       if (!found) return;
       close();
-      const dom = renderCard(view, found.card, found.from, found.to);
+      const dom = renderCard(view, found.card, found.from, found.to, close);
       dom.classList.add("cm-proofread-card-floating");
       dom.style.position = "fixed";
       dom.style.left = `${Math.round(rect.right + 6)}px`;
