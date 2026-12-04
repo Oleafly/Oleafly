@@ -246,6 +246,10 @@ fn without_chat_on_the_server_the_chat_is_off_and_lists_nothing() {
 fn chat_trouble_is_logged_once_until_it_changes() {
     run(async {
         let rig = rig_as(project(), "alice").await;
+        eventually("the chat support and the first chat load are told", || {
+            told(&rig, true) + told(&rig, false) >= 2
+        })
+        .await;
         let change = |trouble: Option<&str>| ChatChange {
             local: true,
             support: false,
