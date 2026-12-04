@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isFindingSuppressedHere, suppressFindingHere } from "@/lib/proofreading/ignored";
 import { installStorageSync } from "@/lib/storage-sync";
 import { TERMINAL_COLOR_THEMES, useSettingsStore } from "./settings";
 
@@ -92,6 +93,18 @@ describe("settings changed in another window", () => {
     expect(heard).toHaveBeenCalledOnce();
     expect((heard.mock.calls[0][0] as CustomEvent).detail).toEqual({ setting: "sync", spellcheck: true, harper: false });
     expect(useSettingsStore.getState().harper).toBe(false);
+  });
+
+  it("lets findings come back here when another window turns their Harper rule on again", () => {
+    useSettingsStore.getState().setHarperDisabledRules(["AnA", "Hedging"]);
+    suppressFindingHere("p", "main.tex", "AnA:abcd1234");
+    suppressFindingHere("p", "main.tex", "Hedging:abcd1234");
+
+    changeElsewhere({ "oleafly.harper.disabledRules": JSON.stringify(["Hedging"]) });
+
+    expect(useSettingsStore.getState().harperDisabledRules).toEqual(["Hedging"]);
+    expect(isFindingSuppressedHere("p", "main.tex", "AnA:abcd1234")).toBe(false);
+    expect(isFindingSuppressedHere("p", "main.tex", "Hedging:abcd1234")).toBe(true);
   });
 
   it("goes back to the defaults when another window clears storage", () => {

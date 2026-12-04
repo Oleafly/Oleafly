@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { isTauri } from "@tauri-apps/api/core";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
 import { PdfViewer } from "@/components/pdf/PdfViewer";
@@ -124,7 +125,6 @@ import { OpenFolderButton } from "@/components/library/OpenFolderButton";
 import { OpenFolderNotice } from "@/components/library/OpenFolderNotice";
 import { Spinner } from "@/components/ui/spinner";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
-import { isTauri } from "@tauri-apps/api/core";
 import { openProjectInNewWindow } from "@/features/open-folder";
 
 const thumbCache = new Map<string, string | null>();
@@ -338,14 +338,15 @@ export function Library() {
       facet === "location" ? writeLocation(option) : writeFacet(query, analyzedQuery, PROJECT_FACETS[facet], option),
     );
   };
-  const openFromLibrary = (project: ProjectInfo) => {
+  const openWhenReachable = (project: ProjectInfo, open: (id: string) => Promise<void>) => {
     const state = asUnavailable(availabilityOf(project));
     if (state) {
       window.setTimeout(() => setUnavailableTarget({ project, state }), 0);
       return;
     }
-    void openProject(project.id);
+    void open(project.id);
   };
+  const openFromLibrary = (project: ProjectInfo) => openWhenReachable(project, openProject);
   const currentDetailsProject = latestProject(projects, detailsProject);
   const currentHistoryProject = latestProject(projects, historyProject);
   const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
@@ -400,16 +401,7 @@ export function Library() {
   cardHandlers.current = {
     open: openFromLibrary,
     openById: (id) => void openProject(id),
-    openInNewWindow: isTauri()
-      ? (project) => {
-          const state = asUnavailable(availabilityOf(project));
-          if (state) {
-            window.setTimeout(() => setUnavailableTarget({ project, state }), 0);
-            return;
-          }
-          void openProjectInNewWindow(project.id);
-        }
-      : undefined,
+    openInNewWindow: (project) => openWhenReachable(project, openProjectInNewWindow),
     toggleFavorite: toggleFav,
     showPreview: (project) => void openProjectPreview(project),
     requestThumbnail: (project) => {
@@ -478,6 +470,7 @@ export function Library() {
       trash: (project) => cardHandlers.current?.trash(project),
       share: (project) => useShareDialog.getState().openFor(project.id),
       putOnOverleaf: overleafLive ? (project) => cardHandlers.current?.putOnOverleaf?.(project) : undefined,
+      openInNewWindow: isTauri() ? (project) => cardHandlers.current?.openInNewWindow?.(project) : undefined,
     }),
     [overleafLive],
   );

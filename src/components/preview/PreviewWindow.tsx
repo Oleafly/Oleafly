@@ -603,9 +603,9 @@ export function PreviewWindow({
     );
     return () => {
       ++artifactLoadGenerationRef.current;
-      refreshListener.then((unlisten) => unlisten());
-      projectListener.then((unlisten) => unlisten());
-      projectStateListener.then((unlisten) => unlisten());
+      void refreshListener.then((unlisten) => unlisten());
+      void projectListener.then((unlisten) => unlisten());
+      void projectStateListener.then((unlisten) => unlisten());
     };
   }, [acceptCompileState, disableNativeBridge, retargetProject, setOutlineState, setPdfLoadState, setSearchState]);
 

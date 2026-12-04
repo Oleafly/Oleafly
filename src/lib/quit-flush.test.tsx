@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   flushForQuit: vi.fn(async () => {}),
   logError: vi.fn(async () => {}),
   notifyError: vi.fn(),
+  confirmWindowClose: vi.fn(async () => {}),
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({
@@ -39,7 +40,7 @@ vi.mock("@/lib/tauri-windows", () => ({
   requestAppQuit: vi.fn(async (restart: boolean) => {
     for (const handler of [...(mocks.handlers.get("quit-flush-requested") ?? [])]) handler({ payload: restart });
   }),
-  confirmWindowClose: vi.fn(async () => {}),
+  confirmWindowClose: mocks.confirmWindowClose,
   cancelWindowClose: vi.fn(async () => {}),
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
@@ -63,6 +64,7 @@ import {
   installQuitFallback,
   QUIT_FLUSH_REQUESTED,
   requestRestart,
+  WINDOW_CLOSE_REQUESTED,
 } from "./quit-flush";
 
 function Workspace({ crash }: Readonly<{ crash: boolean }>) {
@@ -83,6 +85,12 @@ function MainWindow({ crash }: Readonly<{ crash: boolean }>) {
 function requestQuit(restart: boolean) {
   for (const handler of [...(mocks.handlers.get(QUIT_FLUSH_REQUESTED) ?? [])]) {
     handler({ payload: restart });
+  }
+}
+
+function requestClose() {
+  for (const handler of [...(mocks.handlers.get(WINDOW_CLOSE_REQUESTED) ?? [])]) {
+    handler({ payload: null });
   }
 }
 
@@ -116,6 +124,7 @@ beforeEach(() => {
   mocks.confirmQuitFlush.mockReset().mockResolvedValue(undefined);
   mocks.cancelQuitFlush.mockReset().mockResolvedValue(undefined);
   mocks.confirmQuitDuringInstall.mockReset().mockResolvedValue(undefined);
+  mocks.confirmWindowClose.mockReset().mockResolvedValue(undefined);
   mocks.flushForQuit.mockReset().mockResolvedValue(undefined);
   mocks.logError.mockClear();
   mocks.notifyError.mockClear();
@@ -195,6 +204,22 @@ describe("quit requests after a UI crash", () => {
     await settle();
     expect(mocks.confirmQuitFlush).toHaveBeenCalledTimes(1);
     expect(mocks.flushForQuit).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves, then closes a crashed window when its close button is used", async () => {
+    uninstall = await installQuitFallback();
+    const view = render(<MainWindow crash={false} />);
+    await settle();
+    view.rerender(<MainWindow crash />);
+
+    requestClose();
+
+    await waitFor(() => expect(mocks.confirmWindowClose).toHaveBeenCalledTimes(1));
+    expect(mocks.flushForQuit).toHaveBeenCalledTimes(1);
+    expect(mocks.flushForQuit.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.confirmWindowClose.mock.invocationCallOrder[0],
+    );
+    expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
   });
 
   it("does not start a second save when the workspace crashes in the middle of one", async () => {
@@ -326,6 +351,19 @@ describe("quit requests while the app is healthy", () => {
 
     expect(mocks.confirmQuitFlush).toHaveBeenCalledTimes(1);
     expect(mocks.confirmQuitFlush).toHaveBeenCalledWith(false);
+    expect(mocks.flushForQuit).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets only the quit guard close a healthy window", async () => {
+    uninstall = await installQuitFallback();
+    render(<MainWindow crash={false} />);
+    await settle();
+
+    requestClose();
+    await waitFor(() => expect(mocks.confirmWindowClose).toHaveBeenCalledTimes(1));
+    await settle();
+
+    expect(mocks.confirmWindowClose).toHaveBeenCalledTimes(1);
     expect(mocks.flushForQuit).toHaveBeenCalledTimes(1);
   });
 

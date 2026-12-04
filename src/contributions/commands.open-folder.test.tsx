@@ -10,9 +10,22 @@ import {
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
 
-const mocks = vi.hoisted(() => ({ openFolderWithPicker: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  openFolderWithPicker: vi.fn(),
+  openFolderInNewWindow: vi.fn(),
+  openNewWindow: vi.fn(),
+  tauri: true,
+}));
 
-vi.mock("@/features/open-folder", () => ({ openFolderWithPicker: mocks.openFolderWithPicker }));
+vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
+  isTauri: () => mocks.tauri,
+}));
+vi.mock("@/features/open-folder", () => ({
+  openFolderWithPicker: mocks.openFolderWithPicker,
+  openFolderInNewWindow: mocks.openFolderInNewWindow,
+  openNewWindow: mocks.openNewWindow,
+}));
 vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ engine: null, engineLoaded: false, activePath: null }) },
 }));
@@ -40,6 +53,9 @@ function openFolder(surface: "palette" | "omnibar", ctx: AppContext) {
 beforeEach(() => {
   registry.commands.length = 0;
   mocks.openFolderWithPicker.mockReset();
+  mocks.openFolderInNewWindow.mockReset();
+  mocks.openNewWindow.mockReset();
+  mocks.tauri = true;
   registerPaletteCommands();
 });
 
@@ -70,5 +86,48 @@ describe("open folder command", () => {
   it("opens the folder picker when run", () => {
     openFolder("palette", project)?.run(project);
     expect(mocks.openFolderWithPicker).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("new window commands", () => {
+  const FOLDER_IN_NEW_WINDOW = "palette.open-folder-new-window";
+  const NEW_WINDOW = "palette.new-window";
+
+  function windowCommand(id: string, surface: "palette" | "omnibar" = "palette", ctx: AppContext = library) {
+    return commandsFor(surface, ctx).find((command) => command.id === id);
+  }
+
+  function labelOf(id: string, surface: "palette" | "omnibar", ctx: AppContext) {
+    const command = windowCommand(id, surface, ctx);
+    return command && commandLabel(command, ctx);
+  }
+
+  it("are offered in the palette and the search bar of the desktop app", () => {
+    for (const surface of ["palette", "omnibar"] as const) {
+      for (const ctx of [library, project]) {
+        expect(labelOf(FOLDER_IN_NEW_WINDOW, surface, ctx)).toBe(enShell.commands.openFolderNewWindow.label);
+        expect(labelOf(NEW_WINDOW, surface, ctx)).toBe(enShell.commands.newWindow.label);
+      }
+    }
+    const newWindow = windowCommand(NEW_WINDOW);
+    expect(newWindow && commandHint(newWindow, library)).toBe(
+      shortcutLabel(useShortcutStore.getState().bindings.newWindow),
+    );
+  });
+
+  it("are left out where there are no windows to open", () => {
+    mocks.tauri = false;
+    expect(windowCommand(FOLDER_IN_NEW_WINDOW)).toBeUndefined();
+    expect(windowCommand(NEW_WINDOW)).toBeUndefined();
+  });
+
+  it("pick a folder for a new window, or open an empty one, when run", () => {
+    windowCommand(FOLDER_IN_NEW_WINDOW, "palette", project)?.run(project);
+    expect(mocks.openFolderInNewWindow).toHaveBeenCalledTimes(1);
+    expect(mocks.openNewWindow).not.toHaveBeenCalled();
+
+    windowCommand(NEW_WINDOW, "omnibar", library)?.run(library);
+    expect(mocks.openNewWindow).toHaveBeenCalledTimes(1);
+    expect(mocks.openFolderWithPicker).not.toHaveBeenCalled();
   });
 });

@@ -37,6 +37,19 @@ describe("the project a window shows", () => {
     expect(api.logError).toHaveBeenCalled();
   });
 
+  it("tells the app which project this window shows, and logs a failure to say so", async () => {
+    settleProjectWindow("paper");
+    settleProjectWindow(null);
+    expect(api.settle.mock.calls).toEqual([["paper"], [null]]);
+
+    const failure = new Error("window closed");
+    api.settle.mockRejectedValueOnce(failure);
+    settleProjectWindow("paper");
+    await vi.waitFor(() =>
+      expect(api.logError).toHaveBeenCalledWith("tell Oleafly which project this window shows", failure),
+    );
+  });
+
   it("never asks outside the app", async () => {
     api.tauri = false;
     await expect(claimProjectWindow("paper")).resolves.toBe(true);

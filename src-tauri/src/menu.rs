@@ -559,6 +559,83 @@ mod tests {
     }
 
     #[test]
+    fn menu_clicks_reach_the_project_window_in_front_and_new_window_opens_one() {
+        use tauri::{Listener, Manager};
+        let _env = crate::paths::data_dir_env_lock();
+        let data = tempfile::tempdir().unwrap();
+        let previous = std::env::var_os("OLEAFLY_DATA_DIR");
+        std::env::set_var("OLEAFLY_DATA_DIR", data.path());
+        *crate::project_windows::registry() = Default::default();
+        let app = tauri::test::mock_app();
+        let _main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
+        crate::project_windows::register_existing(app.handle(), "main");
+        let (sender, heard) = std::sync::mpsc::channel();
+        for event in [
+            "menu://toggle-terminal",
+            "menu://undo",
+            "menu://open-recent",
+            "menu://about",
+            "menu://check-updates",
+            SETTINGS_EVENT,
+            RELOAD_VIEWS_EVENT,
+        ] {
+            let sender = sender.clone();
+            app.listen_any(event, move |heard| {
+                let _ = sender.send((event, heard.payload().to_owned()));
+            });
+        }
+        for id in [
+            TOGGLE_TERMINAL_ITEM,
+            "edit_undo",
+            "open_recent:alpha-one",
+            "open_recent:../bad",
+            "about",
+            "check_updates",
+            SETTINGS_ITEM,
+            "reload_views",
+            "not_a_menu_item",
+        ] {
+            on_event(app.handle(), id);
+        }
+        let mut got: Vec<(&str, String)> = (0..6)
+            .map(|_| {
+                heard
+                    .recv_timeout(std::time::Duration::from_secs(5))
+                    .unwrap()
+            })
+            .collect();
+        got.sort();
+        assert_eq!(
+            got,
+            vec![
+                ("menu://about", "null".to_owned()),
+                ("menu://check-updates", "null".to_owned()),
+                ("menu://open-recent", "\"alpha-one\"".to_owned()),
+                ("menu://reload-views", "null".to_owned()),
+                ("menu://toggle-terminal", "null".to_owned()),
+                (SETTINGS_EVENT, "null".to_owned()),
+            ]
+        );
+        assert!(heard.try_recv().is_err());
+        on_event(app.handle(), NEW_WINDOW_ITEM);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while app.get_webview_window("project-2").is_none() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "New Window opened nothing"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        *crate::project_windows::registry() = Default::default();
+        match previous {
+            Some(previous) => std::env::set_var("OLEAFLY_DATA_DIR", previous),
+            None => std::env::remove_var("OLEAFLY_DATA_DIR"),
+        }
+    }
+
+    #[test]
     fn routes_dock_menu_items_to_frontend_events() {
         assert_eq!(
             frontend_event("toggle_terminal"),

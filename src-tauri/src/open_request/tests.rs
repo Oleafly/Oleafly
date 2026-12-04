@@ -1812,3 +1812,191 @@ fn a_file_inside_an_opened_folder_opens_in_that_project_and_keeps_its_main_docum
     assert_eq!(reply.detection.main.as_deref(), Some("main.tex"));
     assert_eq!(crate::linked_registry::list().unwrap().len(), 1);
 }
+
+mod windows {
+    use super::*;
+    use tauri::test::{mock_builder, mock_context, noop_assets, MockRuntime};
+    use tauri::{App, Listener, Manager, WebviewWindowBuilder};
+
+    struct Desk {
+        app: App<MockRuntime>,
+        heard: Arc<Mutex<Vec<serde_json::Value>>>,
+    }
+
+    impl Desk {
+        fn new(showing: Option<&str>) -> Self {
+            *crate::project_windows::registry() = Default::default();
+            let app = mock_builder()
+                .manage(OpenIntake::default())
+                .build(mock_context(noop_assets()))
+                .unwrap();
+            WebviewWindowBuilder::new(&app, "main", Default::default())
+                .build()
+                .unwrap();
+            crate::project_windows::register_existing(app.handle(), "main");
+            if let Some(project) = showing {
+                crate::project_windows::registry().settle("main", Some(project.to_owned()));
+            }
+            let heard = Arc::new(Mutex::new(Vec::<serde_json::Value>::new()));
+            let sink = Arc::clone(&heard);
+            app.listen_any(OPEN_REQUEST_EVENT, move |event| {
+                sink.lock()
+                    .unwrap()
+                    .push(serde_json::from_str(event.payload()).unwrap());
+            });
+            Self { app, heard }
+        }
+
+        fn intake(&self) -> tauri::State<'_, OpenIntake> {
+            self.app.state::<OpenIntake>()
+        }
+
+        fn delivered(&self, token: &str) {
+            let deadline = std::time::Instant::now() + Duration::from_secs(10);
+            loop {
+                if self
+                    .heard
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|request| request["token"] == token)
+                {
+                    return;
+                }
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "the request was never delivered"
+                );
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+    }
+
+    impl Drop for Desk {
+        fn drop(&mut self) {
+            *crate::project_windows::registry() = Default::default();
+        }
+    }
+
+    #[test]
+    fn a_folder_from_outside_opens_a_new_window_while_the_current_one_shows_a_project() {
+        let data = DataDir::new();
+        let thesis = data.folder("work/thesis", &[("main.tex", ARTICLE)]);
+        let desk = Desk::new(Some("alpha-one"));
+        let arrived = arrive_targets(
+            desk.app.handle(),
+            vec![thesis.into_os_string()],
+            None,
+            OpenSource::Os,
+        );
+        assert_eq!(arrived.len(), 1);
+        desk.delivered(&arrived[0].token);
+        assert!(desk.app.get_webview_window("project-2").is_some());
+        assert_eq!(
+            desk.intake().target(&arrived[0].token).as_deref(),
+            Some("project-2")
+        );
+    }
+
+    #[test]
+    fn a_folder_from_outside_fills_the_window_that_shows_only_the_library() {
+        let data = DataDir::new();
+        let thesis = data.folder("work/thesis", &[("main.tex", ARTICLE)]);
+        let desk = Desk::new(None);
+        let arrived = arrive_targets(
+            desk.app.handle(),
+            vec![thesis.into_os_string()],
+            None,
+            OpenSource::Os,
+        );
+        desk.delivered(&arrived[0].token);
+        assert_eq!(
+            desk.intake().target(&arrived[0].token).as_deref(),
+            Some("main")
+        );
+        assert!(desk.app.get_webview_window("project-2").is_none());
+    }
+
+    #[test]
+    fn a_folder_handed_to_one_window_can_move_to_a_new_window() {
+        let data = DataDir::new();
+        let thesis = data.folder("work/thesis", &[("main.tex", ARTICLE)]);
+        let desk = Desk::new(Some("alpha-one"));
+        let picked = admit_for(
+            desk.app.handle(),
+            vec![LaunchTarget::Folder(thesis)],
+            OpenSource::Test,
+            Some("main".into()),
+        );
+        let token = picked[0].token.clone();
+        desk.delivered(&token);
+        assert_eq!(desk.intake().target(&token).as_deref(), Some("main"));
+        let request = block_on(request_for_new_window(
+            desk.app.handle(),
+            "main",
+            &token,
+            None,
+        ))
+        .unwrap();
+        assert!(matches!(request, NewWindowRequest::Open(ref pending) if pending.token == token));
+        retarget(desk.app.handle(), &token, "project-3");
+        assert_eq!(desk.intake().target(&token).as_deref(), Some("project-3"));
+    }
+
+    #[test]
+    fn asking_for_a_new_window_for_a_project_open_elsewhere_points_at_that_window() {
+        let data = DataDir::new();
+        let thesis = data.folder("work/thesis", &[("main.tex", ARTICLE)]);
+        let reply = opened(&thesis, None);
+        let desk = Desk::new(None);
+        crate::project_windows::registry().open("project-4", None);
+        crate::project_windows::registry().settle("project-4", Some(reply.project_id.clone()));
+        let picked = admit_for(
+            desk.app.handle(),
+            vec![LaunchTarget::Folder(thesis)],
+            OpenSource::Test,
+            Some("main".into()),
+        );
+        let token = picked[0].token.clone();
+        desk.delivered(&token);
+        assert_eq!(
+            block_on(request_for_new_window(
+                desk.app.handle(),
+                "main",
+                &token,
+                None
+            )),
+            Ok(NewWindowRequest::OpenIn("project-4".into()))
+        );
+        assert!(block_on(request_for_new_window(
+            desk.app.handle(),
+            "main",
+            &token,
+            None
+        ))
+        .is_err());
+    }
+
+    #[test]
+    fn the_multi_window_router_asks_the_shared_registry() {
+        let _data = DataDir::new();
+        let desk = Desk::new(Some("alpha-one"));
+        let router = MultiWindowRouter;
+        assert_eq!(router.current(), "main");
+        assert_eq!(router.placement("alpha-one", None), Placement::Focus);
+        assert_eq!(
+            router.placement("beta-two", Some("beta-two")),
+            Placement::Focus
+        );
+        assert_eq!(router.placement("beta-two", None), Placement::SwitchInPlace);
+        assert_eq!(
+            router.route(Some("alpha-one"), &[]),
+            Route::Focus("main".into())
+        );
+        assert_eq!(router.route(None, &[]), Route::NewWindow);
+        assert_eq!(router.reserve(), "project-2");
+        assert!(crate::project_windows::registry().contains("project-2"));
+        let window = desk.app.get_webview_window("main").unwrap();
+        assert_eq!(caller_window(window.as_ref()), "main");
+    }
+}

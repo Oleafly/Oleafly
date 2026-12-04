@@ -327,3 +327,454 @@ fn a_session_round_trips_through_its_file_and_damage_reads_as_none() {
     assert_eq!(read_session(&path), None);
     assert_eq!(read_session(&directory.path().join("missing.json")), None);
 }
+
+mod running_app {
+    use super::*;
+    use std::ffi::OsString;
+    use std::time::{Duration, Instant};
+    use tauri::test::{mock_builder, mock_context, noop_assets, MockRuntime};
+    use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+
+    struct Scene {
+        app: App<MockRuntime>,
+        _dir: tempfile::TempDir,
+        previous: Option<OsString>,
+        _env: MutexGuard<'static, ()>,
+    }
+
+    impl Scene {
+        fn new() -> Self {
+            let env = crate::paths::data_dir_env_lock();
+            let dir = tempfile::tempdir().unwrap();
+            let previous = std::env::var_os("OLEAFLY_DATA_DIR");
+            std::env::set_var("OLEAFLY_DATA_DIR", dir.path());
+            std::env::remove_var("OLEAFLY_E2E_WINDOW");
+            *registry() = Registry::default();
+            let app = mock_builder().build(mock_context(noop_assets())).unwrap();
+            Self {
+                app,
+                _dir: dir,
+                previous,
+                _env: env,
+            }
+        }
+
+        fn handle(&self) -> &AppHandle<MockRuntime> {
+            self.app.handle()
+        }
+
+        fn window(&self, label: &str) -> WebviewWindow<MockRuntime> {
+            let window = WebviewWindowBuilder::new(&self.app, label, WebviewUrl::default())
+                .build()
+                .unwrap();
+            register_existing(self.handle(), label);
+            window
+        }
+
+        fn stray(&self, label: &str) -> WebviewWindow<MockRuntime> {
+            WebviewWindowBuilder::new(&self.app, label, WebviewUrl::default())
+                .build()
+                .unwrap()
+        }
+    }
+
+    impl Drop for Scene {
+        fn drop(&mut self) {
+            *registry() = Registry::default();
+            match self.previous.take() {
+                Some(previous) => std::env::set_var("OLEAFLY_DATA_DIR", previous),
+                None => std::env::remove_var("OLEAFLY_DATA_DIR"),
+            }
+        }
+    }
+
+    fn webview(window: &WebviewWindow<MockRuntime>) -> Webview<MockRuntime> {
+        window.as_ref().clone()
+    }
+
+    fn sorted(mut labels: Vec<String>) -> Vec<String> {
+        labels.sort();
+        labels
+    }
+
+    fn wait_until(what: &str, mut ready: impl FnMut() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !ready() {
+            assert!(Instant::now() < deadline, "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    fn saved() -> Option<Session> {
+        read_session(&session_file().unwrap())
+    }
+
+    #[test]
+    fn saving_writes_the_open_windows_and_a_frozen_registry_leaves_the_file_alone() {
+        let _scene = Scene::new();
+        let _main = _scene.window(MAIN_WINDOW);
+        registry().settle(MAIN_WINDOW, Some("alpha-one".into()));
+        save_now();
+        let session = saved().unwrap();
+        assert_eq!(session.windows.len(), 1);
+        assert!(session.windows[0].main);
+        assert_eq!(session.windows[0].project.as_deref(), Some("alpha-one"));
+
+        freeze();
+        assert!(registry().frozen);
+        assert_eq!(saved().unwrap().windows.len(), 1);
+        let path = session_file().unwrap();
+        std::fs::write(&path, b"{\"version\":1}").unwrap();
+        save_now();
+        freeze();
+        assert!(saved().unwrap().windows.is_empty());
+
+        thaw();
+        save_now();
+        assert_eq!(saved().unwrap().windows.len(), 1);
+    }
+
+    #[test]
+    fn a_save_asked_for_soon_lands_after_the_delay() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        registry().settle(MAIN_WINDOW, Some("beta-two".into()));
+        save_soon();
+        save_soon();
+        wait_until("the delayed save", || {
+            saved().is_some_and(|session| {
+                session
+                    .windows
+                    .first()
+                    .and_then(|window| window.project.as_deref())
+                    == Some("beta-two")
+            })
+        });
+    }
+
+    #[test]
+    fn the_current_window_follows_focus_and_events_reach_the_open_windows() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        let _other = scene.window("project-2");
+        registry().focus("project-2");
+        assert_eq!(current_label(scene.handle()).as_deref(), Some("project-2"));
+        assert_eq!(
+            current_window(scene.handle()).map(|window| window.label().to_owned()),
+            Some("project-2".to_owned())
+        );
+        assert_eq!(
+            sorted(open_labels(scene.handle())),
+            vec!["main".to_owned(), "project-2".to_owned()]
+        );
+        assert_eq!(
+            emit_to_current(scene.handle(), "menu://test", ()).as_deref(),
+            Some("project-2")
+        );
+        assert_eq!(
+            sorted(emit_to_all(scene.handle(), "menu://test", ())),
+            vec!["main".to_owned(), "project-2".to_owned()]
+        );
+        assert!(reveal_label(scene.handle(), "project-2"));
+        assert!(!reveal_label(scene.handle(), "project-9"));
+        assert_eq!(reveal_current(scene.handle()).as_deref(), Some("project-2"));
+        assert_eq!(lead().as_deref(), Some(MAIN_WINDOW));
+        assert_eq!(window_lead().as_deref(), Some(MAIN_WINDOW));
+    }
+
+    #[test]
+    fn a_window_the_registry_never_saw_still_counts_as_open() {
+        let scene = Scene::new();
+        let _stray = scene.stray("project-4");
+        assert_eq!(current_label(scene.handle()).as_deref(), Some("project-4"));
+        assert_eq!(open_labels(scene.handle()), vec!["project-4".to_owned()]);
+        let _main = scene.stray(MAIN_WINDOW);
+        *registry() = Registry::default();
+        assert_eq!(current_label(scene.handle()).as_deref(), Some(MAIN_WINDOW));
+    }
+
+    #[test]
+    fn opening_a_window_builds_the_next_label_and_keeps_its_launch_and_placement() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        let label = open_window(
+            scene.handle(),
+            Some(Launch::Project {
+                project_id: "gamma-three".into(),
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(label, "project-2");
+        assert!(scene.app.get_webview_window(&label).is_some());
+        assert_eq!(
+            registry().take_launch(&label),
+            Some(Launch::Project {
+                project_id: "gamma-three".into()
+            })
+        );
+        let placed = tauri::async_runtime::block_on(open_window_async(
+            scene.handle().clone(),
+            None,
+            Some(placement(300.0)),
+        ))
+        .unwrap();
+        assert_eq!(placed, "project-3");
+        assert!(registry().placement_of(&placed).is_some());
+        spawn_open_window(scene.handle(), None);
+        wait_until("the spawned window", || {
+            scene.app.get_webview_window("project-4").is_some()
+        });
+        assert_eq!(open_labels(scene.handle()).len(), 4);
+    }
+
+    #[test]
+    fn a_window_that_cannot_be_built_is_forgotten_and_reported() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        let _taken = scene.stray("project-2");
+        let failed = open_window(scene.handle(), None, None);
+        assert_eq!(failed, Err(crate::i18n::t("errors.windowOpenFailed")));
+        assert!(!registry().contains("project-2"));
+    }
+
+    #[test]
+    fn window_events_track_focus_moves_and_closing() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        let other = scene.window("project-2");
+        let frame = other.as_ref().window();
+        on_window_event(&frame, &WindowEvent::Focused(true));
+        assert_eq!(labels().first().map(String::as_str), Some("project-2"));
+        on_window_event(
+            &frame,
+            &WindowEvent::Moved(tauri::PhysicalPosition::new(120, 80)),
+        );
+        on_window_event(
+            &frame,
+            &WindowEvent::Resized(tauri::PhysicalSize::new(900, 700)),
+        );
+        let preview = scene.stray("preview");
+        on_window_event(&preview.as_ref().window(), &WindowEvent::Destroyed);
+        assert!(registry().contains("project-2"));
+
+        on_window_event(&frame, &WindowEvent::Destroyed);
+        assert!(!registry().contains("project-2"));
+        assert!(!registry().frozen);
+        assert_eq!(lead().as_deref(), Some(MAIN_WINDOW));
+        on_window_event(&main.as_ref().window(), &WindowEvent::Focused(false));
+        assert!(registry().contains(MAIN_WINDOW));
+    }
+
+    #[test]
+    fn closing_the_last_window_freezes_the_session_before_it_forgets_the_window() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        registry().settle(MAIN_WINDOW, Some("alpha-one".into()));
+        on_window_event(&main.as_ref().window(), &WindowEvent::Destroyed);
+        assert!(registry().frozen);
+        assert!(!registry().contains(MAIN_WINDOW));
+        assert_eq!(
+            saved().unwrap().windows[0].project.as_deref(),
+            Some("alpha-one")
+        );
+    }
+
+    #[test]
+    fn claiming_a_project_gives_it_to_one_window_and_points_others_there() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        let other = scene.window("project-2");
+        let app = scene.handle().clone();
+        let granted =
+            window_claim_project(app.clone(), webview(&main), "alpha-one".into()).unwrap();
+        assert_eq!(
+            granted,
+            ClaimReply {
+                granted: true,
+                window: Some(MAIN_WINDOW.to_owned())
+            }
+        );
+        window_settle_project(app.clone(), webview(&main), Some("alpha-one".into())).unwrap();
+        assert_eq!(owner_of("alpha-one").as_deref(), Some(MAIN_WINDOW));
+        assert_eq!(project_of(MAIN_WINDOW).as_deref(), Some("alpha-one"));
+        let refused =
+            window_claim_project(app.clone(), webview(&other), "alpha-one".into()).unwrap();
+        assert_eq!(
+            refused,
+            ClaimReply {
+                granted: false,
+                window: Some(MAIN_WINDOW.to_owned())
+            }
+        );
+        assert!(window_claim_project(app.clone(), webview(&other), "../up".into()).is_err());
+        assert!(window_settle_project(app.clone(), webview(&other), Some("a b".into())).is_err());
+
+        registry().open("project-7", None);
+        registry().settle("project-7", Some("ghost-one".into()));
+        let regained =
+            window_claim_project(app.clone(), webview(&other), "ghost-one".into()).unwrap();
+        assert!(regained.granted);
+        assert!(!registry().contains("project-7"));
+
+        window_settle_project(app.clone(), webview(&main), None).unwrap();
+        assert_eq!(project_of(MAIN_WINDOW), None);
+        assert_eq!(window_take_launch(webview(&other)).unwrap(), None);
+
+        let preview = scene.stray("preview");
+        assert_eq!(
+            window_take_launch(webview(&preview)),
+            Err(crate::i18n::t("errors.notProjectWindow"))
+        );
+        assert!(window_settle_project(app, webview(&preview), None).is_err());
+    }
+
+    #[test]
+    fn settling_from_a_window_the_registry_lost_puts_it_back() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        registry().forget(MAIN_WINDOW);
+        window_settle_project(
+            scene.handle().clone(),
+            webview(&main),
+            Some("delta-four".into()),
+        )
+        .unwrap();
+        assert_eq!(project_of(MAIN_WINDOW).as_deref(), Some("delta-four"));
+    }
+
+    #[test]
+    fn a_new_window_for_an_open_project_brings_its_window_forward_instead() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        let app = scene.handle().clone();
+        registry().settle(MAIN_WINDOW, Some("alpha-one".into()));
+        let focused = tauri::async_runtime::block_on(window_open_new(
+            app.clone(),
+            webview(&main),
+            Some("alpha-one".into()),
+            None,
+            None,
+        ))
+        .unwrap();
+        assert_eq!(
+            focused,
+            OpenedWindow {
+                window: MAIN_WINDOW.to_owned(),
+                focused: true
+            }
+        );
+
+        let opened = tauri::async_runtime::block_on(window_open_new(
+            app.clone(),
+            webview(&main),
+            Some("echo-five".into()),
+            None,
+            None,
+        ))
+        .unwrap();
+        assert!(!opened.focused);
+        assert!(scene.app.get_webview_window(&opened.window).is_some());
+        assert_eq!(
+            registry().take_launch(&opened.window),
+            Some(Launch::Project {
+                project_id: "echo-five".into()
+            })
+        );
+
+        registry().open("project-9", None);
+        registry().settle("project-9", Some("ghost-two".into()));
+        let reopened = tauri::async_runtime::block_on(window_open_new(
+            app.clone(),
+            webview(&main),
+            Some("ghost-two".into()),
+            None,
+            None,
+        ))
+        .unwrap();
+        assert!(!reopened.focused);
+        assert!(!registry().contains("project-9"));
+
+        let library = tauri::async_runtime::block_on(window_open_new(
+            app.clone(),
+            webview(&main),
+            None,
+            None,
+            None,
+        ))
+        .unwrap();
+        assert!(!library.focused);
+        assert_eq!(registry().take_launch(&library.window), None);
+
+        assert!(tauri::async_runtime::block_on(window_open_new(
+            app.clone(),
+            webview(&main),
+            Some("bad id".into()),
+            None,
+            None,
+        ))
+        .is_err());
+        let preview = scene.stray("preview");
+        assert!(tauri::async_runtime::block_on(window_open_new(
+            app,
+            webview(&preview),
+            None,
+            None,
+            None,
+        ))
+        .is_err());
+    }
+
+    #[test]
+    fn a_saved_session_of_several_windows_comes_back_on_launch() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        let session = serde_json::json!({
+            "version": 1,
+            "windows": [
+                { "main": false, "project": "beta-two", "placement": null },
+                { "main": false, "project": null, "placement": null },
+                { "main": true, "project": "alpha-one", "placement": null }
+            ]
+        });
+        let path = session_file().unwrap();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, serde_json::to_vec(&session).unwrap()).unwrap();
+        restore_session(scene.handle());
+        assert_eq!(
+            registry().take_launch(MAIN_WINDOW),
+            Some(Launch::Project {
+                project_id: "alpha-one".into()
+            })
+        );
+        wait_until("the restored windows", || {
+            open_labels(scene.handle()).len() == 3
+        });
+        let launches: Vec<Option<Launch>> = ["project-2", "project-3"]
+            .iter()
+            .map(|label| registry().take_launch(label))
+            .collect();
+        assert!(launches.contains(&Some(Launch::Project {
+            project_id: "beta-two".into()
+        })));
+        assert!(launches.contains(&None));
+    }
+
+    #[test]
+    fn a_session_of_one_window_or_none_restores_nothing() {
+        let scene = Scene::new();
+        let _main = scene.window(MAIN_WINDOW);
+        restore_session(scene.handle());
+        let path = session_file().unwrap();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(
+            &path,
+            br#"{"version":1,"windows":[{"main":true,"project":"alpha-one"}]}"#,
+        )
+        .unwrap();
+        restore_session(scene.handle());
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(open_labels(scene.handle()), vec![MAIN_WINDOW.to_owned()]);
+        assert_eq!(registry().take_launch(MAIN_WINDOW), None);
+    }
+}

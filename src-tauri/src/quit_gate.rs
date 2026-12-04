@@ -701,4 +701,123 @@ mod tests {
             "cancel must close the gate so the next quit flushes again"
         );
     }
+    mod running_app {
+        use super::*;
+        use std::sync::mpsc;
+        use tauri::test::{mock_app, MockRuntime};
+        use tauri::{App, Listener, WebviewWindow, WebviewWindowBuilder};
+
+        fn window(app: &App<MockRuntime>, label: &str) -> WebviewWindow<MockRuntime> {
+            WebviewWindowBuilder::new(app, label, Default::default())
+                .build()
+                .unwrap()
+        }
+
+        fn heard(app: &App<MockRuntime>, event: &str) -> mpsc::Receiver<String> {
+            let (sender, receiver) = mpsc::channel();
+            app.listen_any(event, move |event| {
+                let _ = sender.send(event.payload().to_owned());
+            });
+            receiver
+        }
+
+        fn next(receiver: &mpsc::Receiver<String>) -> String {
+            receiver.recv_timeout(Duration::from_secs(5)).unwrap()
+        }
+
+        #[test]
+        fn a_quit_asks_every_open_window_to_save_and_waits_for_all_of_them() {
+            let _lock = test_lock().blocking_lock();
+            clear_flush_confirmed();
+            let app = mock_app();
+            let main = window(&app, "main");
+            let _other = window(&app, "project-2");
+            let asked = heard(&app, QUIT_FLUSH_EVENT);
+            request_app_quit(app.handle().clone(), Some(true));
+            assert!(restart_pending());
+            assert_eq!([next(&asked), next(&asked)], ["true", "true"]);
+            confirm_quit_flush(app.handle().clone(), main.as_ref().clone(), None);
+            assert!(!flush_confirmed());
+            assert_eq!(
+                waiting().clone(),
+                Some(BTreeSet::from(["project-2".to_owned()]))
+            );
+            cancel_quit_flush();
+            assert!(waiting().is_none());
+            assert!(!restart_pending());
+        }
+
+        #[test]
+        fn an_answer_nobody_asked_for_asks_the_other_windows_to_save_too() {
+            let _lock = test_lock().blocking_lock();
+            clear_flush_confirmed();
+            let app = mock_app();
+            let main = window(&app, "main");
+            let _other = window(&app, "project-2");
+            let asked = heard(&app, QUIT_FLUSH_EVENT);
+            confirm_quit_flush(app.handle().clone(), main.as_ref().clone(), Some(true));
+            assert_eq!(next(&asked), "true");
+            assert!(!flush_confirmed());
+            assert_eq!(
+                waiting().clone(),
+                Some(BTreeSet::from(["project-2".to_owned()]))
+            );
+            on_window_gone(app.handle(), "preview");
+            assert!(!flush_confirmed());
+            clear_flush_confirmed();
+        }
+
+        #[test]
+        fn a_window_that_goes_after_the_save_was_confirmed_does_not_quit_again() {
+            let _lock = test_lock().blocking_lock();
+            clear_flush_confirmed();
+            let app = mock_app();
+            mark_flush_confirmed();
+            expect_answers(&["project-2".to_owned()]);
+            on_window_gone(app.handle(), "project-2");
+            assert!(flush_confirmed());
+            assert!(waiting().as_ref().is_some_and(BTreeSet::is_empty));
+            clear_flush_confirmed();
+        }
+
+        #[test]
+        fn the_install_question_goes_to_the_current_window_or_to_every_window() {
+            let _lock = test_lock().blocking_lock();
+            let app = mock_app();
+            let gate = heard(&app, INSTALL_GATE_EVENT);
+            ask_install_gate(app.handle());
+            assert_eq!(next(&gate), "null");
+            let _main = window(&app, "main");
+            ask_install_gate(app.handle());
+            assert_eq!(next(&gate), "null");
+        }
+
+        #[test]
+        fn confirming_a_window_close_lets_only_that_project_window_through() {
+            let _lock = test_lock().blocking_lock();
+            let app = mock_app();
+            let other = window(&app, "project-2");
+            let preview = window(&app, "preview");
+            tauri::async_runtime::block_on(confirm_window_close(
+                app.handle().clone(),
+                preview.as_ref().clone(),
+            ))
+            .unwrap();
+            assert!(!close_confirmed().contains("preview"));
+            tauri::async_runtime::block_on(confirm_window_close(
+                app.handle().clone(),
+                other.as_ref().clone(),
+            ))
+            .unwrap();
+            assert!(close_confirmed().contains("project-2"));
+            cancel_window_close(other.as_ref().clone());
+            assert!(!close_confirmed().contains("project-2"));
+            assert_eq!(
+                decide_window_close("project-2", Instant::now()),
+                WindowClose::AskPageToFlush
+            );
+            cancel_window_close(preview.as_ref().clone());
+            clear_window_close("project-2");
+        }
+    }
 }
