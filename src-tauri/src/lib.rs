@@ -686,6 +686,8 @@ pub fn run() {
             agent_turns::agent_turn_preview,
             agent_turns::agent_turn_revert,
             agent_turns::agent_turn_redo,
+            agent_turns::agent_turn_revert_units,
+            agent_turns::agent_turn_redo_units,
             agent::agent_complete,
             agent::agent_warm,
             agent::agent_cancel,

@@ -5,6 +5,7 @@ mod walk;
 #[cfg(test)]
 mod tests;
 
+use oleafly_core::changes::{self, UnitKind, UnitState};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -87,6 +88,7 @@ pub struct TurnBegin {
 pub enum TurnFileState {
     Applied,
     Undone,
+    Partial,
     Edited,
 }
 
@@ -106,6 +108,19 @@ pub struct TurnStatus {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct TurnUnit {
+    pub id: String,
+    pub kind: UnitKind,
+    pub from_a: u32,
+    pub to_a: u32,
+    pub from_b: u32,
+    pub to_b: u32,
+    pub line: u32,
+    pub state: UnitState,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TurnFilePreview {
     pub index: u32,
     pub path: String,
@@ -115,6 +130,7 @@ pub struct TurnFilePreview {
     pub binary: bool,
     pub too_large: bool,
     pub state: TurnFileState,
+    pub units: Vec<TurnUnit>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -140,10 +156,26 @@ pub struct TurnRevertResult {
     pub project_state: crate::project::ProjectStateChanged,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurnUnitSkipped {
+    pub id: String,
+    pub reason: TurnRevertSkipReason,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurnUnitsResult {
+    pub done: Vec<String>,
+    pub skipped: Vec<TurnUnitSkipped>,
+    pub project_state: crate::project::ProjectStateChanged,
+}
+
 const MIB: u64 = 1024 * 1024;
 const RACY_NS: i64 = 3_000_000_000;
 const STORE_WAIT: Duration = Duration::from_secs(30);
 const PREVIEW_CHARS: usize = 400_000;
+const MAX_UNIT_BYTES: u64 = 4 * MIB;
 const MAX_PAYLOAD_SKIPPED: usize = 100;
 const ABANDONED_TURN: Duration = Duration::from_secs(24 * 60 * 60);
 const EXPIRED: &str = "Undo is no longer available for this turn.";
@@ -1271,19 +1303,124 @@ pub(crate) fn status(project_id: &str, snapshot_id: &str) -> Result<TurnStatus, 
         (record, store.load_index())
     };
     let root = crate::paths::project_dir(project_id)?;
-    let files = record
-        .changes
+    let shown = &record.changes[..(record.shown as usize).min(record.changes.len())];
+    let mut files: Vec<TurnFileStatus> = shown
         .iter()
-        .take(record.shown as usize)
         .map(|change| TurnFileStatus {
             index: change.index,
             state: file_state(&root, change, &index),
         })
         .collect();
+    let unsure: Vec<usize> = (0..files.len())
+        .filter(|position| files[*position].state == TurnFileState::Edited)
+        .collect();
+    if !unsure.is_empty() {
+        let texts: Vec<(usize, TurnTexts)> = match lock_store(project_id)? {
+            Some(store) => unsure
+                .into_iter()
+                .filter_map(|position| {
+                    turn_texts(&store, &shown[position]).map(|texts| (position, texts))
+                })
+                .collect(),
+            None => Vec::new(),
+        };
+        for (position, texts) in texts {
+            if partly_undone(&root, &shown[position], &texts) {
+                files[position].state = TurnFileState::Partial;
+            }
+        }
+    }
     Ok(TurnStatus {
         expired: false,
         files,
     })
+}
+
+struct TurnTexts {
+    before: String,
+    after: String,
+}
+
+fn turn_texts(store: &Store, change: &StoredChange) -> Option<TurnTexts> {
+    if change.build || change.change != TurnChangeKind::Modified {
+        return None;
+    }
+    let read = |side: &Option<Side>| -> Option<String> {
+        let side = side.as_ref().filter(|side| side.size <= MAX_UNIT_BYTES)?;
+        let bytes = store.read_blob(side.sha256.as_deref()?, side.size)?;
+        preview_text(Some(bytes)).ok().flatten()
+    };
+    Some(TurnTexts {
+        before: read(&change.before)?,
+        after: read(&change.after)?,
+    })
+}
+
+fn current_file(root: &Path, change: &StoredChange) -> Option<(std::path::PathBuf, String)> {
+    let target = crate::sandbox::resolve_within(root, &change.path).ok()?;
+    if !matches!(disk_at(&target, &change.path), Disk::File { .. }) {
+        return None;
+    }
+    let bytes = read_limited(&target, MAX_UNIT_BYTES).ok()?;
+    let text = preview_text(Some(bytes)).ok().flatten()?;
+    Some((target, text))
+}
+
+fn partly_undone(root: &Path, change: &StoredChange, texts: &TurnTexts) -> bool {
+    current_file(root, change).is_some_and(|(_, current)| {
+        changes::partly_undone(&change.path, &texts.before, &texts.after, &current)
+    })
+}
+
+fn utf16_offsets(text: &str, offsets: &[usize]) -> Vec<u32> {
+    let mut out = Vec::with_capacity(offsets.len());
+    let (mut at, mut count) = (0, 0_usize);
+    for &offset in offsets {
+        count += text[at..offset].encode_utf16().count();
+        at = offset;
+        out.push(u32::try_from(count).unwrap_or(u32::MAX));
+    }
+    out
+}
+
+fn turn_units(
+    path: &str,
+    before: &str,
+    after: &str,
+    current: Option<&str>,
+) -> (Vec<TurnUnit>, bool) {
+    let split = changes::split(path, before, after);
+    let located = current.map(|current| changes::locate(before, after, &split.units, current));
+    let mixed = located.as_ref().is_some_and(changes::Located::mixed);
+    let bounds = |side: fn(&changes::Unit) -> &std::ops::Range<usize>| -> Vec<usize> {
+        split
+            .units
+            .iter()
+            .flat_map(|unit| [side(unit).start, side(unit).end])
+            .collect()
+    };
+    let lines = changes::LineIndex::new(after);
+    let before = utf16_offsets(before, &bounds(|unit| &unit.before));
+    let after = utf16_offsets(after, &bounds(|unit| &unit.after));
+    let units = split
+        .units
+        .iter()
+        .enumerate()
+        .map(|(position, unit)| TurnUnit {
+            id: unit.id.clone(),
+            kind: unit.kind,
+            from_a: before[2 * position],
+            to_a: before[2 * position + 1],
+            from_b: after[2 * position],
+            to_b: after[2 * position + 1],
+            line: lines.line(unit.after.start),
+            state: located
+                .as_ref()
+                .and_then(|located| located.placements.get(position))
+                .map_or(UnitState::Edited, |placement| placement.state),
+        })
+        .collect();
+    (units, mixed)
 }
 
 fn preview_text(bytes: Option<Vec<u8>>) -> Result<Option<String>, ()> {
@@ -1342,6 +1479,7 @@ pub(crate) fn preview(
         binary: false,
         too_large: false,
         state,
+        units: Vec::new(),
     };
     if change.build {
         preview.binary = true;
@@ -1362,6 +1500,16 @@ pub(crate) fn preview(
             }
         }
         _ => preview.binary = true,
+    }
+    if let (TurnChangeKind::Modified, Some(before), Some(after)) =
+        (change.change, &preview.before, &preview.after)
+    {
+        let current = current_file(&root, &change).map(|(_, text)| text);
+        let (units, mixed) = turn_units(&change.path, before, after, current.as_deref());
+        preview.units = units;
+        if mixed && preview.state == TurnFileState::Edited {
+            preview.state = TurnFileState::Partial;
+        }
     }
     Ok(preview)
 }
@@ -1517,7 +1665,11 @@ fn apply_changes(
             applied.reverted.push(change.index);
             continue;
         }
-        if disk == Disk::OtherName || !holds(&disk, &target, &change.path, from, &index) {
+        let movable = disk != Disk::OtherName
+            && (holds(&disk, &target, &change.path, from, &index)
+                || turn_texts(&store, change)
+                    .is_some_and(|texts| partly_undone(root, change, &texts)));
+        if !movable {
             applied.skipped.push(skip(TurnRevertSkipReason::Edited));
             continue;
         }
@@ -1555,6 +1707,177 @@ fn apply_changes(
     applied.reverted.sort_unstable();
     applied.skipped.sort_by_key(|skipped| skipped.index);
     Ok(applied)
+}
+
+struct UnitsApplied {
+    done: Vec<String>,
+    skipped: Vec<TurnUnitSkipped>,
+    changed: bool,
+}
+
+fn unit_skipped(id: &str, reason: TurnRevertSkipReason) -> TurnUnitSkipped {
+    TurnUnitSkipped {
+        id: id.to_owned(),
+        reason,
+    }
+}
+
+pub(crate) struct UnitSelection {
+    pub(crate) snapshot_id: String,
+    pub(crate) index: u32,
+    pub(crate) ids: Vec<String>,
+}
+
+pub(crate) async fn apply_turn_units<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &crate::state::AppState,
+    project_id: String,
+    selection: UnitSelection,
+    expected_generation: u64,
+    direction: Direction,
+) -> Result<TurnUnitsResult, String> {
+    let operation_project = project_id.clone();
+    let mutation = crate::project::mutate_project_worktree(
+        state,
+        project_id.clone(),
+        Some(expected_generation),
+        move |root| {
+            let applied = apply_units(&operation_project, root, &selection, direction)?;
+            let changed = applied.changed;
+            Ok((applied, changed))
+        },
+    )
+    .await?;
+    let applied = mutation.value?;
+    let reason = match direction {
+        Direction::Undo => "agent-turn-revert",
+        Direction::Redo => "agent-turn-redo",
+    };
+    let project_state = crate::project::publish_project_state_changed(
+        app,
+        state,
+        &project_id,
+        mutation.project,
+        reason,
+        applied.changed,
+        Some(mutation.generation),
+    )?;
+    Ok(TurnUnitsResult {
+        done: applied.done,
+        skipped: applied.skipped,
+        project_state,
+    })
+}
+
+struct UnitTurn {
+    path: String,
+    texts: TurnTexts,
+    target: std::path::PathBuf,
+    current: String,
+}
+
+fn unit_turn(
+    project_id: &str,
+    root: &Path,
+    snapshot_id: &str,
+    index: u32,
+) -> Result<Result<UnitTurn, TurnRevertSkipReason>, String> {
+    if !valid_snapshot_id(snapshot_id) {
+        return Ok(Err(TurnRevertSkipReason::Expired));
+    }
+    let Some(store) = lock_store(project_id)? else {
+        return Ok(Err(TurnRevertSkipReason::Expired));
+    };
+    let found = finished_record(&store, snapshot_id).and_then(|record| {
+        let change = record.changes.into_iter().nth(index as usize)?;
+        let texts = turn_texts(&store, &change)?;
+        Some((change, texts))
+    });
+    let Some((change, texts)) = found else {
+        return Ok(Err(TurnRevertSkipReason::Expired));
+    };
+    Ok(match current_file(root, &change) {
+        Some((target, current)) => Ok(UnitTurn {
+            path: change.path,
+            texts,
+            target,
+            current,
+        }),
+        None => Err(TurnRevertSkipReason::Edited),
+    })
+}
+
+fn apply_units(
+    project_id: &str,
+    root: &Path,
+    selection: &UnitSelection,
+    direction: Direction,
+) -> Result<UnitsApplied, String> {
+    let mut wanted: Vec<&str> = Vec::new();
+    for id in &selection.ids {
+        if !wanted.contains(&id.as_str()) {
+            wanted.push(id);
+        }
+    }
+    let turn = match unit_turn(project_id, root, &selection.snapshot_id, selection.index)? {
+        Ok(turn) => turn,
+        Err(reason) => {
+            return Ok(UnitsApplied {
+                done: Vec::new(),
+                skipped: wanted.iter().map(|id| unit_skipped(id, reason)).collect(),
+                changed: false,
+            })
+        }
+    };
+    let (before, after) = (&turn.texts.before, &turn.texts.after);
+    let split = changes::split(&turn.path, before, after);
+    let mut skipped = Vec::new();
+    let mut selected = Vec::new();
+    for id in wanted {
+        match split.units.iter().position(|unit| unit.id == id) {
+            Some(position) => selected.push(position),
+            None => skipped.push(unit_skipped(id, TurnRevertSkipReason::Expired)),
+        }
+    }
+    let goal = match direction {
+        Direction::Undo => UnitState::Undone,
+        Direction::Redo => UnitState::Applied,
+    };
+    let rewritten = changes::rewrite(before, after, &split.units, &turn.current, &selected, goal);
+    let units = &split.units;
+    let ids = |positions: &[usize], reason: TurnRevertSkipReason| -> Vec<TurnUnitSkipped> {
+        positions
+            .iter()
+            .map(|position| unit_skipped(&units[*position].id, reason))
+            .collect()
+    };
+    skipped.extend(ids(&rewritten.skipped, TurnRevertSkipReason::Edited));
+    let changed = rewritten.text != turn.current;
+    if changed {
+        if let Err(error) = write_file(
+            project_id,
+            &turn.target,
+            &turn.path,
+            rewritten.text.as_bytes(),
+        ) {
+            log(format!("Could not undo a change inside a file: {error}"));
+            skipped.extend(ids(&rewritten.done, TurnRevertSkipReason::WriteFailed));
+            return Ok(UnitsApplied {
+                done: Vec::new(),
+                skipped,
+                changed: false,
+            });
+        }
+    }
+    Ok(UnitsApplied {
+        done: rewritten
+            .done
+            .iter()
+            .map(|position| units[*position].id.clone())
+            .collect(),
+        skipped,
+        changed,
+    })
 }
 
 fn write_file(project_id: &str, target: &Path, relative: &str, bytes: &[u8]) -> Result<(), String> {
@@ -1711,6 +2034,56 @@ pub async fn agent_turn_revert(
         indices,
         expected_generation,
         Direction::Undo,
+    )
+    .await
+}
+
+#[tauri::command]
+pub async fn agent_turn_revert_units(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, crate::state::AppState>,
+    project_id: String,
+    snapshot_id: String,
+    index: u32,
+    ids: Vec<String>,
+    expected_generation: u64,
+) -> Result<TurnUnitsResult, String> {
+    apply_turn_units(
+        &app,
+        &state,
+        project_id,
+        UnitSelection {
+            snapshot_id,
+            index,
+            ids,
+        },
+        expected_generation,
+        Direction::Undo,
+    )
+    .await
+}
+
+#[tauri::command]
+pub async fn agent_turn_redo_units(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, crate::state::AppState>,
+    project_id: String,
+    snapshot_id: String,
+    index: u32,
+    ids: Vec<String>,
+    expected_generation: u64,
+) -> Result<TurnUnitsResult, String> {
+    apply_turn_units(
+        &app,
+        &state,
+        project_id,
+        UnitSelection {
+            snapshot_id,
+            index,
+            ids,
+        },
+        expected_generation,
+        Direction::Redo,
     )
     .await
 }

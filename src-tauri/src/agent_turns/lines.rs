@@ -1,5 +1,7 @@
+use oleafly_core::changes::{diff, Budget};
+
 pub(super) const MAX_COUNTED_BYTES: u64 = 2 * 1024 * 1024;
-const MAX_DIFF_WORK: usize = 2_000_000;
+const MAX_DIFF_WORK: u64 = 2_000_000;
 
 pub(super) fn line_counts(before: &[u8], after: &[u8]) -> Option<(u32, u32)> {
     let before = std::str::from_utf8(before).ok()?;
@@ -11,22 +13,30 @@ pub(super) fn line_counts(before: &[u8], after: &[u8]) -> Option<(u32, u32)> {
     let after = normalized(after);
     let old = content_lines(&before);
     let new = content_lines(&after);
-    let (prefix, old_end, new_end) = common_affix_bounds(&old, &new);
-    let old_count = old_end - prefix;
-    let new_count = new_end - prefix;
-    let counts = match edit_distance(&old[prefix..old_end], &new[prefix..new_end]) {
-        Some(distance) => {
-            let delta = new_count as i64 - old_count as i64;
-            let distance = distance as i64;
-            ((distance + delta) / 2, (distance - delta) / 2)
+    let (added, removed) = match diff(&old, &new, &mut Budget::new(MAX_DIFF_WORK)) {
+        Some(edits) => edits.iter().fold((0, 0), |(added, removed), edit| {
+            (added + edit.new.len(), removed + edit.old.len())
+        }),
+        None => {
+            let prefix = old
+                .iter()
+                .zip(&new)
+                .take_while(|(left, right)| left == right)
+                .count();
+            let suffix = old[prefix..]
+                .iter()
+                .rev()
+                .zip(new[prefix..].iter().rev())
+                .take_while(|(left, right)| left == right)
+                .count();
+            (new.len() - prefix - suffix, old.len() - prefix - suffix)
         }
-        None => (new_count as i64, old_count as i64),
     };
-    Some((clamp(counts.0), clamp(counts.1)))
+    Some((clamp(added), clamp(removed)))
 }
 
-fn clamp(value: i64) -> u32 {
-    u32::try_from(value.max(0)).unwrap_or(u32::MAX)
+fn clamp(value: usize) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
 }
 
 fn normalized(text: &str) -> String {
@@ -42,67 +52,6 @@ fn content_lines(text: &str) -> Vec<&str> {
         lines.pop();
     }
     lines
-}
-
-fn common_affix_bounds(old: &[&str], new: &[&str]) -> (usize, usize, usize) {
-    let mut prefix = 0;
-    while prefix < old.len() && prefix < new.len() && old[prefix] == new[prefix] {
-        prefix += 1;
-    }
-    let (mut old_end, mut new_end) = (old.len(), new.len());
-    while old_end > prefix && new_end > prefix && old[old_end - 1] == new[new_end - 1] {
-        old_end -= 1;
-        new_end -= 1;
-    }
-    (prefix, old_end, new_end)
-}
-
-fn edit_distance(old: &[&str], new: &[&str]) -> Option<usize> {
-    let (old_count, new_count) = (old.len(), new.len());
-    if old_count == 0 {
-        return Some(new_count);
-    }
-    if new_count == 0 {
-        return Some(old_count);
-    }
-    let max = old_count + new_count;
-    let offset = max as isize + 1;
-    let mut frontier = vec![-1_isize; max * 2 + 3];
-    frontier[(offset + 1) as usize] = 0;
-    let mut work = 0_usize;
-    for distance in 0..=max as isize {
-        let mut diagonal = -distance;
-        while diagonal <= distance {
-            work += 1;
-            if work > MAX_DIFF_WORK {
-                return None;
-            }
-            let index = (offset + diagonal) as usize;
-            let upper = diagonal == -distance
-                || (diagonal != distance && frontier[index - 1] < frontier[index + 1]);
-            let mut old_index = if upper {
-                frontier[index + 1]
-            } else {
-                frontier[index - 1] + 1
-            };
-            let mut new_index = old_index - diagonal;
-            while (old_index as usize) < old_count
-                && new_index >= 0
-                && (new_index as usize) < new_count
-                && old[old_index as usize] == new[new_index as usize]
-            {
-                old_index += 1;
-                new_index += 1;
-            }
-            frontier[index] = old_index;
-            if old_index as usize >= old_count && new_index >= 0 && new_index as usize >= new_count
-            {
-                return Some(distance as usize);
-            }
-            diagonal += 2;
-        }
-    }
-    None
 }
 
 #[cfg(test)]

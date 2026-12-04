@@ -6,6 +6,7 @@ mod bibtex_log;
 mod bounded_read;
 mod build;
 pub mod build_output;
+pub mod changes;
 pub mod compile_limit;
 mod compile_log;
 pub mod content;

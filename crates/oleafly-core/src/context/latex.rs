@@ -134,7 +134,7 @@ fn is_name_letter(character: Option<&char>) -> bool {
 
 /// The lexer tests one UTF-16 unit at a time, so in the app a character past
 /// the Basic Multilingual Plane never continues a command name there.
-fn is_command_character(character: Option<&char>) -> bool {
+pub(crate) fn is_command_character(character: Option<&char>) -> bool {
     is_name_letter(character.filter(|character| character.len_utf16() == 1))
 }
 
@@ -177,7 +177,12 @@ fn verb_span_end(chars: &[char], command_end: usize) -> Option<usize> {
     )
 }
 
-fn balanced_group_end(chars: &[char], at: usize, open: char, close: char) -> Option<usize> {
+pub(crate) fn balanced_group_end(
+    chars: &[char],
+    at: usize,
+    open: char,
+    close: char,
+) -> Option<usize> {
     if chars.get(at) != Some(&open) {
         return None;
     }

@@ -202,8 +202,8 @@ pub fn parse_entry(text: &str) -> Option<BibEntry> {
     })
 }
 
-fn chunks(content: &str) -> Vec<&str> {
-    let mut starts: Vec<usize> = Vec::new();
+fn entry_starts(content: &str) -> Vec<(usize, usize)> {
+    let mut starts = Vec::new();
     let bytes = content.as_bytes();
     for (index, byte) in bytes.iter().enumerate() {
         if *byte != b'@' {
@@ -222,15 +222,51 @@ fn chunks(content: &str) -> Vec<&str> {
             cursor += 1;
         }
         if bytes.get(cursor) == Some(&b'{') {
-            starts.push(index);
+            starts.push((index, cursor));
         }
     }
+    starts
+}
+
+fn chunks(content: &str) -> Vec<&str> {
+    let starts = entry_starts(content);
     let mut out = Vec::new();
-    for (position, start) in starts.iter().enumerate() {
-        let end = starts.get(position + 1).copied().unwrap_or(content.len());
+    for (position, (start, _)) in starts.iter().enumerate() {
+        let end = starts
+            .get(position + 1)
+            .map_or(content.len(), |(next, _)| *next);
         out.push(&content[*start..end]);
     }
     out
+}
+
+pub(crate) fn entry_spans(content: &str) -> Vec<std::ops::Range<usize>> {
+    let starts = entry_starts(content);
+    let bytes = content.as_bytes();
+    let mut spans = Vec::with_capacity(starts.len());
+    for (position, (start, brace)) in starts.iter().enumerate() {
+        let limit = starts
+            .get(position + 1)
+            .map_or(content.len(), |(next, _)| *next);
+        let mut depth = 0_usize;
+        let mut end = None;
+        for (offset, byte) in bytes[*brace..limit].iter().enumerate() {
+            match byte {
+                b'{' => depth += 1,
+                b'}' => {
+                    depth = depth.saturating_sub(1);
+                    if depth == 0 {
+                        end = Some(brace + offset + 1);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let end = end.unwrap_or_else(|| *start + content[*start..limit].trim_end().len());
+        spans.push(*start..end);
+    }
+    spans
 }
 
 pub fn parse_entries(content: &str) -> Vec<BibEntry> {
