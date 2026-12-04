@@ -7,24 +7,9 @@ allowed-tools: read_file write_file create_file replace_in_file list_files searc
 metadata:
   version: "1.1.1"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: figures
-    tools:
-      - preview_figure
-      - insert_figure
-      - load_image
-      - read_file
-      - write_file
-      - create_file
-      - replace_in_file
-      - compile
-      - get_log
-      - verify_pdf_pages
-      - run_command
-      - project_map
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: figures
+  oleafly-tools: preview_figure insert_figure load_image read_file write_file create_file replace_in_file compile get_log verify_pdf_pages run_command project_map load_skill read_skill_file
 ---
 
 # Figure prep

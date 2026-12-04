@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export as Word left equation references in the later chapters of a long book as raw labels, like "Equation (eq:20-5)", because it read the numbers from only 20 of the build's files. It now reads up to 200.
 - Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
 - Clicking Ignore, or a fix such as Use ~, in the hover card over an underline left the card open, so it looked like nothing had happened. The card now closes when you click (#566).
+- Oleafly's built-in skills failed to load in coding agents that follow the Agent Skills format strictly, once Oleafly shared them into `~/.claude/skills` or `~/.agents/skills`. Their metadata held lists and nested fields where the format allows only text. The skills now keep plain text there, and skills you install from the skill shelf are converted the same way.
 
 ## [0.4.14] - 2026-11-28
 

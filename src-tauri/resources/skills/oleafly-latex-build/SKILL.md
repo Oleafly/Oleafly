@@ -7,24 +7,9 @@ allowed-tools: read_file replace_in_file write_file create_file list_files searc
 metadata:
   version: "1.1.2"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - read_file
-      - replace_in_file
-      - write_file
-      - list_files
-      - search_project
-      - project_map
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_pdf_pages
-      - set_main_doc
-      - run_command
-      - update_todos
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: read_file replace_in_file write_file list_files search_project project_map compile get_log get_pdf_text verify_pdf_pages set_main_doc run_command update_todos read_skill_file
 ---
 
 # Build and fix

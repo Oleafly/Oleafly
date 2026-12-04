@@ -6,24 +6,10 @@ compatibility: Reads and reports only. Needs network approval for verify_citatio
 allowed-tools: read_file search_project project_map project_library_search verify_citation write_file create_file compile get_pdf_text update_todos load_skill read_skill_file run_command
 metadata:
   version: "1.0.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: review
-    tools:
-      - read_file
-      - search_project
-      - project_map
-      - project_library_search
-      - verify_citation
-      - write_file
-      - create_file
-      - compile
-      - get_pdf_text
-      - update_todos
-      - load_skill
-      - read_skill_file
-      - run_command
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: review
+  oleafly-tools: read_file search_project project_map project_library_search verify_citation write_file create_file compile get_pdf_text update_todos load_skill read_skill_file run_command
 ---
 
 # Oleafly Verify Claims

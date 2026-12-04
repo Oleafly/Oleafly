@@ -6,24 +6,10 @@ compatibility: Any LaTeX or Typst project. Finding what changed works best when 
 allowed-tools: read_file list_files search_project create_file write_file replace_in_file compile get_log set_main_doc run_command read_skill_file show_location update_todos
 metadata:
   version: "1.1.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: review
-    tools:
-      - read_file
-      - list_files
-      - search_project
-      - create_file
-      - write_file
-      - replace_in_file
-      - compile
-      - get_log
-      - set_main_doc
-      - run_command
-      - read_skill_file
-      - show_location
-      - update_todos
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: review
+  oleafly-tools: read_file list_files search_project create_file write_file replace_in_file compile get_log set_main_doc run_command read_skill_file show_location update_todos
 ---
 
 # Write a response letter

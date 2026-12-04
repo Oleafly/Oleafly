@@ -6,27 +6,10 @@ compatibility: A deck or a poster is an ordinary project file, not a separate pr
 allowed-tools: read_file list_files search_project project_map create_file write_file replace_in_file compile get_log get_pdf_text verify_pdf_pages set_main_doc load_skill read_skill_file show_location update_todos
 metadata:
   version: "1.0.2"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: communication
-    tools:
-      - read_file
-      - list_files
-      - search_project
-      - project_map
-      - create_file
-      - write_file
-      - replace_in_file
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_pdf_pages
-      - set_main_doc
-      - load_skill
-      - read_skill_file
-      - show_location
-      - update_todos
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: communication
+  oleafly-tools: read_file list_files search_project project_map create_file write_file replace_in_file compile get_log get_pdf_text verify_pdf_pages set_main_doc load_skill read_skill_file show_location update_todos
 ---
 
 # Build slides and posters

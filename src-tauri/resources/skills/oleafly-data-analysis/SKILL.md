@@ -7,23 +7,9 @@ allowed-tools: run_command read_file write_file create_file replace_in_file list
 metadata:
   version: "1.0.1"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: authoring
-    tools:
-      - run_command
-      - write_file
-      - create_file
-      - replace_in_file
-      - read_file
-      - list_files
-      - search_project
-      - compile
-      - get_log
-      - update_todos
-      - remember_note
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: authoring
+  oleafly-tools: run_command write_file create_file replace_in_file read_file list_files search_project compile get_log update_todos remember_note load_skill read_skill_file
 ---
 
 # Data analysis

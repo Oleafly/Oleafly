@@ -7,26 +7,9 @@ allowed-tools: read_file search_project list_files project_map replace_in_file w
 metadata:
   version: "1.0.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - read_file
-      - search_project
-      - list_files
-      - project_map
-      - replace_in_file
-      - write_file
-      - create_file
-      - rename_file
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_pdf_pages
-      - verify_citation
-      - update_todos
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: read_file search_project list_files project_map replace_in_file write_file create_file rename_file compile get_log get_pdf_text verify_pdf_pages verify_citation update_todos load_skill read_skill_file
 ---
 
 # PDF to LaTeX

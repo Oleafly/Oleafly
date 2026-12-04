@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import {
   BLOCK_SCALAR_INDICATORS,
+  assertAgentSkillsSpec,
   findFrontmatterBounds,
   injectOleaflyMetadata,
   readFrontmatterField,
@@ -313,6 +314,7 @@ async function main() {
       origin: { repo: manifest.repo, commit: manifest.pin },
     });
     validateSkillMarkdown(finalSkillMd, `${entry.id}/SKILL.md`);
+    assertAgentSkillsSpec(finalSkillMd, `${entry.id}/SKILL.md`, entry.id);
     const stagedSkillMd = join(stageDir, "SKILL.md");
     await writeFile(stagedSkillMd, finalSkillMd, "utf8");
     stagedSkillMdPaths.push(stagedSkillMd);

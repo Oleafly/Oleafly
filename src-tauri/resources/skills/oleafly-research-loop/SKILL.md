@@ -6,26 +6,10 @@ compatibility: Works in any Oleafly project. Stages that compile need a document
 allowed-tools: update_todos get_todos list_notes remember_note project_map list_files search_project read_file compile load_skill read_skill_file run_command spawn_agent wait_agent close_agent
 metadata:
   version: "1.0.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: research
-    tools:
-      - update_todos
-      - get_todos
-      - list_notes
-      - remember_note
-      - project_map
-      - list_files
-      - search_project
-      - read_file
-      - compile
-      - load_skill
-      - read_skill_file
-      - run_command
-      - spawn_agent
-      - wait_agent
-      - close_agent
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: research
+  oleafly-tools: update_todos get_todos list_notes remember_note project_map list_files search_project read_file compile load_skill read_skill_file run_command spawn_agent wait_agent close_agent
 ---
 
 # Oleafly Research Loop
