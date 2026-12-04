@@ -173,8 +173,6 @@ function expandFormat(format: string, groups: Groups): string {
   return out;
 }
 
-const FORMAT_FIELD = /\$\{\d+:((?:\\[\s\S]|[^}\\])*)\}/gu;
-
 function elseValue(body: string): string {
   if (body.startsWith("/") || body.startsWith("+")) return "";
   if (body.startsWith("?")) {
@@ -185,7 +183,15 @@ function elseValue(body: string): string {
 }
 
 function hasElseBranch(format: string): boolean {
-  for (const match of format.matchAll(FORMAT_FIELD)) if (elseValue(match[1])) return true;
+  const opener = /\$\{\d+:/gu;
+  for (let open = opener.exec(format); open; open = opener.exec(format)) {
+    const start = opener.lastIndex;
+    let end = start;
+    while (end < format.length && format[end] !== "}") end += format[end] === "\\" ? 2 : 1;
+    if (end >= format.length) return false;
+    if (elseValue(format.slice(start, end))) return true;
+    opener.lastIndex = end + 1;
+  }
   return false;
 }
 
