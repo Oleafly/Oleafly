@@ -46,13 +46,18 @@ pub fn wait_for(live: &Running, what: &str, mut wanted: impl FnMut(&Value) -> bo
 }
 
 pub fn ready(live: &Running) -> Value {
-    let (mut started, mut online) = (None, false);
-    wait_for(live, "a started and online live session", |value| {
+    started_in(live, "online")
+}
+
+pub fn started_in(live: &Running, state: &str) -> Value {
+    let (mut started, mut reached) = (None, false);
+    let what = format!("a started and {state} live session");
+    wait_for(live, &what, |value| {
         if value["event"] == "live_started" {
             started = Some(value.clone());
         }
-        online |= value["event"] == "state" && value["state"] == "online";
-        started.is_some() && online
+        reached |= value["event"] == "state" && value["state"] == state;
+        started.is_some() && reached
     });
     started.unwrap()
 }
