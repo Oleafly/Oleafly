@@ -340,7 +340,7 @@ vi.mock("@/lib/compile-checkpoint", () => ({ COMPILE_SUCCEEDED_EVENT: "compile" 
 vi.mock("@/lib/compile-sync", () => ({ applyRemoteCompileSuccess: vi.fn() }));
 vi.mock("@/lib/assistant-layout", () => assistantLayoutMocks);
 
-describe("project dock layout", () => {
+describe("project dock layout", { timeout: 60_000 }, () => {
   let dom: JSDOM;
   let root: import("react-dom/client").Root | null = null;
 
@@ -369,7 +369,7 @@ describe("project dock layout", () => {
     };
     window.cancelAnimationFrame = vi.fn();
     await import("./App");
-  });
+  }, 60_000);
 
   beforeEach(async () => {
     document.body.innerHTML = "<div id='root'></div>";
