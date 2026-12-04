@@ -981,6 +981,15 @@
         "pickDark": "Vybrat barvu kurzoru pro tmavé motivy editoru",
         "useTheme": "Použít barvy motivu"
       },
+      "collaboratorNames": {
+        "label": "Jména spolupracovníků",
+        "description": "Vyberte, kdy se jméno spolupracovníka zobrazí nad jeho kurzorem. Při aktivitě se zobrazí na několik sekund poté, co pohne kurzorem nebo píše.",
+        "options": {
+          "always": "Vždy",
+          "active": "Při aktivitě",
+          "hover": "Při najetí myší"
+        }
+      },
       "lineWrap": {
         "description": "Zalamovat dlouhé řádky místo vodorovného posouvání.",
         "label": "Zalamovat dlouhé řádky"

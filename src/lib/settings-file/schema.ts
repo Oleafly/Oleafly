@@ -6,6 +6,7 @@ import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
 import { COMMENT_COLORS } from "@/lib/comment-color";
 import { canStoreWord, normalizeDictionaryWord } from "@/lib/dictionary";
 import type { EditorColorSettings, EditorThemeId } from "@/lib/editor-themes";
+import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
 import { PERSONA_COLORS } from "@/lib/persona-colors";
 import { SAVED_INSTRUCTION_LIMITS } from "@/lib/saved-instructions";
 import { type SnippetFileText, validSnippetFileName } from "@/features/snippets/store";
@@ -646,6 +647,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("appearance.editor.cursorColor.light", "editorCursorColorLight", hexColorOrEmpty),
   pref("appearance.editor.cursorColor.dark", "editorCursorColorDark", hexColorOrEmpty),
   pref("appearance.editor.highlightCurrentLine", "editorHighlightCurrentLine", bool),
+  pref("appearance.editor.collaboratorNames", "collaboratorNames", oneOf(PEER_NAME_MODES)),
   pref("appearance.editor.stickyScroll", "editorStickyScroll", bool),
   pref("appearance.editor.mathPreview", "editorMathPreview", bool),
   pref("appearance.editor.keepVisualMode", "editorKeepVisualMode", bool),

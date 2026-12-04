@@ -77,6 +77,7 @@ function cursorSource(): RemoteCursorSource {
           listener();
         }
       }),
+    names: { mode: () => "active", subscribe: () => () => undefined },
   };
 }
 

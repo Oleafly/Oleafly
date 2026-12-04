@@ -974,6 +974,15 @@
         "pickDark": "Alege culoarea cursorului pentru temele întunecate ale editorului",
         "useTheme": "Folosește culorile temei"
       },
+      "collaboratorNames": {
+        "label": "Numele colaboratorilor",
+        "description": "Setează când apare numele unui colaborator deasupra cursorului său. Cât e activ îl arată câteva secunde după ce mută cursorul sau scrie.",
+        "options": {
+          "always": "Mereu",
+          "active": "Cât e activ",
+          "hover": "La trecerea cursorului"
+        }
+      },
       "lineWrap": {
         "description": "Rupe liniile lungi în loc să derulezi lateral.",
         "label": "Rupe liniile lungi"

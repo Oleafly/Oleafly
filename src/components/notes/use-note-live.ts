@@ -28,6 +28,7 @@ import {
   alignSharedNote,
   blockAtOffset,
   blockPosition,
+  isRemoteTransaction,
   type MarkdownDialect,
   NOTE_DIALECT,
   parseSharedNote,
@@ -305,12 +306,15 @@ export function createNoteLiveEditor(
       if (node instanceof HTMLElement) node.scrollIntoView({ block: "center", behavior: scrollBehavior() });
     },
     onCaret: (listener) => {
-      editor.on("selectionUpdate", listener);
-      editor.on("update", listener);
+      const heard = ({ transaction }: { transaction: Transaction }) => {
+        if (!isRemoteTransaction(transaction)) listener();
+      };
+      editor.on("selectionUpdate", heard);
+      editor.on("update", heard);
       caretListeners.add(listener);
       return () => {
-        editor.off("selectionUpdate", listener);
-        editor.off("update", listener);
+        editor.off("selectionUpdate", heard);
+        editor.off("update", heard);
         caretListeners.delete(listener);
       };
     },

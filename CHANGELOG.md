@@ -17,10 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Citation Search in Settings is now Citations, and it lists only paper sources. Each source folds open like the AI provider list. The note on sources that need no key moved behind an info icon, and the Serper card now says its key also lets the assistant search the web.
 - The Git hosting tab in Settings > Integrations is now just Git, with the Git logo.
+- A collaborator's name no longer covers the line above their cursor all the time. It shows for a few seconds after they move or type, and again when you point at their cursor, in the code editor and in Notes. To keep names on, or to show them only when you point, change Settings > Appearance > Editor > Collaborator names.
 
 ### Fixed
 
 - Export as Word left equation references in the later chapters of a long book as raw labels, like "Equation (eq:20-5)", because it read the numbers from only 20 of the build's files. It now reads up to 200.
+- In a shared project, a collaborator's cursor jumped back a few characters while you typed, often onto the line above, and then jumped forward again. Their app sent its cursor back after each of your keystrokes, and that position arrived after you had typed more. A cursor now stays put when a late position only trails your own typing, and Oleafly no longer sends your cursor when only someone else's edit moved it.
+- While a collaborator typed, their cursor sat one letter behind their text and caught up in small jumps. It now moves past each letter as it arrives. In Notes, the mark beside a collaborator's paragraph no longer hops to the paragraph above while you type.
 - Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
 - Clicking Ignore, or a fix such as Use ~, in the hover card over an underline left the card open, so it looked like nothing had happened. The card now closes when you click (#566).
 

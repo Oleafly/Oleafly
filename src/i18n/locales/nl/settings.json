@@ -967,6 +967,15 @@
         "pickDark": "Kies de cursorkleur voor donkere editorthema's",
         "useTheme": "Themakleuren gebruiken"
       },
+      "collaboratorNames": {
+        "label": "Namen van medewerkers",
+        "description": "Kies wanneer de naam van een medewerker boven diens cursor verschijnt. Tijdens activiteit toont hem een paar seconden nadat diegene de cursor verplaatst of typt.",
+        "options": {
+          "always": "Altijd",
+          "active": "Tijdens activiteit",
+          "hover": "Bij aanwijzen"
+        }
+      },
       "lineWrap": {
         "description": "Breek lange regels af in plaats van zijwaarts te scrollen.",
         "label": "Lange regels afbreken"

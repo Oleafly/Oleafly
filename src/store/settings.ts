@@ -14,6 +14,7 @@ import {
 import type { Theme } from "@/lib/theme";
 import { DEFAULT_THEME_PRESET, findThemePreset, readThemePresetId, THEME_PRESET_STORAGE_KEYS } from "@/lib/theme-presets";
 import { COMMENT_COLOR_STORAGE_KEY, type CommentColor, readCommentColor } from "@/lib/comment-color";
+import { PEER_NAME_MODES, type PeerNameMode, type PeerNameModeSource } from "@/lib/peer-name-modes";
 import { sanitizeLintRuleNames } from "@/lib/proofreading/lint-profile";
 import { forgetRuleSuppressedHere } from "@/lib/proofreading/ignored";
 import {
@@ -975,6 +976,8 @@ interface SettingsState {
   setSnippetFastMathTipShown: (v: boolean) => void;
   editorCursorBlinking: EditorCursorBlinking;
   setEditorCursorBlinking: (v: EditorCursorBlinking) => void;
+  collaboratorNames: PeerNameMode;
+  setCollaboratorNames: (v: PeerNameMode) => void;
   editorHighlightCurrentLine: boolean;
   setEditorHighlightCurrentLine: (v: boolean) => void;
   editorStickyScroll: boolean;
@@ -1340,6 +1343,7 @@ const PREF_DEFAULTS = {
   snippetAutoNoteShown: false,
   snippetFastMathTipShown: false,
   editorCursorBlinking: "blink" as EditorCursorBlinking,
+  collaboratorNames: "active" as PeerNameMode,
   editorHighlightCurrentLine: true,
   editorStickyScroll: true,
   editorMathPreview: true,
@@ -1461,6 +1465,7 @@ export const SECTION_SETTINGS = {
     editorAutoCloseEnvironments: "oleafly.editor.closeEnvironments",
     editorGhostCompletion: "oleafly.editor.ghostCompletion",
     editorCursorBlinking: "oleafly.editor.cursorBlinking",
+    collaboratorNames: "oleafly.editor.collaboratorNames",
     editorHighlightCurrentLine: "oleafly.editor.highlightCurrentLine",
     editorStickyScroll: "oleafly.editor.stickyScroll",
     editorMathPreview: "oleafly.editor.mathPreview",
@@ -1787,6 +1792,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     const blinking = EDITOR_CURSOR_BLINKING.includes(v) ? v : PREF_DEFAULTS.editorCursorBlinking;
     saveLs("oleafly.editor.cursorBlinking", blinking);
     set({ editorCursorBlinking: blinking });
+  },
+  collaboratorNames:
+    PEER_NAME_MODES.find((mode) => mode === ls("oleafly.editor.collaboratorNames", "")) ??
+    PREF_DEFAULTS.collaboratorNames,
+  setCollaboratorNames: (v) => {
+    const mode = PEER_NAME_MODES.includes(v) ? v : PREF_DEFAULTS.collaboratorNames;
+    saveLs("oleafly.editor.collaboratorNames", mode);
+    set({ collaboratorNames: mode });
   },
   editorHighlightCurrentLine: ls("oleafly.editor.highlightCurrentLine", "1") !== "0",
   setEditorHighlightCurrentLine: (v) => {
@@ -2490,3 +2503,11 @@ export function followPdfDarkModeInOtherWindows(): () => void {
   window.addEventListener("storage", onStorage);
   return () => window.removeEventListener("storage", onStorage);
 }
+
+export const collaboratorNameModes: PeerNameModeSource = {
+  mode: () => useSettingsStore.getState().collaboratorNames,
+  subscribe: (listener) =>
+    useSettingsStore.subscribe((state, previous) => {
+      if (state.collaboratorNames !== previous.collaboratorNames) listener();
+    }),
+};
