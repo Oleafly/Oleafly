@@ -509,8 +509,7 @@
     "staleResponse": "Offline-kielentarkistus palautti vanhentuneen vastauksen.",
     "stopped": "Offline-kielentarkistus pysähtyi odottamatta.",
     "superseded": "Uudempi kielentarkistuspyyntö korvasi tämän.",
-    "timedOut": "Offline-kielentarkistus aikakatkaistiin ja käynnistyy uudelleen seuraavan muokkauksen yhteydessä.",
-    "dictionaryUnavailable": "Valittua oikolukusanakirjaa ei ole asennettu. Lataa se asetuksissa."
+    "timedOut": "Offline-kielentarkistus aikakatkaistiin ja käynnistyy uudelleen seuraavan muokkauksen yhteydessä."
   },
   "skillGroups": {
     "shelf": "Aihealueen hylly",

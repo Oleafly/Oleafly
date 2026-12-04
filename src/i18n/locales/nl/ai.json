@@ -531,7 +531,6 @@
     "resumeTask": "Open de onderzoekstaak om dit werk te hervatten.",
     "delegatedConversation": "Dit gesprek hoort bij een gedelegeerde agentrun.",
     "noResume": "Deze agent kan bewaarde gesprekken niet hervatten. Begin een nieuw gesprek wanneer je zover bent.",
-    "imageReadFailed": "De afbeelding kon niet worden gelezen.",
     "composerAriaLabel": "Bericht aan de CLI-agent",
     "composerPlaceholderReady": "Vraag de agent om aan dit project te werken",
     "composerPlaceholderIdle": "Start of hervat een gesprek om een bericht te sturen",

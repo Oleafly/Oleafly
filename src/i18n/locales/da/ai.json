@@ -531,7 +531,6 @@
     "resumeTask": "Åbn forskningsopgaven for at fortsætte arbejdet.",
     "delegatedConversation": "Denne samtale hører til en uddelegeret agentkørsel.",
     "noResume": "Denne agent kan ikke genoptage gemte samtaler. Start en ny samtale, når du er klar.",
-    "imageReadFailed": "Billedet kunne ikke læses.",
     "composerAriaLabel": "Skriv til CLI-agenten",
     "composerPlaceholderReady": "Bed agenten om at arbejde på dette projekt",
     "composerPlaceholderIdle": "Start eller genopret en samtale for at sende en besked",

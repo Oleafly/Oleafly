@@ -531,7 +531,6 @@
     "resumeTask": "Öffnen Sie die Forschungsaufgabe, um hier weiterzuarbeiten.",
     "delegatedConversation": "Dieses Gespräch gehört zum Lauf eines beauftragten Agenten.",
     "noResume": "Dieser Agent kann gespeicherte Gespräche nicht fortsetzen. Beginnen Sie ein neues Gespräch, wenn Sie so weit sind.",
-    "imageReadFailed": "Das Bild konnte nicht gelesen werden.",
     "composerAriaLabel": "Nachricht an den CLI-Agenten",
     "composerPlaceholderReady": "Bitten Sie den Agenten, an diesem Projekt zu arbeiten",
     "composerPlaceholderIdle": "Starten Sie ein Gespräch oder verbinden Sie erneut, um eine Nachricht zu senden",

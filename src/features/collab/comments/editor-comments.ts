@@ -19,7 +19,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { scrollEditorPositionLocally } from "@oleafly/editor";
-import { COMMENT_RANGE_STYLES } from "@/components/ui/comments/comment-mark-styles";
+import { COMMENT_RANGE_STYLES, commentCountBadge } from "@/components/ui/comments/comment-mark-styles";
 import { i18n } from "@/i18n";
 
 export interface CommentSpan {
@@ -53,6 +53,7 @@ export interface EditorCommentsSource {
   documentPath(): string | null;
   subscribe(listener: () => void): () => void;
   open(threadId: string, from: CommentOpenedFrom): void;
+  choose(threadIds: readonly string[], marker: HTMLElement): void;
   anchorsChanged?(change: AnchorChange): void;
 }
 
@@ -68,21 +69,24 @@ const MESSAGE_SQUARE_REPLY = [
 export const COMMENT_MARK_STYLES = {
   ...COMMENT_RANGE_STYLES,
   ".cm-comment-gutter .cm-gutterElement": {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "0 2px",
+    padding: "0 0.5rem 0 0.125rem",
   },
   ".cm-comment-marker, .cm-comment-spacer": {
-    display: "inline-flex",
-    width: "0.875rem",
-    height: "0.875rem",
+    position: "relative",
+    display: "block",
+    width: "1em",
+    height: "1em",
+    marginTop: "calc((var(--cm-line-height, 1.7) * 1em - 1em) / 2)",
   },
   ".cm-comment-marker": {
     color: "var(--comment-active-underline)",
     cursor: "pointer",
   },
+  ".cm-comment-marker:hover": {
+    color: "var(--comment-ink)",
+  },
   ".cm-comment-marker svg": {
+    display: "block",
     width: "100%",
     height: "100%",
   },
@@ -153,7 +157,7 @@ class CommentMarker extends GutterMarker {
   }
 
   eq(other: CommentMarker): boolean {
-    return other.ids.length === this.ids.length && other.ids.every((id, index) => id === this.ids[index]);
+    return sameIds(other.ids, this.ids);
   }
 
   toDOM(): Node {
@@ -162,6 +166,7 @@ class CommentMarker extends GutterMarker {
     marker.dataset.commentIds = this.ids.join(" ");
     marker.title = i18n.t(($) => $.collab.comments.marker);
     marker.appendChild(commentIcon());
+    if (this.ids.length > 1) marker.append(commentCountBadge(this.ids.length));
     return marker;
   }
 }
@@ -200,7 +205,7 @@ function marksOf(value: Omit<CommentField, "decorations" | "markers">): Decorati
 
 function markersOf(doc: Text, spans: readonly CommentSpan[]): RangeSet<GutterMarker> {
   const lines = new Map<number, string[]>();
-  for (const span of spans) {
+  for (const span of [...spans].sort((left, right) => left.from - right.from)) {
     if (span.resolved || span.from === span.to) continue;
     const line = doc.lineAt(span.from).from;
     lines.set(line, [...(lines.get(line) ?? []), span.id]);
@@ -335,9 +340,10 @@ const commentField = StateField.define<CommentField>({
   provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
 });
 
-function idsAt(target: EventTarget | null, attribute: string): string[] {
-  const element = target instanceof Element ? target.closest(`[${attribute}]`) : null;
-  return (element?.getAttribute(attribute) ?? "").split(" ").filter(Boolean);
+function markedAt(target: EventTarget | null, attribute: string): { element: HTMLElement; ids: string[] } | null {
+  const element = target instanceof Element ? target.closest<HTMLElement>(`[${attribute}]`) : null;
+  const ids = (element?.getAttribute(attribute) ?? "").split(" ").filter(Boolean);
+  return element && ids.length > 0 ? { element, ids } : null;
 }
 
 function commentGutter(source: EditorCommentsSource): Extension {
@@ -347,9 +353,10 @@ function commentGutter(source: EditorCommentsSource): Extension {
     initialSpacer: () => SPACER,
     domEventHandlers: {
       mousedown: (_view, _line, event) => {
-        const [id] = idsAt(event.target, "data-comment-ids");
-        if (!id) return false;
-        source.open(id, "marker");
+        const marked = markedAt(event.target, "data-comment-ids");
+        if (!marked) return false;
+        if (marked.ids.length > 1) source.choose(marked.ids, marked.element);
+        else source.open(marked.ids[0], "marker");
         return true;
       },
     },
@@ -360,8 +367,8 @@ function commentClicks(source: EditorCommentsSource): Extension {
   return EditorView.domEventHandlers({
     click: (event, view) => {
       if (!plainClick(event, view)) return;
-      const [id] = idsAt(event.target, "data-comment-id");
-      if (id) source.open(id, "text");
+      const marked = markedAt(event.target, "data-comment-id");
+      if (marked) source.open(marked.ids[0], "text");
     },
   });
 }

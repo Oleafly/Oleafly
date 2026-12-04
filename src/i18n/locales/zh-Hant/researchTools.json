@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "研究工作區",
-    "configureAgents": "設定研究代理",
     "openSettings": "研究設定",
     "configError": "無法載入助理設定。",
     "tabTasks": "任務",
@@ -243,8 +242,6 @@
       "dependencies": "相依項目",
       "dependencyUnavailable": "無法使用",
       "noActivity": "這次執行沒有記錄任何活動。",
-      "activityGap_other": "中間還有 {{count}} 個項目未顯示。",
-      "activityMore": "還有更多活動未顯示。",
       "keepRunningDesktopApps": "這項任務會使用桌面應用程式，需要你在電腦前。",
       "startToRecord": "啟動這個任務以記錄它的活動。",
       "reasoning": "回報的推理過程",

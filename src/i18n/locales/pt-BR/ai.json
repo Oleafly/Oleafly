@@ -541,7 +541,6 @@
     "resumeTask": "Abra a tarefa de pesquisa para retomar este trabalho.",
     "delegatedConversation": "Esta conversa pertence a uma execução de agente delegado.",
     "noResume": "Este agente não consegue retomar conversas salvas. Comece uma nova conversa quando quiser.",
-    "imageReadFailed": "Não foi possível ler a imagem.",
     "composerAriaLabel": "Mensagem para o agente de CLI",
     "composerPlaceholderReady": "Peça ao agente para trabalhar neste projeto",
     "composerPlaceholderIdle": "Comece ou reconecte uma conversa para enviar uma mensagem",

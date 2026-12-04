@@ -531,7 +531,6 @@
     "resumeTask": "Åpne forskningsoppgaven for å fortsette dette arbeidet.",
     "delegatedConversation": "Denne samtalen hører til en delegert agentkjøring.",
     "noResume": "Denne agenten kan ikke gjenoppta lagrede samtaler. Start en ny samtale når du er klar.",
-    "imageReadFailed": "Bildet kunne ikke leses.",
     "composerAriaLabel": "Skriv til CLI-agenten",
     "composerPlaceholderReady": "Be agenten jobbe med dette prosjektet",
     "composerPlaceholderIdle": "Start eller koble til en samtale for å sende en melding",

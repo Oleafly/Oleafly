@@ -531,7 +531,6 @@
     "resumeTask": "Öppna forskningsuppgiften för att återuppta arbetet.",
     "delegatedConversation": "Den här konversationen hör till en delegerad agentkörning.",
     "noResume": "Den här agenten kan inte återuppta sparade konversationer. Starta en ny konversation när du är redo.",
-    "imageReadFailed": "Bilden kunde inte läsas.",
     "composerAriaLabel": "Meddelande till CLI-agenten",
     "composerPlaceholderReady": "Be agenten arbeta med det här projektet",
     "composerPlaceholderIdle": "Starta eller återanslut en konversation för att skicka ett meddelande",

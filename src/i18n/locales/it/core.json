@@ -526,8 +526,7 @@
     "staleResponse": "La revisione offline ha restituito una risposta obsoleta.",
     "stopped": "La revisione offline si è fermata in modo imprevisto.",
     "superseded": "Una richiesta di revisione più recente ha sostituito questa.",
-    "timedOut": "La revisione offline è scaduta e ripartirà alla prossima modifica.",
-    "dictionaryUnavailable": "Il dizionario ortografico selezionato non è installato. Scaricalo nelle impostazioni."
+    "timedOut": "La revisione offline è scaduta e ripartirà alla prossima modifica."
   },
   "skillGroups": {
     "shelf": "Scaffale tematico",

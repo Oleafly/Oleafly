@@ -531,7 +531,6 @@
     "resumeTask": "Bu çalışmayı sürdürmek için araştırma görevini açın.",
     "delegatedConversation": "Bu konuşma, devredilmiş bir ajan çalıştırmasına ait.",
     "noResume": "Bu ajan kayıtlı konuşmaları sürdüremez. Hazır olduğunuzda yeni bir konuşma başlatın.",
-    "imageReadFailed": "Görsel okunamadı.",
     "composerAriaLabel": "CLI ajanına ileti yaz",
     "composerPlaceholderReady": "Ajandan bu proje üzerinde çalışmasını isteyin",
     "composerPlaceholderIdle": "İleti göndermek için bir konuşma başlatın veya yeniden bağlanın",

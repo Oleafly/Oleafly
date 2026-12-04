@@ -8,7 +8,12 @@ import {
   type CommentMessageActions,
   messageEntry,
 } from "@/components/ui/comments/comment-entry";
-import { CommentThread, type CommentThreadActions, type CommentThreadModel } from "@/components/ui/comments/comment-thread";
+import {
+  CommentThread,
+  type CommentThreadActions,
+  type CommentThreadModel,
+  highlightCard,
+} from "@/components/ui/comments/comment-thread";
 import { useShallow } from "zustand/react/shallow";
 import type {
   CollabChatMessage,
@@ -261,27 +266,27 @@ export function EmbeddedThread({ thread, context }: Readonly<{ thread: CollabCom
 export const ThreadCard = memo(function ThreadCard({
   thread,
   selected,
-  focus,
   context,
   path,
   quoteState = "anchored",
 }: Readonly<{
   thread: CollabCommentThread;
   selected: boolean;
-  focus: number;
   context: ThreadContext;
   path?: string;
   quoteState?: CommentQuoteState;
 }>) {
   const { t } = useTranslation(["collab"]);
   const card = useRef<HTMLElement>(null);
-  const seen = useRef(focus);
+  const jumped = useComments((state) => state.jumped === thread.id);
   const { model, actions } = useThreadView(thread, context, quoteState);
 
   useEffect(() => {
-    if (selected && focus !== seen.current) card.current?.scrollIntoView?.({ block: "nearest" });
-    seen.current = focus;
-  }, [focus, selected]);
+    if (!jumped) return;
+    card.current?.scrollIntoView?.({ block: "nearest" });
+    highlightCard(card.current);
+    useComments.setState({ jumped: null });
+  }, [jumped]);
 
   return (
     <li>

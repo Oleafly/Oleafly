@@ -526,8 +526,7 @@
     "staleResponse": "Corectura offline a returnat un răspuns învechit.",
     "stopped": "Corectura offline s-a oprit neașteptat.",
     "superseded": "O cerere de corectură mai nouă a înlocuit-o pe aceasta.",
-    "timedOut": "Corectura offline a depășit timpul de așteptare și va reporni la următoarea modificare.",
-    "dictionaryUnavailable": "Dicționarul ortografic selectat nu este instalat. Descarcă-l din Setări."
+    "timedOut": "Corectura offline a depășit timpul de așteptare și va reporni la următoarea modificare."
   },
   "skillGroups": {
     "shelf": "Raftul pe domenii",

@@ -541,7 +541,6 @@
     "resumeTask": "Apri l'attività di ricerca per riprendere questo lavoro.",
     "delegatedConversation": "Questa conversazione appartiene all'esecuzione di un agente delegato.",
     "noResume": "Questo agente non può riprendere le conversazioni salvate. Avviane una nuova quando sei pronto.",
-    "imageReadFailed": "Non è stato possibile leggere l'immagine.",
     "composerAriaLabel": "Scrivi all'agente da riga di comando",
     "composerPlaceholderReady": "Chiedi all'agente di lavorare su questo progetto",
     "composerPlaceholderIdle": "Avvia o riprendi una conversazione per inviare un messaggio",

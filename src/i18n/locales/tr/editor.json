@@ -1760,8 +1760,6 @@
     "loading": "Yazı tipleri Typst'ten alınıyor",
     "summary_one": "Typst {{version}} sürümünden {{count}} yazı tipi ailesi",
     "summary_other": "Typst {{version}} sürümünden {{count}} yazı tipi ailesi",
-    "systemOff": "Bu projede sistem yazı tipleri kapalı, bu yüzden yalnızca proje ve yerleşik yazı tipleri listelenir.",
-    "noSources": "Bu Typst sürümü her yazı tipinin nereden geldiğini belirtmiyor.",
     "empty": "Aramanızla eşleşen yazı tipi ailesi yok.",
     "copy": "Adı kopyala",
     "copyAria": "{{name}} yazı tipi ailesi adını kopyala",
@@ -1770,8 +1768,7 @@
       "system": "Sistem",
       "embedded": "Yerleşik",
       "pack": "Yazı tipi paketi"
-    },
-    "fontsFolder": "Bu projede bir yazı tipi kullanmak için dosyasını projenin fonts klasörüne ekleyin."
+    }
   },
   "typstVariants": {
     "title": "Derleme varyantları",

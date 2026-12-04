@@ -551,7 +551,6 @@
     "resumeTask": "Otwórz zadanie badawcze, aby wznowić tę pracę.",
     "delegatedConversation": "Ta rozmowa należy do uruchomienia zleconego agenta.",
     "noResume": "Ten agent nie może wznawiać zapisanych rozmów. Rozpocznij nową rozmowę, gdy będziesz gotowy.",
-    "imageReadFailed": "Nie udało się odczytać obrazu.",
     "composerAriaLabel": "Wiadomość do agenta CLI",
     "composerPlaceholderReady": "Poproś agenta o pracę nad tym projektem",
     "composerPlaceholderIdle": "Rozpocznij lub wznów rozmowę, aby wysłać wiadomość",

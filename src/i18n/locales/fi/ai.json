@@ -531,7 +531,6 @@
     "resumeTask": "Jatka työtä avaamalla tutkimustehtävä.",
     "delegatedConversation": "Tämä keskustelu kuuluu delegoidun agentin ajoon.",
     "noResume": "Tämä agentti ei voi jatkaa tallennettuja keskusteluja. Aloita uusi keskustelu, kun olet valmis.",
-    "imageReadFailed": "Kuvaa ei voitu lukea.",
     "composerAriaLabel": "Viesti komentoriviagentille",
     "composerPlaceholderReady": "Pyydä agenttia työskentelemään tämän projektin parissa",
     "composerPlaceholderIdle": "Aloita tai yhdistä keskustelu uudelleen, niin viestin voi lähettää",

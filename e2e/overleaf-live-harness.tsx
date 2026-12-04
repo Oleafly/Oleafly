@@ -48,6 +48,28 @@ const thread = {
   messages: [message("64f1c2a3b4c5d6e7f80900ab", BOB, "Is 40 the right number?")],
   verified: true,
 };
+const LINES_DOC = [
+  "\\begin{itemize}",
+  "",
+  "\\item Section 3.3, ``This is consistent with prior studies indicating no substantial distinction between mainshock and aftershock ground-motion models, and broadly similar spectral shapes across the dominant scenarios considered here'': It is recommended to add references to back up this statement here. Also, I suggest changing ``ground-motion models'' in this sentence to ``ground motions''.",
+  "",
+  "\\end{itemize}",
+].join("\n");
+const lineThread = (id: string, quote: string, author: string, body: string) => {
+  const from = LINES_DOC.indexOf(quote);
+  return {
+    ...thread,
+    id,
+    anchor: { quote, range: { from, to: from + quote.length } },
+    createdBy: author,
+    messages: [message(`${id.slice(0, -2)}d${id.slice(-1)}`, author, body)],
+  };
+};
+const lineThreads = [
+  lineThread("64f1c2a3b4c5d6e7f80900c1", "Section 3.3", BOB, "Test comment"),
+  lineThread("64f1c2a3b4c5d6e7f80900c2", "sentence", DANA, "Another comment"),
+  lineThread("64f1c2a3b4c5d6e7f80900c3", "itemize", BOB, "Third comment"),
+];
 const change = (id: string, kind: "insert" | "delete", from: number, to: number, text: string) => ({
   id,
   fileId: DOC,
@@ -131,7 +153,10 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     typing: false,
     suggestionThreads: false,
   }),
-  collab_comment_thread_list: () => ({ rev: null, threads: commentsOn ? [thread] : [] }),
+  collab_comment_thread_list: () => ({
+    rev: null,
+    threads: commentsOn ? (params.get("view") === "comment-lines" ? lineThreads : [thread]) : [],
+  }),
   collab_comment_counts: () => [],
   collab_comment_reply: (args) => message("64f1c2a3b4c5d6e7f80900ac", SELF, String(args.body)),
   collab_comment_resolve: () => ({ ...thread, resolved: { by: SELF, at: Date.now(), verified: true } }),
@@ -364,6 +389,51 @@ async function reviewView() {
   );
 }
 
+async function commentLinesView() {
+  files.useFilesStore.setState({ activePath: "main.tex" });
+  settings.useSettingsStore.setState({ railTab: "comments", showTree: true });
+  const [{ CommentsPane }, { CommentsKeeper }, { EditorState }, { EditorView, lineNumbers }, lint, { editorTheme }, controller, slots] =
+    await Promise.all([
+      import("/src/features/collab/comments/CommentsPane"),
+      import("/src/features/collab/comments/CommentsKeeper"),
+      import("@codemirror/state"),
+      import("@codemirror/view"),
+      import("@codemirror/lint"),
+      import("/packages/editor/src/theme.ts"),
+      import("/packages/editor/src/controller.ts"),
+      import("/src/components/editor/cm/editor-slots"),
+    ]);
+  function Editor() {
+    const host = react.useRef<HTMLDivElement>(null);
+    react.useEffect(() => {
+      const view = new EditorView({
+        state: EditorState.create({
+          doc: LINES_DOC,
+          extensions: [lineNumbers(), lint.lintGutter(), EditorView.lineWrapping, editorTheme(), slots.commentsEditorSlot()],
+        }),
+        parent: host.current as HTMLElement,
+      });
+      const item = view.state.doc.line(3).from;
+      view.dispatch(lint.setDiagnostics(view.state, [{ from: item, to: item + 5, severity: "warning", message: "Spelling" }]));
+      controller.setEditorView(view);
+      controller.setEditorDocumentPath("main.tex");
+      return () => {
+        controller.setEditorView(null);
+        controller.setEditorDocumentPath(null);
+        view.destroy();
+      };
+    }, []);
+    return react.createElement("div", { ref: host, "data-testid": "harness-editor", className: "h-full min-w-0 flex-1 bg-background" });
+  }
+  return react.createElement(
+    "div",
+    { className: "flex h-screen" },
+    react.createElement(Editor),
+    react.createElement("div", { className: "min-h-0 w-96 shrink-0 bg-sidebar" }, react.createElement(CommentsPane)),
+    react.createElement(CommentsKeeper),
+  );
+}
+
 async function chatView() {
   settings.useSettingsStore.setState({ railTab: "files", showTree: true });
   const [{ ChatPane }, store, { useChatRail }, { ChatRailIcon }] = await Promise.all([
@@ -551,6 +621,8 @@ async function shownView() {
       return react.createElement("div", { className: "max-w-2xl space-y-2 p-6" }, react.createElement(OverleafLiveSetting));
     case "comments":
       return reviewView();
+    case "comment-lines":
+      return commentLinesView();
     case "chat":
       return chatView();
     default:

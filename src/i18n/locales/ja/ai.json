@@ -521,7 +521,6 @@
     "resumeTask": "この作業を再開するには、調査タスクを開いてください。",
     "delegatedConversation": "この会話は、委任されたエージェントの実行に属しています。",
     "noResume": "このエージェントは保存された会話を再開できません。準備ができたら新しい会話を始めてください。",
-    "imageReadFailed": "画像を読み取れませんでした。",
     "composerAriaLabel": "CLI エージェントへのメッセージ",
     "composerPlaceholderReady": "このプロジェクトの作業をエージェントに依頼する",
     "composerPlaceholderIdle": "メッセージを送るには、会話を始めるか再接続してください",

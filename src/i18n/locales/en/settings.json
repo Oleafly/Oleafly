@@ -10,7 +10,6 @@
       "checkInstalled": "Check installed agents",
       "checkingAction": "Checking",
       "checkingDescription": "This can take a moment while Oleafly checks the command line tools on this computer.",
-      "checkingInstalled": "Checking installed agents",
       "checkingTitle": "Looking for CLI agents",
       "cliPathLabel": "Detected at",
       "cliTitle": "Command line tool",

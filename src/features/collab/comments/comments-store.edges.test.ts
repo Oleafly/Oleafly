@@ -67,6 +67,7 @@ import {
   commentSelf,
   createThread,
   deleteThread,
+  commentsSeenKey,
   expandFile,
   openThreadIn,
   replyToThread,
@@ -138,6 +139,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.listeners.clear();
   localStorage.clear();
+  localStorage.setItem(commentsSeenKey("paper"), String(AT));
   mocks.logError.mockResolvedValue(undefined);
   mocks.openFile.mockResolvedValue(undefined);
   mocks.collabCommentsStatus.mockResolvedValue(commentsStatus());

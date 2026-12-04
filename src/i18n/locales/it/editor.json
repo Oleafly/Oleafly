@@ -1782,8 +1782,6 @@
     "summary_one": "{{count}} famiglia di font da Typst {{version}}",
     "summary_many": "{{count}} famiglie di font da Typst {{version}}",
     "summary_other": "{{count}} famiglie di font da Typst {{version}}",
-    "systemOff": "I font di sistema sono disattivati per questo progetto, quindi sono elencati solo i font del progetto e quelli integrati.",
-    "noSources": "Questa versione di Typst non indica da dove viene ogni font.",
     "empty": "Nessuna famiglia di font corrisponde alla ricerca.",
     "copy": "Copia il nome",
     "copyAria": "Copia il nome della famiglia di font {{name}}",
@@ -1792,8 +1790,7 @@
       "system": "Sistema",
       "embedded": "Integrato",
       "pack": "Pacchetto di font"
-    },
-    "fontsFolder": "Per usare un font in questo progetto, aggiungi il suo file alla cartella fonts del progetto."
+    }
   },
   "typstVariants": {
     "title": "Varianti di compilazione",

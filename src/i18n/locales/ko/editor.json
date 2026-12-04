@@ -1738,8 +1738,6 @@
     "searchPlaceholder": "글꼴 검색",
     "loading": "Typst에서 글꼴 목록을 가져오는 중",
     "summary_other": "Typst {{version}}의 글꼴 패밀리 {{count}}개",
-    "systemOff": "이 프로젝트는 시스템 글꼴이 꺼져 있어 프로젝트 글꼴과 내장 글꼴만 표시합니다.",
-    "noSources": "이 Typst 버전은 각 글꼴의 출처를 알려 주지 않습니다.",
     "empty": "검색과 일치하는 글꼴 패밀리가 없습니다.",
     "copy": "이름 복사",
     "copyAria": "글꼴 패밀리 이름 {{name}} 복사",
@@ -1748,8 +1746,7 @@
       "system": "시스템",
       "embedded": "내장",
       "pack": "글꼴 팩"
-    },
-    "fontsFolder": "이 프로젝트에서 글꼴을 쓰려면 글꼴 파일을 프로젝트의 fonts 폴더에 추가하세요."
+    }
   },
   "typstVariants": {
     "title": "빌드 변형",

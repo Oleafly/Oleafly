@@ -254,10 +254,14 @@ describe("a suggestion card", () => {
     const view = render(card({ selected: true, focus: 0 }));
     const found = article(fill(copy.card, { name: "Bob Smith" }));
     expect(found).toHaveAttribute("aria-current", "true");
-    expect(found).toHaveClass("bg-accent", "border-transparent");
+    expect(found).toHaveClass("border-sidebar-border");
+    expect(found).not.toHaveClass("bg-background");
     expect(scrollIntoView).not.toHaveBeenCalled();
+    const animate = vi.fn();
+    Element.prototype.animate = animate;
     view.rerender(card({ selected: true, focus: 1 }));
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledTimes(1);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
     view.rerender(card({ selected: false, focus: 2 }));
     expect(scrollIntoView).toHaveBeenCalledTimes(1);

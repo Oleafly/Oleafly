@@ -1782,8 +1782,6 @@
     "summary_one": "{{count}} famille de polices de Typst {{version}}",
     "summary_many": "{{count}} familles de polices de Typst {{version}}",
     "summary_other": "{{count}} familles de polices de Typst {{version}}",
-    "systemOff": "Les polices système sont désactivées pour ce projet, seules les polices du projet et les polices intégrées sont donc listées.",
-    "noSources": "Cette version de Typst n'indique pas d'où vient chaque police.",
     "empty": "Aucune famille de polices ne correspond à votre recherche.",
     "copy": "Copier le nom",
     "copyAria": "Copier le nom de la famille de polices {{name}}",
@@ -1792,8 +1790,7 @@
       "system": "Système",
       "embedded": "Intégrée",
       "pack": "Pack de polices"
-    },
-    "fontsFolder": "Pour utiliser une police dans ce projet, ajoutez son fichier au dossier fonts du projet."
+    }
   },
   "typstVariants": {
     "title": "Variantes de compilation",

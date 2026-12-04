@@ -1804,8 +1804,6 @@
     "summary_few": "{{count}} rodziny krojów, Typst {{version}}",
     "summary_many": "{{count}} rodzin krojów, Typst {{version}}",
     "summary_other": "{{count}} rodziny krojów, Typst {{version}}",
-    "systemOff": "Kroje systemowe są w tym projekcie wyłączone, więc wyświetlane są tylko kroje projektu i wbudowane.",
-    "noSources": "Ta wersja Typst nie podaje, skąd pochodzi każdy krój.",
     "empty": "Żadna rodzina krojów nie pasuje do wyszukiwania.",
     "copy": "Kopiuj nazwę",
     "copyAria": "Kopiuj nazwę rodziny krojów {{name}}",
@@ -1814,8 +1812,7 @@
       "system": "Systemowe",
       "embedded": "Wbudowane",
       "pack": "Pakiet czcionek"
-    },
-    "fontsFolder": "Aby użyć kroju w tym projekcie, dodaj jego plik do folderu fonts projektu."
+    }
   },
   "typstVariants": {
     "title": "Warianty kompilacji",

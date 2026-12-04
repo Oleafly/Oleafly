@@ -1760,8 +1760,6 @@
     "loading": "Henter skriftene fra Typst",
     "summary_one": "{{count}} skriftfamilie fra Typst {{version}}",
     "summary_other": "{{count}} skriftfamilier fra Typst {{version}}",
-    "systemOff": "Systemskrifter er slått av for dette prosjektet, så bare prosjektskrifter og innebygde skrifter vises.",
-    "noSources": "Denne Typst-versjonen oppgir ikke hvor hver skrift kommer fra.",
     "empty": "Ingen skriftfamilier passer til søket.",
     "copy": "Kopier navnet",
     "copyAria": "Kopier navnet på skriftfamilien {{name}}",
@@ -1770,8 +1768,7 @@
       "system": "System",
       "embedded": "Innebygd",
       "pack": "Skriftpakke"
-    },
-    "fontsFolder": "For å bruke en skrift i dette prosjektet legger du skriftfilen i fonts-mappen i prosjektet."
+    }
   },
   "typstVariants": {
     "title": "Byggvarianter",

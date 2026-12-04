@@ -543,8 +543,7 @@
     "staleResponse": "Offline korektura vrátila zastaralou odpověď.",
     "stopped": "Offline korektura se neočekávaně zastavila.",
     "superseded": "Tento požadavek na korekturu nahradil novější.",
-    "timedOut": "Offline korektuře vypršel čas a při další úpravě se restartuje.",
-    "dictionaryUnavailable": "Vybraný slovník pravopisu není nainstalovaný. Stáhněte si jej v Nastavení."
+    "timedOut": "Offline korektuře vypršel čas a při další úpravě se restartuje."
   },
   "skillGroups": {
     "shelf": "Oborová police",

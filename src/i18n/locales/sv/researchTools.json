@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Forskningsyta",
-    "configureAgents": "Konfigurera forskningsagenter",
     "openSettings": "Forskningsinställningar",
     "configError": "Assistentens inställningar kunde inte läsas in.",
     "tabTasks": "Uppgifter",
@@ -244,9 +243,6 @@
       "dependencies": "Beroenden",
       "dependencyUnavailable": "Inte tillgänglig",
       "noActivity": "Ingen aktivitet registrerades för den här körningen.",
-      "activityGap_one": "{{count}} objekt däremellan visas inte.",
-      "activityGap_other": "{{count}} objekt däremellan visas inte.",
-      "activityMore": "Mer aktivitet visas inte än.",
       "keepRunningDesktopApps": "Den här uppgiften använder skrivbordsappar, som kräver att du är vid datorn.",
       "startToRecord": "Starta uppgiften för att registrera dess aktivitet.",
       "reasoning": "Rapporterat resonemang",

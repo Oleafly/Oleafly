@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Espaço de pesquisa",
-    "configureAgents": "Configurar os agentes de pesquisa",
     "openSettings": "Configurações de pesquisa",
     "configError": "Não foi possível carregar as configurações do assistente.",
     "tabTasks": "Tarefas",
@@ -245,11 +244,7 @@
       "dependencies": "Dependências",
       "dependencyUnavailable": "Indisponível",
       "noActivity": "Nenhuma atividade foi registrada nesta execução.",
-      "activityGap_one": "{{count}} item no meio não é exibido.",
-      "activityGap_other": "{{count}} itens no meio não são exibidos.",
-      "activityMore": "Mais atividade ainda não é exibida.",
       "keepRunningDesktopApps": "Esta tarefa usa aplicativos de desktop, que precisam de você no computador.",
-      "activityGap_many": "{{count}} itens no meio não são exibidos.",
       "startToRecord": "Inicie esta tarefa para registrar a atividade dela.",
       "reasoning": "Raciocínio informado",
       "savedArtifact": "{{label}} salvo",

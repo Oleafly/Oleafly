@@ -23,6 +23,7 @@ class Source implements EditorCommentsSource {
   state: CommentSnapshot = { path: "intro.tex", spans: [], selected: null, draft: null };
   readonly listeners = new Set<() => void>();
   readonly open = vi.fn();
+  readonly choose = vi.fn();
   readonly anchorsChanged = vi.fn();
 
   snapshot(): CommentSnapshot {
@@ -223,6 +224,32 @@ describe("comment marks in the editor", () => {
     expect(source.open).toHaveBeenCalledTimes(2);
   });
 
+  it("puts the threads of one line behind one counted marker that lists them in text order", async () => {
+    const source = new Source();
+    const jumps: CommentSpan = { id: "t-jumps", from: 20, to: 25, resolved: false };
+    const over: CommentSpan = { id: "t-over", from: 26, to: 30, resolved: false };
+    source.state = { ...source.state, spans: [over, quick, jumps] };
+    const view = editor(source);
+    await tick();
+    expect(markerIds(view)).toEqual(["t-quick", "t-jumps t-over"]);
+    const [single, several] = view.dom.querySelectorAll<HTMLElement>(".cm-comment-marker");
+    expect(single.textContent).toBe("");
+    expect(several.textContent).toBe("2");
+    expect(several.querySelector("[data-comment-count]")).toHaveTextContent("2");
+    expect([...view.dom.querySelectorAll(".cm-comment-marker")].map((marker) => marker.className)).toEqual([
+      "cm-comment-marker",
+      "cm-comment-marker",
+    ]);
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 });
+    several.querySelector("svg")?.dispatchEvent(press);
+    expect(source.choose).toHaveBeenCalledWith(["t-jumps", "t-over"], several);
+    expect(press.defaultPrevented).toBe(true);
+    expect(source.open).not.toHaveBeenCalled();
+    single.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    expect(source.open).toHaveBeenLastCalledWith("t-quick", "marker");
+    expect(source.choose).toHaveBeenCalledTimes(1);
+  });
+
   it("leaves a click on tinted text to the editor so the cursor still moves there", async () => {
     const source = new Source();
     source.state = { ...source.state, spans: [quick] };
@@ -248,6 +275,7 @@ describe("comment marks in the editor", () => {
       .querySelector(".cm-comment-gutter .cm-gutterElement:not(:has(.cm-comment-marker))")
       ?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
     expect(source.open).not.toHaveBeenCalled();
+    expect(source.choose).not.toHaveBeenCalled();
   });
 
   it("puts a thread with an unreadable position at the start of the document", async () => {
