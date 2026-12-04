@@ -2,13 +2,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Compartment, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, activateHover, hasHoverTooltips } from "@codemirror/view";
 import { lintGutter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import {
   attachProofreadingCard,
   hasProofreadingCard,
   diagnosticCardGutter,
   diagnosticCardSource,
+  diagnosticCardTooltip,
 } from "./diagnostic-card";
 import { installEnglishEditorMessages } from "./test-messages";
 import { stubRangeGeometry } from "./test-geometry";
@@ -39,11 +40,14 @@ function replaceAction(text: string) {
   };
 }
 
-function mount(diagnostics: Diagnostic[], readOnly = false) {
+function mount(diagnostics: Diagnostic[], readOnly = false, hover = false) {
   const editor = new EditorView({
     state: EditorState.create({
       doc: DOC,
-      extensions: EditorState.readOnly.of(readOnly),
+      extensions: [
+        EditorState.readOnly.of(readOnly),
+        hover ? diagnosticCardTooltip() : [],
+      ],
     }),
     parent: document.body,
   });
@@ -143,6 +147,29 @@ describe("proofreading hover card", () => {
     entries[1].dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     expect(everywhere.apply).toHaveBeenCalledOnce();
     expect(project.apply).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [".cm-proofread-ignore", "labels were unblinded here"],
+    [".cm-proofread-suggestion", "labels were unbounded here"],
+  ])("closes the hovered card once %s runs", (row, after) => {
+    const ignore = { name: "i", apply: vi.fn() };
+    const editor = mount(
+      [spellingDiagnostic(["unbounded"], [{ label: "Ignore", action: ignore }])],
+      false,
+      true,
+    );
+    activateHover(editor, FROM + 2, 1);
+    expect(hasHoverTooltips(editor.state)).toBe(true);
+    const shown = editor.dom.querySelector<HTMLElement>(`.cm-proofread-card ${row}`);
+    expect(shown).not.toBeNull();
+
+    shown!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    expect(hasHoverTooltips(editor.state)).toBe(false);
+    expect(editor.dom.querySelector(".cm-proofread-card")).toBeNull();
+    expect(editor.state.doc.toString()).toBe(after);
+    expect(ignore.apply).toHaveBeenCalledTimes(row === ".cm-proofread-ignore" ? 1 : 0);
   });
 
   it("names the word when the checker has no suggestion", () => {
@@ -291,6 +318,21 @@ describe("proofreading gutter card", () => {
       .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
 
     expect(editor.state.doc.toString()).toBe("labels were unbounded here");
+  });
+
+  it("closes the gutter card once an ignore runs", () => {
+    const ignore = { name: "i", apply: vi.fn() };
+    const editor = mountWithGutter([
+      spellingDiagnostic(["unbounded"], [{ label: "Ignore", action: ignore }]),
+    ]);
+    hoverMarker(editor);
+
+    document.body
+      .querySelector<HTMLButtonElement>(".cm-proofread-ignore")!
+      .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    expect(ignore.apply).toHaveBeenCalledOnce();
+    expect(document.body.querySelector(".cm-proofread-card")).toBeNull();
   });
 
   it("leaves the replacements off the gutter card of a read-only editor", () => {
