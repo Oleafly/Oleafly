@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { LATEX_ENGINE, UNKNOWN_ENGINE } from "@/lib/document-engine";
@@ -141,7 +141,7 @@ import { HEADING_LEVELS } from "@/components/editor/latex-commands";
 import { TYPST_HEADING_LEVELS } from "@/components/editor/typst-commands";
 import { loadFileRename } from "@/lib/file-references/rename-trigger";
 import { useTableImportStore } from "@/store/table-import";
-import { EditorContextMenu } from "./EditorContextMenu";
+import { EditorContextMenu, EditorContextMenuItems } from "./EditorContextMenu";
 
 const menu = en.contextMenu;
 const toolbar = en.toolbar;
@@ -181,6 +181,8 @@ function clickPath(...labels: string[]) {
 }
 
 describe("EditorContextMenu", () => {
+  beforeAll(() => EditorContextMenuItems.preload(), 30_000);
+
   beforeEach(() => {
     vi.clearAllMocks();
     controller.getEditorView.mockReturnValue(view);

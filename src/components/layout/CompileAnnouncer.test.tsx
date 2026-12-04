@@ -6,7 +6,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { type CompileOrigin, type CompileState, useCompileStore } from "@/store/compile";
 import { CompileAnnouncer } from "./CompileAnnouncer";
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => undefined), isTauri: () => false }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(() => Promise.resolve()), isTauri: () => false }));
 
 type CompileError = CompileState["errors"][number];
 

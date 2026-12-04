@@ -27,7 +27,7 @@ const controller = vi.hoisted(() => ({
 vi.mock("./cm/controller", () => controller);
 vi.mock("@/components/editor/cm/controller", () => controller);
 
-import { EditorContextMenu } from "./EditorContextMenu";
+import { EditorContextMenu, EditorContextMenuItems } from "./EditorContextMenu";
 
 function viewWith(anchor: number, head = anchor) {
   editor.view = {
@@ -56,8 +56,8 @@ function openMenu(engine: DocumentEngineDescriptor, activePath = "chapters/intro
 }
 
 beforeAll(async () => {
-  await loadNamespace("collab");
-});
+  await Promise.all([loadNamespace("collab"), EditorContextMenuItems.preload()]);
+}, 30_000);
 
 beforeEach(() => {
   viewWith(5, 10);

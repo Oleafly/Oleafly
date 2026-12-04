@@ -27,7 +27,8 @@ export function cyclePaneFocus(backwards: boolean): boolean {
   const active = document.activeElement;
   const current = panes.findIndex((pane) => active instanceof Node && pane.contains(active));
   const step = backwards ? -1 : 1;
-  const start = current < 0 ? (backwards ? 0 : -1) : current;
+  let start = current;
+  if (start < 0) start = backwards ? 0 : -1;
   focusInside(panes[(start + step + panes.length) % panes.length]);
   return true;
 }

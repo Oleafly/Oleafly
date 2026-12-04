@@ -326,7 +326,7 @@ test("toolbar insertions write LaTeX into the document in visual mode", async ({
   await openVisual(tauriPage);
 
   await selectEditorText(tauriPage, "Body");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await expect
     .poll(() => editorSource(tauriPage), { timeout: 10_000 })
     .toContain("\\textbf{Body}");

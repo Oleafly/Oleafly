@@ -247,11 +247,8 @@ const ARIA_KEYS: Readonly<Record<string, string>> = {
 
 function ariaChord(chord: KeyChord, os: KeyPlatform): string | null {
   if (chord.key === "Click") return null;
-  const modifiers = new Set(
-    chord.modifiers.map((modifier) =>
-      modifier === "Mod" ? (os === "mac" ? "Meta" : "Control") : ARIA_MODIFIERS[modifier],
-    ),
-  );
+  const mod = os === "mac" ? "Meta" : "Control";
+  const modifiers = new Set(chord.modifiers.map((modifier) => (modifier === "Mod" ? mod : ARIA_MODIFIERS[modifier])));
   const key = ARIA_KEYS[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key);
   return [...modifiers, key].join("+");
 }

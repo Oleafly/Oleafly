@@ -379,16 +379,20 @@ describe("vault footer", () => {
       [enNotes.vault.switcher.open, bindings.notesQuickSwitcher],
       [enNotes.graph.openGraph, bindings.notesGraph],
     ] as const;
-    for (const [label, binding] of shortcuts) {
-      const button = screen.getByRole("button", { name: label });
-      fireEvent.mouseEnter(button.parentElement as HTMLElement);
-      const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip).toHaveTextContent(label);
-      expect(tooltip).toHaveTextContent(keyTokens(bindingKey(binding)).join(""));
-      expect(button).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(binding)));
-      fireEvent.mouseLeave(button.parentElement as HTMLElement);
-      await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
-    }
+    await shortcuts.reduce<Promise<void>>(
+      (chain, [label, binding]) =>
+        chain.then(async () => {
+          const button = screen.getByRole("button", { name: label });
+          fireEvent.mouseEnter(button.parentElement as HTMLElement);
+          const tooltip = await screen.findByRole("tooltip");
+          expect(tooltip).toHaveTextContent(label);
+          expect(tooltip).toHaveTextContent(keyTokens(bindingKey(binding)).join(""));
+          expect(button).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(binding)));
+          fireEvent.mouseLeave(button.parentElement as HTMLElement);
+          await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+        }),
+      Promise.resolve(),
+    );
   });
 
   it("disables what it has no handler for and leaves out the graph and More", () => {

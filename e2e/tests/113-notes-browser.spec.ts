@@ -419,7 +419,7 @@ test.describe("Notes workspace", () => {
     await expect(box).toBeHidden();
 
     await notes.searchBox();
-    await expect(sidebar.locator("kbd")).toHaveText("esc");
+    await expect(sidebar.locator("kbd")).toHaveText("Esc");
     const suggestions = sidebar.getByTestId("query-search-menu");
     await expect(suggestions).toBeVisible();
     await page.keyboard.press("Escape");

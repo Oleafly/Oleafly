@@ -59,7 +59,7 @@ const editorHas = (page: Page, needle: string) =>
 
 test("italic, link, and cross-reference buttons insert LaTeX", async ({ tauriPage }) => {
   await openScratchProject(tauriPage);
-  await clickToolbarControl(tauriPage, '[aria-label^="Italic ("]', "Italic");
+  await clickToolbarControl(tauriPage, '[aria-label="Italic"][aria-keyshortcuts]', "Italic");
   await editorHas(tauriPage, "\\textit{");
   await clickToolbarControl(tauriPage, '[aria-label="Insert link"]', "Insert link");
   await editorHas(tauriPage, "\\href{");
@@ -214,7 +214,7 @@ test("every remaining formatting control inserts its LaTeX command", async ({ ta
   for (const [selector, menuLabel, latex] of controls) {
     await clickToolbarControl(tauriPage, selector, menuLabel);
     await editorHas(tauriPage, latex);
-    await tauriPage.click('[aria-label^="Undo ("]');
+    await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
     await tauriPage.waitForFunction(
       `!(document.querySelector('.cm-content')?.textContent || '').includes(${JSON.stringify(latex)})`,
       5_000,
@@ -304,7 +304,7 @@ test("code-intelligence toolbar menu runs definition, references, and rename act
 
 test("the find button opens the editor search panel", async ({ tauriPage }) => {
   await openScratchProject(tauriPage);
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
 });
 
@@ -313,12 +313,12 @@ test("non-tex files get no formatting toolbar; txt files edit fine", async ({ ta
   // Undo never overflows into the "More formatting options" menu (unlike
   // Bold, which can on a narrow CI window), so it's a more reliable signal
   // that the LaTeX toolbar mounted at all.
-  await expect(tauriPage.locator('[aria-label^="Undo ("]')).toBeVisible({ timeout: 10_000 });
+  await expect(tauriPage.locator('[aria-label="Undo"][aria-keyshortcuts]')).toBeVisible({ timeout: 10_000 });
 
   await openRailTab(tauriPage, "Explorer");
   await tauriPage.getByText("project.json", { exact: true }).click();
   await tauriPage.waitForFunction(
-    `!document.querySelector('[aria-label^="Bold ("]')`,
+    `!document.querySelector('[aria-label="Bold"][aria-keyshortcuts]')`,
     5_000,
   );
   await expect(tauriPage.locator(".cm-content")).toContainText("name");
@@ -332,7 +332,7 @@ test("non-tex files get no formatting toolbar; txt files edit fine", async ({ ta
   await typeInEditorAtStart(tauriPage, "plain text survives");
   await expect(tauriPage.locator(".cm-content")).toContainText("plain text survives");
   await tauriPage.waitForFunction(
-    `!document.querySelector('[aria-label^="Bold ("]')`,
+    `!document.querySelector('[aria-label="Bold"][aria-keyshortcuts]')`,
     5_000,
   );
 });

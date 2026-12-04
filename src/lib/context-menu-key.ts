@@ -19,8 +19,7 @@ function caretPoint(target: HTMLElement): Point | null {
   if (!selection || selection.rangeCount === 0) return null;
   const range = selection.getRangeAt(0);
   if (!target.contains(range.endContainer) || typeof range.getClientRects !== "function") return null;
-  const rects = range.getClientRects();
-  const last = rects[rects.length - 1];
+  const last = Array.from(range.getClientRects()).at(-1);
   return last ? { x: Math.round(last.right), y: Math.round(last.top + last.height / 2) } : null;
 }
 

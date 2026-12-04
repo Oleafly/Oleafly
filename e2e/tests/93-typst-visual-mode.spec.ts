@@ -240,7 +240,7 @@ test("Typst toolbar insertions write Typst into the document in visual mode", as
   await openVisual(tauriPage);
 
   await selectEditorText(tauriPage, "Body");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await expect.poll(() => editorSource(tauriPage), { timeout: 10_000 }).toContain("*Body*");
 
   await selectEditorText(tauriPage, "text", 2);

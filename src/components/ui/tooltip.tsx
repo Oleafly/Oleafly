@@ -227,8 +227,6 @@ export function Tooltip({
 
   useLayoutEffect(() => {
     if (!show) return;
-    void label;
-    void keys;
     const place = () => {
       const trig = triggerRef.current?.getBoundingClientRect();
       const tip = tipRef.current?.getBoundingClientRect();
@@ -263,7 +261,7 @@ export function Tooltip({
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [show, side, label, keys]);
+  }, [show, side]);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover is supplementary; the wrapped control remains keyboard accessible

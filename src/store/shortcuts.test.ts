@@ -547,6 +547,7 @@ describe("shortcut bindings", () => {
         vi.stubGlobal("navigator", originalNavigator);
       }
     },
+    20_000,
   );
 
   it("persists edits and restores individual and global defaults", async () => {

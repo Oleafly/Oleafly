@@ -64,25 +64,7 @@ export function cachePreference(preference: LocalePreference): void {
 }
 
 function applyKeyNames(): void {
-  setKeyNames({
-    ctrl: i18n.t(($) => $.shell.keys.ctrl),
-    shift: i18n.t(($) => $.shell.keys.shift),
-    alt: i18n.t(($) => $.shell.keys.alt),
-    win: i18n.t(($) => $.shell.keys.win),
-    super: i18n.t(($) => $.shell.keys.super),
-    enter: i18n.t(($) => $.shell.keys.enter),
-    escape: i18n.t(($) => $.shell.keys.escape),
-    space: i18n.t(($) => $.shell.keys.space),
-    tab: i18n.t(($) => $.shell.keys.tab),
-    backspace: i18n.t(($) => $.shell.keys.backspace),
-    delete: i18n.t(($) => $.shell.keys.delete),
-    insert: i18n.t(($) => $.shell.keys.insert),
-    home: i18n.t(($) => $.shell.keys.home),
-    end: i18n.t(($) => $.shell.keys.end),
-    pageUp: i18n.t(($) => $.shell.keys.pageUp),
-    pageDown: i18n.t(($) => $.shell.keys.pageDown),
-    click: i18n.t(($) => $.shell.keys.click),
-  });
+  setKeyNames(i18n.t(($) => $.shell.keys, { returnObjects: true }));
 }
 
 function setDocumentLocale(locale: SupportedLocale): void {

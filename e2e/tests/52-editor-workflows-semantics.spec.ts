@@ -344,7 +344,7 @@ FINDTARGET first. middle FINDTARGET second.
   });
   await tauriPage.press("body", "Escape");
 
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
   await tauriPage.fill('[aria-label="Find"]', "FINDTARGET");
 
@@ -382,7 +382,7 @@ FOO Foo foo food
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   const panel = tauriPage.locator('[role="search"][aria-label="Find and replace"]');
   await expect(panel).toBeVisible({ timeout: 5_000 });
   await expect(tauriPage.locator('.cm-vs-count[role="status"]')).toHaveAttribute(
@@ -454,7 +454,7 @@ FOO Foo foo food
   await tauriPage.click('[aria-label="Close (Esc)"]');
   await expect(panel).toBeHidden();
 
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await tauriPage.fill('[aria-label="Find"]', "foo");
   await tauriPage.click('[aria-label="Match whole word"]');
   const disclosure = tauriPage.locator('[aria-label="Toggle Replace"]');
@@ -598,7 +598,7 @@ WYSKEYBOARDSEMANTIC
       10_000,
     );
     await new Promise((resolve) => setTimeout(resolve, 500));
-    await tauriPage.click('[aria-label^="Undo ("]');
+    await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
     await tauriPage.click('[data-testid="editor-mode-code"]');
     const undone = await waitForSource(
       tauriPage,
@@ -616,7 +616,7 @@ WYSKEYBOARDSEMANTIC
   expect((await compileAndProbe(tauriPage)).text).not.toContain("note text");
 
   await tauriPage.click('[data-testid="editor-mode-visual"]');
-  await tauriPage.click('[aria-label^="Redo ("]');
+  await tauriPage.click('[aria-label="Redo"][aria-keyshortcuts]');
   await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
@@ -627,7 +627,7 @@ WYSKEYBOARDSEMANTIC
 
   await tauriPage.click('[data-testid="editor-mode-visual"]');
   await selectWysiwygText(tauriPage, "WYSKEYBOARDSEMANTIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await pressEditorChord(tauriPage, "z", "KeyZ", 90);
   await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
@@ -685,9 +685,9 @@ WYSQUOTE
   await expectVisualMode(tauriPage);
 
   await selectWysiwygText(tauriPage, "WYSBOLD");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await selectWysiwygText(tauriPage, "WYSITALIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Italic ("]', "Italic");
+  await clickToolbarControl(tauriPage, '[aria-label="Italic"][aria-keyshortcuts]', "Italic");
   await selectWysiwygText(tauriPage, "WYSCODE");
   await clickToolbarControl(tauriPage, '[aria-label="Inline code"]', "Inline code");
   await selectWysiwygText(tauriPage, "WYSSECTION");

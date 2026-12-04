@@ -29,7 +29,9 @@ test.describe("Notes info panel", () => {
     await expect(article.getByRole("region", { name: "Mentioned in" })).toHaveCount(0);
     await expect(notes.infoButton).toHaveAttribute("aria-pressed", "false");
     await notes.infoButton.hover();
-    await expect(page.getByRole("tooltip")).toHaveText(/^Note info \(.+\)$/u);
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toContainText("Note info");
+    await expect(tooltip.locator("kbd").first()).toBeVisible();
 
     const info = await notes.showInfo();
     await expect(page.getByRole("tab", { name: "Info" })).toBeVisible();

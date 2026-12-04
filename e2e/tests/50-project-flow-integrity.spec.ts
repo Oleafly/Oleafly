@@ -237,7 +237,7 @@ test("toolbar edits flush on immediate close, survive reopen, and compile", asyn
   await createBlankProject(tauriPage, projectName);
 
   await selectWord(tauriPage, "Write");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await expect(tauriPage.locator(".cm-content")).toContainText("\\textbf{Write}");
 
   await caretIn(tauriPage, "here.", 1, "end");
@@ -247,7 +247,7 @@ test("toolbar edits flush on immediate close, survive reopen, and compile", asyn
   await clickToolbarControl(tauriPage, '[aria-label="Insert figure"]', "Insert figure");
   await tauriPage.click('[data-testid="figure-dialog-placeholder"]');
   await expect(tauriPage.locator(".cm-content")).toContainText("image-filename");
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await tauriPage.waitForFunction(
     `!(document.querySelector('.cm-content')?.textContent || '').includes('image-filename')`,
     5_000,
