@@ -103,7 +103,7 @@ function Get-E2eWebViewProcesses {
     return @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction Stop |
       Where-Object { $_.CommandLine -match $pattern })
   } catch {
-    Write-Host "e2e: could not list WebView2 processes: $_"
+    Write-Warning "e2e: could not list WebView2 processes: $_"
     return @()
   }
 }
@@ -118,12 +118,12 @@ function Wait-E2eWebViewReleased {
   $waited = [int]((Get-Date) - $started).TotalMilliseconds
   if ($left.Count -gt 0) {
     $ids = ($left | ForEach-Object { $_.ProcessId }) -join ", "
-    Write-Host "e2e: stopping WebView2 process(es) $ids, still using the e2e profile after $waited ms"
+    Write-Warning "e2e: stopping WebView2 process(es) $ids, still using the e2e profile after $waited ms"
     foreach ($process in $left) {
       Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
     }
   } elseif ($waited -ge 250) {
-    Write-Host "e2e: WebView2 released the e2e profile after $waited ms"
+    Write-Information "e2e: WebView2 released the e2e profile after $waited ms" -InformationAction Continue
   }
 }
 
@@ -246,7 +246,7 @@ function Start-App([string]$label) {
       Get-Content $script:log -Tail 30
       if (-not $relaunched -and (Select-String -Path $script:log -Pattern "0x800700AA" -SimpleMatch -Quiet)) {
         $relaunched = $true
-        Write-Host "e2e: WebView2 found the e2e profile in use (0x800700AA), launching $label again"
+        Write-Warning "e2e: WebView2 found the e2e profile in use (0x800700AA), launching $label again"
         Stop-AuxiliaryProcesses
         Wait-E2eWebViewReleased
         Start-AppProcess
