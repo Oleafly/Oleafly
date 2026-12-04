@@ -92,8 +92,39 @@ function Stop-App {
   if ($null -ne $script:app -and -not $script:app.HasExited) {
     cmd /c "taskkill /PID $($script:app.Id) /T /F >nul 2>&1"
     try { $script:app.WaitForExit(15000) | Out-Null } catch { Write-Verbose "e2e: the app process did not report an exit: $_" }
+    Wait-E2eWebViewReleased
   }
   $script:app = $null
+}
+
+function Get-E2eWebViewProcesses {
+  try {
+    $pattern = [regex]::Escape($script:e2eIdentifier)
+    return @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction Stop |
+      Where-Object { $_.CommandLine -match $pattern })
+  } catch {
+    Write-Warning "e2e: could not list WebView2 processes: $_"
+    return @()
+  }
+}
+
+function Wait-E2eWebViewReleased {
+  $started = Get-Date
+  $left = @(Get-E2eWebViewProcesses)
+  while ($left.Count -gt 0 -and ((Get-Date) - $started).TotalSeconds -lt 15) {
+    Start-Sleep -Milliseconds 250
+    $left = @(Get-E2eWebViewProcesses)
+  }
+  $waited = [int]((Get-Date) - $started).TotalMilliseconds
+  if ($left.Count -gt 0) {
+    $ids = ($left | ForEach-Object { $_.ProcessId }) -join ", "
+    Write-Warning "e2e: stopping WebView2 process(es) $ids, still using the e2e profile after $waited ms"
+    foreach ($process in $left) {
+      Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+  } elseif ($waited -ge 250) {
+    Write-Information "e2e: WebView2 released the e2e profile after $waited ms" -InformationAction Continue
+  }
 }
 
 # Checkpoint publication walks and hashes the whole project tree behind every
@@ -157,12 +188,30 @@ function Reset-E2eWebStorage {
   }
 }
 
+function Start-AppProcess {
+  New-Item -ItemType File -Force -Path $script:log | Out-Null
+  if ($script:appBinary) {
+    $script:app = Start-Process -FilePath $script:appBinary `
+      -RedirectStandardError $script:log -RedirectStandardOutput "$($script:log).stdout" `
+      -PassThru -WindowStyle Hidden
+  } else {
+    $script:app = Start-Process -FilePath "cmd.exe" `
+      -ArgumentList "/c", "pnpm tauri dev --features e2e-testing --config src-tauri/tauri.e2e.conf.json > `"$($script:log)`" 2>&1" `
+      -PassThru -WindowStyle Hidden
+  }
+
+  $escapedLog = $script:log.Replace("'", "''")
+  $script:logStream = Start-OutputProcess @"
+Get-Content -LiteralPath '$escapedLog' -Wait -Tail 0 |
+  ForEach-Object { Write-Output ('[app] ' + `$_) }
+"@
+}
+
 function Start-App([string]$label) {
   Stop-App
   Set-CheckpointsForSpec
   $safeLabel = $label -replace "[^A-Za-z0-9._-]", "-"
   $script:log = Join-Path ([System.IO.Path]::GetTempPath()) "oleafly-e2e-$stamp-$safeLabel.log"
-  New-Item -ItemType File -Force -Path $script:log | Out-Null
 
   Write-Host "e2e: launching app for $label"
   Write-Host "e2e: app log $($script:log)"
@@ -185,27 +234,24 @@ function Start-App([string]$label) {
     $notes = "0"
     if ($script:checkpointHints -match "-notes-[^/\\]*\.spec\.ts") { $notes = "1" }
     $env:OLEAFLY_E2E_LAUNCH_LOCALSTORAGE = '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.notes":"' + $notes + '","oleafly.preview.detached.*":null}'
-    $script:app = Start-Process -FilePath $script:appBinary `
-      -RedirectStandardError $script:log -RedirectStandardOutput "$($script:log).stdout" `
-      -PassThru -WindowStyle Hidden
-  } else {
-    $script:app = Start-Process -FilePath "cmd.exe" `
-      -ArgumentList "/c", "pnpm tauri dev --features e2e-testing --config src-tauri/tauri.e2e.conf.json > `"$($script:log)`" 2>&1" `
-      -PassThru -WindowStyle Hidden
   }
-
-  $escapedLog = $script:log.Replace("'", "''")
-  $script:logStream = Start-OutputProcess @"
-Get-Content -LiteralPath '$escapedLog' -Wait -Tail 0 |
-  ForEach-Object { Write-Output ('[app] ' + `$_) }
-"@
+  Start-AppProcess
 
   Write-Host "e2e: waiting for the tcp bridge (the first build can take minutes)..."
   $deadline = (Get-Date).AddMinutes(30)
+  $relaunched = $false
   while ((Get-Date) -lt $deadline) {
     if ($script:app.HasExited) {
       Write-Host "e2e: app process exited before the bridge was ready"
       Get-Content $script:log -Tail 30
+      if (-not $relaunched -and (Select-String -Path $script:log -Pattern "0x800700AA" -SimpleMatch -Quiet)) {
+        $relaunched = $true
+        Write-Warning "e2e: WebView2 found the e2e profile in use (0x800700AA), launching $label again"
+        Stop-AuxiliaryProcesses
+        Wait-E2eWebViewReleased
+        Start-AppProcess
+        continue
+      }
       throw "The app process exited before the bridge was ready"
     }
     if (Select-String -Path $script:log -Pattern "listening on tcp" -Quiet) {
