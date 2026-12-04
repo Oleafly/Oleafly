@@ -486,7 +486,7 @@ test.describe("Notes workspace", () => {
         await expect(notes.infoButton).toHaveCount(0);
       }
       const tabs = await notes.tabs.count();
-      await page.keyboard.press(chord("n", "n"));
+      await page.keyboard.press(chord("n", "q"));
       await expect(notes.tabs).toHaveCount(tabs + 1);
     });
   }
