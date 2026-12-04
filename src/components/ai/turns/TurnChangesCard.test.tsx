@@ -558,6 +558,22 @@ describe("Changes inside a file", () => {
     expect(agentTurnPreview).toHaveBeenCalledTimes(2);
   });
 
+  it("marks the right text in a file with Windows line endings", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    vi.mocked(agentTurnPreview).mockResolvedValue(
+      withUnits({
+        before: "alpha\r\nbeta gamma\r\n",
+        after: "alpha\r\nbeta GAMMA\r\n",
+        units: [{ id: "u1", kind: "text", fromA: 12, toA: 17, fromB: 12, toB: 17, line: 2, state: "undone" }],
+      }),
+    );
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    await openMain();
+
+    await within(card()).findByRole("button", { name: "Redo change 1, on line 2 of main.tex" });
+    expect(card().querySelector(".cm-change-undone")?.textContent).toBe("GAMMA");
+  });
+
   it("redoes a change and says when it was edited in the meantime", async () => {
     useSettingsStore.setState({ pdfReview: true });
     vi.mocked(agentTurnPreview).mockResolvedValue(withUnits());

@@ -127,6 +127,21 @@ function controlledDiff(controls: () => readonly DiffChangeControl[]): DiffConfi
   };
 }
 
+export function editorPositions(text: string): (offset: number) => number {
+  const ends: number[] = [];
+  for (let at = text.indexOf("\r\n"); at >= 0; at = text.indexOf("\r\n", at + 2)) ends.push(at + 2);
+  return (offset) => {
+    let low = 0;
+    let high = ends.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (ends[middle] <= offset) low = middle + 1;
+      else high = middle;
+    }
+    return offset - low;
+  };
+}
+
 export function useChangeControls(controls: readonly DiffChangeControl[] | undefined): DiffSetup | undefined {
   const latest = useRef(controls);
   latest.current = controls;

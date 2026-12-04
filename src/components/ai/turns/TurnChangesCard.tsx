@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { type DiffChangeControl, useChangeControls } from "@/components/editor/diff/change-controls";
+import { type DiffChangeControl, editorPositions, useChangeControls } from "@/components/editor/diff/change-controls";
 import { i18n } from "@/i18n";
 import type { TurnChange, TurnFilePreview, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
 import { describeError } from "@/lib/app-error";
@@ -135,14 +135,16 @@ function changeControlsFor(
   busy: boolean,
   run: (action: TurnAction, id: string) => void,
 ): DiffChangeControl[] {
+  const inA = editorPositions(preview.before ?? "");
+  const inB = editorPositions(preview.after ?? "");
   return preview.units.map((unit, position) => {
     const pendingHere = review.pending === changeKey(preview.index, unit.id);
     const where = { number: position + 1, line: unit.line, path: preview.path };
     const control = {
-      fromA: unit.fromA,
-      toA: unit.toA,
-      fromB: unit.fromB,
-      toB: unit.toB,
+      fromA: inA(unit.fromA),
+      toA: inA(unit.toA),
+      fromB: inB(unit.fromB),
+      toB: inB(unit.toB),
       muted: unit.state === "undone",
       disabled: busy || (review.pending !== null && !pendingHere),
       busy: pendingHere,

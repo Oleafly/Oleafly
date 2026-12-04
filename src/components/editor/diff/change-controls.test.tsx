@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../cm/theme", () => ({ editorTheme: () => [] }));
 
-import { type DiffChangeControl, useChangeControls } from "./change-controls";
+import { type DiffChangeControl, editorPositions, useChangeControls } from "./change-controls";
 import { InlineDiffPreview } from "./InlineDiffPreview";
 
 const OLD = "one two three\nkeep\n";
@@ -43,9 +43,13 @@ function controls(overrides: Partial<DiffChangeControl>[] = []): DiffChangeContr
   return base.map((control, index) => ({ ...control, ...overrides[index] }));
 }
 
-function Controlled({ list }: Readonly<{ list?: DiffChangeControl[] }>) {
+function Controlled({
+  list,
+  oldText = OLD,
+  newText = NEW,
+}: Readonly<{ list?: DiffChangeControl[]; oldText?: string; newText?: string }>) {
   const setup = useChangeControls(list);
-  return <InlineDiffPreview path="main.tex" oldText={OLD} newText={NEW} setup={setup} />;
+  return <InlineDiffPreview path="main.tex" oldText={oldText} newText={newText} setup={setup} />;
 }
 
 function previewView(container: HTMLElement): EditorView {
@@ -53,6 +57,17 @@ function previewView(container: HTMLElement): EditorView {
   const view = content ? EditorView.findFromDOM(content as HTMLElement) : null;
   if (!view) throw new Error("the diff preview editor is not mounted");
   return view;
+}
+
+function shownChanges(view: EditorView): number[][] {
+  return (getChunks(view.state)?.chunks ?? []).flatMap((chunk) =>
+    chunk.changes.map((change) => [
+      chunk.fromA + change.fromA,
+      chunk.fromA + change.toA,
+      chunk.fromB + change.fromB,
+      chunk.fromB + change.toB,
+    ]),
+  );
 }
 
 function control(container: HTMLElement, name: string): HTMLElement | null {
@@ -72,15 +87,7 @@ describe("useChangeControls", () => {
     const listed = controls();
     const { container } = render(<Controlled list={listed} />);
     const view = previewView(container);
-    const changes = (getChunks(view.state)?.chunks ?? []).flatMap((chunk) =>
-      chunk.changes.map((change) => [
-        chunk.fromA + change.fromA,
-        chunk.fromA + change.toA,
-        chunk.fromB + change.fromB,
-        chunk.fromB + change.toB,
-      ]),
-    );
-    expect(changes).toEqual([
+    expect(shownChanges(view)).toEqual([
       [4, 7, 4, 5],
       [19, 19, 17, 22],
     ]);
@@ -139,5 +146,21 @@ describe("useChangeControls", () => {
     rerender(<Controlled />);
     expect(previewView(container)).not.toBe(moved);
     expect(container.querySelector("[data-change-control]")).toBeNull();
+  });
+});
+
+describe("editorPositions", () => {
+  it("counts each CRLF line break as one position, the way CodeMirror does", () => {
+    const before = "one\r\ntwo three\r\n";
+    const after = "one\r\ntwo 3\r\n";
+    const inA = editorPositions(before);
+    const inB = editorPositions(after);
+    expect([0, 3, 5, 9, 14, 16].map(inA)).toEqual([0, 3, 4, 8, 13, 14]);
+    expect([0, 5, 9].map(editorPositions("one\ntwo\rthree"))).toEqual([0, 5, 9]);
+
+    const [change] = controls([{ fromA: inA(9), toA: inA(14), fromB: inB(9), toB: inB(10), muted: true }]);
+    const { container } = render(<Controlled list={[change]} oldText={before} newText={after} />);
+    expect(shownChanges(previewView(container))).toEqual([[8, 13, 8, 9]]);
+    expect(container.querySelector(".cm-change-undone")?.textContent).toBe("3");
   });
 });

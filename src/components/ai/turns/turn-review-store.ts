@@ -16,6 +16,8 @@ import { useFilesStore } from "@/store/files";
 
 export type TurnAction = "undo" | "redo";
 
+export type ChangeKey = `${number}:${string}`;
+
 export interface TurnOutcome {
   action: TurnAction;
   scope: "files" | "changes";
@@ -34,7 +36,7 @@ export interface TurnReview {
   previews: Record<number, TurnFilePreview>;
   loadingPreview: number | null;
   previewFailed: number | null;
-  pending: "all" | number | string | null;
+  pending: "all" | number | ChangeKey | null;
   outcome: TurnOutcome | null;
 }
 
@@ -71,7 +73,7 @@ interface TurnReviewState {
 const statusRequests = new Map<string, Promise<void>>();
 const loadedStatus = new Set<string>();
 
-export function changeKey(index: number, id: string): string {
+export function changeKey(index: number, id: string): ChangeKey {
   return `${index}:${id}`;
 }
 
