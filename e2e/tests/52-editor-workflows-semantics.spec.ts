@@ -346,7 +346,7 @@ FINDTARGET first. middle FINDTARGET second.
 
   await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
-  await tauriPage.fill('[aria-label="Find"]', "FINDTARGET");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "FINDTARGET");
 
   await tauriPage.click('[aria-label="Next match (Enter)"]');
   const first = await currentEditorSelection(tauriPage);
@@ -389,13 +389,13 @@ FOO Foo foo food
     "aria-live",
     "polite",
   );
-  await tauriPage.focus('[aria-label="Find"]');
+  await tauriPage.focus('.cm-vs-search [aria-label="Find"]');
   const focusAffordance = await tauriPage.evaluate<{
     focused: string;
     blurred: string;
   }>(
     `(() => {
-      const input = document.querySelector('[aria-label="Find"]');
+      const input = document.querySelector('.cm-vs-search [aria-label="Find"]');
       const box = input.closest('.cm-vs-box');
       input.focus();
       const focused = getComputedStyle(box).borderColor;
@@ -411,7 +411,7 @@ FOO Foo foo food
     tauriPage.evaluate<string>(
       `document.querySelector(".cm-vs-count")?.textContent ?? ""`,
     );
-  await tauriPage.fill('[aria-label="Find"]', "CaseToken");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "CaseToken");
   expect(await count()).toBe("3 results");
   await tauriPage.click('[aria-label="Match case"]');
   await expect(tauriPage.locator('[aria-label="Match case"]')).toHaveAttribute(
@@ -432,13 +432,13 @@ FOO Foo foo food
   await expect(
     tauriPage.locator('[aria-label="Use regular expression"]'),
   ).toHaveAttribute("aria-pressed", "true");
-  await tauriPage.fill('[aria-label="Find"]', String.raw`RX\d+`);
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', String.raw`RX\d+`);
   expect(await count()).toBe("2 results");
-  await tauriPage.fill('[aria-label="Find"]', "[");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "[");
   expect(await count()).toBe("Invalid");
   await tauriPage.click('[aria-label="Use regular expression"]');
 
-  await tauriPage.fill('[aria-label="Find"]', "selectme");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "selectme");
   await tauriPage.click('[aria-label="Select all matches"]');
   const selected = await tauriPage.evaluate<string[]>(
     `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
@@ -455,7 +455,7 @@ FOO Foo foo food
   await expect(panel).toBeHidden();
 
   await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
-  await tauriPage.fill('[aria-label="Find"]', "foo");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "foo");
   await tauriPage.click('[aria-label="Match whole word"]');
   const disclosure = tauriPage.locator('[aria-label="Toggle Replace"]');
   await expect(disclosure).toHaveAttribute("aria-expanded", "false");
@@ -470,7 +470,7 @@ FOO Foo foo food
   expect(await editorSource(tauriPage)).toContain("BAR Bar bar food");
   expect(await count()).toBe("No results");
 
-  await tauriPage.press('[aria-label="Find"]', "Escape");
+  await tauriPage.press('.cm-vs-search [aria-label="Find"]', "Escape");
   await expect(panel).toBeHidden();
 });
 

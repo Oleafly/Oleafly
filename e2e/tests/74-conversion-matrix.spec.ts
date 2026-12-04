@@ -290,6 +290,7 @@ test.describe("spreadsheet tables (G17)", () => {
 
 test.describe("equation export (G16)", () => {
   test("renders SVG through MathJax and rejects broken TeX", async ({ tauriPage }) => {
+    await tauriPage.evaluate(`import("/src/features/equation-export.ts").then(() => true)`);
     const svg = await tauriPage.evaluate<string>(
       `window.__e2eEquationSvg("E = mc^2", true)`,
     );

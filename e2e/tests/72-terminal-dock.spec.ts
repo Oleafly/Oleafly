@@ -103,8 +103,9 @@ test("the terminal dock starts closed and its toggle is in the top toolbar", asy
     tauriPage.locator('[data-tour="project-sidebar"] [aria-label="Source Control"]'),
   ).toBeVisible();
 
-  const terminalLabel = await tauriPage.getAttribute(TERMINAL_TOGGLE, "aria-label");
-  expect(terminalLabel).toMatch(/^Show terminal \(Ctrl(?:\+)?`\)$/u);
+  expect(await tauriPage.getAttribute(TERMINAL_TOGGLE, "aria-label")).toBe("Terminal");
+  expect(await tauriPage.getAttribute(TERMINAL_TOGGLE, "aria-pressed")).toBe("false");
+  expect(await tauriPage.getAttribute(TERMINAL_TOGGLE, "aria-keyshortcuts")).toBe("Control+`");
 });
 
 test("the real terminal opens, echoes, and exits cleanly", async ({
