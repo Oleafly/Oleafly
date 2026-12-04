@@ -521,7 +521,6 @@
     "resumeTask": "開啟研究任務以繼續這項工作。",
     "delegatedConversation": "這個對話屬於一次委派的代理程式執行。",
     "noResume": "這個代理程式無法接續已儲存的對話。準備好之後再開始新的對話。",
-    "imageReadFailed": "無法讀取這個影像。",
     "composerAriaLabel": "傳送訊息給 CLI 代理程式",
     "composerPlaceholderReady": "請代理程式處理這個專案",
     "composerPlaceholderIdle": "先開始或重新連線對話，才能傳送訊息",

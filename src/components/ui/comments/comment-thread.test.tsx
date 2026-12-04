@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -22,6 +22,7 @@ import {
   type CommentThreadActions,
   type CommentThreadModel,
   highlightCard,
+  useCardHighlight,
 } from "./comment-thread";
 
 const SELF = "alice";
@@ -1170,6 +1171,21 @@ describe("thread polish", () => {
     } finally {
       card.remove();
     }
+  });
+
+  it("lights a card up each time it turns on, and not while it stays on or off", () => {
+    const card = document.createElement("article");
+    const animate = vi.fn();
+    card.animate = animate;
+    const ref = { current: card };
+    const { rerender } = renderHook(({ on }) => useCardHighlight(ref, on), { initialProps: { on: false } });
+    expect(animate).not.toHaveBeenCalled();
+    rerender({ on: true });
+    rerender({ on: true });
+    expect(animate).toHaveBeenCalledTimes(1);
+    rerender({ on: false });
+    rerender({ on: true });
+    expect(animate).toHaveBeenCalledTimes(2);
   });
 
   it("makes the card's hover border visibly darker than its rest border on the sidebar in light and dark", () => {

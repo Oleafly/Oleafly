@@ -1,4 +1,15 @@
-import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -36,6 +47,12 @@ export interface CommentThreadActions extends CommentMessageActions {
 export const COMMENT_CARD = "rounded-lg border border-sidebar-border px-4 py-3.5 transition-colors hover:border-foreground/25";
 
 export const CARD_HIGHLIGHT_MS = 3_000;
+
+export function useCardHighlight(card: RefObject<HTMLElement | null>, on: boolean): void {
+  useEffect(() => {
+    if (on) highlightCard(card.current);
+  }, [card, on]);
+}
 
 export function highlightCard(card: HTMLElement | null): void {
   if (typeof card?.animate !== "function") return;

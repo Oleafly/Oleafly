@@ -492,8 +492,7 @@
     "staleResponse": "離線校對傳回過期的回應。",
     "stopped": "離線校對意外停止。",
     "superseded": "較新的校對請求已取代這次請求。",
-    "timedOut": "離線校對逾時，會在下次編輯時重新啟動。",
-    "dictionaryUnavailable": "所選的拼字字典尚未安裝。請在設定中下載。"
+    "timedOut": "離線校對逾時，會在下次編輯時重新啟動。"
   },
   "skillGroups": {
     "shelf": "領域技能庫",

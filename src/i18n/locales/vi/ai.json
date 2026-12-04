@@ -521,7 +521,6 @@
     "resumeTask": "Mở tác vụ nghiên cứu để tiếp tục công việc.",
     "delegatedConversation": "Cuộc trò chuyện này thuộc một lượt agent được giao.",
     "noResume": "Agent này không tiếp tục được cuộc trò chuyện đã lưu. Hãy bắt đầu cuộc mới khi sẵn sàng.",
-    "imageReadFailed": "Không thể đọc hình ảnh.",
     "composerAriaLabel": "Nhắn cho CLI agent",
     "composerPlaceholderReady": "Nhờ agent làm việc trên dự án này",
     "composerPlaceholderIdle": "Bắt đầu hoặc kết nối lại cuộc trò chuyện để gửi tin nhắn",

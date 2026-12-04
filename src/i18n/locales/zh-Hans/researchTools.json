@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "研究工作区",
-    "configureAgents": "配置研究代理",
     "openSettings": "研究设置",
     "configError": "无法加载助手设置。",
     "tabTasks": "任务",
@@ -243,8 +242,6 @@
       "dependencies": "依赖项",
       "dependencyUnavailable": "不可用",
       "noActivity": "本次运行未记录任何活动。",
-      "activityGap_other": "中间有 {{count}} 项未显示。",
-      "activityMore": "还有更多活动记录未显示。",
       "keepRunningDesktopApps": "此任务使用桌面应用，需要你在电脑旁。",
       "startToRecord": "启动此任务以记录其活动。",
       "reasoning": "推理过程",

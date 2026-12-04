@@ -526,8 +526,7 @@
     "staleResponse": "A revisão de texto offline devolveu uma resposta desatualizada.",
     "stopped": "A revisão de texto offline parou inesperadamente.",
     "superseded": "Uma requisição de revisão mais nova substituiu esta.",
-    "timedOut": "A revisão de texto offline excedeu o tempo limite e vai reiniciar na próxima edição.",
-    "dictionaryUnavailable": "O dicionário ortográfico selecionado não está instalado. Baixe em Configurações."
+    "timedOut": "A revisão de texto offline excedeu o tempo limite e vai reiniciar na próxima edição."
   },
   "skillGroups": {
     "shelf": "Prateleira temática",

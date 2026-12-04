@@ -10,7 +10,6 @@
       "checkInstalled": "설치된 에이전트 확인",
       "checkingAction": "확인하는 중",
       "checkingDescription": "Oleafly가 이 컴퓨터의 명령줄 도구를 확인하는 동안 잠시 걸릴 수 있습니다.",
-      "checkingInstalled": "설치된 에이전트를 확인하는 중",
       "checkingTitle": "명령줄 에이전트를 찾는 중",
       "cliPathLabel": "찾은 위치",
       "cliTitle": "명령줄 도구",

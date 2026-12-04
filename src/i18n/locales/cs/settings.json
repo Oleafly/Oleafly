@@ -10,7 +10,6 @@
       "checkInstalled": "Zkontrolovat nainstalované agenty",
       "checkingAction": "Kontroluje se",
       "checkingDescription": "Chvíli to potrvá, než Oleafly zkontroluje nástroje příkazové řádky v tomto počítači.",
-      "checkingInstalled": "Kontrolují se nainstalovaní agenti",
       "checkingTitle": "Hledají se agenti CLI",
       "cliPathLabel": "Nalezeno v",
       "cliTitle": "Nástroj příkazové řádky",

@@ -10,7 +10,6 @@
       "checkInstalled": "Kontrollera installerade agenter",
       "checkingAction": "Kontrollerar",
       "checkingDescription": "Det kan ta en stund medan Oleafly kontrollerar kommandoradsverktygen på den här datorn.",
-      "checkingInstalled": "Kontrollerar installerade agenter",
       "checkingTitle": "Letar efter CLI-agenter",
       "cliPathLabel": "Hittades i",
       "cliTitle": "Kommandoradsverktyg",

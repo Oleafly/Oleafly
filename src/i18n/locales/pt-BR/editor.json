@@ -1782,8 +1782,6 @@
     "summary_one": "{{count}} família de fontes do Typst {{version}}",
     "summary_many": "{{count}} famílias de fontes do Typst {{version}}",
     "summary_other": "{{count}} famílias de fontes do Typst {{version}}",
-    "systemOff": "As fontes do sistema estão desligadas neste projeto, então só as fontes do projeto e as embutidas aparecem.",
-    "noSources": "Esta versão do Typst não informa de onde vem cada fonte.",
     "empty": "Nenhuma família de fontes corresponde à sua busca.",
     "copy": "Copiar nome",
     "copyAria": "Copiar o nome da família de fontes {{name}}",
@@ -1792,8 +1790,7 @@
       "system": "Sistema",
       "embedded": "Embutida",
       "pack": "Pacote de fontes"
-    },
-    "fontsFolder": "Para usar uma fonte neste projeto, adicione o arquivo dela à pasta fonts do projeto."
+    }
   },
   "typstVariants": {
     "title": "Variantes de compilação",

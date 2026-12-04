@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Research workspace",
-    "configureAgents": "Configure research agents",
     "openSettings": "Research settings",
     "configError": "Assistant settings could not be loaded.",
     "tabTasks": "Tasks",
@@ -244,9 +243,6 @@
       "dependencies": "Dependencies",
       "dependencyUnavailable": "Unavailable",
       "noActivity": "No activity was recorded for this run.",
-      "activityGap_one": "{{count}} item in between is not shown.",
-      "activityGap_other": "{{count}} items in between are not shown.",
-      "activityMore": "More activity is not shown yet.",
       "keepRunningDesktopApps": "This task uses desktop apps, which need you at the computer.",
       "startToRecord": "Start this task to record its activity.",
       "reasoning": "Reported reasoning",

@@ -541,7 +541,6 @@
     "resumeTask": "Ouvrez la tâche de recherche pour reprendre ce travail.",
     "delegatedConversation": "Cette conversation appartient à une exécution d'agent délégué.",
     "noResume": "Cet agent ne peut pas reprendre des conversations enregistrées. Démarrez une nouvelle conversation quand vous serez prêt.",
-    "imageReadFailed": "L'image n'a pas pu être lue.",
     "composerAriaLabel": "Message à l'agent CLI",
     "composerPlaceholderReady": "Demandez à l'agent de travailler sur ce projet",
     "composerPlaceholderIdle": "Démarrez ou reprenez une conversation pour envoyer un message",

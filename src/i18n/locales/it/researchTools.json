@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Area di lavoro per la ricerca",
-    "configureAgents": "Configura gli agenti di ricerca",
     "openSettings": "Impostazioni di ricerca",
     "configError": "Non è stato possibile caricare le impostazioni dell'assistente.",
     "tabTasks": "Attività",
@@ -245,11 +244,7 @@
       "dependencies": "Dipendenze",
       "dependencyUnavailable": "Non disponibile",
       "noActivity": "Per questa esecuzione non è stata registrata nessuna attività.",
-      "activityGap_one": "{{count}} voce intermedia non è mostrata.",
-      "activityGap_other": "{{count}} voci intermedie non sono mostrate.",
-      "activityMore": "Altra attività svolta non è ancora mostrata.",
       "keepRunningDesktopApps": "Questa attività usa le app desktop, che richiedono la tua presenza al computer.",
-      "activityGap_many": "{{count}} voci intermedie non sono mostrate.",
       "startToRecord": "Avvia questa attività per registrare quello che fa.",
       "reasoning": "Ragionamento riportato",
       "savedArtifact": "{{label}} salvato",

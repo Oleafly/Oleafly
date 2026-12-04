@@ -10,7 +10,6 @@
       "checkInstalled": "インストール済みのエージェントを確認",
       "checkingAction": "確認中",
       "checkingDescription": "Oleafly がこのコンピュータのコマンドラインツールを調べるため、少し時間がかかることがあります。",
-      "checkingInstalled": "インストール済みのエージェントを確認しています",
       "checkingTitle": "CLI エージェントを探しています",
       "cliPathLabel": "検出場所",
       "cliTitle": "コマンドラインツール",

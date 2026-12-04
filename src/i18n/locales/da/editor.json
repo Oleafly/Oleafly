@@ -1760,8 +1760,6 @@
     "loading": "Spørger Typst om dens skrifttyper",
     "summary_one": "{{count}} skriftfamilie fra Typst {{version}}",
     "summary_other": "{{count}} skriftfamilier fra Typst {{version}}",
-    "systemOff": "Systemskrifttyper er slået fra for projektet, så kun projektets og de indbyggede skrifttyper vises.",
-    "noSources": "Denne Typst-version oplyser ikke, hvor hver skrifttype kommer fra.",
     "empty": "Ingen skriftfamilier matcher din søgning.",
     "copy": "Kopier navn",
     "copyAria": "Kopier navnet på skriftfamilien {{name}}",
@@ -1770,8 +1768,7 @@
       "system": "System",
       "embedded": "Indbygget",
       "pack": "Skrifttypepakke"
-    },
-    "fontsFolder": "Læg skrifttypens fil i projektets fonts-mappe for at bruge den i projektet."
+    }
   },
   "typstVariants": {
     "title": "Kompileringsvarianter",

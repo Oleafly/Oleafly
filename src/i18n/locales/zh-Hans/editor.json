@@ -1738,8 +1738,6 @@
     "searchPlaceholder": "搜索字体",
     "loading": "正在向 Typst 获取字体",
     "summary_other": "来自 Typst {{version}} 的 {{count}} 个字体族",
-    "systemOff": "此项目已关闭系统字体，因此仅列出项目字体和内置字体。",
-    "noSources": "此 Typst 版本不会说明每种字体的来源。",
     "empty": "没有与搜索匹配的字体族。",
     "copy": "复制名称",
     "copyAria": "复制字体族名称 {{name}}",
@@ -1748,8 +1746,7 @@
       "system": "系统",
       "embedded": "内置",
       "pack": "字体包"
-    },
-    "fontsFolder": "要在此项目中使用某种字体，请将其文件添加到项目的 fonts 文件夹。"
+    }
   },
   "typstVariants": {
     "title": "构建变体",
