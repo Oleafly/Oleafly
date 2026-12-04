@@ -19,6 +19,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { i18n, loadNamespace } from "@/i18n";
 import { cursorThemeFor, editorThemeCursorColor } from "@/lib/editor-cursor-color";
 import { formatNumber } from "@/lib/intl";
+import { PEER_NAME_MODES, type PeerNameMode } from "@/lib/peer-name-modes";
 import { isEditorThemeId, type EditorThemeId } from "@/lib/editor-themes";
 import { applyTheme, currentTheme, useTheme, type Theme } from "@/lib/theme";
 import {
@@ -652,6 +653,8 @@ function EditorAppearanceTab() {
   );
   const editorCursorBlinking = useSettingsStore((state) => state.editorCursorBlinking);
   const setEditorCursorBlinking = useSettingsStore((state) => state.setEditorCursorBlinking);
+  const collaboratorNames = useSettingsStore((state) => state.collaboratorNames);
+  const setCollaboratorNames = useSettingsStore((state) => state.setCollaboratorNames);
   const editorMathPreview = useSettingsStore((state) => state.editorMathPreview);
   const editorKeepVisualMode = useSettingsStore((state) => state.editorKeepVisualMode);
   const setEditorKeepVisualMode = useSettingsStore((state) => state.setEditorKeepVisualMode);
@@ -925,6 +928,26 @@ function EditorAppearanceTab() {
       />
 
       <EditorCursorColorRow />
+
+      <SettingsRow
+        testId="settings-row-collaborator-names"
+        label={t(($) => $.settings.appearance.editor.collaboratorNames.label)}
+        description={t(($) => $.settings.appearance.editor.collaboratorNames.description)}
+        control={
+          <Select value={collaboratorNames} onValueChange={(value) => setCollaboratorNames(value as PeerNameMode)}>
+            <SelectTrigger className="w-[168px]" data-testid="settings-collaborator-names-trigger">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="z-[100]">
+              {PEER_NAME_MODES.map((mode) => (
+                <SelectItem key={mode} value={mode}>
+                  {t(($) => $.settings.appearance.editor.collaboratorNames.options[mode])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
 
       <SettingsToggleRow
         label={t(($) => $.settings.appearance.editor.lineWrap.label)}

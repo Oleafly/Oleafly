@@ -966,6 +966,15 @@
         "pickDark": "Cursorfarbe für dunkle Editor-Designs wählen",
         "useTheme": "Farben des Designs verwenden"
       },
+      "collaboratorNames": {
+        "label": "Namen der Mitarbeitenden",
+        "description": "Festlegen, wann der Name einer mitarbeitenden Person über ihrem Cursor erscheint. Bei Aktivität zeigt ihn einige Sekunden lang, nachdem sie den Cursor bewegt oder tippt.",
+        "options": {
+          "always": "Immer",
+          "active": "Bei Aktivität",
+          "hover": "Beim Überfahren"
+        }
+      },
       "lineWrap": {
         "description": "Lange Zeilen umbrechen statt seitwärts zu scrollen.",
         "label": "Lange Zeilen umbrechen"

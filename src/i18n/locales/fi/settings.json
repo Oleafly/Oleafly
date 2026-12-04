@@ -966,6 +966,15 @@
         "pickDark": "Valitse kohdistimen väri editorin tummille teemoille",
         "useTheme": "Käytä teeman värejä"
       },
+      "collaboratorNames": {
+        "label": "Yhteistyökumppanien nimet",
+        "description": "Valitse, milloin yhteistyökumppanin nimi näkyy hänen kohdistimensa yläpuolella. Aktiivisena näyttää sen muutaman sekunnin ajan, kun hän siirtää kohdistinta tai kirjoittaa.",
+        "options": {
+          "always": "Aina",
+          "active": "Aktiivisena",
+          "hover": "Osoitettaessa"
+        }
+      },
       "lineWrap": {
         "description": "Rivitä pitkät rivit sen sijaan että vieritettäisiin sivusuunnassa.",
         "label": "Rivitä pitkät rivit"

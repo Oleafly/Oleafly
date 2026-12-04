@@ -643,7 +643,7 @@ describe("useNoteLiveEditor", () => {
     expect(peerCaretsOf(editor.state).map((caret) => caret.id)).toEqual(["device-alice"]);
     const alice = peerCaretsOf(editor.state).find((caret) => caret.id === "device-alice");
     expect(editor.state.doc.textBetween(alice?.head ?? 0, (alice?.head ?? 0) + 7)).toBe("Second.");
-    expect(editor.view.dom.querySelector('[data-note-peer-caret="device-alice"]')?.textContent).toBe("Person alice");
+    expect(editor.view.dom.querySelector('[data-peer-caret="device-alice"]')?.textContent).toBe("Person alice");
     const scroll = vi.fn();
     const dom = editor.view.nodeDOM(peerMarksOf(editor.state)[0].pos) as HTMLElement;
     dom.scrollIntoView = scroll;

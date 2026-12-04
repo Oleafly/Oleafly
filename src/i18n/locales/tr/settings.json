@@ -966,6 +966,15 @@
         "pickDark": "Koyu düzenleyici temaları için imleç rengini seçin",
         "useTheme": "Tema renklerini kullan"
       },
+      "collaboratorNames": {
+        "label": "Ortak çalışan adları",
+        "description": "Bir ortak çalışanın adının imlecinin üstünde ne zaman görüneceğini ayarlar. Etkinken, imlecini hareket ettirdikten veya yazdıktan sonra birkaç saniye gösterir.",
+        "options": {
+          "always": "Her zaman",
+          "active": "Etkinken",
+          "hover": "Üzerine gelince"
+        }
+      },
       "lineWrap": {
         "description": "Uzun satırları yana kaydırmak yerine alt satıra taşır.",
         "label": "Uzun satırları kaydır"

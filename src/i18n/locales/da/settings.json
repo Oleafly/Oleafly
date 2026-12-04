@@ -966,6 +966,15 @@
         "pickDark": "Vælg markørfarven til mørke editortemaer",
         "useTheme": "Brug temaets farver"
       },
+      "collaboratorNames": {
+        "label": "Samarbejdspartneres navne",
+        "description": "Vælg, hvornår en samarbejdspartners navn vises over markøren. Når aktiv viser det i et par sekunder, efter at personen flytter markøren eller skriver.",
+        "options": {
+          "always": "Altid",
+          "active": "Når aktiv",
+          "hover": "Ved hover"
+        }
+      },
       "lineWrap": {
         "description": "Ombryd lange linjer i stedet for at rulle sidelæns.",
         "label": "Ombryd lange linjer"

@@ -973,6 +973,15 @@
         "pickDark": "Escolher a cor do cursor para os temas escuros do editor",
         "useTheme": "Usar as cores do tema"
       },
+      "collaboratorNames": {
+        "label": "Nomes dos colaboradores",
+        "description": "Define quando o nome de um colaborador aparece acima do cursor dele. Enquanto ativo mostra o nome por alguns segundos depois que a pessoa move o cursor ou digita.",
+        "options": {
+          "always": "Sempre",
+          "active": "Enquanto ativo",
+          "hover": "Ao passar o ponteiro"
+        }
+      },
       "lineWrap": {
         "description": "Quebra as linhas longas em vez de rolar para o lado.",
         "label": "Quebrar linhas longas"

@@ -966,6 +966,15 @@
         "pickDark": "Velg markørfargen for mørke editortemaer",
         "useTheme": "Bruk temafargene"
       },
+      "collaboratorNames": {
+        "label": "Samarbeidspartneres navn",
+        "description": "Velg når navnet til en samarbeidspartner vises over markøren deres. Når aktiv viser det i noen sekunder etter at de flytter markøren eller skriver.",
+        "options": {
+          "always": "Alltid",
+          "active": "Når aktiv",
+          "hover": "Ved peking"
+        }
+      },
       "lineWrap": {
         "description": "Brett lange linjer i stedet for å rulle sidelengs.",
         "label": "Brett lange linjer"

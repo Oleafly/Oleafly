@@ -959,6 +959,15 @@
         "pickDark": "어두운 편집기 테마의 커서 색상 고르기",
         "useTheme": "테마 색상 사용"
       },
+      "collaboratorNames": {
+        "label": "공동 작업자 이름",
+        "description": "공동 작업자의 커서 위에 이름을 표시할 때를 고릅니다. '활동 중'을 선택하면 상대가 커서를 움직이거나 입력한 뒤 몇 초 동안 표시합니다.",
+        "options": {
+          "always": "항상",
+          "active": "활동 중",
+          "hover": "포인터를 올렸을 때"
+        }
+      },
       "lineWrap": {
         "description": "가로로 스크롤하는 대신 긴 줄을 접어서 표시합니다.",
         "label": "긴 줄 접기"

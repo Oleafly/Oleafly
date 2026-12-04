@@ -3,7 +3,10 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { NotePeerCaret, NotePeerMark } from "@/lib/collab-live-bridge";
-import { cssText, labelLightness, REMOTE_CARET_COLOR, REMOTE_PART_STYLES, remoteLabelColor } from "@/lib/peer-colors";
+import { createPeerNames, peerCaretElement } from "@/lib/peer-carets";
+import { cssText, REMOTE_CARET_COLOR, REMOTE_PART_STYLES, remoteLabelColor } from "@/lib/peer-colors";
+import { collaboratorNameModes } from "@/store/settings";
+import { isRemoteTransaction } from "./note-live-doc";
 
 export type { NotePeerCaret, NotePeerMark } from "@/lib/collab-live-bridge";
 
@@ -120,6 +123,7 @@ export interface PlacedCaret {
 
 interface CaretState {
   carets: readonly PlacedCaret[];
+  touched: readonly string[];
   decorations: DecorationSet;
 }
 
@@ -173,13 +177,24 @@ export function placeNotePeerCarets(
   });
 }
 
-function mappedCarets(carets: readonly PlacedCaret[], tr: Transaction): readonly PlacedCaret[] {
-  if (!tr.docChanged || carets.length === 0) return carets;
-  return carets.map((caret) => ({
-    ...caret,
-    head: tr.mapping.map(caret.head, -1),
-    anchor: tr.mapping.map(caret.anchor, -1),
-  }));
+function typedAt(tr: Transaction, pos: number): boolean {
+  const after = tr.mapping.mapResult(pos, 1);
+  return after.pos !== tr.mapping.map(pos, -1) || after.deletedBefore || after.deletedAfter;
+}
+
+function mappedCarets(carets: readonly PlacedCaret[], tr: Transaction): Pick<CaretState, "carets" | "touched"> {
+  if (!tr.docChanged || carets.length === 0) return { carets, touched: [] };
+  const remote = isRemoteTransaction(tr);
+  const touched = remote ? carets.filter((caret) => typedAt(tr, caret.head)).map((caret) => caret.id) : [];
+  const assoc = remote ? 1 : -1;
+  return {
+    touched,
+    carets: carets.map((caret) =>
+      caret.head === caret.anchor
+        ? { ...caret, head: tr.mapping.map(caret.head, assoc), anchor: tr.mapping.map(caret.anchor, assoc) }
+        : { ...caret, head: tr.mapping.map(caret.head, -1), anchor: tr.mapping.map(caret.anchor, -1) },
+    ),
+  };
 }
 
 export function setNotePeerCarets(
@@ -190,31 +205,12 @@ export function setNotePeerCarets(
   into?: Transaction,
 ): boolean {
   const tr = into ?? editor.state.tr;
-  const previous = (tr.getMeta(caretKey) as PlacedCaret[] | undefined) ?? mappedCarets(peerCaretsOf(editor.state), tr);
+  const previous = (tr.getMeta(caretKey) as PlacedCaret[] | undefined) ?? mappedCarets(peerCaretsOf(editor.state), tr).carets;
   const placed = placeNotePeerCarets(tr.doc, previous, carets, place, replace);
   if (sameCarets(previous, placed)) return false;
   tr.setMeta(caretKey, placed).setMeta("addToHistory", false);
   if (!into) editor.view.dispatch(tr);
   return true;
-}
-
-function caretElement(caret: PlacedCaret): HTMLElement {
-  const root = document.createElement("span");
-  root.className = "note-remote-caret";
-  root.setAttribute("contenteditable", "false");
-  root.setAttribute("aria-hidden", "true");
-  root.dataset.notePeerCaret = caret.id;
-  Object.assign(root.style, REMOTE_PART_STYLES.caret);
-  root.style.setProperty("--remote-hue", String(caret.hue));
-  if (caret.name) {
-    const label = document.createElement("span");
-    label.className = "note-remote-caret-label";
-    Object.assign(label.style, REMOTE_PART_STYLES.label);
-    label.style.setProperty("--remote-label-lightness", `${labelLightness(caret.hue)}%`);
-    label.textContent = caret.name;
-    root.append(label);
-  }
-  return root;
 }
 
 function caretDecorations(doc: ProseMirrorNode, carets: readonly PlacedCaret[]): DecorationSet {
@@ -232,7 +228,7 @@ function caretDecorations(doc: ProseMirrorNode, carets: readonly PlacedCaret[]):
       );
     }
     decorations.push(
-      Decoration.widget(caret.head, () => caretElement(caret), {
+      Decoration.widget(caret.head, (view) => peerCaretElement(caret, "note", view.dom), {
         key: `caret:${caret.id}:${caret.hue}:${caret.name ?? ""}`,
         side: -1,
         ignoreSelection: true,
@@ -266,17 +262,36 @@ export const NotePeerMarks = Extension.create({
       new Plugin<CaretState>({
         key: caretKey,
         state: {
-          init: () => ({ carets: [], decorations: DecorationSet.empty }),
+          init: () => ({ carets: [], touched: [], decorations: DecorationSet.empty }),
           apply(tr, value) {
             const next = tr.getMeta(caretKey) as PlacedCaret[] | undefined;
-            if (next) return { carets: next, decorations: caretDecorations(tr.doc, next) };
+            if (next) return { carets: next, touched: [], decorations: caretDecorations(tr.doc, next) };
             if (!tr.docChanged || value.carets.length === 0) return value;
-            const carets = mappedCarets(value.carets, tr);
-            return { carets, decorations: caretDecorations(tr.doc, carets) };
+            const { carets, touched } = mappedCarets(value.carets, tr);
+            return { carets, touched, decorations: caretDecorations(tr.doc, carets) };
           },
         },
         props: {
           decorations: (state) => caretKey.getState(state)?.decorations,
+        },
+        view: (view) => {
+          const names = createPeerNames(view.dom, collaboratorNameModes);
+          return {
+            update: (_view, previous) => {
+              const state = caretKey.getState(view.state);
+              if (!state || state === caretKey.getState(previous)) return;
+              for (const id of state.touched) names.touch(id);
+              const carets = state.carets;
+              const before = new Map(peerCaretsOf(previous).map((caret) => [caret.id, caret.reported]));
+              for (const caret of carets) {
+                const reported = before.get(caret.id);
+                if (reported?.head !== caret.reported.head || reported.anchor !== caret.reported.anchor) {
+                  names.touch(caret.id);
+                }
+              }
+            },
+            destroy: () => names.dispose(),
+          };
         },
       }),
     ];

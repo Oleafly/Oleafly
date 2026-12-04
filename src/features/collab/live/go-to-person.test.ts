@@ -39,6 +39,7 @@ function place(...peers: LivePeer[]) {
 }
 
 const cursorsFromPresence: RemoteCursorSource = {
+  names: { mode: () => "always", subscribe: () => () => undefined },
   cursors: () =>
     Object.values(useCollabLiveStore.getState().peers)
       .filter((peer) => peer.path === getEditorDocumentPath() && peer.cursor !== null)

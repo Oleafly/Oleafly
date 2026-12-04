@@ -966,6 +966,15 @@
         "pickDark": "Pick the cursor color for dark editor themes",
         "useTheme": "Use theme colors"
       },
+      "collaboratorNames": {
+        "label": "Collaborator names",
+        "description": "Choose when a collaborator's name shows above their cursor. While active shows it for a few seconds after they move or type.",
+        "options": {
+          "always": "Always",
+          "active": "While active",
+          "hover": "On hover"
+        }
+      },
       "lineWrap": {
         "description": "Wrap long lines instead of scrolling sideways.",
         "label": "Wrap long lines"

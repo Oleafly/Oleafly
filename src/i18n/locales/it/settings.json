@@ -973,6 +973,15 @@
         "pickDark": "Scegli il colore del cursore per i temi scuri dell'editor",
         "useTheme": "Usa i colori del tema"
       },
+      "collaboratorNames": {
+        "label": "Nomi dei collaboratori",
+        "description": "Scegli quando il nome di un collaboratore appare sopra il suo cursore. Durante l'attività lo mostra per qualche secondo dopo che sposta il cursore o scrive.",
+        "options": {
+          "always": "Sempre",
+          "active": "Durante l'attività",
+          "hover": "Al passaggio del puntatore"
+        }
+      },
       "lineWrap": {
         "description": "Manda a capo le righe lunghe invece di scorrere in orizzontale.",
         "label": "A capo automatico"

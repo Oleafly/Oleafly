@@ -980,6 +980,15 @@
         "pickDark": "Wybierz kolor kursora dla ciemnych motywów edytora",
         "useTheme": "Użyj kolorów motywu"
       },
+      "collaboratorNames": {
+        "label": "Imiona współpracowników",
+        "description": "Wybierz, kiedy imię współpracownika pojawia się nad jego kursorem. Podczas aktywności pokazuje je przez kilka sekund po przesunięciu kursora lub pisaniu.",
+        "options": {
+          "always": "Zawsze",
+          "active": "Podczas aktywności",
+          "hover": "Po najechaniu"
+        }
+      },
       "lineWrap": {
         "description": "Zawijaj długie wiersze zamiast przewijać w bok.",
         "label": "Zawijaj długie wiersze"

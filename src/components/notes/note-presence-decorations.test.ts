@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { Editor } from "@tiptap/core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { PEER_NAME_SHOW_MS } from "@/lib/peer-carets";
+import { useSettingsStore } from "@/store/settings";
+import { NOTE_REMOTE } from "./note-live-doc";
 import { noteBaseExtensions, parseNoteMarkdown } from "./note-markdown";
 import {
   NotePeerMarks,
@@ -91,14 +94,59 @@ describe("collaborator carets", () => {
   it("draws a named caret with its label shade and a tinted selection", () => {
     const editor = build("First line.\n\nSecond.\n");
     setNotePeerCarets(editor, [caret("alice", 3, 1), caret("bob", 15, 15, null)], (offset) => offset);
-    const alice = editor.view.dom.querySelector('[data-note-peer-caret="alice"]') as HTMLElement;
+    const alice = editor.view.dom.querySelector('[data-peer-caret="alice"]') as HTMLElement;
     expect(alice.textContent).toBe("Person alice");
     expect(alice.getAttribute("aria-hidden")).toBe("true");
     expect(alice.getAttribute("contenteditable")).toBe("false");
     expect(alice.style.getPropertyValue("--remote-hue")).toBe("200");
     expect((alice.firstElementChild as HTMLElement).style.getPropertyValue("--remote-label-lightness")).toMatch(/%$/u);
     expect(editor.view.dom.querySelector(".note-remote-selection")?.textContent).toBe("Fi");
-    expect(editor.view.dom.querySelector('[data-note-peer-caret="bob"]')?.childElementCount).toBe(0);
+    expect(editor.view.dom.querySelector('[data-peer-caret="bob"]')?.childElementCount).toBe(0);
+  });
+
+  it("shows a name while the person moves, hides it a few seconds later, and follows the setting", () => {
+    vi.useFakeTimers();
+    try {
+      useSettingsStore.setState({ collaboratorNames: "active" });
+      const editor = build("First line.\n\nSecond.\n");
+      const label = () =>
+        editor.view.dom.querySelector<HTMLElement>('[data-peer-caret="alice"] .note-remote-caret-label');
+      setNotePeerCarets(editor, [caret("alice", 3)], (offset) => offset);
+      expect(label()?.style.opacity).toBe("1");
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      expect(label()?.style.opacity).toBe("0");
+      editor.commands.insertContentAt(1, "Big ");
+      expect(label()?.style.opacity).toBe("0");
+      setNotePeerCarets(editor, [caret("alice", 5)], (offset) => offset);
+      expect(label()?.style.opacity).toBe("1");
+      useSettingsStore.setState({ collaboratorNames: "hover" });
+      expect(label()?.style.opacity).toBe("0");
+      useSettingsStore.setState({ collaboratorNames: "always" });
+      expect(label()?.style.opacity).toBe("1");
+    } finally {
+      useSettingsStore.setState({ collaboratorNames: "active" });
+      vi.useRealTimers();
+    }
+  });
+
+  it("carries a collaborator's caret past what they type and shows their name, but not past what you type", () => {
+    vi.useFakeTimers();
+    try {
+      useSettingsStore.setState({ collaboratorNames: "active" });
+      const editor = build("First line.\n\nSecond.\n");
+      const label = () =>
+        editor.view.dom.querySelector<HTMLElement>('[data-peer-caret="alice"] .note-remote-caret-label');
+      setNotePeerCarets(editor, [caret("alice", 4)], (offset) => offset);
+      vi.advanceTimersByTime(PEER_NAME_SHOW_MS);
+      expect(label()?.style.opacity).toBe("0");
+      editor.view.dispatch(editor.state.tr.insertText("Q", 4).setMeta(NOTE_REMOTE, true));
+      expect(peerCaretsOf(editor.state)[0].head).toBe(5);
+      expect(label()?.style.opacity).toBe("1");
+      editor.view.dispatch(editor.state.tr.insertText("me", 5));
+      expect(peerCaretsOf(editor.state)[0].head).toBe(5);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("follows local typing and keeps a position whose report has not changed", () => {
@@ -135,7 +183,7 @@ describe("collaborator carets", () => {
     expect(editor.state).toBe(before);
     setNotePeerCarets(editor, [], () => 0);
     expect(peerCaretsOf(editor.state)).toEqual([]);
-    expect(editor.view.dom.querySelector("[data-note-peer-caret]")).toBeNull();
+    expect(editor.view.dom.querySelector("[data-peer-caret]")).toBeNull();
   });
 
   it("renames and recolours a kept caret without moving it", () => {
