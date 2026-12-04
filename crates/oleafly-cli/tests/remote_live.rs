@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
-use live_cli::{ready, rest_of, started_in, wait_for, WAIT};
+use live_cli::{ready, rest_of, wait_for, WAIT};
 #[cfg(unix)]
-use live_cli::{send, terminate};
+use live_cli::{send, started_in, terminate};
 use oleafly_online::live::journal::{Holder, HolderKind, Journal, JournalError};
 use oleafly_online::projects::OverleafLink;
 use oleafly_online::service::SERVICE_ID;
