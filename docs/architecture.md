@@ -74,6 +74,27 @@ after one edit returns a list of paths rather than the whole project. The cache
 of those hashes lives in `src/lib/project-sources.ts`, which reverts to
 per-file reads when the batch command is missing.
 
+### Windows
+
+Every project window runs in one process. The first is labelled `main`, and
+later ones `project-2`, `project-3` and so on. Each loads the normal app page
+and shows one project or only the Library. `src-tauri/src/project_windows.rs`
+keeps the one record of which window shows which project. A window asks it
+before switching project (`window_claim_project`), and a project already open
+elsewhere brings that window forward instead. That record also routes folders
+from the system, the macOS menu, deep links and second launches to the window
+they belong to, and picks the lead window, the one window that runs app-wide
+work such as the MCP bridge, cloud sync rounds and the startup update check.
+
+Events meant for one window are sent with `emit_to` and heard with
+`listenHere` (`src/lib/window-events.ts`). A plain `listen` hears every event,
+including ones aimed at another window. Closing a window saves and closes only
+that window. Quitting asks every window to save and waits for all of them, and
+so does installing an update. Settings saved in one window reach the others
+through `storage` events (`src/lib/storage-sync.ts`). The open windows and
+their projects are saved in `windows.json` and come back at the next launch,
+unless that launch names a folder.
+
 ### Compilation units
 
 A folder can hold several LaTeX documents side by side. A unit is one
@@ -323,10 +344,11 @@ handles the rest:
 
 - Rust resolves user paths through the sandbox before filesystem, process, Git,
   or export operations.
-- Only the main window's own webview can call every app command. The update,
+- Only a project window's own webview can call every app command. The update,
   preview, presentation and admin console windows get the few commands their
   view uses, and a child webview gets none (`window_commands.rs`). Each window
-  has its own capability file for plugin permissions.
+  kind has its own capability file for plugin permissions, matched by label
+  patterns such as `project-*`, never `*`.
 - Native open and save dialogs run in Rust (`path_grants.rs`). Exports and
   imports outside a project accept only a path the user picked there, or on
   Linux a path just dropped on the window.

@@ -224,6 +224,7 @@
     "overleaf_linked": "Dieses Projekt ist mit Overleaf verknüpft. Heben Sie die Verknüpfung auf, um es auf einem Oleafly Server zu teilen.",
     "collab_shared": "Dieses Projekt wird auf einem Oleafly Server geteilt. Beenden Sie die Freigabe dort, um es live mit Overleaf zu bearbeiten.",
     "live_elsewhere": "Dieses Projekt ist in einem anderen Oleafly-Fenster live. Beenden Sie dort die Live-Bearbeitung und versuchen Sie es dann erneut.",
+    "other_project_live": "Ein anderes Oleafly-Fenster hat bereits ein anderes Projekt live. Schließen Sie das Projekt dort und wählen Sie dann Erneut abgleichen.",
     "access_ended": "Sie haben keinen Zugriff mehr auf dieses Projekt, deshalb kann es nicht live bearbeitet werden. Ihre Kopie bleibt auf diesem Computer. Bitten Sie den Inhaber, es wieder für Sie freizugeben.",
     "failed": "Die Live-Bearbeitung konnte wegen eines Fehlers nicht gestartet werden. Ihre Änderungen bleiben auf diesem Computer. Warten Sie einen Moment und wählen Sie dann Erneut abgleichen.",
     "overleaf_unsent": "Einige Änderungen sind noch nicht bei Overleaf angekommen. Setzen Sie die Live-Bearbeitung fort, um sie zu senden, und heben Sie dann die Verknüpfung auf.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Server braucht ein Update",
     "serverChanged": "Neuer Server unter dieser Adresse",
     "failed": "Nach einem Fehler beendet",
+    "refused": "Abgleich konnte nicht starten",
     "engineSpent": "Neustart nötig"
   },
   "toolbar": {

@@ -348,7 +348,7 @@
       "unknown_agent": "Oleafly ei tunne tätä agenttia.",
       "declined": "Ohjelmaa ei vaihdettu.",
       "check_running": "Tämän agentin testi on jo käynnissä.",
-      "main_window": "Vaihda agenttien ohjelmia pääikkunasta."
+      "main_window": "Vaihda agenttien ohjelmia projekti-ikkunasta."
     },
     "start": {
       "cancelled": "Käynnistys peruttiin.",
@@ -605,7 +605,7 @@
     "pdf_too_large": "Tämä PDF on suurempi kuin Mathpix-palvelun 256 MB:n raja.",
     "timed_out": "Mathpix ei saanut tätä PDF-tiedostoa valmiiksi 30 minuutissa. Kokeile vähemmillä sivuilla.",
     "cancelled": "Mathpix-muunnos pysäytettiin.",
-    "wrong_window": "Mathpix-palvelua voi käyttää vain Oleaflyn pääikkunasta.",
+    "wrong_window": "Mathpix-palvelua voi käyttää vain projekti-ikkunasta.",
     "pdf_too_large_ipc": "Tämä tietokone voi lähettää Mathpixille PDF-tiedostoja enintään 16 MB. Jaa PDF ja yritä uudelleen."
   },
   "mcp": {
@@ -625,7 +625,7 @@
     "not_bounded": "Cua Driver ei käynnistynyt Oleaflyn rajoituksin, joten Oleafly pysäytti sen.",
     "needs_permissions": "Cua Driver -ohjelma odottaa macOS-käyttöoikeuksiaan. Ota Käyttöapu ja Näytön tallennus käyttöön CuaDriverille kohdassa Järjestelmäasetukset ja yritä sitten uudelleen.",
     "task_unattended": "Ajastetut tehtävät ja Oleaflyn sulkemisen jälkeen jatkuvat tehtävät eivät voi käyttää työpöytäsovelluksia.",
-    "main_window": "Muuta Computer Use -asetuksia pääikkunasta."
+    "main_window": "Muuta Computer Use -asetuksia projekti-ikkunasta."
   },
   "notes": {
     "typst_empty": "Tämä Typst-lohko on tyhjä.",

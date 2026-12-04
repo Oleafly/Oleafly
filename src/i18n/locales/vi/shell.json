@@ -239,6 +239,14 @@
       "label": "Mở thư mục…",
       "keywords": "mở thư mục thư mục có sẵn tệp cục bộ ổ đĩa"
     },
+    "openFolderNewWindow": {
+      "label": "Mở thư mục trong cửa sổ mới…",
+      "keywords": "mở thư mục cửa sổ mới dự án khác thứ hai cạnh nhau"
+    },
+    "newWindow": {
+      "label": "Cửa sổ mới",
+      "keywords": "cửa sổ mới dự án khác thứ hai cạnh nhau"
+    },
     "underline": {
       "label": "Gạch chân"
     },
@@ -868,6 +876,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Vẫn đóng",
+      "descriptionClose": "{{reason}} Các thay đổi chưa lưu của bạn vẫn đang mở. Ở lại để sửa lỗi, hoặc vẫn đóng cửa sổ và mất các thay đổi đó.",
       "descriptionQuit": "{{reason}} Các thay đổi chưa lưu của bạn vẫn đang mở. Ở lại để sửa lỗi, hoặc vẫn thoát và mất chúng.",
       "descriptionReload": "{{reason}} Các thay đổi chưa lưu của bạn vẫn đang mở. Ở lại để sửa lỗi, hoặc vẫn tải lại và mất chúng.",
       "descriptionRestart": "{{reason}} Các thay đổi chưa lưu của bạn vẫn đang mở. Ở lại để sửa lỗi, hoặc vẫn khởi động lại và mất chúng.",

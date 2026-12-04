@@ -4,6 +4,7 @@ mod tests;
 use crate::app_error::AppError;
 use crate::fs_identity::FsIdentity;
 use crate::open_folder::{OpenFolderError, Opening};
+use crate::project_windows::Route;
 use serde::Serialize;
 use std::collections::{HashMap, VecDeque};
 use std::ffi::{OsStr, OsString};
@@ -261,6 +262,7 @@ struct OpenRequest {
     source: OpenSource,
     requested: Option<PathBuf>,
     stage: Stage,
+    window: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -298,14 +300,14 @@ impl Queue {
             .position(|request| request.token == token)
     }
 
-    fn arrivals(&self) -> impl Iterator<Item = &OpenRequest> {
-        self.waiting
-            .iter()
-            .filter(|request| request.source != OpenSource::Picker)
+    fn arrivals<'a>(&'a self, window: &'a str) -> impl Iterator<Item = &'a OpenRequest> {
+        self.waiting.iter().filter(move |request| {
+            request.source != OpenSource::Picker && request.window.as_deref() == Some(window)
+        })
     }
 
-    fn waiting_on_validation(&self) -> bool {
-        let Some(newest) = self.arrivals().last() else {
+    fn waiting_on_validation(&self, window: &str) -> bool {
+        let Some(newest) = self.arrivals(window).last() else {
             return false;
         };
         if newest.unsettled() {
@@ -314,8 +316,13 @@ impl Queue {
         let Some(folder) = newest.folder() else {
             return false;
         };
-        self.arrivals().any(|request| {
-            request.unsettled()
+        self.waiting.iter().any(|request| {
+            request.source != OpenSource::Picker
+                && request
+                    .window
+                    .as_deref()
+                    .is_none_or(|target| target == window)
+                && request.unsettled()
                 && request
                     .requested
                     .as_deref()
@@ -323,12 +330,12 @@ impl Queue {
         })
     }
 
-    fn batch(&self) -> Vec<PendingOpen> {
-        let Some(newest) = self.arrivals().last() else {
+    fn batch(&self, window: &str) -> Vec<PendingOpen> {
+        let Some(newest) = self.arrivals(window).last() else {
             return Vec::new();
         };
         let folder = newest.folder();
-        self.arrivals()
+        self.arrivals(window)
             .filter(|request| {
                 request.token == newest.token || (folder.is_some() && request.folder() == folder)
             })
@@ -336,12 +343,26 @@ impl Queue {
             .collect()
     }
 
-    fn forget_unsettled(&mut self) {
-        let newest = self.arrivals().last().map(|request| request.token.clone());
+    fn forget_unsettled(&mut self, window: &str) {
+        let newest = self.arrivals(window).last();
+        let newest_token = newest.map(|request| request.token.clone());
+        let folder = newest.and_then(OpenRequest::folder).map(Path::to_path_buf);
         self.waiting.retain(|request| {
-            request.source == OpenSource::Picker
-                || Some(&request.token) == newest.as_ref()
+            if request.source == OpenSource::Picker
+                || Some(&request.token) == newest_token.as_ref()
                 || !request.unsettled()
+            {
+                return true;
+            }
+            match request.window.as_deref() {
+                Some(target) => target != window,
+                None => !folder.as_deref().is_some_and(|folder| {
+                    request
+                        .requested
+                        .as_deref()
+                        .is_some_and(|path| path == folder || path.parent() == Some(folder))
+                }),
+            }
         });
     }
 
@@ -351,10 +372,32 @@ impl Queue {
             let mut position = 0;
             self.waiting.retain(|older| {
                 position += 1;
-                position > index || older.source == OpenSource::Picker
+                position > index
+                    || older.source == OpenSource::Picker
+                    || older.window != request.window
             });
         }
         Some(request)
+    }
+
+    fn busy_windows(&self) -> Vec<String> {
+        let mut busy: Vec<String> = Vec::new();
+        for request in &self.waiting {
+            if let Some(window) = &request.window {
+                if !busy.contains(window) {
+                    busy.push(window.clone());
+                }
+            }
+        }
+        busy
+    }
+
+    fn window_for_folder(&self, folder: &Path, token: &str) -> Option<String> {
+        self.waiting
+            .iter()
+            .filter(|request| request.token != token && request.source != OpenSource::Picker)
+            .find(|request| request.folder() == Some(folder))
+            .and_then(|request| request.window.clone())
     }
 }
 
@@ -373,15 +416,57 @@ pub(crate) enum Placement {
 }
 
 pub(crate) trait WindowRouter: Send + Sync {
-    fn arrival_window(&self) -> String;
+    fn current(&self) -> String;
+    fn route(&self, project_id: Option<&str>, busy: &[String]) -> Route;
+    fn reserve(&self) -> String;
     fn placement(&self, project_id: &str, shown: Option<&str>) -> Placement;
 }
 
+pub(crate) struct MultiWindowRouter;
+
+impl WindowRouter for MultiWindowRouter {
+    fn current(&self) -> String {
+        crate::project_windows::registry()
+            .current()
+            .unwrap_or(crate::project_windows::MAIN_WINDOW)
+            .to_owned()
+    }
+
+    fn route(&self, project_id: Option<&str>, busy: &[String]) -> Route {
+        crate::project_windows::registry().route(project_id, busy)
+    }
+
+    fn reserve(&self) -> String {
+        let mut registry = crate::project_windows::registry();
+        let label = registry.next_label();
+        registry.open(&label, None);
+        label
+    }
+
+    fn placement(&self, project_id: &str, shown: Option<&str>) -> Placement {
+        if shown == Some(project_id) || crate::project_windows::owner_of(project_id).is_some() {
+            Placement::Focus
+        } else {
+            Placement::SwitchInPlace
+        }
+    }
+}
+
+#[cfg(test)]
 pub(crate) struct SingleWindowRouter;
 
+#[cfg(test)]
 impl WindowRouter for SingleWindowRouter {
-    fn arrival_window(&self) -> String {
-        "main".to_string()
+    fn current(&self) -> String {
+        crate::project_windows::MAIN_WINDOW.to_owned()
+    }
+
+    fn route(&self, _project_id: Option<&str>, _busy: &[String]) -> Route {
+        Route::Here(crate::project_windows::MAIN_WINDOW.to_owned())
+    }
+
+    fn reserve(&self) -> String {
+        crate::project_windows::MAIN_WINDOW.to_owned()
     }
 
     fn placement(&self, project_id: &str, shown: Option<&str>) -> Placement {
@@ -391,6 +476,12 @@ impl WindowRouter for SingleWindowRouter {
             Placement::SwitchInPlace
         }
     }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum NewWindowRequest {
+    Open(PendingOpen),
+    OpenIn(String),
 }
 
 pub(crate) struct OpenIntake {
@@ -406,12 +497,20 @@ impl Default for OpenIntake {
             queue: Mutex::default(),
             scopes: Mutex::default(),
             settled: tokio::sync::Notify::new(),
-            router: Arc::new(SingleWindowRouter),
+            router: Arc::new(MultiWindowRouter),
         }
     }
 }
 
 impl OpenIntake {
+    #[cfg(test)]
+    pub(crate) fn with_router(router: Arc<dyn WindowRouter>) -> Self {
+        Self {
+            router,
+            ..Self::default()
+        }
+    }
+
     fn queue(&self) -> MutexGuard<'_, Queue> {
         self.queue.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -421,15 +520,28 @@ impl OpenIntake {
         targets: Vec<LaunchTarget>,
         source: OpenSource,
     ) -> Vec<PendingOpen> {
+        let window =
+            (source == OpenSource::Launch).then(|| crate::project_windows::MAIN_WINDOW.to_owned());
+        self.enqueue_for(targets, source, window)
+    }
+
+    pub(crate) fn enqueue_for(
+        &self,
+        targets: Vec<LaunchTarget>,
+        source: OpenSource,
+        window: Option<String>,
+    ) -> Vec<PendingOpen> {
+        let refused_window = window.clone().unwrap_or_else(|| self.router.current());
         let mut queue = self.queue();
         let requests = &mut queue.waiting;
         let mut announced: Vec<PendingOpen> = Vec::new();
         for target in targets {
-            let (display_name, requested, stage) = match target {
+            let (display_name, requested, stage, target_window) = match target {
                 LaunchTarget::Folder(path) => (
                     display_name(&path),
                     Some(path.clone()),
                     Stage::Validating(path),
+                    window.clone(),
                 ),
                 LaunchTarget::Refused { name, error } => (
                     name,
@@ -438,6 +550,7 @@ impl OpenIntake {
                         error,
                         browse: None,
                     }),
+                    Some(refused_window.clone()),
                 ),
             };
             let existing = requested.as_ref().and_then(|path| {
@@ -459,6 +572,7 @@ impl OpenIntake {
                         source,
                         requested,
                         stage,
+                        window: target_window,
                     };
                     requests.push_back(request.clone());
                     request
@@ -471,6 +585,7 @@ impl OpenIntake {
         announced
     }
 
+    #[cfg(test)]
     pub(crate) fn pending(&self) -> Vec<PendingOpen> {
         self.queue()
             .waiting
@@ -480,7 +595,14 @@ impl OpenIntake {
             .collect()
     }
 
-    pub(crate) async fn batch(&self, timeout: Duration) -> Vec<PendingOpen> {
+    pub(crate) fn pending_for(&self, window: &str) -> Vec<PendingOpen> {
+        self.queue()
+            .arrivals(window)
+            .map(OpenRequest::pending)
+            .collect()
+    }
+
+    pub(crate) async fn batch(&self, window: &str, timeout: Duration) -> Vec<PendingOpen> {
         let deadline = tokio::time::Instant::now() + timeout;
         loop {
             let settled = self.settled.notified();
@@ -488,12 +610,12 @@ impl OpenIntake {
             settled.as_mut().enable();
             {
                 let mut queue = self.queue();
-                if !queue.waiting_on_validation() {
-                    return queue.batch();
+                if !queue.waiting_on_validation(window) {
+                    return queue.batch(window);
                 }
                 if tokio::time::Instant::now() >= deadline {
-                    queue.forget_unsettled();
-                    return queue.batch();
+                    queue.forget_unsettled(window);
+                    return queue.batch(window);
                 }
             }
             let _ = tokio::time::timeout_at(deadline, settled).await;
@@ -514,22 +636,79 @@ impl OpenIntake {
             .collect()
     }
 
-    pub(crate) fn settle(&self, token: &str, outcome: Result<ValidatedFolder, Refusal>) {
-        if let Some(request) = self
-            .queue()
-            .waiting
-            .iter_mut()
-            .find(|request| request.token == token)
+    #[cfg(test)]
+    pub(crate) fn settle(
+        &self,
+        token: &str,
+        outcome: Result<ValidatedFolder, Refusal>,
+    ) -> Option<String> {
+        self.settle_routed(token, outcome, None)
+    }
+
+    pub(crate) fn settle_routed(
+        &self,
+        token: &str,
+        outcome: Result<ValidatedFolder, Refusal>,
+        project_id: Option<&str>,
+    ) -> Option<String> {
+        let mut fresh = None;
         {
-            request.stage = match outcome {
-                Ok(folder) => {
-                    request.display_name = folder.display_name();
-                    Stage::Ready(folder)
+            let mut queue = self.queue();
+            let busy = queue.busy_windows();
+            let same_folder = outcome
+                .as_ref()
+                .ok()
+                .and_then(|folder| queue.window_for_folder(&folder.canonical, token));
+            if let Some(request) = queue
+                .waiting
+                .iter_mut()
+                .find(|request| request.token == token)
+            {
+                let ready = outcome.is_ok();
+                request.stage = match outcome {
+                    Ok(folder) => {
+                        request.display_name = folder.display_name();
+                        Stage::Ready(folder)
+                    }
+                    Err(refusal) => Stage::Refused(refusal),
+                };
+                if request.window.is_none() && request.source != OpenSource::Picker {
+                    let route = match same_folder {
+                        Some(window) => Route::Here(window),
+                        None if ready => self.router.route(project_id, &busy),
+                        None => Route::Here(self.router.current()),
+                    };
+                    request.window = Some(match route {
+                        Route::Focus(window) | Route::Here(window) => window,
+                        Route::NewWindow => {
+                            let window = self.router.reserve();
+                            fresh = Some(window.clone());
+                            window
+                        }
+                    });
                 }
-                Err(refusal) => Stage::Refused(refusal),
-            };
+            }
         }
         self.settled.notify_waiters();
+        fresh
+    }
+
+    pub(crate) fn retarget(&self, token: &str, window: &str) -> Option<PendingOpen> {
+        let mut queue = self.queue();
+        let request = queue
+            .waiting
+            .iter_mut()
+            .find(|request| request.token == token)?;
+        request.window = Some(window.to_owned());
+        Some(request.pending())
+    }
+
+    fn target(&self, token: &str) -> Option<String> {
+        self.queue()
+            .waiting
+            .iter()
+            .find(|request| request.token == token)
+            .and_then(|request| request.window.clone())
     }
 
     pub(crate) fn begin_session(&self, window: &str) -> u64 {
@@ -586,6 +765,13 @@ impl OpenIntake {
         let Some(index) = queue.position(token) else {
             return Some(Claim::Expired);
         };
+        if queue.waiting[index]
+            .window
+            .as_deref()
+            .is_some_and(|window| window != caller.window)
+        {
+            return Some(Claim::Expired);
+        }
         match &queue.waiting[index].stage {
             Stage::Validating(_) | Stage::Checking => return None,
             Stage::Ready(folder) if take == Take::Inspect => {
@@ -985,13 +1171,26 @@ fn admit<R: Runtime>(
     targets: Vec<LaunchTarget>,
     source: OpenSource,
 ) -> Vec<PendingOpen> {
+    admit_for(app, targets, source, None)
+}
+
+fn admit_for<R: Runtime>(
+    app: &AppHandle<R>,
+    targets: Vec<LaunchTarget>,
+    source: OpenSource,
+    window: Option<String>,
+) -> Vec<PendingOpen> {
     let Some(intake) = app.try_state::<OpenIntake>() else {
         return Vec::new();
     };
-    let arrivals = intake.enqueue(targets, source);
-    let router = intake.router();
+    let arrivals = match window {
+        Some(window) => intake.enqueue_for(targets, source, Some(window)),
+        None => intake.enqueue(targets, source),
+    };
     for arrival in intake.settled_arrivals(&arrivals) {
-        deliver(app, router.as_ref(), &arrival);
+        if let Some(window) = intake.target(&arrival.token) {
+            deliver(app, &window, &arrival);
+        }
     }
     if !arrivals.is_empty() {
         spawn_validation(app.clone());
@@ -999,43 +1198,116 @@ fn admit<R: Runtime>(
     arrivals
 }
 
+fn project_of_folder(outcome: &Result<ValidatedFolder, Refusal>) -> Option<String> {
+    let folder = outcome.as_ref().ok()?;
+    preview(folder).ok()?.project_id
+}
+
 fn spawn_validation<R: Runtime>(app: AppHandle<R>) {
     tauri::async_runtime::spawn_blocking(move || {
         let Some(intake) = app.try_state::<OpenIntake>() else {
             return;
         };
-        let router = intake.router();
         for (token, path) in intake.begin_validation() {
-            intake.settle(&token, validate(&path));
-            if let Some(arrival) = intake.arrival(&token) {
-                deliver(&app, router.as_ref(), &arrival);
+            let outcome = validate(&path);
+            let project_id = project_of_folder(&outcome);
+            let fresh = intake.settle_routed(&token, outcome, project_id.as_deref());
+            if let Some(window) = fresh {
+                open_routed_window(&app, &intake, &token, &window);
+            }
+            if let (Some(arrival), Some(window)) = (intake.arrival(&token), intake.target(&token)) {
+                deliver(&app, &window, &arrival);
             }
         }
     });
 }
 
-fn deliver<R: Runtime>(app: &AppHandle<R>, router: &dyn WindowRouter, arrival: &PendingOpen) {
-    let label = router.arrival_window();
-    if arrival.source != OpenSource::Launch {
-        if let Some(window) = app.get_window(&label) {
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
-        }
+fn open_routed_window<R: Runtime>(
+    app: &AppHandle<R>,
+    intake: &OpenIntake,
+    token: &str,
+    window: &str,
+) {
+    if app.get_window(window).is_some() {
+        return;
     }
-    let _ = app.emit_to(label.as_str(), OPEN_REQUEST_EVENT, arrival);
+    if let Err(error) = crate::project_windows::build_reserved(app, window, None) {
+        let _ = crate::project::append_app_log(format!(
+            "Opening a folder in the current window because a new one failed: {error}"
+        ));
+        let fallback = intake.router.current();
+        intake.retarget(token, &fallback);
+    }
+}
+
+fn deliver<R: Runtime>(app: &AppHandle<R>, window: &str, arrival: &PendingOpen) {
+    if arrival.source != OpenSource::Launch {
+        crate::project_windows::reveal_label(app, window);
+    }
+    let _ = app.emit_to(window, OPEN_REQUEST_EVENT, arrival);
+}
+
+pub(crate) fn retarget<R: Runtime>(app: &AppHandle<R>, token: &str, window: &str) {
+    if let Some(intake) = app.try_state::<OpenIntake>() {
+        intake.retarget(token, window);
+    }
+}
+
+pub(crate) async fn request_for_new_window<R: Runtime>(
+    app: &AppHandle<R>,
+    window: &str,
+    token: &str,
+    session: Option<u64>,
+) -> Result<NewWindowRequest, String> {
+    let intake = app.state::<OpenIntake>();
+    let caller = Caller {
+        window: window.to_owned(),
+        session,
+    };
+    let folder = claimed_folder(&intake, intake.inspect(token, &caller, CLAIM_TIMEOUT).await)?;
+    let previewed = tauri::async_runtime::spawn_blocking(move || preview(&folder))
+        .await
+        .map_err(|error| OpenFolderError::Failed(error.to_string()).app_error())?;
+    let opened = match previewed {
+        Ok(opened) => opened,
+        Err(refused) => {
+            intake.discard(token, &caller);
+            return Err(refusal_error(&intake, refused));
+        }
+    };
+    if let Some(owner) = opened
+        .project_id
+        .as_deref()
+        .and_then(crate::project_windows::owner_of)
+    {
+        intake.discard(token, &caller);
+        return Ok(NewWindowRequest::OpenIn(owner));
+    }
+    let queue = intake.queue();
+    let request = queue
+        .waiting
+        .iter()
+        .find(|request| request.token == token)
+        .map(|request| NewWindowRequest::Open(request.pending()));
+    drop(queue);
+    request.ok_or_else(|| AppError::new("open_folder.request_expired").into())
+}
+
+fn caller_window<R: Runtime>(webview: &tauri::Webview<R>) -> String {
+    crate::caller::own_window_label(webview).unwrap_or_default()
 }
 
 #[tauri::command]
 pub async fn pending_open_requests(
+    webview: tauri::Webview,
     intake: tauri::State<'_, OpenIntake>,
 ) -> Result<Vec<PendingOpen>, String> {
-    Ok(intake.batch(CLAIM_TIMEOUT).await)
+    Ok(intake.batch(&caller_window(&webview), CLAIM_TIMEOUT).await)
 }
 
 fn caller<R: Runtime>(webview: &tauri::Webview<R>, session: Option<u64>) -> Caller {
     Caller {
-        window: crate::caller::own_window_label(webview).unwrap_or_default(),
+        window: caller_window(webview),
         session,
     }
 }
@@ -1045,7 +1317,7 @@ pub async fn begin_open_session(
     webview: tauri::Webview,
     intake: tauri::State<'_, OpenIntake>,
 ) -> Result<u64, String> {
-    Ok(intake.begin_session(&crate::caller::own_window_label(&webview).unwrap_or_default()))
+    Ok(intake.begin_session(&caller_window(&webview)))
 }
 
 #[tauri::command]
@@ -1091,12 +1363,7 @@ pub async fn open_folder_request(
     let intake = app.state::<OpenIntake>();
     let caller = caller(&webview, session);
     let folder = claimed_folder(&intake, intake.claim(&token, &caller, CLAIM_TIMEOUT).await)?;
-    let shown = app
-        .state::<crate::mcp::server::McpState>()
-        .active_project
-        .lock()
-        .await
-        .clone();
+    let shown = crate::project_windows::project_of(&caller.window);
     let router = intake.router();
     #[cfg(target_os = "macos")]
     let canonical = folder.canonical.clone();
@@ -1121,6 +1388,7 @@ pub async fn open_folder_request(
 #[tauri::command]
 pub async fn pick_open_folder(
     app: AppHandle,
+    webview: tauri::Webview,
     browse: Option<String>,
 ) -> Result<Option<PendingOpen>, String> {
     use tauri_plugin_dialog::DialogExt;
@@ -1151,7 +1419,11 @@ pub async fn pick_open_folder(
         .into_path()
         .map_err(|_| String::from(OpenFolderError::NotAFolder))?;
     let picked = intake
-        .enqueue(vec![LaunchTarget::Folder(path)], OpenSource::Picker)
+        .enqueue_for(
+            vec![LaunchTarget::Folder(path)],
+            OpenSource::Picker,
+            Some(caller_window(&webview)),
+        )
         .into_iter()
         .next();
     spawn_validation(app.clone());
@@ -1161,12 +1433,26 @@ pub async fn pick_open_folder(
 #[tauri::command]
 pub async fn debug_inject_open_request(
     app: AppHandle,
+    webview: tauri::Webview,
     path: String,
+    outside: Option<bool>,
 ) -> Result<PendingOpen, String> {
     if !cfg!(feature = "e2e-testing") {
         return Err("Open requests can be injected only in e2e builds.".into());
     }
-    arrive_targets(&app, vec![OsString::from(path)], None, OpenSource::Test)
+    let entries = vec![OsString::from(path)];
+    let arrived = if outside.unwrap_or(false) {
+        arrive_targets(&app, entries, None, OpenSource::Test)
+    } else {
+        let targets = parse_targets(&entries, None, ParseRules::native());
+        admit_for(
+            &app,
+            targets,
+            OpenSource::Test,
+            Some(caller_window(&webview)),
+        )
+    };
+    arrived
         .into_iter()
         .next()
         .ok_or_else(|| OpenFolderError::NotAbsolute.into())

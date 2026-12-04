@@ -2,7 +2,7 @@ use tauri::ipc::Response;
 use tauri::{Manager, State};
 
 use crate::app_error::AppError;
-use crate::document_engine::{CompileRequest, CompileResult, CompileTarget};
+use crate::document_engine::{CompileLog, CompileRequest, CompileResult, CompileTarget};
 use crate::paths;
 use crate::proc::NoConsole;
 use crate::state::AppState;
@@ -21,7 +21,12 @@ const NOTE_FILE_EXTENSIONS: &[&str] = &[
 #[tauri::command]
 pub fn reload_views(app: tauri::AppHandle, webview: tauri::Webview) {
     let caller = webview.label().to_string();
+    let own_window = webview.window().label().to_string();
     for window in app.windows().values() {
+        if window.label() != own_window && crate::project_windows::is_project_window(window.label())
+        {
+            continue;
+        }
         for view in window.webviews() {
             if view.label() != caller {
                 let _ = view.eval("window.location.reload()");
@@ -262,8 +267,8 @@ pub(crate) fn reveal_canonical_path(canonical: &std::path::Path) -> Result<(), S
     Ok(())
 }
 
-async fn stop_running(cancel: &crate::state::CompileCancel) -> bool {
-    match cancel.request() {
+async fn stop_running(cancel: &crate::state::CompileCancel, project_id: Option<&str>) -> bool {
+    match cancel.request_for(project_id) {
         Some(pid) => {
             crate::proc::terminate_process_tree(pid).await;
             true
@@ -272,22 +277,42 @@ async fn stop_running(cancel: &crate::state::CompileCancel) -> bool {
     }
 }
 
-#[tauri::command]
-pub async fn cancel_compile(state: State<'_, AppState>) -> Result<bool, String> {
-    if stop_running(&state.compile_cancel).await {
-        return Ok(true);
+async fn stop_project_compile(state: &AppState, project_id: Option<&str>) -> bool {
+    if stop_running(&state.compile_cancel, project_id).await {
+        return true;
     }
-    state.latest_compile.lock().await.clear();
-    Ok(false)
+    let mut latest = state.latest_compile.lock().await;
+    match project_id {
+        Some(project_id) => {
+            latest.remove(project_id);
+        }
+        None => latest.clear(),
+    }
+    false
+}
+
+#[tauri::command]
+pub async fn cancel_compile(
+    state: State<'_, AppState>,
+    project_id: Option<String>,
+) -> Result<bool, String> {
+    Ok(stop_project_compile(state.inner(), project_id.as_deref()).await)
 }
 
 pub(crate) async fn stop_figure_compile(state: &AppState) -> bool {
-    stop_running(&state.figure_cancel).await
+    stop_running(&state.figure_cancel, None).await
+}
+
+fn figure_owner(webview: &tauri::Webview) -> String {
+    crate::caller::own_window_label(webview).unwrap_or_default()
 }
 
 #[tauri::command]
-pub async fn cancel_isolated_compile(state: State<'_, AppState>) -> Result<bool, String> {
-    Ok(stop_figure_compile(state.inner()).await)
+pub async fn cancel_isolated_compile(
+    webview: tauri::Webview,
+    state: State<'_, AppState>,
+) -> Result<bool, String> {
+    Ok(stop_running(&state.figure_cancel, Some(&figure_owner(&webview))).await)
 }
 
 #[tauri::command]
@@ -379,6 +404,7 @@ pub(crate) fn record_compile_output(record: CompiledRecord) {
 #[allow(clippy::too_many_arguments)]
 pub async fn compile_project(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: State<'_, AppState>,
     project_id: String,
     main_doc: String,
@@ -388,6 +414,11 @@ pub async fn compile_project(
     typst_variant: Option<String>,
     whole_project: Option<bool>,
 ) -> Result<CompileResult, String> {
+    let log = CompileLog::new(
+        &app,
+        "compile:log",
+        crate::caller::own_window_label(&webview),
+    );
     let mut options = requested_compile_options(offline, fast, halt_on_error);
     options.whole_project = whole_project.unwrap_or(false);
     let ticket = state
@@ -406,14 +437,11 @@ pub async fn compile_project(
     let _guard = match state.compile_lock.try_lock() {
         Ok(guard) => guard,
         Err(_) => {
-            let _ = tauri::Emitter::emit(
-                &app,
-                "compile:log",
-                "[Oleafly] Waiting for another compile to finish…\n",
-            );
+            log.emit("[Oleafly] Waiting for another compile to finish…\n");
             state.compile_lock.lock().await
         }
     };
+    let _owner = state.compile_cancel.claim(&project_id);
     let _build = crate::build_hygiene::BuildInUse::claim(&project_id);
     let worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)?;
 
@@ -468,14 +496,13 @@ pub async fn compile_project(
     } = main;
 
     let mut result = crate::document_engine::compile(CompileRequest {
-        app: &app,
+        log,
         engine,
         out_dir: &build_dir,
         project_dir: &project_dir,
         target: CompileTarget::Main {
             main_document: &main_doc,
         },
-        log_event: "compile:log",
         options,
         cancel: Some(&state.compile_cancel),
         prepared_spec: Some(prepared_spec),
@@ -949,6 +976,7 @@ async fn prepare_figure_build(project_id: &str, source: String) -> Result<Figure
 #[tauri::command]
 pub async fn compile_isolated(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: State<'_, AppState>,
     project_id: String,
     source: String,
@@ -959,6 +987,7 @@ pub async fn compile_isolated(
     #[cfg(debug_assertions)]
     let req_at = std::time::Instant::now();
     let _guard = state.figure_compile_lock.lock().await;
+    let _owner = state.figure_cancel.claim(&figure_owner(&webview));
     let _build = crate::build_hygiene::BuildInUse::claim(&project_id);
     let _cancel_scope = crate::document_engine::CompileCancelScope::new(Some(&state.figure_cancel));
     #[cfg(debug_assertions)]
@@ -976,7 +1005,11 @@ pub async fn compile_isolated(
         entry_path,
     } = prepare_figure_build(&project_id, source).await?;
     let result = crate::document_engine::compile(CompileRequest {
-        app: &app,
+        log: CompileLog::new(
+            &app,
+            "figure:log",
+            crate::caller::own_window_label(&webview),
+        ),
         engine,
         out_dir: &fig_dir,
         project_dir: &location.root,
@@ -984,7 +1017,6 @@ pub async fn compile_isolated(
             source_path: &entry_path,
             output_stem: "_figure",
         },
-        log_event: "figure:log",
         options: crate::document_engine::CompileOptions {
             offline: offline.unwrap_or(false),
             latex_flavor: meta
@@ -1775,15 +1807,91 @@ mod tests {
 
     #[tokio::test]
     async fn stopping_with_nothing_running_reports_false() {
-        assert!(!stop_running(&crate::state::CompileCancel::default()).await);
+        assert!(!stop_running(&crate::state::CompileCancel::default(), None).await);
     }
 
     #[tokio::test]
     async fn a_stop_before_the_figure_process_starts_is_kept_for_it() {
         let cancel = crate::state::CompileCancel::default();
         let _scope = crate::document_engine::CompileCancelScope::new(Some(&cancel));
-        assert!(!stop_running(&cancel).await);
+        assert!(!stop_running(&cancel, None).await);
         assert!(cancel.is_requested());
+    }
+
+    async fn queue(state: &AppState, tickets: &[(&str, u64)]) {
+        let mut latest = state.latest_compile.lock().await;
+        for (project_id, ticket) in tickets {
+            register_compile_ticket(&mut latest, project_id, *ticket).unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn a_stop_for_another_project_leaves_the_running_compile_alone() {
+        let state = AppState::default();
+        let _running = state.compile_cancel.claim("a");
+        queue(&state, &[("a", 1), ("b", 2)]).await;
+
+        assert!(!stop_project_compile(&state, Some("b")).await);
+
+        assert!(!state.compile_cancel.is_requested());
+        let latest = state.latest_compile.lock().await;
+        assert_eq!(latest.get("a"), Some(&1));
+        assert!(!latest.contains_key("b"));
+    }
+
+    #[tokio::test]
+    async fn a_stop_for_the_running_project_reaches_its_compile_only() {
+        let state = AppState::default();
+        let _running = state.compile_cancel.claim("a");
+        queue(&state, &[("b", 2)]).await;
+
+        assert!(!stop_project_compile(&state, Some("a")).await);
+
+        assert!(state.compile_cancel.is_requested());
+        assert_eq!(state.latest_compile.lock().await.get("b"), Some(&2));
+    }
+
+    #[tokio::test]
+    async fn a_stop_without_a_project_reaches_every_compile() {
+        let state = AppState::default();
+        let _running = state.compile_cancel.claim("a");
+        queue(&state, &[("a", 1), ("b", 2)]).await;
+
+        assert!(!stop_project_compile(&state, None).await);
+
+        assert!(state.compile_cancel.is_requested());
+        assert!(state.latest_compile.lock().await.is_empty());
+    }
+
+    #[test]
+    fn a_compile_log_reaches_only_the_window_that_started_it() {
+        use tauri::Listener;
+        let app = tauri::test::mock_builder()
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let heard = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        for label in ["main", "project-2"] {
+            let window = tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+                .build()
+                .unwrap();
+            let heard = heard.clone();
+            window.listen("compile:log", move |event| {
+                heard
+                    .lock()
+                    .unwrap()
+                    .push(format!("{label} {}", event.payload()));
+            });
+        }
+
+        CompileLog::new(app.handle(), "compile:log", Some("project-2".into())).emit("mine");
+        CompileLog::new(app.handle(), "compile:log", None).emit("all");
+
+        let mut heard = heard.lock().unwrap().clone();
+        heard.sort();
+        assert_eq!(
+            heard,
+            ["main \"all\"", "project-2 \"all\"", "project-2 \"mine\""]
+        );
     }
 
     #[test]

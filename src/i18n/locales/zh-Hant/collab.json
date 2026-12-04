@@ -224,6 +224,7 @@
     "overleaf_linked": "此專案已連結 Overleaf。要在 Oleafly Server 上分享，請先取消連結。",
     "collab_shared": "此專案已在 Oleafly Server 上分享。要與 Overleaf 即時編輯，請先在那裡停止分享。",
     "live_elsewhere": "這個專案正在另一個 Oleafly 視窗中即時編輯。請先在那裡停止即時編輯，然後再試。",
+    "other_project_live": "另一個 Oleafly 視窗已在即時編輯另一個專案。請先在那裡關閉該專案，然後選擇「重新同步」。",
     "access_ended": "你已無法存取這個專案，因此不能即時編輯。你的副本會保留在這台電腦上。請擁有者重新與你共享。",
     "failed": "由於發生錯誤，即時編輯未能開始。你的變更會保留在這台電腦上。請稍候片刻，然後選擇「重新同步」。",
     "overleaf_unsent": "部分變更尚未同步到 Overleaf。請先恢復即時編輯以傳送這些變更，然後再取消連結。",
@@ -647,6 +648,7 @@
     "serverTooOld": "伺服器需要更新",
     "serverChanged": "這個位址已換成新伺服器",
     "failed": "因出錯已停止",
+    "refused": "無法開始同步",
     "engineSpent": "需要重新啟動"
   },
   "toolbar": {

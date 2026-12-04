@@ -2537,6 +2537,10 @@
         "label": "폴더 열기",
         "description": "컴퓨터의 폴더를 프로젝트로 엽니다."
       },
+      "newWindow": {
+        "label": "새 창",
+        "description": "라이브러리가 보이는 창을 하나 더 엽니다."
+      },
       "toggleZenMode": {
         "description": "글쓰기 영역 외의 모든 것을 숨기거나 다시 표시합니다.",
         "label": "Zen 모드 전환"

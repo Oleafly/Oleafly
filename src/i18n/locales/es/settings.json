@@ -2579,6 +2579,10 @@
         "label": "Abrir carpeta",
         "description": "Abre una carpeta de tu ordenador como proyecto."
       },
+      "newWindow": {
+        "label": "Nueva ventana",
+        "description": "Abre otra ventana con la biblioteca."
+      },
       "toggleZenMode": {
         "description": "Oculta todo menos el texto, o lo vuelve a mostrar.",
         "label": "Activar o desactivar el modo Zen"

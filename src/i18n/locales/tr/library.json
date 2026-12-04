@@ -117,6 +117,7 @@
   "projects": {
     "open": "{{name}} projesini aç",
     "openProject": "Projeyi aç",
+    "openInNewWindow": "Yeni pencerede aç",
     "openToRecover": "Kurtarmak için aç",
     "openToRecoverNamed": "{{name}} projesini kurtarmak için aç",
     "recoveryRequired": "Kurtarma gerekiyor",

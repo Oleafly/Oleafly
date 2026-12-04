@@ -6,6 +6,7 @@ import { appQueryClient } from "@/lib/query";
 import { projectsKey } from "@/lib/queries/projects";
 import { useFilesStore } from "@/store/files";
 import { getConfigCached, invalidateConfigCache } from "@/lib/config-cache";
+import { appRun } from "@/lib/window-events";
 import { getSnapshotConfig, getSnapshotPendingOpen, hydrateFromSnapshot } from "./initial-state";
 
 vi.mock("@/lib/tauri", () => ({
@@ -59,6 +60,7 @@ describe("startup snapshot hydration", () => {
       config: { ai_starter_personas_seeded: true } as never,
       projects: [],
       pending_open: [{ token: "t1", display_name: "thesis", source: "launch" }],
+      run: "run-1",
     });
 
     await hydrateFromSnapshot();
@@ -66,6 +68,7 @@ describe("startup snapshot hydration", () => {
     expect(getSnapshotPendingOpen()).toEqual([
       { token: "t1", display_name: "thesis", source: "launch" },
     ]);
+    expect(appRun()).toBe("run-1");
   });
 
   it("treats a snapshot from an older backend as having nothing to open", async () => {

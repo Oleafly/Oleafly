@@ -118,6 +118,7 @@
   "projects": {
     "open": "Apri {{name}}",
     "openProject": "Apri il progetto",
+    "openInNewWindow": "Apri in una nuova finestra",
     "openToRecover": "Apri per recuperare",
     "openToRecoverNamed": "Apri {{name}} per recuperarlo",
     "recoveryRequired": "Recupero necessario",

@@ -9,6 +9,7 @@ pub struct InitialState {
     pub config: Option<AppConfig>,
     pub projects: Vec<ProjectInfo>,
     pub(crate) pending_open: Vec<PendingOpen>,
+    pub(crate) run: &'static str,
 }
 
 pub(crate) fn compute(pending_open: Vec<PendingOpen>) -> InitialState {
@@ -16,12 +17,17 @@ pub(crate) fn compute(pending_open: Vec<PendingOpen>) -> InitialState {
         config: config::get_config_blocking().ok(),
         projects: project::list_projects_blocking().unwrap_or_default(),
         pending_open,
+        run: crate::project_windows::run_id(),
     }
 }
 
 #[tauri::command]
-pub async fn initial_state(intake: tauri::State<'_, OpenIntake>) -> Result<InitialState, String> {
-    let pending_open = intake.pending();
+pub async fn initial_state(
+    webview: tauri::Webview,
+    intake: tauri::State<'_, OpenIntake>,
+) -> Result<InitialState, String> {
+    let window = crate::caller::own_window_label(&webview).unwrap_or_default();
+    let pending_open = intake.pending_for(&window);
     tauri::async_runtime::spawn_blocking(move || compute(pending_open))
         .await
         .map_err(|error| format!("failed to compute initial state: {error}"))

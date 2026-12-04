@@ -350,7 +350,7 @@
       "unknown_agent": "Oleafly nu cunoaște acest agent.",
       "declined": "Programul nu a fost schimbat.",
       "check_running": "Un test pentru acest agent rulează deja.",
-      "main_window": "Schimbă programele agenților din fereastra principală."
+      "main_window": "Schimbă programele agenților dintr-o fereastră de proiect."
     },
     "start": {
       "cancelled": "Pornirea a fost anulată.",
@@ -609,7 +609,7 @@
     "pdf_too_large": "Acest PDF depășește limita de 256 MB a Mathpix.",
     "timed_out": "Mathpix nu a terminat acest PDF în 30 de minute. Încearcă cu mai puține pagini.",
     "cancelled": "Conversia Mathpix a fost oprită.",
-    "wrong_window": "Mathpix poate fi folosit doar din fereastra principală Oleafly.",
+    "wrong_window": "Mathpix poate fi folosit doar dintr-o fereastră de proiect.",
     "pdf_too_large_ipc": "Acest computer poate trimite la Mathpix PDF-uri de cel mult 16 MB. Împarte PDF-ul și încearcă din nou."
   },
   "mcp": {
@@ -629,7 +629,7 @@
     "not_bounded": "Cua Driver nu a pornit cu limitele Oleafly, așa că Oleafly l-a oprit.",
     "needs_permissions": "Cua Driver așteaptă permisiunile macOS. Activează Accesibilitatea și Înregistrarea ecranului pentru CuaDriver în Configurări sistem, apoi încearcă din nou.",
     "task_unattended": "Sarcinile care rulează programat sau după ce se închide Oleafly nu pot folosi aplicații desktop.",
-    "main_window": "Schimbă setările pentru Computer Use din fereastra principală."
+    "main_window": "Schimbă setările pentru Computer Use dintr-o fereastră de proiect."
   },
   "notes": {
     "typst_empty": "Acest bloc Typst este gol.",

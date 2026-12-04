@@ -2558,6 +2558,10 @@
         "label": "Klasör aç",
         "description": "Bilgisayarınızdaki bir klasörü proje olarak açın."
       },
+      "newWindow": {
+        "label": "Yeni pencere",
+        "description": "Kitaplığı gösteren yeni bir pencere açar."
+      },
       "toggleZenMode": {
         "description": "Yazınız dışındaki her şeyi gizleyin veya geri getirin.",
         "label": "Zen kipini aç/kapat"

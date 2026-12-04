@@ -60,7 +60,6 @@ import {
   clampEditorFontSize,
   clampEditorLetterSpacing,
   clampEditorLineHeight,
-  followPdfDarkModeInOtherWindows,
   sectionDiffersFromDefaults,
   type AppIconId,
   type EditorLetterSpacing,
@@ -1470,8 +1469,6 @@ function PdfPreviewTab() {
   const setHoverPreview = useSettingsStore((state) => state.setHoverPreview);
   const htmlDarkMode = useSettingsStore((state) => state.htmlDarkMode);
   const setHtmlDarkMode = useSettingsStore((state) => state.setHtmlDarkMode);
-  useEffect(followPdfDarkModeInOtherWindows, []);
-
   return (
     <div className="space-y-3">
       <SettingsRow

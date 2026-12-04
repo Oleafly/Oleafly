@@ -10,6 +10,7 @@ import {
   Bookmark,
   BookmarkCheck,
   CloudUpload,
+  AppWindow,
   CopyPlus,
   Eye,
   FileText,
@@ -187,6 +188,7 @@ function ProjectRowCaption({
 export type ProjectCardActions = Readonly<{
   open: (project: ProjectInfo) => void;
   openById: (id: string) => void;
+  openInNewWindow?: (project: ProjectInfo) => void;
   toggleFavorite: (id: string) => void;
   showPreview: (project: ProjectInfo) => void;
   requestThumbnail: (project: ProjectInfo) => void;
@@ -246,6 +248,12 @@ function ProjectMenuItems({
   const share = collab && actions.share ? actions.share : null;
   const putOnOverleaf =
     actions.putOnOverleaf && p.imported_from !== "overleaf" && !p.shared ? actions.putOnOverleaf : null;
+  const openInNewWindow = actions.openInNewWindow;
+  const newWindowItem = openInNewWindow ? (
+    <Item disabled={!reachable} onClick={() => openInNewWindow(p)}>
+      <AppWindow className="mr-2 size-4" /> {t(($) => $.library.projects.openInNewWindow)}
+    </Item>
+  ) : null;
   const putItem = putOnOverleaf ? (
     <Item data-testid="project-put-on-overleaf" disabled={!reachable} onClick={() => putOnOverleaf(p)}>
       <CloudUpload className="mr-2 size-4" /> {t(($) => $.library.import.overleaf.put.menu)}
@@ -280,6 +288,7 @@ function ProjectMenuItems({
         <Item onClick={() => actions.open(p)}>
           <FileText className="mr-2 size-4" /> {t(($) => $.library.projects.openProject)}
         </Item>
+        {newWindowItem}
         <Item disabled={!reachable} onClick={() => actions.reveal(p.id)}>
           <FolderOpen className="mr-2 size-4" /> {showInFileManagerLabel()}
         </Item>
@@ -307,6 +316,7 @@ function ProjectMenuItems({
       <Item onClick={() => actions.openById(p.id)}>
         <FileText className="mr-2 size-4" /> {t(($) => $.library.projects.openProject)}
       </Item>
+      {newWindowItem}
       <Item onClick={() => actions.details(p)}>
         <Info className="mr-2 size-4" /> {t(($) => $.library.projects.details)}
       </Item>
@@ -348,6 +358,16 @@ function openOrSelect(
     return;
   }
   if (!project.recovery_pending) useLibrarySelectionStore.getState().toggle(project.id);
+}
+
+function openInNewWindowOnMiddleClick(
+  event: Readonly<{ button: number; preventDefault: () => void }>,
+  project: ProjectInfo,
+  actions: ProjectCardActions,
+): void {
+  if (event.button !== 1 || !actions.openInNewWindow || project.recovery_pending) return;
+  event.preventDefault();
+  actions.openInNewWindow(project);
 }
 
 function selectionItem(project: ProjectInfo, selected: boolean) {
@@ -610,6 +630,7 @@ const ProjectListRow = memo(function ProjectListRow({
             type="button"
             aria-label={projectOpenLabel(t, p)}
             onClick={(event) => openOrSelect(event, p, actions)}
+            onAuxClick={(event) => openInNewWindowOnMiddleClick(event, p, actions)}
             onMouseEnter={startPreview}
             onMouseLeave={endPreview}
             onFocus={startPreview}

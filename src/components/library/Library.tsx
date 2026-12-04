@@ -124,6 +124,8 @@ import { OpenFolderButton } from "@/components/library/OpenFolderButton";
 import { OpenFolderNotice } from "@/components/library/OpenFolderNotice";
 import { Spinner } from "@/components/ui/spinner";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
+import { isTauri } from "@tauri-apps/api/core";
+import { openProjectInNewWindow } from "@/features/open-folder";
 
 const thumbCache = new Map<string, string | null>();
 const MAX_THUMBNAILS = 64;
@@ -398,6 +400,16 @@ export function Library() {
   cardHandlers.current = {
     open: openFromLibrary,
     openById: (id) => void openProject(id),
+    openInNewWindow: isTauri()
+      ? (project) => {
+          const state = asUnavailable(availabilityOf(project));
+          if (state) {
+            window.setTimeout(() => setUnavailableTarget({ project, state }), 0);
+            return;
+          }
+          void openProjectInNewWindow(project.id);
+        }
+      : undefined,
     toggleFavorite: toggleFav,
     showPreview: (project) => void openProjectPreview(project),
     requestThumbnail: (project) => {

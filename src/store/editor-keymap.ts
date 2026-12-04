@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { EDITOR_COMMAND_IDS, type EditorCommandId } from "@oleafly/editor";
 import { isAltGraphCharacter, isUnbindableKey, keyLabel } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 export type EditorKeyId = EditorCommandId;
 
@@ -228,3 +229,5 @@ export const useEditorKeymapStore = create<EditorKeymapState>((set) => ({
     set({ keys });
   },
 }));
+
+followStorage([STORAGE_KEY], () => useEditorKeymapStore.setState({ keys: loadBindings() }));

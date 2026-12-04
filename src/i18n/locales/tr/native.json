@@ -20,7 +20,9 @@
     "view": "Görünüm",
     "toggleTerminal": "Terminali Aç/Kapat",
     "file": "Dosya",
+    "newWindow": "Yeni Pencere",
     "openFolder": "Klasör Aç…",
+    "openFolderNewWindow": "Klasörü Yeni Pencerede Aç…",
     "openRecent": "Son Kullanılanlar",
     "noRecent": "Son proje yok",
     "window": "Pencere",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Görünüm menüsü kullanılamıyor",
     "menuItemUnavailable": "{{id}} menü ögesi kullanılamıyor",
     "fullAccessDeclined": "Tam erişim etkinleştirilmedi.",
-    "approvalDialogClosed": "Yerel onay penceresi beklenmedik biçimde kapandı."
+    "approvalDialogClosed": "Yerel onay penceresi beklenmedik biçimde kapandı.",
+    "windowOpenFailed": "Oleafly yeni bir pencere açamadı.",
+    "notProjectWindow": "Bunu yalnızca bir proje penceresi yapabilir."
   },
   "systemIntegration": {
     "openInOleafly": "Oleafly'de aç",

@@ -116,6 +116,7 @@
   "projects": {
     "open": "開啟 {{name}}",
     "openProject": "開啟專案",
+    "openInNewWindow": "在新視窗中開啟",
     "openToRecover": "開啟以修復",
     "openToRecoverNamed": "開啟 {{name}} 以修復",
     "recoveryRequired": "需要修復",

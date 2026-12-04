@@ -119,6 +119,7 @@
   "projects": {
     "open": "Otevřít {{name}}",
     "openProject": "Otevřít projekt",
+    "openInNewWindow": "Otevřít v novém okně",
     "openToRecover": "Otevřít a dokončit obnovu",
     "openToRecoverNamed": "Otevřít {{name}} a dokončit obnovu",
     "recoveryRequired": "Je nutná obnova",

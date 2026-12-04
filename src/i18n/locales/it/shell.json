@@ -241,6 +241,14 @@
       "label": "Apri cartella…",
       "keywords": "apri cartella directory esistente locale file disco"
     },
+    "openFolderNewWindow": {
+      "label": "Apri cartella in una nuova finestra…",
+      "keywords": "apri cartella nuova finestra altro secondo progetto affiancato"
+    },
+    "newWindow": {
+      "label": "Nuova finestra",
+      "keywords": "nuova finestra altro secondo progetto affiancato"
+    },
     "underline": {
       "label": "Sottolineato"
     },
@@ -872,6 +880,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Chiudi comunque",
+      "descriptionClose": "{{reason}} Le tue modifiche non salvate restano aperte. Resta per risolvere il problema oppure chiudi comunque la finestra e perdile.",
       "descriptionQuit": "{{reason}} Le tue modifiche non salvate restano aperte. Resta per risolvere il problema oppure esci comunque e perdile.",
       "descriptionReload": "{{reason}} Le tue modifiche non salvate restano aperte. Resta per risolvere il problema oppure ricarica comunque e perdile.",
       "descriptionRestart": "{{reason}} Le tue modifiche non salvate restano aperte. Resta per risolvere il problema oppure riavvia comunque e perdile.",

@@ -391,12 +391,15 @@ fn close_draining(closing: impl Fn(&SessionOwner) -> bool) {
 }
 
 pub fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<'_>) {
-    if crate::caller::own_window_label(webview).as_deref() != Some("main")
-        || !matches!(payload.event(), PageLoadEvent::Started)
-    {
-        return;
+    if matches!(payload.event(), PageLoadEvent::Started) {
+        reloaded(webview);
     }
-    kill_window_sessions("main");
+}
+
+fn reloaded<R: Runtime>(webview: &Webview<R>) {
+    if let Some(label) = crate::project_windows::project_window_label(webview) {
+        kill_window_sessions(&label);
+    }
 }
 
 pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
@@ -422,7 +425,7 @@ fn random_session_id() -> String {
 
 fn command_owner(window_label: &str, project_id: &str) -> Result<SessionOwner, String> {
     crate::paths::validate_project_id(project_id)?;
-    if window_label != "main" {
+    if !crate::project_windows::is_project_window(window_label) {
         return Err("terminal is unavailable from this window".to_string());
     }
     Ok(SessionOwner::new(window_label, project_id))

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { logError } from "@/lib/log";
+import { listenHere } from "@/lib/window-events";
 
 export type Unsubscribe = () => void;
 export type Subscribe = () => Promise<Unsubscribe>;
@@ -35,6 +36,20 @@ export function useTauriEvent<T>(
   handlerRef.current = handler;
   const subscribe = useCallback(
     () => listen<T>(event, ({ payload }) => handlerRef.current(payload)),
+    [event],
+  );
+  useTauriSubscription(enabled ? subscribe : null, `listen for ${event}`);
+}
+
+export function useWindowEvent<T>(
+  event: string,
+  handler: (payload: T) => void,
+  enabled = true,
+): void {
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+  const subscribe = useCallback(
+    () => listenHere<T>(event, ({ payload }) => handlerRef.current(payload)),
     [event],
   );
   useTauriSubscription(enabled ? subscribe : null, `listen for ${event}`);

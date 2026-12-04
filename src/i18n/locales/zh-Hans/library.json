@@ -116,6 +116,7 @@
   "projects": {
     "open": "打开 {{name}}",
     "openProject": "打开项目",
+    "openInNewWindow": "在新窗口中打开",
     "openToRecover": "打开以完成恢复",
     "openToRecoverNamed": "打开以恢复 {{name}}。",
     "recoveryRequired": "需要恢复",

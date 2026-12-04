@@ -26,7 +26,7 @@ vi.mock("./web-page-output", async (importOriginal) => ({
 }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => mocks.native }));
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({
-  title: async () => "Preview: Paper", setTitle: vi.fn(async () => {}),
+  label: "preview-project-2", title: async () => "Preview: Paper", setTitle: vi.fn(async () => {}),
 }) }));
 vi.mock("@/lib/preview-geometry", () => ({ usePreviewGeometry: vi.fn(), readPreviewGeometry: () => null }));
 
@@ -116,7 +116,7 @@ import {
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import enErrors from "@/i18n/locales/en/errors.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
-import { emitTo } from "@tauri-apps/api/event";
+import { emitTo, listen } from "@tauri-apps/api/event";
 import userEvent from "@testing-library/user-event";
 import { PreviewWindow } from "./PreviewWindow";
 import { LATEX_ENGINE } from "@/lib/document-engine";
@@ -231,6 +231,24 @@ describe("source and PDF navigation in the PDF window", () => {
       projectId: "alpha", action: "inverse", page: 2, x: 30, y: 40,
       word: "model", wordContext: { before: "the ", after: " of" }, checkpoint: state.checkpoint,
     });
+  });
+
+  it("talks only to the project window that opened it", async () => {
+    vi.mocked(emitTo).mockClear();
+    window.history.replaceState({}, "", "/?view=preview&project=alpha&owner=project-2");
+    const state = await showBuild();
+    await vi.waitFor(() => expect(emitTo).toHaveBeenCalledWith("project-2", "preview:command", { projectId: "alpha", action: "ready" }));
+    act(() => mocks.listeners.get("preview:workspace")?.({ payload: workspace }));
+    mocks.onInverse?.(1, 5, 6);
+    expect(emitTo).toHaveBeenCalledWith("project-2", "preview:command", expect.objectContaining({
+      projectId: "alpha", action: "inverse", checkpoint: state.checkpoint,
+    }));
+    expect(vi.mocked(emitTo).mock.calls.every(([target]) => target === "project-2")).toBe(true);
+    const scoped = new Map(vi.mocked(listen).mock.calls.map(([event, , options]) => [event, options?.target]));
+    for (const event of ["preview:workspace", "preview:refresh", "preview:project", "preview:forward"]) {
+      expect(scoped.get(event), event).toEqual({ kind: "WebviewWindow", label: "preview-project-2" });
+    }
+    expect(scoped.get("project-state-changed")).toBeUndefined();
   });
 
   it("draws a jump from the editor only on the build it was found in", async () => {

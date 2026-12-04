@@ -4,6 +4,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import {
   openFolderWithPicker,
+  openNewWindow,
   startOpenRequestIntake,
   startRecentProjectsMenuSync,
 } from "@/features/open-folder";
@@ -66,7 +67,13 @@ export function useOpenFolderIntake(): void {
     if (usesNativeDockMenu()) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || useTourStore.getState().activeTourId) return;
-      if (!matchesShortcut(event, useShortcutStore.getState().bindings.openFolder)) return;
+      const bindings = useShortcutStore.getState().bindings;
+      if (matchesShortcut(event, bindings.newWindow)) {
+        event.preventDefault();
+        void openNewWindow();
+        return;
+      }
+      if (!matchesShortcut(event, bindings.openFolder)) return;
       event.preventDefault();
       void openFolderWithPicker();
     };

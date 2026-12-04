@@ -7316,6 +7316,7 @@ async fn notebook_export_lane<'a>(
 #[allow(clippy::too_many_arguments)]
 pub async fn export_document(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     project_id: String,
     main_doc: String,
     format: String,
@@ -7347,6 +7348,7 @@ pub async fn export_document(
         crate::document_engine::require_notebook_trust(&project_id, &meta.engine, &meta.main_doc)?;
         let effective = crate::trust::restrict_compile_meta(&project_id, meta.clone())?;
         let transaction = AtomicFile::for_export(&dest)?;
+        let _owner = state.compile_cancel.claim(&project_id);
         crate::document_engine::export_notebook(crate::document_engine::NotebookExport {
             engine: &effective.engine,
             project_dir: &root,
@@ -7356,6 +7358,7 @@ pub async fn export_document(
             allow_code: effective.allow_shell_escape,
             cancel: Some(&state.compile_cancel),
             log: Some(&app),
+            log_window: crate::caller::own_window_label(&webview),
         })
         .await?;
         transaction.commit()?;
@@ -7456,6 +7459,7 @@ pub async fn export_document(
 #[tauri::command]
 pub async fn render_notebook_pdf(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     project_id: String,
     main_doc: String,
     state: tauri::State<'_, crate::state::AppState>,
@@ -7488,6 +7492,7 @@ pub async fn render_notebook_pdf(
             )
         })?;
     let destination = scratch.path().join("page.pdf");
+    let _owner = state.compile_cancel.claim(&project_id);
     crate::document_engine::export_notebook(crate::document_engine::NotebookExport {
         engine: &effective.engine,
         project_dir: &root,
@@ -7497,6 +7502,7 @@ pub async fn render_notebook_pdf(
         allow_code: effective.allow_shell_escape,
         cancel: Some(&state.compile_cancel),
         log: Some(&app),
+        log_window: crate::caller::own_window_label(&webview),
     })
     .await?;
     drop(worktree);

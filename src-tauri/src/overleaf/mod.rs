@@ -176,8 +176,8 @@ pub struct SignInBrowser {
     pub packaging: Option<String>,
 }
 
-fn main_window_only<R: Runtime>(webview: &tauri::Webview<R>) -> Result<(), String> {
-    if crate::caller::own_window_label(webview).as_deref() == Some("main") {
+fn project_window_only<R: Runtime>(webview: &tauri::Webview<R>) -> Result<(), String> {
+    if crate::project_windows::is_project_webview(webview) {
         Ok(())
     } else {
         Err(AppError::new("overleaf.sign_in_failed").into())
@@ -188,7 +188,7 @@ fn main_window_only<R: Runtime>(webview: &tauri::Webview<R>) -> Result<(), Strin
 pub async fn overleaf_sign_in_browsers<R: Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<Vec<SignInBrowser>, String> {
-    main_window_only(&webview)?;
+    project_window_only(&webview)?;
     blocking(|| {
         Ok(signin::sign_in_browsers()
             .iter()
@@ -207,7 +207,7 @@ pub async fn overleaf_sign_in_browsers<R: Runtime>(
 pub async fn overleaf_browser_icons<R: Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<BTreeMap<String, String>, String> {
-    main_window_only(&webview)?;
+    project_window_only(&webview)?;
     blocking(|| Ok(signin::browser_icons())).await
 }
 
@@ -217,7 +217,7 @@ pub async fn overleaf_sign_in_with_browser<R: Runtime>(
     server: Option<String>,
     browser: String,
 ) -> Result<OverleafStatus, String> {
-    main_window_only(&webview)?;
+    project_window_only(&webview)?;
     let base = session::normalize_server(server.as_deref())?;
     let chosen = blocking(move || {
         signin::sign_in_browsers()
@@ -246,7 +246,7 @@ pub async fn overleaf_sign_in_with_app_cookies<R: Runtime>(
     webview: tauri::Webview<R>,
     server: Option<String>,
 ) -> Result<OverleafStatus, String> {
-    main_window_only(&webview)?;
+    project_window_only(&webview)?;
     let base = session::normalize_server(server.as_deref())?;
     let stored = webview
         .cookies()

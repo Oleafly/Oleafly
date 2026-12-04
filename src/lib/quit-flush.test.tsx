@@ -35,6 +35,13 @@ vi.mock("@/lib/tauri", () => ({
   confirmQuitDuringInstall: mocks.confirmQuitDuringInstall,
   appendAppLog: mocks.appendAppLog,
 }));
+vi.mock("@/lib/tauri-windows", () => ({
+  requestAppQuit: vi.fn(async (restart: boolean) => {
+    for (const handler of [...(mocks.handlers.get("quit-flush-requested") ?? [])]) handler({ payload: restart });
+  }),
+  confirmWindowClose: vi.fn(async () => {}),
+  cancelWindowClose: vi.fn(async () => {}),
+}));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ notifyError: mocks.notifyError }));
 vi.mock("@/lib/update-install-guard", () => ({

@@ -20,6 +20,7 @@ import {
   Eraser,
   Focus,
   FileJson,
+  AppWindow,
   FolderOpen,
   FolderPlus,
   Hash,
@@ -155,7 +156,7 @@ import {
   openTool,
   openToolsGallery,
 } from "@/features/open-tool";
-import { openFolderWithPicker } from "@/features/open-folder";
+import { openFolderInNewWindow, openFolderWithPicker, openNewWindow } from "@/features/open-folder";
 import { logError } from "@/lib/log";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
@@ -283,6 +284,8 @@ const ENGLISH_KEYWORDS = {
   appearance: "theme appearance mode",
   saveSettingsToFolder: "save project settings folder project.json share main document engine",
   openFolder: "open folder directory existing local files disk",
+  newWindow: "new window another second project side by side",
+  openFolderNewWindow: "open folder new window another second project side by side",
   insertFileLink: "link file path note reference href markdown typst latex",
   formatDocument: "format tidy indent typstyle typst",
   formatSelection: "format selection tidy indent typstyle typst",
@@ -703,6 +706,31 @@ export function registerPaletteCommands() {
     hint: () => shortcutLabel(useShortcutStore.getState().bindings.openFolder),
     order: 110,
     run: () => void openFolderWithPicker(),
+  });
+  registerCommand({
+    id: "palette.open-folder-new-window",
+    surfaces: ["omnibar", "palette"],
+    group: () => i18n.t(($) => $.shell.commandGroups.project),
+    label: () => i18n.t(($) => $.shell.commands.openFolderNewWindow.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.openFolderNewWindow.keywords)} ${ENGLISH_KEYWORDS.openFolderNewWindow}`,
+    icon: () => <FolderOpen className="size-4" />,
+    order: 111,
+    when: () => isTauri(),
+    run: () => void openFolderInNewWindow(),
+  });
+  registerCommand({
+    id: "palette.new-window",
+    surfaces: ["omnibar", "palette"],
+    group: () => i18n.t(($) => $.shell.commandGroups.project),
+    label: () => i18n.t(($) => $.shell.commands.newWindow.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.newWindow.keywords)} ${ENGLISH_KEYWORDS.newWindow}`,
+    icon: () => <AppWindow className="size-4" />,
+    hint: () => shortcutLabel(useShortcutStore.getState().bindings.newWindow),
+    order: 112,
+    when: () => isTauri(),
+    run: () => void openNewWindow(),
   });
   palette({
     id: "palette.save-settings-to-folder",

@@ -240,6 +240,14 @@
       "label": "Åbn mappe…",
       "keywords": "åbn mappe katalog eksisterende lokale filer disk open folder directory existing local files"
     },
+    "openFolderNewWindow": {
+      "label": "Åbn mappe i nyt vindue…",
+      "keywords": "åbn mappe nyt vindue andet projekt side om side"
+    },
+    "newWindow": {
+      "label": "Nyt vindue",
+      "keywords": "nyt vindue andet projekt side om side"
+    },
     "underline": {
       "label": "Understreget"
     },
@@ -870,6 +878,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Luk alligevel",
+      "descriptionClose": "{{reason}} Dine ugemte ændringer er stadig åbne. Bliv her for at løse problemet, eller luk vinduet alligevel og mist dem.",
       "descriptionQuit": "{{reason}} Dine ugemte ændringer er stadig åbne. Bliv her for at løse problemet, eller afslut alligevel og mist dem.",
       "descriptionReload": "{{reason}} Dine ugemte ændringer er stadig åbne. Bliv her for at løse problemet, eller genindlæs alligevel og mist dem.",
       "descriptionRestart": "{{reason}} Dine ugemte ændringer er stadig åbne. Bliv her for at løse problemet, eller genstart alligevel og mist dem.",

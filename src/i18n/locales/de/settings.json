@@ -2558,6 +2558,10 @@
         "label": "Ordner öffnen",
         "description": "Einen Ordner von Ihrem Computer als Projekt öffnen."
       },
+      "newWindow": {
+        "label": "Neues Fenster",
+        "description": "Ein weiteres Fenster mit der Bibliothek öffnen."
+      },
       "toggleZenMode": {
         "description": "Alles außer dem Text ausblenden oder wieder einblenden.",
         "label": "Zen-Modus ein- oder ausschalten"

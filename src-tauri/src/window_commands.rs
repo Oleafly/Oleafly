@@ -1,6 +1,6 @@
 //! Which app commands each window may call.
 //!
-//! The main window's own webview may call every command. The other windows get
+//! A project window's own webview may call every command. The other windows get
 //! only the commands their view uses, and a child webview or a window this list
 //! doesn't know gets none, so a script running in a secondary window can't reach
 //! the file, terminal, agent or settings commands. Tauri checks plugin commands
@@ -10,7 +10,9 @@
 use tauri::ipc::Invoke;
 use tauri::Runtime;
 
-const MAIN_WINDOW: &str = "main";
+use crate::child_windows::ChildWindow;
+use crate::project_windows::is_project_window;
+
 const ADMIN_CONSOLE_PREFIX: &str = "admin-console-";
 
 const EVERY_WINDOW: &[&str] = &[
@@ -97,11 +99,12 @@ const ADMIN_CONSOLE: &[&str] = &[
 fn window_commands(window: &str) -> Option<&'static [&'static str]> {
     match window {
         "update" => Some(UPDATE),
-        "preview" => Some(PREVIEW),
-        "presentation" | "presenter" => Some(PRESENTATION),
         crate::quick_capture::WINDOW => Some(QUICK_CAPTURE),
         _ if window.starts_with(ADMIN_CONSOLE_PREFIX) => Some(ADMIN_CONSOLE),
-        _ => None,
+        _ => match ChildWindow::of(window)?.0 {
+            ChildWindow::Preview => Some(PREVIEW),
+            ChildWindow::Presentation | ChildWindow::Presenter => Some(PRESENTATION),
+        },
     }
 }
 
@@ -109,7 +112,7 @@ pub(crate) fn allowed(window: &str, webview: &str, command: &str) -> bool {
     if webview != window {
         return false;
     }
-    if window == MAIN_WINDOW {
+    if is_project_window(window) {
         return true;
     }
     window_commands(window)
@@ -145,9 +148,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_main_window_reaches_every_command() {
-        assert!(allowed("main", "main", "term_open"));
-        assert!(allowed("main", "main", "preview_skill_id"));
+    fn every_project_window_reaches_every_command() {
+        for window in ["main", "project-2", "project-17"] {
+            assert!(allowed(window, window, "term_open"), "{window}");
+            assert!(allowed(window, window, "preview_skill_id"), "{window}");
+            assert!(allowed(window, window, "a_command_added_later"), "{window}");
+        }
+        assert!(!allowed("project-2", "project-2-pane", "term_open"));
         assert!(!allowed(
             "quick-capture",
             "quick-capture",
@@ -163,6 +170,31 @@ mod tests {
         assert!(!allowed("main", "oleafly-browser-pane", "term_open"));
         assert!(!allowed("main", "oleafly-browser-pane", "append_app_log"));
         assert!(!allowed("preview", "preview-child", "read_compiled_pdf"));
+        assert!(!allowed(
+            "preview-project-2",
+            "preview-project-2-child",
+            "read_compiled_pdf"
+        ));
+    }
+
+    #[test]
+    fn a_project_windows_own_preview_and_slides_get_the_same_lists() {
+        for owner in ["main", "project-2", "project-9"] {
+            let preview = ChildWindow::Preview.label(owner);
+            assert!(
+                allowed(&preview, &preview, "read_compiled_pdf"),
+                "{preview}"
+            );
+            assert!(allowed(&preview, &preview, "pdf_sync_set"), "{preview}");
+            assert!(!allowed(&preview, &preview, "term_open"), "{preview}");
+            for slides in [
+                ChildWindow::Presentation.label(owner),
+                ChildWindow::Presenter.label(owner),
+            ] {
+                assert!(allowed(&slides, &slides, "typst_slide_notes"), "{slides}");
+                assert!(!allowed(&slides, &slides, "write_bytes_file"), "{slides}");
+            }
+        }
     }
 
     #[test]
@@ -307,6 +339,48 @@ mod tests {
         ));
         assert!(!allowed("mainx", "mainx", "term_open"));
         assert!(!allowed("anything", "anything", "app_version"));
+        for label in [
+            "project-",
+            "project-x",
+            "project-2b",
+            "preview-main",
+            "preview-project-x",
+            "presenter-project-",
+            "presentation-update",
+        ] {
+            assert!(!allowed(label, label, "app_version"), "{label}");
+            assert!(!allowed(label, label, "read_compiled_pdf"), "{label}");
+        }
+    }
+
+    #[test]
+    fn the_capabilities_cover_every_project_window_and_its_children() {
+        let windows = |capability: &str| -> Vec<String> {
+            let parsed: serde_json::Value = serde_json::from_str(capability).unwrap();
+            parsed["windows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|window| window.as_str().unwrap().to_owned())
+                .collect()
+        };
+        assert_eq!(
+            windows(include_str!("../capabilities/default.json")),
+            ["main", "project-*"]
+        );
+        assert_eq!(
+            windows(include_str!("../capabilities/preview.json")),
+            ["preview", "preview-project-*"]
+        );
+        assert_eq!(
+            windows(include_str!("../capabilities/presentation.json")),
+            [
+                "presentation",
+                "presenter",
+                "presentation-project-*",
+                "presenter-project-*"
+            ]
+        );
     }
 
     #[test]
@@ -362,7 +436,8 @@ mod tests {
             )
             .map(|body| body.deserialize::<String>().unwrap())
         };
-        assert_eq!(call(MAIN_WINDOW), Ok("ran".to_string()));
+        assert_eq!(call("main"), Ok("ran".to_string()));
+        assert_eq!(call("project-2"), Ok("ran".to_string()));
         assert_eq!(
             call("preview"),
             Err(serde_json::json!(

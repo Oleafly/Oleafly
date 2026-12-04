@@ -240,6 +240,14 @@
       "label": "Åpne mappe…",
       "keywords": "åpne mappe katalog eksisterende lokale filer disk open folder directory existing local files"
     },
+    "openFolderNewWindow": {
+      "label": "Åpne mappe i nytt vindu…",
+      "keywords": "åpne mappe nytt vindu annet andre prosjekt side ved side"
+    },
+    "newWindow": {
+      "label": "Nytt vindu",
+      "keywords": "nytt vindu annet andre prosjekt side ved side"
+    },
     "underline": {
       "label": "Understreket"
     },
@@ -870,6 +878,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Lukk likevel",
+      "descriptionClose": "{{reason}} De ulagrede endringene dine blir liggende åpne. Bli værende for å rette problemet, eller lukk vinduet likevel og mist dem.",
       "descriptionQuit": "{{reason}} De ulagrede endringene dine blir liggende åpne. Bli værende for å rette problemet, eller avslutt likevel og mist dem.",
       "descriptionReload": "{{reason}} De ulagrede endringene dine blir liggende åpne. Bli værende for å rette problemet, eller last inn på nytt likevel og mist dem.",
       "descriptionRestart": "{{reason}} De ulagrede endringene dine blir liggende åpne. Bli værende for å rette problemet, eller start på nytt likevel og mist dem.",

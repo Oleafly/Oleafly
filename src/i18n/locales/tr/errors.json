@@ -348,7 +348,7 @@
       "unknown_agent": "Oleafly bu ajanı tanımıyor.",
       "declined": "Program değiştirilmedi.",
       "check_running": "Bu ajan için bir test zaten çalışıyor.",
-      "main_window": "Ajan programlarını ana pencereden değiştirin."
+      "main_window": "Ajan programlarını bir proje penceresinden değiştirin."
     },
     "start": {
       "cancelled": "Başlatma iptal edildi.",
@@ -605,7 +605,7 @@
     "pdf_too_large": "Bu PDF, Mathpix'in 256 MB sınırını aşıyor.",
     "timed_out": "Mathpix bu PDF'i 30 dakika içinde bitiremedi. Daha az sayfayla deneyin.",
     "cancelled": "Mathpix dönüştürmesi durduruldu.",
-    "wrong_window": "Mathpix yalnızca Oleafly'nin ana penceresinden kullanılabilir.",
+    "wrong_window": "Mathpix yalnızca bir proje penceresinden kullanılabilir.",
     "pdf_too_large_ipc": "Bu bilgisayar Mathpix'e en fazla 16 MB PDF gönderebilir. PDF'i bölüp yeniden deneyin."
   },
   "mcp": {
@@ -625,7 +625,7 @@
     "not_bounded": "Cua Driver, Oleafly'nin sınırlarıyla başlamadığı için Oleafly onu durdurdu.",
     "needs_permissions": "Cua Driver macOS izinlerini bekliyor. Sistem Ayarları'nda CuaDriver için Erişilebilirlik ve Ekran Kaydı izinlerini açın, sonra yeniden deneyin.",
     "task_unattended": "Bir zamanlamaya göre veya Oleafly kapandıktan sonra çalışan görevler masaüstü uygulamalarını kullanamaz.",
-    "main_window": "Computer Use ayarlarını ana pencereden değiştirin."
+    "main_window": "Computer Use ayarlarını bir proje penceresinden değiştirin."
   },
   "notes": {
     "typst_empty": "Bu Typst bloğu boş.",

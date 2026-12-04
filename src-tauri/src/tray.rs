@@ -38,9 +38,11 @@ fn log(message: String) {
 fn on_menu<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     match event.id().as_ref() {
         CAPTURE_ITEM => crate::quick_capture::toggle(app),
-        OPEN_ITEM => crate::single_instance::reveal_main_window(app),
+        OPEN_ITEM => {
+            crate::project_windows::reveal_current(app);
+        }
         QUIT_ITEM => {
-            crate::single_instance::reveal_main_window(app);
+            crate::project_windows::reveal_current(app);
             crate::menu::request_quit(app);
         }
         _ => {}
@@ -151,7 +153,12 @@ mod tests {
 
     #[test]
     fn only_quit_in_the_tray_menu_goes_through_the_save_check() {
+        let _lock = crate::quit_gate::test_lock().blocking_lock();
+        crate::quit_gate::clear_flush_confirmed();
         let app = tauri::test::mock_app();
+        let _main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
         let (sender, heard) = std::sync::mpsc::channel();
         app.listen_any("quit-flush-requested", move |event| {
             let _ = sender.send(event.payload().to_owned());

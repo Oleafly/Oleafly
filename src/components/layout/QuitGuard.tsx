@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
-import { useTauriEvent, useTauriSubscription } from "@/hooks/use-tauri-event";
+import { useTauriSubscription, useWindowEvent } from "@/hooks/use-tauri-event";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { cancelQuitFlush, confirmQuitFlush, reloadViews } from "@/lib/tauri";
+import { cancelWindowClose, confirmWindowClose } from "@/lib/tauri-windows";
 import { logError } from "@/lib/log";
 import { notifyError } from "@/lib/toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -13,19 +14,17 @@ import {
   claimQuitRequests,
   flushForQuitWithDeadline,
   QUIT_FLUSH_REQUESTED,
+  WINDOW_CLOSE_REQUESTED,
 } from "@/lib/quit-flush";
 
-function holdQuitAfterFailedSave() {
-  return cancelQuitFlush().catch((cancelError) => logError("hold quit after failed save", cancelError));
-}
-
-function stayForRunningTerminals() {
-  return cancelQuitFlush().catch((cancelError) => logError("stay for running terminals", cancelError));
+function stay(action: LeaveAction, scope: string) {
+  const cancel = action === "close" ? cancelWindowClose : cancelQuitFlush;
+  return cancel().catch((cancelError) => logError(scope, cancelError));
 }
 
 const RELOAD_VIEWS_REQUESTED = "menu://reload-views";
 
-type LeaveAction = "quit" | "restart" | "reload";
+type LeaveAction = "quit" | "restart" | "reload" | "close";
 
 function actionFor(restart: boolean): LeaveAction {
   return restart ? "restart" : "quit";
@@ -34,7 +33,7 @@ function actionFor(restart: boolean): LeaveAction {
 async function terminalsMayStop(action: LeaveAction): Promise<boolean> {
   try {
     const { confirmStopTerminals } = await import("@/lib/terminal-lifecycle");
-    return await confirmStopTerminals({ reason: action });
+    return await confirmStopTerminals({ reason: action === "close" ? "close-project" : action });
   } catch (error) {
     void logError("ask about running terminals", error);
     return true;
@@ -43,10 +42,11 @@ async function terminalsMayStop(action: LeaveAction): Promise<boolean> {
 
 async function leaveOnceTerminalsMayStop(action: LeaveAction): Promise<void> {
   if (!(await terminalsMayStop(action))) {
-    if (action !== "reload") await stayForRunningTerminals();
+    if (action !== "reload") await stay(action, "stay for running terminals");
     return;
   }
   if (action === "reload") await reloadViews();
+  else if (action === "close") await confirmWindowClose();
   else await confirmQuitFlush(action === "restart");
 }
 
@@ -77,11 +77,11 @@ export function QuitGuard() {
             message: error instanceof Error ? error.message : String(error),
             action,
           });
-          if (action !== "reload") await holdQuitAfterFailedSave();
+          if (action !== "reload") await stay(action, "hold quit after failed save");
         }),
     );
 
-  useTauriEvent<boolean>(
+  useWindowEvent<boolean>(
     QUIT_FLUSH_REQUESTED,
     (payload) => {
       if (installingRef.current) return;
@@ -90,7 +90,16 @@ export function QuitGuard() {
     native,
   );
 
-  useTauriEvent(
+  useWindowEvent(
+    WINDOW_CLOSE_REQUESTED,
+    () => {
+      if (installingRef.current) return;
+      saveThenLeave("close");
+    },
+    native,
+  );
+
+  useWindowEvent(
     RELOAD_VIEWS_REQUESTED,
     () => {
       if (installingRef.current) return;
@@ -113,6 +122,10 @@ export function QuitGuard() {
       description: t(($) => $.shell.quitGuard.failure.descriptionReload, { reason }),
       confirm: t(($) => $.shell.quitGuard.failure.reloadAnyway),
     },
+    close: {
+      description: t(($) => $.shell.quitGuard.failure.descriptionClose, { reason }),
+      confirm: t(($) => $.shell.quitGuard.failure.closeAnyway),
+    },
   }[failure?.action ?? "quit"];
 
   return (
@@ -134,14 +147,14 @@ export function QuitGuard() {
         const action = failure?.action ?? "quit";
         setFailure(null);
         void leaveOnceTerminalsMayStop(action).catch((error) =>
-          notifyError(action === "reload" ? "reload anyway" : "quit anyway", error),
+          notifyError(`${action} anyway`, error),
         );
       }}
       onCancel={() => {
-        const action = failure?.action;
+        const action = failure?.action ?? "quit";
         setFailure(null);
         if (action === "reload") return;
-        void cancelQuitFlush().catch((error) => logError("stay after failed save", error));
+        void stay(action, "stay after failed save");
       }}
     />
     </>

@@ -224,6 +224,7 @@
     "overleaf_linked": "Acest proiect este legat de Overleaf. Anulează legătura ca să-l partajezi pe un Oleafly Server.",
     "collab_shared": "Acest proiect este partajat pe un Oleafly Server. Oprește partajarea acolo ca să-l editezi live cu Overleaf.",
     "live_elsewhere": "Acest proiect este live într-o altă fereastră Oleafly. Oprește editarea live acolo, apoi încearcă din nou.",
+    "other_project_live": "O altă fereastră Oleafly are deja live un alt proiect. Închide acel proiect acolo, apoi alege Sincronizează din nou.",
     "access_ended": "Nu mai ai acces la acest proiect, așa că nu poate fi editat live. Copia ta rămâne pe acest computer. Cere proprietarului să îl partajeze din nou cu tine.",
     "failed": "Editarea live nu a putut porni din cauza unei erori. Modificările tale rămân pe acest computer. Așteaptă puțin, apoi alege Sincronizează din nou.",
     "overleaf_unsent": "Unele modificări nu au ajuns încă în Overleaf. Reia editarea live ca să fie trimise, apoi dezleagă proiectul.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Serverul trebuie actualizat",
     "serverChanged": "Server nou la această adresă",
     "failed": "Oprit după o eroare",
+    "refused": "Sincronizarea nu a putut porni",
     "engineSpent": "Este nevoie de repornire"
   },
   "toolbar": {

@@ -20,7 +20,9 @@
     "view": "View",
     "toggleTerminal": "Toggle Terminal",
     "file": "File",
+    "newWindow": "New Window",
     "openFolder": "Open Folder…",
+    "openFolderNewWindow": "Open Folder in New Window…",
     "openRecent": "Open Recent",
     "noRecent": "No Recent Projects",
     "window": "Window",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "View menu is unavailable",
     "menuItemUnavailable": "Menu item {{id}} is unavailable",
     "fullAccessDeclined": "Full access was not enabled.",
-    "approvalDialogClosed": "The native approval dialog closed unexpectedly."
+    "approvalDialogClosed": "The native approval dialog closed unexpectedly.",
+    "windowOpenFailed": "Oleafly couldn't open a new window.",
+    "notProjectWindow": "Only a project window can do this."
   },
   "systemIntegration": {
     "openInOleafly": "Open in Oleafly",

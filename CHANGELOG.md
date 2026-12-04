@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- You can open projects in more than one window (#546). File > New Window (Cmd/Ctrl+Shift+N) opens one on the Library. Open Folder in New Window…, or Open in new window on a Library card, opens a project in a window of its own. A folder from Finder, File Explorer or a second launch gets a new window when the current one already shows a project. A project that's already open brings its window forward instead of opening twice. Windows are named after their projects, a setting changed in one window applies in all of them, and the windows you had open come back the next time Oleafly starts. Closing a window saves and closes only that project, and quitting saves every window first.
 - You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
 - The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
 - The assistant can search the web with Keenable, Exa, Perplexity or Parallel, on top of Brave, Tavily and Serper. Web search keys have their own tab now, Settings > Integrations > Web search. Serper's key stays under Citations, because it also runs the Google Scholar source. With more than one key saved, you pick the provider the assistant uses. Automatic takes the first saved key in the order Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, so existing setups work as before. Models with a web search of their own still use it.
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Citation Search in Settings is now Citations, and it lists only paper sources. Each source folds open like the AI provider list. The note on sources that need no key moved behind an info icon, and the Serper card now says its key also lets the assistant search the web.
 - The Git hosting tab in Settings > Integrations is now just Git, with the Git logo.
 - A collaborator's name no longer covers the line above their cursor all the time. It shows for a few seconds after they move or type, and again when you point at their cursor, in the code editor and in Notes. To keep names on, or to show them only when you point, change Settings > Appearance > Editor > Collaborator names.
+- On Windows and Linux, New note in Notes is now Ctrl+Shift+Q, so that Ctrl+Shift+N can open a new window. A shortcut you set yourself stays as it is.
 
 ### Fixed
 

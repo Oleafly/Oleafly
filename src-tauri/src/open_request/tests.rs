@@ -369,7 +369,7 @@ fn identical_arrivals_coalesce_into_one_request() {
 }
 
 #[test]
-fn claiming_an_arrival_supersedes_older_arrivals_but_not_picker_requests() {
+fn claiming_an_arrival_supersedes_older_arrivals_for_its_window_but_not_picker_requests() {
     let intake = OpenIntake::default();
     let older = intake.enqueue(
         vec![folder("/srv/a"), folder("/srv/b")],
@@ -389,7 +389,11 @@ fn claiming_an_arrival_supersedes_older_arrivals_but_not_picker_requests() {
         block_on(intake.claim(&newest[0].token, &anyone(), Duration::from_millis(50))),
         Claim::Ready(_)
     ));
-    assert_eq!(tokens(&intake.pending()), [later[0].token.clone()]);
+    assert_eq!(
+        tokens(&intake.pending()),
+        [older[1].token.clone(), later[0].token.clone()],
+        "a folder still being checked may belong to another window, so it is kept"
+    );
     assert_eq!(
         block_on(intake.claim(&older[0].token, &anyone(), Duration::from_millis(50))),
         Claim::Expired
@@ -535,7 +539,7 @@ fn several_files_of_the_newest_folder_are_all_handed_out_in_order() {
             ("/srv/paper", "refs.bib"),
         ],
     );
-    let batch = block_on(intake.batch(Duration::from_millis(50)));
+    let batch = block_on(intake.batch("main", Duration::from_millis(50)));
     assert_eq!(tokens(&batch), [arrived[1].clone(), arrived[3].clone()]);
     for token in [&arrived[1], &arrived[3]] {
         assert!(matches!(
@@ -544,7 +548,7 @@ fn several_files_of_the_newest_folder_are_all_handed_out_in_order() {
         ));
     }
     assert!(intake.pending().is_empty());
-    assert!(block_on(intake.batch(Duration::from_millis(50))).is_empty());
+    assert!(block_on(intake.batch("main", Duration::from_millis(50))).is_empty());
 }
 
 #[test]
@@ -558,7 +562,7 @@ fn a_burst_of_different_folders_hands_out_only_the_newest() {
             ("/srv/gamma", "c.tex"),
         ],
     );
-    let batch = block_on(intake.batch(Duration::from_millis(50)));
+    let batch = block_on(intake.batch("main", Duration::from_millis(50)));
     assert_eq!(tokens(&batch), [arrived[2].clone()]);
     assert!(matches!(
         block_on(intake.claim(&arrived[2], &anyone(), Duration::from_millis(50))),
@@ -578,7 +582,7 @@ fn a_refused_newest_request_is_handed_out_alone() {
         }],
         OpenSource::Os,
     );
-    let batch = block_on(intake.batch(Duration::from_millis(50)));
+    let batch = block_on(intake.batch("main", Duration::from_millis(50)));
     assert_eq!(tokens(&batch), [refused[0].token.clone()]);
 }
 
@@ -595,7 +599,7 @@ fn a_batch_waits_for_a_file_of_the_same_folder_that_is_still_being_checked() {
         std::thread::sleep(Duration::from_millis(60));
         settler.settle(&settled, ready_file("/srv/paper", "main.tex"));
     });
-    let batch = block_on(intake.batch(Duration::from_secs(5)));
+    let batch = block_on(intake.batch("main", Duration::from_secs(5)));
     worker.join().unwrap();
     assert_eq!(tokens(&batch), [first, second[0].clone()]);
 }
@@ -607,7 +611,7 @@ fn a_batch_gives_up_on_a_check_that_never_ends_and_forgets_it() {
         .token
         .clone();
     let settled = arrive_settled(&intake, &[("/srv/paper", "refs.bib")]);
-    let batch = block_on(intake.batch(Duration::from_millis(40)));
+    let batch = block_on(intake.batch("main", Duration::from_millis(40)));
     assert_eq!(tokens(&batch), settled);
     assert_eq!(tokens(&intake.pending()), settled);
     intake.settle(&stuck, ready_file("/srv/paper", "main.tex"));
@@ -620,7 +624,7 @@ fn a_batch_does_not_wait_for_an_older_request_from_elsewhere() {
     intake.enqueue(vec![folder("/Volumes/offline/x.tex")], OpenSource::Os);
     let newest = arrive_settled(&intake, &[("/srv/paper", "main.tex")]);
     let started = std::time::Instant::now();
-    let batch = block_on(intake.batch(Duration::from_secs(5)));
+    let batch = block_on(intake.batch("main", Duration::from_secs(5)));
     assert!(started.elapsed() < Duration::from_secs(2));
     assert_eq!(tokens(&batch), newest);
 }
@@ -645,7 +649,10 @@ fn browse_scopes_are_opaque_tickets_that_resolve_back_to_their_folder() {
 #[test]
 fn the_single_window_router_focuses_an_open_project_and_switches_otherwise() {
     let router = SingleWindowRouter;
-    assert_eq!(router.arrival_window(), "main");
+    assert_eq!(
+        router.route(Some("linked-a"), &[]),
+        Route::Here("main".into())
+    );
     assert_eq!(
         router.placement("linked-a", Some("linked-a")),
         Placement::Focus
@@ -655,6 +662,207 @@ fn the_single_window_router_focuses_an_open_project_and_switches_otherwise() {
         Placement::SwitchInPlace
     );
     assert_eq!(router.placement("linked-a", None), Placement::SwitchInPlace);
+}
+
+struct TableRouter {
+    windows: Vec<(&'static str, &'static str)>,
+    reserved: Mutex<Vec<String>>,
+}
+
+impl TableRouter {
+    fn new(windows: &[(&'static str, &'static str)]) -> Arc<Self> {
+        Arc::new(Self {
+            windows: windows.to_vec(),
+            reserved: Mutex::new(Vec::new()),
+        })
+    }
+}
+
+impl WindowRouter for TableRouter {
+    fn current(&self) -> String {
+        "main".into()
+    }
+
+    fn route(&self, project_id: Option<&str>, busy: &[String]) -> Route {
+        if let Some((_, window)) = self
+            .windows
+            .iter()
+            .find(|(project, _)| Some(*project) == project_id)
+        {
+            return Route::Focus((*window).into());
+        }
+        if busy.iter().any(|window| window == "main") {
+            Route::NewWindow
+        } else {
+            Route::Here("main".into())
+        }
+    }
+
+    fn reserve(&self) -> String {
+        let mut reserved = self.reserved.lock().unwrap();
+        let label = format!("project-{}", reserved.len() + 2);
+        reserved.push(label.clone());
+        label
+    }
+
+    fn placement(&self, _project_id: &str, _shown: Option<&str>) -> Placement {
+        Placement::SwitchInPlace
+    }
+}
+
+fn window(name: &str, session: Option<u64>) -> Caller {
+    Caller {
+        window: name.into(),
+        session,
+    }
+}
+
+#[test]
+fn an_arrival_for_an_open_project_goes_to_the_window_that_shows_it() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[("paper", "project-2")]));
+    let arrived = intake.enqueue(vec![folder("/srv/paper")], OpenSource::Forwarded);
+    intake.begin_validation();
+    let fresh = intake.settle_routed(&arrived[0].token, ready("/srv/paper"), Some("paper"));
+    assert_eq!(fresh, None);
+    assert_eq!(
+        intake.target(&arrived[0].token).as_deref(),
+        Some("project-2")
+    );
+    assert_eq!(tokens(&intake.pending_for("project-2")), tokens(&arrived));
+    assert!(intake.pending_for("main").is_empty());
+}
+
+#[test]
+fn different_folders_arriving_together_each_get_a_window_and_neither_is_dropped() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[]));
+    let first = intake.enqueue(vec![folder("/srv/thesis")], OpenSource::Forwarded);
+    let second = intake.enqueue(vec![folder("/srv/notes")], OpenSource::Forwarded);
+    intake.begin_validation();
+    assert_eq!(
+        intake.settle_routed(&first[0].token, ready("/srv/thesis"), None),
+        None
+    );
+    assert_eq!(
+        intake.settle_routed(&second[0].token, ready("/srv/notes"), None),
+        Some("project-2".into())
+    );
+    assert_eq!(
+        tokens(&block_on(intake.batch("main", Duration::from_millis(50)))),
+        tokens(&first)
+    );
+    assert_eq!(
+        tokens(&block_on(
+            intake.batch("project-2", Duration::from_millis(50))
+        )),
+        tokens(&second)
+    );
+    assert!(matches!(
+        block_on(intake.claim(
+            &first[0].token,
+            &window("main", None),
+            Duration::from_millis(50)
+        )),
+        Claim::Ready(_)
+    ));
+    assert_eq!(
+        tokens(&block_on(
+            intake.batch("project-2", Duration::from_millis(50))
+        )),
+        tokens(&second),
+        "claiming one window's request never drops another window's"
+    );
+}
+
+#[test]
+fn files_of_one_folder_follow_the_first_file_into_its_window() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[]));
+    let first = intake.enqueue(vec![folder("/srv/thesis")], OpenSource::Forwarded);
+    let second = intake.enqueue(vec![folder("/srv/thesis/intro.tex")], OpenSource::Forwarded);
+    intake.begin_validation();
+    intake.settle_routed(&first[0].token, ready("/srv/thesis"), None);
+    let fresh = intake.settle_routed(
+        &second[0].token,
+        ready_file("/srv/thesis", "intro.tex"),
+        None,
+    );
+    assert_eq!(fresh, None);
+    assert_eq!(intake.target(&second[0].token).as_deref(), Some("main"));
+}
+
+#[test]
+fn a_request_for_one_window_cannot_be_claimed_by_another() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[("paper", "project-2")]));
+    let arrived = intake.enqueue(vec![folder("/srv/paper")], OpenSource::Forwarded);
+    intake.begin_validation();
+    intake.settle_routed(&arrived[0].token, ready("/srv/paper"), Some("paper"));
+    assert_eq!(
+        block_on(intake.claim(
+            &arrived[0].token,
+            &window("main", None),
+            Duration::from_millis(50)
+        )),
+        Claim::Expired
+    );
+    assert!(matches!(
+        block_on(intake.claim(
+            &arrived[0].token,
+            &window("project-2", None),
+            Duration::from_millis(50)
+        )),
+        Claim::Ready(_)
+    ));
+}
+
+#[test]
+fn a_picked_folder_moved_to_a_new_window_belongs_to_that_window_only() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[]));
+    let picked = intake.enqueue_for(
+        vec![folder("/srv/thesis")],
+        OpenSource::Picker,
+        Some("main".into()),
+    );
+    intake.begin_validation();
+    intake.settle_routed(&picked[0].token, ready("/srv/thesis"), None);
+    assert_eq!(intake.target(&picked[0].token).as_deref(), Some("main"));
+    let moved = intake.retarget(&picked[0].token, "project-3").unwrap();
+    assert_eq!(moved.token, picked[0].token);
+    assert_eq!(
+        block_on(intake.claim(
+            &picked[0].token,
+            &window("main", None),
+            Duration::from_millis(50)
+        )),
+        Claim::Expired
+    );
+    assert!(matches!(
+        block_on(intake.claim(
+            &picked[0].token,
+            &window("project-3", None),
+            Duration::from_millis(50)
+        )),
+        Claim::Ready(_)
+    ));
+}
+
+#[test]
+fn a_refused_arrival_goes_to_the_current_window() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[]));
+    let refused = intake.enqueue(
+        vec![LaunchTarget::Refused {
+            name: "notes".into(),
+            error: OpenFolderError::NotAbsolute,
+        }],
+        OpenSource::Forwarded,
+    );
+    assert_eq!(intake.target(&refused[0].token).as_deref(), Some("main"));
+}
+
+#[test]
+fn a_launch_folder_waits_for_the_first_window_and_shows_in_its_snapshot() {
+    let intake = OpenIntake::with_router(TableRouter::new(&[]));
+    let cold = intake.enqueue(vec![folder("/srv/thesis")], OpenSource::Launch);
+    assert_eq!(tokens(&intake.pending_for("main")), tokens(&cold));
+    assert!(intake.pending_for("project-2").is_empty());
 }
 
 #[cfg(unix)]
@@ -1329,7 +1537,7 @@ fn inspecting_a_request_keeps_it_until_it_is_claimed_or_declined() {
         [older[0].token.clone(), token.clone()]
     );
     intake.discard(&token, &anyone());
-    assert!(intake.pending().is_empty());
+    assert_eq!(tokens(&intake.pending()), [older[0].token.clone()]);
     assert_eq!(
         block_on(intake.claim(&token, &anyone(), Duration::from_millis(50))),
         Claim::Expired

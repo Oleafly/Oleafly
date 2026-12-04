@@ -117,6 +117,7 @@
   "projects": {
     "open": "{{name}} öffnen",
     "openProject": "Projekt öffnen",
+    "openInNewWindow": "In neuem Fenster öffnen",
     "openToRecover": "Zum Wiederherstellen öffnen",
     "openToRecoverNamed": "{{name}} zum Wiederherstellen öffnen",
     "recoveryRequired": "Wiederherstellung nötig",

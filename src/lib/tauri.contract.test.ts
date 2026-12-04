@@ -38,6 +38,7 @@ describe("IPC command contract", () => {
       expect.objectContaining({ projectId: "p", mainDoc: "main.tex", offline: false, fast: false, haltOnError: false, typstVariant: null }),
     ],
     ["cancelCompile", () => tauri.cancelCompile(), "cancel_compile", {}],
+    ["cancelCompile for one project", () => tauri.cancelCompile("p"), "cancel_compile", { projectId: "p" }],
     ["compileIsolated defaults to online", () => tauri.compileIsolated("p", "src"), "compile_isolated", { projectId: "p", source: "src", offline: false }],
     ["cancelIsolatedCompile", () => tauri.cancelIsolatedCompile(), "cancel_isolated_compile", {}],
     ["readFileContent", () => tauri.readFileContent("p", "a.tex"), "read_file", { projectId: "p", path: "a.tex" }],

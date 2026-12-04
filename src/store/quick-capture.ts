@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { readString, writeString } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 import type { QuickCaptureStatus } from "@/lib/tauri";
 
 const ENABLED_KEY = "oleafly.notes.quickCapture";
@@ -14,9 +15,12 @@ interface QuickCaptureState {
   setStatus: (status: QuickCaptureStatus | null) => void;
 }
 
+function storedChoices(): Pick<QuickCaptureState, "enabled" | "background"> {
+  return { enabled: readString(ENABLED_KEY) !== "0", background: readString(BACKGROUND_KEY) === "1" };
+}
+
 export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
-  enabled: readString(ENABLED_KEY) !== "0",
-  background: readString(BACKGROUND_KEY) === "1",
+  ...storedChoices(),
   status: null,
   setEnabled: (enabled) => {
     writeString(ENABLED_KEY, enabled ? "1" : "0");
@@ -28,3 +32,5 @@ export const useQuickCaptureStore = create<QuickCaptureState>((set) => ({
   },
   setStatus: (status) => set({ status }),
 }));
+
+followStorage([ENABLED_KEY, BACKGROUND_KEY], () => useQuickCaptureStore.setState(storedChoices()));

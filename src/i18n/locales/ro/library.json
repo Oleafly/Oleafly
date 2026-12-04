@@ -118,6 +118,7 @@
   "projects": {
     "open": "Deschide {{name}}",
     "openProject": "Deschide proiectul",
+    "openInNewWindow": "Deschide într-o fereastră nouă",
     "openToRecover": "Deschide pentru recuperare",
     "openToRecoverNamed": "Deschide {{name}} pentru recuperare",
     "recoveryRequired": "Este necesară recuperarea",

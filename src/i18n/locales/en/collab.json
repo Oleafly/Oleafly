@@ -224,6 +224,7 @@
     "overleaf_linked": "This project is linked to Overleaf. Unlink it to share it on an Oleafly Server.",
     "collab_shared": "This project is shared on an Oleafly Server. Stop sharing it there to edit it live with Overleaf.",
     "live_elsewhere": "This project is live in another Oleafly window. Stop live editing there, then try again.",
+    "other_project_live": "Another Oleafly window already has a different project live. Close that project there, then choose Go live again.",
     "access_ended": "You don't have access to this project anymore, so it can't be edited live. Your copy stays on this computer. Ask the owner to share it with you again.",
     "failed": "Live editing couldn't start because of an error. Your changes stay on this computer. Wait a moment, then choose Go live again.",
     "overleaf_unsent": "Some changes haven't reached Overleaf yet. Resume live editing to send them, then unlink.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Server needs an update",
     "serverChanged": "New server at this address",
     "failed": "Stopped after an error",
+    "refused": "Couldn't go live",
     "engineSpent": "Restart needed"
   },
   "toolbar": {

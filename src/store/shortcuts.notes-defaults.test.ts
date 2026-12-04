@@ -52,6 +52,43 @@ afterEach(() => {
   setPlatform(originalPlatform);
 });
 
+describe("New note after New Window took Ctrl+Shift+N", () => {
+  it("moves a saved New note still on the old Windows and Linux default to Ctrl+Shift+Q", async () => {
+    setPlatform("Win32");
+    localStorage.setItem(
+      "oleafly.shortcuts",
+      JSON.stringify({ notesNewNote: { key: "n", mod: true, shift: true }, openFolder: { key: "k", mod: true, shift: true } }),
+    );
+    const { useShortcutStore } = await freshShortcuts();
+    const { bindings } = useShortcutStore.getState();
+    expect(bindings.notesNewNote).toEqual({ key: "q", mod: true, shift: true });
+    expect(bindings.newWindow).toEqual({ key: "n", mod: true, shift: true });
+    expect(bindings.openFolder).toEqual({ key: "k", mod: true, shift: true });
+  });
+
+  it("keeps Ctrl+Shift+N for New note when it was chosen after New Window existed", async () => {
+    setPlatform("Linux x86_64");
+    localStorage.setItem(
+      "oleafly.shortcuts",
+      JSON.stringify({
+        notesNewNote: { key: "n", mod: true, shift: true },
+        newWindow: { key: "w", mod: true, alt: true },
+      }),
+    );
+    const { useShortcutStore } = await freshShortcuts();
+    const { bindings } = useShortcutStore.getState();
+    expect(bindings.notesNewNote).toEqual({ key: "n", mod: true, shift: true });
+    expect(bindings.newWindow).toEqual({ key: "w", mod: true, alt: true });
+  });
+
+  it("keeps a Mac's own Cmd+Shift+N for New note", async () => {
+    setPlatform("MacIntel");
+    localStorage.setItem("oleafly.shortcuts", JSON.stringify({ notesNewNote: { key: "n", mod: true, shift: true } }));
+    const { useShortcutStore } = await freshShortcuts();
+    expect(useShortcutStore.getState().bindings.notesNewNote).toEqual({ key: "n", mod: true, shift: true });
+  });
+});
+
 describe("default keys for the Notes shortcuts", () => {
   it("keeps Cmd+Option on macOS", async () => {
     setPlatform("MacIntel");
@@ -74,7 +111,7 @@ describe("default keys for the Notes shortcuts", () => {
     const { bindings } = useShortcutStore.getState();
     expect(bindings.notesLocalGraph).toEqual({ key: "m", mod: true, shift: true });
     expect(bindings.notesOutline).toEqual({ key: "k", mod: true, shift: true });
-    expect(bindings.notesNewNote).toEqual({ key: "n", mod: true, shift: true });
+    expect(bindings.notesNewNote).toEqual({ key: "q", mod: true, shift: true });
     expect(bindings.notesSearch).toEqual({ key: "a", mod: true, shift: true });
     expect(bindings.notesBookmark).toEqual({ key: "y", mod: true, shift: true });
     expect(bindings.notesCopyLink).toEqual({ key: "x", mod: true, shift: true });

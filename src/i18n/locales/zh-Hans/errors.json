@@ -346,7 +346,7 @@
       "unknown_agent": "Oleafly 无法识别该代理。",
       "declined": "程序未更改。",
       "check_running": "该代理的测试已在运行。",
-      "main_window": "请在主窗口中更改代理使用的程序。"
+      "main_window": "请在项目窗口中更改代理使用的程序。"
     },
     "start": {
       "cancelled": "启动已取消。",
@@ -601,7 +601,7 @@
     "pdf_too_large": "此 PDF 超过了 Mathpix 的 256 MB 限制。",
     "timed_out": "Mathpix 未能在 30 分钟内处理完此 PDF。请减少页数后重试。",
     "cancelled": "Mathpix 转换已停止。",
-    "wrong_window": "只能在 Oleafly 主窗口中使用 Mathpix。",
+    "wrong_window": "只能在项目窗口中使用 Mathpix。",
     "pdf_too_large_ipc": "这台电脑最多能向 Mathpix 发送 16 MB 的 PDF。请拆分 PDF 后重试。"
   },
   "mcp": {
@@ -621,7 +621,7 @@
     "not_bounded": "Cua Driver 没有按 Oleafly 的限制启动，因此 Oleafly 已将其停止。",
     "needs_permissions": "Cua Driver 正在等待 macOS 权限。请在“系统设置”中为 CuaDriver 开启“辅助功能”和“屏幕录制”，然后重试。",
     "task_unattended": "按计划运行或在 Oleafly 关闭后运行的任务无法使用桌面应用。",
-    "main_window": "请在主窗口中更改 Computer Use 设置。"
+    "main_window": "请在项目窗口中更改 Computer Use 设置。"
   },
   "notes": {
     "typst_empty": "此 Typst 块为空。",

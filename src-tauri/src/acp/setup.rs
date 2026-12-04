@@ -107,8 +107,8 @@ pub(crate) fn program_error(code: &str) -> AppError {
     })
 }
 
-pub(crate) fn require_main_window(label: &str) -> Result<(), String> {
-    if label == "main" {
+pub(crate) fn require_project_window(label: &str) -> Result<(), String> {
+    if crate::project_windows::is_project_window(label) {
         Ok(())
     } else {
         Err(AppError::new("acp.program.main_window").into())

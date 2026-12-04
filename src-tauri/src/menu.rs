@@ -14,6 +14,9 @@ const OPEN_RECENT_MENU: &str = "open_recent_menu";
 const FILE_MENU: &str = "file_menu";
 const OPEN_FOLDER_ITEM: &str = "open_folder";
 const OPEN_FOLDER_ACCELERATOR: &str = "CmdOrCtrl+Shift+O";
+const NEW_WINDOW_ITEM: &str = "new_window";
+const NEW_WINDOW_ACCELERATOR: &str = "CmdOrCtrl+Shift+N";
+const OPEN_FOLDER_NEW_WINDOW_ITEM: &str = "open_folder_new_window";
 const RECENT_LIMIT: usize = 10;
 const VIEW_MENU: &str = "view_menu";
 const TERMINAL_ACCELERATOR: &str = "Ctrl+`";
@@ -40,6 +43,7 @@ struct ShortcutAccelerators {
     open_folder: String,
     zen_mode: String,
     settings: String,
+    new_window: String,
 }
 
 fn shortcut_accelerators() -> ShortcutAccelerators {
@@ -52,6 +56,7 @@ fn shortcut_accelerators() -> ShortcutAccelerators {
             open_folder: OPEN_FOLDER_ACCELERATOR.to_owned(),
             zen_mode: ZEN_ACCELERATOR.to_owned(),
             settings: SETTINGS_ACCELERATOR.to_owned(),
+            new_window: NEW_WINDOW_ACCELERATOR.to_owned(),
         })
 }
 
@@ -60,6 +65,7 @@ fn remember_shortcut_accelerators(
     open_folder: Option<&str>,
     zen_mode: Option<&str>,
     settings: Option<&str>,
+    new_window: Option<&str>,
 ) {
     let current = shortcut_accelerators();
     *SHORTCUT_ACCELERATORS
@@ -69,6 +75,7 @@ fn remember_shortcut_accelerators(
         open_folder: open_folder.map_or(current.open_folder, str::to_owned),
         zen_mode: zen_mode.map_or(current.zen_mode, str::to_owned),
         settings: settings.map_or(current.settings, str::to_owned),
+        new_window: new_window.map_or(current.new_window, str::to_owned),
     });
 }
 
@@ -131,12 +138,21 @@ pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .accelerator(&accelerators.settings)
         .build(handle)?;
 
+    let new_window = MenuItemBuilder::with_id(NEW_WINDOW_ITEM, t("menu.newWindow"))
+        .accelerator(&accelerators.new_window)
+        .build(handle)?;
     let open_folder = MenuItemBuilder::with_id(OPEN_FOLDER_ITEM, t("menu.openFolder"))
         .accelerator(&accelerators.open_folder)
         .build(handle)?;
+    let open_folder_new_window =
+        MenuItemBuilder::with_id(OPEN_FOLDER_NEW_WINDOW_ITEM, t("menu.openFolderNewWindow"))
+            .build(handle)?;
     let open_recent = recent_submenu(handle, &recent_projects())?;
     let file_menu = SubmenuBuilder::with_id(handle, FILE_MENU, t("menu.file"))
+        .item(&new_window)
+        .separator()
         .item(&open_folder)
+        .item(&open_folder_new_window)
         .item(&open_recent)
         .build()?;
 
@@ -299,18 +315,19 @@ fn frontend_event(id: &str) -> Option<&'static str> {
         "edit_undo" => Some("menu://undo"),
         "edit_redo" => Some("menu://redo"),
         OPEN_FOLDER_ITEM => Some("menu://open-folder"),
+        OPEN_FOLDER_NEW_WINDOW_ITEM => Some("menu://open-folder-new-window"),
         _ => None,
     }
 }
 
-fn edits_main_document(id: &str) -> bool {
+fn edits_a_document(id: &str) -> bool {
     matches!(id, "edit_undo" | "edit_redo")
 }
 
-fn main_window_focused<R: Runtime>(app: &AppHandle<R>) -> bool {
-    app.get_window("main")
-        .and_then(|window| window.is_focused().ok())
-        .unwrap_or(false)
+fn focused_project_window<R: Runtime>(app: &AppHandle<R>) -> Option<String> {
+    app.get_focused_window()
+        .map(|window| window.label().to_owned())
+        .filter(|label| crate::project_windows::is_project_window(label))
 }
 
 fn dock_accelerator_updates<'a>(
@@ -332,8 +349,9 @@ fn unregistrable_accelerator<'a>(accelerators: &[&'a str]) -> Option<&'a str> {
 
 fn paused_accelerators(
     accelerators: &ShortcutAccelerators,
-) -> [(&'static str, &'static str, String); 5] {
+) -> [(&'static str, &'static str, String); 6] {
     [
+        (FILE_MENU, NEW_WINDOW_ITEM, accelerators.new_window.clone()),
         (
             VIEW_MENU,
             TOGGLE_TERMINAL_ITEM,
@@ -385,10 +403,12 @@ pub fn set_native_shortcuts_paused(app: AppHandle, paused: bool) -> Result<(), S
 fn optional_accelerator_updates<'a>(
     open_folder: Option<&'a str>,
     settings: Option<&'a str>,
+    new_window: Option<&'a str>,
 ) -> Vec<(&'static str, &'static str, &'a str)> {
     [
         (FILE_MENU, OPEN_FOLDER_ITEM, open_folder),
         (APP_MENU, SETTINGS_ITEM, settings),
+        (FILE_MENU, NEW_WINDOW_ITEM, new_window),
     ]
     .into_iter()
     .filter_map(|(submenu, id, accelerator)| Some((submenu, id, accelerator?)))
@@ -402,6 +422,7 @@ pub fn set_dock_shortcut_accelerators(
     open_folder_accelerator: Option<String>,
     zen_mode_accelerator: Option<String>,
     settings_accelerator: Option<String>,
+    new_window_accelerator: Option<String>,
 ) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
@@ -411,6 +432,7 @@ pub fn set_dock_shortcut_accelerators(
             open_folder_accelerator,
             zen_mode_accelerator,
             settings_accelerator,
+            new_window_accelerator,
         );
         Ok(())
     }
@@ -420,6 +442,7 @@ pub fn set_dock_shortcut_accelerators(
         requested.extend(open_folder_accelerator.as_deref());
         requested.extend(zen_mode_accelerator.as_deref());
         requested.extend(settings_accelerator.as_deref());
+        requested.extend(new_window_accelerator.as_deref());
         if let Some(accelerator) = unregistrable_accelerator(&requested) {
             return Err(format!("The menu cannot register {accelerator}."));
         }
@@ -428,6 +451,7 @@ pub fn set_dock_shortcut_accelerators(
             open_folder_accelerator.as_deref(),
             zen_mode_accelerator.as_deref(),
             settings_accelerator.as_deref(),
+            new_window_accelerator.as_deref(),
         );
         let menu = app.menu().ok_or_else(|| t("errors.menuUnavailable"))?;
         for (id, accelerator) in
@@ -440,6 +464,7 @@ pub fn set_dock_shortcut_accelerators(
         for (submenu, id, accelerator) in optional_accelerator_updates(
             open_folder_accelerator.as_deref(),
             settings_accelerator.as_deref(),
+            new_window_accelerator.as_deref(),
         ) {
             menu_item(&menu, submenu, id)?
                 .set_accelerator(Some(accelerator))
@@ -461,13 +486,7 @@ fn reload_views<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub(crate) fn request_quit<R: Runtime>(app: &AppHandle<R>) {
-    if !crate::quit_gate::flush_confirmed() {
-        let _ = app.emit("quit-flush-requested", false);
-    } else if crate::latex_engine::install_in_progress() && !crate::latex_engine::quit_confirmed() {
-        let _ = app.emit("tinytex-quit-blocked", ());
-    } else {
-        app.exit(0);
-    }
+    crate::quit_gate::request_quit(app, false);
 }
 
 pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
@@ -478,41 +497,38 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         return;
     }
     if let Some(event) = frontend_event(id) {
-        if edits_main_document(id) && !main_window_focused(app) {
-            return;
+        let target = if edits_a_document(id) {
+            focused_project_window(app)
+        } else {
+            focused_project_window(app).or_else(|| crate::project_windows::current_label(app))
+        };
+        if let Some(target) = target {
+            let _ = app.emit_to(target.as_str(), event, ());
         }
-        let _ = app.emit(event, ());
         return;
     }
     if let Some(project_id) = recent_target(id) {
-        let _ = app.emit("menu://open-recent", project_id);
+        crate::project_windows::emit_to_current(app, "menu://open-recent", project_id);
         return;
     }
     match id {
+        NEW_WINDOW_ITEM => crate::project_windows::spawn_open_window(app, None),
         "about" => {
-            let _ = app.emit("menu://about", ());
+            crate::project_windows::emit_to_current(app, "menu://about", ());
         }
         "check_updates" => {
-            let _ = app.emit("menu://check-updates", ());
+            crate::project_windows::emit_to_current(app, "menu://check-updates", ());
         }
         SETTINGS_ITEM => {
-            crate::single_instance::reveal_main_window(app);
-            let _ = app.emit_to("main", SETTINGS_EVENT, ());
+            crate::project_windows::reveal_current(app);
+            crate::project_windows::emit_to_current(app, SETTINGS_EVENT, ());
         }
         "reload_views" => {
-            if app.get_window("main").is_some() {
-                let _ = app.emit_to("main", RELOAD_VIEWS_EVENT, ());
-            } else {
+            if crate::project_windows::emit_to_all(app, RELOAD_VIEWS_EVENT, ()).is_empty() {
                 reload_views(app);
             }
         }
-        "restart_app" => {
-            if !crate::quit_gate::flush_confirmed() {
-                let _ = app.emit("quit-flush-requested", true);
-            } else {
-                app.request_restart();
-            }
-        }
+        "restart_app" => crate::quit_gate::request_quit(app, true),
         "quit_app" => request_quit(app),
         _ => {}
     }
@@ -525,7 +541,12 @@ mod tests {
     #[test]
     fn quit_asks_the_open_editors_to_save_first() {
         use tauri::Listener;
+        let _lock = crate::quit_gate::test_lock().blocking_lock();
+        crate::quit_gate::clear_flush_confirmed();
         let app = tauri::test::mock_app();
+        let _main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .unwrap();
         let (sender, heard) = std::sync::mpsc::channel();
         app.listen_any("quit-flush-requested", move |event| {
             let _ = sender.send(event.payload().to_owned());
@@ -556,7 +577,7 @@ mod tests {
     #[test]
     fn a_rebuilt_menu_keeps_the_shortcuts_the_user_chose() {
         assert_eq!(shortcut_accelerators().terminal, TERMINAL_ACCELERATOR);
-        remember_shortcut_accelerators("Cmd+J", None, None, None);
+        remember_shortcut_accelerators("Cmd+J", None, None, None, None);
         assert_eq!(
             shortcut_accelerators(),
             ShortcutAccelerators {
@@ -564,17 +585,21 @@ mod tests {
                 open_folder: OPEN_FOLDER_ACCELERATOR.to_owned(),
                 zen_mode: ZEN_ACCELERATOR.to_owned(),
                 settings: SETTINGS_ACCELERATOR.to_owned(),
+                new_window: NEW_WINDOW_ACCELERATOR.to_owned(),
             }
         );
-        remember_shortcut_accelerators("Cmd+J", Some("Cmd+Alt+O"), None, None);
+        remember_shortcut_accelerators("Cmd+J", Some("Cmd+Alt+O"), None, None, None);
         assert_eq!(shortcut_accelerators().open_folder, "Cmd+Alt+O");
-        remember_shortcut_accelerators("Cmd+J", None, Some("Cmd+Alt+Z"), None);
+        remember_shortcut_accelerators("Cmd+J", None, Some("Cmd+Alt+Z"), None, None);
         assert_eq!(shortcut_accelerators().zen_mode, "Cmd+Alt+Z");
         assert_eq!(shortcut_accelerators().open_folder, "Cmd+Alt+O");
         assert_eq!(shortcut_accelerators().settings, SETTINGS_ACCELERATOR);
-        remember_shortcut_accelerators("Cmd+J", None, None, Some("Cmd+Alt+,"));
+        remember_shortcut_accelerators("Cmd+J", None, None, Some("Cmd+Alt+,"), None);
         assert_eq!(shortcut_accelerators().open_folder, "Cmd+Alt+O");
         assert_eq!(shortcut_accelerators().zen_mode, "Cmd+Alt+Z");
+        assert_eq!(shortcut_accelerators().settings, "Cmd+Alt+,");
+        remember_shortcut_accelerators("Cmd+J", None, None, None, Some("Cmd+Alt+N"));
+        assert_eq!(shortcut_accelerators().new_window, "Cmd+Alt+N");
         assert_eq!(shortcut_accelerators().settings, "Cmd+Alt+,");
     }
 
@@ -598,6 +623,7 @@ mod tests {
             open_folder: "Cmd+Alt+O".to_owned(),
             zen_mode: "Cmd+Alt+Z".to_owned(),
             settings: "Cmd+,".to_owned(),
+            new_window: "Cmd+Shift+N".to_owned(),
         });
         let items: Vec<_> = paused
             .iter()
@@ -606,6 +632,7 @@ mod tests {
         assert_eq!(
             items,
             [
+                (FILE_MENU, NEW_WINDOW_ITEM, "Cmd+Shift+N"),
                 (VIEW_MENU, TOGGLE_TERMINAL_ITEM, "Cmd+J"),
                 (VIEW_MENU, TOGGLE_ZEN_ITEM, "Cmd+Alt+Z"),
                 (FILE_MENU, OPEN_FOLDER_ITEM, "Cmd+Alt+O"),
@@ -617,23 +644,29 @@ mod tests {
     }
 
     #[test]
-    fn only_undo_and_redo_wait_for_the_main_window() {
-        assert!(edits_main_document("edit_undo"));
-        assert!(edits_main_document("edit_redo"));
+    fn only_undo_and_redo_need_a_focused_project_window() {
+        assert!(edits_a_document("edit_undo"));
+        assert!(edits_a_document("edit_redo"));
         for id in [
             "toggle_terminal",
             "toggle_zen_mode",
             "open_folder",
+            "open_folder_new_window",
             "open_settings",
             "about",
         ] {
-            assert!(!edits_main_document(id), "{id}");
+            assert!(!edits_a_document(id), "{id}");
         }
     }
 
     #[test]
     fn routes_file_menu_items_to_frontend_events() {
         assert_eq!(frontend_event("open_folder"), Some("menu://open-folder"));
+        assert_eq!(
+            frontend_event("open_folder_new_window"),
+            Some("menu://open-folder-new-window")
+        );
+        assert_eq!(frontend_event("new_window"), None);
     }
 
     #[test]
@@ -646,21 +679,22 @@ mod tests {
     #[test]
     fn the_open_folder_and_settings_shortcuts_follow_the_binding_when_one_is_sent() {
         assert_eq!(
-            optional_accelerator_updates(Some("Cmd+Shift+O"), None),
+            optional_accelerator_updates(Some("Cmd+Shift+O"), None, None),
             [(FILE_MENU, "open_folder", "Cmd+Shift+O")]
         );
         assert_eq!(
-            optional_accelerator_updates(None, Some("Cmd+,")),
+            optional_accelerator_updates(None, Some("Cmd+,"), None),
             [(APP_MENU, "open_settings", "Cmd+,")]
         );
         assert_eq!(
-            optional_accelerator_updates(Some("Cmd+Shift+O"), Some("Ctrl+,")),
+            optional_accelerator_updates(Some("Cmd+Shift+O"), Some("Ctrl+,"), Some("Cmd+Shift+N")),
             [
                 (FILE_MENU, "open_folder", "Cmd+Shift+O"),
                 (APP_MENU, "open_settings", "Ctrl+,"),
+                (FILE_MENU, "new_window", "Cmd+Shift+N"),
             ]
         );
-        assert!(optional_accelerator_updates(None, None).is_empty());
+        assert!(optional_accelerator_updates(None, None, None).is_empty());
     }
 
     #[test]

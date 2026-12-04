@@ -48,6 +48,7 @@ import {
 import { UNKNOWN_ENGINE } from "@/lib/document-engine";
 import { i18n } from "@/i18n";
 import { logError } from "@/lib/log";
+import { claimProjectWindow, settleProjectWindow } from "@/lib/project-window";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, SHELL_ESCAPE_DECLINED } from "@/lib/app-error";
 import { SaveFlushError, type SaveFailure } from "@/store/save-flush-error";
@@ -1449,6 +1450,20 @@ async function openProjectTransition(
   set: FilesSet,
   get: FilesGet,
 ): Promise<void> {
+  if (get().projectId !== id && !(await claimProjectWindow(id))) return;
+  try {
+    await switchToClaimedProject(id, shouldContinue, set, get);
+  } finally {
+    settleProjectWindow(get().projectId);
+  }
+}
+
+async function switchToClaimedProject(
+  id: string,
+  shouldContinue: () => boolean,
+  set: FilesSet,
+  get: FilesGet,
+): Promise<void> {
   const prepared = await prepareProjectSwitch(id, shouldContinue, set, get);
   if (!prepared) return;
   if (prepared.previousProjectId && prepared.previousProjectId !== id) {
@@ -1837,6 +1852,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     resetMutationGeneration();
     useProjectAvailabilityStore.getState().reset(null);
     set(EMPTY_PROJECT_STATE);
+    settleProjectWindow(null);
   }),
 
   dismissSaveBlocked: () => {

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { formatNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
+import { useCollabLiveStore } from "../live/live-store";
 import { RECONNECTING_AFTER_MS, type SyncState } from "./sync-state";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -105,7 +106,9 @@ export function SyncStateIcon({ state, className }: Readonly<{ state: SyncState;
 
 export function useSyncWords(state: SyncState, pending: number): string {
   const { t } = useTranslation(["collab"]);
+  const refused = useCollabLiveStore((live) => live.refused !== null);
   if (state === "offline") return t(($) => $.collab.sync.offline, { number: formatNumber(pending) });
+  if (state === "failed" && refused) return t(($) => $.collab.sync.refused);
   return t(($) => $.collab.sync[state]);
 }
 

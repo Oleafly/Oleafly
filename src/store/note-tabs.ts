@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { useDiffStore } from "@/store/diff";
 import { nextTabSeq } from "@/store/tab-order";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 export interface NoteTab {
   id: string;
@@ -102,6 +103,8 @@ export const useNoteTabsStore = create<NoteTabsState>((set, get) => ({
     set({ markdown: next });
   },
 }));
+
+followStorage([MARKDOWN_STORAGE_KEY], () => useNoteTabsStore.setState({ markdown: storedMarkdown() }));
 
 export function noteTabsFor(state: Pick<NoteTabsState, "tabs">, projectId: string | null): NoteTab[] {
   if (!projectId) return NO_TABS;

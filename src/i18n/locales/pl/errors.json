@@ -352,7 +352,7 @@
       "unknown_agent": "Oleafly nie zna tego agenta.",
       "declined": "Program nie został zmieniony.",
       "check_running": "Test tego agenta już trwa.",
-      "main_window": "Zmieniaj programy agentów w oknie głównym."
+      "main_window": "Zmieniaj programy agentów w oknie projektu."
     },
     "start": {
       "cancelled": "Uruchamianie zostało anulowane.",
@@ -613,7 +613,7 @@
     "pdf_too_large": "Ten plik PDF przekracza limit 256 MB w Mathpix.",
     "timed_out": "Mathpix nie skończył tego pliku PDF w ciągu 30 minut. Spróbuj z mniejszą liczbą stron.",
     "cancelled": "Konwersja w Mathpix została zatrzymana.",
-    "wrong_window": "Mathpix można używać tylko z głównego okna Oleafly.",
+    "wrong_window": "Mathpix można używać tylko z okna projektu.",
     "pdf_too_large_ipc": "Ten komputer może wysyłać do Mathpix pliki PDF o rozmiarze do 16 MB. Podziel plik PDF i spróbuj ponownie."
   },
   "mcp": {
@@ -633,7 +633,7 @@
     "not_bounded": "Cua Driver nie uruchomił się z limitami Oleafly, więc Oleafly go zatrzymał.",
     "needs_permissions": "Cua Driver czeka na uprawnienia w macOS. Włącz Dostępność i Nagrywanie ekranu dla CuaDriver w Ustawieniach systemowych, a potem spróbuj ponownie.",
     "task_unattended": "Zadania uruchamiane według harmonogramu lub po zamknięciu Oleafly nie mogą używać aplikacji na komputerze.",
-    "main_window": "Zmieniaj ustawienia funkcji Computer Use w oknie głównym."
+    "main_window": "Zmieniaj ustawienia funkcji Computer Use w oknie projektu."
   },
   "notes": {
     "typst_empty": "Ten blok Typst jest pusty.",

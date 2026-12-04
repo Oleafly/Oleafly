@@ -2,6 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { receiveChunkedText } from "@/lib/chunked-ipc";
+import { listenHere } from "@/lib/window-events";
 import { createEmitter } from "@/lib/emitter";
 import { errorStartsWith } from "@/lib/error-prefix";
 import type { FolderDetection, OpenedFolder } from "@/lib/folder-detection";
@@ -425,7 +426,8 @@ export const checkpointExport = (projectId: string, dest: string, password: stri
 export const checkpointImport = (projectId: string, source: string, password: string) =>
   invoke<void>("checkpoint_import", { projectId, source, password });
 
-export const cancelCompile = () => invoke<boolean>("cancel_compile", {});
+export const cancelCompile = (projectId?: string) =>
+  invoke<boolean>("cancel_compile", { projectId });
 
 export const clearBuildDir = (projectId: string) =>
   invoke<void>("clear_build_dir", { projectId });
@@ -1461,7 +1463,7 @@ export function withEventListener<T, R>(
   handler: (payload: T) => void,
   run: () => Promise<R>,
 ): Promise<R> {
-  return withSubscription(() => listen<T>(event, ({ payload }) => handler(payload)), run);
+  return withSubscription(() => listenHere<T>(event, ({ payload }) => handler(payload)), run);
 }
 
 export function withAssetProgress<R>(
@@ -1604,8 +1606,8 @@ export const openFolderRequest = (token: string, session: number | null) =>
   invoke<OpenedFolder>("open_folder_request", { token, session });
 export const pickOpenFolder = (browse: string | null = null) =>
   invoke<PendingOpenRequest | null>("pick_open_folder", { browse });
-export const debugInjectOpenRequest = (path: string) =>
-  invoke<PendingOpenRequest>("debug_inject_open_request", { path });
+export const debugInjectOpenRequest = (path: string, outside = false) =>
+  invoke<PendingOpenRequest>("debug_inject_open_request", { path, outside });
 export const debugAnswerNextConfirmation = (answer: boolean) =>
   invoke<void>("debug_answer_next_confirmation", { answer });
 export type DefaultAppItemId = "default_latex" | "default_typst" | "default_markdown" | "default_quarto";
@@ -2112,7 +2114,7 @@ export const COLLAB_OPEN_LINK_EVENT = "collab-open-link";
 export const collabPendingLinks = () => invoke<string[]>("collab_pending_links");
 
 export function onCollabOpenLink(handler: () => void): Promise<UnlistenFn> {
-  return listen<null>(COLLAB_OPEN_LINK_EVENT, () => handler());
+  return listenHere<null>(COLLAB_OPEN_LINK_EVENT, () => handler());
 }
 
 export const COLLAB_LIVE_WRITTEN_EVENT = "collab-live-written";

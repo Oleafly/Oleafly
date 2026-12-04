@@ -5,10 +5,8 @@ use std::time::Duration;
 
 use oleafly_research::literature::paper::{self, PdfText, PdfTextExtractor};
 use rand::RngCore;
-use tauri::{Emitter, Manager};
 use tokio::sync::oneshot;
 
-const MAIN_WINDOW: &str = "main";
 const ANSWER_WITHIN: Duration = Duration::from_secs(60);
 const UNKNOWN_REQUEST: &str = "This PDF request has ended.";
 
@@ -49,20 +47,19 @@ pub(crate) struct AppPdfText {
 #[async_trait::async_trait]
 impl PdfTextExtractor for AppPdfText {
     async fn pages(&self, pdf: PathBuf) -> Result<PdfText, String> {
-        if self.app.get_webview_window(MAIN_WINDOW).is_none() {
-            return Err("No Oleafly window is open to read the PDF.".into());
-        }
         let token = new_token();
         let (reply, answer) = oneshot::channel();
         lock(pending()).insert(token.clone(), Pending { path: pdf, reply });
         let _forget = Forget(token.clone());
-        self.app
-            .emit_to(
-                MAIN_WINDOW,
-                "research-pdf-text-request",
-                serde_json::json!({"token": token}),
-            )
-            .map_err(|error| error.to_string())?;
+        if crate::project_windows::emit_to_current(
+            &self.app,
+            "research-pdf-text-request",
+            serde_json::json!({"token": token}),
+        )
+        .is_none()
+        {
+            return Err("No Oleafly window is open to read the PDF.".into());
+        }
         match tokio::time::timeout(ANSWER_WITHIN, answer).await {
             Ok(Ok(result)) => result,
             Ok(Err(_)) => Err(UNKNOWN_REQUEST.into()),

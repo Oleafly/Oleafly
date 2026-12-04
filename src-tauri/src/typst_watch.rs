@@ -384,7 +384,7 @@ impl Default for WatchConfig {
             stop_timeout: Duration::from_secs(2),
             grace: Duration::from_millis(300),
             wait_timeout: Duration::from_secs(300),
-            max_sessions: 3,
+            max_sessions: 8,
         }
     }
 }

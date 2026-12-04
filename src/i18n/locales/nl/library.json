@@ -117,6 +117,7 @@
   "projects": {
     "open": "{{name}} openen",
     "openProject": "Project openen",
+    "openInNewWindow": "Openen in nieuw venster",
     "openToRecover": "Openen om te herstellen",
     "openToRecoverNamed": "{{name}} openen om te herstellen",
     "recoveryRequired": "Herstel nodig",

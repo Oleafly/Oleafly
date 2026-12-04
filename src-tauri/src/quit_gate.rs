@@ -1,16 +1,39 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
+use tauri::{AppHandle, Emitter, Runtime};
+
 static FLUSH_CONFIRMED: AtomicBool = AtomicBool::new(false);
 static RESTART_PENDING: AtomicBool = AtomicBool::new(false);
 static UNANSWERED_SINCE: Mutex<Option<Instant>> = Mutex::new(None);
+static WAITING: Mutex<Option<BTreeSet<String>>> = Mutex::new(None);
+static CLOSING: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
+static CLOSE_CONFIRMED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 pub const ANSWER_GRACE: Duration = Duration::from_secs(8);
 pub const REQUEST_EXPIRY: Duration = Duration::from_secs(60);
+pub const QUIT_FLUSH_EVENT: &str = "quit-flush-requested";
+pub const INSTALL_GATE_EVENT: &str = "tinytex-quit-blocked";
+pub const WINDOW_CLOSE_EVENT: &str = "window-close-requested";
 
 fn unanswered_since() -> MutexGuard<'static, Option<Instant>> {
     UNANSWERED_SINCE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+}
+
+fn waiting() -> MutexGuard<'static, Option<BTreeSet<String>>> {
+    WAITING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn closing() -> MutexGuard<'static, BTreeMap<String, Instant>> {
+    CLOSING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn close_confirmed() -> MutexGuard<'static, BTreeSet<String>> {
+    CLOSE_CONFIRMED
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
 }
@@ -29,13 +52,107 @@ pub fn flush_confirmed() -> bool {
 
 pub fn mark_flush_confirmed() {
     *unanswered_since() = None;
+    *waiting() = None;
     FLUSH_CONFIRMED.store(true, Ordering::SeqCst);
 }
 
 pub fn clear_flush_confirmed() {
     *unanswered_since() = None;
+    *waiting() = None;
     FLUSH_CONFIRMED.store(false, Ordering::SeqCst);
     RESTART_PENDING.store(false, Ordering::SeqCst);
+}
+
+pub fn expect_answers(windows: &[String]) {
+    let mut waiting = waiting();
+    if waiting.is_none() {
+        *waiting = Some(windows.iter().cloned().collect());
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Answer {
+    Done,
+    Waiting,
+    AskOthers(Vec<String>),
+}
+
+pub fn record_answer(window: &str, open: &[String], now: Instant) -> Answer {
+    let mut waiting = waiting();
+    match waiting.as_mut() {
+        Some(left) => {
+            left.remove(window);
+            left.retain(|label| open.contains(label));
+            if left.is_empty() {
+                Answer::Done
+            } else {
+                Answer::Waiting
+            }
+        }
+        None => {
+            let others: BTreeSet<String> = open
+                .iter()
+                .filter(|label| label.as_str() != window)
+                .cloned()
+                .collect();
+            if others.is_empty() {
+                return Answer::Done;
+            }
+            *waiting = Some(others.clone());
+            drop(waiting);
+            unanswered_since().get_or_insert(now);
+            Answer::AskOthers(others.into_iter().collect())
+        }
+    }
+}
+
+pub fn window_gone(window: &str) -> bool {
+    close_confirmed().remove(window);
+    closing().remove(window);
+    let mut waiting = waiting();
+    match waiting.as_mut() {
+        Some(left) => left.remove(window) && left.is_empty(),
+        None => false,
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum WindowClose {
+    Allow,
+    AskPageToFlush,
+    CloseUnanswered,
+}
+
+pub fn decide_window_close(window: &str, now: Instant) -> WindowClose {
+    if close_confirmed().remove(window) {
+        closing().remove(window);
+        return WindowClose::Allow;
+    }
+    let mut closing = closing();
+    let waited = closing
+        .get(window)
+        .map(|asked| now.saturating_duration_since(*asked));
+    match waited {
+        Some(waited) if waited >= ANSWER_GRACE && waited < REQUEST_EXPIRY => {
+            closing.remove(window);
+            WindowClose::CloseUnanswered
+        }
+        Some(waited) if waited < ANSWER_GRACE => WindowClose::AskPageToFlush,
+        _ => {
+            closing.insert(window.to_owned(), now);
+            WindowClose::AskPageToFlush
+        }
+    }
+}
+
+pub fn mark_window_close_confirmed(window: &str) {
+    closing().remove(window);
+    close_confirmed().insert(window.to_owned());
+}
+
+pub fn clear_window_close(window: &str) {
+    closing().remove(window);
+    close_confirmed().remove(window);
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -87,34 +204,132 @@ pub fn resolve_quit_action(install_gate_pending: bool) -> QuitAction {
     }
 }
 
-#[tauri::command]
-pub fn confirm_quit_flush(app: tauri::AppHandle, restart: Option<bool>) {
+fn install_gate_pending() -> bool {
+    crate::latex_engine::install_in_progress() && !crate::latex_engine::quit_confirmed()
+}
+
+fn update_installing<R: Runtime>(app: &AppHandle<R>) -> bool {
     use tauri::Manager;
-    if app
-        .try_state::<crate::updater::UpdateState>()
+    app.try_state::<crate::updater::UpdateState>()
         .is_some_and(|state| state.installing())
-    {
-        return;
+}
+
+pub(crate) fn ask_windows<R: Runtime>(app: &AppHandle<R>, windows: &[String], restart: bool) {
+    expect_answers(windows);
+    for window in windows {
+        let _ = app.emit_to(window.as_str(), QUIT_FLUSH_EVENT, restart);
     }
-    mark_flush_confirmed();
-    if restart.unwrap_or(false) {
-        mark_restart_pending();
+}
+
+pub(crate) fn ask_install_gate<R: Runtime>(app: &AppHandle<R>) {
+    if crate::project_windows::emit_to_current(app, INSTALL_GATE_EVENT, ()).is_none() {
+        let _ = app.emit(INSTALL_GATE_EVENT, ());
     }
-    let install_gate_pending =
-        crate::latex_engine::install_in_progress() && !crate::latex_engine::quit_confirmed();
-    match resolve_quit_action(install_gate_pending) {
-        QuitAction::DeferToInstallGate => {
-            use tauri::Emitter;
-            let _ = app.emit("tinytex-quit-blocked", ());
-        }
+}
+
+pub(crate) fn finish_quit<R: Runtime>(app: &AppHandle<R>) {
+    match resolve_quit_action(install_gate_pending()) {
+        QuitAction::DeferToInstallGate => ask_install_gate(app),
         QuitAction::Restart => app.request_restart(),
         QuitAction::Exit => app.exit(0),
     }
 }
 
+pub(crate) fn request_quit<R: Runtime>(app: &AppHandle<R>, restart: bool) {
+    if update_installing(app) {
+        return;
+    }
+    if restart {
+        mark_restart_pending();
+    }
+    match decide_main_window_close(Instant::now(), install_gate_pending()) {
+        CloseDecision::Allow => finish_quit(app),
+        CloseDecision::AskPageToFlush => {
+            let windows = crate::project_windows::open_labels(app);
+            if windows.is_empty() {
+                mark_flush_confirmed();
+                finish_quit(app);
+            } else {
+                ask_windows(app, &windows, restart_pending());
+            }
+        }
+        CloseDecision::AskInstallGate => ask_install_gate(app),
+        CloseDecision::QuitUnanswered => {
+            let _ = crate::project::append_app_log(
+                "Quitting without a save flush: a window did not answer the quit request"
+                    .to_string(),
+            );
+            finish_quit(app);
+        }
+    }
+}
+
+pub(crate) fn on_window_gone<R: Runtime>(app: &AppHandle<R>, window: &str) {
+    if window_gone(window) && !flush_confirmed() {
+        mark_flush_confirmed();
+        finish_quit(app);
+    }
+}
+
+#[tauri::command]
+pub fn confirm_quit_flush<R: Runtime>(
+    app: AppHandle<R>,
+    webview: tauri::Webview<R>,
+    restart: Option<bool>,
+) {
+    if update_installing(&app) {
+        return;
+    }
+    if restart.unwrap_or(false) {
+        mark_restart_pending();
+    }
+    let window = crate::caller::own_window_label(&webview).unwrap_or_default();
+    let open = crate::project_windows::open_labels(&app);
+    match record_answer(&window, &open, Instant::now()) {
+        Answer::Waiting => return,
+        Answer::AskOthers(others) => {
+            for other in others {
+                let _ = app.emit_to(other.as_str(), QUIT_FLUSH_EVENT, restart_pending());
+            }
+            return;
+        }
+        Answer::Done => {}
+    }
+    mark_flush_confirmed();
+    finish_quit(&app);
+}
+
 #[tauri::command]
 pub fn cancel_quit_flush() {
     clear_flush_confirmed();
+}
+
+#[tauri::command]
+pub fn request_app_quit<R: Runtime>(app: AppHandle<R>, restart: Option<bool>) {
+    request_quit(&app, restart.unwrap_or(false));
+}
+
+#[tauri::command]
+pub async fn confirm_window_close<R: Runtime>(
+    app: AppHandle<R>,
+    webview: tauri::Webview<R>,
+) -> Result<(), String> {
+    use tauri::Manager;
+    let Some(window) = crate::project_windows::project_window_label(&webview) else {
+        return Ok(());
+    };
+    mark_window_close_confirmed(&window);
+    if let Some(handle) = app.get_window(&window) {
+        handle.close().map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn cancel_window_close<R: Runtime>(webview: tauri::Webview<R>) {
+    if let Some(window) = crate::project_windows::project_window_label(&webview) {
+        clear_window_close(&window);
+    }
 }
 
 pub const BACKGROUND_DOWNLOAD_GRACE: Duration = Duration::from_secs(2);
@@ -335,6 +550,140 @@ mod tests {
             !restart_pending(),
             "staying in the app must clear the restart intent with the flush confirmation"
         );
+    }
+
+    fn labels(names: &[&str]) -> Vec<String> {
+        names.iter().map(|name| (*name).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_quit_waits_for_every_window_to_answer() {
+        let _lock = test_lock().blocking_lock();
+        let now = fresh_gate();
+        let open = labels(&["main", "project-2", "project-3"]);
+        expect_answers(&open);
+
+        assert_eq!(record_answer("project-2", &open, now), Answer::Waiting);
+        assert_eq!(record_answer("main", &open, now), Answer::Waiting);
+        assert_eq!(record_answer("project-3", &open, now), Answer::Done);
+        clear_flush_confirmed();
+    }
+
+    #[test]
+    fn a_window_that_closes_while_the_quit_waits_no_longer_holds_it_up() {
+        let _lock = test_lock().blocking_lock();
+        let now = fresh_gate();
+        expect_answers(&labels(&["main", "project-2"]));
+
+        assert_eq!(
+            record_answer("main", &labels(&["main", "project-2"]), now),
+            Answer::Waiting
+        );
+        assert!(window_gone("project-2"));
+        clear_flush_confirmed();
+
+        expect_answers(&labels(&["main", "project-2"]));
+        assert_eq!(record_answer("main", &labels(&["main"]), now), Answer::Done);
+        clear_flush_confirmed();
+    }
+
+    #[test]
+    fn an_answer_with_no_quit_asked_asks_the_other_windows() {
+        let _lock = test_lock().blocking_lock();
+        let now = fresh_gate();
+        let open = labels(&["main", "project-2"]);
+
+        assert_eq!(
+            record_answer("main", &open, now),
+            Answer::AskOthers(labels(&["project-2"]))
+        );
+        assert_eq!(record_answer("project-2", &open, now), Answer::Done);
+        clear_flush_confirmed();
+
+        assert_eq!(record_answer("main", &labels(&["main"]), now), Answer::Done);
+        clear_flush_confirmed();
+    }
+
+    #[test]
+    fn staying_in_one_window_cancels_the_whole_quit() {
+        let _lock = test_lock().blocking_lock();
+        let now = fresh_gate();
+        let open = labels(&["main", "project-2"]);
+        expect_answers(&open);
+        record_answer("main", &open, now);
+
+        cancel_quit_flush();
+
+        assert_eq!(
+            record_answer("project-2", &open, now),
+            Answer::AskOthers(labels(&["main"])),
+            "a later answer starts a fresh round instead of finishing the cancelled one"
+        );
+        clear_flush_confirmed();
+    }
+
+    #[test]
+    fn closing_one_window_asks_that_page_once_then_closes_it_after_it_answers() {
+        let _lock = test_lock().blocking_lock();
+        let start = fresh_gate();
+        clear_window_close("project-2");
+
+        assert_eq!(
+            decide_window_close("project-2", start),
+            WindowClose::AskPageToFlush
+        );
+        assert_eq!(
+            decide_window_close("project-2", start + Duration::from_secs(1)),
+            WindowClose::AskPageToFlush
+        );
+        mark_window_close_confirmed("project-2");
+        assert_eq!(
+            decide_window_close("project-2", start + Duration::from_secs(2)),
+            WindowClose::Allow
+        );
+        assert_eq!(
+            decide_window_close("project-2", start + Duration::from_secs(3)),
+            WindowClose::AskPageToFlush,
+            "a confirmation is used up by the close it was for"
+        );
+        clear_window_close("project-2");
+        assert!(
+            !flush_confirmed(),
+            "closing one window never confirms a quit"
+        );
+    }
+
+    #[test]
+    fn a_window_whose_page_never_answers_closes_on_a_later_try() {
+        let _lock = test_lock().blocking_lock();
+        let start = fresh_gate();
+        clear_window_close("project-3");
+        decide_window_close("project-3", start);
+
+        assert_eq!(
+            decide_window_close("project-3", start + ANSWER_GRACE),
+            WindowClose::CloseUnanswered
+        );
+        assert_eq!(
+            decide_window_close("project-3", start + ANSWER_GRACE + REQUEST_EXPIRY),
+            WindowClose::AskPageToFlush
+        );
+        clear_window_close("project-3");
+    }
+
+    #[test]
+    fn a_cancelled_close_asks_again_next_time() {
+        let _lock = test_lock().blocking_lock();
+        let start = fresh_gate();
+        clear_window_close("project-4");
+        decide_window_close("project-4", start);
+        clear_window_close("project-4");
+
+        assert_eq!(
+            decide_window_close("project-4", start + ANSWER_GRACE * 2),
+            WindowClose::AskPageToFlush
+        );
+        clear_window_close("project-4");
     }
 
     #[test]

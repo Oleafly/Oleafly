@@ -27,6 +27,7 @@ mod checkpoint_backup;
 mod checkpoint_capture;
 mod checkpoint_publication;
 mod checkpoints;
+mod child_windows;
 mod chunked;
 mod citation;
 mod cloud;
@@ -111,6 +112,7 @@ mod project_manifest;
 mod project_rebind;
 mod project_recents;
 mod project_sources;
+mod project_windows;
 mod protocol;
 mod quick_capture;
 mod quit_gate;
@@ -206,17 +208,45 @@ where
     }
 }
 
+fn other_project_windows(window: &tauri::Window) -> usize {
+    use tauri::Manager;
+    project_windows::open_labels(window.app_handle())
+        .iter()
+        .filter(|label| label.as_str() != window.label())
+        .count()
+}
+
 fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     #[cfg(target_os = "macos")]
     webview_frame::on_window_event(window, event);
-    if window.label() == "main" {
+    if window.label() == project_windows::MAIN_WINDOW {
         window_placement::observe(window, event);
     }
+    let closed_project = match event {
+        tauri::WindowEvent::Destroyed => project_windows::project_of(window.label()),
+        _ => None,
+    };
+    project_windows::on_window_event(window, event);
     if let tauri::WindowEvent::Destroyed = event {
+        use tauri::Manager;
         folder_watch::release_window(window.label());
-        if window.label() == "main" {
-            use tauri::Manager;
-            quick_capture::close_window(window.app_handle());
+        if project_windows::is_project_window(window.label()) {
+            if let Some(project_id) = closed_project.filter(|_| other_project_windows(window) > 0) {
+                tauri::async_runtime::spawn(async move {
+                    let _ = typst_watch::typst_watch_stop(project_id.clone()).await;
+                    let _ = typst_sync::typst_sync_stop(Some(project_id)).await;
+                });
+            }
+            quit_gate::on_window_gone(window.app_handle(), window.label());
+            terminal::kill_window_sessions(window.label());
+            collab::live::release_window(window.label());
+            window
+                .state::<language_service::LanguageServiceState>()
+                .release_window(window.label());
+            child_windows::close_children(window.app_handle(), window.label());
+            if other_project_windows(window) == 0 {
+                quick_capture::close_window(window.app_handle());
+            }
         }
     }
     match event {
@@ -232,7 +262,23 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             api.prevent_close();
             return;
         }
-        if window.label() != "main" {
+        if !project_windows::is_project_window(window.label()) {
+            return;
+        }
+        if other_project_windows(window) > 0 {
+            match quit_gate::decide_window_close(window.label(), std::time::Instant::now()) {
+                quit_gate::WindowClose::Allow => {}
+                quit_gate::WindowClose::AskPageToFlush => {
+                    api.prevent_close();
+                    let _ = window.emit_to(window.label(), quit_gate::WINDOW_CLOSE_EVENT, ());
+                }
+                quit_gate::WindowClose::CloseUnanswered => {
+                    let _ = crate::project::append_app_log(format!(
+                        "Closing the {} window without a save flush: it did not answer the close request",
+                        window.label()
+                    ));
+                }
+            }
             return;
         }
         if quick_capture::keeps_running(window.app_handle()) {
@@ -246,11 +292,15 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             quit_gate::CloseDecision::Allow => {}
             quit_gate::CloseDecision::AskPageToFlush => {
                 api.prevent_close();
-                let _ = window.emit("quit-flush-requested", false);
+                quit_gate::ask_windows(
+                    window.app_handle(),
+                    &[window.label().to_owned()],
+                    quit_gate::restart_pending(),
+                );
             }
             quit_gate::CloseDecision::AskInstallGate => {
                 api.prevent_close();
-                let _ = window.emit("tinytex-quit-blocked", ());
+                let _ = window.emit_to(window.label(), quit_gate::INSTALL_GATE_EVENT, ());
             }
             quit_gate::CloseDecision::QuitUnanswered => {
                 api.prevent_close();
@@ -385,14 +435,20 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     }
     crate::stall_trace::mark_ui_thread();
     crate::stall_trace::start_watchdog();
+    project_windows::register_existing(app.handle(), project_windows::MAIN_WINDOW);
     prepare_main_window(app);
+    if restores_session(app) {
+        project_windows::restore_session(app.handle());
+    }
     #[cfg(feature = "e2e-testing")]
     {
         use tauri::Manager;
         app.add_capability(
             tauri::ipc::CapabilityBuilder::new("e2e-playwright")
                 .window("main")
+                .window("project-*")
                 .window("preview")
+                .window("preview-project-*")
                 .permission("playwright:default")
                 .permission("core:window:allow-set-size"),
         )?;
@@ -448,6 +504,22 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     Ok(())
+}
+
+fn restores_session(app: &tauri::App) -> bool {
+    use tauri::Manager;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if quick_capture::background_launch(&args) || quick_capture::requested_in(&args) {
+        return false;
+    }
+    if args
+        .iter()
+        .any(|arg| deep_link::is_deep_link_arg(arg) || collab::links::is_link(arg))
+    {
+        return false;
+    }
+    app.try_state::<open_request::OpenIntake>()
+        .is_none_or(|intake| intake.pending_for(project_windows::MAIN_WINDOW).is_empty())
 }
 
 #[cfg(feature = "e2e-testing")]
@@ -516,6 +588,7 @@ pub fn run() {
     }
     builder = with_open_intake(builder, open_intake)
         .on_page_load(|webview, payload| {
+            project_windows::on_page_load(webview, payload);
             terminal::on_page_load(webview, payload);
             folder_watch::on_page_load(webview, payload);
             deep_link::on_page_load(webview, payload);
@@ -1075,6 +1148,14 @@ pub fn run() {
             latex_engine::confirm_quit_during_install,
             quit_gate::confirm_quit_flush,
             quit_gate::cancel_quit_flush,
+            quit_gate::request_app_quit,
+            quit_gate::confirm_window_close,
+            quit_gate::cancel_window_close,
+            project_windows::window_claim_project,
+            project_windows::window_settle_project,
+            project_windows::window_take_launch,
+            project_windows::window_lead,
+            project_windows::window_open_new,
             tex_distro::tex_distributions,
             tex_distro::set_tex_distribution,
             tex_distro::set_custom_tex_folder,
@@ -1477,10 +1558,11 @@ pub fn run() {
                 ..
             } = event
             {
-                single_instance::reveal_main_window(app);
+                project_windows::reveal_current(app);
             }
             if let tauri::RunEvent::ExitRequested { .. } = event {
                 window_placement::settle(app);
+                project_windows::freeze();
             }
             if let tauri::RunEvent::Exit = event {
                 window_placement::flush();

@@ -116,6 +116,7 @@
   "projects": {
     "open": "Mở {{name}}",
     "openProject": "Mở dự án",
+    "openInNewWindow": "Mở trong cửa sổ mới",
     "openToRecover": "Mở để khôi phục",
     "openToRecoverNamed": "Mở để khôi phục {{name}}",
     "recoveryRequired": "Cần khôi phục",

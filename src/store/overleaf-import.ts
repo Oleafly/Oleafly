@@ -24,6 +24,7 @@ import {
 } from "@/lib/overleaf";
 import { readString, removeKey, writeString } from "@/lib/local-storage";
 import { logError } from "@/lib/log";
+import { followStorage } from "@/lib/storage-sync";
 import type { HomeProjectLayout } from "@/store/settings";
 import type { CollabUnsentProject } from "@oleafly/backend-port";
 
@@ -507,3 +508,5 @@ export const useOverleafImportStore = create<OverleafImportState>((set, get) => 
     }
   },
 }));
+
+followStorage([LAYOUT_KEY], () => useOverleafImportStore.setState({ layout: readLayout() }));

@@ -240,6 +240,14 @@
       "label": "Map openen…",
       "keywords": "openen map directory bestaand lokaal bestanden schijf"
     },
+    "openFolderNewWindow": {
+      "label": "Map openen in nieuw venster…",
+      "keywords": "map openen nieuw venster ander tweede project naast elkaar"
+    },
+    "newWindow": {
+      "label": "Nieuw venster",
+      "keywords": "nieuw venster ander tweede project naast elkaar"
+    },
     "underline": {
       "label": "Onderstrepen"
     },
@@ -870,6 +878,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Toch sluiten",
+      "descriptionClose": "{{reason}} Je niet-opgeslagen wijzigingen blijven open staan. Blijf om het probleem op te lossen, of sluit het venster toch en raak ze kwijt.",
       "descriptionQuit": "{{reason}} Je niet-opgeslagen wijzigingen blijven open staan. Blijf om het probleem op te lossen, of sluit toch af en raak ze kwijt.",
       "descriptionReload": "{{reason}} Je niet-opgeslagen wijzigingen blijven open staan. Blijf om het probleem op te lossen, of laad toch opnieuw en raak ze kwijt.",
       "descriptionRestart": "{{reason}} Je niet-opgeslagen wijzigingen blijven open staan. Blijf om het probleem op te lossen, of start toch opnieuw en raak ze kwijt.",

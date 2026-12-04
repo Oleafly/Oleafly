@@ -116,6 +116,7 @@
   "projects": {
     "open": "{{name}} 열기",
     "openProject": "프로젝트 열기",
+    "openInNewWindow": "새 창에서 열기",
     "openToRecover": "열어서 복구",
     "openToRecoverNamed": "{{name}}을(를) 열어서 복구",
     "recoveryRequired": "복구 필요",

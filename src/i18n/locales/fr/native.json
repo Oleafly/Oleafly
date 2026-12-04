@@ -20,7 +20,9 @@
     "view": "Affichage",
     "toggleTerminal": "Afficher ou masquer le terminal",
     "file": "Fichier",
+    "newWindow": "Nouvelle fenêtre",
     "openFolder": "Ouvrir un dossier…",
+    "openFolderNewWindow": "Ouvrir un dossier dans une nouvelle fenêtre…",
     "openRecent": "Ouvrir l'élément récent",
     "noRecent": "Aucun projet récent",
     "window": "Fenêtre",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Le menu Affichage est indisponible",
     "menuItemUnavailable": "L'élément de menu {{id}} est indisponible",
     "fullAccessDeclined": "L'accès complet n'a pas été activé.",
-    "approvalDialogClosed": "La boîte de dialogue d'autorisation native s'est fermée de façon inattendue."
+    "approvalDialogClosed": "La boîte de dialogue d'autorisation native s'est fermée de façon inattendue.",
+    "windowOpenFailed": "Oleafly n'a pas pu ouvrir de nouvelle fenêtre.",
+    "notProjectWindow": "Seule une fenêtre de projet peut faire cela."
   },
   "systemIntegration": {
     "openInOleafly": "Ouvrir dans Oleafly",

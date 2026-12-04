@@ -117,6 +117,7 @@
   "projects": {
     "open": "Åpne {{name}}",
     "openProject": "Åpne prosjektet",
+    "openInNewWindow": "Åpne i nytt vindu",
     "openToRecover": "Åpne for å gjenopprette",
     "openToRecoverNamed": "Åpne for å gjenopprette {{name}}",
     "recoveryRequired": "Må gjenopprettes",

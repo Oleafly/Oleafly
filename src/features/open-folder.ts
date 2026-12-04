@@ -1,4 +1,3 @@
-import { listen } from "@tauri-apps/api/event";
 import { i18n } from "@/i18n";
 import { activeChatRuns, WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
 import { decodeAppError, describeError } from "@/lib/app-error";
@@ -21,6 +20,8 @@ import {
   type ProjectInfo,
 } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
+import { windowOpenNew, windowTakeLaunch, type WindowLaunch } from "@/lib/tauri-windows";
+import { listenHere } from "@/lib/window-events";
 import { isMac, isWindows } from "@/lib/utils";
 import { useCompileStore } from "@/store/compile";
 import { onSaveBlockedSettled, useFilesStore, type SaveBlockedState } from "@/store/files";
@@ -41,6 +42,7 @@ export type OpenFolderOutcome =
 
 export const OPEN_REQUEST_EVENT = "open-request";
 export const OPEN_FOLDER_MENU_EVENT = "menu://open-folder";
+export const OPEN_FOLDER_NEW_WINDOW_MENU_EVENT = "menu://open-folder-new-window";
 export const OPEN_RECENT_MENU_EVENT = "menu://open-recent";
 const RECENT_MENU_LIMIT = 10;
 const PERMISSION_DENIED = "open_folder.permission_denied";
@@ -51,6 +53,7 @@ let draining: Promise<void> | null = null;
 let drainAgain = false;
 let session: number | null = null;
 let sessionStart: Promise<void> | null = null;
+let launchTaken: Promise<WindowLaunch | null> | null = null;
 
 interface RunningWork {
   compile: boolean;
@@ -61,6 +64,75 @@ export function prepareColdOpen(pending: readonly PendingOpenRequest[]): void {
   const newest = pending.at(-1);
   if (!newest) return;
   holdBootSplash(i18n.t(($) => $.shell.splash.opening, { name: newest.display_name }));
+}
+
+function launchName(launch: WindowLaunch): string {
+  if (launch.kind === "request") return launch.request.display_name;
+  return (
+    useFilesStore.getState().projects.find((project) => project.id === launch.projectId)?.name ??
+    launch.projectId
+  );
+}
+
+export function prepareWindowLaunch(): Promise<void> {
+  launchTaken ??= windowTakeLaunch().catch((error: unknown) => {
+    void logError("read what this window should open", error);
+    return null;
+  });
+  return launchTaken.then((launch) => {
+    if (launch) holdBootSplash(i18n.t(($) => $.shell.splash.opening, { name: launchName(launch) }));
+  });
+}
+
+async function runWindowLaunch(): Promise<void> {
+  const launch = await (launchTaken ?? Promise.resolve(null));
+  launchTaken = Promise.resolve(null);
+  if (!launch) return;
+  try {
+    if (launch.kind === "request") await openPendingRequest(launch.request);
+    else await useFilesStore.getState().openProject(launch.projectId);
+  } catch (error) {
+    void logError("open what this window was opened for", error);
+  } finally {
+    releaseBootSplash();
+  }
+}
+
+export async function openNewWindow(): Promise<void> {
+  try {
+    await windowOpenNew();
+  } catch (error) {
+    reportRefusal(error, null);
+  }
+}
+
+export async function openProjectInNewWindow(projectId: string): Promise<void> {
+  if (useFilesStore.getState().projectId === projectId) return;
+  try {
+    await windowOpenNew({ projectId });
+  } catch (error) {
+    const name = useFilesStore.getState().projects.find((project) => project.id === projectId)?.name;
+    reportRefusal(error, name ?? null);
+  }
+}
+
+export async function openFolderInNewWindow(): Promise<OpenFolderOutcome> {
+  if (useOpenFolderFlowStore.getState().opening) return "cancelled";
+  let picked: PendingOpenRequest | null;
+  try {
+    picked = await pickOpenFolder(null);
+  } catch (error) {
+    reportRefusal(error, null);
+    return "refused";
+  }
+  if (!picked) return "cancelled";
+  try {
+    const opened = await windowOpenNew({ request: picked.token, session });
+    return opened.focused ? "focused" : "opened";
+  } catch (error) {
+    reportRefusal(error, picked.display_name);
+    return "refused";
+  }
 }
 
 export async function openPendingRequest(request: PendingOpenRequest): Promise<OpenFolderOutcome> {
@@ -167,15 +239,18 @@ function startOpenSession(): Promise<void> {
 export async function startOpenRequestIntake(): Promise<() => void> {
   await startOpenSession();
   const stops = await Promise.all([
-    listen(OPEN_REQUEST_EVENT, () => void drainOpenRequests()),
-    listen(OPEN_FOLDER_MENU_EVENT, () => {
+    listenHere(OPEN_REQUEST_EVENT, () => void drainOpenRequests()),
+    listenHere(OPEN_FOLDER_MENU_EVENT, () => {
       if (!useTourStore.getState().activeTourId) void openFolderWithPicker();
     }),
-    listen<unknown>(OPEN_RECENT_MENU_EVENT, (event) => {
+    listenHere(OPEN_FOLDER_NEW_WINDOW_MENU_EVENT, () => {
+      if (!useTourStore.getState().activeTourId) void openFolderInNewWindow();
+    }),
+    listenHere<unknown>(OPEN_RECENT_MENU_EVENT, (event) => {
       if (typeof event.payload === "string") void openRecentProject(event.payload);
     }),
   ]);
-  void drainOpenRequests();
+  void runWindowLaunch().then(() => drainOpenRequests());
   return () => {
     for (const stop of stops) stop();
   };
