@@ -20,7 +20,9 @@
     "view": "Näytä",
     "toggleTerminal": "Näytä tai piilota pääte",
     "file": "Arkisto",
+    "newWindow": "Uusi ikkuna",
     "openFolder": "Avaa kansio…",
+    "openFolderNewWindow": "Avaa kansio uuteen ikkunaan…",
     "openRecent": "Avaa viimeaikainen",
     "noRecent": "Ei viimeaikaisia projekteja",
     "window": "Ikkuna",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Näytä-valikko ei ole käytettävissä",
     "menuItemUnavailable": "Valikkokohde {{id}} ei ole käytettävissä",
     "fullAccessDeclined": "Täyttä käyttöoikeutta ei otettu käyttöön.",
-    "approvalDialogClosed": "Järjestelmän hyväksyntäikkuna sulkeutui odottamatta."
+    "approvalDialogClosed": "Järjestelmän hyväksyntäikkuna sulkeutui odottamatta.",
+    "windowOpenFailed": "Oleafly ei voinut avata uutta ikkunaa.",
+    "notProjectWindow": "Tämä onnistuu vain projekti-ikkunassa."
   },
   "systemIntegration": {
     "openInOleafly": "Avaa sovelluksessa Oleafly",

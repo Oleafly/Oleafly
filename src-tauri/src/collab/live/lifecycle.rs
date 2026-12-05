@@ -11,6 +11,7 @@ use tokio::sync::mpsc;
 use tokio::sync::oneshot;
 
 use super::downloads::FigureHost;
+use super::holder::{make_room, note_started};
 use super::host::LiveHost;
 use super::live_disk::writer_loop;
 use super::payloads::{LiveInfo, RolePayload, StatusPayload};
@@ -36,9 +37,10 @@ pub async fn start(
     state: &CollabState,
     host: Arc<dyn LiveHost>,
     project_id: &str,
+    window: Option<&str>,
 ) -> Result<LiveInfo, CollabError> {
     let lifecycle = LIFECYCLE.lock().await;
-    start_locked(lifecycle, state, host, project_id).await
+    start_locked(lifecycle, state, host, project_id, window).await
 }
 
 async fn start_locked(
@@ -46,6 +48,7 @@ async fn start_locked(
     state: &CollabState,
     host: Arc<dyn LiveHost>,
     project_id: &str,
+    window: Option<&str>,
 ) -> Result<LiveInfo, CollabError> {
     if let Some(active) = active_for(project_id) {
         let role = lock(&active.live).role();
@@ -64,7 +67,7 @@ async fn start_locked(
             device_id: active.link.device_id.to_string(),
         });
     }
-    stop_any().await;
+    make_room(project_id, window).await?;
     let paths = state.paths()?.clone();
     let binding = load_binding(&paths, project_id)?.ok_or_else(not_live)?;
     let keys = state.keys().await?;
@@ -166,6 +169,7 @@ async fn start_locked(
     tauri::async_runtime::spawn(pump(Arc::downgrade(&active), events_rx, paths));
     active.kick();
     *guard(&ACTIVE) = Some(Live::Server(Arc::clone(&active)));
+    note_started(project_id, window);
     active
         .local
         .host
@@ -277,7 +281,7 @@ async fn start_if_idle(state: &CollabState, host: Arc<dyn LiveHost>, project_id:
     if guard(&ACTIVE).is_some() {
         return false;
     }
-    match start_locked(lifecycle, state, host, project_id).await {
+    match start_locked(lifecycle, state, host, project_id, None).await {
         Ok(_) => true,
         Err(error) => {
             let _ = crate::project::append_app_log(format!(

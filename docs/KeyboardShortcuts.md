@@ -31,6 +31,7 @@ Buttons and menu items also give their keys to screen readers through
 | Toggle PDF preview | Command-Option-P | Ctrl-Alt-P |
 | Toggle Zen mode | Ctrl-Command-Shift-F | Shift-F11 |
 | Open folder | Command-Shift-O | Ctrl-Shift-O |
+| New window | Command-Shift-N | Ctrl-Shift-N |
 | Open settings | Command-, | Ctrl-, |
 | Zoom in | Command-= | Ctrl-= |
 | Zoom out | Command-- | Ctrl-- |
@@ -236,7 +237,7 @@ lists them in a Notes tab and can rebind them. See [Notes](Notes.md).
 | Notes: local graph | Command-Option-G | Ctrl-Shift-M |
 | Notes: outline | Command-Option-O | Ctrl-Shift-Q |
 | Notes: ask agent | Command-J | Ctrl-J |
-| Notes: new note | Command-Option-N | Ctrl-Shift-N |
+| Notes: new note | Command-Option-N | Ctrl-N |
 | Notes: search notes | Command-Option-F | Ctrl-Shift-A |
 | Notes: bookmark note | Command-Option-B | Ctrl-Shift-Y |
 | Notes: copy link to note | Command-Option-L | Ctrl-Shift-X |
@@ -246,11 +247,12 @@ lists them in a Notes tab and can rebind them. See [Notes](Notes.md).
 | Notes: back | Command-[ | Alt-Left |
 | Notes: forward | Command-] | Alt-Right |
 
-On Windows and Linux, local graph, outline, new note, search, bookmark, copy
-link and note info use Ctrl-Shift where macOS uses Command-Option, not
-Ctrl-Alt. Windows treats Ctrl-Alt as AltGr, which types characters like ł or {
-on many European layouts. Some Linux desktops also take Ctrl-Alt keys for
-themselves: Ctrl-Alt-L locks the screen on KDE, XFCE, Cinnamon and MATE.
+On Windows and Linux, local graph, outline, search, bookmark, copy link and
+note info use Ctrl-Shift where macOS uses Command-Option, not Ctrl-Alt. New
+note is Ctrl-N there, because Ctrl-Shift-N opens a new window. Windows treats
+Ctrl-Alt as AltGr, which types characters like ł or { on many European
+layouts. Some Linux desktops also take Ctrl-Alt keys for themselves:
+Ctrl-Alt-L locks the screen on KDE, XFCE, Cinnamon and MATE.
 
 Bookmark, copy link and note info act on the note you are working in. Note info
 opens or closes the Info panel, or folds the properties under the title when

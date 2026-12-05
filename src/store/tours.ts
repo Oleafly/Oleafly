@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { followPersistedStore } from "@/lib/storage-sync";
 import {
   AVAILABLE_TOUR_IDS,
   isTourAvailable,
@@ -314,12 +315,7 @@ export function createTourState(primary: SyncStateStorage = browserStorage()) {
         version: TOUR_SCHEMA_VERSION,
         storage: createJSONStorage(() => storage),
         migrate: (state) => migrateTourState(state),
-        merge: (stored, current) => ({
-          ...current,
-          ...migrateTourState(stored),
-          activeTourId: null,
-          activeStepIndex: 0,
-        }),
+        merge: (stored, current) => ({ ...current, ...migrateTourState(stored) }),
         partialize: (state) => terminalOnly(state),
       },
     ),
@@ -327,3 +323,5 @@ export function createTourState(primary: SyncStateStorage = browserStorage()) {
 }
 
 export const useTourStore = createTourState();
+
+followPersistedStore(useTourStore);

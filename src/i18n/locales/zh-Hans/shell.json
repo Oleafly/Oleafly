@@ -239,6 +239,14 @@
       "label": "打开文件夹…",
       "keywords": "打开 文件夹 目录 现有 本地 文件 磁盘"
     },
+    "openFolderNewWindow": {
+      "label": "在新窗口中打开文件夹…",
+      "keywords": "打开 文件夹 新窗口 另一个 第二个 项目 并排"
+    },
+    "newWindow": {
+      "label": "新建窗口",
+      "keywords": "新建 窗口 另一个 第二个 项目 并排"
+    },
     "underline": {
       "label": "下划线"
     },
@@ -883,6 +891,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "仍然关闭",
+      "descriptionClose": "{{reason}} 未保存的更改仍处于打开状态。你可以留下修复问题，或仍然关闭窗口并丢失这些更改。",
       "descriptionQuit": "{{reason}} 未保存的更改仍处于打开状态。你可以留下修复问题，或仍然退出并丢失这些更改。",
       "descriptionReload": "{{reason}} 未保存的更改仍处于打开状态。你可以留下修复问题，或仍然重新加载并丢失这些更改。",
       "descriptionRestart": "{{reason}} 未保存的更改仍处于打开状态。你可以留下修复问题，或仍然重启并丢失这些更改。",

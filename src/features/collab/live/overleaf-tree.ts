@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { logError } from "@/lib/log";
 import { onOverleafLiveTree, type OverleafTreeNotice, overleafLiveDelete } from "@/lib/overleaf-live";
+import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { treeNoticed, withPaths } from "./file-notices";
 import { noteLinked, noteStoredAsFiles } from "./live-store";
@@ -57,6 +58,7 @@ export function receiveOverleafTree(notice: OverleafTreeNotice): void {
     treeNoticed(notice.projectId, notice.kind, notice.paths);
     return;
   }
+  if (useFilesStore.getState().projectId !== notice.projectId) return;
   const policy = useSettingsStore.getState().overleafDeletes;
   if (policy !== "ask") {
     overleafLiveDelete(notice.projectId, notice.paths, policy === "always").catch((error: unknown) => {

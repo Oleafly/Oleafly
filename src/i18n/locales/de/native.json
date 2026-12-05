@@ -20,7 +20,9 @@
     "view": "Ansicht",
     "toggleTerminal": "Terminal ein- oder ausblenden",
     "file": "Datei",
+    "newWindow": "Neues Fenster",
     "openFolder": "Ordner öffnen…",
+    "openFolderNewWindow": "Ordner in neuem Fenster öffnen…",
     "openRecent": "Zuletzt geöffnet",
     "noRecent": "Keine zuletzt geöffneten Projekte",
     "window": "Fenster",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Das Menü Ansicht ist nicht verfügbar",
     "menuItemUnavailable": "Der Menüeintrag {{id}} ist nicht verfügbar",
     "fullAccessDeclined": "Der Vollzugriff wurde nicht aktiviert.",
-    "approvalDialogClosed": "Der native Bestätigungsdialog wurde unerwartet geschlossen."
+    "approvalDialogClosed": "Der native Bestätigungsdialog wurde unerwartet geschlossen.",
+    "windowOpenFailed": "Oleafly konnte kein neues Fenster öffnen.",
+    "notProjectWindow": "Das geht nur in einem Projektfenster."
   },
   "systemIntegration": {
     "openInOleafly": "In Oleafly öffnen",

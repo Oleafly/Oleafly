@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
-import { useTauriEvent } from "@/hooks/use-tauri-event";
+import { useWindowEvent } from "@/hooks/use-tauri-event";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { installPhaseLabel, useEngineStore } from "@/store/engine";
@@ -26,7 +26,7 @@ export function TinytexGuards() {
 
   const native = isTauri();
   useEffect(() => (native ? claimInstallQuitRequests() : undefined), [native]);
-  useTauriEvent(
+  useWindowEvent(
     INSTALL_QUIT_BLOCKED,
     () => {
       setQuitAsked(true);

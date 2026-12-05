@@ -475,9 +475,55 @@ fn terminal_sessions_require_the_creating_window_and_project() {
     assert!(registry.get(&id, &owner).is_ok());
     assert!(registry.remove(&id, &owner).unwrap().is_some());
     assert_eq!(
-        command_owner("preview", "project-a").err().as_deref(),
-        Some("terminal is unavailable from this window")
+        command_owner("project-2", "project-a"),
+        Ok(SessionOwner::new("project-2", "project-a"))
     );
+    for label in ["preview", "project-x", ""] {
+        assert_eq!(
+            command_owner(label, "project-a").err().as_deref(),
+            Some("terminal is unavailable from this window")
+        );
+    }
+}
+
+#[test]
+fn a_reload_stops_only_the_reloading_project_window_shells() {
+    let app = tauri::test::mock_builder()
+        .build(tauri::test::mock_context(tauri::test::noop_assets()))
+        .unwrap();
+    let window = |label: &str| -> tauri::Webview<tauri::test::MockRuntime> {
+        tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+            .build()
+            .unwrap()
+            .as_ref()
+            .clone()
+    };
+    let reloading = window("project-7");
+    let staying = window("project-8");
+    let pane = staying
+        .window()
+        .add_child(
+            tauri::webview::WebviewBuilder::new("terminal-reload-pane", Default::default()),
+            tauri::LogicalPosition::new(0, 0),
+            tauri::LogicalSize::new(400, 600),
+        )
+        .unwrap();
+    let generation = |label: &str| {
+        SESSIONS
+            .lock()
+            .unwrap()
+            .get_or_insert_with(SessionRegistry::default)
+            .generation(label)
+    };
+    let before = (generation("project-7"), generation("project-8"));
+
+    reloaded(&pane);
+    reloaded(&window("preview"));
+    assert_eq!((generation("project-7"), generation("project-8")), before);
+
+    reloaded(&reloading);
+    assert_ne!(generation("project-7"), before.0);
+    assert_eq!(generation("project-8"), before.1);
 }
 
 #[cfg(unix)]

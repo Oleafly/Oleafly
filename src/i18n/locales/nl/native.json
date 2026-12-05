@@ -20,7 +20,9 @@
     "view": "Beeld",
     "toggleTerminal": "Terminal tonen of verbergen",
     "file": "Archief",
+    "newWindow": "Nieuw venster",
     "openFolder": "Map openen…",
+    "openFolderNewWindow": "Map openen in nieuw venster…",
     "openRecent": "Open recent",
     "noRecent": "Geen recente projecten",
     "window": "Venster",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Het menu Beeld is niet beschikbaar",
     "menuItemUnavailable": "Menu-item {{id}} is niet beschikbaar",
     "fullAccessDeclined": "Volledige toegang is niet ingeschakeld.",
-    "approvalDialogClosed": "Het systeemvenster voor goedkeuring is onverwacht gesloten."
+    "approvalDialogClosed": "Het systeemvenster voor goedkeuring is onverwacht gesloten.",
+    "windowOpenFailed": "Oleafly kon geen nieuw venster openen.",
+    "notProjectWindow": "Dit kan alleen in een projectvenster."
   },
   "systemIntegration": {
     "openInOleafly": "Openen in Oleafly",

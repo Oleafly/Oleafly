@@ -20,7 +20,9 @@
     "view": "보기",
     "toggleTerminal": "터미널 전환",
     "file": "파일",
+    "newWindow": "새 창",
     "openFolder": "폴더 열기…",
+    "openFolderNewWindow": "새 창에서 폴더 열기…",
     "openRecent": "최근 항목 열기",
     "noRecent": "최근 프로젝트 없음",
     "window": "창",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "보기 메뉴를 사용할 수 없습니다",
     "menuItemUnavailable": "메뉴 항목 {{id}}을(를) 사용할 수 없습니다",
     "fullAccessDeclined": "전체 접근 권한이 활성화되지 않았습니다.",
-    "approvalDialogClosed": "네이티브 승인 대화 상자가 예기치 않게 닫혔습니다."
+    "approvalDialogClosed": "네이티브 승인 대화 상자가 예기치 않게 닫혔습니다.",
+    "windowOpenFailed": "Oleafly가 새 창을 열지 못했습니다.",
+    "notProjectWindow": "프로젝트 창에서만 할 수 있습니다."
   },
   "systemIntegration": {
     "openInOleafly": "Oleafly에서 열기",

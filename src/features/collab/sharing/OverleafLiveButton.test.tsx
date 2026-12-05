@@ -208,13 +208,19 @@ describe("OverleafLiveButton", () => {
     },
   );
 
-  it("offers to go live again after a start stopped with an error", async () => {
+  it("offers to go live again after a start was refused, and names the refusal", async () => {
     const goLiveAgain = vi.fn();
     show({ status: { state: "ended", reason: "failed" }, ended: "failed", refused: "live_elsewhere", goLiveAgain });
     const user = await openMenu();
-    expect(screen.getByTestId("overleaf-live-status").textContent).toBe(enCollab.sync.failed);
+    expect(screen.getByTestId("overleaf-live-status").textContent).toBe(enCollab.sync.refused);
     await user.click(screen.getByRole("menuitem", { name: enCollab.activity.goLiveAgain }));
     expect(goLiveAgain).toHaveBeenCalledOnce();
+  });
+
+  it("says syncing stopped after an error when nothing refused the start", async () => {
+    show({ status: { state: "ended", reason: "failed" }, ended: "failed", refused: null });
+    await openMenu();
+    expect(screen.getByTestId("overleaf-live-status").textContent).toBe(enCollab.sync.failed);
   });
 
   it("ticks once a second only while it counts down to the next try", async () => {

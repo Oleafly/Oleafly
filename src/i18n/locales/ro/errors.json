@@ -8,6 +8,7 @@
     "folder_unavailable": "Nu s-a putut rezerva un folder nou pentru proiect.",
     "not_found": "Acest proiect nu mai este în biblioteca ta.",
     "not_recyclable": "Acest proiect nu poate fi mutat în Coșul de reciclare.",
+    "open_in_another_window": "Acest proiect este deschis în altă fereastră Oleafly. Închide-l mai întâi acolo, apoi încearcă din nou.",
     "linked_missing": "Oleafly nu găsește folderul {{folder}}. Poate a fost mutat sau șters ori se află pe o unitate care nu este conectată.",
     "linked_replaced": "Folderul {{folder}} nu este cel pe care Oleafly l-a deschis anterior. Deschide-l din nou pentru a continua.",
     "linked_permission_denied": "Oleafly nu are permisiunea de a deschide folderul {{folder}}.",
@@ -350,7 +351,7 @@
       "unknown_agent": "Oleafly nu cunoaște acest agent.",
       "declined": "Programul nu a fost schimbat.",
       "check_running": "Un test pentru acest agent rulează deja.",
-      "main_window": "Schimbă programele agenților din fereastra principală."
+      "main_window": "Schimbă programele agenților dintr-o fereastră de proiect."
     },
     "start": {
       "cancelled": "Pornirea a fost anulată.",
@@ -609,7 +610,7 @@
     "pdf_too_large": "Acest PDF depășește limita de 256 MB a Mathpix.",
     "timed_out": "Mathpix nu a terminat acest PDF în 30 de minute. Încearcă cu mai puține pagini.",
     "cancelled": "Conversia Mathpix a fost oprită.",
-    "wrong_window": "Mathpix poate fi folosit doar din fereastra principală Oleafly.",
+    "wrong_window": "Mathpix poate fi folosit doar dintr-o fereastră de proiect.",
     "pdf_too_large_ipc": "Acest computer poate trimite la Mathpix PDF-uri de cel mult 16 MB. Împarte PDF-ul și încearcă din nou."
   },
   "mcp": {
@@ -629,7 +630,7 @@
     "not_bounded": "Cua Driver nu a pornit cu limitele Oleafly, așa că Oleafly l-a oprit.",
     "needs_permissions": "Cua Driver așteaptă permisiunile macOS. Activează Accesibilitatea și Înregistrarea ecranului pentru CuaDriver în Configurări sistem, apoi încearcă din nou.",
     "task_unattended": "Sarcinile care rulează programat sau după ce se închide Oleafly nu pot folosi aplicații desktop.",
-    "main_window": "Schimbă setările pentru Computer Use din fereastra principală."
+    "main_window": "Schimbă setările pentru Computer Use dintr-o fereastră de proiect."
   },
   "notes": {
     "typst_empty": "Acest bloc Typst este gol.",

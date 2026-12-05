@@ -20,7 +20,9 @@
     "view": "Ver",
     "toggleTerminal": "Alternar terminal",
     "file": "Archivo",
+    "newWindow": "Nueva ventana",
     "openFolder": "Abrir carpeta…",
+    "openFolderNewWindow": "Abrir carpeta en una ventana nueva…",
     "openRecent": "Abrir recientes",
     "noRecent": "No hay proyectos recientes",
     "window": "Ventana",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "El menú Ver no está disponible",
     "menuItemUnavailable": "El elemento de menú {{id}} no está disponible",
     "fullAccessDeclined": "No se activó el acceso completo.",
-    "approvalDialogClosed": "El diálogo nativo de aprobación se cerró de forma inesperada."
+    "approvalDialogClosed": "El diálogo nativo de aprobación se cerró de forma inesperada.",
+    "windowOpenFailed": "Oleafly no pudo abrir una ventana nueva.",
+    "notProjectWindow": "Solo una ventana de proyecto puede hacer esto."
   },
   "systemIntegration": {
     "openInOleafly": "Abrir en Oleafly",

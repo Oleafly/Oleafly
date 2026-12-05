@@ -1,9 +1,22 @@
 import { test, expect } from "../fixtures";
-import { openProject, openRailTab } from "../helpers";
+import { openProject, openRailTab, type Page } from "../helpers";
+
+async function withoutAProvider(page: Page) {
+  const cleared = await page.evaluate<boolean>(
+    `import("/src/lib/tauri.ts").then(async ({ getConfig, setConfig }) => {
+      const next = { ...(await getConfig()), ai_provider: "", ai_model: "", ai_keys: {} };
+      await setConfig(next);
+      window.dispatchEvent(new CustomEvent("oleafly:ai-config-changed", { detail: next }));
+      return true;
+    })`,
+  );
+  expect(cleared).toBe(true);
+}
 
 test("connect-a-provider leads to Settings -> AI", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await withoutAProvider(tauriPage);
   await openRailTab(tauriPage, "Research Assistant");
   await expect(tauriPage.getByText("Connect an AI provider")).toBeVisible();
   await expect(tauriPage.locator('[data-panel][id="assistant"]')).toBeVisible();
@@ -16,6 +29,7 @@ test("connect-a-provider leads to Settings -> AI", async ({ tauriPage }) => {
 test("keyless panel offers the Ollama path into settings", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await withoutAProvider(tauriPage);
   await openRailTab(tauriPage, "Research Assistant");
   await expect(tauriPage.getByText("Run a local model with Ollama")).toBeVisible();
   await tauriPage.getByText("Run a local model with Ollama").click();
@@ -28,6 +42,7 @@ test("a stale provider preference does not recommend or expand that provider", a
 }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await withoutAProvider(tauriPage);
 
   const configured = await tauriPage.evaluate<boolean>(
     `window.__aiConnect?.("zai", "", "glm-4.5") ?? false`,

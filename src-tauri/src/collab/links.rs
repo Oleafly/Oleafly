@@ -85,8 +85,10 @@ pub fn take() -> Vec<String> {
 
 pub fn arrive<R: Runtime>(app: &AppHandle<R>, links: Vec<String>) {
     if remember(links) {
-        crate::single_instance::reveal_main_window(app);
-        let _ = app.emit(OPEN_LINK_EVENT, ());
+        crate::project_windows::reveal_current(app);
+        if crate::project_windows::emit_to_current(app, OPEN_LINK_EVENT, ()).is_none() {
+            let _ = app.emit(OPEN_LINK_EVENT, ());
+        }
     }
 }
 

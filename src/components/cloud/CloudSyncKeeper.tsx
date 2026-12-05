@@ -10,6 +10,7 @@ import {
 import { CloudSettingsChoiceDialog } from "@/components/cloud/CloudSettingsChoiceDialog";
 import { useCloudBackupSchedule } from "@/components/cloud/use-cloud-backup-schedule";
 import { useTauriEvent } from "@/hooks/use-tauri-event";
+import { useLeadWindow } from "@/lib/lead-window";
 import { loadNamespace } from "@/i18n";
 import { useCatalogUpdates } from "@/i18n/use-catalog-updates";
 import { CLOUD_PROGRESS_EVENT, cloudWaitForChanges, type CloudProgress } from "@/lib/cloud";
@@ -87,7 +88,8 @@ export default function CloudSyncKeeper() {
   const active = useCloudStore((s) => s.status === "connected" && s.state?.enabled === true);
   const noteProgress = useCloudStore((s) => s.noteProgress);
   const attention = useCloudAttention();
-  useCloudBackupSchedule();
+  const lead = useLeadWindow();
+  useCloudBackupSchedule(lead);
   const mountedAt = useRef(Date.now());
   const lastRoundAt = useRef<number | null>(null);
 
@@ -105,7 +107,7 @@ export default function CloudSyncKeeper() {
   );
 
   useEffect(() => {
-    if (!active || !auto) return;
+    if (!active || !auto || !lead) return;
     let timer: number | undefined;
     let pause: number | undefined;
     let wake: (() => void) | null = null;
@@ -231,10 +233,10 @@ export default function CloudSyncKeeper() {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("online", onOnline);
     };
-  }, [active, auto]);
+  }, [active, auto, lead]);
 
   useEffect(() => {
-    if (!active || !auto) return;
+    if (!active || !auto || !lead) return;
     let debounce: number | undefined;
     const onChange = () => {
       if (useCloudStore.getState().applyingSettings) return;
@@ -251,7 +253,7 @@ export default function CloudSyncKeeper() {
       stopWatching();
       for (const name of SETTINGS_EVENTS) window.removeEventListener(name, onChange);
     };
-  }, [active, auto]);
+  }, [active, auto, lead]);
 
   return (
     <>

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { DocumentEngineDescriptor } from "@oleafly/backend-port";
+import { followStorage } from "@/lib/storage-sync";
 
 const STORAGE_KEY = "oleafly.typstVariants";
 
@@ -44,6 +45,8 @@ export const useTypstVariantStore = create<TypstVariantState>((set, get) => ({
     set({ selections: next });
   },
 }));
+
+followStorage([STORAGE_KEY], () => useTypstVariantStore.setState({ selections: readSelections() }));
 
 export function activeTypstVariant(
   projectId: string | null,

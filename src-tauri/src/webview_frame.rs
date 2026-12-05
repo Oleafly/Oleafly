@@ -1,4 +1,4 @@
-//! Keeps the webview of Oleafly's own windows (main, preview, update) the
+//! Keeps the webview of Oleafly's own windows (project, preview, update) the
 //! size of its window on macOS (issue #169).
 //!
 //! The `unstable` Tauri feature makes every window's webview a child view.
@@ -17,8 +17,6 @@
 //! and resize events check the frame, put it back if it drifted, and write a
 //! line to app.log when they do.
 
-const FILLING_WINDOWS: [&str; 5] = ["main", "preview", "update", "presentation", "presenter"];
-
 const ADMIN_CONSOLE_PREFIX: &str = "admin-console-";
 
 const TOLERANCE_POINTS: f64 = 0.5;
@@ -33,7 +31,9 @@ pub(crate) struct Frame {
 }
 
 pub(crate) fn fills_window(label: &str) -> bool {
-    FILLING_WINDOWS.contains(&label)
+    label == "update"
+        || crate::project_windows::is_project_window(label)
+        || crate::child_windows::ChildWindow::of(label).is_some()
         || label
             .strip_prefix(ADMIN_CONSOLE_PREFIX)
             .is_some_and(|server| !server.is_empty())
@@ -388,10 +388,14 @@ mod tests {
     fn only_oleafly_single_webview_windows_are_filled() {
         for label in [
             "main",
+            "project-2",
             "preview",
+            "preview-project-2",
             "update",
             "presentation",
+            "presentation-project-3",
             "presenter",
+            "presenter-project-3",
             "admin-console-0192f0c4-7c00-7000-8000-000000000000",
         ] {
             assert!(fills_window(label), "{label}");
@@ -401,6 +405,9 @@ mod tests {
             "oleafly-browser-chrome-1",
             "oleafly-browser-pane-1",
             "Main",
+            "project-x",
+            "preview-project-x",
+            "preview-main",
             "admin-console",
             "",
         ] {

@@ -20,7 +20,9 @@
     "view": "Widok",
     "toggleTerminal": "Przełącz terminal",
     "file": "Plik",
+    "newWindow": "Nowe okno",
     "openFolder": "Otwórz folder…",
+    "openFolderNewWindow": "Otwórz folder w nowym oknie…",
     "openRecent": "Otwórz ostatnie",
     "noRecent": "Brak ostatnich projektów",
     "window": "Okno",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Menu Widok jest niedostępne",
     "menuItemUnavailable": "Element menu {{id}} jest niedostępny",
     "fullAccessDeclined": "Pełny dostęp nie został włączony.",
-    "approvalDialogClosed": "Natywne okno zatwierdzania zostało nieoczekiwanie zamknięte."
+    "approvalDialogClosed": "Natywne okno zatwierdzania zostało nieoczekiwanie zamknięte.",
+    "windowOpenFailed": "Oleafly nie może otworzyć nowego okna.",
+    "notProjectWindow": "Tylko okno projektu może to zrobić."
   },
   "systemIntegration": {
     "openInOleafly": "Otwórz w Oleafly",

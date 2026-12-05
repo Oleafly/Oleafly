@@ -240,6 +240,14 @@
       "label": "Avaa kansio…",
       "keywords": "avaa kansio hakemisto olemassa oleva paikallinen tiedostot levy open folder directory existing local files disk"
     },
+    "openFolderNewWindow": {
+      "label": "Avaa kansio uuteen ikkunaan…",
+      "keywords": "avaa kansio uusi ikkuna toinen projekti rinnakkain"
+    },
+    "newWindow": {
+      "label": "Uusi ikkuna",
+      "keywords": "uusi ikkuna toinen projekti rinnakkain"
+    },
     "underline": {
       "label": "Alleviivaus"
     },
@@ -885,6 +893,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Sulje silti",
+      "descriptionClose": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai sulje ikkuna silti ja menetä muutokset.",
       "descriptionQuit": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai lopeta silti ja menetä ne.",
       "descriptionReload": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai lataa silti uudelleen ja menetä ne.",
       "descriptionRestart": "{{reason}} Tallentamattomat muutokset pidetään avoinna. Jää korjaamaan ongelma tai käynnistä silti uudelleen ja menetä ne.",

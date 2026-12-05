@@ -20,7 +20,9 @@
     "view": "Visa",
     "toggleTerminal": "Visa eller dölj terminalen",
     "file": "Arkiv",
+    "newWindow": "Nytt fönster",
     "openFolder": "Öppna mapp…",
+    "openFolderNewWindow": "Öppna mapp i nytt fönster…",
     "openRecent": "Öppna senaste",
     "noRecent": "Inga senaste projekt",
     "window": "Fönster",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Menyn Visa är inte tillgänglig",
     "menuItemUnavailable": "Menyalternativet {{id}} är inte tillgängligt",
     "fullAccessDeclined": "Fullständig åtkomst aktiverades inte.",
-    "approvalDialogClosed": "Systemets godkännandedialog stängdes oväntat."
+    "approvalDialogClosed": "Systemets godkännandedialog stängdes oväntat.",
+    "windowOpenFailed": "Oleafly kunde inte öppna ett nytt fönster.",
+    "notProjectWindow": "Bara ett projektfönster kan göra det här."
   },
   "systemIntegration": {
     "openInOleafly": "Öppna i Oleafly",

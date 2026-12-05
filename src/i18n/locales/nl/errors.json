@@ -8,6 +8,7 @@
     "folder_unavailable": "Kon geen nieuwe projectmap reserveren.",
     "not_found": "Dit project staat niet meer in je bibliotheek.",
     "not_recyclable": "Dit project kan niet naar de Prullenbak worden verplaatst.",
+    "open_in_another_window": "Dit project is geopend in een ander Oleafly-venster. Sluit het daar eerst en probeer het dan opnieuw.",
     "linked_missing": "Oleafly kan de map {{folder}} niet vinden. Misschien is die verplaatst of verwijderd, of staat die op een schijf die niet is aangesloten.",
     "linked_replaced": "De map {{folder}} is niet de map die Oleafly eerder opende. Open hem opnieuw om verder te gaan.",
     "linked_permission_denied": "Oleafly heeft geen toestemming om de map {{folder}} te openen.",
@@ -348,7 +349,7 @@
       "unknown_agent": "Oleafly kent deze agent niet.",
       "declined": "Het programma is niet gewijzigd.",
       "check_running": "Er loopt al een test voor deze agent.",
-      "main_window": "Wijzig de programma's van agents in het hoofdvenster."
+      "main_window": "Wijzig de programma's van agents in een projectvenster."
     },
     "start": {
       "cancelled": "Het starten is geannuleerd.",
@@ -605,7 +606,7 @@
     "pdf_too_large": "Deze PDF is groter dan de limiet van 256 MB van Mathpix.",
     "timed_out": "Mathpix was niet binnen 30 minuten klaar met deze PDF. Probeer het met minder pagina's.",
     "cancelled": "De omzetting met Mathpix is gestopt.",
-    "wrong_window": "Mathpix kan alleen vanuit het hoofdvenster van Oleafly worden gebruikt.",
+    "wrong_window": "Mathpix kan alleen vanuit een projectvenster worden gebruikt.",
     "pdf_too_large_ipc": "Deze computer kan PDF's tot 16 MB naar Mathpix sturen. Splits de PDF en probeer het opnieuw."
   },
   "mcp": {
@@ -625,7 +626,7 @@
     "not_bounded": "Cua Driver startte niet met de limieten van Oleafly, dus Oleafly heeft het gestopt.",
     "needs_permissions": "Cua Driver wacht op zijn macOS-rechten. Zet Toegankelijkheid en Schermopname aan voor CuaDriver in Systeeminstellingen en probeer het daarna opnieuw.",
     "task_unattended": "Taken die volgens een schema of na het sluiten van Oleafly draaien, kunnen geen desktop-apps gebruiken.",
-    "main_window": "Wijzig Computer Use vanuit het hoofdvenster."
+    "main_window": "Wijzig Computer Use vanuit een projectvenster."
   },
   "notes": {
     "typst_empty": "Dit Typst-blok is leeg.",

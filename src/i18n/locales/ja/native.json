@@ -20,7 +20,9 @@
     "view": "表示",
     "toggleTerminal": "ターミナルの表示を切り替え",
     "file": "ファイル",
+    "newWindow": "新規ウィンドウ",
     "openFolder": "フォルダを開く…",
+    "openFolderNewWindow": "新しいウィンドウでフォルダを開く…",
     "openRecent": "最近使った項目を開く",
     "noRecent": "最近のプロジェクトはありません",
     "window": "ウィンドウ",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "表示メニューを利用できません",
     "menuItemUnavailable": "メニュー項目 {{id}} を利用できません",
     "fullAccessDeclined": "フルアクセスは有効になりませんでした。",
-    "approvalDialogClosed": "ネイティブの承認ダイアログが予期せず閉じました。"
+    "approvalDialogClosed": "ネイティブの承認ダイアログが予期せず閉じました。",
+    "windowOpenFailed": "Oleafly で新しいウィンドウを開けませんでした。",
+    "notProjectWindow": "この操作はプロジェクトウィンドウでのみ行えます。"
   },
   "systemIntegration": {
     "openInOleafly": "Oleafly で開く",

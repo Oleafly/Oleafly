@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 import { createRoot } from "react-dom/client";
 import "/packages/preview/src/polyfills";
 import { PreviewWindow } from "/src/components/preview/PreviewWindow";
+import { installStorageSync } from "/src/lib/storage-sync";
 import { prepareHarnessI18n } from "./harness-i18n";
 import "/src/styles/globals.css";
 
@@ -47,6 +48,7 @@ try {
   const pages = Math.max(1, Math.min(3, Math.floor(requested) || 2));
   const bytes = await makeFixture(pages, search.get("figure") === "1");
   await prepareHarnessI18n();
+  installStorageSync();
   createRoot(root).render(
     <PreviewWindow harnessBytes={bytes} disableNativeBridge />,
   );

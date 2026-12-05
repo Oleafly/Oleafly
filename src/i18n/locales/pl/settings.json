@@ -2600,6 +2600,10 @@
         "label": "Otwórz folder",
         "description": "Otwórz folder z komputera jako projekt."
       },
+      "newWindow": {
+        "label": "Nowe okno",
+        "description": "Otwórz kolejne okno z biblioteką."
+      },
       "toggleZenMode": {
         "description": "Ukryj wszystko poza tekstem albo przywróć wszystko.",
         "label": "Przełącz tryb Zen"

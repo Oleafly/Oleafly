@@ -1,4 +1,6 @@
-import { create } from "zustand";
+import { create, type StateCreator } from "zustand";
+import { readString, removeKey, writeString } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 import type { EditorColorId } from "@oleafly/editor/color-roles";
 import { EDITOR_CURSOR_BLINKING, type EditorCursorBlinking } from "@oleafly/editor/cursor-blink";
 import { EDITOR_CURSOR_HEIGHTS, type EditorCursorHeight } from "@oleafly/editor/cursor-height";
@@ -482,13 +484,7 @@ export function withTerminalGlyphFallbacks(fontFamily: string): string {
 }
 
 function ls(k: string, fb: string): string {
-  try {
-    return typeof localStorage !== "undefined"
-      ? localStorage.getItem(k) ?? fb
-      : fb;
-  } catch {
-    return fb;
-  }
+  return readString(k) ?? fb;
 }
 
 export const LAYOUT_PRESETS: readonly LayoutPreset[] = [
@@ -573,26 +569,7 @@ function readGrammarDialect(raw: string): GrammarDialect {
     ? (raw as GrammarDialect)
     : "american";
 }
-function saveLs(k: string, v: string) {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* ignore */
-  }
-}
-
-const RETIRED_BROWSER_KEYS = ["oleafly.webBrowser", "oleafly.browser.homePage", "oleafly.browser.searchEngine"] as const;
-
-function removeRetiredBrowserKeys(): void {
-  try {
-    if (typeof localStorage === "undefined") return;
-    for (const key of RETIRED_BROWSER_KEYS) localStorage.removeItem(key);
-  } catch {
-    /* localStorage can refuse access; the keys are harmless if they stay */
-  }
-}
-
-removeRetiredBrowserKeys();
+const saveLs = writeString;
 
 function notifyProofreadingSettingsChanged(
   setting: string,
@@ -1244,11 +1221,7 @@ function readEditorKeymap(): EditorKeymapMode {
   if (EDITOR_KEYMAP_MODES.includes(stored as EditorKeymapMode)) {
     return stored as EditorKeymapMode;
   }
-  if (ls("oleafly.vim", "0") === "1") {
-    saveLs("oleafly.editor.keymap", "vim");
-    return "vim";
-  }
-  return "default";
+  return ls("oleafly.vim", "0") === "1" ? "vim" : "default";
 }
 
 function readEditorTabSize(): number {
@@ -1284,10 +1257,7 @@ function readEditorCustomLineHeight(): number {
 
 function readFontFamilySetting(key: string): string {
   const stored = ls(key, "");
-  if (!stored.includes(",")) return fontFamilyName(stored);
-  const family = primaryFontFamily(stored);
-  saveLs(key, family);
-  return family;
+  return stored.includes(",") ? primaryFontFamily(stored) : fontFamilyName(stored);
 }
 
 function readFileMoveReferences(): FileMoveReferences {
@@ -1313,8 +1283,6 @@ function readChoice(key: string, choices: readonly number[], fallback: number): 
   const stored = Number(ls(key, ""));
   return choices.includes(stored) ? stored : fallback;
 }
-
-const initialEditorKeymap = readEditorKeymap();
 
 const PREF_DEFAULTS = {
   editorKeymap: "default" as EditorKeymapMode,
@@ -1617,24 +1585,31 @@ function seedCustomLineHeight(storageKey: string, seed: () => number): number | 
   return seeded;
 }
 
-function dropRetiredLiveCollaborationFlag(): void {
-  try {
-    localStorage.removeItem("oleafly.liveCollaboration");
-  } catch {
-    return;
+const RETIRED_KEYS = [
+  "oleafly.webBrowser",
+  "oleafly.browser.homePage",
+  "oleafly.browser.searchEngine",
+  "oleafly.liveCollaboration",
+] as const;
+
+function migrateStoredSettings(): void {
+  for (const key of RETIRED_KEYS) removeKey(key);
+  for (const key of ["oleafly.appFont", "oleafly.editorFont", "oleafly.editor.cjkFont"]) {
+    if (ls(key, "").includes(",")) saveLs(key, readFontFamilySetting(key));
   }
+  if (readEditorKeymap() === "vim" && ls("oleafly.editor.keymap", "") !== "vim") saveLs("oleafly.editor.keymap", "vim");
 }
 
-dropRetiredLiveCollaborationFlag();
+migrateStoredSettings();
 
-export const useSettingsStore = create<SettingsState>((set, get) => ({
-  editorKeymap: initialEditorKeymap,
+const settingsState: StateCreator<SettingsState> = (set, get) => ({
+  editorKeymap: readEditorKeymap(),
   setEditorKeymap: (v) => {
     saveLs("oleafly.editor.keymap", v);
     saveLs("oleafly.vim", v === "vim" ? "1" : "0");
     set({ editorKeymap: v, vim: v === "vim" });
   },
-  vim: initialEditorKeymap === "vim",
+  vim: readEditorKeymap() === "vim",
   toggleVim: () => get().setEditorKeymap(get().vim ? "default" : "vim"),
   editorTabSize: readEditorTabSize(),
   setEditorTabSize: (v) => {
@@ -2488,20 +2463,41 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     get().resetSnippetsPreferences();
     set({ terminalOpen: false });
   },
-}));
+});
 
-export function followPdfDarkModeInOtherWindows(): () => void {
-  const read = () =>
-    useSettingsStore.setState({ pdfDarkMode: storedPdfDarkMode(), htmlDarkMode: storedHtmlDarkMode() });
-  const onStorage = (event: StorageEvent) => {
-    if (event.storageArea !== window.localStorage) return;
-    if (event.key === null || event.key === PDF_DARK_MODE_STORAGE_KEY || event.key === HTML_DARK_MODE_STORAGE_KEY) {
-      read();
-    }
-  };
-  read();
-  window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
+export const useSettingsStore = create<SettingsState>(settingsState);
+
+const SYNCED_SETTINGS: Readonly<Record<string, string | null>> = Object.assign(
+  { snippetAutoNoteShown: "oleafly.snippets.autoNote", snippetFastMathTipShown: "oleafly.snippets.fastMathTip" },
+  ...Object.values(SECTION_SETTINGS),
+);
+
+const PROOFREADING_SETTINGS: readonly PrefKey[] = [
+  "spellcheck",
+  "harper",
+  "grammarDialect",
+  "dictionaryLocale",
+  "showRegionalism",
+  "showWordChoice",
+  "harperDisabledRules",
+  "harperEnabledRules",
+];
+
+function applyStoredSettings(): void {
+  const current = useSettingsStore.getState();
+  const stored = settingsState(() => undefined, useSettingsStore.getState, useSettingsStore);
+  const changed: Partial<Record<keyof SettingsState, unknown>> = {};
+  for (const [key, storageKey] of Object.entries(SYNCED_SETTINGS) as [keyof SettingsState, string | null][]) {
+    if (storageKey && storedDefault(stored[key]) !== storedDefault(current[key])) changed[key] = stored[key];
+  }
+  if (Object.keys(changed).length === 0) return;
+  for (const rule of current.harperDisabledRules) {
+    if (!stored.harperDisabledRules.includes(rule)) forgetRuleSuppressedHere(rule);
+  }
+  useSettingsStore.setState(changed as Partial<SettingsState>);
+  if (PROOFREADING_SETTINGS.some((key) => key in changed)) {
+    notifyProofreadingSettingsChanged("sync", useSettingsStore.getState());
+  }
 }
 
 export const collaboratorNameModes: PeerNameModeSource = {
@@ -2511,3 +2507,8 @@ export const collaboratorNameModes: PeerNameModeSource = {
       if (state.collaboratorNames !== previous.collaboratorNames) listener();
     }),
 };
+
+followStorage(
+  Object.values(SYNCED_SETTINGS).filter((key): key is string => key !== null),
+  applyStoredSettings,
+);

@@ -13,7 +13,7 @@ import { cssColorToHex, readCssVariable } from "@/lib/css-color";
 import { hexLuminance } from "@/lib/peer-colors";
 import { useAppTheme, type Theme } from "@/lib/theme";
 import { usePdfPosition } from "@/lib/use-pdf-position";
-import { followPdfDarkModeInOtherWindows, useSettingsStore, type PdfDarkMode } from "@/store/settings";
+import { useSettingsStore, type PdfDarkMode } from "@/store/settings";
 import { attachPreviewZoom, MAX_PREVIEW_SCALE, MIN_PREVIEW_SCALE } from "./preview-zoom";
 import { usePdfKeyboardShortcuts } from "./use-pdf-keyboard-shortcuts";
 
@@ -68,7 +68,6 @@ function usePdfDarkMode() {
   const setMode = useSettingsStore((state) => state.setPdfDarkMode);
   const theme = useAppTheme();
   const colors = usePdfPageColors(mode !== "off");
-  useEffect(followPdfDarkModeInOtherWindows, []);
   const setShown = useCallback((shown: boolean) => setMode(shown ? "on" : "off"), [setMode]);
   return { shown: pdfDarkModeShown(mode, theme, colors), setShown, colors };
 }
@@ -77,7 +76,6 @@ export function useHtmlDarkMode() {
   const mode = useSettingsStore((state) => state.htmlDarkMode);
   const setMode = useSettingsStore((state) => state.setHtmlDarkMode);
   const theme = useAppTheme();
-  useEffect(followPdfDarkModeInOtherWindows, []);
   const setShown = useCallback((shown: boolean) => setMode(shown ? "on" : "off"), [setMode]);
   return { shown: mode === "follow" ? theme === "dark" : mode === "on", setShown };
 }

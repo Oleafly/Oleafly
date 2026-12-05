@@ -20,7 +20,9 @@
     "view": "Zobrazit",
     "toggleTerminal": "Přepnout terminál",
     "file": "Soubor",
+    "newWindow": "Nové okno",
     "openFolder": "Otevřít složku…",
+    "openFolderNewWindow": "Otevřít složku v novém okně…",
     "openRecent": "Otevřít nedávné",
     "noRecent": "Žádné nedávné projekty",
     "window": "Okno",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Nabídka Zobrazit není k dispozici",
     "menuItemUnavailable": "Položka nabídky {{id}} není k dispozici",
     "fullAccessDeclined": "Úplný přístup nebyl povolen.",
-    "approvalDialogClosed": "Nativní dialog schválení se neočekávaně zavřel."
+    "approvalDialogClosed": "Nativní dialog schválení se neočekávaně zavřel.",
+    "windowOpenFailed": "Oleafly nemohl otevřít nové okno.",
+    "notProjectWindow": "To lze udělat jen v okně projektu."
   },
   "systemIntegration": {
     "openInOleafly": "Otevřít v Oleafly",

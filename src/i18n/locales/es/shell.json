@@ -241,6 +241,14 @@
       "label": "Abrir carpeta…",
       "keywords": "abrir carpeta directorio existente local archivos disco"
     },
+    "openFolderNewWindow": {
+      "label": "Abrir carpeta en una ventana nueva…",
+      "keywords": "abrir carpeta ventana nueva otro segundo proyecto lado a lado"
+    },
+    "newWindow": {
+      "label": "Nueva ventana",
+      "keywords": "nueva ventana otro segundo proyecto lado a lado"
+    },
     "underline": {
       "label": "Subrayado"
     },
@@ -887,6 +895,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Cerrar de todos modos",
+      "descriptionClose": "{{reason}} Tus cambios sin guardar siguen abiertos. Quédate para resolver el problema o cierra la ventana de todos modos y piérdelos.",
       "descriptionQuit": "{{reason}} Tus cambios sin guardar siguen abiertos. Quédate para resolver el problema o sal de todos modos y piérdelos.",
       "descriptionReload": "{{reason}} Tus cambios sin guardar siguen abiertos. Quédate para resolver el problema o recarga de todos modos y piérdelos.",
       "descriptionRestart": "{{reason}} Tus cambios sin guardar siguen abiertos. Quédate para resolver el problema o reinicia de todos modos y piérdelos.",

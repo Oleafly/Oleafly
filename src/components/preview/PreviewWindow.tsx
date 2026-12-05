@@ -35,7 +35,8 @@ import {
   useState,
 } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { listen, emitTo } from "@tauri-apps/api/event";
+import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
 import {
@@ -524,21 +525,21 @@ export function PreviewWindow({
     if (disableNativeBridge || !isTauri() || !projectId) return;
     setWorkspace(null);
     let disposed = false;
-    const off = listen<PreviewWorkspaceSnapshot>("preview:workspace", ({ payload }) => {
+    const off = listenHere<PreviewWorkspaceSnapshot>("preview:workspace", ({ payload }) => {
       if (!disposed && payload?.projectId === projectId && typeof payload.log === "string" && typeof payload.status === "string" && Array.isArray(payload.errors) && payload.engine) {
         setWorkspace(payload);
         if (payload.previewState?.identity?.projectId === projectId) acceptCompileState(payload.previewState);
       }
     });
     void off.then(() => {
-      if (!disposed) void emitTo("main", "preview:command", { projectId, action: "ready" });
+      if (!disposed) void sendPreviewCommand(projectId, { action: "ready" });
     });
     return () => { disposed = true; void off.then((unlisten) => unlisten()); };
   }, [projectId, disableNativeBridge, acceptCompileState]);
 
   useEffect(() => {
     if (disableNativeBridge) return;
-    const forwardListener = listen<Partial<PreviewForwardJump> | null>(PREVIEW_FORWARD_EVENT, ({ payload }) => {
+    const forwardListener = listenHere<Partial<PreviewForwardJump> | null>(PREVIEW_FORWARD_EVENT, ({ payload }) => {
       const shown = previewDocumentRef.current?.checkpoint;
       if (
         !payload?.hit ||
@@ -562,11 +563,11 @@ export function PreviewWindow({
 
   useEffect(() => {
     if (disableNativeBridge) return;
-    const refreshListener = listen<unknown>(
+    const refreshListener = listenHere<unknown>(
       "preview:refresh",
       (event) => acceptCompileState(event.payload),
     );
-    const projectListener = listen<unknown>(
+    const projectListener = listenHere<unknown>(
       "preview:project",
       (event) => {
         const payload = event.payload;
@@ -610,9 +611,9 @@ export function PreviewWindow({
     );
     return () => {
       ++artifactLoadGenerationRef.current;
-      refreshListener.then((unlisten) => unlisten());
-      projectListener.then((unlisten) => unlisten());
-      projectStateListener.then((unlisten) => unlisten());
+      void refreshListener.then((unlisten) => unlisten());
+      void projectListener.then((unlisten) => unlisten());
+      void projectStateListener.then((unlisten) => unlisten());
     };
   }, [acceptCompileState, disableNativeBridge, retargetProject, setOutlineState, setPdfLoadState, setSearchState]);
 

@@ -242,6 +242,14 @@
       "label": "Otwórz folder…",
       "keywords": "otwórz folder katalog istniejący lokalny pliki dysk"
     },
+    "openFolderNewWindow": {
+      "label": "Otwórz folder w nowym oknie…",
+      "keywords": "otwórz folder nowe okno inny drugi projekt obok siebie"
+    },
+    "newWindow": {
+      "label": "Nowe okno",
+      "keywords": "nowe okno inny drugi projekt obok siebie"
+    },
     "underline": {
       "label": "Podkreślenie"
     },
@@ -889,6 +897,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Zamknij mimo to",
+      "descriptionClose": "{{reason}} Niezapisane zmiany pozostają otwarte. Zostań, aby rozwiązać problem, albo mimo to zamknij okno i utrać je.",
       "descriptionQuit": "{{reason}} Niezapisane zmiany pozostają otwarte. Zostań, aby rozwiązać problem, albo zakończ mimo to i je utrać.",
       "descriptionReload": "{{reason}} Niezapisane zmiany pozostają otwarte. Zostań, aby rozwiązać problem, albo wczytaj ponownie mimo to i je utrać.",
       "descriptionRestart": "{{reason}} Niezapisane zmiany pozostają otwarte. Zostań, aby rozwiązać problem, albo uruchom ponownie mimo to i je utrać.",

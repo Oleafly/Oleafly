@@ -241,6 +241,14 @@
       "label": "Abrir pasta…",
       "keywords": "abrir pasta diretório existente local arquivos disco"
     },
+    "openFolderNewWindow": {
+      "label": "Abrir pasta em nova janela…",
+      "keywords": "abrir pasta nova janela outro segundo projeto lado a lado"
+    },
+    "newWindow": {
+      "label": "Nova janela",
+      "keywords": "nova janela outro segundo projeto lado a lado"
+    },
     "underline": {
       "label": "Sublinhado"
     },
@@ -887,6 +895,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Fechar mesmo assim",
+      "descriptionClose": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou feche a janela mesmo assim e perca essas mudanças.",
       "descriptionQuit": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou encerre mesmo assim e perca-as.",
       "descriptionReload": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou recarregue mesmo assim e perca-as.",
       "descriptionRestart": "{{reason}} Suas mudanças não salvas continuam abertas. Fique para resolver o problema ou reinicie mesmo assim e perca-as.",

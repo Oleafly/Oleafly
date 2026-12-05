@@ -1,8 +1,6 @@
 use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
 
-use tauri::Manager;
-
 pub(crate) fn should_enable(
     debug_build: bool,
     e2e_build: bool,
@@ -49,7 +47,7 @@ pub(crate) fn on_second_launch<R: tauri::Runtime>(
     if crate::quick_capture::arrive(app, &args) || crate::quick_capture::background_launch(&args) {
         return;
     }
-    reveal_main_window(app);
+    crate::project_windows::reveal_current(app);
     crate::collab::links::arrive(app, crate::collab::links::links_in(args.iter().cloned()));
     crate::open_request::arrive(
         app,
@@ -59,24 +57,10 @@ pub(crate) fn on_second_launch<R: tauri::Runtime>(
     );
 }
 
-pub(crate) fn reveal_main_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    #[cfg(target_os = "macos")]
-    let _ = app.set_dock_visibility(true);
-    if let Some(window) = app.get_window("main") {
-        if crate::quick_capture::take_hidden_launch()
-            && std::env::var("OLEAFLY_E2E_WINDOW").is_err()
-        {
-            crate::window_placement::apply(&window);
-        }
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tauri::Manager;
 
     #[test]
     fn release_launches_use_a_single_instance() {

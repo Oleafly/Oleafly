@@ -1,4 +1,4 @@
-function storage(): Storage | null {
+export function localStorageArea(): Storage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;
   } catch {
@@ -8,7 +8,7 @@ function storage(): Storage | null {
 
 export function readString(key: string): string | null {
   try {
-    return storage()?.getItem(key) ?? null;
+    return localStorageArea()?.getItem(key) ?? null;
   } catch {
     return null;
   }
@@ -16,7 +16,7 @@ export function readString(key: string): string | null {
 
 export function writeString(key: string, value: string): boolean {
   try {
-    const store = storage();
+    const store = localStorageArea();
     store?.setItem(key, value);
     return store !== null;
   } catch {
@@ -26,7 +26,7 @@ export function writeString(key: string, value: string): boolean {
 
 export function removeKey(key: string): void {
   try {
-    storage()?.removeItem(key);
+    localStorageArea()?.removeItem(key);
   } catch {
     return;
   }

@@ -224,6 +224,7 @@
     "overleaf_linked": "此项目已关联 Overleaf。要在 Oleafly Server 上共享，请先取消关联。",
     "collab_shared": "此项目已在 Oleafly Server 上共享。要与 Overleaf 实时编辑，请先在那里停止共享。",
     "live_elsewhere": "此项目正在另一个 Oleafly 窗口中实时编辑。请先在那里停止实时编辑，然后再试。",
+    "other_project_live": "另一个 Oleafly 窗口已经在实时编辑另一个项目。请先在那里关闭该项目，然后选择“重新同步”。",
     "access_ended": "你已无法访问此项目，因此不能实时编辑。你的副本会保留在这台电脑上。请让所有者重新与你共享。",
     "failed": "由于出错，实时编辑未能开始。你的更改会保留在这台电脑上。请稍等片刻，然后选择“重新同步”。",
     "overleaf_unsent": "部分更改尚未同步到 Overleaf。请先恢复实时编辑以发送这些更改，然后再取消关联。",
@@ -647,6 +648,7 @@
     "serverTooOld": "服务器需要更新",
     "serverChanged": "该地址已换成新服务器",
     "failed": "因出错已停止",
+    "refused": "无法开始同步",
     "engineSpent": "需要重启"
   },
   "toolbar": {

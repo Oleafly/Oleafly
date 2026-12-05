@@ -2558,6 +2558,10 @@
         "label": "Åbn mappe",
         "description": "Åbn en mappe fra din computer som et projekt."
       },
+      "newWindow": {
+        "label": "Nyt vindue",
+        "description": "Åbn endnu et vindue med biblioteket."
+      },
       "toggleZenMode": {
         "description": "Skjul alt undtagen din tekst, eller få det hele tilbage.",
         "label": "Slå Zen-tilstand til eller fra"

@@ -239,6 +239,14 @@
       "label": "開啟資料夾…",
       "keywords": "開啟 資料夾 目錄 現有 本機 檔案 磁碟"
     },
+    "openFolderNewWindow": {
+      "label": "在新視窗中開啟資料夾…",
+      "keywords": "開啟 資料夾 新視窗 另一個 第二個 專案 並排"
+    },
+    "newWindow": {
+      "label": "新增視窗",
+      "keywords": "新增 視窗 另一個 第二個 專案 並排"
+    },
     "underline": {
       "label": "底線"
     },
@@ -883,6 +891,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "仍要關閉",
+      "descriptionClose": "{{reason}} 未儲存的變更仍保持開啟。你可以留下來解決問題，或仍要關閉視窗並放棄這些變更。",
       "descriptionQuit": "{{reason}} 未儲存的變更仍保持開啟。你可以留下來解決問題，或仍要結束並放棄這些變更。",
       "descriptionReload": "{{reason}} 未儲存的變更仍保持開啟。你可以留下來解決問題，或仍要重新載入並放棄這些變更。",
       "descriptionRestart": "{{reason}} 未儲存的變更仍保持開啟。你可以留下來解決問題，或仍要重新啟動並放棄這些變更。",

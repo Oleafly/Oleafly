@@ -240,6 +240,14 @@
       "label": "Ordner öffnen…",
       "keywords": "öffnen Ordner Verzeichnis vorhanden lokal Dateien Festplatte"
     },
+    "openFolderNewWindow": {
+      "label": "Ordner in neuem Fenster öffnen…",
+      "keywords": "ordner öffnen neues fenster weiteres zweites projekt nebeneinander"
+    },
+    "newWindow": {
+      "label": "Neues Fenster",
+      "keywords": "neues fenster weiteres zweites projekt nebeneinander"
+    },
     "underline": {
       "label": "Unterstrichen"
     },
@@ -885,6 +893,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Trotzdem schließen",
+      "descriptionClose": "{{reason}} Ihre ungespeicherten Änderungen bleiben geöffnet. Bleiben Sie, um das Problem zu beheben, oder schließen Sie das Fenster trotzdem und verlieren Sie sie.",
       "descriptionQuit": "{{reason}} Ihre ungespeicherten Änderungen bleiben geöffnet. Bleiben Sie, um das Problem zu lösen, oder beenden Sie trotzdem und verlieren Sie sie.",
       "descriptionReload": "{{reason}} Ihre ungespeicherten Änderungen bleiben geöffnet. Bleiben Sie, um das Problem zu lösen, oder laden Sie trotzdem neu und verlieren Sie sie.",
       "descriptionRestart": "{{reason}} Ihre ungespeicherten Änderungen bleiben geöffnet. Bleiben Sie, um das Problem zu lösen, oder starten Sie trotzdem neu und verlieren Sie sie.",

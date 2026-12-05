@@ -88,9 +88,10 @@ pub async fn start_configured(app: AppHandle, _preferred_port: u16) -> Result<u1
 }
 
 fn require_bridge_webview<R: tauri::Runtime>(webview: &tauri::Webview<R>) -> Result<(), String> {
-    match crate::caller::own_window_label(webview).as_deref() {
-        Some("main") => Ok(()),
-        _ => Err("The MCP bridge only runs in the main window.".into()),
+    if crate::project_windows::is_project_webview(webview) {
+        Ok(())
+    } else {
+        Err("The MCP bridge only runs in a project window.".into())
     }
 }
 

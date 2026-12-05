@@ -20,7 +20,9 @@
     "view": "Vizualizare",
     "toggleTerminal": "Arată sau ascunde terminalul",
     "file": "Fișier",
+    "newWindow": "Fereastră nouă",
     "openFolder": "Deschide un folder…",
+    "openFolderNewWindow": "Deschide un folder într-o fereastră nouă…",
     "openRecent": "Deschide recente",
     "noRecent": "Niciun proiect recent",
     "window": "Fereastră",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Meniul Vizualizare nu este disponibil",
     "menuItemUnavailable": "Elementul de meniu {{id}} nu este disponibil",
     "fullAccessDeclined": "Accesul complet nu a fost activat.",
-    "approvalDialogClosed": "Fereastra nativă de aprobare s-a închis neașteptat."
+    "approvalDialogClosed": "Fereastra nativă de aprobare s-a închis neașteptat.",
+    "windowOpenFailed": "Oleafly nu a putut deschide o fereastră nouă.",
+    "notProjectWindow": "Doar o fereastră de proiect poate face asta."
   },
   "systemIntegration": {
     "openInOleafly": "Deschide în Oleafly",

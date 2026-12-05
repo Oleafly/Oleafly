@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use oleafly_core::download_sources::{self, DownloadSettings};
 use serde::Serialize;
-use tauri::{ipc::Channel, Emitter, Manager, Resource, ResourceId, Runtime, State, Url, Webview};
+use tauri::{ipc::Channel, Manager, Resource, ResourceId, Runtime, State, Url, Webview};
 use tokio::sync::{oneshot, watch};
 
 const DOWNLOAD_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -24,6 +24,7 @@ pub struct UpdateState {
 struct PendingInstall {
     token: String,
     completion: Option<oneshot::Sender<Result<(), String>>>,
+    waiting: Option<BTreeSet<String>>,
     cancel: watch::Sender<bool>,
     settlement_started: bool,
     quiesced: bool,
@@ -68,7 +69,17 @@ impl UpdateState {
         Ok(())
     }
 
+    #[cfg(test)]
     fn confirm(&self, token: &str, error: Option<String>) -> Result<(), String> {
+        self.confirm_from(token, None, error)
+    }
+
+    fn confirm_from(
+        &self,
+        token: &str,
+        window: Option<&str>,
+        error: Option<String>,
+    ) -> Result<(), String> {
         let mut pending = self.pending.lock().map_err(|error| error.to_string())?;
         let pending = pending
             .as_mut()
@@ -76,6 +87,12 @@ impl UpdateState {
             .ok_or("The update save request has expired.")?;
         if error.is_none() && !pending.quiesced {
             return Err("Background work has not stopped yet.".into());
+        }
+        if let (None, Some(waiting), Some(window)) = (&error, pending.waiting.as_mut(), window) {
+            waiting.remove(window);
+            if !waiting.is_empty() {
+                return Ok(());
+            }
         }
         let completion = pending
             .completion
@@ -165,7 +182,7 @@ fn finish_install_recovery<R: Runtime>(
             *pending = None;
         }
     }
-    let _ = app.emit_to("main", "update-install-finished", token);
+    crate::project_windows::emit_to_all(app, "update-install-finished", token.to_owned());
 }
 
 struct DownloadedUpdate {
@@ -188,8 +205,12 @@ pub enum DownloadEvent {
     Finished,
 }
 
-fn require_window(webview: &str, window: &str, allowed: &[&str]) -> Result<(), String> {
-    if webview == window && allowed.contains(&webview) {
+const UPDATE_WINDOW: &str = "update";
+
+fn require_window(webview: &str, window: &str, update_window: bool) -> Result<(), String> {
+    let allowed = crate::project_windows::is_project_window(window)
+        || (update_window && window == UPDATE_WINDOW);
+    if webview == window && allowed {
         Ok(())
     } else {
         Err("This update action is unavailable from this window.".into())
@@ -344,11 +365,7 @@ pub async fn download_update<R: Runtime>(
     rid: ResourceId,
     on_event: Channel<DownloadEvent>,
 ) -> Result<ResourceId, String> {
-    require_window(
-        webview.label(),
-        webview.window().label(),
-        &["main", "update"],
-    )?;
+    require_window(webview.label(), webview.window().label(), true)?;
     if state.downloading.swap(true, Ordering::AcqRel) {
         return Err("An update is already downloading.".into());
     }
@@ -410,7 +427,7 @@ pub async fn settle_update_work<R: Runtime>(
     state: State<'_, UpdateState>,
     token: String,
 ) -> Result<(), String> {
-    require_window(webview.label(), webview.window().label(), &["main"])?;
+    require_window(webview.label(), webview.window().label(), false)?;
     let mut cancelled = {
         let pending = state.pending.lock().map_err(|error| error.to_string())?;
         pending
@@ -440,8 +457,8 @@ pub fn confirm_update_install<R: Runtime>(
     token: String,
     error: Option<String>,
 ) -> Result<(), String> {
-    require_window(webview.label(), webview.window().label(), &["main"])?;
-    state.confirm(&token, error)
+    require_window(webview.label(), webview.window().label(), false)?;
+    state.confirm_from(&token, Some(webview.label()), error)
 }
 
 async fn wait_for_saved(
@@ -469,11 +486,7 @@ pub async fn install_update<R: Runtime>(
     state: State<'_, UpdateState>,
     rid: ResourceId,
 ) -> Result<(), String> {
-    require_window(
-        webview.label(),
-        webview.window().label(),
-        &["main", "update"],
-    )?;
+    require_window(webview.label(), webview.window().label(), true)?;
     let downloaded = webview
         .resources_table()
         .take::<DownloadedUpdate>(rid)
@@ -495,6 +508,11 @@ pub async fn install_update<R: Runtime>(
         *pending = Some(PendingInstall {
             token: token.clone(),
             completion: Some(completion),
+            waiting: Some(
+                crate::project_windows::open_labels(webview.app_handle())
+                    .into_iter()
+                    .collect(),
+            ),
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -508,10 +526,15 @@ pub async fn install_update<R: Runtime>(
         token: token.clone(),
         committed: false,
     };
-    webview
-        .app_handle()
-        .emit_to("main", "update-install-prepare", &token)
-        .map_err(|error| error.to_string())?;
+    if crate::project_windows::emit_to_all(
+        webview.app_handle(),
+        "update-install-prepare",
+        token.clone(),
+    )
+    .is_empty()
+    {
+        return Err("No window is open to save your work before the update.".into());
+    }
     wait_for_saved(saved, ready, SETTLEMENT_TIMEOUT, SAVE_TIMEOUT).await?;
     tauri::async_runtime::spawn_blocking(move || downloaded.update.install(&downloaded.bytes))
         .await
@@ -1032,6 +1055,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "existing".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -1111,6 +1135,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "current".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -1194,6 +1219,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "recover".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -1217,15 +1243,16 @@ mod tests {
 
     #[test]
     fn updates_accept_both_root_views_but_save_confirmation_requires_main() {
-        for label in ["main", "update"] {
-            assert!(require_window(label, label, &["main", "update"]).is_ok());
+        for label in ["main", "update", "project-2"] {
+            assert!(require_window(label, label, true).is_ok());
         }
-        assert!(require_window("browser", "main", &["main", "update"]).is_err());
-        assert!(require_window("preview", "preview", &["main", "update"]).is_err());
-        assert!(require_window("main", "preview", &["main", "update"]).is_err());
-        assert!(require_window("browser", "main", &["main"]).is_err());
-        assert!(require_window("update", "update", &["main"]).is_err());
-        assert!(require_window("main", "main", &["main"]).is_ok());
+        assert!(require_window("browser", "main", true).is_err());
+        assert!(require_window("preview", "preview", true).is_err());
+        assert!(require_window("main", "preview", true).is_err());
+        assert!(require_window("browser", "main", false).is_err());
+        assert!(require_window("update", "update", false).is_err());
+        assert!(require_window("main", "main", false).is_ok());
+        assert!(require_window("project-3", "project-3", false).is_ok());
     }
 
     #[test]
@@ -1236,6 +1263,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "install".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -1260,6 +1288,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "expired".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: true,
@@ -1277,6 +1306,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "cancelled".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: false,
@@ -1362,6 +1392,7 @@ mod tests {
         *state.pending.lock().unwrap() = Some(PendingInstall {
             token: "current".into(),
             completion: Some(completion),
+            waiting: None,
             cancel: watch::channel(false).0,
             settlement_started: false,
             quiesced: true,

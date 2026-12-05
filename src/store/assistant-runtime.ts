@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { followPersistedStore } from "@/lib/storage-sync";
 
 export type AssistantRuntime = "built-in" | "acp";
 
@@ -92,3 +93,5 @@ export const useAssistantRuntimeStore = create<AssistantRuntimeState>()(
     },
   ),
 );
+
+followPersistedStore(useAssistantRuntimeStore);

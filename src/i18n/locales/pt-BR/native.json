@@ -20,7 +20,9 @@
     "view": "Exibir",
     "toggleTerminal": "Alternar terminal",
     "file": "Arquivo",
+    "newWindow": "Nova janela",
     "openFolder": "Abrir pasta…",
+    "openFolderNewWindow": "Abrir pasta em nova janela…",
     "openRecent": "Abrir recentes",
     "noRecent": "Nenhum projeto recente",
     "window": "Janela",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "O menu Exibir não está disponível",
     "menuItemUnavailable": "O item de menu {{id}} não está disponível",
     "fullAccessDeclined": "O acesso total não foi ativado.",
-    "approvalDialogClosed": "A caixa de diálogo nativa de aprovação fechou inesperadamente."
+    "approvalDialogClosed": "A caixa de diálogo nativa de aprovação fechou inesperadamente.",
+    "windowOpenFailed": "O Oleafly não conseguiu abrir uma nova janela.",
+    "notProjectWindow": "Só uma janela de projeto pode fazer isso."
   },
   "systemIntegration": {
     "openInOleafly": "Abrir no Oleafly",

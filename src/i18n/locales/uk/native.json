@@ -20,7 +20,9 @@
     "view": "Вигляд",
     "toggleTerminal": "Перемкнути термінал",
     "file": "Файл",
+    "newWindow": "Нове вікно",
     "openFolder": "Відкрити теку…",
+    "openFolderNewWindow": "Відкрити теку в новому вікні…",
     "openRecent": "Відкрити нещодавні",
     "noRecent": "Немає нещодавніх проєктів",
     "window": "Вікно",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Меню «Вигляд» недоступне",
     "menuItemUnavailable": "Пункт меню {{id}} недоступний",
     "fullAccessDeclined": "Повний доступ не увімкнено.",
-    "approvalDialogClosed": "Системне вікно схвалення несподівано закрилося."
+    "approvalDialogClosed": "Системне вікно схвалення несподівано закрилося.",
+    "windowOpenFailed": "Oleafly не вдалося відкрити нове вікно.",
+    "notProjectWindow": "Це можна зробити лише у вікні проєкту."
   },
   "systemIntegration": {
     "openInOleafly": "Відкрити в Oleafly",

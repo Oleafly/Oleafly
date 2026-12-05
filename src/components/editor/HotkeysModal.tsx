@@ -74,6 +74,7 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   searchDocuments: "navigation",
   shortcutReference: "navigation",
   openFolder: "navigation",
+  newWindow: "navigation",
   toggleSidebar: "view",
   togglePreview: "view",
   toggleZenMode: "view",

@@ -2537,6 +2537,10 @@
         "label": "フォルダを開く",
         "description": "コンピュータ上のフォルダをプロジェクトとして開きます。"
       },
+      "newWindow": {
+        "label": "新規ウィンドウ",
+        "description": "ライブラリを表示した別のウィンドウを開きます。"
+      },
       "toggleZenMode": {
         "description": "文章以外をすべて隠す、または元に戻します。",
         "label": "Zen モードを切り替え"

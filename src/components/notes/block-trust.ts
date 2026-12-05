@@ -1,4 +1,5 @@
 import { readJson, removeKey, writeJson } from "@/lib/local-storage";
+import { appRun, currentWindowLabel, MAIN_WINDOW } from "@/lib/window-events";
 
 const TRUSTED_KEY = "oleafly.notes.runBlocks";
 const STARTING_KEY = "oleafly.notes.startingBlocks";
@@ -11,6 +12,8 @@ export interface BlockKey {
 
 interface Starting extends BlockKey {
   id: string;
+  window?: string;
+  run?: string;
 }
 
 const listeners = new Set<() => void>();
@@ -25,7 +28,23 @@ function isKey(value: unknown): value is BlockKey {
 }
 
 function isStarting(value: unknown): value is Starting {
-  return isKey(value) && typeof (value as unknown as Record<string, unknown>).id === "string";
+  if (!isKey(value)) return false;
+  const { id, window, run } = value as unknown as Record<string, unknown>;
+  return (
+    typeof id === "string" &&
+    (window === undefined || typeof window === "string") &&
+    (run === undefined || typeof run === "string")
+  );
+}
+
+function thisWindow(): string {
+  return currentWindowLabel() ?? MAIN_WINDOW;
+}
+
+function crashed(item: Starting): boolean {
+  const run = appRun();
+  if (run !== null && item.run !== undefined && item.run !== run) return true;
+  return (item.window ?? MAIN_WINDOW) === thisWindow();
 }
 
 function readList<T>(key: string, valid: (value: unknown) => value is T): T[] {
@@ -54,11 +73,12 @@ function saveStarting(list: readonly Starting[]): void {
 
 function pausedNotes(): Set<string> {
   if (paused) return paused;
-  const left = readList(STARTING_KEY, isStarting);
+  const starting = readList(STARTING_KEY, isStarting);
+  const left = starting.filter(crashed);
   paused = new Set(left.map((item) => item.note));
   if (left.length > 0) {
     saveTrust(trustList().filter((item) => !left.some((start) => same(start, item))));
-    saveStarting([]);
+    saveStarting(starting.filter((item) => !crashed(item)));
   }
   return paused;
 }
@@ -99,7 +119,10 @@ export function markBlockStarting(key: BlockKey): () => void {
   pausedNotes();
   started += 1;
   const id = `${Date.now().toString(36)}-${started}`;
-  saveStarting([...readList(STARTING_KEY, isStarting), { note: key.note, hash: key.hash, id }]);
+  saveStarting([
+    ...readList(STARTING_KEY, isStarting),
+    { note: key.note, hash: key.hash, id, window: thisWindow(), run: appRun() ?? undefined },
+  ]);
   let open = true;
   return () => {
     if (!open) return;

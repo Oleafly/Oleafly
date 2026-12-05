@@ -4,6 +4,7 @@ import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
 import { setProjectColor as setProjectColorCmd } from "@/lib/tauri";
 import { logError } from "@/lib/log";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 const KEY = "oleafly.projectColors";
 
@@ -37,6 +38,8 @@ export const useProjectColorsStore = create<ProjectColorsState>((set, get) => ({
   },
   get: (id) => get().colors[id],
 }));
+
+followStorage([KEY], () => useProjectColorsStore.setState({ colors: load() }));
 
 export interface ColoredProject {
   readonly id: string;

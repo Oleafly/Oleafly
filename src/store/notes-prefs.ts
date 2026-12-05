@@ -4,6 +4,7 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 import { readString, removeKey, writeString } from "@/lib/local-storage";
 import { NOTES_HIGHLIGHT_COLORS, type NotesHighlightColor } from "@/lib/notes-appearance";
 import { keepSame } from "@/lib/same-value";
+import { followPersistedStore } from "@/lib/storage-sync";
 
 export const NOTES_PREFS_KEY = "oleafly.notes.prefs";
 
@@ -214,6 +215,8 @@ export const useNotesPrefsStore = create<NotesPrefsState>()(
     },
   ),
 );
+
+followPersistedStore(useNotesPrefsStore);
 
 export function useNoteFavorites(): ReadonlySet<string> {
   const ids = useNotesPrefsStore((state) => state.favorites);

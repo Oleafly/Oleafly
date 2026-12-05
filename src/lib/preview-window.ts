@@ -4,7 +4,7 @@ import { geometryOnScreen, readPreviewGeometry } from "@/lib/preview-geometry";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { i18n } from "@/i18n";
 import { isTauri } from "@tauri-apps/api/core";
-import { emit } from "@tauri-apps/api/event";
+import { emitTo } from "@tauri-apps/api/event";
 import {
   isCompileSuccessCheckpoint,
   type CompileSuccessCheckpoint,
@@ -12,8 +12,8 @@ import {
 import type { CompileRequestIdentity } from "@/store/compile";
 import { currentProjectStateRevision } from "@/lib/project-state-revision";
 import { logError } from "@/lib/log";
+import { childWindowLabel, ownerWindowLabel } from "@/lib/child-windows";
 
-const PREVIEW_WINDOW_LABEL = "preview";
 let trackedPreview: WebviewWindow | null = null;
 let trackedProject: string | null = null;
 let projectGeneration = 0;
@@ -38,7 +38,7 @@ export async function restorePreviewWindow(projectId: string | null, title: stri
   if (!isTauri()) return;
   const generation = ++projectGeneration;
   if (projectId !== null && trackedProject === projectId) return;
-  const existing = await WebviewWindow.getByLabel(PREVIEW_WINDOW_LABEL);
+  const existing = await WebviewWindow.getByLabel(childWindowLabel("preview"));
   if (generation !== projectGeneration) return;
   if (projectId !== null && trackedProject === projectId) return;
   trackedPreview = null;
@@ -51,7 +51,7 @@ export async function restorePreviewWindow(projectId: string | null, title: stri
 }
 
 export async function reattachPreviewWindow(): Promise<void> {
-  const preview = await WebviewWindow.getByLabel(PREVIEW_WINDOW_LABEL);
+  const preview = await WebviewWindow.getByLabel(childWindowLabel("preview"));
   if (preview) await preview.close();
 }
 
@@ -165,11 +165,13 @@ export async function openPreviewWindow(
   const stampedState = initialState
     ? stampProjectStateRevision(initialState)
     : undefined;
-  const existing = await WebviewWindow.getByLabel(PREVIEW_WINDOW_LABEL);
+  const owner = ownerWindowLabel();
+  const label = childWindowLabel("preview", owner);
+  const existing = await WebviewWindow.getByLabel(label);
   if (generation !== projectGeneration) return;
   if (existing) {
-    await emit("preview:project", { projectId });
-    if (stampedState) await emit("preview:refresh", stampedState);
+    await emitTo(label, "preview:project", { projectId });
+    if (stampedState) await emitTo(label, "preview:refresh", stampedState);
     if (trackedProject !== projectId) trackPreview(existing, projectId, true);
     await existing.setFocus();
     return;
@@ -177,6 +179,7 @@ export async function openPreviewWindow(
   const query = new URLSearchParams({
     view: "preview",
     project: projectId,
+    owner,
   });
   if (stampedState) {
     query.set("state", JSON.stringify(stampedState));
@@ -185,7 +188,7 @@ export async function openPreviewWindow(
   const monitors = geometry ? await availableMonitors().catch(() => []) : [];
   if (generation !== projectGeneration) return;
   const onScreen = geometry && geometryOnScreen(geometry, monitors);
-  const preview = new WebviewWindow(PREVIEW_WINDOW_LABEL, {
+  const preview = new WebviewWindow(label, {
     url: `index.html?${query.toString()}`,
     title: i18n.t(($) => $.shell.windows.preview, { title: title || "Oleafly" }),
     width: geometry?.width ?? 720,
@@ -203,13 +206,9 @@ export async function openPreviewWindow(
 
 export function refreshPreviewWindow(state?: PreviewWindowStateInput): void {
   if (!isTauri()) return;
-  void emit(
+  void emitTo(
+    childWindowLabel("preview"),
     "preview:refresh",
     state ? stampProjectStateRevision(state) : undefined,
   ).catch(() => {});
-}
-
-export function retargetPreviewWindow(projectId: string): void {
-  if (!isTauri()) return;
-  void emit("preview:project", { projectId }).catch(() => {});
 }

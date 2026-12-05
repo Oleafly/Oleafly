@@ -242,6 +242,14 @@
       "label": "Otevřít složku…",
       "keywords": "otevřít složka adresář existující místní soubory disk"
     },
+    "openFolderNewWindow": {
+      "label": "Otevřít složku v novém okně…",
+      "keywords": "otevřít složka nové okno další druhý projekt vedle sebe"
+    },
+    "newWindow": {
+      "label": "Nové okno",
+      "keywords": "nové okno další druhý projekt vedle sebe"
+    },
     "underline": {
       "label": "Podtržené"
     },
@@ -889,6 +897,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Přesto zavřít",
+      "descriptionClose": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo okno přesto zavřete a změny ztratíte.",
       "descriptionQuit": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto ukončete a o změny přijďte.",
       "descriptionReload": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto znovu načtěte a o změny přijďte.",
       "descriptionRestart": "{{reason}} Vaše neuložené změny zůstávají otevřené. Zůstaňte a problém vyřešte, nebo aplikaci přesto restartujte a o změny přijďte.",

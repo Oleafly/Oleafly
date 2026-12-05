@@ -2579,6 +2579,10 @@
         "label": "Deschide un folder",
         "description": "Deschide un folder de pe computer ca proiect."
       },
+      "newWindow": {
+        "label": "Fereastră nouă",
+        "description": "Deschide încă o fereastră cu biblioteca."
+      },
       "toggleZenMode": {
         "description": "Ascunde tot în afară de text sau readu totul.",
         "label": "Comută modul Zen"

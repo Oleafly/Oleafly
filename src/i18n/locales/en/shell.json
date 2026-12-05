@@ -240,6 +240,14 @@
       "label": "Open folder…",
       "keywords": "open folder directory existing local files disk"
     },
+    "openFolderNewWindow": {
+      "label": "Open folder in new window…",
+      "keywords": "open folder new window another second project side by side"
+    },
+    "newWindow": {
+      "label": "New window",
+      "keywords": "new window another second project side by side"
+    },
     "underline": {
       "label": "Underline"
     },
@@ -885,6 +893,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Close anyway",
+      "descriptionClose": "{{reason}} Your unsaved changes are kept open. Stay to fix the problem, or close the window anyway and lose them.",
       "descriptionQuit": "{{reason}} Your unsaved changes are kept open. Stay to fix the problem, or quit anyway and lose them.",
       "descriptionReload": "{{reason}} Your unsaved changes are kept open. Stay to fix the problem, or reload anyway and lose them.",
       "descriptionRestart": "{{reason}} Your unsaved changes are kept open. Stay to fix the problem, or restart anyway and lose them.",

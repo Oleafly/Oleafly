@@ -117,7 +117,7 @@ function endedEntry(state: CollabLiveStoreState, memory: FeedMemory, at: number)
     case "server_changed":
       return { kind: "serverChanged", at, server: memory.server };
     case "failed":
-      return { kind: "failed", at };
+      return state.refused === "other_project_live" ? null : { kind: "failed", at };
     case "engine_spent":
       return { kind: "engineSpent", at };
     default:

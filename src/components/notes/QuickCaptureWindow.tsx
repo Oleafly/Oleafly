@@ -19,6 +19,7 @@ import { logError } from "@/lib/log";
 import { NOTES_PERIODIC_KEY, readPeriodic } from "@/lib/notes-periodic";
 import { quickCaptureOpenNotes, quickCaptureWindowButtons } from "@/lib/tauri";
 import { cn, isMac, WINDOW_GLASS } from "@/lib/utils";
+import { isProjectWindowLabel, MAIN_WINDOW } from "@/lib/window-events";
 import { withBlockViews } from "./block-views";
 import { calloutNodeView } from "./NoteCallout";
 import { NOTE_CORE_EXTENSIONS, noteBaseExtensions, parseNoteMarkdown, serializeNoteMarkdown } from "./note-markdown";
@@ -54,6 +55,8 @@ export interface CaptureBridge {
   windowButtons: (shown: boolean) => void;
 }
 
+let captureWindow = MAIN_WINDOW;
+
 function submitToMainWindow(request: CaptureRequest): Promise<CaptureReply> {
   return new Promise((resolve, reject) => {
     let stop: (() => void) | null = null;
@@ -69,7 +72,7 @@ function submitToMainWindow(request: CaptureRequest): Promise<CaptureReply> {
     })
       .then((unlisten) => {
         stop = unlisten;
-        return emitTo("main", CAPTURE_EVENT, request);
+        return emitTo(captureWindow, CAPTURE_EVENT, request);
       })
       .catch((error: unknown) => {
         window.clearTimeout(timer);
@@ -86,7 +89,10 @@ const desktopBridge: CaptureBridge = {
   },
   onShown: (shown) => {
     if (!isTauri()) return () => {};
-    const stop = listen(CAPTURE_SHOWN_EVENT, shown);
+    const stop = listen<unknown>(CAPTURE_SHOWN_EVENT, ({ payload }) => {
+      if (typeof payload === "string" && isProjectWindowLabel(payload)) captureWindow = payload;
+      shown();
+    });
     return () => void stop.then((unlisten) => unlisten());
   },
   openNotes: () => {

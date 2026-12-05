@@ -2537,6 +2537,10 @@
         "label": "開啟資料夾",
         "description": "將電腦上的資料夾作為專案開啟。"
       },
+      "newWindow": {
+        "label": "新增視窗",
+        "description": "再開啟一個顯示專案庫的視窗。"
+      },
       "toggleZenMode": {
         "description": "隱藏寫作內容以外的一切，或將其還原。",
         "label": "切換禪模式"

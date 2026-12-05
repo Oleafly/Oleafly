@@ -12,7 +12,6 @@ pub(crate) const FLAG: &str = "--quick-capture";
 pub(crate) const BACKGROUND_FLAG: &str = "--background";
 const SHOWN_EVENT: &str = "quick-capture:shown";
 const OPEN_NOTES_EVENT: &str = "notes:quick-capture-open-notes";
-const MAIN_WINDOW: &str = "main";
 const URL: &str = "index.html?view=capture";
 const SIZE: (f64, f64) = (460.0, 220.0);
 const MIN_SIZE: (f64, f64) = (340.0, 150.0);
@@ -84,8 +83,10 @@ pub(crate) fn close_window<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub(crate) fn to_background<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-        let _ = window.hide();
+    for label in crate::project_windows::open_labels(app) {
+        if let Some(window) = app.get_window(&label) {
+            let _ = window.hide();
+        }
     }
     #[cfg(target_os = "macos")]
     let _ = app.set_dock_visibility(false);
@@ -227,7 +228,8 @@ fn show<R: Runtime>(window: &WebviewWindow<R>) {
     set_window_buttons(window, false);
     let _ = window.unminimize();
     bring_forward(window);
-    let _ = window.emit(SHOWN_EVENT, ());
+    let target = crate::project_windows::current_label(window.app_handle());
+    let _ = window.emit_to(WINDOW, SHOWN_EVENT, target);
 }
 
 #[cfg(target_os = "macos")]
@@ -330,8 +332,10 @@ fn open<R: Runtime>(app: &AppHandle<R>, visible: bool) {
 }
 
 fn open_notes<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    crate::single_instance::reveal_main_window(app);
-    app.emit_to(MAIN_WINDOW, OPEN_NOTES_EVENT, ())
+    match crate::project_windows::reveal_current(app) {
+        Some(window) => app.emit_to(window.as_str(), OPEN_NOTES_EVENT, ()),
+        None => Ok(()),
+    }
 }
 
 pub(crate) fn toggle<R: Runtime>(app: &AppHandle<R>) {
@@ -486,6 +490,7 @@ pub fn quick_capture_open_notes(app: AppHandle) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    const MAIN_WINDOW: &str = crate::project_windows::MAIN_WINDOW;
     use super::*;
     use tauri::Listener;
 
@@ -749,7 +754,7 @@ mod tests {
             .build()
             .unwrap();
         note_hidden_launch();
-        crate::single_instance::reveal_main_window(app.handle());
+        crate::project_windows::reveal_current(app.handle());
         assert!(!take_hidden_launch());
     }
 

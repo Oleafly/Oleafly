@@ -224,6 +224,7 @@
     "overleaf_linked": "Dit project is gekoppeld aan Overleaf. Ontkoppel het om het op een Oleafly Server te delen.",
     "collab_shared": "Dit project wordt gedeeld op een Oleafly Server. Stop daar met delen om het live met Overleaf te bewerken.",
     "live_elsewhere": "Dit project is live in een ander Oleafly-venster. Stop daar met live bewerken en probeer het dan opnieuw.",
+    "other_project_live": "Een ander Oleafly-venster heeft al een ander project live. Sluit dat project daar en kies dan Opnieuw synchroniseren.",
     "access_ended": "Je hebt geen toegang meer tot dit project, dus het kan niet live worden bewerkt. Je kopie blijft op deze computer staan. Vraag de eigenaar om het opnieuw met je te delen.",
     "failed": "Live bewerken kon niet starten door een fout. Je wijzigingen blijven op deze computer staan. Wacht even en kies dan Opnieuw synchroniseren.",
     "overleaf_unsent": "Een deel van je wijzigingen is nog niet bij Overleaf aangekomen. Hervat het live bewerken om ze te versturen en ontkoppel daarna.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Server moet worden bijgewerkt",
     "serverChanged": "Nieuwe server op dit adres",
     "failed": "Gestopt na een fout",
+    "refused": "Synchroniseren kon niet starten",
     "engineSpent": "Opnieuw starten nodig"
   },
   "toolbar": {

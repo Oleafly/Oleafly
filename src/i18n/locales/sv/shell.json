@@ -240,6 +240,14 @@
       "label": "Öppna mapp…",
       "keywords": "öppna mapp katalog befintlig lokala filer disk"
     },
+    "openFolderNewWindow": {
+      "label": "Öppna mapp i nytt fönster…",
+      "keywords": "öppna mapp nytt fönster annat andra projekt sida vid sida"
+    },
+    "newWindow": {
+      "label": "Nytt fönster",
+      "keywords": "nytt fönster annat andra projekt sida vid sida"
+    },
     "underline": {
       "label": "Understruken"
     },
@@ -885,6 +893,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Stäng ändå",
+      "descriptionClose": "{{reason}} Dina osparade ändringar hålls kvar öppna. Stanna kvar för att lösa problemet, eller stäng fönstret ändå och förlora dem.",
       "descriptionQuit": "{{reason}} Dina osparade ändringar hålls kvar öppna. Stanna kvar för att lösa problemet, eller avsluta ändå och förlora dem.",
       "descriptionReload": "{{reason}} Dina osparade ändringar hålls kvar öppna. Stanna kvar för att lösa problemet, eller läs in igen ändå och förlora dem.",
       "descriptionRestart": "{{reason}} Dina osparade ändringar hålls kvar öppna. Stanna kvar för att lösa problemet, eller starta om ändå och förlora dem.",

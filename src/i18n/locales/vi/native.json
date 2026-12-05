@@ -20,7 +20,9 @@
     "view": "Xem",
     "toggleTerminal": "Bật/tắt Terminal",
     "file": "Tệp",
+    "newWindow": "Cửa sổ mới",
     "openFolder": "Mở thư mục…",
+    "openFolderNewWindow": "Mở thư mục trong cửa sổ mới…",
     "openRecent": "Mở gần đây",
     "noRecent": "Không có dự án gần đây",
     "window": "Cửa sổ",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Menu Xem không khả dụng",
     "menuItemUnavailable": "Mục menu {{id}} không khả dụng",
     "fullAccessDeclined": "Toàn quyền truy cập chưa được bật.",
-    "approvalDialogClosed": "Hộp thoại phê duyệt gốc đã đóng ngoài ý muốn."
+    "approvalDialogClosed": "Hộp thoại phê duyệt gốc đã đóng ngoài ý muốn.",
+    "windowOpenFailed": "Oleafly không mở được cửa sổ mới.",
+    "notProjectWindow": "Chỉ cửa sổ dự án mới làm được việc này."
   },
   "systemIntegration": {
     "openInOleafly": "Mở trong Oleafly",

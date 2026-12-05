@@ -2537,6 +2537,10 @@
         "label": "Mở thư mục",
         "description": "Mở một thư mục từ máy tính của bạn dưới dạng dự án."
       },
+      "newWindow": {
+        "label": "Cửa sổ mới",
+        "description": "Mở thêm một cửa sổ với thư viện."
+      },
       "toggleZenMode": {
         "description": "Ẩn mọi thứ trừ nội dung bạn viết, hoặc hiện lại.",
         "label": "Bật/tắt chế độ Zen"

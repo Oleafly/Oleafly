@@ -7,12 +7,14 @@ const mocks = vi.hoisted(() => ({
   monitors: [] as unknown[],
   current: null as unknown,
   isTauri: true,
+  label: "main",
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => mocks.isTauri }));
 vi.mock("@tauri-apps/api/window", () => ({
   availableMonitors: async () => mocks.monitors,
   currentMonitor: async () => mocks.current,
+  getCurrentWindow: () => ({ label: mocks.label }),
 }));
 vi.mock("@tauri-apps/api/webviewWindow", () => ({
   WebviewWindow: class {
@@ -48,6 +50,8 @@ beforeEach(() => {
   mocks.monitors = [];
   mocks.current = null;
   mocks.isTauri = true;
+  mocks.label = "main";
+  vi.unstubAllGlobals();
 });
 
 describe("placePresentation", () => {
@@ -132,6 +136,26 @@ describe("startPresentation", () => {
       const url = String(window.options.url);
       expect(readPresentationParams(url.slice("index.html".length))).toMatchObject({ variant: "review", offline: true });
     }
+  });
+
+  it("gives a second project window its own slides and leaves the first window's running", async () => {
+    const destroy = vi.fn(async () => {});
+    mocks.existing.set("presentation", { destroy });
+    mocks.existing.set("presenter", { destroy });
+    mocks.label = "project-2";
+    await startPresentation({ projectId: "deck", source: { kind: "compiled" }, presenter: true, main: null, typst: false });
+    expect(destroy).not.toHaveBeenCalled();
+    expect(mocks.created.map((window) => window.label)).toEqual(["presentation-project-2", "presenter-project-2"]);
+  });
+
+  it("belongs to the project window behind a detached preview", async () => {
+    const replaced = vi.fn(async () => {});
+    mocks.existing.set("presentation-project-3", { destroy: replaced });
+    mocks.label = "preview-project-3";
+    vi.stubGlobal("location", { search: "?view=preview&project=deck&owner=project-3" });
+    await startPresentation({ projectId: "deck", source: { kind: "compiled" }, presenter: false, main: null, typst: false });
+    expect(replaced).toHaveBeenCalledOnce();
+    expect(mocks.created.map((window) => window.label)).toEqual(["presentation-project-3"]);
   });
 
   it("does nothing outside the desktop app", async () => {

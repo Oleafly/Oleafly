@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 const KEY = "oleafly.favorites";
 
@@ -33,3 +34,5 @@ export const useFavoritesStore = create<FavoritesState>((set, get) => ({
   },
   isFav: (id) => get().favs.includes(id),
 }));
+
+followStorage([KEY], () => useFavoritesStore.setState({ favs: load() }));
