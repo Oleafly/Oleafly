@@ -2,6 +2,7 @@ import { DEFAULT_WRITING_SETTINGS, parseWritingSettings, type WritingSettings } 
 import { create, type StoreApi } from "zustand";
 import { readString, writeString } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
+import { inProjectWindow } from "@/lib/window-events";
 import {
   createFile as apiCreateFile,
   copyFile as apiCopyFile,
@@ -3113,4 +3114,10 @@ function announceProjectDictionaryLocale(
 
 useFilesStore.subscribe(announceProjectDictionaryLocale);
 
-followStorage([PROJECT_LIST_KEY], () => void useFilesStore.getState().refreshProjects());
+followStorage([PROJECT_LIST_KEY], () => {
+  if (!inProjectWindow()) return;
+  useFilesStore
+    .getState()
+    .refreshProjects()
+    .catch((error: unknown) => void logError("reload the project list another window changed", error));
+});

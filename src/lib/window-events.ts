@@ -27,6 +27,11 @@ export function currentWindowLabel(): string | null {
   }
 }
 
+export function inProjectWindow(): boolean {
+  const label = currentWindowLabel();
+  return label === null || isProjectWindowLabel(label);
+}
+
 export function listenHere<T>(event: string, handler: EventCallback<T>): Promise<UnlistenFn> {
   const label = currentWindowLabel();
   if (label === null) return listen<T>(event, handler);

@@ -15,7 +15,7 @@ vi.mock("@tauri-apps/api/window", () => ({
   },
 }));
 
-import { currentWindowLabel, isProjectWindowLabel, listenHere } from "./window-events";
+import { currentWindowLabel, inProjectWindow, isProjectWindowLabel, listenHere } from "./window-events";
 
 afterEach(() => {
   api.tauri = false;
@@ -30,6 +30,18 @@ describe("window events", () => {
     for (const label of ["preview", "update", "project-", "project-x", "quick-capture", "preview-project-2"]) {
       expect(isProjectWindowLabel(label), label).toBe(false);
     }
+  });
+
+  it("tells a project window from the other windows of the app", () => {
+    expect(inProjectWindow()).toBe(true);
+    api.tauri = true;
+    expect(inProjectWindow()).toBe(true);
+    api.label = "quick-capture";
+    expect(inProjectWindow()).toBe(false);
+    api.label = "preview-project-2";
+    expect(inProjectWindow()).toBe(false);
+    api.label = "main";
+    expect(inProjectWindow()).toBe(true);
   });
 
   it("listens only to this window inside the app", async () => {
