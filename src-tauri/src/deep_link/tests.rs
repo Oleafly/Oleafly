@@ -345,7 +345,7 @@ fn the_page_gets_no_deep_link_plugin_commands() {
 fn linux_packages_hand_links_to_a_handler_that_takes_urls() {
     let handler = include_str!("../../linux/oleafly-url-handler.desktop");
     assert!(handler.starts_with("[Desktop Entry]\n"));
-    assert!(handler.contains("\nExec=/usr/bin/oleafly-desktop %u\n"));
+    assert!(handler.contains("\nExec=oleafly-desktop %u\n"));
     assert!(handler.contains(&format!("\nMimeType=x-scheme-handler/{SCHEME};\n")));
     assert!(handler.contains("\nNoDisplay=true\n"));
     assert!(handler.contains("\nIcon=oleafly-desktop\n"));

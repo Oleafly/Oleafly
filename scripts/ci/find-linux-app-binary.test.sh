@@ -63,6 +63,9 @@ package with-command "$DESKTOP_EXEC" \
   /usr/bin/oleafly /usr/bin/oleafly-cli /usr/bin/oleafly-desktop /usr/bin/tectonic
 expect_app with-command /usr/bin/oleafly-desktop
 
+package by-name-with-files "Exec=oleafly-desktop %F" /usr/bin/oleafly /usr/bin/oleafly-cli /usr/bin/oleafly-desktop
+expect_app by-name-with-files /usr/bin/oleafly-desktop
+
 package absolute "Exec=/usr/bin/oleafly-desktop %F" /usr/bin/oleafly-desktop /usr/bin/oleafly-cli
 expect_app absolute /usr/bin/oleafly-desktop
 

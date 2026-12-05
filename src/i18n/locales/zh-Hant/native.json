@@ -173,7 +173,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "在 Oleafly 中開啟",
-    "openWithOleafly": "以 Oleafly 開啟"
+    "openWithOleafly": "以 Oleafly 開啟",
+    "signInFlatpak": "Flatpak 版 Oleafly 無法在登入時啟動。"
   },
   "collab": {
     "localCopy": "{{name}}（本機副本）"

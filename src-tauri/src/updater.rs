@@ -308,6 +308,56 @@ fn remember_update_source(url: &str, outcome: &Result<Vec<u8>, String>) {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum UpdateRoute {
+    InPlace,
+    ReleasePage,
+    Flatpak,
+}
+
+fn route_for(flatpak: bool, linux: bool, appimage: Option<&std::path::Path>) -> UpdateRoute {
+    if flatpak {
+        UpdateRoute::Flatpak
+    } else if !linux || appimage.is_some_and(appimage_replaceable) {
+        UpdateRoute::InPlace
+    } else {
+        UpdateRoute::ReleasePage
+    }
+}
+
+fn appimage_replaceable(image: &std::path::Path) -> bool {
+    image.parent().is_some_and(|folder| {
+        tempfile::Builder::new()
+            .prefix(".oleafly-update-")
+            .tempdir_in(folder)
+            .is_ok()
+    })
+}
+
+#[tauri::command]
+pub fn update_route() -> UpdateRoute {
+    let appimage = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from);
+    route_for(
+        crate::flatpak::app_id().is_some(),
+        cfg!(target_os = "linux"),
+        appimage.as_deref(),
+    )
+}
+
+fn software_center_link(app_id: &str) -> String {
+    format!("appstream://{app_id}")
+}
+
+#[tauri::command]
+pub fn open_software_center() -> Result<(), String> {
+    let app_id = crate::flatpak::app_id().ok_or("Oleafly is not running as a Flatpak.")?;
+    let mut command = std::process::Command::new("xdg-open");
+    command.arg(software_center_link(app_id));
+    crate::proc::spawn_contained(&mut command)
+        .map_err(|error| format!("Could not open the software center: {error}"))
+}
+
 #[tauri::command]
 pub async fn download_update<R: Runtime>(
     webview: Webview<R>,
@@ -505,6 +555,74 @@ pub async fn install_update<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_flatpak_takes_its_updates_from_flatpak() {
+        assert_eq!(route_for(true, true, None), UpdateRoute::Flatpak);
+        let folder = tempfile::tempdir().unwrap();
+        let image = folder.path().join("Oleafly.AppImage");
+        std::fs::write(&image, b"\x7fELF").unwrap();
+        assert_eq!(route_for(true, true, Some(&image)), UpdateRoute::Flatpak);
+    }
+
+    #[test]
+    fn other_installs_keep_their_update_route() {
+        assert_eq!(route_for(false, false, None), UpdateRoute::InPlace);
+        assert_eq!(route_for(false, true, None), UpdateRoute::ReleasePage);
+        let folder = tempfile::tempdir().unwrap();
+        let image = folder.path().join("Oleafly.AppImage");
+        std::fs::write(&image, b"\x7fELF").unwrap();
+        assert_eq!(route_for(false, true, Some(&image)), UpdateRoute::InPlace);
+        let gone = folder.path().join("gone").join("Oleafly.AppImage");
+        assert_eq!(
+            route_for(false, true, Some(&gone)),
+            UpdateRoute::ReleasePage
+        );
+    }
+
+    #[test]
+    fn the_route_reaches_the_update_window_in_camel_case() {
+        for (route, name) in [
+            (UpdateRoute::InPlace, "inPlace"),
+            (UpdateRoute::ReleasePage, "releasePage"),
+            (UpdateRoute::Flatpak, "flatpak"),
+        ] {
+            assert_eq!(serde_json::to_value(route).unwrap(), name);
+        }
+    }
+
+    #[test]
+    fn the_software_center_opens_on_the_app_page() {
+        assert_eq!(
+            software_center_link("com.oleafly.Oleafly"),
+            "appstream://com.oleafly.Oleafly"
+        );
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    #[test]
+    fn the_software_center_is_only_for_a_flatpak() {
+        assert!(open_software_center().is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_appimage_is_replaced_in_place_only_from_a_folder_that_takes_new_files() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        let image = folder.path().join("Oleafly.AppImage");
+        std::fs::write(&image, b"\x7fELF").unwrap();
+        assert!(appimage_replaceable(&image));
+        assert!(!appimage_replaceable(
+            &folder.path().join("gone").join("Oleafly.AppImage")
+        ));
+
+        std::fs::set_permissions(folder.path(), std::fs::Permissions::from_mode(0o555)).unwrap();
+        let replaceable = appimage_replaceable(&image);
+        let takes_files = std::fs::write(folder.path().join("probe"), b"").is_ok();
+        std::fs::set_permissions(folder.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(replaceable, takes_files);
+    }
 
     struct UpdateFixture {
         app: tauri::App<tauri::test::MockRuntime>,

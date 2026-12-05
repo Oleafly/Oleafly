@@ -2487,6 +2487,7 @@
       "removed": "{{path}} kaldırıldı."
     },
     "state": {
+      "flatpak": "Flatpak ile kuruldu. Bir terminalde {{command}} komutunu çalıştırın",
       "installed": "{{path}} konumunda kurulu.",
       "moveApp": "Önce Oleafly'yi Uygulamalar klasörüne taşıyın, ardından komutu buradan kurun.",
       "notInstalled": "oleafly komutunu {{directory}} konumuna ekler.",

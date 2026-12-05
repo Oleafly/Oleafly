@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Update } from "@tauri-apps/plugin-updater";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isTauri } from "@tauri-apps/api/core";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { UpdateDialog, type UpdatePhase } from "@/components/layout/UpdateDialog";
 import { loadReleaseNotesRenderer, openableReleaseLink } from "@/components/layout/ReleaseNotes";
-import { findUpdate, installUpdate } from "@/lib/updater";
+import { findUpdate, installUpdate, openSoftwareCenter, updateRoute } from "@/lib/updater";
 import { tauriReleasePageFetcher, useReleaseHistory } from "@/lib/release-history";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
@@ -33,8 +33,6 @@ export function UpdateWindow() {
   const [version, setVersion] = useState("");
   const celebratedRef = useRef(false);
   const checkRunRef = useRef(0);
-  // Linux .deb/.rpm can't self-update (only AppImage can); when false we link
-  // to the Releases page instead of an in-place "Update now" that would fail.
   const [selfInstallable, setSelfInstallable] = useState(true);
 
   const close = useCallback(() => void getCurrentWindow().close(), []);
@@ -67,12 +65,13 @@ export function UpdateWindow() {
     setPhase("checking");
     setErrorMessage("");
     try {
-      try {
-        const ok = await invoke<boolean>("updater_self_installable");
-        if (!stale()) setSelfInstallable(ok);
-      } catch {
-        // Non-Tauri/dev or command missing: assume self-installable.
+      const route = await updateRoute();
+      if (stale()) return;
+      if (route === "flatpak") {
+        setPhase("flatpak");
+        return;
       }
+      setSelfInstallable(route === "inPlace");
       const u = await findUpdate();
       if (stale()) return;
       if (u) {
@@ -124,6 +123,10 @@ export function UpdateWindow() {
     void openUrl(update ? releasePageFor(update.version) : RELEASES_URL);
   }, [update]);
 
+  const openStore = useCallback(() => {
+    openSoftwareCenter().catch((error: unknown) => void logError("updater", error));
+  }, []);
+
   const openLink = useCallback((url: string) => {
     const safe = openableReleaseLink(url);
     if (safe) void openUrl(safe);
@@ -151,6 +154,7 @@ export function UpdateWindow() {
       onInstall={() => void install()}
       onRetry={retry}
       onOpenRelease={openRelease}
+      onOpenSoftwareCenter={openStore}
       onOpenLink={openLink}
       history={{
         entries: history.entries,

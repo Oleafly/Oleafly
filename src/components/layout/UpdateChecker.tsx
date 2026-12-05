@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Update } from "@tauri-apps/plugin-updater";
 import { isTauri } from "@tauri-apps/api/core";
@@ -6,7 +6,7 @@ import { open } from "@tauri-apps/plugin-shell";
 import { AlertTriangle, ArrowUpCircle, CheckCircle2, ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
-import { installUpdate, runUpdateCheck } from "@/lib/updater";
+import { installUpdate, runUpdateCheck, updateRoute } from "@/lib/updater";
 import { logError } from "@/lib/log";
 import { useUpdatesStore } from "@/store/updates";
 import { Progress } from "@/components/ui/progress";
@@ -29,6 +29,11 @@ export function UpdateChecker({ className }: Readonly<{ className?: string }>) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const lastCheckFailed = useUpdatesStore((s) => s.lastCheckFailed);
   const lastCheckAt = useUpdatesStore((s) => s.lastCheckAt);
+  const route = useUpdatesStore((s) => s.route);
+
+  useEffect(() => {
+    if (supported) void updateRoute();
+  }, [supported]);
 
   const releaseNotes = () => void open(RELEASES_URL);
 
@@ -52,10 +57,10 @@ export function UpdateChecker({ className }: Readonly<{ className?: string }>) {
     }
   };
 
-  if (!supported) {
+  if (!supported || route === "flatpak") {
     return (
-      <p className={cn("text-xs text-muted-foreground", className)}>
-        {t(($) => $.shell.updateChecker.unsupported)}
+      <p data-testid="update-checker-note" className={cn("text-xs text-muted-foreground", className)}>
+        {supported ? t(($) => $.shell.updateChecker.flatpak) : t(($) => $.shell.updateChecker.unsupported)}
       </p>
     );
   }

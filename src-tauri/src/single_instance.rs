@@ -31,7 +31,12 @@ pub(crate) fn enabled_for_this_launch() -> bool {
 }
 
 pub(crate) fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
-    tauri_plugin_single_instance::init(on_second_launch)
+    let builder = tauri_plugin_single_instance::Builder::new().callback(on_second_launch);
+    match crate::flatpak::app_id() {
+        Some(app_id) => builder.dbus_id(app_id),
+        None => builder,
+    }
+    .build()
 }
 
 pub(crate) fn on_second_launch<R: tauri::Runtime>(

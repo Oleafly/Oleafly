@@ -25,7 +25,7 @@ Oleafly can open a folder, or a LaTeX, Typst or Markdown file, that the operatin
 
 ## Linux
 
-- The .deb and .rpm launchers come from `src-tauri/linux/main.desktop`, with `Exec=/usr/bin/oleafly-desktop %F`. They never list `inode/directory`, so Oleafly can't become the default folder handler.
+- The .deb and .rpm launchers come from `src-tauri/linux/main.desktop`, with `Exec=oleafly-desktop %F`. They name the app instead of its `/usr/bin` path so a Flatpak can ship the same files under `/app`: Flatpak rewrites `Exec` to `flatpak run --command=<first word>`, and an absolute path would point into the runtime. The `oleafly` command finds the app in its own folder for the same reason. They never list `inode/directory`, so Oleafly can't become the default folder handler.
 - The AppImage has its own launcher (`src-tauri/linux/appimage.desktop`) with `Exec=oleafly-desktop %F`. AppRun runs the first word of `Exec`, and an absolute path there would start whatever copy sits at that path instead of the one inside the AppImage.
 - The .deb and .rpm launcher lists `text/x-tex`, `text/vnd.typst`, `text/markdown`, `text/x-quarto` and `text/x-r-markdown` in `MimeType=`. File managers then offer Oleafly for `.tex`, `.typ`, `.md`, `.qmd` and `.Rmd` files, plus the other extensions those types cover, such as `.sty` and `.markdown`. The packages also install `/usr/share/mime/packages/oleafly.xml`, which defines `text/vnd.typst` for `*.typ`, with `text/x-typst` as its alias, `text/x-quarto` for `*.qmd` and `text/x-r-markdown` for `*.Rmd`. shared-mime-info has had Typst only since 2.4, where it was `text/x-typst`; 2.5 renamed it `text/vnd.typst`. Debian 12 ships 2.2, so without this file a `.typ` file gets either the old name or no type at all.
 - The AppImage's menu entry carries the same `MimeType=` line. While Oleafly keeps that entry, it also keeps `~/.local/share/mime/packages/oleafly.xml` up to date and runs `update-mime-database` when that file changes, and `update-desktop-database` when the entry does.
@@ -36,6 +36,11 @@ Oleafly can open a folder, or a LaTeX, Typst or Markdown file, that the operatin
   - A GNOME Files script in `~/.local/share/nautilus/scripts`. Scripts behave the same in Nautilus 42 and 43 or later. The GTK 4 port in 43 changed the Python extension API, which Oleafly doesn't use.
   - A hidden `<identifier>.open-folder.desktop` entry with `MimeType=inode/directory`, which lists Oleafly under **Open With** for folders. It is only offered when `xdg-mime query default inode/directory` already names a file manager, and Oleafly never runs `xdg-mime default`.
 - `src-tauri/src/system_integration/tests.rs` checks that the shipped files match the Rust code that writes the user-level copies, translated names included.
+- Inside a Flatpak, which Oleafly learns from `/.flatpak-info`:
+  - The single-instance D-Bus name starts with the Flatpak app ID, because a sandboxed app may only own names under its own ID. A second launch, or a file opened from the file manager, goes to the running copy.
+  - Start at sign-in is unavailable for quick capture and the research helper. The autostart entry would land in the sandbox's private config folder, where the desktop never reads it.
+  - The quick capture command shown for a desktop shortcut on Wayland is `flatpak run <app id> --quick-capture`.
+  - **Settings › General › System integration** lists no file manager entries, because the sandbox can't see the host's file managers and the Flatpak's exported launcher already lists the file types. Its shell command row shows `flatpak run --command=oleafly-cli <app id>` instead of offering to install a command the host can't run.
 
 ## Opening a file
 
