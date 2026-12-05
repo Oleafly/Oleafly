@@ -16,14 +16,14 @@ test("toolbar overflow menu surfaces controls that don't fit the bar", async ({ 
   // already sit in overflow at mount, so accept either the bar control or the
   // overflow trigger as proof the toolbar exists.
   await tauriPage.waitForFunction(
-    `!!document.querySelector('[aria-label^="Bold ("]')
+    `!!document.querySelector('[aria-label="Bold"][aria-keyshortcuts]')
       || !!document.querySelector('[aria-label="More formatting options"]')`,
     10_000,
   );
 
   await tauriPage.evaluate(
     `(() => {
-      const anchor = document.querySelector('[aria-label^="Bold ("]')
+      const anchor = document.querySelector('[aria-label="Bold"][aria-keyshortcuts]')
         || document.querySelector('[aria-label="More formatting options"]');
       // The anchor's direct parent is the Tooltip wrapper <span>, not the
       // toolbar's measured flex container - walk up to the element that
@@ -39,7 +39,7 @@ test("toolbar overflow menu surfaces controls that don't fit the bar", async ({ 
   await tauriPage.waitForFunction(
     `(() => {
       const bar = document.querySelector('[aria-label="More formatting options"]');
-      return !!bar && !document.querySelector('[aria-label^="Bold ("]');
+      return !!bar && !document.querySelector('[aria-label="Bold"][aria-keyshortcuts]');
     })()`,
     10_000,
   );

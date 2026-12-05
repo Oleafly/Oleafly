@@ -94,7 +94,7 @@ export function Tab({
       aria-controls={controls}
       aria-describedby={description === undefined ? undefined : describedBy}
       tabIndex={selected ? 0 : -1}
-      className="flex h-full min-w-0 items-center gap-1.5 pl-3 pr-1 focus-visible:bg-accent"
+      className="flex h-full min-w-0 items-center gap-1.5 pl-3 pr-1 focus-visible:bg-focus focus-visible:text-focus-foreground"
       onPointerDown={onPointerDown}
       onClick={onClick}
       onAuxClick={(event) => {
@@ -113,7 +113,7 @@ export function Tab({
       tabIndex={-1}
       aria-label={closeLabel}
       className={[
-        "mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent",
+        "mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
         selected ? "" : "opacity-0 group-hover/tab:opacity-100",
       ].join(" ")}
       onClick={onClose}
@@ -170,7 +170,7 @@ export function IconTab({
       aria-describedby={description === undefined ? undefined : describedBy}
       tabIndex={selected ? 0 : -1}
       className={[
-        "relative flex size-7 items-center justify-center rounded-md transition-colors focus-visible:bg-accent motion-reduce:transition-none",
+        "relative flex size-7 items-center justify-center rounded-md transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none",
         selected ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
         dragging ? "opacity-50" : "",
       ].join(" ")}

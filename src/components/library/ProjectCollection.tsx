@@ -403,7 +403,7 @@ function GridCardMenu({
           type="button"
           aria-label={t(($) => $.library.projects.actions, { name: p.name })}
           onClick={(event) => event.stopPropagation()}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
         >
           <Info className="size-4" />
         </button>
@@ -614,7 +614,7 @@ const ProjectListRow = memo(function ProjectListRow({
             onMouseLeave={endPreview}
             onFocus={startPreview}
             onBlur={endPreview}
-            className="flex min-w-0 items-center gap-3 rounded-md py-3 text-left focus-visible:bg-accent/60"
+            className="flex min-w-0 items-center gap-3 rounded-md py-3 text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <RowThumbnail
               color={color}
@@ -662,7 +662,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   disabled={!p.has_preview || folderState !== null}
                   onClick={() => actions.showPreview(p)}
                   aria-label={t(($) => $.library.projects.previewNamed, { name: p.name })}
-                  className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 focus-visible:bg-accent focus-visible:text-foreground"
+                  className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 focus-visible:bg-focus focus-visible:text-focus-foreground"
                 >
                   <Eye aria-hidden className="size-4" />
                 </button>
@@ -675,7 +675,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   onClick={() => actions.toggleFavorite(p.id)}
                   aria-label={favoriteLabel}
                   className={cn(
-                    "flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground",
+                    "flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
                     starred && "text-amber-500 hover:text-amber-500",
                   )}
                   style={starredStyle(starred)}
@@ -694,7 +694,7 @@ const ProjectListRow = memo(function ProjectListRow({
                   <button
                     type="button"
                     aria-label={t(($) => $.library.projects.actions, { name: p.name })}
-                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground group-hover:opacity-100 data-[state=open]:opacity-100"
+                    className="flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground group-hover:opacity-100 data-[state=open]:opacity-100"
                   >
                     <Info aria-hidden className="size-4" />
                   </button>

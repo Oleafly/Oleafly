@@ -14,6 +14,7 @@ import { getEditorView } from "./controller";
 import { toast } from "@/lib/toast";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
+import { builtInKey, builtInKeys } from "@/lib/built-in-keys";
 
 export type FormatScope = "document" | "selection";
 
@@ -203,16 +204,16 @@ function activeTypstPath(): boolean {
 export function languageServiceFormattingKeymap(): Extension {
   return Prec.high(
     keymap.of([
-      {
-        key: "Shift-Alt-f",
-        run: (view) => {
+      ...builtInKeys("formatTypstDocument").map((key) => ({
+        key,
+        run: (view: EditorView) => {
           if (!activeTypstPath()) return false;
           void formatWithLanguageService(view, "document");
           return true;
         },
-      },
+      })),
       {
-        key: "Mod-s",
+        key: builtInKey("saveAndFormatTypst"),
         run: (view) => {
           if (!activeTypstPath()) return false;
           void saveTypstDocument(view);

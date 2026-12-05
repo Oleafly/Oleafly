@@ -149,19 +149,36 @@ describe("comment ranges in a shared note", () => {
     expect(editor.state).toBe(state);
   });
 
-  it("opens the thread under a click and the first thread of a clicked marker", () => {
+  it("opens the thread under a click or behind a clicked marker", () => {
     const open = opener();
     const editor = build("The encoder masks patches.\n");
     const range = rangeOf(editor, "masks");
     setNoteComments(editor, { spans: [{ id: "t1", resolved: false, ...range }], selected: null, draft: null });
     editor.view.someProp("handleClick", (handle) => handle(editor.view, range.from + 1, new MouseEvent("click")));
-    expect(open).toHaveBeenLastCalledWith("t1", "text");
+    expect(open).toHaveBeenLastCalledWith(["t1"], "text", undefined);
     editor.view.someProp("handleClick", (handle) => handle(editor.view, 2, new MouseEvent("click")));
     expect(open).toHaveBeenCalledTimes(1);
     editor.view.dom
       .querySelector("[data-note-comment-marker]")
       ?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-    expect(open).toHaveBeenLastCalledWith("t1", "marker");
+    expect(open).toHaveBeenLastCalledWith(["t1"], "marker", expect.any(HTMLElement));
+  });
+
+  it("hands every thread of a marker that holds more than one to the opener, with the marker", () => {
+    const open = opener();
+    const editor = build("The encoder masks patches.\n");
+    setNoteComments(editor, {
+      spans: [
+        { id: "t1", resolved: false, ...rangeOf(editor, "encoder") },
+        { id: "t2", resolved: false, ...rangeOf(editor, "patches") },
+      ],
+      selected: null,
+      draft: null,
+    });
+    const marker = editor.view.dom.querySelector<HTMLElement>("[data-note-comment-marker]");
+    expect(marker?.textContent).toBe("2");
+    marker?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    expect(open).toHaveBeenCalledWith(["t1", "t2"], "marker", marker);
   });
 
   it("reveals a known thread and reports an unknown one", () => {

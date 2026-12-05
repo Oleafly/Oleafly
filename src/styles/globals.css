@@ -28,15 +28,18 @@
   --comment-active: #dfe3ff;
   --comment-active-underline: #4f46e5;
   --comment-ink: #3730a3;
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.95 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: hsl(0 72.2% 50.6%);
   --destructive-foreground: oklch(0.985 0 0);
+  --destructive-text: oklch(0.505 0.213 27.518);
   --success: oklch(0.6 0.15 152);
   --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
+  --input: oklch(0.65 0 0);
   --ring: oklch(0.708 0 0);
+  --focus: var(--primary);
+  --focus-foreground: var(--primary-foreground);
   --sidebar: oklch(0.975 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-border: oklch(0.9 0 0);
@@ -104,10 +107,13 @@
   --accent-foreground: oklch(0.985 0 0);
   --destructive: hsl(0 72.2% 50.6%);
   --destructive-foreground: oklch(0.985 0 0);
+  --destructive-text: oklch(0.704 0.191 22.216);
   --success: oklch(0.74 0.15 152);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: oklch(1 0 0 / 35%);
   --ring: oklch(0.556 0 0);
+  --focus: color-mix(in oklab, var(--primary) 65%, white);
+  --focus-foreground: oklch(0.145 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
@@ -872,6 +878,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-focus: var(--focus);
+  --color-focus-foreground: var(--focus-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
@@ -965,10 +973,23 @@
   [data-disabled]:not([data-disabled="false"]) {
     cursor: not-allowed;
   }
-  button:focus-visible,
-  [role="button"]:focus-visible,
-  [role="menuitem"]:focus-visible {
-    background: color-mix(in srgb, var(--ring) 10%, transparent);
+  :where(
+      button,
+      a[href],
+      summary,
+      [role="button"],
+      [role="link"],
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [role="option"],
+      [role="tab"],
+      [role="treeitem"],
+      [role="separator"][tabindex],
+      [cmdk-item]
+    ):focus-visible {
+    background-color: var(--focus);
+    color: var(--focus-foreground);
   }
   input,
   textarea,
@@ -1404,8 +1425,11 @@ body[data-tour-active] [data-tour-hide] {
    with the same Lucide icon family the rest of the app uses so a warning in the
    gutter reads as the same warning everywhere else. */
 .cm-lint-marker {
-  width: 0.95em !important;
-  height: 0.95em !important;
+  width: 1em !important;
+  height: 1em !important;
+}
+.cm-gutter-lint .cm-gutterElement {
+  padding: calc((var(--cm-line-height, 1.7) * 1em - 1em) / 2) 0.2em 0 !important;
 }
 .cm-lint-marker-warning {
   content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eab308' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3C/svg%3E") !important;
@@ -2307,6 +2331,77 @@ textarea,
 button {
   -webkit-user-select: none;
   user-select: none;
+}
+
+:root .text-primary {
+  color: color-mix(in oklab, var(--primary) 82%, black);
+}
+.dark .text-primary {
+  color: color-mix(in oklab, var(--primary) 62%, white);
+}
+.text-destructive {
+  color: var(--destructive-text);
+}
+
+@media (forced-colors: active) {
+  :where(
+      button,
+      a[href],
+      summary,
+      select,
+      [role="button"],
+      [role="link"],
+      [role="tab"],
+      [role="option"],
+      [role="treeitem"],
+      [role^="menuitem"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="separator"][tabindex],
+      [role="slider"],
+      [cmdk-item]
+    ):focus-visible,
+  :where([role^="menuitem"][data-highlighted], [cmdk-item][data-selected="true"], [role="option"][aria-selected="true"]) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  :where(input, textarea, [contenteditable="true"]):focus-visible {
+    forced-color-adjust: none;
+    border-color: Highlight;
+  }
+  :where(
+      [aria-current]:not([aria-current="false"]),
+      [role="tab"][aria-selected="true"],
+      [role="treeitem"][aria-selected="true"],
+      [aria-pressed="true"]
+    ) {
+    forced-color-adjust: none;
+    border-inline-start: 0.25rem solid Highlight;
+  }
+  [data-slot="switch"][data-state="checked"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+  [data-slot="switch-thumb"],
+  .ofl-row-more-icon {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.45 0 0);
+    --input: oklch(0.55 0 0);
+    --border: oklch(0.7 0 0);
+  }
+  .dark {
+    --muted-foreground: oklch(0.82 0 0);
+    --input: oklch(1 0 0 / 50%);
+    --border: oklch(1 0 0 / 30%);
+  }
 }
 
 *,

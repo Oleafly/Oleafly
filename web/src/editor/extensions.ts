@@ -6,6 +6,9 @@ import type { EditorBridge, ProjectActions } from "../controller";
 import { useWeb, type WebState } from "../store";
 import { type OverlaySource, overlayDecorations } from "./decorations";
 
+export const COMPILE_KEY = "Mod-s";
+export const SHOW_IN_PDF_KEY = "Mod-Shift-j";
+
 export function webEditorKeymap(actions: Pick<ProjectActions, "compile" | "showInPdf" | "startComment">): KeyBinding[] {
   return [
     {
@@ -17,7 +20,7 @@ export function webEditorKeymap(actions: Pick<ProjectActions, "compile" | "showI
       preventDefault: true,
     },
     {
-      key: "Mod-s",
+      key: COMPILE_KEY,
       run: () => {
         actions.compile();
         return true;
@@ -25,7 +28,7 @@ export function webEditorKeymap(actions: Pick<ProjectActions, "compile" | "showI
       preventDefault: true,
     },
     {
-      key: "Mod-Shift-j",
+      key: SHOW_IN_PDF_KEY,
       run: () => {
         void actions.showInPdf();
         return true;

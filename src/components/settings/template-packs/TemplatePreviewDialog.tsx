@@ -227,7 +227,7 @@ export function TemplatePreviewDialog({
           aria-label={t(($) => $.settings.downloads.packs.preview.previous)}
           onClick={() => previous && onNavigate(previous.id)}
           disabled={!previous}
-          className="absolute left-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:border-ring focus-visible:bg-accent disabled:opacity-0"
+          className="absolute left-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-0"
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -237,7 +237,7 @@ export function TemplatePreviewDialog({
           aria-label={t(($) => $.settings.downloads.packs.preview.next)}
           onClick={() => next && onNavigate(next.id)}
           disabled={!next}
-          className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:border-ring focus-visible:bg-accent disabled:opacity-0"
+          className="absolute right-2 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-0"
         >
           <ChevronRight className="size-4" />
         </button>
@@ -265,7 +265,7 @@ export function TemplatePreviewDialog({
             type="button"
             aria-label={t(($) => $.common.actions.close)}
             onClick={onClose}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <X className="size-4" />
           </button>
@@ -286,7 +286,7 @@ export function TemplatePreviewDialog({
               const url = template.credit?.url;
               if (url) void openExternal(url).catch((error) => logError("open template source", error));
             }}
-            className="inline-flex w-fit items-center gap-1 rounded px-1 py-0.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+            className="inline-flex w-fit items-center gap-1 rounded px-1 py-0.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ExternalLink className="size-3" />
             {t(($) => $.settings.downloads.packs.preview.originalSource)}

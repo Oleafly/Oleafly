@@ -4,7 +4,7 @@
   "packs": [
     {
       "id": "research-core",
-      "version": "2026.10.19.e81e3a88",
+      "version": "2026.10.19.8fa64e1f",
       "kind": "bundled"
     }
   ],
@@ -16,7 +16,7 @@
       "phase": "research",
       "license": "MIT License",
       "version": "2.1.1",
-      "bytes": 282416,
+      "bytes": 282077,
       "files": 22,
       "pack": "research-core",
       "origin": {
@@ -31,7 +31,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 4823,
+      "bytes": 4822,
       "files": 1,
       "pack": "research-core"
     },
@@ -42,7 +42,7 @@
       "phase": "authoring",
       "license": "MIT license",
       "version": "1.2",
-      "bytes": 55288,
+      "bytes": 55303,
       "files": 7,
       "pack": "research-core",
       "origin": {
@@ -57,7 +57,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.2",
-      "bytes": 206619,
+      "bytes": 206634,
       "files": 21,
       "pack": "research-core",
       "origin": {
@@ -72,7 +72,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "2.2",
-      "bytes": 256352,
+      "bytes": 256367,
       "files": 27,
       "pack": "research-core",
       "origin": {
@@ -87,7 +87,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.1.0",
-      "bytes": 26091,
+      "bytes": 25994,
       "files": 2,
       "pack": "research-core"
     },
@@ -98,7 +98,7 @@
       "phase": "research",
       "license": "MIT license",
       "version": "1.8",
-      "bytes": 88269,
+      "bytes": 88140,
       "files": 10,
       "pack": "research-core",
       "origin": {
@@ -113,7 +113,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 11489,
+      "bytes": 11472,
       "files": 2,
       "pack": "research-core"
     },
@@ -124,7 +124,7 @@
       "phase": "authoring",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 27544,
+      "bytes": 27447,
       "files": 3,
       "pack": "research-core"
     },
@@ -135,7 +135,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 6559,
+      "bytes": 6444,
       "files": 2,
       "pack": "research-core"
     },
@@ -146,7 +146,7 @@
       "phase": "figures",
       "license": "MIT",
       "version": "1.1.1",
-      "bytes": 22323,
+      "bytes": 22218,
       "files": 3,
       "pack": "research-core"
     },
@@ -157,7 +157,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.1.2",
-      "bytes": 31727,
+      "bytes": 31622,
       "files": 3,
       "pack": "research-core"
     },
@@ -168,7 +168,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.1.1",
-      "bytes": 27230,
+      "bytes": 27091,
       "files": 5,
       "pack": "research-core"
     },
@@ -179,7 +179,7 @@
       "phase": "authoring",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 22483,
+      "bytes": 22378,
       "files": 5,
       "pack": "research-core"
     },
@@ -190,7 +190,7 @@
       "phase": "submission",
       "license": "MIT",
       "version": "1.1.1",
-      "bytes": 32418,
+      "bytes": 32303,
       "files": 5,
       "pack": "research-core"
     },
@@ -201,7 +201,7 @@
       "phase": "authoring",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 20851,
+      "bytes": 20752,
       "files": 6,
       "pack": "research-core"
     },
@@ -212,7 +212,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 31773,
+      "bytes": 31658,
       "files": 7,
       "pack": "research-core"
     },
@@ -223,7 +223,7 @@
       "phase": "review",
       "license": "MIT",
       "version": "1.1.1",
-      "bytes": 18001,
+      "bytes": 17902,
       "files": 5,
       "pack": "research-core"
     },
@@ -234,7 +234,7 @@
       "phase": "review",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 20868,
+      "bytes": 20769,
       "files": 4,
       "pack": "research-core"
     },
@@ -245,7 +245,7 @@
       "phase": "communication",
       "license": "MIT",
       "version": "1.0.2",
-      "bytes": 36160,
+      "bytes": 36037,
       "files": 8,
       "pack": "research-core"
     },
@@ -256,7 +256,7 @@
       "phase": "review",
       "license": "MIT",
       "version": "1.0.1",
-      "bytes": 19296,
+      "bytes": 19197,
       "files": 4,
       "pack": "research-core"
     },
@@ -267,7 +267,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.1.0",
-      "bytes": 21620,
+      "bytes": 21547,
       "files": 3,
       "pack": "research-core"
     },
@@ -278,7 +278,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "2.1",
-      "bytes": 141638,
+      "bytes": 141651,
       "files": 17,
       "pack": "research-core",
       "origin": {
@@ -293,7 +293,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 21022,
+      "bytes": 20901,
       "files": 3,
       "pack": "research-core"
     },
@@ -304,7 +304,7 @@
       "phase": "review",
       "license": "MIT",
       "version": "2.2",
-      "bytes": 189585,
+      "bytes": 189600,
       "files": 24,
       "pack": "research-core",
       "origin": {
@@ -319,7 +319,7 @@
       "phase": "communication",
       "license": "MIT",
       "version": "2.2",
-      "bytes": 246228,
+      "bytes": 246243,
       "files": 21,
       "pack": "research-core",
       "origin": {
@@ -334,7 +334,7 @@
       "phase": "communication",
       "license": "MIT license",
       "version": "1.3",
-      "bytes": 252582,
+      "bytes": 252597,
       "files": 16,
       "pack": "research-core",
       "origin": {
@@ -349,7 +349,7 @@
       "phase": "research",
       "license": "MIT license",
       "version": "1.5",
-      "bytes": 91042,
+      "bytes": 90795,
       "files": 4,
       "pack": "research-core",
       "origin": {
@@ -364,7 +364,7 @@
       "phase": "review",
       "license": "MIT",
       "version": "2.2",
-      "bytes": 157887,
+      "bytes": 157902,
       "files": 19,
       "pack": "research-core",
       "origin": {
@@ -379,7 +379,7 @@
       "phase": "research",
       "license": "MIT",
       "version": "1.2",
-      "bytes": 129843,
+      "bytes": 129856,
       "files": 10,
       "pack": "research-core",
       "origin": {
@@ -394,7 +394,7 @@
       "phase": "research",
       "license": "MIT license",
       "version": "1.3",
-      "bytes": 107364,
+      "bytes": 107379,
       "files": 8,
       "pack": "research-core",
       "origin": {
@@ -409,7 +409,7 @@
       "phase": "figures",
       "license": "MIT license",
       "version": "1.7",
-      "bytes": 49196,
+      "bytes": 49067,
       "files": 4,
       "pack": "research-core",
       "origin": {
@@ -424,7 +424,7 @@
       "phase": "communication",
       "license": "MIT license",
       "version": "1.8",
-      "bytes": 295851,
+      "bytes": 295722,
       "files": 20,
       "pack": "research-core",
       "origin": {
@@ -439,7 +439,7 @@
       "phase": "figures",
       "license": "MIT",
       "version": "1.2",
-      "bytes": 191255,
+      "bytes": 191270,
       "files": 18,
       "pack": "research-core",
       "origin": {
@@ -454,7 +454,7 @@
       "phase": "authoring",
       "license": "MIT",
       "version": "2.1",
-      "bytes": 173665,
+      "bytes": 173680,
       "files": 31,
       "pack": "research-core",
       "origin": {
@@ -469,7 +469,7 @@
       "phase": "authoring",
       "license": "MIT license",
       "version": "1.2",
-      "bytes": 118115,
+      "bytes": 118130,
       "files": 7,
       "pack": "research-core",
       "origin": {
@@ -484,7 +484,7 @@
       "phase": "authoring",
       "license": "MIT license",
       "version": "1.1",
-      "bytes": 53440,
+      "bytes": 53455,
       "files": 6,
       "pack": "research-core",
       "origin": {
@@ -499,7 +499,7 @@
       "phase": "tooling",
       "license": "MIT",
       "version": "1.0.0",
-      "bytes": 17447,
+      "bytes": 17358,
       "files": 4,
       "pack": "research-core"
     },
@@ -510,7 +510,7 @@
       "phase": "authoring",
       "license": "MIT license",
       "version": "1.3.1",
-      "bytes": 404939,
+      "bytes": 404954,
       "files": 31,
       "pack": "research-core",
       "origin": {

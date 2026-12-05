@@ -5,6 +5,7 @@ import { isValidElement } from "react";
 import {
   commandGroup,
   commandHint,
+  commandKeys,
   commandKeywords,
   commandLabel,
   commandsFor,
@@ -16,7 +17,7 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { TOOL_DEFINITIONS, toolName } from "@/lib/tool-catalog";
 import { useDiagramComposerStore } from "@/store/diagram-composer";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, useShortcutStore } from "@/store/shortcuts";
 
 const mocks = vi.hoisted(() => ({
   files: {
@@ -170,6 +171,7 @@ function resolveAll(command: CommandContribution, ctx: AppContext) {
     label: commandLabel(command, ctx),
     group: commandGroup(command, ctx),
     hint: commandHint(command, ctx),
+    keys: commandKeys(command, ctx),
     keywords: commandKeywords(command, ctx),
     icon: command.icon?.(ctx),
   };
@@ -257,7 +259,7 @@ describe("command contributions copy", () => {
     expect(command.surfaces).toEqual(["omnibar", "palette"]);
     const resolved = resolveAll(command, baseContext);
     expect(resolved.group).toBe(enShell.commandGroups.settings);
-    expect(resolved.hint).toBe(shortcutLabel(useShortcutStore.getState().bindings.openSettings));
+    expect(resolved.keys).toBe(bindingKey(useShortcutStore.getState().bindings.openSettings));
   });
 
   it("flips the label of every stateful toggle", () => {

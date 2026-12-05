@@ -22,17 +22,4 @@ export const isWindows =
 export const isLinux =
   typeof navigator !== "undefined" && /Linux/.test(navigator.platform || navigator.userAgent);
 
-export const modKey = isMac ? "⌘" : "Ctrl";
-export const altKey = isMac ? "⌥" : "Alt";
-export const shiftKey = isMac ? "⇧" : "Shift";
-
-export function shortcut(mac: string, onMac: boolean = isMac): string {
-  if (onMac) return mac;
-  return mac
-    .replaceAll("⌘", "Ctrl+")
-    .replaceAll("⌃", "Ctrl+")
-    .replaceAll("⌥", "Alt+")
-    .replaceAll("⇧", "Shift+")
-    .replaceAll(/[↵⏎]/g, "Enter");
-}
 

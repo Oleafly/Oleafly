@@ -74,7 +74,10 @@ describe("ModalShell", () => {
     expect(panel).toHaveClass("relative", "w-full", "max-w-md", "p-5", ...MODAL_PANEL_SURFACE.split(" "));
     const overlay = overlayOf(panel);
     expect(overlay).toHaveClass("fixed", "inset-0", "z-[80]", "bg-black/50");
-    expect(overlay.firstElementChild).toBe(screen.getByRole("button", { name: CLOSE }));
+    const backdrop = screen.getByLabelText(CLOSE, { selector: "button[aria-hidden]" });
+    expect(overlay.firstElementChild).toBe(backdrop);
+    expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    expect(backdrop).toHaveAttribute("tabindex", "-1");
   });
 
   it("closes on a backdrop press but not on a press inside the panel", () => {
@@ -88,7 +91,7 @@ describe("ModalShell", () => {
     fireEvent.mouseDown(screen.getByRole("button", { name: ACTION }));
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.mouseDown(screen.getByRole("button", { name: CLOSE }));
+    fireEvent.mouseDown(screen.getByLabelText(CLOSE, { selector: "button[aria-hidden]" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

@@ -1,23 +1,15 @@
 import { MessageSquareQuote, WifiOff } from "lucide-react";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { WorkspaceBanner } from "@/components/ui/workspace-banner";
-import { cn, isMac, modKey } from "@/lib/utils";
+import { builtInKey } from "@/lib/built-in-keys";
+import { cn } from "@/lib/utils";
 
-export const COMMENT_SHORTCUT = [modKey, isMac ? "⌥" : "Alt", "M"] as const;
 export const KEYS_SLOT = "{keys}";
 
-export function CommentKeys({ keys = COMMENT_SHORTCUT }: Readonly<{ keys?: readonly string[] }>) {
-  return (
-    <KbdGroup className="mx-0.5 align-middle">
-      {keys.map((key) => (
-        <Kbd key={key} className="h-4 min-w-4 px-1 text-[0.625rem]">
-          {key}
-        </Kbd>
-      ))}
-    </KbdGroup>
-  );
+export function CommentKeys() {
+  return <KbdShortcut keys={builtInKey("addComment")} size="sm" className="mx-0.5 align-middle" />;
 }
 
 export function withKeys(text: string, keys: ReactNode): ReactNode {

@@ -541,7 +541,6 @@
     "resumeTask": "Deschide sarcina de cercetare ca să reiei această lucrare.",
     "delegatedConversation": "Această conversație aparține unei rulări delegate unui agent.",
     "noResume": "Acest agent nu poate relua conversațiile salvate. Începe o conversație nouă când ești pregătit.",
-    "imageReadFailed": "Imaginea nu a putut fi citită.",
     "composerAriaLabel": "Scrie agentului din linia de comandă",
     "composerPlaceholderReady": "Cere-i agentului să lucreze la acest proiect",
     "composerPlaceholderIdle": "Pornește sau reconectează o conversație ca să trimiți un mesaj",

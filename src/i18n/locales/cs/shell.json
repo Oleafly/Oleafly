@@ -464,7 +464,7 @@
     },
     "options": "Možnosti kompilace",
     "recompile": "Kompilovat znovu",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Zastavit kompilaci",
     "syntax": {
       "check": "Zkontrolovat syntaxi před kompilací",
@@ -553,12 +553,12 @@
     },
     "settings": "Nastavení",
     "sidebar": {
-      "hide": "Skrýt postranní panel ({{shortcut}})",
-      "show": "Zobrazit postranní panel ({{shortcut}})"
+      "hide": "Skrýt postranní panel",
+      "show": "Zobrazit postranní panel"
     },
     "terminal": {
-      "hide": "Skrýt terminál ({{shortcut}})",
-      "show": "Zobrazit terminál ({{shortcut}})"
+      "hide": "Skrýt terminál",
+      "show": "Zobrazit terminál"
     }
   },
   "enginePicker": {
@@ -753,7 +753,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Mezerník",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Kliknutí"
   },
   "mcpActivity": {
     "clearLog": "Vymazat protokol",
@@ -901,7 +916,6 @@
     "research": "Výzkumný prostor",
     "search": "Hledat v projektu",
     "sourceControl": "Správa verzí",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Poznámky",
     "more": "Další zobrazení"
   },
@@ -1262,7 +1276,6 @@
     "committedRemoteFailed": "Commitnuto místně, ale {{step}} selhalo: {{reason}}",
     "committedWithConflicts": "Commitnuto místně. Před odesláním vyřešte stažené konflikty.",
     "confirmDiscard": "Potvrdit zahození",
-    "confirmDiscardTitle": "Zahodit všechny změny v tomto souboru",
     "continueMerge": "Dokončit sloučení",
     "copyCommitId": "Kopírovat ID commitu",
     "create": "Vytvořit",
@@ -1314,10 +1327,8 @@
     "pullShort": "Stáhnout",
     "push": "Commitnout a odeslat do origin",
     "pushShort": "Odeslat",
-    "pushSkippedNoRemote": "⚠ Odeslání přeskočeno - níže není nastaven vzdálený repozitář origin.",
     "refresh": "Obnovit",
     "remote": "Vzdálený repozitář",
-    "remoteHint": "Vytvořte nový repozitář nebo propojte existující jako vzdálený repozitář tohoto projektu a pak odešlete.",
     "removeCredential": "Odebrat uložený přihlašovací údaj",
     "repositoryLinkCopied": "Odkaz na repozitář byl zkopírován",
     "restoreCommit": "Obnovit verzi",
@@ -1405,7 +1416,6 @@
     "compileFigureFirst": "Nejprve obrázek zkompilujte",
     "compilePdfFirst": "PDF vyžaduje nejprve kompilaci",
     "export": "Exportovat",
-    "exportComplete": "Export {{format}} dokončen",
     "exportDocx": "Exportovat jako Word (.docx)",
     "exportEpub": "Exportovat jako EPUB (.epub)",
     "exportHtml": "Exportovat jako HTML (.html)",
@@ -1418,7 +1428,6 @@
     "exportPptx": "Exportovat jako PowerPoint (.pptx)",
     "exportSourceZip": "Exportovat zdroj (.zip)",
     "exportTxt": "Exportovat jako prostý text (.txt)",
-    "exportZipFailed": "Archiv zip projektu se nepodařilo vyexportovat",
     "exporting": "Exportuje se .{{format}}…",
     "exportingStep": "Exportuje se .{{format}}: {{step}}",
     "stopExport": "Zastavit",
@@ -1904,5 +1913,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Postranní panel",
+    "editor": "Editor",
+    "preview": "Náhled PDF",
+    "terminal": "Terminál",
+    "assistant": "Asistent AI",
+    "notifications": "Oznámení"
   }
 }

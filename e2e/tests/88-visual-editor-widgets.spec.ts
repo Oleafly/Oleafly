@@ -48,7 +48,7 @@ async function freshDocument(
 }
 
 async function openVisual(page: Page) {
-  await page.click('[aria-label="Switch to WYSIWYG view"]');
+  await page.click('[data-testid="editor-mode-visual"]');
   await page.waitForFunction(
     `Promise.all([import("/src/store/visual-mode.ts"), import("/src/store/files.ts")]).then(
       ([{ fileMode, useVisualModeStore }, { useFilesStore }]) =>
@@ -62,7 +62,7 @@ async function openVisual(page: Page) {
 }
 
 async function openSource(page: Page) {
-  await page.click('[aria-label="Switch to source view"]');
+  await page.click('[data-testid="editor-mode-code"]');
   await page.waitForFunction(
     `Promise.all([import("/src/store/visual-mode.ts"), import("/src/store/files.ts")]).then(
       ([{ fileMode, useVisualModeStore }, { useFilesStore }]) =>
@@ -326,7 +326,7 @@ test("toolbar insertions write LaTeX into the document in visual mode", async ({
   await openVisual(tauriPage);
 
   await selectEditorText(tauriPage, "Body");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await expect
     .poll(() => editorSource(tauriPage), { timeout: 10_000 })
     .toContain("\\textbf{Body}");

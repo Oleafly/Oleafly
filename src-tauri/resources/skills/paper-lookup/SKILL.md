@@ -6,13 +6,11 @@ license: MIT
 compatibility: Needs network access and curl. The bundled scripts require Python 3.11+ and use only the standard library. No credentials are required; NCBI_API_KEY, S2_API_KEY, CORE_API_KEY, and OPENALEX_API_KEY raise rate limits or unlock full text where noted.
 metadata:
   version: "2.1"
-  skill-author: "K-Dense Inc."
-  oleafly:
-    tier: vendored
-    phase: research
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  skill-author: K-Dense Inc.
+  oleafly-tier: vendored
+  oleafly-phase: research
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Paper Lookup

@@ -131,9 +131,7 @@
     "findReferences": "참조 찾기",
     "renameSymbol": "심볼 이름 바꾸기",
     "bold": "굵게",
-    "boldWithShortcut": "굵게({{shortcut}})",
     "italic": "기울임",
-    "italicWithShortcut": "기울임({{shortcut}})",
     "underline": "밑줄",
     "strikethrough": "취소선",
     "highlight": "형광펜",
@@ -164,9 +162,9 @@
     "codeBlock": "코드 블록",
     "moreOptions": "추가 서식 옵션",
     "citeOleafly": "이 파일에 Oleafly 인용 추가",
-    "undo": "실행 취소({{shortcut}})",
-    "redo": "다시 실행({{shortcut}})",
-    "find": "찾기({{shortcut}})",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "find": "찾기",
     "goToPdf": "PDF로 이동(SyncTeX)",
     "goToPdfTypst": "PDF로 이동",
     "linkUrl": "링크 URL",
@@ -492,39 +490,12 @@
       "codeIntelligence": "코드 인텔리전스",
       "navigation": "이동",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "설정",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "다시 컴파일",
-      "viaCommandPalette": "명령 팔레트로 실행",
-      "askAiEditSelection": "선택 영역 편집을 AI에게 요청",
-      "bold": "굵게",
-      "italic": "기울임",
-      "findAndReplace": "찾기 및 바꾸기",
-      "undo": "실행 취소",
-      "redo": "다시 실행",
-      "triggerAutocomplete": "자동 완성 띄우기",
-      "slashCommandMenu": "슬래시 명령 삽입 메뉴",
-      "indentOrAccept": "들여쓰기 / 자동 완성 적용",
-      "goToDefinition": "정의로 이동",
-      "findReferences": "참조 찾기",
-      "renameSymbol": "심볼 또는 파일 이름 바꾸기(프로젝트 전체)",
-      "formatDocument": "Typst 문서 서식 정리",
-      "commandPalette": "명령 팔레트",
-      "searchAllDocuments": "모든 문서 검색",
-      "goToPdf": "PDF로 이동(SyncTeX 정방향)",
-      "jumpToSource": "PDF에서 소스로 이동",
-      "commitAndPush": "커밋 및 푸시",
-      "openSettings": "설정 열기",
-      "typstContinueList": "새 항목으로 목록 이어가기",
-      "typstItemNewLine": "목록 항목 안에서 새 줄 시작",
-      "typstRemoveMarker": "커서 앞의 목록 기호 제거",
-      "typstIndentItem": "목록 항목을 한 단계 안으로 들여쓰기",
-      "typstOutdentItem": "목록 항목을 한 단계 위로 내어쓰기",
-      "typstMathPair": "$ 수식을 자동으로 닫고 Space로 별행 수식으로 바꾸기",
-      "typstWrapSelection": "선택 영역을 굵게, 강조, 코드, 수식으로 감싸기"
+      "typst": "Typst",
+      "view": "보기",
+      "terminal": "터미널",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1738,8 +1709,6 @@
     "searchPlaceholder": "글꼴 검색",
     "loading": "Typst에서 글꼴 목록을 가져오는 중",
     "summary_other": "Typst {{version}}의 글꼴 패밀리 {{count}}개",
-    "systemOff": "이 프로젝트는 시스템 글꼴이 꺼져 있어 프로젝트 글꼴과 내장 글꼴만 표시합니다.",
-    "noSources": "이 Typst 버전은 각 글꼴의 출처를 알려 주지 않습니다.",
     "empty": "검색과 일치하는 글꼴 패밀리가 없습니다.",
     "copy": "이름 복사",
     "copyAria": "글꼴 패밀리 이름 {{name}} 복사",
@@ -1748,8 +1717,7 @@
       "system": "시스템",
       "embedded": "내장",
       "pack": "글꼴 팩"
-    },
-    "fontsFolder": "이 프로젝트에서 글꼴을 쓰려면 글꼴 파일을 프로젝트의 fonts 폴더에 추가하세요."
+    }
   },
   "typstVariants": {
     "title": "빌드 변형",
@@ -1936,5 +1904,18 @@
     "linesByHand": "장을 추가하는 동안 다음 파일이 바뀌었습니다: {{path}}. 이 줄을 직접 추가하세요.",
     "openChapter": "장 열기",
     "close": "닫기"
+  },
+  "a11y": {
+    "editor": "편집기",
+    "editorLabel": "편집기: {{file}}",
+    "tabExit": "Tab은 들여쓰기를 합니다. Tab으로 편집기를 벗어나려면 Escape를 누른 다음 Tab을 누르거나, {{keys}} 키를 눌러 Tab으로 포커스를 옮기는 모드를 켜세요.",
+    "tabFocusOn": "Tab으로 포커스 이동",
+    "tabFocusOff": "Tab으로 들여쓰기",
+    "problem": {
+      "error": "오류: {{message}}",
+      "warning": "경고: {{message}}",
+      "info": "정보: {{message}}",
+      "hint": "힌트: {{message}}"
+    }
   }
 }

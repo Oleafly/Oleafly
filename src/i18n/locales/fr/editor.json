@@ -131,9 +131,7 @@
     "findReferences": "Rechercher les références",
     "renameSymbol": "Renommer le symbole",
     "bold": "Gras",
-    "boldWithShortcut": "Gras ({{shortcut}})",
     "italic": "Italique",
-    "italicWithShortcut": "Italique ({{shortcut}})",
     "underline": "Souligné",
     "strikethrough": "Barré",
     "highlight": "Surlignage",
@@ -164,9 +162,9 @@
     "codeBlock": "Bloc de code",
     "moreOptions": "Plus d'options de mise en forme",
     "citeOleafly": "Ajouter la citation d'Oleafly à ce fichier",
-    "undo": "Annuler ({{shortcut}})",
-    "redo": "Rétablir ({{shortcut}})",
-    "find": "Rechercher ({{shortcut}})",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "find": "Rechercher",
     "goToPdf": "Aller au PDF (SyncTeX)",
     "goToPdfTypst": "Aller au PDF",
     "linkUrl": "URL du lien",
@@ -506,39 +504,12 @@
       "codeIntelligence": "Intelligence du code",
       "navigation": "Navigation",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Paramètres",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Recompiler",
-      "viaCommandPalette": "Via la palette de commandes",
-      "askAiEditSelection": "Demander à l'IA de modifier la sélection",
-      "bold": "Gras",
-      "italic": "Italique",
-      "findAndReplace": "Rechercher et remplacer",
-      "undo": "Annuler",
-      "redo": "Rétablir",
-      "triggerAutocomplete": "Déclencher l'autocomplétion",
-      "slashCommandMenu": "Menu d'insertion par commande slash",
-      "indentOrAccept": "Indenter / accepter l'autocomplétion",
-      "goToDefinition": "Aller à la définition",
-      "findReferences": "Rechercher les références",
-      "renameSymbol": "Renommer le symbole ou le fichier (dans tout le projet)",
-      "formatDocument": "Formater le document Typst",
-      "commandPalette": "Palette de commandes",
-      "searchAllDocuments": "Rechercher dans tous les documents",
-      "goToPdf": "Aller au PDF (SyncTeX avant)",
-      "jumpToSource": "Aller au source depuis le PDF",
-      "commitAndPush": "Valider et pousser",
-      "openSettings": "Ouvrir les paramètres",
-      "typstContinueList": "Continuer la liste avec un nouvel élément",
-      "typstItemNewLine": "Commencer une nouvelle ligne dans l'élément de liste",
-      "typstRemoveMarker": "Supprimer le marqueur de liste avant le curseur",
-      "typstIndentItem": "Imbriquer l'élément de liste d'un niveau",
-      "typstOutdentItem": "Remonter l'élément de liste d'un niveau",
-      "typstMathPair": "Fermer automatiquement les maths $, Space les passe en maths hors ligne",
-      "typstWrapSelection": "Mettre la sélection en gras, emphase, code brut ou maths"
+      "typst": "Typst",
+      "view": "Affichage",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1782,8 +1753,6 @@
     "summary_one": "{{count}} famille de polices de Typst {{version}}",
     "summary_many": "{{count}} familles de polices de Typst {{version}}",
     "summary_other": "{{count}} familles de polices de Typst {{version}}",
-    "systemOff": "Les polices système sont désactivées pour ce projet, seules les polices du projet et les polices intégrées sont donc listées.",
-    "noSources": "Cette version de Typst n'indique pas d'où vient chaque police.",
     "empty": "Aucune famille de polices ne correspond à votre recherche.",
     "copy": "Copier le nom",
     "copyAria": "Copier le nom de la famille de polices {{name}}",
@@ -1792,8 +1761,7 @@
       "system": "Système",
       "embedded": "Intégrée",
       "pack": "Pack de polices"
-    },
-    "fontsFolder": "Pour utiliser une police dans ce projet, ajoutez son fichier au dossier fonts du projet."
+    }
   },
   "typstVariants": {
     "title": "Variantes de compilation",
@@ -1992,5 +1960,18 @@
     "linesByHand": "{{path}} a changé pendant l'ajout du chapitre. Ajoutez-y ces lignes à la main.",
     "openChapter": "Ouvrir le chapitre",
     "close": "Fermer"
+  },
+  "a11y": {
+    "editor": "Éditeur",
+    "editorLabel": "Éditeur : {{file}}",
+    "tabExit": "Tab indente. Pour quitter l'éditeur avec Tab, appuyez sur Échap puis sur Tab, ou activez avec {{keys}} le mode où Tab déplace le focus.",
+    "tabFocusOn": "Tab déplace le focus",
+    "tabFocusOff": "Tab indente",
+    "problem": {
+      "error": "Erreur : {{message}}",
+      "warning": "Avertissement : {{message}}",
+      "info": "Information : {{message}}",
+      "hint": "Suggestion : {{message}}"
+    }
   }
 }

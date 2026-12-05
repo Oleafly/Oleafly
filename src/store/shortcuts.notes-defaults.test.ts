@@ -73,7 +73,7 @@ describe("default keys for the Notes shortcuts", () => {
     const { matchesShortcut, useShortcutStore } = await freshShortcuts();
     const { bindings } = useShortcutStore.getState();
     expect(bindings.notesLocalGraph).toEqual({ key: "m", mod: true, shift: true });
-    expect(bindings.notesOutline).toEqual({ key: "k", mod: true, shift: true });
+    expect(bindings.notesOutline).toEqual({ key: "q", mod: true, shift: true });
     expect(bindings.notesNewNote).toEqual({ key: "n", mod: true, shift: true });
     expect(bindings.notesSearch).toEqual({ key: "a", mod: true, shift: true });
     expect(bindings.notesBookmark).toEqual({ key: "y", mod: true, shift: true });

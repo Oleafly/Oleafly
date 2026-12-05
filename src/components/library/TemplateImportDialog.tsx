@@ -494,7 +494,7 @@ export function TemplateImportDialog({
                 data-testid="template-import-back"
                 disabled={busy}
                 onClick={goBack}
-                className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+                className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
               </button>
@@ -676,7 +676,7 @@ function AccountProjects({
                 disabled={busy}
                 data-testid={`template-import-account-${project.id}`}
                 onClick={() => onSelect(project)}
-                className="flex w-full min-w-0 items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-accent focus-visible:bg-accent disabled:opacity-60"
+                className="flex w-full min-w-0 items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-60"
               >
                 <FileText aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm">{project.name}</span>

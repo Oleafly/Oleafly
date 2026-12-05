@@ -24,7 +24,7 @@ import {
 } from "./acp-controls";
 import { canRefreshPlan, toUsageSnapshot, usageTooltip } from "./acp-usage";
 
-const TRIGGER = "h-7 w-auto min-w-0 max-w-44 gap-1 border-0 bg-transparent px-2 text-xs font-medium shadow-none hover:bg-accent focus-visible:bg-accent";
+const TRIGGER = "h-7 w-auto min-w-0 max-w-44 gap-1 border-0 bg-transparent px-2 text-xs font-medium shadow-none hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 function modelLabel(control: ModelControl): string | null {
   if (control.kind === "config") return currentName(control.option);

@@ -344,9 +344,9 @@ FINDTARGET first. middle FINDTARGET second.
   });
   await tauriPage.press("body", "Escape");
 
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
-  await tauriPage.fill('[aria-label="Find"]', "FINDTARGET");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "FINDTARGET");
 
   await tauriPage.click('[aria-label="Next match (Enter)"]');
   const first = await currentEditorSelection(tauriPage);
@@ -382,20 +382,20 @@ FOO Foo foo food
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label^="Find ("]');
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
   const panel = tauriPage.locator('[role="search"][aria-label="Find and replace"]');
   await expect(panel).toBeVisible({ timeout: 5_000 });
   await expect(tauriPage.locator('.cm-vs-count[role="status"]')).toHaveAttribute(
     "aria-live",
     "polite",
   );
-  await tauriPage.focus('[aria-label="Find"]');
+  await tauriPage.focus('.cm-vs-search [aria-label="Find"]');
   const focusAffordance = await tauriPage.evaluate<{
     focused: string;
     blurred: string;
   }>(
     `(() => {
-      const input = document.querySelector('[aria-label="Find"]');
+      const input = document.querySelector('.cm-vs-search [aria-label="Find"]');
       const box = input.closest('.cm-vs-box');
       input.focus();
       const focused = getComputedStyle(box).borderColor;
@@ -411,7 +411,7 @@ FOO Foo foo food
     tauriPage.evaluate<string>(
       `document.querySelector(".cm-vs-count")?.textContent ?? ""`,
     );
-  await tauriPage.fill('[aria-label="Find"]', "CaseToken");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "CaseToken");
   expect(await count()).toBe("3 results");
   await tauriPage.click('[aria-label="Match case"]');
   await expect(tauriPage.locator('[aria-label="Match case"]')).toHaveAttribute(
@@ -432,13 +432,13 @@ FOO Foo foo food
   await expect(
     tauriPage.locator('[aria-label="Use regular expression"]'),
   ).toHaveAttribute("aria-pressed", "true");
-  await tauriPage.fill('[aria-label="Find"]', String.raw`RX\d+`);
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', String.raw`RX\d+`);
   expect(await count()).toBe("2 results");
-  await tauriPage.fill('[aria-label="Find"]', "[");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "[");
   expect(await count()).toBe("Invalid");
   await tauriPage.click('[aria-label="Use regular expression"]');
 
-  await tauriPage.fill('[aria-label="Find"]', "selectme");
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "selectme");
   await tauriPage.click('[aria-label="Select all matches"]');
   const selected = await tauriPage.evaluate<string[]>(
     `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
@@ -454,8 +454,8 @@ FOO Foo foo food
   await tauriPage.click('[aria-label="Close (Esc)"]');
   await expect(panel).toBeHidden();
 
-  await tauriPage.click('[aria-label^="Find ("]');
-  await tauriPage.fill('[aria-label="Find"]', "foo");
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "foo");
   await tauriPage.click('[aria-label="Match whole word"]');
   const disclosure = tauriPage.locator('[aria-label="Toggle Replace"]');
   await expect(disclosure).toHaveAttribute("aria-expanded", "false");
@@ -470,7 +470,7 @@ FOO Foo foo food
   expect(await editorSource(tauriPage)).toContain("BAR Bar bar food");
   expect(await count()).toBe("No results");
 
-  await tauriPage.press('[aria-label="Find"]', "Escape");
+  await tauriPage.press('.cm-vs-search [aria-label="Find"]', "Escape");
   await expect(panel).toBeHidden();
 });
 
@@ -573,7 +573,7 @@ WYSKEYBOARDSEMANTIC
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   await selectWysiwygText(tauriPage, "WYSKEYBOARDSEMANTIC");
@@ -583,7 +583,7 @@ WYSKEYBOARDSEMANTIC
     '[aria-label="Insert footnote"]',
     "Insert footnote",
   );
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\footnote{note text}"),
@@ -591,15 +591,15 @@ WYSKEYBOARDSEMANTIC
   );
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   for (let attempt = 0; ; attempt++) {
     await tauriPage.waitForFunction(
       `!!document.querySelector(".cm-content .ofl-visual-end-document")`,
       10_000,
     );
     await new Promise((resolve) => setTimeout(resolve, 500));
-    await tauriPage.click('[aria-label^="Undo ("]');
-    await tauriPage.click('[aria-label="Switch to source view"]');
+    await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
+    await tauriPage.click('[data-testid="editor-mode-code"]');
     const undone = await waitForSource(
       tauriPage,
       (source) => !source.includes("\\footnote{note text}"),
@@ -611,13 +611,13 @@ WYSKEYBOARDSEMANTIC
         return false;
       });
     if (undone) break;
-    await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+    await tauriPage.click('[data-testid="editor-mode-visual"]');
   }
   expect((await compileAndProbe(tauriPage)).text).not.toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
-  await tauriPage.click('[aria-label^="Redo ("]');
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
+  await tauriPage.click('[aria-label="Redo"][aria-keyshortcuts]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\footnote{note text}"),
@@ -625,20 +625,20 @@ WYSKEYBOARDSEMANTIC
   );
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await selectWysiwygText(tauriPage, "WYSKEYBOARDSEMANTIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await pressEditorChord(tauriPage, "z", "KeyZ", 90);
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => !source.includes("\\textbf{WYSKEYBOARDSEMANTIC}"),
     "Ctrl-Z did not undo WYSIWYG bold",
   );
 
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await pressEditorChord(tauriPage, "Z", "KeyZ", 90, true);
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await waitForSource(
     tauriPage,
     (source) => source.includes("\\textbf{WYSKEYBOARDSEMANTIC}"),
@@ -681,13 +681,13 @@ WYSQUOTE
 \end{document}
 `,
   );
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   await selectWysiwygText(tauriPage, "WYSBOLD");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await selectWysiwygText(tauriPage, "WYSITALIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Italic ("]', "Italic");
+  await clickToolbarControl(tauriPage, '[aria-label="Italic"][aria-keyshortcuts]', "Italic");
   await selectWysiwygText(tauriPage, "WYSCODE");
   await clickToolbarControl(tauriPage, '[aria-label="Inline code"]', "Inline code");
   await selectWysiwygText(tauriPage, "WYSSECTION");
@@ -710,7 +710,7 @@ WYSQUOTE
     "Insert blockquote",
   );
 
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 10_000 });
   const deadline = Date.now() + 10_000;
   let source = "";
@@ -799,7 +799,7 @@ WYSPARAGRAPHANCHOR
 `,
   );
   await writeProjectBinary(tauriPage, "visual.png", RED_PNG);
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expectVisualMode(tauriPage);
 
   const atAnchor = async () => {
@@ -969,7 +969,7 @@ WYSPARAGRAPHANCHOR
   await tauriPage.click('[aria-label="Project info"]');
   await expect(tauriPage.getByText("Words", { exact: true })).toBeVisible();
   await tauriPage.press("body", "Escape");
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
 
   await waitForSource(
     tauriPage,

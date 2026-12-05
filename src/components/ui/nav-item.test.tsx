@@ -35,7 +35,7 @@ describe("NavItem", () => {
     );
     const item = screen.getByTestId("nav-people");
     expect(item).not.toHaveAttribute("aria-current");
-    expect(item).toHaveClass("border-transparent", "hover:bg-background/60", "focus-visible:bg-background/60");
+    expect(item).toHaveClass("border-transparent", "hover:bg-background/60", "focus-visible:bg-focus");
     expect(screen.getByText("People")).toHaveClass("max-md:sr-only");
     expect(ref.current).toBe(item);
     await userEvent.setup().click(item);

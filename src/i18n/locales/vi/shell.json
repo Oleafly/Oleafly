@@ -461,7 +461,7 @@
     },
     "options": "Tuỳ chọn biên dịch",
     "recompile": "Biên dịch lại",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Dừng biên dịch",
     "syntax": {
       "check": "Kiểm tra cú pháp trước khi biên dịch",
@@ -550,12 +550,12 @@
     },
     "settings": "Cài đặt",
     "sidebar": {
-      "hide": "Ẩn thanh bên ({{shortcut}})",
-      "show": "Hiện thanh bên ({{shortcut}})"
+      "hide": "Ẩn thanh bên",
+      "show": "Hiện thanh bên"
     },
     "terminal": {
-      "hide": "Ẩn terminal ({{shortcut}})",
-      "show": "Hiện terminal ({{shortcut}})"
+      "hide": "Ẩn terminal",
+      "show": "Hiện terminal"
     }
   },
   "enginePicker": {
@@ -747,7 +747,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Nhấp chuột"
   },
   "mcpActivity": {
     "clearLog": "Xoá nhật ký",
@@ -892,7 +907,6 @@
     "research": "Không gian nghiên cứu",
     "search": "Tìm trong dự án",
     "sourceControl": "Quản lý mã nguồn",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Ghi chú",
     "more": "Thêm chế độ xem"
   },
@@ -1211,7 +1225,6 @@
     "committedRemoteFailed": "Đã commit cục bộ, nhưng {{step}} thất bại: {{reason}}",
     "committedWithConflicts": "Đã commit cục bộ. Hãy xử lý xung đột sau khi pull trước khi push.",
     "confirmDiscard": "Xác nhận bỏ thay đổi",
-    "confirmDiscardTitle": "Bỏ mọi thay đổi của tệp này",
     "continueMerge": "Hoàn tất merge",
     "copyCommitId": "Sao chép ID commit",
     "create": "Tạo",
@@ -1260,10 +1273,8 @@
     "pullShort": "Pull",
     "push": "Commit và push lên origin",
     "pushShort": "Push",
-    "pushSkippedNoRemote": "⚠ Đã bỏ qua push - chưa đặt remote origin bên dưới.",
     "refresh": "Làm mới",
     "remote": "Remote",
-    "remoteHint": "Tạo kho mới hoặc liên kết một kho có sẵn làm remote của dự án này, rồi push.",
     "removeCredential": "Gỡ thông tin đăng nhập đã lưu",
     "repositoryLinkCopied": "Đã sao chép liên kết kho lưu trữ",
     "restoreCommit": "Khôi phục phiên bản",
@@ -1345,7 +1356,6 @@
     "compileFigureFirst": "Hãy biên dịch hình trước",
     "compilePdfFirst": "PDF cần biên dịch trước",
     "export": "Xuất",
-    "exportComplete": "Đã xuất {{format}} xong",
     "exportDocx": "Xuất thành Word (.docx)",
     "exportEpub": "Xuất thành EPUB (.epub)",
     "exportHtml": "Xuất thành HTML (.html)",
@@ -1358,7 +1368,6 @@
     "exportPptx": "Xuất thành PowerPoint (.pptx)",
     "exportSourceZip": "Xuất mã nguồn (.zip)",
     "exportTxt": "Xuất thành văn bản thuần (.txt)",
-    "exportZipFailed": "Không xuất được tệp zip của dự án",
     "exporting": "Đang xuất .{{format}}…",
     "exportingStep": "Đang xuất .{{format}}: {{step}}",
     "stopExport": "Dừng",
@@ -1796,5 +1805,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Thanh bên",
+    "editor": "Trình soạn thảo",
+    "preview": "Xem trước PDF",
+    "terminal": "Terminal",
+    "assistant": "Trợ lý AI",
+    "notifications": "Thông báo"
   }
 }

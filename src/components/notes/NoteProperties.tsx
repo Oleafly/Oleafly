@@ -160,7 +160,7 @@ function ListField({
               type="button"
               aria-label={t(($) => $.notes.kb.properties.removeItem, { item })}
               onClick={() => onCommit(items.filter((candidate) => candidate !== item))}
-              className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-accent motion-reduce:transition-none"
+              className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
             >
               <X aria-hidden className="size-3" />
             </button>
@@ -323,7 +323,7 @@ function TypeMenu({
       <DropdownMenuTrigger
         data-property-menu
         aria-label={t(($) => $.notes.kb.properties.type, { key: property.key, type: typeLabel })}
-        className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent motion-reduce:transition-none"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
       >
         <Icon aria-hidden className="size-3.5" />
       </DropdownMenuTrigger>
@@ -518,7 +518,7 @@ export function NoteProperties({ frontMatter, onChange, notes, onOpenNote, onEdi
         type="button"
         data-add-property
         onClick={startAdding}
-        className="-ml-1.5 mt-1 flex h-7 items-center gap-1.5 rounded-md px-1.5 text-sm text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:opacity-100 group-hover/header:opacity-100 motion-reduce:transition-none"
+        className="-ml-1.5 mt-1 flex h-7 items-center gap-1.5 rounded-md px-1.5 text-sm text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:opacity-100 group-hover/header:opacity-100 motion-reduce:transition-none"
       >
         <Plus aria-hidden className="size-4" />
         {t(($) => $.notes.kb.properties.add)}
@@ -579,7 +579,7 @@ export function NoteProperties({ frontMatter, onChange, notes, onOpenNote, onEdi
               type="button"
               data-add-property
               onClick={startAdding}
-              className="flex h-7 w-fit items-center gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent motion-reduce:transition-none"
+              className="flex h-7 w-fit items-center gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
             >
               <Plus aria-hidden className="size-3.5" />
               {t(($) => $.notes.kb.properties.add)}

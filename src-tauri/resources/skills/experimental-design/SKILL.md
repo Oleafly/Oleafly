@@ -7,12 +7,10 @@ license: MIT license
 metadata:
   version: "1.2"
   skill-author: K-Dense Inc.
-  oleafly:
-    tier: vendored
-    phase: authoring
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  oleafly-tier: vendored
+  oleafly-phase: authoring
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Experimental Design

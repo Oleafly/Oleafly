@@ -131,9 +131,7 @@
     "findReferences": "Finn referanser",
     "renameSymbol": "Gi symbolet nytt navn",
     "bold": "Halvfet",
-    "boldWithShortcut": "Halvfet ({{shortcut}})",
     "italic": "Kursiv",
-    "italicWithShortcut": "Kursiv ({{shortcut}})",
     "underline": "Understreket",
     "strikethrough": "Gjennomstreket",
     "highlight": "Uthevet",
@@ -164,9 +162,9 @@
     "codeBlock": "Kodeblokk",
     "moreOptions": "Flere formateringsvalg",
     "citeOleafly": "Legg Oleafly-siteringen inn i denne filen",
-    "undo": "Angre ({{shortcut}})",
-    "redo": "Gjør om ({{shortcut}})",
-    "find": "Finn ({{shortcut}})",
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "find": "Finn",
     "goToPdf": "Gå til PDF-en (SyncTeX)",
     "goToPdfTypst": "Gå til PDF-en",
     "linkUrl": "Lenke-URL",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Kodeinnsikt",
       "navigation": "Navigasjon",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Innstillinger",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Kompiler på nytt",
-      "viaCommandPalette": "Via kommandopaletten",
-      "askAiEditSelection": "Be AI redigere det merkede",
-      "bold": "Halvfet",
-      "italic": "Kursiv",
-      "findAndReplace": "Finn og erstatt",
-      "undo": "Angre",
-      "redo": "Gjør om",
-      "triggerAutocomplete": "Start autofullføring",
-      "slashCommandMenu": "Innsettingsmeny med skråstrekkommandoer",
-      "indentOrAccept": "Rykk inn / godta autofullføring",
-      "goToDefinition": "Gå til definisjonen",
-      "findReferences": "Finn referanser",
-      "renameSymbol": "Gi symbolet eller filen nytt navn (i hele prosjektet)",
-      "formatDocument": "Formater Typst-dokumentet",
-      "commandPalette": "Kommandopalett",
-      "searchAllDocuments": "Søk i alle dokumenter",
-      "goToPdf": "Gå til PDF-en (SyncTeX fremover)",
-      "jumpToSource": "Hopp til kilden fra PDF-en",
-      "commitAndPush": "Commit og push",
-      "openSettings": "Åpne innstillingene",
-      "typstContinueList": "Fortsett listen med et nytt punkt",
-      "typstItemNewLine": "Start en ny linje inne i listepunktet",
-      "typstRemoveMarker": "Fjern listetegnet foran markøren",
-      "typstIndentItem": "Flytt listepunktet ett nivå inn",
-      "typstOutdentItem": "Flytt listepunktet ett nivå ut",
-      "typstMathPair": "Lukk $-matematikk automatisk, og Mellomrom gjør den til matematikk i egen blokk",
-      "typstWrapSelection": "Pakk utvalget inn som halvfet, utheving, rå tekst eller matematikk"
+      "typst": "Typst",
+      "view": "Vis",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Henter skriftene fra Typst",
     "summary_one": "{{count}} skriftfamilie fra Typst {{version}}",
     "summary_other": "{{count}} skriftfamilier fra Typst {{version}}",
-    "systemOff": "Systemskrifter er slått av for dette prosjektet, så bare prosjektskrifter og innebygde skrifter vises.",
-    "noSources": "Denne Typst-versjonen oppgir ikke hvor hver skrift kommer fra.",
     "empty": "Ingen skriftfamilier passer til søket.",
     "copy": "Kopier navnet",
     "copyAria": "Kopier navnet på skriftfamilien {{name}}",
@@ -1770,8 +1739,7 @@
       "system": "System",
       "embedded": "Innebygd",
       "pack": "Skriftpakke"
-    },
-    "fontsFolder": "For å bruke en skrift i dette prosjektet legger du skriftfilen i fonts-mappen i prosjektet."
+    }
   },
   "typstVariants": {
     "title": "Byggvarianter",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} ble endret mens kapittelet ble lagt til. Legg til disse linjene i den for hånd.",
     "openChapter": "Åpne kapittel",
     "close": "Lukk"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab rykker inn. Trykk Escape og deretter Tab for å gå ut av editoren med Tab, eller slå på Tab-fokusmodus med {{keys}}.",
+    "tabFocusOn": "Tab flytter fokus",
+    "tabFocusOff": "Tab rykker inn",
+    "problem": {
+      "error": "Feil: {{message}}",
+      "warning": "Advarsel: {{message}}",
+      "info": "Info: {{message}}",
+      "hint": "Tips: {{message}}"
+    }
   }
 }

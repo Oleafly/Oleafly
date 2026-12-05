@@ -255,7 +255,7 @@ test("references panel cleaner shows the dry-run diff", async ({ tauriPage }) =>
   await atLibrary(tauriPage);
   await createProject(tauriPage, "latex", "cleaner-ui");
   await writeProjectText(tauriPage, "references.bib", readFileSync(fixture("dirty.bib"), "utf8"));
-  await openRailTab(tauriPage, "References & citations (Shift-F12)");
+  await openRailTab(tauriPage, "References & citations");
   await waitLong(tauriPage, `!!document.querySelector('[data-testid="clean-library-button"]')`, 20_000);
   await tauriPage.locator('[data-testid="clean-library-button"]').click();
   await waitLong(tauriPage, `!!document.querySelector('[data-testid="clean-library-dialog"]')`, 10_000);

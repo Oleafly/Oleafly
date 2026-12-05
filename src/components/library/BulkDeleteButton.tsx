@@ -130,7 +130,7 @@ export function BulkDeleteButton({
           aria-label={label}
           className={cn(
             HOME_CHROME_SURFACE,
-            "size-10 rounded-2xl p-0 text-muted-foreground hover:text-destructive focus-visible:bg-accent focus-visible:text-destructive dark:focus-visible:bg-accent/60",
+            "size-10 rounded-2xl p-0 text-muted-foreground hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
           )}
           onClick={() => setConfirming(true)}
         >

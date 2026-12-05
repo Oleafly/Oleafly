@@ -461,7 +461,7 @@
     },
     "options": "编译选项",
     "recompile": "重新编译",
-    "runTooltip": "{{action}} {{engine}}（{{shortcut}}）",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "停止编译",
     "syntax": {
       "check": "在编译前检查语法。",
@@ -550,12 +550,12 @@
     },
     "settings": "设置",
     "sidebar": {
-      "hide": "隐藏侧边栏（{{shortcut}}）",
-      "show": "显示侧边栏（{{shortcut}}）"
+      "hide": "隐藏侧边栏",
+      "show": "显示侧边栏"
     },
     "terminal": {
-      "hide": "隐藏终端（{{shortcut}}）",
-      "show": "显示终端（{{shortcut}}）"
+      "hide": "隐藏终端",
+      "show": "显示终端"
     }
   },
   "enginePicker": {
@@ -747,7 +747,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "点击"
   },
   "mcpActivity": {
     "clearLog": "清空日志",
@@ -892,7 +907,6 @@
     "research": "研究工作区",
     "search": "搜索项目",
     "sourceControl": "源代码管理",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "笔记",
     "more": "更多视图"
   },
@@ -1211,7 +1225,6 @@
     "committedRemoteFailed": "已在本地提交，但{{step}}失败：{{reason}}",
     "committedWithConflicts": "已在本地提交。请先解决拉取产生的冲突，再进行推送。",
     "confirmDiscard": "确认丢弃",
-    "confirmDiscardTitle": "丢弃此文件的所有更改",
     "continueMerge": "完成合并",
     "copyCommitId": "复制提交 ID",
     "create": "创建",
@@ -1260,10 +1273,8 @@
     "pullShort": "拉取",
     "push": "提交并推送到 origin。",
     "pushShort": "推送",
-    "pushSkippedNoRemote": "⚠ 已跳过推送：下方未设置远程 origin。",
     "refresh": "刷新",
     "remote": "远程仓库",
-    "remoteHint": "创建新仓库，或将已有仓库关联为该项目的远程仓库，然后推送。",
     "removeCredential": "移除已保存的凭据",
     "repositoryLinkCopied": "已复制仓库链接",
     "restoreCommit": "恢复此版本",
@@ -1345,7 +1356,6 @@
     "compileFigureFirst": "请先编译图片。",
     "compilePdfFirst": "PDF 需要先编译。",
     "export": "导出",
-    "exportComplete": "导出 {{format}} 完成",
     "exportDocx": "导出为 Word (.docx)",
     "exportEpub": "导出为 EPUB (.epub)",
     "exportHtml": "导出为 HTML (.html)",
@@ -1358,7 +1368,6 @@
     "exportPptx": "导出为 PowerPoint (.pptx)",
     "exportSourceZip": "导出源码 (.zip)",
     "exportTxt": "导出为纯文本 (.txt)",
-    "exportZipFailed": "无法导出项目压缩包。",
     "exporting": "正在导出 .{{format}}…",
     "exportingStep": "正在导出 .{{format}}：{{step}}",
     "stopExport": "停止",
@@ -1796,5 +1805,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "侧边栏",
+    "editor": "编辑器",
+    "preview": "PDF 预览",
+    "terminal": "终端",
+    "assistant": "AI 助手",
+    "notifications": "通知"
   }
 }

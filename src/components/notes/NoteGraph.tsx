@@ -1075,7 +1075,7 @@ export function NoteGraph({ mode, centerId = null, activeId = null, onOpenNote, 
             tabIndex={0}
             aria-label={t(($) => $.notes.graph.canvas, { count: noteCount })}
             aria-describedby={helpId}
-            className="absolute inset-0 block size-full cursor-grab touch-none select-none focus-visible:bg-accent/20"
+            className="absolute inset-0 block size-full cursor-grab touch-none select-none focus-visible:bg-focus focus-visible:text-focus-foreground"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

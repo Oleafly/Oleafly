@@ -7,22 +7,9 @@ allowed-tools: read_file write_file create_file replace_in_file rename_file list
 metadata:
   version: "1.0.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - read_file
-      - write_file
-      - create_file
-      - replace_in_file
-      - list_files
-      - project_map
-      - set_main_doc
-      - compile
-      - get_log
-      - verify_pdf_pages
-      - run_command
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: read_file write_file create_file replace_in_file list_files project_map set_main_doc compile get_log verify_pdf_pages run_command read_skill_file
 ---
 
 # Reusable template

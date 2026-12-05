@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, useLayoutEffect, useRef, useState } from "react";
+import { focusFallbackPane } from "@/lib/pane-focus";
 
 const KEPT_SCROLLERS = "[data-keep-scroll], [data-pdf-scroll-root], .cm-scroller, .xterm-viewport";
 
@@ -43,11 +44,8 @@ export function useKeptAliveHost(className: string): HTMLDivElement {
 
 export function KeptAliveSlot({
   host,
-  className,
-}: Readonly<{
-  host: HTMLElement;
-  className?: string;
-}>) {
+  ...props
+}: Readonly<{ host: HTMLElement } & Omit<ComponentProps<"div">, "ref" | "children">>) {
   const slotRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const slot = slotRef.current;
@@ -55,9 +53,12 @@ export function KeptAliveSlot({
     slot.appendChild(host);
     restore(host);
     return () => {
+      const active = host.ownerDocument.activeElement;
+      const hadFocus = active instanceof Node && host.contains(active);
       remember(host);
       host.remove();
+      if (hadFocus) requestAnimationFrame(focusFallbackPane);
     };
   }, [host]);
-  return <div ref={slotRef} className={className} />;
+  return <div ref={slotRef} {...props} />;
 }

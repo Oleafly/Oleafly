@@ -1,13 +1,22 @@
+import { keyText, keyTokens } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
 
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
+const KBD_SIZES = {
+  sm: "h-4 min-w-4 px-1 text-[0.625rem]",
+  default: "h-5 min-w-5 px-1 text-xs",
+  lg: "h-7 min-w-7 rounded-md border bg-background px-2 text-sm text-foreground",
+} as const;
+
+type KbdSize = keyof typeof KBD_SIZES;
+
+function Kbd({ className, size = "default", ...props }: React.ComponentProps<"kbd"> & { size?: KbdSize }) {
   return (
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 w-fit min-w-5 select-none items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground",
+        "pointer-events-none inline-flex w-fit select-none items-center justify-center gap-1 rounded-sm bg-muted font-sans font-medium text-muted-foreground",
         "[&_svg:not([class*='size-'])]:size-3",
-        "[[data-slot=tooltip-content]_&]:bg-background/20 [[data-slot=tooltip-content]_&]:text-background dark:[[data-slot=tooltip-content]_&]:bg-background/10",
+        KBD_SIZES[size],
         className,
       )}
       {...props}
@@ -25,4 +34,36 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-export { Kbd, KbdGroup };
+function KbdShortcut({
+  keys,
+  size,
+  kbdClassName,
+  ...props
+}: React.ComponentProps<"span"> & { keys: string; size?: KbdSize; kbdClassName?: string }) {
+  const tokens = keyTokens(keys);
+  if (tokens.length === 0) return null;
+  const seen = new Map<string, number>();
+  return (
+    <KbdGroup {...props}>
+      {tokens.map((token) => {
+        const occurrence = (seen.get(token) ?? 0) + 1;
+        seen.set(token, occurrence);
+        return (
+          <Kbd key={`${token}#${occurrence}`} size={size} className={kbdClassName}>
+            {token}
+          </Kbd>
+        );
+      })}
+    </KbdGroup>
+  );
+}
+
+function MenuKeys({ keys }: Readonly<{ keys: string }>) {
+  return (
+    <span aria-hidden className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">
+      {keyText(keys)}
+    </span>
+  );
+}
+
+export { Kbd, KbdGroup, KbdShortcut, MenuKeys };

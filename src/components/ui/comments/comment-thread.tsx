@@ -1,9 +1,21 @@
-import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import { AvatarStack } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Tooltip } from "@/components/ui/tooltip";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
 import { useFreshIds } from "./comment-arrivals";
 import { CommentComposer } from "./comment-composer";
@@ -32,10 +44,28 @@ export interface CommentThreadActions extends CommentMessageActions {
   removeThread: () => Promise<void>;
 }
 
-export function commentCardClass(selected: boolean): string {
-  return cn(
-    "rounded-lg border px-4 py-3.5 transition-colors",
-    selected ? "border-transparent bg-accent" : "border-sidebar-border bg-background hover:border-foreground/25",
+export const COMMENT_CARD = "rounded-lg border border-sidebar-border px-4 py-3.5 transition-colors hover:border-foreground/25";
+
+export const CARD_HIGHLIGHT_MS = 3_000;
+
+export function useCardHighlight(card: RefObject<HTMLElement | null>, on: boolean): void {
+  useEffect(() => {
+    if (on) highlightCard(card.current);
+  }, [card, on]);
+}
+
+export function highlightCard(card: HTMLElement | null): void {
+  if (typeof card?.animate !== "function") return;
+  const tokens = getComputedStyle(card);
+  card.animate(
+    [
+      {
+        offset: 0,
+        backgroundColor: tokens.getPropertyValue("--background").trim(),
+        borderColor: tokens.getPropertyValue("--comment-underline").trim(),
+      },
+    ],
+    { duration: CARD_HIGHLIGHT_MS, easing: prefersReducedMotion() ? "step-end" : "ease-in" },
   );
 }
 
@@ -64,7 +94,7 @@ function RepliesToggle({
       aria-expanded={expanded}
       aria-controls={controls}
       onClick={onToggle}
-      className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 pr-1 text-[0.6875rem] font-medium text-foreground/80 transition-colors hover:text-foreground focus-visible:bg-accent"
+      className="flex max-w-full items-center gap-1.5 rounded-md py-0.5 pr-1 text-[0.6875rem] font-medium text-foreground/80 transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
     >
       <span className="shrink-0">{expanded ? kit.labels.hideReplies : kit.labels.replies(replies.length)}</span>
       <Icon aria-hidden className="size-3.5 shrink-0" />
@@ -99,7 +129,7 @@ function ResolvedSummary({
       type="button"
       aria-expanded={expanded}
       onClick={onToggle}
-      className="flex min-w-0 grow basis-34 items-start gap-2 rounded-md text-left transition-colors focus-visible:bg-accent"
+      className="flex min-w-0 grow basis-34 items-start gap-2 rounded-md text-left transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground"
     >
       <CheckCircle2 aria-hidden className="mt-0.5 size-3.5 shrink-0 text-success" />
       <span className="min-w-0 flex-1">
@@ -143,7 +173,7 @@ function ResolveButton({
                 "size-5.5 opacity-0 transition-opacity group-hover/thread:opacity-100 group-has-[:focus-visible]/thread:opacity-100 [@media(hover:none)]:opacity-100",
                 onChip
                   ? "text-comment-ink hover:bg-comment-active hover:text-comment-ink focus-visible:bg-comment-active"
-                  : "text-muted-foreground hover:text-foreground focus-visible:bg-accent",
+                  : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
                 shown && "opacity-100",
               ),
         )}
@@ -289,7 +319,7 @@ export function CommentThread({
       aria-label={thread.label}
       aria-current={selected ? "true" : undefined}
       data-comment-thread={thread.id}
-      className={cn("group/thread space-y-3", !embedded && commentCardClass(selected))}
+      className={cn("group/thread space-y-3", !embedded && COMMENT_CARD)}
     >
       {resolved ? (
         <div className="flex flex-wrap items-start gap-1">
@@ -319,7 +349,6 @@ export function CommentThread({
               quote={thread.quote}
               labels={labels}
               state={thread.quoteState}
-              active={selected}
               title={quoteTitle}
               onJump={onJump}
               onJumpKeyDown={onJumpKeyDown}

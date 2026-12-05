@@ -78,8 +78,23 @@
     "label": "Button text that returns to the project library"
   },
   "keys": {
-    "enter": "Name printed on the Enter keycap",
-    "esc": "Name printed on the Escape keycap, lowercase to match the key"
+    "enter": "Name printed on the Enter keycap in shortcut hints; use the name on keyboards sold for this language",
+    "ctrl": "Name printed on the Control keycap in shortcut hints; use the name on keyboards sold for this language",
+    "shift": "Name printed on the Shift keycap in shortcut hints; use the name on keyboards sold for this language",
+    "alt": "Name printed on the Alt (Option on a Mac keyboard is shown as a symbol and does not use this) keycap in shortcut hints; use the name on keyboards sold for this language",
+    "win": "Name printed on the Windows logo keycap in shortcut hints; use the name on keyboards sold for this language",
+    "super": "Name printed on the Super (the Linux name for the Windows logo key) keycap in shortcut hints; use the name on keyboards sold for this language",
+    "escape": "Name printed on the Escape keycap in shortcut hints; use the name on keyboards sold for this language",
+    "space": "Name printed on the Space bar keycap in shortcut hints; use the name on keyboards sold for this language",
+    "tab": "Name printed on the Tab keycap in shortcut hints; use the name on keyboards sold for this language",
+    "backspace": "Name printed on the Backspace keycap in shortcut hints; use the name on keyboards sold for this language",
+    "delete": "Name printed on the Delete keycap in shortcut hints; use the name on keyboards sold for this language",
+    "insert": "Name printed on the Insert keycap in shortcut hints; use the name on keyboards sold for this language",
+    "home": "Name printed on the Home keycap in shortcut hints; use the name on keyboards sold for this language",
+    "end": "Name printed on the End keycap in shortcut hints; use the name on keyboards sold for this language",
+    "pageUp": "Name printed on the Page Up keycap in shortcut hints; use the name on keyboards sold for this language",
+    "pageDown": "Name printed on the Page Down keycap in shortcut hints; use the name on keyboards sold for this language",
+    "click": "A mouse click, shown after modifier keys in a shortcut hint such as Alt + Click"
   },
   "mcpActivity": {
     "live": "Badge: the local MCP server is running",
@@ -241,5 +256,8 @@
   "zoomIndicator": {
     "label": "Accessible name of the small bar that appears at the bottom of the window while the app zoom changes",
     "reset": "Button in that bar that sets the app zoom back to 100%"
+  },
+  "regions": {
+    "notifications": "Name of the area where pop-up notifications appear, read by screen readers"
   }
 }

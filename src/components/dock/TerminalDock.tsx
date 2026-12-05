@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PanelBottomClose, Palette, Pencil, Plus, Settings2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { openContextMenuFromKey } from "@/lib/context-menu-key";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
@@ -26,12 +25,13 @@ import {
   requestCloseTerminals,
 } from "@/lib/terminal-lifecycle";
 import { useResolvedTerminalTheme, useSettingsStore } from "@/store/settings";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
 import { isReorderItem, useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
 
 const stripButtonClass =
-  "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50 focus-visible:bg-accent focus-visible:text-foreground";
+  "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50 focus-visible:bg-focus focus-visible:text-focus-foreground";
 import {
   TERMINAL_LIMIT,
   terminalLimitMessage,
@@ -92,11 +92,11 @@ function TerminalTabItem({
   onColor: (color: TerminalColorKey | null) => void;
 }>) {
   const { t } = useTranslation(["common", "workspace"]);
+  const closeKey = useShortcutKey("closeTerminal");
   const colorLabels = useBookColorLabels();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(tab.title);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const rowRef = useRef<HTMLDivElement | null>(null);
   const tabRef = useRef<HTMLButtonElement | null>(null);
   const settledRef = useRef(false);
 
@@ -133,9 +133,8 @@ function TerminalTabItem({
       cancel();
     }
   };
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => openContextMenuFromKey(event, rowRef.current);
   const controlBase =
-    "inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 focus-visible:bg-foreground/10 focus-visible:text-foreground";
+    "inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 focus-visible:bg-focus focus-visible:text-focus-foreground";
   const hoverOnly = "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100";
   const closeClass = cn(controlBase, active ? "opacity-100" : hoverOnly);
   const hex = terminalColorHex(tab.color);
@@ -145,7 +144,6 @@ function TerminalTabItem({
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
-          ref={rowRef}
           role="presentation"
           {...drag}
           className={cn(
@@ -206,17 +204,17 @@ function TerminalTabItem({
                 data-color={tab.color ?? "none"}
                 onClick={onActivate}
                 onDoubleClick={startEditing}
-                onKeyDown={onTabKeyDown}
-                className="max-w-40 truncate rounded-sm focus-visible:bg-accent/60"
+                className="max-w-40 truncate rounded-sm focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 {tab.title}
               </button>
             </Tooltip>
           )}
-          <Tooltip label={t(($) => $.common.actions.close)} side="bottom">
+          <Tooltip label={t(($) => $.common.actions.close)} keys={active ? closeKey : undefined} side="bottom">
             <button
               type="button"
               aria-label={t(($) => $.workspace.terminal.closeTab, { title: tab.title })}
+              aria-keyshortcuts={active ? ariaKeyShortcuts(closeKey) : undefined}
               onClick={onClose}
               className={closeClass}
             >
@@ -269,7 +267,7 @@ function TerminalTabItem({
             <X className="mr-2 size-4" aria-hidden /> {t(($) => $.common.actions.close)}
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-52">
-            <ContextMenuItem data-testid="dock-terminal-menu-close" onClick={onClose}>
+            <ContextMenuItem data-testid="dock-terminal-menu-close" keys={active ? closeKey : undefined} onClick={onClose}>
               {t(($) => $.workspace.terminal.closeCurrent)}
             </ContextMenuItem>
             <ContextMenuItem
@@ -357,8 +355,9 @@ export function TerminalDock({
     (ids) => useTerminalsStore.getState().reorderTerminals(ids),
   );
   const paneBar = usePaneBar();
-  const hideShortcut = useShortcutStore((state) => shortcutLabel(state.bindings.toggleTerminal));
-  const hideLabel = t(($) => $.shell.dock.terminal.hide, { shortcut: hideShortcut });
+  const hideKey = useShortcutKey("toggleTerminal");
+  const newTerminalKey = useShortcutKey("newTerminal");
+  const hideLabel = t(($) => $.shell.dock.terminal.hide);
 
   useLayoutEffect(() => {
     mountedDocks += 1;
@@ -455,11 +454,13 @@ export function TerminalDock({
           ))}
         <Tooltip
           label={atLimit ? terminalLimitMessage() : t(($) => $.workspace.terminal.newTerminal)}
+          keys={atLimit ? undefined : newTerminalKey}
           side="bottom"
         >
           <button
             type="button"
             aria-label={t(($) => $.workspace.terminal.newTerminal)}
+            aria-keyshortcuts={ariaKeyShortcuts(newTerminalKey)}
             disabled={atLimit || !ready}
             onClick={() => useTerminalsStore.getState().addTerminal()}
             className={stripButtonClass}
@@ -486,11 +487,12 @@ export function TerminalDock({
             <Settings2 className="size-4" aria-hidden />
           </button>
         </Tooltip>
-        <Tooltip label={hideLabel} side="bottom">
+        <Tooltip label={hideLabel} keys={hideKey} side="bottom">
           <button
             type="button"
             data-testid="dock-terminal-hide"
             aria-label={hideLabel}
+            aria-keyshortcuts={ariaKeyShortcuts(hideKey)}
             onClick={() => useSettingsStore.getState().setTerminalOpen(false)}
             className={cn(stripButtonClass, "mr-0.5")}
           >

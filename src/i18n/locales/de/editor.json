@@ -131,9 +131,7 @@
     "findReferences": "Referenzen suchen",
     "renameSymbol": "Symbol umbenennen",
     "bold": "Fett",
-    "boldWithShortcut": "Fett ({{shortcut}})",
     "italic": "Kursiv",
-    "italicWithShortcut": "Kursiv ({{shortcut}})",
     "underline": "Unterstrichen",
     "strikethrough": "Durchgestrichen",
     "highlight": "Hervorheben",
@@ -164,9 +162,9 @@
     "codeBlock": "Codeblock",
     "moreOptions": "Weitere Formatierungsoptionen",
     "citeOleafly": "Die Oleafly-Zitation zu dieser Datei hinzufügen",
-    "undo": "Rückgängig ({{shortcut}})",
-    "redo": "Wiederholen ({{shortcut}})",
-    "find": "Suchen ({{shortcut}})",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "find": "Suchen",
     "goToPdf": "Zum PDF springen (SyncTeX)",
     "goToPdfTypst": "Zum PDF springen",
     "linkUrl": "URL des Verweises",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Code-Intelligenz",
       "navigation": "Navigation",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Einstellungen",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Neu kompilieren",
-      "viaCommandPalette": "Über die Befehlspalette",
-      "askAiEditSelection": "KI bitten, die Auswahl zu bearbeiten",
-      "bold": "Fett",
-      "italic": "Kursiv",
-      "findAndReplace": "Suchen & ersetzen",
-      "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "triggerAutocomplete": "Autovervollständigung auslösen",
-      "slashCommandMenu": "Einfügemenü der Schrägstrich-Befehle",
-      "indentOrAccept": "Einrücken / Autovervollständigung übernehmen",
-      "goToDefinition": "Zur Definition springen",
-      "findReferences": "Referenzen suchen",
-      "renameSymbol": "Symbol oder Datei umbenennen (im ganzen Projekt)",
-      "formatDocument": "Typst-Dokument formatieren",
-      "commandPalette": "Befehlspalette",
-      "searchAllDocuments": "Alle Dokumente durchsuchen",
-      "goToPdf": "Zum PDF springen (SyncTeX vorwärts)",
-      "jumpToSource": "Vom PDF zum Quelltext springen",
-      "commitAndPush": "Commit & Push",
-      "openSettings": "Einstellungen öffnen",
-      "typstContinueList": "Liste mit einem neuen Eintrag fortsetzen",
-      "typstItemNewLine": "Neue Zeile im Listeneintrag beginnen",
-      "typstRemoveMarker": "Listenzeichen vor dem Cursor entfernen",
-      "typstIndentItem": "Listeneintrag eine Ebene tiefer einrücken",
-      "typstOutdentItem": "Listeneintrag eine Ebene höher setzen",
-      "typstMathPair": "$ für Formeln automatisch schließen, die Leertaste macht daraus eine abgesetzte Formel",
-      "typstWrapSelection": "Auswahl als fett, betont, Rohtext oder Formel umschließen"
+      "typst": "Typst",
+      "view": "Ansicht",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Typst wird nach seinen Schriften gefragt",
     "summary_one": "{{count}} Schriftfamilie von Typst {{version}}",
     "summary_other": "{{count}} Schriftfamilien von Typst {{version}}",
-    "systemOff": "Systemschriften sind für dieses Projekt ausgeschaltet, daher werden nur Projekt- und eingebaute Schriften aufgeführt.",
-    "noSources": "Diese Typst-Version gibt nicht an, woher die einzelnen Schriften stammen.",
     "empty": "Keine Schriftfamilien passen zu Ihrer Suche.",
     "copy": "Namen kopieren",
     "copyAria": "Namen der Schriftfamilie {{name}} kopieren",
@@ -1770,8 +1739,7 @@
       "system": "System",
       "embedded": "Eingebaut",
       "pack": "Schriftpaket"
-    },
-    "fontsFolder": "Um eine Schrift in diesem Projekt zu nutzen, legen Sie ihre Datei in den Ordner fonts des Projekts."
+    }
   },
   "typstVariants": {
     "title": "Kompiliervarianten",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} hat sich geändert, während das Kapitel hinzugefügt wurde. Fügen Sie diese Zeilen dort von Hand ein.",
     "openChapter": "Kapitel öffnen",
     "close": "Schließen"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab rückt ein. Um den Editor mit Tab zu verlassen, drücken Sie Escape und dann Tab, oder schalten Sie mit {{keys}} den Tab-Fokusmodus ein.",
+    "tabFocusOn": "Tab verschiebt den Fokus",
+    "tabFocusOff": "Tab rückt ein",
+    "problem": {
+      "error": "Fehler: {{message}}",
+      "warning": "Warnung: {{message}}",
+      "info": "Info: {{message}}",
+      "hint": "Hinweis: {{message}}"
+    }
   }
 }

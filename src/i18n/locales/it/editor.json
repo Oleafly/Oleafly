@@ -131,9 +131,7 @@
     "findReferences": "Trova i riferimenti",
     "renameSymbol": "Rinomina il simbolo",
     "bold": "Grassetto",
-    "boldWithShortcut": "Grassetto ({{shortcut}})",
     "italic": "Corsivo",
-    "italicWithShortcut": "Corsivo ({{shortcut}})",
     "underline": "Sottolineato",
     "strikethrough": "Barrato",
     "highlight": "Evidenziato",
@@ -164,9 +162,9 @@
     "codeBlock": "Blocco di codice",
     "moreOptions": "Altre opzioni di formattazione",
     "citeOleafly": "Aggiungi la citazione di Oleafly a questo file",
-    "undo": "Annulla ({{shortcut}})",
-    "redo": "Ripristina ({{shortcut}})",
-    "find": "Trova ({{shortcut}})",
+    "undo": "Annulla",
+    "redo": "Ripristina",
+    "find": "Trova",
     "goToPdf": "Vai al PDF (SyncTeX)",
     "goToPdfTypst": "Vai al PDF",
     "linkUrl": "URL del collegamento",
@@ -506,39 +504,12 @@
       "codeIntelligence": "Analisi del codice",
       "navigation": "Navigazione",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Impostazioni",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Ricompila",
-      "viaCommandPalette": "Dal riquadro comandi",
-      "askAiEditSelection": "Chiedi all'AI di modificare la selezione",
-      "bold": "Grassetto",
-      "italic": "Corsivo",
-      "findAndReplace": "Trova e sostituisci",
-      "undo": "Annulla",
-      "redo": "Ripristina",
-      "triggerAutocomplete": "Attiva il completamento automatico",
-      "slashCommandMenu": "Menu di inserimento con comandi slash",
-      "indentOrAccept": "Rientro / accetta il completamento",
-      "goToDefinition": "Vai alla definizione",
-      "findReferences": "Trova i riferimenti",
-      "renameSymbol": "Rinomina il simbolo o il file (in tutto il progetto)",
-      "formatDocument": "Formatta il documento Typst",
-      "commandPalette": "Riquadro comandi",
-      "searchAllDocuments": "Cerca in tutti i documenti",
-      "goToPdf": "Vai al PDF (SyncTeX in avanti)",
-      "jumpToSource": "Salta al sorgente dal PDF",
-      "commitAndPush": "Commit e push",
-      "openSettings": "Apri le impostazioni",
-      "typstContinueList": "Continua l'elenco con una nuova voce",
-      "typstItemNewLine": "Inizia una nuova riga dentro la voce dell'elenco",
-      "typstRemoveMarker": "Rimuovi il marcatore dell'elenco prima del cursore",
-      "typstIndentItem": "Annida la voce dell'elenco di un livello",
-      "typstOutdentItem": "Sposta la voce dell'elenco su di un livello",
-      "typstMathPair": "Chiudi automaticamente $, Space lo trasforma in matematica in display",
-      "typstWrapSelection": "Racchiudi la selezione in grassetto, enfasi, codice letterale o matematica"
+      "typst": "Typst",
+      "view": "Visualizzazione",
+      "terminal": "Terminale",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1782,8 +1753,6 @@
     "summary_one": "{{count}} famiglia di font da Typst {{version}}",
     "summary_many": "{{count}} famiglie di font da Typst {{version}}",
     "summary_other": "{{count}} famiglie di font da Typst {{version}}",
-    "systemOff": "I font di sistema sono disattivati per questo progetto, quindi sono elencati solo i font del progetto e quelli integrati.",
-    "noSources": "Questa versione di Typst non indica da dove viene ogni font.",
     "empty": "Nessuna famiglia di font corrisponde alla ricerca.",
     "copy": "Copia il nome",
     "copyAria": "Copia il nome della famiglia di font {{name}}",
@@ -1792,8 +1761,7 @@
       "system": "Sistema",
       "embedded": "Integrato",
       "pack": "Pacchetto di font"
-    },
-    "fontsFolder": "Per usare un font in questo progetto, aggiungi il suo file alla cartella fonts del progetto."
+    }
   },
   "typstVariants": {
     "title": "Varianti di compilazione",
@@ -1992,5 +1960,18 @@
     "linesByHand": "{{path}} è cambiato mentre il capitolo veniva aggiunto. Aggiungi queste righe a mano.",
     "openChapter": "Apri il capitolo",
     "close": "Chiudi"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab aumenta il rientro. Per uscire dall'editor con Tab, premi Esc e poi Tab, oppure attiva con {{keys}} la modalità in cui Tab sposta il focus.",
+    "tabFocusOn": "Tab sposta il focus",
+    "tabFocusOff": "Tab aumenta il rientro",
+    "problem": {
+      "error": "Errore: {{message}}",
+      "warning": "Avviso: {{message}}",
+      "info": "Informazione: {{message}}",
+      "hint": "Suggerimento: {{message}}"
+    }
   }
 }

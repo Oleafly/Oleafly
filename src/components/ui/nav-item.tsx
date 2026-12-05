@@ -24,8 +24,8 @@ export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavI
       className={cn(
         "flex items-center gap-2.5 whitespace-nowrap rounded-md border px-2.5 py-2 text-sm transition-colors",
         active
-          ? "border-border bg-background font-medium text-foreground"
-          : "border-transparent text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:bg-background/60 focus-visible:text-foreground",
+          ? "border-border bg-background font-medium text-foreground focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground"
+          : "border-transparent text-muted-foreground hover:bg-background/60 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
         className,
       )}
     >

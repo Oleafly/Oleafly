@@ -7,11 +7,9 @@ allowed-tools: desktop_apps load_skill read_skill_file
 metadata:
   version: "1.0.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - desktop_apps
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: desktop_apps
 ---
 
 # Computer Use

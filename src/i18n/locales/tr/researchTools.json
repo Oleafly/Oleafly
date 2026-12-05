@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Araştırma çalışma alanı",
-    "configureAgents": "Araştırma ajanlarını yapılandır",
     "openSettings": "Araştırma ayarları",
     "configError": "Asistan ayarları yüklenemedi.",
     "tabTasks": "Görevler",
@@ -244,9 +243,6 @@
       "dependencies": "Bağımlılıklar",
       "dependencyUnavailable": "Kullanılamıyor",
       "noActivity": "Bu çalıştırma için etkinlik kaydedilmedi.",
-      "activityGap_one": "Aradaki {{count}} öğe gösterilmiyor.",
-      "activityGap_other": "Aradaki {{count}} öğe gösterilmiyor.",
-      "activityMore": "Daha fazla etkinlik henüz gösterilmiyor.",
       "keepRunningDesktopApps": "Bu görev, bilgisayar başında olmanızı gerektiren masaüstü uygulamaları kullanıyor.",
       "startToRecord": "Etkinliğini kaydetmek için bu görevi başlatın.",
       "reasoning": "Bildirilen akıl yürütme",

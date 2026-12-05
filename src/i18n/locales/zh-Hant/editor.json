@@ -131,9 +131,7 @@
     "findReferences": "尋找參考",
     "renameSymbol": "重新命名符號",
     "bold": "粗體",
-    "boldWithShortcut": "粗體（{{shortcut}}）",
     "italic": "斜體",
-    "italicWithShortcut": "斜體（{{shortcut}}）",
     "underline": "底線",
     "strikethrough": "刪除線",
     "highlight": "醒目提示",
@@ -164,9 +162,9 @@
     "codeBlock": "程式碼區塊",
     "moreOptions": "更多格式選項",
     "citeOleafly": "將 Oleafly 引用加入此檔案",
-    "undo": "復原（{{shortcut}}）",
-    "redo": "重做（{{shortcut}}）",
-    "find": "尋找（{{shortcut}}）",
+    "undo": "復原",
+    "redo": "重做",
+    "find": "尋找",
     "goToPdf": "前往 PDF（SyncTeX）",
     "goToPdfTypst": "前往 PDF",
     "linkUrl": "連結 URL",
@@ -492,39 +490,12 @@
       "codeIntelligence": "程式碼智慧",
       "navigation": "導覽",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "設定",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "重新編譯",
-      "viaCommandPalette": "透過指令面板",
-      "askAiEditSelection": "請 AI 編輯選取範圍",
-      "bold": "粗體",
-      "italic": "斜體",
-      "findAndReplace": "尋找與取代",
-      "undo": "復原",
-      "redo": "重做",
-      "triggerAutocomplete": "觸發自動完成",
-      "slashCommandMenu": "斜線指令插入選單",
-      "indentOrAccept": "縮排 / 接受自動完成",
-      "goToDefinition": "前往定義",
-      "findReferences": "尋找參考",
-      "renameSymbol": "重新命名符號或檔案（整個專案）",
-      "formatDocument": "格式化 Typst 文件",
-      "commandPalette": "指令面板",
-      "searchAllDocuments": "搜尋所有文件",
-      "goToPdf": "前往 PDF（SyncTeX 正向）",
-      "jumpToSource": "從 PDF 跳到原始碼",
-      "commitAndPush": "提交並推送",
-      "openSettings": "開啟設定",
-      "typstContinueList": "以新項目延續清單",
-      "typstItemNewLine": "在清單項目內另起一行",
-      "typstRemoveMarker": "移除游標前的清單標記",
-      "typstIndentItem": "將清單項目往內縮一層",
-      "typstOutdentItem": "將清單項目往上移一層",
-      "typstMathPair": "自動閉合 $ 數學式，按 Space 轉為行間公式",
-      "typstWrapSelection": "以粗體、強調、程式碼或數學式包住選取範圍"
+      "typst": "Typst",
+      "view": "檢視",
+      "terminal": "終端機",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1738,8 +1709,6 @@
     "searchPlaceholder": "搜尋字型",
     "loading": "正在向 Typst 取得字型",
     "summary_other": "來自 Typst {{version}} 的 {{count}} 個字型家族",
-    "systemOff": "此專案已關閉系統字型，因此只列出專案字型與內建字型。",
-    "noSources": "這個 Typst 版本不會說明每個字型的來源。",
     "empty": "沒有符合搜尋的字型家族。",
     "copy": "複製名稱",
     "copyAria": "複製字型家族名稱 {{name}}",
@@ -1748,8 +1717,7 @@
       "system": "系統",
       "embedded": "內建",
       "pack": "字型套件"
-    },
-    "fontsFolder": "若要在此專案中使用某個字型，請將它的檔案加入專案的 fonts 資料夾。"
+    }
   },
   "typstVariants": {
     "title": "建置變體",
@@ -1936,5 +1904,18 @@
     "linesByHand": "加入這一章期間，{{path}} 發生了變更。請手動加入這些行。",
     "openChapter": "開啟這一章",
     "close": "關閉"
+  },
+  "a11y": {
+    "editor": "編輯器",
+    "editorLabel": "編輯器：{{file}}",
+    "tabExit": "Tab 用於縮排。若要用 Tab 離開編輯器，請先按 Escape 再按 Tab，或按 {{keys}} 讓 Tab 改為移動焦點。",
+    "tabFocusOn": "Tab 用於移動焦點",
+    "tabFocusOff": "Tab 用於縮排",
+    "problem": {
+      "error": "錯誤：{{message}}",
+      "warning": "警告：{{message}}",
+      "info": "資訊：{{message}}",
+      "hint": "提示：{{message}}"
+    }
   }
 }

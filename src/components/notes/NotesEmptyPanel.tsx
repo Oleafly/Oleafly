@@ -2,10 +2,11 @@ import { House, Plus, Search } from "lucide-react";
 import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { RingsPattern } from "@/components/ui/rings-pattern";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { homeNotes } from "./home-notes";
 import { NoteChip } from "./note-icons";
 import { useNotesData } from "./notes-data";
@@ -27,7 +28,8 @@ export function NotesEmptyPanel({ onHome, onNewNote, onOpenNote, onSearch }: Rea
   const { notes } = useNotesData();
   const hasNotes = notes.length > 0;
   const continueId = useId();
-  const searchKeys = useShortcutStore((state) => shortcutLabel(state.bindings.notesSearch));
+  const searchKey = useShortcutKey("notesSearch");
+  const newNoteKey = useShortcutKey("notesNewNote");
   const recent = useMemo(
     () => homeNotes(notes, { tab: "mine", favorites: NO_IDS, sort: "edited", opened: NO_OPENED }).slice(0, RECENT_LIMIT),
     [notes],
@@ -43,7 +45,7 @@ export function NotesEmptyPanel({ onHome, onNewNote, onOpenNote, onSearch }: Rea
           <span className="@max-[16rem]:sr-only">{t(($) => $.notes.workspace.home)}</span>
         </Button>
         {onNewNote && (
-          <Button size="sm" onClick={onNewNote}>
+          <Button size="sm" aria-keyshortcuts={ariaKeyShortcuts(newNoteKey)} onClick={onNewNote}>
             <Plus aria-hidden />
             <span className="@max-[16rem]:sr-only">{newNoteLabel}</span>
           </Button>
@@ -55,10 +57,10 @@ export function NotesEmptyPanel({ onHome, onNewNote, onOpenNote, onSearch }: Rea
           <section aria-labelledby={continueId} className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <SectionHeading id={continueId}>{t(($) => $.notes.workspace.empty.continue)}</SectionHeading>
-              <Button variant="ghost" size="sm" className={QUIET_BUTTON} onClick={onSearch}>
+              <Button variant="ghost" size="sm" className={QUIET_BUTTON} aria-keyshortcuts={ariaKeyShortcuts(searchKey)} onClick={onSearch}>
                 <Search aria-hidden />
                 <span className="@max-[20rem]:sr-only">{t(($) => $.notes.workspace.empty.searchAll)}</span>
-                <Kbd aria-hidden>{searchKeys}</Kbd>
+                <KbdShortcut aria-hidden keys={searchKey} />
               </Button>
             </div>
             <div data-recent-notes className="flex flex-wrap justify-center gap-2">

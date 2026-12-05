@@ -462,7 +462,7 @@
     },
     "options": "Kompileringsalternativ",
     "recompile": "Kompilera om",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stoppa kompileringen",
     "syntax": {
       "check": "Kontrollera syntaxen före kompilering",
@@ -551,12 +551,12 @@
     },
     "settings": "Inställningar",
     "sidebar": {
-      "hide": "Dölj sidofältet ({{shortcut}})",
-      "show": "Visa sidofältet ({{shortcut}})"
+      "hide": "Dölj sidofältet",
+      "show": "Visa sidofältet"
     },
     "terminal": {
-      "hide": "Dölj terminalen ({{shortcut}})",
-      "show": "Visa terminalen ({{shortcut}})"
+      "hide": "Dölj terminalen",
+      "show": "Visa terminalen"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Skift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Mellanslag",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klick"
   },
   "mcpActivity": {
     "clearLog": "Rensa loggen",
@@ -895,7 +910,6 @@
     "research": "Forskningsyta",
     "search": "Sök i projektet",
     "sourceControl": "Versionshantering",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Anteckningar",
     "more": "Fler vyer"
   },
@@ -1228,7 +1242,6 @@
     "committedRemoteFailed": "Incheckat lokalt, men {{step}} misslyckades: {{reason}}",
     "committedWithConflicts": "Incheckat lokalt. Lös konflikterna från pullen innan du pushar.",
     "confirmDiscard": "Bekräfta att ändringarna slängs",
-    "confirmDiscardTitle": "Släng alla ändringar i den här filen",
     "continueMerge": "Slutför sammanslagningen",
     "copyCommitId": "Kopiera commit-ID",
     "create": "Skapa",
@@ -1278,10 +1291,8 @@
     "pullShort": "Pull",
     "push": "Checka in och pusha till origin",
     "pushShort": "Push",
-    "pushSkippedNoRemote": "⚠ Hoppade över pushen, ingen fjärransluten origin är angiven nedan.",
     "refresh": "Uppdatera",
     "remote": "Fjärranslutning",
-    "remoteHint": "Skapa ett nytt repositorium eller länka ett befintligt som projektets fjärranslutning, och pusha sedan.",
     "removeCredential": "Ta bort sparad inloggningsuppgift",
     "repositoryLinkCopied": "Länken till repositoriet har kopierats",
     "restoreCommit": "Återställ versionen",
@@ -1365,7 +1376,6 @@
     "compileFigureFirst": "Kompilera figuren först",
     "compilePdfFirst": "PDF kräver en kompilering först",
     "export": "Exportera",
-    "exportComplete": "Exporten till {{format}} är klar",
     "exportDocx": "Exportera som Word (.docx)",
     "exportEpub": "Exportera som EPUB (.epub)",
     "exportHtml": "Exportera som HTML (.html)",
@@ -1378,7 +1388,6 @@
     "exportPptx": "Exportera som PowerPoint (.pptx)",
     "exportSourceZip": "Exportera källkoden (.zip)",
     "exportTxt": "Exportera som oformaterad text (.txt)",
-    "exportZipFailed": "Det gick inte att exportera projektets zip-fil",
     "exporting": "Exporterar .{{format}}…",
     "exportingStep": "Exporterar .{{format}}: {{step}}",
     "stopExport": "Stoppa",
@@ -1832,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidofält",
+    "editor": "Redigerare",
+    "preview": "PDF-förhandsvisning",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Aviseringar"
   }
 }

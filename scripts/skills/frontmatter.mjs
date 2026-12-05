@@ -370,17 +370,29 @@ function findMetadataBlock(lines) {
   return { start, end, childIndent: childIndent ?? 2 };
 }
 
-function renderBlock(value, indentWidth, depth) {
-  const pad = " ".repeat(indentWidth * depth);
-  const out = [];
-  for (const [key, entry] of Object.entries(value)) {
-    if (entry !== null && typeof entry === "object") {
-      out.push(`${pad}${key}:`, ...renderBlock(entry, indentWidth, depth + 1));
-    } else {
-      out.push(`${pad}${key}: ${entry}`);
-    }
+function flattenMetadata(key, value, flat) {
+  if (value === null || value === undefined) return;
+  if (Array.isArray(value)) {
+    const words = value.map((item) => (typeof item === "string" ? item.trim() : null));
+    if (words.length > 0 && words.every((word) => word && !/\s/.test(word))) flat[key] = words.join(" ");
+    return;
   }
-  return out;
+  if (typeof value === "object") {
+    for (const [child, nested] of Object.entries(value)) {
+      if (child) flattenMetadata(`${key}-${child}`, nested, flat);
+    }
+    return;
+  }
+  const text = String(value).trim();
+  if (text) flat[key] = text;
+}
+
+const PLAIN_SCALAR = /^[A-Za-z][\w .()+@/-]*$/;
+const RESERVED_PLAIN = /^(?:true|false|yes|no|on|off|null|y|n)$/i;
+
+function yamlScalar(value) {
+  if (PLAIN_SCALAR.test(value) && !RESERVED_PLAIN.test(value) && !value.endsWith(" ")) return value;
+  return JSON.stringify(value);
 }
 
 export function injectOleaflyMetadata(text, oleafly) {
@@ -388,22 +400,56 @@ export function injectOleaflyMetadata(text, oleafly) {
   if (!bounds) {
     throw new Error("SKILL.md has no YAML frontmatter block");
   }
+  const existing = parseFrontmatterMapping(text).metadata;
+  const flat = {};
+  if (existing !== null && typeof existing === "object" && !Array.isArray(existing)) {
+    for (const [key, value] of Object.entries(existing)) flattenMetadata(key, value, flat);
+  }
+  if (oleafly) flattenMetadata("oleafly", oleafly, flat);
   const frontmatter = text.slice(bounds.bodyStart, bounds.closeStart);
   const trailingNewline = frontmatter.endsWith("\n");
   const lines = (trailingNewline ? frontmatter.slice(0, -1) : frontmatter).split("\n");
   const block = findMetadataBlock(lines);
-  let next;
-  if (block) {
-    const indentWidth = block.childIndent;
-    const rendered = renderBlock({ oleafly }, indentWidth, 1);
-    next = [...lines.slice(0, block.end), ...rendered, ...lines.slice(block.end)];
-  } else {
-    const rendered = renderBlock({ metadata: { oleafly } }, 2, 0);
-    next = [...lines, ...rendered];
-  }
+  const pad = " ".repeat(block?.childIndent ?? 2);
+  const entries = Object.entries(flat).map(([key, value]) => `${pad}${key}: ${yamlScalar(value)}`);
+  const rendered = entries.length > 0 ? ["metadata:", ...entries] : [];
+  const next = block
+    ? [...lines.slice(0, block.start), ...rendered, ...lines.slice(block.end)]
+    : [...lines, ...rendered];
   const rebuilt = next.join("\n") + (trailingNewline ? "\n" : "");
   return text.slice(0, bounds.bodyStart) + rebuilt + text.slice(bounds.closeStart);
 }
+
+export function assertAgentSkillsSpec(text, label, directoryName) {
+  const mapping = parseFrontmatterMapping(text);
+  const problems = [];
+  const extra = Object.keys(mapping).filter((key) => !SPEC_KEYS.has(key));
+  if (extra.length > 0) problems.push(`keys outside the Agent Skills spec: ${extra.join(", ")}`);
+  const name = typeof mapping.name === "string" ? mapping.name.trim() : "";
+  if (!SPEC_NAME.test(name) || name.length > 64) problems.push(`name "${name}" is not 1-64 lowercase letters, digits and single hyphens`);
+  if (directoryName !== undefined && name !== directoryName) problems.push(`name "${name}" does not match its folder "${directoryName}"`);
+  const description = typeof mapping.description === "string" ? mapping.description.trim() : "";
+  if (description === "" || [...description].length > 1024) problems.push("description must be 1-1024 characters");
+  if (mapping.compatibility !== undefined && (typeof mapping.compatibility !== "string" || [...mapping.compatibility].length > 500)) {
+    problems.push("compatibility must be a string of at most 500 characters");
+  }
+  for (const key of ["license", "allowed-tools"]) {
+    if (mapping[key] !== undefined && typeof mapping[key] !== "string") problems.push(`${key} must be a string`);
+  }
+  const metadata = mapping.metadata;
+  if (metadata !== undefined) {
+    if (metadata === null || typeof metadata !== "object" || Array.isArray(metadata)) {
+      problems.push("metadata must be a mapping");
+    } else {
+      const nested = Object.entries(metadata).filter(([, value]) => typeof value !== "string" || /^[[{]/.test(value));
+      if (nested.length > 0) problems.push(`metadata values must be strings: ${nested.map(([key]) => key).join(", ")}`);
+    }
+  }
+  if (problems.length > 0) throw new Error(`${label}: ${problems.join("; ")}`);
+}
+
+const SPEC_KEYS = new Set(["name", "description", "license", "compatibility", "metadata", "allowed-tools"]);
+const SPEC_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validateSkillMarkdown(text, label = "SKILL.md") {
   if (Buffer.byteLength(text, "utf8") > MAX_SKILL_FILE_BYTES) {

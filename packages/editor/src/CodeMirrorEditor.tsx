@@ -17,7 +17,6 @@ import {
   dropCursor,
   logException,
   rectangularSelection,
-  crosshairCursor,
   type KeyBinding,
 } from "@codemirror/view";
 import {
@@ -1082,8 +1081,8 @@ export function CodeMirrorEditor({
         indentOnInput(),
         indentCompartment.of(indentExtensions(tabSize)),
         bracketMatching(),
-        rectangularSelection(),
-        crosshairCursor(),
+        rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey }),
+        EditorView.clickAddsSelectionRange.of((event) => event.altKey && !event.shiftKey),
         highlightSelectionMatches(),
         ...diagnosticPresentationExtensions(),
         lineWrapCompartment.of(lineWrapExtensionFor(lineWrap, initialVisual)),

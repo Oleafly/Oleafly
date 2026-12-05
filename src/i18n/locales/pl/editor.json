@@ -131,9 +131,7 @@
     "findReferences": "Znajdź odwołania",
     "renameSymbol": "Zmień nazwę symbolu",
     "bold": "Pogrubienie",
-    "boldWithShortcut": "Pogrubienie ({{shortcut}})",
     "italic": "Kursywa",
-    "italicWithShortcut": "Kursywa ({{shortcut}})",
     "underline": "Podkreślenie",
     "strikethrough": "Przekreślenie",
     "highlight": "Wyróżnienie",
@@ -164,9 +162,9 @@
     "codeBlock": "Blok kodu",
     "moreOptions": "Więcej opcji formatowania",
     "citeOleafly": "Dodaj cytowanie Oleafly do tego pliku",
-    "undo": "Cofnij ({{shortcut}})",
-    "redo": "Ponów ({{shortcut}})",
-    "find": "Znajdź ({{shortcut}})",
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "find": "Znajdź",
     "goToPdf": "Przejdź do PDF (SyncTeX)",
     "goToPdfTypst": "Przejdź do PDF",
     "linkUrl": "Adres URL odsyłacza",
@@ -513,39 +511,12 @@
       "codeIntelligence": "Podpowiedzi kodu",
       "navigation": "Nawigacja",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Ustawienia",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Kompiluj ponownie",
-      "viaCommandPalette": "Przez paletę poleceń",
-      "askAiEditSelection": "Poproś AI o edycję zaznaczenia",
-      "bold": "Pogrubienie",
-      "italic": "Kursywa",
-      "findAndReplace": "Znajdź i zamień",
-      "undo": "Cofnij",
-      "redo": "Ponów",
-      "triggerAutocomplete": "Wywołaj autouzupełnianie",
-      "slashCommandMenu": "Menu wstawiania poleceń z ukośnikiem",
-      "indentOrAccept": "Wcięcie / przyjęcie autouzupełnienia",
-      "goToDefinition": "Przejdź do definicji",
-      "findReferences": "Znajdź odwołania",
-      "renameSymbol": "Zmień nazwę symbolu lub pliku (w całym projekcie)",
-      "formatDocument": "Formatuj dokument Typst",
-      "commandPalette": "Paleta poleceń",
-      "searchAllDocuments": "Szukaj we wszystkich dokumentach",
-      "goToPdf": "Przejdź do PDF (SyncTeX w przód)",
-      "jumpToSource": "Przeskocz z PDF do źródła",
-      "commitAndPush": "Commit i wypchnięcie",
-      "openSettings": "Otwórz ustawienia",
-      "typstContinueList": "Kontynuuj listę nowym elementem",
-      "typstItemNewLine": "Zacznij nowy wiersz w elemencie listy",
-      "typstRemoveMarker": "Usuń znacznik listy przed kursorem",
-      "typstIndentItem": "Zagnieźdź element listy o poziom głębiej",
-      "typstOutdentItem": "Przenieś element listy o poziom wyżej",
-      "typstMathPair": "Automatycznie zamykaj wzór $, a spacja zmienia go we wzór wyeksponowany",
-      "typstWrapSelection": "Otocz zaznaczenie pogrubieniem, wyróżnieniem, tekstem surowym lub wzorem"
+      "typst": "Typst",
+      "view": "Widok",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1804,8 +1775,6 @@
     "summary_few": "{{count}} rodziny krojów, Typst {{version}}",
     "summary_many": "{{count}} rodzin krojów, Typst {{version}}",
     "summary_other": "{{count}} rodziny krojów, Typst {{version}}",
-    "systemOff": "Kroje systemowe są w tym projekcie wyłączone, więc wyświetlane są tylko kroje projektu i wbudowane.",
-    "noSources": "Ta wersja Typst nie podaje, skąd pochodzi każdy krój.",
     "empty": "Żadna rodzina krojów nie pasuje do wyszukiwania.",
     "copy": "Kopiuj nazwę",
     "copyAria": "Kopiuj nazwę rodziny krojów {{name}}",
@@ -1814,8 +1783,7 @@
       "system": "Systemowe",
       "embedded": "Wbudowane",
       "pack": "Pakiet czcionek"
-    },
-    "fontsFolder": "Aby użyć kroju w tym projekcie, dodaj jego plik do folderu fonts projektu."
+    }
   },
   "typstVariants": {
     "title": "Warianty kompilacji",
@@ -2020,5 +1988,18 @@
     "linesByHand": "{{path}} zmienił się podczas dodawania rozdziału. Dodaj te wiersze do niego ręcznie.",
     "openChapter": "Otwórz rozdział",
     "close": "Zamknij"
+  },
+  "a11y": {
+    "editor": "Edytor",
+    "editorLabel": "Edytor: {{file}}",
+    "tabExit": "Tab dodaje wcięcie. Aby opuścić edytor klawiszem Tab, naciśnij Esc, a potem Tab, albo skrótem {{keys}} włącz tryb, w którym Tab przenosi fokus.",
+    "tabFocusOn": "Tab przenosi fokus",
+    "tabFocusOff": "Tab dodaje wcięcie",
+    "problem": {
+      "error": "Błąd: {{message}}",
+      "warning": "Ostrzeżenie: {{message}}",
+      "info": "Informacja: {{message}}",
+      "hint": "Wskazówka: {{message}}"
+    }
   }
 }

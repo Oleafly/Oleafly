@@ -131,9 +131,7 @@
     "findReferences": "参照を検索",
     "renameSymbol": "シンボルの名前を変更",
     "bold": "太字",
-    "boldWithShortcut": "太字（{{shortcut}}）",
     "italic": "斜体",
-    "italicWithShortcut": "斜体（{{shortcut}}）",
     "underline": "下線",
     "strikethrough": "取り消し線",
     "highlight": "ハイライト",
@@ -164,9 +162,9 @@
     "codeBlock": "コードブロック",
     "moreOptions": "その他の書式設定",
     "citeOleafly": "このファイルに Oleafly の引用を追加",
-    "undo": "元に戻す（{{shortcut}}）",
-    "redo": "やり直す（{{shortcut}}）",
-    "find": "検索（{{shortcut}}）",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "find": "検索",
     "goToPdf": "PDF へ移動（SyncTeX）",
     "goToPdfTypst": "PDF へ移動",
     "linkUrl": "リンクの URL",
@@ -492,39 +490,12 @@
       "codeIntelligence": "コードインテリジェンス",
       "navigation": "移動",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "設定",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "再コンパイル",
-      "viaCommandPalette": "コマンドパレット経由",
-      "askAiEditSelection": "選択範囲の編集を AI に依頼",
-      "bold": "太字",
-      "italic": "斜体",
-      "findAndReplace": "検索と置換",
-      "undo": "元に戻す",
-      "redo": "やり直す",
-      "triggerAutocomplete": "補完を呼び出す",
-      "slashCommandMenu": "スラッシュコマンドの挿入メニュー",
-      "indentOrAccept": "インデント / 補完を確定",
-      "goToDefinition": "定義へ移動",
-      "findReferences": "参照を検索",
-      "renameSymbol": "シンボルまたはファイルの名前を変更（プロジェクト全体）",
-      "formatDocument": "Typst の文書を整形",
-      "commandPalette": "コマンドパレット",
-      "searchAllDocuments": "すべての文書を検索",
-      "goToPdf": "PDF へ移動（SyncTeX 順方向）",
-      "jumpToSource": "PDF からソースへ移動",
-      "commitAndPush": "コミットしてプッシュ",
-      "openSettings": "設定を開く",
-      "typstContinueList": "新しい項目でリストを続ける",
-      "typstItemNewLine": "リスト項目内で改行する",
-      "typstRemoveMarker": "カーソルの前のリスト記号を削除",
-      "typstIndentItem": "リスト項目を 1 段深くする",
-      "typstOutdentItem": "リスト項目を 1 段上げる",
-      "typstMathPair": "$ の数式を自動で閉じ、Space でディスプレイ数式に切り替え",
-      "typstWrapSelection": "選択範囲を太字、強調、コード、数式で囲む"
+      "typst": "Typst",
+      "view": "表示",
+      "terminal": "ターミナル",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1738,8 +1709,6 @@
     "searchPlaceholder": "フォントを検索",
     "loading": "Typst にフォントを問い合わせています",
     "summary_other": "Typst {{version}} のフォントファミリー {{count}} 件",
-    "systemOff": "このプロジェクトではシステムフォントがオフのため、プロジェクトと組み込みのフォントだけを表示しています。",
-    "noSources": "この Typst のバージョンは、各フォントの出どころを示しません。",
     "empty": "検索に一致するフォントファミリーはありません。",
     "copy": "名前をコピー",
     "copyAria": "フォントファミリー名 {{name}} をコピー",
@@ -1748,8 +1717,7 @@
       "system": "システム",
       "embedded": "組み込み",
       "pack": "フォントパック"
-    },
-    "fontsFolder": "このプロジェクトでフォントを使うには、そのファイルをプロジェクトの fonts フォルダに追加してください。"
+    }
   },
   "typstVariants": {
     "title": "ビルドバリアント",
@@ -1936,5 +1904,18 @@
     "linesByHand": "章の追加中に {{path}} が変更されました。これらの行は手動で追加してください。",
     "openChapter": "章を開く",
     "close": "閉じる"
+  },
+  "a11y": {
+    "editor": "エディタ",
+    "editorLabel": "エディタ: {{file}}",
+    "tabExit": "Tab でインデントします。Tab でエディタの外に出るには、Escape を押してから Tab を押すか、{{keys}} で Tab によるフォーカス移動をオンにしてください。",
+    "tabFocusOn": "Tab でフォーカスを移動します",
+    "tabFocusOff": "Tab でインデントします",
+    "problem": {
+      "error": "エラー: {{message}}",
+      "warning": "警告: {{message}}",
+      "info": "情報: {{message}}",
+      "hint": "ヒント: {{message}}"
+    }
   }
 }

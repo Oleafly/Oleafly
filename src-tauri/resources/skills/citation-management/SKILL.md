@@ -7,23 +7,10 @@ compatibility: Requires Python 3.9+ with requests. Google Scholar search additio
 metadata:
   version: "2.1.1"
   skill-author: K-Dense Inc.
-  openclaw:
-    envVars:
-    - name: NCBI_EMAIL
-      required: false
-      description: Email for NCBI Entrez identification.
-    - name: NCBI_API_KEY
-      required: false
-      description: NCBI API key to raise Entrez rate limits.
-    - name: OPENALEX_EMAIL
-      required: false
-      description: Contact email for the faster OpenAlex polite pool.
-  oleafly:
-    tier: vendored
-    phase: research
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  oleafly-tier: vendored
+  oleafly-phase: research
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Citation Management

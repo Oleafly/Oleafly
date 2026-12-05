@@ -131,9 +131,7 @@
     "findReferences": "Find references",
     "renameSymbol": "Rename symbol",
     "bold": "Bold",
-    "boldWithShortcut": "Bold ({{shortcut}})",
     "italic": "Italic",
-    "italicWithShortcut": "Italic ({{shortcut}})",
     "underline": "Underline",
     "strikethrough": "Strikethrough",
     "highlight": "Highlight",
@@ -164,9 +162,9 @@
     "codeBlock": "Code block",
     "moreOptions": "More formatting options",
     "citeOleafly": "Add the Oleafly citation to this file",
-    "undo": "Undo ({{shortcut}})",
-    "redo": "Redo ({{shortcut}})",
-    "find": "Find ({{shortcut}})",
+    "undo": "Undo",
+    "redo": "Redo",
+    "find": "Find",
     "goToPdf": "Go to PDF (SyncTeX)",
     "goToPdfTypst": "Go to PDF",
     "linkUrl": "Link URL",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Code intelligence",
       "navigation": "Navigation",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Settings",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Recompile",
-      "viaCommandPalette": "Via command palette",
-      "askAiEditSelection": "Ask AI to edit selection",
-      "bold": "Bold",
-      "italic": "Italic",
-      "findAndReplace": "Find & replace",
-      "undo": "Undo",
-      "redo": "Redo",
-      "triggerAutocomplete": "Trigger autocomplete",
-      "slashCommandMenu": "Slash-command insert menu",
-      "indentOrAccept": "Indent / accept autocomplete",
-      "goToDefinition": "Go to definition",
-      "findReferences": "Find references",
-      "renameSymbol": "Rename symbol or file (project-wide)",
-      "formatDocument": "Format Typst document",
-      "commandPalette": "Command palette",
-      "searchAllDocuments": "Search all documents",
-      "goToPdf": "Go to PDF (SyncTeX forward)",
-      "jumpToSource": "Jump to source from PDF",
-      "commitAndPush": "Commit & push",
-      "openSettings": "Open settings",
-      "typstContinueList": "Continue the list with a new item",
-      "typstItemNewLine": "Start a new line inside the list item",
-      "typstRemoveMarker": "Remove the list marker before the cursor",
-      "typstIndentItem": "Nest the list item one level deeper",
-      "typstOutdentItem": "Move the list item up one level",
-      "typstMathPair": "Auto-close $ math, Space turns it into display math",
-      "typstWrapSelection": "Wrap the selection in strong, emphasis, raw or math"
+      "typst": "Typst",
+      "view": "View",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Asking Typst for its fonts",
     "summary_one": "{{count}} font family from Typst {{version}}",
     "summary_other": "{{count}} font families from Typst {{version}}",
-    "systemOff": "System fonts are off for this project, so only project and built-in fonts are listed.",
-    "noSources": "This Typst version does not say where each font comes from.",
     "empty": "No font families match your search.",
     "copy": "Copy name",
     "copyAria": "Copy the font family name {{name}}",
@@ -1770,8 +1739,7 @@
       "system": "System",
       "embedded": "Built in",
       "pack": "Font pack"
-    },
-    "fontsFolder": "To use a font in this project, add its file to the project's fonts folder."
+    }
   },
   "typstVariants": {
     "title": "Build variants",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} changed while the chapter was added. Add these lines to it by hand.",
     "openChapter": "Open chapter",
     "close": "Close"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab indents. To leave the editor with Tab, press Escape and then Tab, or turn on Tab focus mode with {{keys}}.",
+    "tabFocusOn": "Tab moves focus",
+    "tabFocusOff": "Tab indents",
+    "problem": {
+      "error": "Error: {{message}}",
+      "warning": "Warning: {{message}}",
+      "info": "Info: {{message}}",
+      "hint": "Hint: {{message}}"
+    }
   }
 }

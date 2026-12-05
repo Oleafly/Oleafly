@@ -131,9 +131,7 @@
     "findReferences": "Referenties zoeken",
     "renameSymbol": "Symbool hernoemen",
     "bold": "Vet",
-    "boldWithShortcut": "Vet ({{shortcut}})",
     "italic": "Cursief",
-    "italicWithShortcut": "Cursief ({{shortcut}})",
     "underline": "Onderstrepen",
     "strikethrough": "Doorhalen",
     "highlight": "Markeren",
@@ -164,9 +162,9 @@
     "codeBlock": "Codeblok",
     "moreOptions": "Meer opmaakopties",
     "citeOleafly": "De Oleafly-citatie aan dit bestand toevoegen",
-    "undo": "Ongedaan maken ({{shortcut}})",
-    "redo": "Opnieuw ({{shortcut}})",
-    "find": "Zoeken ({{shortcut}})",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "find": "Zoeken",
     "goToPdf": "Naar de PDF (SyncTeX)",
     "goToPdfTypst": "Naar de PDF",
     "linkUrl": "URL van de link",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Code-intelligentie",
       "navigation": "Navigatie",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Instellingen",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Opnieuw compileren",
-      "viaCommandPalette": "Via het opdrachtenpalet",
-      "askAiEditSelection": "AI vragen de selectie te bewerken",
-      "bold": "Vet",
-      "italic": "Cursief",
-      "findAndReplace": "Zoeken en vervangen",
-      "undo": "Ongedaan maken",
-      "redo": "Opnieuw",
-      "triggerAutocomplete": "Automatisch aanvullen oproepen",
-      "slashCommandMenu": "Invoegmenu met slash-opdrachten",
-      "indentOrAccept": "Inspringen / aanvulling accepteren",
-      "goToDefinition": "Naar de definitie",
-      "findReferences": "Referenties zoeken",
-      "renameSymbol": "Symbool of bestand hernoemen (in het hele project)",
-      "formatDocument": "Typst-document opmaken",
-      "commandPalette": "Opdrachtenpalet",
-      "searchAllDocuments": "Alle documenten doorzoeken",
-      "goToPdf": "Naar de PDF (SyncTeX vooruit)",
-      "jumpToSource": "Vanuit de PDF naar de broncode springen",
-      "commitAndPush": "Commit en push",
-      "openSettings": "Instellingen openen",
-      "typstContinueList": "De lijst voortzetten met een nieuw item",
-      "typstItemNewLine": "Een nieuwe regel beginnen binnen het lijstitem",
-      "typstRemoveMarker": "Het lijstteken voor de cursor verwijderen",
-      "typstIndentItem": "Het lijstitem één niveau dieper zetten",
-      "typstOutdentItem": "Het lijstitem één niveau omhoog zetten",
-      "typstMathPair": "$ voor wiskunde automatisch sluiten, met Spatie wordt het wiskunde op een eigen regel",
-      "typstWrapSelection": "De selectie omsluiten met vet, nadruk, ruwe tekst of wiskunde"
+      "typst": "Typst",
+      "view": "Beeld",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Typst om zijn lettertypen vragen",
     "summary_one": "{{count}} lettertypefamilie uit Typst {{version}}",
     "summary_other": "{{count}} lettertypefamilies uit Typst {{version}}",
-    "systemOff": "Systeemlettertypen staan uit voor dit project, dus alleen project- en ingebouwde lettertypen worden getoond.",
-    "noSources": "Deze Typst-versie geeft niet aan waar elk lettertype vandaan komt.",
     "empty": "Geen lettertypefamilies gevonden voor je zoekopdracht.",
     "copy": "Naam kopiëren",
     "copyAria": "De naam van lettertypefamilie {{name}} kopiëren",
@@ -1770,8 +1739,7 @@
       "system": "Systeem",
       "embedded": "Ingebouwd",
       "pack": "Lettertypepakket"
-    },
-    "fontsFolder": "Wil je een lettertype in dit project gebruiken, zet het bestand dan in de map fonts van het project."
+    }
   },
   "typstVariants": {
     "title": "Compileervarianten",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} is gewijzigd terwijl het hoofdstuk werd toegevoegd. Voeg deze regels er zelf aan toe.",
     "openChapter": "Hoofdstuk openen",
     "close": "Sluiten"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab laat inspringen. Om de editor met Tab te verlaten, druk je op Escape en dan op Tab, of zet je met {{keys}} de Tab-focusmodus aan.",
+    "tabFocusOn": "Tab verplaatst de focus",
+    "tabFocusOff": "Tab laat inspringen",
+    "problem": {
+      "error": "Fout: {{message}}",
+      "warning": "Waarschuwing: {{message}}",
+      "info": "Info: {{message}}",
+      "hint": "Tip: {{message}}"
+    }
   }
 }

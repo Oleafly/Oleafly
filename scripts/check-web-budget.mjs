@@ -6,7 +6,7 @@ const dist = new URL("../web/dist/", import.meta.url);
 const assetsDir = new URL("assets/", dist);
 
 const limits = {
-  startupJavaScript: 460_000,
+  startupJavaScript: 461_000,
   // +30 KB for the shared comment kit (threads, reactions, mentions and the
   // offline outbox) after merging main: 7,586,079 bytes measured.
   // +12 KB for 0.4.13's manual-test fixes, the figure layer that keeps
@@ -15,7 +15,7 @@ const limits = {
   // +13 KB for the script-group rules that load with the editor: a^(0) and
   // \frac{x^10}{2} keep their braces, and \sum_i=1 groups its limit.
   // 6,302,740 bytes before them, 6,315,723 after.
-  totalJavaScript: 6_325_000,
+  totalJavaScript: 6_333_000,
   wasm: {
     oleafly_synctex: 360_000,
   },

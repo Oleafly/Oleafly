@@ -131,9 +131,7 @@
     "findReferences": "Kaynakları bul",
     "renameSymbol": "Sembolü yeniden adlandır",
     "bold": "Kalın",
-    "boldWithShortcut": "Kalın ({{shortcut}})",
     "italic": "İtalik",
-    "italicWithShortcut": "İtalik ({{shortcut}})",
     "underline": "Altı çizili",
     "strikethrough": "Üstü çizili",
     "highlight": "Vurgu",
@@ -164,9 +162,9 @@
     "codeBlock": "Kod bloğu",
     "moreOptions": "Diğer biçimlendirme seçenekleri",
     "citeOleafly": "Oleafly atıfını bu dosyaya ekle",
-    "undo": "Geri al ({{shortcut}})",
-    "redo": "Yinele ({{shortcut}})",
-    "find": "Bul ({{shortcut}})",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "find": "Bul",
     "goToPdf": "PDF'e git (SyncTeX)",
     "goToPdfTypst": "PDF'e git",
     "linkUrl": "Bağlantı URL'si",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Kod zekası",
       "navigation": "Gezinme",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Ayarlar",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Yeniden derle",
-      "viaCommandPalette": "Komut paletinden",
-      "askAiEditSelection": "Seçimi düzenlemesi için yapay zekaya sor",
-      "bold": "Kalın",
-      "italic": "İtalik",
-      "findAndReplace": "Bul ve değiştir",
-      "undo": "Geri al",
-      "redo": "Yinele",
-      "triggerAutocomplete": "Otomatik tamamlamayı başlat",
-      "slashCommandMenu": "Eğik çizgi komutu ekleme menüsü",
-      "indentOrAccept": "Girinti ver / otomatik tamamlamayı kabul et",
-      "goToDefinition": "Tanıma git",
-      "findReferences": "Kaynakları bul",
-      "renameSymbol": "Sembolü veya dosyayı yeniden adlandır (proje genelinde)",
-      "formatDocument": "Typst belgesini biçimlendir",
-      "commandPalette": "Komut paleti",
-      "searchAllDocuments": "Tüm belgelerde ara",
-      "goToPdf": "PDF'e git (SyncTeX ileri)",
-      "jumpToSource": "PDF'ten kaynağa atla",
-      "commitAndPush": "İşle ve gönder",
-      "openSettings": "Ayarları aç",
-      "typstContinueList": "Listeye yeni bir öğeyle devam et",
-      "typstItemNewLine": "Liste öğesi içinde yeni bir satır başlat",
-      "typstRemoveMarker": "İmleçten önceki liste imini kaldır",
-      "typstIndentItem": "Liste öğesini bir düzey içeri al",
-      "typstOutdentItem": "Liste öğesini bir düzey dışarı al",
-      "typstMathPair": "$ matematiğini otomatik kapat, Space onu blok denkleme çevirir",
-      "typstWrapSelection": "Seçimi kalın, vurgu, kod veya matematikle sar"
+      "typst": "Typst",
+      "view": "Görünüm",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Yazı tipleri Typst'ten alınıyor",
     "summary_one": "Typst {{version}} sürümünden {{count}} yazı tipi ailesi",
     "summary_other": "Typst {{version}} sürümünden {{count}} yazı tipi ailesi",
-    "systemOff": "Bu projede sistem yazı tipleri kapalı, bu yüzden yalnızca proje ve yerleşik yazı tipleri listelenir.",
-    "noSources": "Bu Typst sürümü her yazı tipinin nereden geldiğini belirtmiyor.",
     "empty": "Aramanızla eşleşen yazı tipi ailesi yok.",
     "copy": "Adı kopyala",
     "copyAria": "{{name}} yazı tipi ailesi adını kopyala",
@@ -1770,8 +1739,7 @@
       "system": "Sistem",
       "embedded": "Yerleşik",
       "pack": "Yazı tipi paketi"
-    },
-    "fontsFolder": "Bu projede bir yazı tipi kullanmak için dosyasını projenin fonts klasörüne ekleyin."
+    }
   },
   "typstVariants": {
     "title": "Derleme varyantları",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} dosyası bölüm eklenirken değişti. Bu satırları ona elle ekleyin.",
     "openChapter": "Bölümü aç",
     "close": "Kapat"
+  },
+  "a11y": {
+    "editor": "Düzenleyici",
+    "editorLabel": "Düzenleyici: {{file}}",
+    "tabExit": "Tab girinti verir. Düzenleyiciden Tab ile çıkmak için Esc tuşuna, ardından Tab tuşuna basın ya da {{keys}} tuşlarıyla Tab odak kipini açın.",
+    "tabFocusOn": "Tab odağı taşır",
+    "tabFocusOff": "Tab girinti verir",
+    "problem": {
+      "error": "Hata: {{message}}",
+      "warning": "Uyarı: {{message}}",
+      "info": "Bilgi: {{message}}",
+      "hint": "İpucu: {{message}}"
+    }
   }
 }

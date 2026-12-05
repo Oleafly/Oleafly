@@ -61,6 +61,7 @@ import {
 } from "@/components/editor/LanguageServiceRuntimeBoundary";
 import { Library } from "@/components/library/Library";
 import { AutoCompileKeeper } from "@/components/layout/AutoCompileKeeper";
+import { CompileAnnouncer } from "@/components/layout/CompileAnnouncer";
 import { bootSplashHeld, dismissBootSplash, markBootStage } from "@/lib/boot-telemetry";
 import { useFilesStore } from "@/store/files";
 import { isCompileCheckpointCurrent, useCompileStore } from "@/store/compile";
@@ -72,6 +73,7 @@ import { useResearchTasksFlagStore } from "@/store/research-tasks-flag";
 import { editorCjkFontStack, fontFamilyName, fontFamilyStack, quotedFontFamily } from "@/lib/font-families";
 import { applyAppTypography } from "@/lib/app-typography";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
+import { cyclePaneFocus } from "@/lib/pane-focus";
 import { useTourStore } from "@/store/tours";
 import { useTypstFormsStore } from "@/store/typst-forms";
 import { AVAILABLE_TOUR_IDS } from "@/lib/tours/registry";
@@ -860,6 +862,12 @@ function AppContent() {
         if (!togglePreviewPane()) return;
         e.preventDefault();
         e.stopPropagation();
+      } else {
+        const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
+        const backwards = matchesShortcut(e, focusPreviousPart);
+        if ((!backwards && !matchesShortcut(e, focusNextPart)) || !cyclePaneFocus(backwards)) return;
+        e.preventDefault();
+        e.stopPropagation();
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -1392,6 +1400,9 @@ export default function App() {
       <LanguageServiceRuntime />
       <Contained resetKey={projectId}>
         <AutoCompileKeeper />
+      </Contained>
+      <Contained resetKey={projectId}>
+        <CompileAnnouncer />
       </Contained>
       <Contained resetKey={projectId}>
         <ProjectAvailabilityKeeper />

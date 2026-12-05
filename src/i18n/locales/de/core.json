@@ -509,8 +509,7 @@
     "staleResponse": "Die Offline-Korrekturprüfung hat eine veraltete Antwort geliefert.",
     "stopped": "Die Offline-Korrekturprüfung wurde unerwartet beendet.",
     "superseded": "Eine neuere Anfrage hat diese Korrekturprüfung abgelöst.",
-    "timedOut": "Die Offline-Korrekturprüfung hat die Zeit überschritten und startet bei der nächsten Änderung neu.",
-    "dictionaryUnavailable": "Das gewählte Rechtschreibwörterbuch ist nicht installiert. Laden Sie es in den Einstellungen herunter."
+    "timedOut": "Die Offline-Korrekturprüfung hat die Zeit überschritten und startet bei der nächsten Änderung neu."
   },
   "skillGroups": {
     "shelf": "Fachregal",

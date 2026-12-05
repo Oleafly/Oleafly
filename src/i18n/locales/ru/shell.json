@@ -464,7 +464,7 @@
     },
     "options": "Параметры компиляции",
     "recompile": "Скомпилировать заново",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Остановить компиляцию",
     "syntax": {
       "check": "Проверять синтаксис перед компиляцией",
@@ -553,12 +553,12 @@
     },
     "settings": "Настройки",
     "sidebar": {
-      "hide": "Скрыть боковую панель ({{shortcut}})",
-      "show": "Показать боковую панель ({{shortcut}})"
+      "hide": "Скрыть боковую панель",
+      "show": "Показать боковую панель"
     },
     "terminal": {
-      "hide": "Скрыть терминал ({{shortcut}})",
-      "show": "Показать терминал ({{shortcut}})"
+      "hide": "Скрыть терминал",
+      "show": "Показать терминал"
     }
   },
   "enginePicker": {
@@ -753,7 +753,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Пробел",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Щелчок"
   },
   "mcpActivity": {
     "clearLog": "Очистить журнал",
@@ -901,7 +916,6 @@
     "research": "Исследовательская область",
     "search": "Поиск по проекту",
     "sourceControl": "Контроль версий",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Заметки",
     "more": "Другие представления"
   },
@@ -1262,7 +1276,6 @@
     "committedRemoteFailed": "Зафиксировано локально, но шаг «{{step}}» не удался: {{reason}}",
     "committedWithConflicts": "Зафиксировано локально. Разрешите полученные конфликты перед отправкой.",
     "confirmDiscard": "Подтвердить отмену",
-    "confirmDiscardTitle": "Отменить все изменения в этом файле",
     "continueMerge": "Завершить слияние",
     "copyCommitId": "Копировать идентификатор коммита",
     "create": "Создать",
@@ -1314,10 +1327,8 @@
     "pullShort": "Получить",
     "push": "Зафиксировать и отправить в origin",
     "pushShort": "Отправить",
-    "pushSkippedNoRemote": "⚠ Отправка пропущена - ниже не задан удалённый origin.",
     "refresh": "Обновить",
     "remote": "Удалённый репозиторий",
-    "remoteHint": "Создайте новый репозиторий или свяжите существующий как удалённый для этого проекта, затем отправьте изменения.",
     "removeCredential": "Удалить сохранённые учётные данные",
     "repositoryLinkCopied": "Ссылка на репозиторий скопирована",
     "restoreCommit": "Восстановить версию",
@@ -1405,7 +1416,6 @@
     "compileFigureFirst": "Сначала скомпилируйте рисунок",
     "compilePdfFirst": "Для PDF нужна компиляция",
     "export": "Экспорт",
-    "exportComplete": "Экспорт в {{format}} завершён",
     "exportDocx": "Экспорт в Word (.docx)",
     "exportEpub": "Экспорт в EPUB (.epub)",
     "exportHtml": "Экспорт в HTML (.html)",
@@ -1418,7 +1428,6 @@
     "exportPptx": "Экспорт в PowerPoint (.pptx)",
     "exportSourceZip": "Экспорт исходников (.zip)",
     "exportTxt": "Экспорт в обычный текст (.txt)",
-    "exportZipFailed": "Не удалось экспортировать архив проекта",
     "exporting": "Экспортируем .{{format}}…",
     "exportingStep": "Экспортируем .{{format}}: {{step}}",
     "stopExport": "Остановить",
@@ -1904,5 +1913,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Боковая панель",
+    "editor": "Редактор",
+    "preview": "Просмотр PDF",
+    "terminal": "Терминал",
+    "assistant": "ИИ-ассистент",
+    "notifications": "Уведомления"
   }
 }

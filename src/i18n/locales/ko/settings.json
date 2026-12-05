@@ -10,7 +10,6 @@
       "checkInstalled": "설치된 에이전트 확인",
       "checkingAction": "확인하는 중",
       "checkingDescription": "Oleafly가 이 컴퓨터의 명령줄 도구를 확인하는 동안 잠시 걸릴 수 있습니다.",
-      "checkingInstalled": "설치된 에이전트를 확인하는 중",
       "checkingTitle": "명령줄 에이전트를 찾는 중",
       "cliPathLabel": "찾은 위치",
       "cliTitle": "명령줄 도구",
@@ -2569,6 +2568,14 @@
         "description": "열린 파일 또는 선택한 파일을 Finder, 파일 탐색기 또는 파일 관리자에서 보여 줍니다.",
         "label": "파일 관리자에서 보기"
       },
+      "focusNextPart": {
+        "label": "다음 영역으로 포커스 이동",
+        "description": "키보드 포커스를 창의 다음 영역(사이드바, 편집기, PDF, 어시스턴트, 터미널)으로 옮깁니다. 터미널 안에서도 동작합니다."
+      },
+      "focusPreviousPart": {
+        "label": "이전 영역으로 포커스 이동",
+        "description": "키보드 포커스를 창의 이전 영역으로 옮깁니다."
+      },
       "notesQuickSwitcher": {
         "description": "이름으로 노트를 찾아 엽니다.",
         "label": "노트: 노트로 이동"
@@ -2636,7 +2643,9 @@
       "prompt": "새 키 조합을 누르세요",
       "recordAriaLabel": "{{action}}을(를) 기록하는 중입니다. 단축키를 누르세요.",
       "recording": "기록 중",
-      "resetAriaLabel": "{{action}} 초기화"
+      "resetAriaLabel": "{{action}} 초기화",
+      "recorded": "{{action}} 단축키를 {{shortcut}} 키로 설정했습니다",
+      "resetDone": "{{action}} 단축키를 {{shortcut}} 키로 되돌렸습니다"
     },
     "builtIn": {
       "labels": {
@@ -2679,7 +2688,61 @@
         "noteRedo": "다시 실행",
         "noteInsertMenu": "줄 처음에서 삽입 메뉴 열기",
         "noteLinkMenu": "노트에 링크",
-        "noteTag": "태그 추가"
+        "noteTag": "태그 추가",
+        "typstContinueList": "새 항목으로 목록 이어가기",
+        "typstItemNewLine": "목록 항목 안에서 새 줄 시작",
+        "typstRemoveMarker": "커서 앞의 목록 기호 제거",
+        "typstIndentItem": "목록 항목을 한 단계 안으로 들여쓰기",
+        "typstOutdentItem": "목록 항목을 한 단계 위로 내어쓰기",
+        "typstMathPair": "$ 수식을 자동으로 닫고 Space로 별행 수식으로 바꾸기",
+        "typstWrapSelection": "선택 영역을 굵게, 강조, 코드, 수식으로 감싸기",
+        "formatTypstDocument": "Typst 문서 서식 정리",
+        "cut": "잘라내기",
+        "copy": "복사",
+        "paste": "붙여넣기",
+        "selectAll": "모두 선택",
+        "addComment": "댓글 추가",
+        "findNext": "다음 찾기",
+        "findPrevious": "이전 찾기",
+        "moveLineUp": "줄 위로 이동",
+        "moveLineDown": "줄 아래로 이동",
+        "copyLineUp": "위에 줄 복사",
+        "copyLineDown": "아래에 줄 복사",
+        "selectAllMatches": "선택 영역과 일치하는 항목 모두 선택",
+        "insertBlankLine": "아래에 줄 삽입",
+        "selectLine": "줄 선택",
+        "indentLess": "줄 내어쓰기",
+        "indentMore": "줄 들여쓰기",
+        "reindentSelection": "선택한 줄 다시 들여쓰기",
+        "jumpToMatchingBracket": "짝이 되는 괄호로 이동",
+        "toggleBlockComment": "블록 주석 전환",
+        "toggleTabFocusMode": "Tab으로 포커스를 편집기 밖으로 이동",
+        "foldRegion": "접기",
+        "unfoldRegion": "펼치기",
+        "foldAll": "모두 접기",
+        "unfoldAll": "모두 펼치기",
+        "undoSelection": "마지막 커서 변경 실행 취소",
+        "redoSelection": "마지막 커서 변경 다시 실행",
+        "nextDiagnostic": "다음 문제로 이동",
+        "previousDiagnostic": "이전 문제로 이동",
+        "closeEnvironment": "열린 LaTeX 환경 닫기",
+        "surroundEnvironment": "선택 영역을 환경으로 감싸기",
+        "latexContinueItem": "목록 이어가기 또는 환경 닫기",
+        "latexPlainNewline": "목록 항목 없이 새 줄 시작",
+        "latexRemoveItem": "목록 기호 또는 빈 수식 쌍 제거",
+        "saveAndFormatTypst": "Typst 문서 저장 및 서식 정리",
+        "pdfFind": "PDF에서 찾기",
+        "pdfRotate": "페이지 회전",
+        "expandSelection": "선택 영역 확장",
+        "changeAllOccurrences": "일치 항목 모두 변경",
+        "findWithSelection": "선택한 텍스트 찾기",
+        "findSelectionNext": "선택 영역의 다음 일치 항목 찾기",
+        "findSelectionPrevious": "선택 영역의 이전 일치 항목 찾기",
+        "openReplace": "바꾸기 입력란을 연 채로 찾기 및 바꾸기",
+        "wordPartLeft": "단어 안의 이전 부분으로 이동",
+        "wordPartRight": "단어 안의 다음 부분으로 이동",
+        "toggleWordWrap": "자동 줄 바꿈 전환",
+        "saveFile": "파일 저장"
       },
       "managed": "편집기가 관리합니다"
     },
@@ -2732,7 +2795,8 @@
         "toggleComment": "주석 전환",
         "uppercase": "대문자로"
       },
-      "unbound": "설정 안 됨"
+      "unbound": "설정 안 됨",
+      "cleared": "{{action}}에 할당된 키를 해제했습니다"
     },
     "quickCapture": {
       "label": "어디서나 빠른 캡처",

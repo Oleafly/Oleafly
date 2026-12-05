@@ -131,9 +131,7 @@
     "findReferences": "Hitta referenser",
     "renameSymbol": "Byt namn på symbolen",
     "bold": "Fet",
-    "boldWithShortcut": "Fet ({{shortcut}})",
     "italic": "Kursiv",
-    "italicWithShortcut": "Kursiv ({{shortcut}})",
     "underline": "Understruken",
     "strikethrough": "Genomstruken",
     "highlight": "Textmarkering",
@@ -164,9 +162,9 @@
     "codeBlock": "Kodblock",
     "moreOptions": "Fler formateringsalternativ",
     "citeOleafly": "Lägg till Oleafly-citeringen i den här filen",
-    "undo": "Ångra ({{shortcut}})",
-    "redo": "Gör om ({{shortcut}})",
-    "find": "Sök ({{shortcut}})",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "find": "Sök",
     "goToPdf": "Gå till PDF (SyncTeX)",
     "goToPdfTypst": "Gå till PDF",
     "linkUrl": "Länkens URL",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Kodintelligens",
       "navigation": "Navigering",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Inställningar",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Kompilera om",
-      "viaCommandPalette": "Via kommandopaletten",
-      "askAiEditSelection": "Be AI redigera markeringen",
-      "bold": "Fet",
-      "italic": "Kursiv",
-      "findAndReplace": "Sök och ersätt",
-      "undo": "Ångra",
-      "redo": "Gör om",
-      "triggerAutocomplete": "Utlös komplettering",
-      "slashCommandMenu": "Infogningsmeny med snedstreckskommandon",
-      "indentOrAccept": "Indrag / acceptera komplettering",
-      "goToDefinition": "Gå till definitionen",
-      "findReferences": "Hitta referenser",
-      "renameSymbol": "Byt namn på symbolen eller filen (i hela projektet)",
-      "formatDocument": "Formatera Typst-dokumentet",
-      "commandPalette": "Kommandopalett",
-      "searchAllDocuments": "Sök i alla dokument",
-      "goToPdf": "Gå till PDF (SyncTeX framåt)",
-      "jumpToSource": "Hoppa till källkoden från PDF:en",
-      "commitAndPush": "Checka in och pusha",
-      "openSettings": "Öppna inställningar",
-      "typstContinueList": "Fortsätt listan med en ny punkt",
-      "typstItemNewLine": "Börja en ny rad inuti listpunkten",
-      "typstRemoveMarker": "Ta bort punkttecknet före markören",
-      "typstIndentItem": "Flytta listpunkten en nivå djupare",
-      "typstOutdentItem": "Flytta listpunkten en nivå upp",
-      "typstMathPair": "Stäng $-matematik automatiskt, blanksteg gör det till matematik på egen rad",
-      "typstWrapSelection": "Omge markeringen med fet, betonad, rå text eller matematik"
+      "typst": "Typst",
+      "view": "Visa",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Frågar Typst efter dess typsnitt",
     "summary_one": "{{count}} typsnittsfamilj från Typst {{version}}",
     "summary_other": "{{count}} typsnittsfamiljer från Typst {{version}}",
-    "systemOff": "Systemtypsnitt är avstängda för projektet, så bara projektets och de inbyggda typsnitten listas.",
-    "noSources": "Den här Typst-versionen anger inte var varje typsnitt kommer ifrån.",
     "empty": "Inga typsnittsfamiljer matchar sökningen.",
     "copy": "Kopiera namn",
     "copyAria": "Kopiera namnet på typsnittsfamiljen {{name}}",
@@ -1770,8 +1739,7 @@
       "system": "System",
       "embedded": "Inbyggt",
       "pack": "Typsnittspaket"
-    },
-    "fontsFolder": "Lägg typsnittets fil i projektets mapp fonts för att använda det i projektet."
+    }
   },
   "typstVariants": {
     "title": "Kompileringsvarianter",
@@ -1964,5 +1932,18 @@
     "linesByHand": "{{path}} ändrades medan kapitlet lades till. Lägg till de här raderna i den för hand.",
     "openChapter": "Öppna kapitel",
     "close": "Stäng"
+  },
+  "a11y": {
+    "editor": "Redigerare",
+    "editorLabel": "Redigerare: {{file}}",
+    "tabExit": "Tab gör indrag. Tryck på Escape och sedan på Tab för att lämna redigeraren med Tab, eller slå på Tab-fokusläget med {{keys}}.",
+    "tabFocusOn": "Tab flyttar fokus",
+    "tabFocusOff": "Tab gör indrag",
+    "problem": {
+      "error": "Fel: {{message}}",
+      "warning": "Varning: {{message}}",
+      "info": "Information: {{message}}",
+      "hint": "Tips: {{message}}"
+    }
   }
 }

@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Spațiu de cercetare",
-    "configureAgents": "Configurează agenții de cercetare",
     "openSettings": "Setări de cercetare",
     "configError": "Setările asistentului nu au putut fi încărcate.",
     "tabTasks": "Sarcini",
@@ -245,11 +244,7 @@
       "dependencies": "Dependențe",
       "dependencyUnavailable": "Indisponibilă",
       "noActivity": "Pentru această rulare nu s-a înregistrat nicio activitate.",
-      "activityGap_one": "{{count}} element intermediar nu este afișat.",
-      "activityGap_other": "{{count}} de elemente intermediare nu sunt afișate.",
-      "activityMore": "Mai există activitate care nu este afișată încă.",
       "keepRunningDesktopApps": "Această sarcină folosește aplicații desktop, care au nevoie de tine la computer.",
-      "activityGap_few": "{{count}} elemente intermediare nu sunt afișate.",
       "startToRecord": "Pornește această sarcină ca să i se înregistreze activitatea.",
       "reasoning": "Raționamentul raportat",
       "savedArtifact": "S-a salvat {{label}}",

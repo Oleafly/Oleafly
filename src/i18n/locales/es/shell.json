@@ -463,7 +463,7 @@
     },
     "options": "Opciones de compilación",
     "recompile": "Recompilar",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Detener la compilación",
     "syntax": {
       "check": "Revisar la sintaxis antes de compilar",
@@ -552,12 +552,12 @@
     },
     "settings": "Ajustes",
     "sidebar": {
-      "hide": "Ocultar la barra lateral ({{shortcut}})",
-      "show": "Mostrar la barra lateral ({{shortcut}})"
+      "hide": "Ocultar la barra lateral",
+      "show": "Mostrar la barra lateral"
     },
     "terminal": {
-      "hide": "Ocultar el terminal ({{shortcut}})",
-      "show": "Mostrar el terminal ({{shortcut}})"
+      "hide": "Ocultar el terminal",
+      "show": "Mostrar el terminal"
     }
   },
   "enginePicker": {
@@ -750,8 +750,23 @@
     "scansGoTo": "Los escaneos se envían a {{provider}}"
   },
   "keys": {
-    "enter": "Enter",
-    "esc": "esc"
+    "enter": "Intro",
+    "ctrl": "Ctrl",
+    "shift": "Mayús",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Espacio",
+    "tab": "Tab",
+    "backspace": "Retroceso",
+    "delete": "Supr",
+    "insert": "Insert",
+    "home": "Inicio",
+    "end": "Fin",
+    "pageUp": "Re Pág",
+    "pageDown": "Av Pág",
+    "click": "Clic"
   },
   "mcpActivity": {
     "clearLog": "Borrar el registro",
@@ -898,7 +913,6 @@
     "research": "Espacio de investigación",
     "search": "Buscar en el proyecto",
     "sourceControl": "Control de versiones",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notas",
     "more": "Más vistas"
   },
@@ -1245,7 +1259,6 @@
     "committedRemoteFailed": "Se confirmó en local, pero {{step}} falló: {{reason}}",
     "committedWithConflicts": "Se confirmó en local. Resuelve los conflictos descargados antes de subir.",
     "confirmDiscard": "Confirmar el descarte",
-    "confirmDiscardTitle": "Descartar todos los cambios de este archivo",
     "continueMerge": "Completar la fusión",
     "copyCommitId": "Copiar el ID del commit",
     "create": "Crear",
@@ -1296,10 +1309,8 @@
     "pullShort": "Descargar",
     "push": "Confirmar y subir a origin",
     "pushShort": "Subir",
-    "pushSkippedNoRemote": "⚠ Se omitió la subida: no hay remoto origin definido abajo.",
     "refresh": "Actualizar",
     "remote": "Remoto",
-    "remoteHint": "Crea un repositorio nuevo o enlaza uno existente como remoto de este proyecto y luego súbelo.",
     "removeCredential": "Quitar la credencial guardada",
     "repositoryLinkCopied": "Enlace del repositorio copiado",
     "restoreCommit": "Restaurar la versión",
@@ -1385,7 +1396,6 @@
     "compileFigureFirst": "Compila antes la figura",
     "compilePdfFirst": "El PDF necesita compilar antes",
     "export": "Exportar",
-    "exportComplete": "Exportación a {{format}} terminada",
     "exportDocx": "Exportar como Word (.docx)",
     "exportEpub": "Exportar como EPUB (.epub)",
     "exportHtml": "Exportar como HTML (.html)",
@@ -1398,7 +1408,6 @@
     "exportPptx": "Exportar como PowerPoint (.pptx)",
     "exportSourceZip": "Exportar el código (.zip)",
     "exportTxt": "Exportar como texto plano (.txt)",
-    "exportZipFailed": "No se pudo exportar el zip del proyecto",
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
     "stopExport": "Detener",
@@ -1868,5 +1877,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Barra lateral",
+    "editor": "Editor",
+    "preview": "Vista previa del PDF",
+    "terminal": "Terminal",
+    "assistant": "Asistente de IA",
+    "notifications": "Notificaciones"
   }
 }

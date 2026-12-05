@@ -4,7 +4,7 @@ import { ShieldQuestion } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { CommentByline } from "@/components/ui/comments/comment-byline";
 import type { CommentAuthor } from "@/components/ui/comments/comment-entry";
-import { commentCardClass } from "@/components/ui/comments/comment-thread";
+import { COMMENT_CARD, highlightCard } from "@/components/ui/comments/comment-thread";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -236,7 +236,10 @@ export const SuggestionCard = memo(function SuggestionCard({
   const ids = groupIds({ suggestion, replaced });
 
   useEffect(() => {
-    if (selected && focus !== seen.current) card.current?.scrollIntoView?.({ block: "nearest" });
+    if (selected && focus !== seen.current) {
+      card.current?.scrollIntoView?.({ block: "nearest" });
+      highlightCard(card.current);
+    }
     seen.current = focus;
   }, [focus, selected]);
 
@@ -260,7 +263,7 @@ export const SuggestionCard = memo(function SuggestionCard({
         data-suggestion-replaced={replaced?.id}
         onMouseEnter={() => hoverSuggestion(suggestion.id)}
         onMouseLeave={() => hoverSuggestion(null)}
-        className={cn("space-y-3", commentCardClass(selected))}
+        className={cn("space-y-3", COMMENT_CARD)}
       >
         <SuggestionHeader suggestion={suggestion} author={author} hue={hue} />
         <Tooltip label={t(($) => $.collab.comments.showInEditor)} className="flex w-full">
@@ -269,7 +272,7 @@ export const SuggestionCard = memo(function SuggestionCard({
             data-thread-jump
             onClick={jump}
             onKeyDown={moveFocus}
-            className="block w-full rounded-sm text-left text-xs text-foreground/85 transition-colors hover:text-foreground focus-visible:bg-accent"
+            className="block w-full rounded-sm text-left text-xs text-foreground/85 transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <SuggestedText suggestion={suggestion} replaced={replaced} hue={hue} />
           </button>

@@ -423,18 +423,9 @@ describe("shortcut bindings", () => {
     expect(useShortcutStore.getState().bindings.commandPalette).toEqual({ key: "p", mod: true });
   });
 
-  it("opens a folder with Cmd or Ctrl+Shift+O by default, without clashing with another action", async () => {
-    const { SHORTCUT_DEFINITIONS, sameShortcutBinding, useShortcutStore } = await import(
-      "@/store/shortcuts"
-    );
-    const openFolder = useShortcutStore.getState().bindings.openFolder;
-
-    expect(openFolder).toEqual({ key: "o", mod: true, shift: true });
-    expect(
-      SHORTCUT_DEFINITIONS.filter(({ id, defaultBinding }) =>
-        id !== "openFolder" && sameShortcutBinding(defaultBinding, openFolder),
-      ),
-    ).toEqual([]);
+  it("opens a folder with Cmd or Ctrl+Shift+O by default", async () => {
+    const { useShortcutStore } = await import("@/store/shortcuts");
+    expect(useShortcutStore.getState().bindings.openFolder).toEqual({ key: "o", mod: true, shift: true });
   });
 
   it.each([
@@ -456,24 +447,17 @@ describe("shortcut bindings", () => {
       { key: "c", mod: true, shift: true, alt: true },
       { key: "r", mod: true, alt: true },
     ],
-  ])("copies paths and shows files with VS Code's keys on %s, without clashing with another action", async (platform, copyPath, copyRelativePath, revealInFileManager) => {
+  ])("copies paths and shows files with VS Code's keys on %s", async (platform, copyPath, copyRelativePath, revealInFileManager) => {
     const originalNavigator = globalThis.navigator;
     vi.stubGlobal("navigator", { platform });
     try {
-      const { SHORTCUT_DEFINITIONS, isValidBinding, sameShortcutBinding, useShortcutStore } = await import(
-        "@/store/shortcuts"
-      );
+      const { isValidBinding, useShortcutStore } = await import("@/store/shortcuts");
       const { bindings } = useShortcutStore.getState();
 
       expect({ copyPath: bindings.copyPath, copyRelativePath: bindings.copyRelativePath, revealInFileManager: bindings.revealInFileManager })
         .toEqual({ copyPath, copyRelativePath, revealInFileManager });
       for (const id of ["copyPath", "copyRelativePath", "revealInFileManager"] as const) {
         expect(isValidBinding(bindings[id])).toBe(true);
-        expect(
-          SHORTCUT_DEFINITIONS.filter(({ id: other, defaultBinding }) =>
-            other !== id && sameShortcutBinding(defaultBinding, bindings[id]),
-          ),
-        ).toEqual([]);
       }
     } finally {
       vi.stubGlobal("navigator", originalNavigator);
@@ -513,24 +497,13 @@ describe("shortcut bindings", () => {
     }
   });
 
-  it("opens settings with Cmd or Ctrl+Comma by default, without clashing with another action", async () => {
-    const { SHORTCUT_DEFINITIONS, sameShortcutBinding, useShortcutStore } = await import(
-      "@/store/shortcuts"
-    );
-    const openSettings = useShortcutStore.getState().bindings.openSettings;
-
-    expect(openSettings).toEqual({ key: ",", mod: true });
-    expect(
-      SHORTCUT_DEFINITIONS.filter(({ id, defaultBinding }) =>
-        id !== "openSettings" && sameShortcutBinding(defaultBinding, openSettings),
-      ),
-    ).toEqual([]);
+  it("opens settings with Cmd or Ctrl+Comma by default", async () => {
+    const { useShortcutStore } = await import("@/store/shortcuts");
+    expect(useShortcutStore.getState().bindings.openSettings).toEqual({ key: ",", mod: true });
   });
 
-  it("registers terminal tab shortcuts that clash with nothing", async () => {
-    const { SHORTCUT_DEFINITIONS, isValidBinding, sameShortcutBinding, useShortcutStore } = await import(
-      "@/store/shortcuts"
-    );
+  it("registers the terminal tab shortcuts", async () => {
+    const { isValidBinding, useShortcutStore } = await import("@/store/shortcuts");
     const bindings = useShortcutStore.getState().bindings;
     expect(bindings.newTerminal).toEqual({ key: "~", ctrl: true, shift: true });
     expect(bindings.closeTerminal).toEqual({ key: "w", ctrl: true, shift: true });
@@ -538,27 +511,44 @@ describe("shortcut bindings", () => {
     expect(bindings.previousTerminal).toEqual({ key: "PageUp", ctrl: true });
     for (const id of ["newTerminal", "closeTerminal", "nextTerminal", "previousTerminal"] as const) {
       expect(isValidBinding(bindings[id])).toBe(true);
-      expect(
-        SHORTCUT_DEFINITIONS.filter(
-          (definition) => definition.id !== id && sameShortcutBinding(definition.defaultBinding, bindings[id]),
-        ),
-      ).toEqual([]);
     }
   });
 
-  it("toggles the PDF preview with Cmd or Ctrl+Option or Alt+P by default, without clashing with another action", async () => {
-    const { SHORTCUT_DEFINITIONS, sameShortcutBinding, useShortcutStore } = await import(
-      "@/store/shortcuts"
-    );
-    const togglePreview = useShortcutStore.getState().bindings.togglePreview;
-
-    expect(togglePreview).toEqual({ key: "p", mod: true, alt: true });
-    expect(
-      SHORTCUT_DEFINITIONS.filter(({ id, defaultBinding }) =>
-        id !== "togglePreview" && sameShortcutBinding(defaultBinding, togglePreview),
-      ),
-    ).toEqual([]);
+  it("toggles the PDF preview with Cmd or Ctrl+Option or Alt+P by default", async () => {
+    const { useShortcutStore } = await import("@/store/shortcuts");
+    expect(useShortcutStore.getState().bindings.togglePreview).toEqual({ key: "p", mod: true, alt: true });
   });
+
+  it.each(["MacIntel", "Win32", "Linux x86_64"])(
+    "ships defaults that never share a key on %s, apart from the comment toggle the editor keeps",
+    async (platform) => {
+      const originalNavigator = globalThis.navigator;
+      vi.stubGlobal("navigator", { platform });
+      try {
+        const { SHORTCUT_DEFINITIONS, bindingKey, sameShortcutBinding } = await import("@/store/shortcuts");
+        const { EDITOR_KEY_DEFINITIONS, sameEditorKey } = await import("@/store/editor-keymap");
+        const clashes: string[] = [];
+        SHORTCUT_DEFINITIONS.forEach((shortcut, index) => {
+          for (const other of SHORTCUT_DEFINITIONS.slice(index + 1)) {
+            if (sameShortcutBinding(shortcut.defaultBinding, other.defaultBinding)) clashes.push(`${shortcut.id}/${other.id}`);
+          }
+          if (shortcut.scope === "notes") return;
+          for (const editorKey of EDITOR_KEY_DEFINITIONS) {
+            if (sameEditorKey(bindingKey(shortcut.defaultBinding), editorKey.defaultKey)) clashes.push(`${shortcut.id}/${editorKey.id}`);
+          }
+        });
+        EDITOR_KEY_DEFINITIONS.forEach((editorKey, index) => {
+          for (const other of EDITOR_KEY_DEFINITIONS.slice(index + 1)) {
+            if (sameEditorKey(editorKey.defaultKey, other.defaultKey)) clashes.push(`${editorKey.id}/${other.id}`);
+          }
+        });
+        expect(clashes).toEqual(["shortcutReference/toggleComment"]);
+      } finally {
+        vi.stubGlobal("navigator", originalNavigator);
+      }
+    },
+    20_000,
+  );
 
   it("persists edits and restores individual and global defaults", async () => {
     const { useShortcutStore } = await import("@/store/shortcuts");
@@ -689,8 +679,8 @@ describe("shortcut labels", () => {
 
   it("uses the Mac modifier symbols without separators", async () => {
     expect(await label("MacIntel", { key: "k", mod: true, shift: true, alt: true })).toBe("⌘⇧⌥K");
-    expect(await label("MacIntel", { key: " ", ctrl: true })).toBe("CtrlSpace");
-    expect(await label("MacIntel", { key: "ArrowUp", mod: true, ctrl: true })).toBe("⌘Ctrl↑");
+    expect(await label("MacIntel", { key: " ", ctrl: true })).toBe("⌃Space");
+    expect(await label("MacIntel", { key: "ArrowUp", mod: true, ctrl: true })).toBe("⌘⌃↑");
   });
 
   it("spells out modifiers joined with plus signs elsewhere", async () => {

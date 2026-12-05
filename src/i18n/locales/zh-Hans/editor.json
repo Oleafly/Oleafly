@@ -131,9 +131,7 @@
     "findReferences": "查找引用",
     "renameSymbol": "重命名符号",
     "bold": "加粗",
-    "boldWithShortcut": "加粗（{{shortcut}}）",
     "italic": "斜体",
-    "italicWithShortcut": "斜体（{{shortcut}}）",
     "underline": "下划线",
     "strikethrough": "删除线",
     "highlight": "高亮",
@@ -164,9 +162,9 @@
     "codeBlock": "代码块",
     "moreOptions": "更多格式选项",
     "citeOleafly": "将 Oleafly 引用添加到此文件。",
-    "undo": "撤销（{{shortcut}}）",
-    "redo": "重做（{{shortcut}}）",
-    "find": "查找（{{shortcut}}）",
+    "undo": "撤销",
+    "redo": "重做",
+    "find": "查找",
     "goToPdf": "跳转到 PDF（SyncTeX）",
     "goToPdfTypst": "跳转到 PDF",
     "linkUrl": "链接 URL",
@@ -492,39 +490,12 @@
       "codeIntelligence": "代码智能",
       "navigation": "导航",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "设置",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "重新编译",
-      "viaCommandPalette": "通过命令面板",
-      "askAiEditSelection": "让 AI 编辑所选内容",
-      "bold": "加粗",
-      "italic": "斜体",
-      "findAndReplace": "查找和替换",
-      "undo": "撤销",
-      "redo": "重做",
-      "triggerAutocomplete": "触发自动补全",
-      "slashCommandMenu": "斜杠命令插入菜单",
-      "indentOrAccept": "缩进 / 接受自动补全。",
-      "goToDefinition": "转到定义",
-      "findReferences": "查找引用",
-      "renameSymbol": "重命名符号或文件（全项目）",
-      "formatDocument": "格式化 Typst 文档",
-      "commandPalette": "命令面板",
-      "searchAllDocuments": "搜索所有文档",
-      "goToPdf": "跳转到 PDF（SyncTeX 正向搜索）。",
-      "jumpToSource": "从 PDF 跳转到源码",
-      "commitAndPush": "提交并推送",
-      "openSettings": "打开设置",
-      "typstContinueList": "用新的列表项继续列表",
-      "typstItemNewLine": "在列表项内另起一行",
-      "typstRemoveMarker": "删除光标前的列表标记",
-      "typstIndentItem": "将列表项缩进一级",
-      "typstOutdentItem": "将列表项上移一级",
-      "typstMathPair": "自动闭合 $ 公式，按 Space 转为行间公式",
-      "typstWrapSelection": "用粗体、强调、代码或公式包裹所选内容"
+      "typst": "Typst",
+      "view": "视图",
+      "terminal": "终端",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1738,8 +1709,6 @@
     "searchPlaceholder": "搜索字体",
     "loading": "正在向 Typst 获取字体",
     "summary_other": "来自 Typst {{version}} 的 {{count}} 个字体族",
-    "systemOff": "此项目已关闭系统字体，因此仅列出项目字体和内置字体。",
-    "noSources": "此 Typst 版本不会说明每种字体的来源。",
     "empty": "没有与搜索匹配的字体族。",
     "copy": "复制名称",
     "copyAria": "复制字体族名称 {{name}}",
@@ -1748,8 +1717,7 @@
       "system": "系统",
       "embedded": "内置",
       "pack": "字体包"
-    },
-    "fontsFolder": "要在此项目中使用某种字体，请将其文件添加到项目的 fonts 文件夹。"
+    }
   },
   "typstVariants": {
     "title": "构建变体",
@@ -1936,5 +1904,18 @@
     "linesByHand": "添加这一章期间，{{path}} 发生了更改。请手动添加这些行。",
     "openChapter": "打开这一章",
     "close": "关闭"
+  },
+  "a11y": {
+    "editor": "编辑器",
+    "editorLabel": "编辑器：{{file}}",
+    "tabExit": "Tab 用于缩进。如需用 Tab 离开编辑器，请先按 Escape 再按 Tab，或按 {{keys}} 让 Tab 改为移动焦点。",
+    "tabFocusOn": "Tab 用于移动焦点",
+    "tabFocusOff": "Tab 用于缩进",
+    "problem": {
+      "error": "错误：{{message}}",
+      "warning": "警告：{{message}}",
+      "info": "信息：{{message}}",
+      "hint": "提示：{{message}}"
+    }
   }
 }

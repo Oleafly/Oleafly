@@ -462,7 +462,7 @@
     },
     "options": "Compile options",
     "recompile": "Recompile",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stop compilation",
     "syntax": {
       "check": "Check syntax before compile",
@@ -551,12 +551,12 @@
     },
     "settings": "Settings",
     "sidebar": {
-      "hide": "Hide sidebar ({{shortcut}})",
-      "show": "Show sidebar ({{shortcut}})"
+      "hide": "Hide sidebar",
+      "show": "Show sidebar"
     },
     "terminal": {
-      "hide": "Hide terminal ({{shortcut}})",
-      "show": "Show terminal ({{shortcut}})"
+      "hide": "Hide terminal",
+      "show": "Show terminal"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Click"
   },
   "mcpActivity": {
     "clearLog": "Clear log",
@@ -895,7 +910,6 @@
     "research": "Research workspace",
     "search": "Search Project",
     "sourceControl": "Source Control",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notes",
     "more": "More views"
   },
@@ -1228,7 +1242,6 @@
     "committedRemoteFailed": "Committed locally, but {{step}} failed: {{reason}}",
     "committedWithConflicts": "Committed locally. Resolve the pulled conflicts before pushing.",
     "confirmDiscard": "Confirm discard",
-    "confirmDiscardTitle": "Discard all changes to this file",
     "continueMerge": "Complete merge",
     "copyCommitId": "Copy commit ID",
     "create": "Create",
@@ -1278,10 +1291,8 @@
     "pullShort": "Pull",
     "push": "Commit and push to origin",
     "pushShort": "Push",
-    "pushSkippedNoRemote": "⚠ Skipped push - no remote origin set below.",
     "refresh": "Refresh",
     "remote": "Remote",
-    "remoteHint": "Create a new repo or link an existing one as this project's remote, then push.",
     "removeCredential": "Remove saved credential",
     "repositoryLinkCopied": "Repository link copied",
     "restoreCommit": "Restore version",
@@ -1365,7 +1376,6 @@
     "compileFigureFirst": "Compile the figure first",
     "compilePdfFirst": "PDF requires a compile first",
     "export": "Export",
-    "exportComplete": "Export {{format}} complete",
     "exportDocx": "Export as Word (.docx)",
     "exportEpub": "Export as EPUB (.epub)",
     "exportHtml": "Export as HTML (.html)",
@@ -1378,7 +1388,6 @@
     "exportPptx": "Export as PowerPoint (.pptx)",
     "exportSourceZip": "Export source (.zip)",
     "exportTxt": "Export as Plain text (.txt)",
-    "exportZipFailed": "Couldn't export the project zip",
     "exporting": "Exporting .{{format}}…",
     "exportingStep": "Exporting .{{format}}: {{step}}",
     "stopExport": "Stop",
@@ -1832,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidebar",
+    "editor": "Editor",
+    "preview": "PDF preview",
+    "terminal": "Terminal",
+    "assistant": "AI assistant",
+    "notifications": "Notifications"
   }
 }

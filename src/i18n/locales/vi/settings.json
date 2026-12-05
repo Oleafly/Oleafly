@@ -10,7 +10,6 @@
       "checkInstalled": "Kiểm tra agent đã cài",
       "checkingAction": "Đang kiểm tra",
       "checkingDescription": "Việc này có thể mất một chút trong khi Oleafly kiểm tra các công cụ dòng lệnh trên máy tính này.",
-      "checkingInstalled": "Đang kiểm tra agent đã cài",
       "checkingTitle": "Đang tìm CLI agent",
       "cliPathLabel": "Phát hiện tại",
       "cliTitle": "Công cụ dòng lệnh",
@@ -2569,6 +2568,14 @@
         "description": "Hiện tệp đang mở hoặc đang chọn trong Finder, File Explorer hoặc trình quản lý tệp.",
         "label": "Hiện trong trình quản lý tệp"
       },
+      "focusNextPart": {
+        "label": "Chuyển sang vùng tiếp theo",
+        "description": "Chuyển tiêu điểm bàn phím sang vùng tiếp theo của cửa sổ: thanh bên, trình soạn thảo, PDF, trợ lý hoặc terminal. Dùng được cả khi đang ở trong terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Chuyển về vùng trước",
+        "description": "Chuyển tiêu điểm bàn phím về vùng trước của cửa sổ."
+      },
       "notesQuickSwitcher": {
         "description": "Tìm ghi chú theo tên và mở nó.",
         "label": "Ghi chú: đi tới ghi chú"
@@ -2636,7 +2643,9 @@
       "prompt": "Hãy nhấn tổ hợp phím mới",
       "recordAriaLabel": "Đang ghi {{action}}. Hãy nhấn một phím tắt.",
       "recording": "Đang ghi",
-      "resetAriaLabel": "Đặt lại {{action}}"
+      "resetAriaLabel": "Đặt lại {{action}}",
+      "recorded": "{{action}} đã đổi thành {{shortcut}}",
+      "resetDone": "{{action}} đã được đặt lại thành {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2679,7 +2688,61 @@
         "noteRedo": "Làm lại",
         "noteInsertMenu": "Mở menu chèn ở đầu dòng",
         "noteLinkMenu": "Liên kết tới ghi chú",
-        "noteTag": "Thêm thẻ"
+        "noteTag": "Thêm thẻ",
+        "typstContinueList": "Tiếp tục danh sách với mục mới",
+        "typstItemNewLine": "Bắt đầu dòng mới trong mục danh sách",
+        "typstRemoveMarker": "Gỡ dấu danh sách trước con trỏ",
+        "typstIndentItem": "Lồng mục danh sách sâu một cấp",
+        "typstOutdentItem": "Nâng mục danh sách lên một cấp",
+        "typstMathPair": "Tự đóng toán $, Space biến thành toán hiển thị",
+        "typstWrapSelection": "Bọc vùng chọn trong strong, emphasis, raw hoặc math",
+        "formatTypstDocument": "Định dạng tài liệu Typst",
+        "cut": "Cắt",
+        "copy": "Sao chép",
+        "paste": "Dán",
+        "selectAll": "Chọn tất cả",
+        "addComment": "Thêm bình luận",
+        "findNext": "Tìm kết quả tiếp theo",
+        "findPrevious": "Tìm kết quả trước",
+        "moveLineUp": "Di chuyển dòng lên",
+        "moveLineDown": "Di chuyển dòng xuống",
+        "copyLineUp": "Sao chép dòng lên trên",
+        "copyLineDown": "Sao chép dòng xuống dưới",
+        "selectAllMatches": "Chọn mọi lần xuất hiện của vùng chọn",
+        "insertBlankLine": "Chèn dòng bên dưới",
+        "selectLine": "Chọn dòng",
+        "indentLess": "Giảm thụt lề dòng",
+        "indentMore": "Tăng thụt lề dòng",
+        "reindentSelection": "Thụt lề lại các dòng đã chọn",
+        "jumpToMatchingBracket": "Đi tới dấu ngoặc tương ứng",
+        "toggleBlockComment": "Bật/tắt chú thích khối",
+        "toggleTabFocusMode": "Cho phép Tab đưa tiêu điểm ra khỏi trình soạn thảo",
+        "foldRegion": "Thu gọn",
+        "unfoldRegion": "Mở rộng",
+        "foldAll": "Thu gọn tất cả",
+        "unfoldAll": "Mở rộng tất cả",
+        "undoSelection": "Hoàn tác thay đổi con trỏ gần nhất",
+        "redoSelection": "Làm lại thay đổi con trỏ gần nhất",
+        "nextDiagnostic": "Đi tới vấn đề tiếp theo",
+        "previousDiagnostic": "Đi tới vấn đề trước",
+        "closeEnvironment": "Đóng môi trường LaTeX đang mở",
+        "surroundEnvironment": "Bọc vùng chọn bằng môi trường",
+        "latexContinueItem": "Tiếp tục danh sách hoặc đóng môi trường",
+        "latexPlainNewline": "Dòng mới không thêm mục danh sách",
+        "latexRemoveItem": "Gỡ dấu mục danh sách hoặc cặp $ trống",
+        "saveAndFormatTypst": "Lưu và định dạng tài liệu Typst",
+        "pdfFind": "Tìm trong PDF",
+        "pdfRotate": "Xoay các trang",
+        "expandSelection": "Mở rộng vùng chọn",
+        "changeAllOccurrences": "Thay đổi mọi lần xuất hiện",
+        "findWithSelection": "Tìm văn bản đã chọn",
+        "findSelectionNext": "Tìm kết quả tiếp theo của vùng chọn",
+        "findSelectionPrevious": "Tìm kết quả trước của vùng chọn",
+        "openReplace": "Tìm và thay thế, mở sẵn ô thay thế",
+        "wordPartLeft": "Di chuyển tới phần trước của từ",
+        "wordPartRight": "Di chuyển tới phần tiếp theo của từ",
+        "toggleWordWrap": "Bật/tắt ngắt dòng",
+        "saveFile": "Lưu tệp"
       },
       "managed": "Do trình biên tập quản lý"
     },
@@ -2732,7 +2795,8 @@
         "toggleComment": "Bật/tắt chú thích",
         "uppercase": "Chữ hoa"
       },
-      "unbound": "Chưa đặt"
+      "unbound": "Chưa đặt",
+      "cleared": "{{action}} hiện không có phím"
     },
     "quickCapture": {
       "label": "Ghi nhanh từ mọi nơi",

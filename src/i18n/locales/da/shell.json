@@ -462,7 +462,7 @@
     },
     "options": "Kompileringsindstillinger",
     "recompile": "Kompiler igen",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stop kompileringen",
     "syntax": {
       "check": "Tjek syntaksen før kompilering",
@@ -551,12 +551,12 @@
     },
     "settings": "Indstillinger",
     "sidebar": {
-      "hide": "Skjul sidepanelet ({{shortcut}})",
-      "show": "Vis sidepanelet ({{shortcut}})"
+      "hide": "Skjul sidepanelet",
+      "show": "Vis sidepanelet"
     },
     "terminal": {
-      "hide": "Skjul terminalen ({{shortcut}})",
-      "show": "Vis terminalen ({{shortcut}})"
+      "hide": "Skjul terminalen",
+      "show": "Vis terminalen"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Skift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Mellemrum",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klik"
   },
   "mcpActivity": {
     "clearLog": "Ryd loggen",
@@ -895,7 +910,6 @@
     "research": "Forskningsarbejdsområde",
     "search": "Søg i projektet",
     "sourceControl": "Versionsstyring",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Noter",
     "more": "Flere visninger"
   },
@@ -1228,7 +1242,6 @@
     "committedRemoteFailed": "Committet lokalt, men {{step}} mislykkedes: {{reason}}",
     "committedWithConflicts": "Committet lokalt. Løs konflikterne fra pull, før du pusher.",
     "confirmDiscard": "Bekræft, at ændringerne kasseres",
-    "confirmDiscardTitle": "Kasser alle ændringer i denne fil",
     "continueMerge": "Fuldfør fletningen",
     "copyCommitId": "Kopier commit-id",
     "create": "Opret",
@@ -1278,10 +1291,8 @@
     "pullShort": "Pull",
     "push": "Commit og push til origin",
     "pushShort": "Push",
-    "pushSkippedNoRemote": "⚠ Sprang push over - der er ikke sat nogen remote origin nedenfor.",
     "refresh": "Opdater",
     "remote": "Remote",
-    "remoteHint": "Opret et nyt repo, eller tilknyt et eksisterende som projektets remote, og push så.",
     "removeCredential": "Fjern de gemte adgangsoplysninger",
     "repositoryLinkCopied": "Linket til repositoryet er kopieret",
     "restoreCommit": "Gendan version",
@@ -1365,7 +1376,6 @@
     "compileFigureFirst": "Kompiler figuren først",
     "compilePdfFirst": "PDF kræver, at der først kompileres",
     "export": "Eksporter",
-    "exportComplete": "Eksporten til {{format}} er færdig",
     "exportDocx": "Eksporter som Word (.docx)",
     "exportEpub": "Eksporter som EPUB (.epub)",
     "exportHtml": "Eksporter som HTML (.html)",
@@ -1378,7 +1388,6 @@
     "exportPptx": "Eksporter som PowerPoint (.pptx)",
     "exportSourceZip": "Eksporter kilden (.zip)",
     "exportTxt": "Eksporter som ren tekst (.txt)",
-    "exportZipFailed": "Kunne ikke eksportere projektets zip-fil",
     "exporting": "Eksporterer .{{format}}…",
     "exportingStep": "Eksporterer .{{format}}: {{step}}",
     "stopExport": "Stop",
@@ -1832,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidepanel",
+    "editor": "Editor",
+    "preview": "PDF-forhåndsvisning",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Notifikationer"
   }
 }

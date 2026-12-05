@@ -509,8 +509,7 @@
     "staleResponse": "Offline proeflezen gaf een verouderd antwoord terug.",
     "stopped": "Offline proeflezen is onverwacht gestopt.",
     "superseded": "Een nieuwer verzoek om te proeflezen heeft dit verzoek vervangen.",
-    "timedOut": "Offline proeflezen kreeg een time-out en start opnieuw bij de volgende bewerking.",
-    "dictionaryUnavailable": "Het gekozen spellingwoordenboek is niet geïnstalleerd. Download het bij Instellingen."
+    "timedOut": "Offline proeflezen kreeg een time-out en start opnieuw bij de volgende bewerking."
   },
   "skillGroups": {
     "shelf": "Vakgebieden",

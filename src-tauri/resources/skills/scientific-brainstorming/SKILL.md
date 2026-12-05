@@ -5,13 +5,11 @@ license: MIT
 compatibility: Core guidance works in any Agent Skills-compatible host. Optional bundled CLIs require Python 3.11+ and use only the standard library; they make no network or LLM calls and require no credentials.
 metadata:
   version: "1.2"
-  skill-author: "K-Dense Inc."
-  oleafly:
-    tier: vendored
-    phase: research
-    origin:
-      repo: https://github.com/K-Dense-AI/scientific-agent-skills
-      commit: 1e5eeffbdad3749125afe7ab48a39694e27f181c
+  skill-author: K-Dense Inc.
+  oleafly-tier: vendored
+  oleafly-phase: research
+  oleafly-origin-repo: "https://github.com/K-Dense-AI/scientific-agent-skills"
+  oleafly-origin-commit: "1e5eeffbdad3749125afe7ab48a39694e27f181c"
 ---
 
 # Scientific Brainstorming

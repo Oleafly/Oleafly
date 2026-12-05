@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Espace de recherche",
-    "configureAgents": "Configurer les agents de recherche",
     "openSettings": "Paramètres de recherche",
     "configError": "Les paramètres de l'assistant n'ont pas pu être chargés.",
     "tabTasks": "Tâches",
@@ -245,11 +244,7 @@
       "dependencies": "Dépendances",
       "dependencyUnavailable": "Indisponible",
       "noActivity": "Aucune activité n'a été enregistrée pour cette exécution.",
-      "activityGap_one": "{{count}} élément intermédiaire n'est pas affiché.",
-      "activityGap_other": "{{count}} éléments intermédiaires ne sont pas affichés.",
-      "activityMore": "Il reste de l'activité non affichée.",
       "keepRunningDesktopApps": "Cette tâche utilise des applications de bureau, qui exigent votre présence devant l'ordinateur.",
-      "activityGap_many": "{{count}} éléments intermédiaires ne sont pas affichés.",
       "startToRecord": "Démarrez cette tâche pour enregistrer son activité.",
       "reasoning": "Raisonnement rapporté",
       "savedArtifact": "{{label}} enregistré",

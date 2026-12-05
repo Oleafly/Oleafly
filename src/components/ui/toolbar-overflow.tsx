@@ -24,7 +24,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverItem } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn, shortcut } from "@/lib/utils";
+import { MenuKeys } from "@/components/ui/kbd";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { cn } from "@/lib/utils";
 
 export interface ToolbarControl {
   id: string;
@@ -54,17 +56,10 @@ export const MORE_BUTTON_WIDTH = 28;
 export const CONTROL_GAP = 2;
 
 const TOOLBAR_TRIGGER_CLASS =
-  "flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent data-[state=open]:bg-accent";
+  "flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent";
 export const MENU_ICON = "size-4 text-muted-foreground";
 export const MENU_ACTIVE = "bg-primary/10 text-foreground";
 
-export function ToolbarMenuKeys({ keys, hidden }: Readonly<{ keys: string; hidden?: boolean }>) {
-  return (
-    <span aria-hidden={hidden} className="ml-auto pl-4 text-xs tabular-nums text-muted-foreground">
-      {shortcut(keys)}
-    </span>
-  );
-}
 const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
 
 export function useAvailableWidth() {
@@ -323,11 +318,11 @@ export function ToolbarMenuItem({
     <>
       <Icon aria-hidden className={MENU_ICON} />
       {label}
-      {keys && <ToolbarMenuKeys keys={keys} />}
+      {keys && <MenuKeys keys={keys} />}
     </>
   );
   return (
-    <ToolbarMenuRow checked={checked} inset={inset} disabled={disabled} onSelect={onSelect}>
+    <ToolbarMenuRow checked={checked} inset={inset} disabled={disabled} keys={keys} onSelect={onSelect}>
       {body}
     </ToolbarMenuRow>
   );
@@ -337,18 +332,26 @@ function ToolbarMenuRow({
   checked,
   inset,
   disabled,
+  keys,
   onSelect,
   children,
-}: Readonly<{ checked?: boolean; inset?: boolean; disabled?: boolean; onSelect: () => void; children: ReactNode }>) {
+}: Readonly<{ checked?: boolean; inset?: boolean; disabled?: boolean; keys?: string; onSelect: () => void; children: ReactNode }>) {
+  const ariaKeys = ariaKeyShortcuts(keys);
   if (checked !== undefined) {
     return (
-      <DropdownMenuCheckboxItem checked={checked} disabled={disabled} onSelect={onSelect} className={cn("gap-2", checked && MENU_ACTIVE)}>
+      <DropdownMenuCheckboxItem
+        checked={checked}
+        disabled={disabled}
+        aria-keyshortcuts={ariaKeys}
+        onSelect={onSelect}
+        className={cn("gap-2", checked && MENU_ACTIVE)}
+      >
         {children}
       </DropdownMenuCheckboxItem>
     );
   }
   return (
-    <DropdownMenuItem inset={inset} disabled={disabled} onSelect={onSelect}>
+    <DropdownMenuItem inset={inset} disabled={disabled} aria-keyshortcuts={ariaKeys} onSelect={onSelect}>
       {children}
     </DropdownMenuItem>
   );
@@ -414,6 +417,7 @@ export interface ToolbarDropdownItem {
   content: ReactNode;
   onSelect: () => void;
   checked?: boolean;
+  keys?: string;
 }
 
 const DROPDOWN_HEADING = "px-2 py-1 text-[0.625rem] uppercase tracking-wide text-muted-foreground";
@@ -441,8 +445,9 @@ export function ToolbarDropdown({
 }>) {
   const rows = () =>
     items.map((item) => (
-      <ToolbarMenuRow key={item.key} checked={item.checked} onSelect={item.onSelect}>
+      <ToolbarMenuRow key={item.key} checked={item.checked} keys={item.keys} onSelect={item.onSelect}>
         {item.content}
+        {item.keys && <MenuKeys keys={item.keys} />}
       </ToolbarMenuRow>
     ));
   if (variant === "menu") {
@@ -474,8 +479,9 @@ export function ToolbarDropdown({
     >
       {heading && <div className={DROPDOWN_HEADING}>{heading}</div>}
       {items.map((item) => (
-        <PopoverItem key={item.key} onClick={item.onSelect}>
+        <PopoverItem key={item.key} aria-keyshortcuts={ariaKeyShortcuts(item.keys)} onClick={item.onSelect}>
           {item.content}
+          {item.keys && <MenuKeys keys={item.keys} />}
         </PopoverItem>
       ))}
     </Popover>

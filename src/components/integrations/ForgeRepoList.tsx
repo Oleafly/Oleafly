@@ -124,7 +124,7 @@ export function ForgeRepoList({
           disabled={disabled}
           data-testid={rowTestIdPrefix ? `${rowTestIdPrefix}${repo.fullName}` : undefined}
           onClick={() => onSelect(repo)}
-          className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-xs focus-visible:bg-accent disabled:opacity-60"
+          className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-xs focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-60"
         >
           <ForgeBrandIcon
             base={account.base}

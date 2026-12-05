@@ -12,12 +12,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { cn } from "@/lib/utils";
-import { matchesShortcut, shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
 
 export interface PromptDockHandle {
@@ -78,15 +78,6 @@ function shellFrame(box: Box): Keyframe {
   };
 }
 
-export function ShortcutLabel({ label }: Readonly<{ label: string }>) {
-  const keys = useShortcutStore((state) => shortcutLabel(state.bindings.notesAskAgent));
-  return (
-    <span className="flex items-center gap-1.5">
-      {label}
-      <Kbd>{keys}</Kbd>
-    </span>
-  );
-}
 
 export function GlowRing() {
   return <span aria-hidden data-glow-ring className="note-prompt-glow-ring" />;
@@ -94,14 +85,16 @@ export function GlowRing() {
 
 export function CollapsePromptButton({ onCollapse }: Readonly<{ onCollapse: () => void }>) {
   const { t } = useTranslation(["notes"]);
+  const askKey = useShortcutKey("notesAskAgent");
   return (
     <div className="absolute right-2 top-2 z-10">
-      <Tooltip label={<ShortcutLabel label={t(($) => $.notes.prompt.collapse)} />} side="top">
+      <Tooltip label={t(($) => $.notes.prompt.collapse)} keys={askKey} side="top">
         <Button
           type="button"
           variant="ghost"
           size="xs"
           aria-label={t(($) => $.notes.prompt.collapse)}
+          aria-keyshortcuts={ariaKeyShortcuts(askKey)}
           aria-expanded
           onClick={onCollapse}
           className="size-6 rounded-full p-0 text-muted-foreground"
@@ -129,6 +122,7 @@ export function PromptDock({
   children,
 }: Readonly<PromptDockProps>) {
   const { t } = useTranslation(["notes", "ai"]);
+  const askKey = useShortcutKey("notesAskAgent");
   const [collapsed, setCollapsed] = useState(() => useNotesPrefsStore.getState().promptCollapsed);
   const [opened, setOpened] = useState(() => !collapsed);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -300,12 +294,13 @@ export function PromptDock({
           collapsed ? "pointer-events-auto" : "pointer-events-none opacity-0",
         )}
       >
-        <Tooltip label={<ShortcutLabel label={t(($) => $.notes.prompt.expand)} />} side="top" className="min-w-0">
+        <Tooltip label={t(($) => $.notes.prompt.expand)} keys={askKey} side="top" className="min-w-0">
           <Button
             ref={expandRef}
             type="button"
             variant="ghost"
             aria-label={`${t(($) => $.notes.assistant.label)} ${detail}`}
+            aria-keyshortcuts={ariaKeyShortcuts(askKey)}
             aria-expanded={false}
             onClick={() => change(false, true)}
             className="h-7 min-w-0 gap-1.5 rounded-full px-2.5 font-normal [&_svg]:size-3.5"

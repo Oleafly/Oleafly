@@ -43,6 +43,7 @@ function actionFor(toast: Toast) {
 }
 
 export function Toaster() {
+  const { t } = useTranslation(["common", "shell"]);
   const toasts = useToastStore((s) => s.toasts);
   const seenRef = useRef(new Map<number, Toast>());
   const [theme, setTheme] = useState<"light" | "dark">(() =>
@@ -59,15 +60,15 @@ export function Toaster() {
   }, []);
 
   useEffect(() => {
-    const current = new Map(toasts.map((t) => [t.id, t]));
-    for (const [id, t] of current) {
+    const current = new Map(toasts.map((toast) => [toast.id, toast]));
+    for (const [id, toast] of current) {
       const prev = seenRef.current.get(id);
-      if (prev === t) continue;
-      const show = sonnerFor(t.kind);
-      show(titleFor(t), {
+      if (prev === toast) continue;
+      const show = sonnerFor(toast.kind);
+      show(titleFor(toast), {
         id,
-        duration: t.sticky ? Number.POSITIVE_INFINITY : TOAST_DURATION_MS,
-        action: actionFor(t),
+        duration: toast.sticky ? Number.POSITIVE_INFINITY : TOAST_DURATION_MS,
+        action: actionFor(toast),
         onDismiss: () => useToastStore.getState().close(id),
         onAutoClose: () => useToastStore.getState().close(id),
       });
@@ -86,22 +87,24 @@ export function Toaster() {
       className="toaster group"
       style={TOASTER_STYLE}
       closeButton
+      containerAriaLabel={t(($) => $.shell.regions.notifications)}
       icons={{
         success: <CheckCircle2 className="size-4 text-emerald-500" />,
         error: <AlertCircle className="size-4 text-destructive" />,
         info: <Info className="size-4 text-sky-500" />,
       }}
       toastOptions={{
+        closeButtonAriaLabel: t(($) => $.common.actions.close),
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-popover group-[.toaster]:text-popover-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:focus-visible:!border-ring group-[.toaster]:focus-visible:!shadow-lg",
+            "group toast group-[.toaster]:bg-popover group-[.toaster]:text-popover-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg group-[.toaster]:focus-visible:!border-focus group-[.toaster]:focus-visible:!shadow-lg",
           title: "select-text",
           description: "select-text group-[.toast]:text-muted-foreground",
           actionButton:
-            "group-[.toast]:!bg-transparent group-[.toast]:!text-primary group-[.toast]:!p-0 group-[.toast]:font-medium group-[.toast]:underline group-[.toast]:underline-offset-4 group-[.toast]:hover:opacity-80 group-[.toast]:focus-visible:!shadow-none group-[.toast]:focus-visible:opacity-80",
+            "group-[.toast]:!bg-transparent group-[.toast]:!text-primary group-[.toast]:!p-0 group-[.toast]:font-medium group-[.toast]:underline group-[.toast]:underline-offset-4 group-[.toast]:hover:opacity-80 group-[.toast]:focus-visible:!shadow-none group-[.toast]:focus-visible:!bg-focus group-[.toast]:focus-visible:!text-focus-foreground group-[.toast]:focus-visible:!px-1",
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
           closeButton:
-            "group-[.toast]:!static group-[.toast]:!order-last group-[.toast]:!shrink-0 group-[.toast]:!-me-1 group-[.toast]:!transform-none group-[.toast]:!rounded-md group-[.toast]:!border-transparent group-[.toast]:!bg-transparent group-[.toast]:!text-muted-foreground group-[.toast]:hover:!bg-accent group-[.toast]:hover:!text-foreground group-[.toast]:focus-visible:!bg-accent group-[.toast]:focus-visible:!text-foreground group-[.toast]:focus-visible:!shadow-none",
+            "group-[.toast]:!static group-[.toast]:!order-last group-[.toast]:!shrink-0 group-[.toast]:!-me-1 group-[.toast]:!transform-none group-[.toast]:!rounded-md group-[.toast]:!border-transparent group-[.toast]:!bg-transparent group-[.toast]:!text-muted-foreground group-[.toast]:hover:!bg-accent group-[.toast]:hover:!text-foreground group-[.toast]:focus-visible:!bg-focus group-[.toast]:focus-visible:!text-focus-foreground group-[.toast]:focus-visible:!shadow-none",
         },
       }}
     />

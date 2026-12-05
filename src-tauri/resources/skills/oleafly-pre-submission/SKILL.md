@@ -6,26 +6,10 @@ compatibility: Any Oleafly project. The compile and log checks need a project th
 allowed-tools: read_file list_files search_project project_map compile get_log get_pdf_text verify_pdf_pages create_file write_file run_command load_skill read_skill_file show_location update_todos
 metadata:
   version: "1.1.1"
-  skill-author: "Oleafly"
-  oleafly:
-    tier: native
-    phase: submission
-    tools:
-      - read_file
-      - list_files
-      - search_project
-      - project_map
-      - compile
-      - get_log
-      - get_pdf_text
-      - verify_pdf_pages
-      - create_file
-      - write_file
-      - run_command
-      - load_skill
-      - read_skill_file
-      - show_location
-      - update_todos
+  skill-author: Oleafly
+  oleafly-tier: native
+  oleafly-phase: submission
+  oleafly-tools: read_file list_files search_project project_map compile get_log get_pdf_text verify_pdf_pages create_file write_file run_command load_skill read_skill_file show_location update_todos
 ---
 
 # Pre-submission check

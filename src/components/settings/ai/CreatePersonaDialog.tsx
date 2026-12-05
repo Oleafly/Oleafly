@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -158,12 +159,17 @@ export function CreatePersonaDialog({ open, onOpenChange, onSubmit, editing }: R
           {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
         <DialogFooter>
-          <Button data-testid="persona-submit" disabled={busy} onClick={() => void submit()}>
+          <Button
+            data-testid="persona-submit"
+            disabled={busy}
+            aria-keyshortcuts={ariaKeyShortcuts("Enter")}
+            onClick={() => void submit()}
+          >
             {busy ? <Spinner size="sm" /> : null}
             {editing
               ? t(($) => $.common.actions.save)
               : t(($) => $.settings.ai.personas.form.create)}
-            <Kbd className="h-4 min-w-4 bg-background/25 px-1 text-[0.625rem] text-current">{"↵"}</Kbd>
+            <KbdShortcut aria-hidden keys="Enter" size="sm" kbdClassName="bg-background/25 text-current" />
           </Button>
         </DialogFooter>
       </DialogContent>

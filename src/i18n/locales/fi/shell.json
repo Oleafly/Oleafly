@@ -462,7 +462,7 @@
     },
     "options": "Käännösasetukset",
     "recompile": "Käännä uudelleen",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Pysäytä kääntäminen",
     "syntax": {
       "check": "Tarkista syntaksi ennen kääntämistä",
@@ -551,12 +551,12 @@
     },
     "settings": "Asetukset",
     "sidebar": {
-      "hide": "Piilota sivupalkki ({{shortcut}})",
-      "show": "Näytä sivupalkki ({{shortcut}})"
+      "hide": "Piilota sivupalkki",
+      "show": "Näytä sivupalkki"
     },
     "terminal": {
-      "hide": "Piilota pääte ({{shortcut}})",
-      "show": "Näytä pääte ({{shortcut}})"
+      "hide": "Piilota pääte",
+      "show": "Näytä pääte"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Vaihto",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Välilyönti",
+    "tab": "Sarkain",
+    "backspace": "Askelpalautin",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Napsautus"
   },
   "mcpActivity": {
     "clearLog": "Tyhjennä loki",
@@ -895,7 +910,6 @@
     "research": "Tutkimustyötila",
     "search": "Hae projektista",
     "sourceControl": "Versionhallinta",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Muistiinpanot",
     "more": "Lisää näkymiä"
   },
@@ -1228,7 +1242,6 @@
     "committedRemoteFailed": "Vahvistettiin paikallisesti, mutta {{step}} epäonnistui: {{reason}}",
     "committedWithConflicts": "Vahvistettiin paikallisesti. Ratkaise noudetut ristiriidat ennen työntämistä.",
     "confirmDiscard": "Vahvista hylkäys",
-    "confirmDiscardTitle": "Hylkää kaikki tämän tiedoston muutokset",
     "continueMerge": "Viimeistele yhdistäminen",
     "copyCommitId": "Kopioi commitin tunnus",
     "create": "Luo",
@@ -1278,10 +1291,8 @@
     "pullShort": "Nouda",
     "push": "Vahvista ja työnnä origin-etäosoitteeseen",
     "pushShort": "Työnnä",
-    "pushSkippedNoRemote": "⚠ Työntö ohitettiin - alla ei ole asetettu origin-etäosoitetta.",
     "refresh": "Päivitä",
     "remote": "Etäosoite",
-    "remoteHint": "Luo uusi repositorio tai linkitä olemassa oleva tämän projektin etäosoitteeksi ja työnnä sitten.",
     "removeCredential": "Poista tallennettu tunnistetieto",
     "repositoryLinkCopied": "Repositorion linkki kopioitiin",
     "restoreCommit": "Palauta versio",
@@ -1365,7 +1376,6 @@
     "compileFigureFirst": "Käännä kuva ensin",
     "compilePdfFirst": "PDF vaatii ensin käännöksen",
     "export": "Vie",
-    "exportComplete": "Vienti valmis: {{format}}",
     "exportDocx": "Vie Word-muodossa (.docx)",
     "exportEpub": "Vie EPUB-muodossa (.epub)",
     "exportHtml": "Vie HTML-muodossa (.html)",
@@ -1378,7 +1388,6 @@
     "exportPptx": "Vie PowerPoint-muodossa (.pptx)",
     "exportSourceZip": "Vie lähdekoodi (.zip)",
     "exportTxt": "Vie pelkkänä tekstinä (.txt)",
-    "exportZipFailed": "Projektin zip-vienti ei onnistunut",
     "exporting": "Viedään .{{format}}…",
     "exportingStep": "Viedään .{{format}}: {{step}}",
     "stopExport": "Pysäytä",
@@ -1832,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sivupalkki",
+    "editor": "Editori",
+    "preview": "PDF-esikatselu",
+    "terminal": "Pääte",
+    "assistant": "Tekoälyavustaja",
+    "notifications": "Ilmoitukset"
   }
 }

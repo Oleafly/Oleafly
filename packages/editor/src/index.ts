@@ -120,7 +120,7 @@ export {
   type StickyScope,
 } from "./sticky-structure";
 export { diagnosticCardSource } from "./diagnostic-card";
-export { vscodeSearch } from "./search-panel";
+export { openReplacePanel, vscodeSearch } from "./search-panel";
 export {
   diagnosticPresentationExtensions,
   spellLintExtensions,

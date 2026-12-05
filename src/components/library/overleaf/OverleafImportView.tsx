@@ -278,7 +278,7 @@ function PickerToolbar({
             data-testid={`overleaf-filter-${value}`}
             onClick={() => onFilter(value)}
             className={cn(
-              "rounded-md px-2.5 py-1 text-xs text-muted-foreground transition-colors focus-visible:bg-accent/60 focus-visible:text-foreground",
+              "rounded-md px-2.5 py-1 text-xs text-muted-foreground transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground",
               filter === value ? "bg-accent text-foreground" : "hover:text-foreground",
             )}
           >
@@ -653,7 +653,7 @@ const ProjectRow = memo(function ProjectRow({ project, mode, checked, named, pro
           aria-pressed={checked}
           aria-label={t(($) => $.library.import.overleaf.selectProject, { name: project.name })}
           onClick={() => onToggle?.(project.id)}
-          className="min-w-0 flex-1 rounded text-left focus-visible:bg-accent/60"
+          className="min-w-0 flex-1 rounded text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {text}
         </button>

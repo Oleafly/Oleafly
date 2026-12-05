@@ -10,7 +10,6 @@
       "checkInstalled": "Kurulu ajanları denetle",
       "checkingAction": "Denetleniyor",
       "checkingDescription": "Oleafly bu bilgisayardaki komut satırı araçlarını denetlerken bu biraz sürebilir.",
-      "checkingInstalled": "Kurulu ajanlar denetleniyor",
       "checkingTitle": "CLI ajanları aranıyor",
       "cliPathLabel": "Bulunduğu yer",
       "cliTitle": "Komut satırı aracı",
@@ -2590,6 +2589,14 @@
         "description": "Açık veya seçili dosyayı Finder'da, Dosya Gezgini'nde veya dosya yöneticisinde gösterin.",
         "label": "Dosya yöneticisinde göster"
       },
+      "focusNextPart": {
+        "label": "Sonraki alana geç",
+        "description": "Klavye odağını pencerenin sonraki alanına taşır: kenar çubuğu, düzenleyici, PDF, asistan veya terminal. Terminalin içinden de çalışır."
+      },
+      "focusPreviousPart": {
+        "label": "Önceki alana geç",
+        "description": "Klavye odağını pencerenin önceki alanına taşır."
+      },
       "notesQuickSwitcher": {
         "description": "Bir notu adıyla bulun ve açın.",
         "label": "Notlar: nota git"
@@ -2657,7 +2664,9 @@
       "prompt": "Yeni tuş birleşimine basın",
       "recordAriaLabel": "{{action}} kaydediliyor. Bir kısayola basın.",
       "recording": "Kaydediliyor",
-      "resetAriaLabel": "{{action}} kısayolunu sıfırla"
+      "resetAriaLabel": "{{action}} kısayolunu sıfırla",
+      "recorded": "{{action}} kısayolu artık {{shortcut}}",
+      "resetDone": "{{action}} kısayolu varsayılana döndü: {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2700,7 +2709,61 @@
         "noteRedo": "Yinele",
         "noteInsertMenu": "Satır başında ekleme menüsünü aç",
         "noteLinkMenu": "Bir nota bağlantı ver",
-        "noteTag": "Etiket ekle"
+        "noteTag": "Etiket ekle",
+        "typstContinueList": "Listeye yeni bir öğeyle devam et",
+        "typstItemNewLine": "Liste öğesi içinde yeni bir satır başlat",
+        "typstRemoveMarker": "İmleçten önceki liste imini kaldır",
+        "typstIndentItem": "Liste öğesini bir düzey içeri al",
+        "typstOutdentItem": "Liste öğesini bir düzey dışarı al",
+        "typstMathPair": "$ matematiğini otomatik kapat, Space onu blok denkleme çevirir",
+        "typstWrapSelection": "Seçimi kalın, vurgu, kod veya matematikle sar",
+        "formatTypstDocument": "Typst belgesini biçimlendir",
+        "cut": "Kes",
+        "copy": "Kopyala",
+        "paste": "Yapıştır",
+        "selectAll": "Tümünü seç",
+        "addComment": "Yorum ekle",
+        "findNext": "Sonrakini bul",
+        "findPrevious": "Öncekini bul",
+        "moveLineUp": "Satırı yukarı taşı",
+        "moveLineDown": "Satırı aşağı taşı",
+        "copyLineUp": "Satırı üste kopyala",
+        "copyLineDown": "Satırı alta kopyala",
+        "selectAllMatches": "Seçimin tüm geçişlerini seç",
+        "insertBlankLine": "Alta satır ekle",
+        "selectLine": "Satırı seç",
+        "indentLess": "Satırın girintisini azalt",
+        "indentMore": "Satıra girinti ver",
+        "reindentSelection": "Seçili satırları yeniden girintile",
+        "jumpToMatchingBracket": "Eşleşen paranteze git",
+        "toggleBlockComment": "Blok açıklaması ekle/kaldır",
+        "toggleTabFocusMode": "Tab tuşunun odağı düzenleyiciden çıkarmasına izin ver",
+        "foldRegion": "Daralt",
+        "unfoldRegion": "Genişlet",
+        "foldAll": "Tümünü daralt",
+        "unfoldAll": "Tümünü genişlet",
+        "undoSelection": "Son imleç değişikliğini geri al",
+        "redoSelection": "Son imleç değişikliğini yinele",
+        "nextDiagnostic": "Sonraki soruna git",
+        "previousDiagnostic": "Önceki soruna git",
+        "closeEnvironment": "Açık LaTeX ortamını kapat",
+        "surroundEnvironment": "Seçimi bir ortamla çevrele",
+        "latexContinueItem": "Listeye devam et veya ortamı kapat",
+        "latexPlainNewline": "Liste öğesi olmadan yeni satır",
+        "latexRemoveItem": "Liste imini veya boş $ çiftini kaldır",
+        "saveAndFormatTypst": "Typst belgesini kaydet ve biçimlendir",
+        "pdfFind": "PDF'te bul",
+        "pdfRotate": "Sayfaları döndür",
+        "expandSelection": "Seçimi genişlet",
+        "changeAllOccurrences": "Tüm geçişleri değiştir",
+        "findWithSelection": "Seçili metni bul",
+        "findSelectionNext": "Seçimin sonraki eşleşmesini bul",
+        "findSelectionPrevious": "Seçimin önceki eşleşmesini bul",
+        "openReplace": "Değiştirme alanı açıkken bul ve değiştir",
+        "wordPartLeft": "Sözcüğün önceki parçasına git",
+        "wordPartRight": "Sözcüğün sonraki parçasına git",
+        "toggleWordWrap": "Sözcük kaydırmayı aç/kapat",
+        "saveFile": "Dosyayı kaydet"
       },
       "managed": "Düzenleyici tarafından yönetilir"
     },
@@ -2753,7 +2816,8 @@
         "toggleComment": "Açıklama satırı yap/kaldır",
         "uppercase": "Büyük harf"
       },
-      "unbound": "Atanmadı"
+      "unbound": "Atanmadı",
+      "cleared": "{{action}} eyleminin artık tuşu yok"
     },
     "quickCapture": {
       "label": "Her yerden hızlı not",

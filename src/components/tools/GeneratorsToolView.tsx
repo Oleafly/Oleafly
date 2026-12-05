@@ -218,7 +218,7 @@ export function GeneratorsToolView() {
                   data-testid={`generator-${item.id}`}
                   onClick={() => selectTask(item.id)}
                   className={cn(
-                    "flex items-start gap-3 rounded-md px-3 py-3 text-left transition-colors hover:bg-muted focus-visible:bg-muted",
+                    "flex items-start gap-3 rounded-md px-3 py-3 text-left transition-colors hover:bg-muted focus-visible:bg-focus focus-visible:text-focus-foreground",
                     item.id === selectedId && "bg-muted",
                   )}
                 >

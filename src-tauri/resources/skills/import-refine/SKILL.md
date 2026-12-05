@@ -7,23 +7,9 @@ allowed-tools: read_file search_project project_map list_files replace_in_file w
 metadata:
   version: "1.1.0"
   skill-author: Oleafly
-  oleafly:
-    tier: native
-    phase: tooling
-    tools:
-      - read_file
-      - search_project
-      - project_map
-      - list_files
-      - replace_in_file
-      - write_file
-      - create_file
-      - compile
-      - get_log
-      - get_pdf_text
-      - update_todos
-      - load_skill
-      - read_skill_file
+  oleafly-tier: native
+  oleafly-phase: tooling
+  oleafly-tools: read_file search_project project_map list_files replace_in_file write_file create_file compile get_log get_pdf_text update_todos load_skill read_skill_file
 ---
 
 # Import refine

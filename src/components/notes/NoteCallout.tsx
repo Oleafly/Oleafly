@@ -83,7 +83,7 @@ export function CalloutChrome({ type, folded, editable, onFold, onType }: Readon
           <Tooltip label={typeLabel} side="top">
             <DropdownMenuTrigger
               aria-label={typeLabel}
-              className="note-callout-icon rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 motion-reduce:transition-none"
+              className="note-callout-icon rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
             >
               {icon}
             </DropdownMenuTrigger>
@@ -116,7 +116,7 @@ export function CalloutChrome({ type, folded, editable, onFold, onType }: Readon
           aria-label={foldLabel}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onFold}
-          className="note-callout-fold rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 motion-reduce:transition-none"
+          className="note-callout-fold rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
         >
           <ChevronDown aria-hidden className={cn("size-[1.1em] transition-transform motion-reduce:transition-none", folded && "-rotate-90")} />
         </button>

@@ -131,9 +131,7 @@
     "findReferences": "Găsește referințele",
     "renameSymbol": "Redenumește simbolul",
     "bold": "Aldin",
-    "boldWithShortcut": "Aldin ({{shortcut}})",
     "italic": "Cursiv",
-    "italicWithShortcut": "Cursiv ({{shortcut}})",
     "underline": "Subliniat",
     "strikethrough": "Tăiat",
     "highlight": "Evidențiat",
@@ -164,9 +162,9 @@
     "codeBlock": "Bloc de cod",
     "moreOptions": "Mai multe opțiuni de formatare",
     "citeOleafly": "Adaugă citarea Oleafly în acest fișier",
-    "undo": "Anulează ({{shortcut}})",
-    "redo": "Refă ({{shortcut}})",
-    "find": "Caută ({{shortcut}})",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "find": "Caută",
     "goToPdf": "Mergi la PDF (SyncTeX)",
     "goToPdfTypst": "Mergi la PDF",
     "linkUrl": "URL-ul legăturii",
@@ -506,39 +504,12 @@
       "codeIntelligence": "Inteligență de cod",
       "navigation": "Navigare",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Setări",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Recompilează",
-      "viaCommandPalette": "Din paleta de comenzi",
-      "askAiEditSelection": "Cere-i AI-ului să modifice selecția",
-      "bold": "Aldin",
-      "italic": "Cursiv",
-      "findAndReplace": "Caută și înlocuiește",
-      "undo": "Anulează",
-      "redo": "Refă",
-      "triggerAutocomplete": "Pornește completarea automată",
-      "slashCommandMenu": "Meniu de inserare cu bară oblică",
-      "indentOrAccept": "Indentează / acceptă completarea automată",
-      "goToDefinition": "Mergi la definiție",
-      "findReferences": "Găsește referințele",
-      "renameSymbol": "Redenumește simbolul sau fișierul (în tot proiectul)",
-      "formatDocument": "Formatează documentul Typst",
-      "commandPalette": "Paleta de comenzi",
-      "searchAllDocuments": "Caută în toate documentele",
-      "goToPdf": "Mergi la PDF (SyncTeX înainte)",
-      "jumpToSource": "Sari la sursă din PDF",
-      "commitAndPush": "Comite și trimite",
-      "openSettings": "Deschide setările",
-      "typstContinueList": "Continuă lista cu un element nou",
-      "typstItemNewLine": "Începe un rând nou în interiorul elementului din listă",
-      "typstRemoveMarker": "Elimină marcajul de listă dinaintea cursorului",
-      "typstIndentItem": "Mută elementul din listă cu un nivel mai adânc",
-      "typstOutdentItem": "Mută elementul din listă cu un nivel mai sus",
-      "typstMathPair": "Închide automat $ pentru formule, Spațiu o face ecuație pe rând separat",
-      "typstWrapSelection": "Încadrează selecția în aldin, cursiv, cod sau formulă"
+      "typst": "Typst",
+      "view": "Vizualizare",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1782,8 +1753,6 @@
     "summary_one": "{{count}} familie de fonturi din Typst {{version}}",
     "summary_few": "{{count}} familii de fonturi din Typst {{version}}",
     "summary_other": "{{count}} de familii de fonturi din Typst {{version}}",
-    "systemOff": "Fonturile sistemului sunt dezactivate pentru acest proiect, așa că apar doar fonturile proiectului și cele incluse.",
-    "noSources": "Această versiune Typst nu spune de unde provine fiecare font.",
     "empty": "Nicio familie de fonturi nu se potrivește căutării.",
     "copy": "Copiază numele",
     "copyAria": "Copiază numele familiei de fonturi {{name}}",
@@ -1792,8 +1761,7 @@
       "system": "Sistem",
       "embedded": "Inclus",
       "pack": "Pachet de fonturi"
-    },
-    "fontsFolder": "Ca să folosești un font în acest proiect, adaugă fișierul lui în folderul fonts al proiectului."
+    }
   },
   "typstVariants": {
     "title": "Variante de compilare",
@@ -1992,5 +1960,18 @@
     "linesByHand": "{{path}} s-a schimbat în timp ce se adăuga capitolul. Adaugă aceste linii în el manual.",
     "openChapter": "Deschide capitolul",
     "close": "Închide"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab indentează. Ca să ieși din editor cu Tab, apasă Esc și apoi Tab sau activează cu {{keys}} modul în care Tab mută focalizarea.",
+    "tabFocusOn": "Tab mută focalizarea",
+    "tabFocusOff": "Tab indentează",
+    "problem": {
+      "error": "Eroare: {{message}}",
+      "warning": "Avertisment: {{message}}",
+      "info": "Informație: {{message}}",
+      "hint": "Indiciu: {{message}}"
+    }
   }
 }

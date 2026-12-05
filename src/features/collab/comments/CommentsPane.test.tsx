@@ -464,13 +464,21 @@ describe("Comments tab", () => {
     expect(mocks.collabCommentThreadList).toHaveBeenCalledWith("paper", "chapters/intro.tex");
   });
 
-  it("scrolls a thread into view when the editor opens it", () => {
+  it("scrolls a thread into view and lights it up once when the editor opens it", () => {
     const scroll = vi.fn();
+    const animate = vi.fn();
     Element.prototype.scrollIntoView = scroll;
+    Element.prototype.animate = animate;
     show([conversation, later]);
-    act(() => useComments.setState((state) => ({ selectedId: "t-lazy", focus: state.focus + 1 })));
+    act(() => useComments.setState({ selectedId: "t-lazy", jumped: "t-lazy" }));
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(scroll.mock.contexts[0]).toBe(card("lazy"));
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate.mock.contexts[0]).toBe(card("lazy"));
+    expect(useComments.getState().jumped).toBeNull();
+    act(() => useComments.setState({ threads: [...useComments.getState().threads] }));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledTimes(1);
   });
 
   it("shows a message it could not verify without the claimed name or any way to change it", () => {

@@ -323,9 +323,9 @@ QUOTESEMANTIC
   );
 
   await selectEditorText(tauriPage, "BOLDSEMANTIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await selectEditorText(tauriPage, "ITALICSEMANTIC");
-  await clickToolbarControl(tauriPage, '[aria-label^="Italic ("]', "Italic");
+  await clickToolbarControl(tauriPage, '[aria-label="Italic"][aria-keyshortcuts]', "Italic");
   await selectEditorText(tauriPage, "UNDERLINESEMANTIC");
   await clickToolbarControl(tauriPage, '[aria-label="Underline"]', "Underline");
   await selectEditorText(tauriPage, "CODESEMANTIC");
@@ -438,10 +438,10 @@ UNDOANCHOR
   );
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   expect((await compileAndProbe(tauriPage)).text).not.toContain("note text");
 
-  await tauriPage.click('[aria-label^="Redo ("]');
+  await tauriPage.click('[aria-label="Redo"][aria-keyshortcuts]');
   expect((await compileAndProbe(tauriPage)).text).toContain("note text");
 });
 

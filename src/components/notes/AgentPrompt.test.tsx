@@ -5,7 +5,7 @@ import { createRef, type RefObject } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
-import { CollapsePromptButton, GlowRing, PromptDock, ShortcutLabel, type PromptDockHandle } from "./AgentPrompt";
+import { CollapsePromptButton, GlowRing, PromptDock, type PromptDockHandle } from "./AgentPrompt";
 import { useShortcutStore } from "@/store/shortcuts";
 import "./tests/setup";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
@@ -258,11 +258,13 @@ describe("the assistant dock", () => {
   });
 
   it("uses Command on a Mac and names the shortcut the way the shortcut store does", () => {
-    render(<ShortcutLabel label={enNotes.prompt.collapse} />);
-    expect(screen.getByText("Ctrl+J")).toBeInTheDocument();
+    const { unmount } = render(<CollapsePromptButton onCollapse={vi.fn()} />);
+    expect(screen.getByRole("button", { name: enNotes.prompt.collapse })).toHaveAttribute("aria-keyshortcuts", "Control+J");
+    unmount();
     vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
-    render(<ShortcutLabel label={enNotes.prompt.collapse} />);
-    expect(screen.getByText("⌘J")).toBeInTheDocument();
+    const mac = render(<CollapsePromptButton onCollapse={vi.fn()} />);
+    expect(screen.getByRole("button", { name: enNotes.prompt.collapse })).toHaveAttribute("aria-keyshortcuts", "Meta+J");
+    mac.unmount();
     setup({ shortcutScope: { current: scope } });
     expect(press({ key: "j", ctrlKey: true }).defaultPrevented).toBe(false);
     expect(root()).toHaveAttribute("data-prompt-state", "expanded");
@@ -273,8 +275,12 @@ describe("the assistant dock", () => {
   it("follows the Ask agent shortcut set in Settings", () => {
     useShortcutStore.getState().setBinding("notesAskAgent", { key: "k", mod: true, shift: true });
     try {
-      render(<ShortcutLabel label={enNotes.prompt.collapse} />);
-      expect(screen.getByText("Ctrl+Shift+K")).toBeInTheDocument();
+      const label = render(<CollapsePromptButton onCollapse={vi.fn()} />);
+      expect(screen.getByRole("button", { name: enNotes.prompt.collapse })).toHaveAttribute(
+        "aria-keyshortcuts",
+        "Control+Shift+K",
+      );
+      label.unmount();
       setup({ shortcutScope: { current: scope } });
       expect(press({ key: "j", ctrlKey: true }).defaultPrevented).toBe(false);
       expect(root()).toHaveAttribute("data-prompt-state", "expanded");

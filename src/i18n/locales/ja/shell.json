@@ -461,7 +461,7 @@
     },
     "options": "コンパイルのオプション",
     "recompile": "再コンパイル",
-    "runTooltip": "{{action}} {{engine}}（{{shortcut}}）",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "コンパイルを停止",
     "syntax": {
       "check": "コンパイル前に構文を確認する",
@@ -550,12 +550,12 @@
     },
     "settings": "設定",
     "sidebar": {
-      "hide": "サイドバーを隠す（{{shortcut}}）",
-      "show": "サイドバーを表示（{{shortcut}}）"
+      "hide": "サイドバーを隠す",
+      "show": "サイドバーを表示"
     },
     "terminal": {
-      "hide": "ターミナルを隠す（{{shortcut}}）",
-      "show": "ターミナルを表示（{{shortcut}}）"
+      "hide": "ターミナルを隠す",
+      "show": "ターミナルを表示"
     }
   },
   "enginePicker": {
@@ -747,7 +747,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "クリック"
   },
   "mcpActivity": {
     "clearLog": "ログを消去",
@@ -892,7 +907,6 @@
     "research": "リサーチワークスペース",
     "search": "プロジェクトを検索",
     "sourceControl": "ソース管理",
-    "withShortcut": "{{label}}（{{shortcut}}）",
     "notes": "ノート",
     "more": "その他のビュー"
   },
@@ -1211,7 +1225,6 @@
     "committedRemoteFailed": "ローカルにコミットしましたが、{{step}} に失敗しました: {{reason}}",
     "committedWithConflicts": "ローカルにコミットしました。プッシュする前に、プルで生じた衝突を解決してください。",
     "confirmDiscard": "破棄を確認",
-    "confirmDiscardTitle": "このファイルの変更をすべて破棄",
     "continueMerge": "マージを完了",
     "copyCommitId": "コミット ID をコピー",
     "create": "作成",
@@ -1260,10 +1273,8 @@
     "pullShort": "プル",
     "push": "コミットして origin にプッシュ",
     "pushShort": "プッシュ",
-    "pushSkippedNoRemote": "⚠ プッシュをスキップしました - 下でリモート origin が設定されていません。",
     "refresh": "更新",
     "remote": "リモート",
-    "remoteHint": "新しいリポジトリを作るか、既存のものをこのプロジェクトのリモートとしてリンクしてから、プッシュしてください。",
     "removeCredential": "保存された資格情報を削除",
     "repositoryLinkCopied": "リポジトリのリンクをコピーしました",
     "restoreCommit": "このバージョンを復元",
@@ -1345,7 +1356,6 @@
     "compileFigureFirst": "先に図をコンパイルしてください",
     "compilePdfFirst": "PDF には先にコンパイルが必要です",
     "export": "書き出し",
-    "exportComplete": "{{format}} の書き出しが完了しました",
     "exportDocx": "Word（.docx）として書き出す",
     "exportEpub": "EPUB（.epub）として書き出す",
     "exportHtml": "HTML（.html）として書き出す",
@@ -1358,7 +1368,6 @@
     "exportPptx": "PowerPoint（.pptx）として書き出す",
     "exportSourceZip": "ソースを書き出す（.zip）",
     "exportTxt": "プレーンテキスト（.txt）として書き出す",
-    "exportZipFailed": "プロジェクトの zip を書き出せませんでした",
     "exporting": ".{{format}} を書き出し中…",
     "exportingStep": ".{{format}} を書き出し中: {{step}}",
     "stopExport": "停止",
@@ -1796,5 +1805,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "サイドバー",
+    "editor": "エディタ",
+    "preview": "PDF プレビュー",
+    "terminal": "ターミナル",
+    "assistant": "AI アシスタント",
+    "notifications": "通知"
   }
 }

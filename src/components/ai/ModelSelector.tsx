@@ -59,7 +59,7 @@ export function ModelTrustBadge({
   const reachable = focusable && trust === "blocked";
   const shell = cn(
     "inline-flex shrink-0 items-center rounded-full border px-1.5 py-px text-[0.625rem] font-medium leading-none",
-    reachable && "focus-visible:border-ring",
+    reachable && "focus-visible:border-focus",
     TRUST_CLASS[trust],
     className,
   );

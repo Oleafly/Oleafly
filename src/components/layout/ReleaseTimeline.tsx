@@ -132,7 +132,7 @@ export function VersionTagButton({
       title={label}
       className={cn(
         VERSION_TAG,
-        "border-primary/25 bg-primary/10 transition-colors hover:bg-primary/15 focus-visible:bg-primary/20",
+        "border-primary/25 bg-primary/10 transition-colors hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground",
         PRIMARY_TEXT,
       )}
     >
@@ -240,7 +240,7 @@ function TimelineItem({
           onClick={() => onOpenLink(entry.url)}
           aria-label={viewRelease}
           title={viewRelease}
-          className="ml-auto rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground"
+          className="ml-auto rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <ExternalLink aria-hidden="true" className="size-3" />
         </button>

@@ -131,9 +131,7 @@
     "findReferences": "Najít reference",
     "renameSymbol": "Přejmenovat symbol",
     "bold": "Tučné",
-    "boldWithShortcut": "Tučné ({{shortcut}})",
     "italic": "Kurzíva",
-    "italicWithShortcut": "Kurzíva ({{shortcut}})",
     "underline": "Podtržené",
     "strikethrough": "Přeškrtnuté",
     "highlight": "Zvýraznění",
@@ -164,9 +162,9 @@
     "codeBlock": "Blok kódu",
     "moreOptions": "Další možnosti formátování",
     "citeOleafly": "Přidat do tohoto souboru citaci Oleafly",
-    "undo": "Zpět ({{shortcut}})",
-    "redo": "Znovu ({{shortcut}})",
-    "find": "Najít ({{shortcut}})",
+    "undo": "Zpět",
+    "redo": "Znovu",
+    "find": "Najít",
     "goToPdf": "Přejít do PDF (SyncTeX)",
     "goToPdfTypst": "Přejít do PDF",
     "linkUrl": "Adresa URL odkazu",
@@ -513,39 +511,12 @@
       "codeIntelligence": "Inteligence kódu",
       "navigation": "Navigace",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Nastavení",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Kompilovat znovu",
-      "viaCommandPalette": "Přes paletu příkazů",
-      "askAiEditSelection": "Požádat AI o úpravu výběru",
-      "bold": "Tučné",
-      "italic": "Kurzíva",
-      "findAndReplace": "Najít a nahradit",
-      "undo": "Zpět",
-      "redo": "Znovu",
-      "triggerAutocomplete": "Vyvolat automatické doplňování",
-      "slashCommandMenu": "Nabídka vkládání přes lomítko",
-      "indentOrAccept": "Odsadit / přijmout doplnění",
-      "goToDefinition": "Přejít na definici",
-      "findReferences": "Najít reference",
-      "renameSymbol": "Přejmenovat symbol nebo soubor (v celém projektu)",
-      "formatDocument": "Formátovat dokument Typst",
-      "commandPalette": "Paleta příkazů",
-      "searchAllDocuments": "Hledat ve všech dokumentech",
-      "goToPdf": "Přejít do PDF (SyncTeX vpřed)",
-      "jumpToSource": "Skok z PDF do zdroje",
-      "commitAndPush": "Commitnout a odeslat",
-      "openSettings": "Otevřít nastavení",
-      "typstContinueList": "Pokračovat v seznamu novou položkou",
-      "typstItemNewLine": "Začít nový řádek uvnitř položky seznamu",
-      "typstRemoveMarker": "Odstranit značku seznamu před kurzorem",
-      "typstIndentItem": "Zanořit položku seznamu o úroveň hlouběji",
-      "typstOutdentItem": "Posunout položku seznamu o úroveň výš",
-      "typstMathPair": "Automaticky uzavřít matematiku $, mezerník z ní udělá rovnici na samostatném řádku",
-      "typstWrapSelection": "Obalit výběr tučným písmem, zdůrazněním, surovým textem nebo matematikou"
+      "typst": "Typst",
+      "view": "Zobrazení",
+      "terminal": "Terminál",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1804,8 +1775,6 @@
     "summary_few": "{{count}} rodiny písem, Typst {{version}}",
     "summary_many": "{{count}} rodiny písem, Typst {{version}}",
     "summary_other": "{{count}} rodin písem, Typst {{version}}",
-    "systemOff": "Systémová písma jsou pro tento projekt vypnutá, proto se vypisují jen písma projektu a vestavěná písma.",
-    "noSources": "Tato verze Typst neuvádí, odkud jednotlivá písma pocházejí.",
     "empty": "Hledání neodpovídají žádné rodiny písem.",
     "copy": "Kopírovat název",
     "copyAria": "Kopírovat název rodiny písem {{name}}",
@@ -1814,8 +1783,7 @@
       "system": "Systém",
       "embedded": "Vestavěné",
       "pack": "Balíček písem"
-    },
-    "fontsFolder": "Chcete-li v tomto projektu použít písmo, přidejte jeho soubor do složky fonts v projektu."
+    }
   },
   "typstVariants": {
     "title": "Varianty sestavení",
@@ -2020,5 +1988,18 @@
     "linesByHand": "{{path}} se změnil během přidávání kapitoly. Přidejte tyto řádky ručně.",
     "openChapter": "Otevřít kapitolu",
     "close": "Zavřít"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab odsazuje. Chcete-li editor opustit klávesou Tab, stiskněte Esc a potom Tab, nebo zkratkou {{keys}} zapněte režim, ve kterém Tab přesouvá fokus.",
+    "tabFocusOn": "Tab přesouvá fokus",
+    "tabFocusOff": "Tab odsazuje",
+    "problem": {
+      "error": "Chyba: {{message}}",
+      "warning": "Varování: {{message}}",
+      "info": "Informace: {{message}}",
+      "hint": "Tip: {{message}}"
+    }
   }
 }

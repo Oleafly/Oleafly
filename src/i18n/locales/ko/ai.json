@@ -521,7 +521,6 @@
     "resumeTask": "이 작업을 이어가려면 연구 작업을 여세요.",
     "delegatedConversation": "이 대화는 위임된 에이전트 실행에 속합니다.",
     "noResume": "이 에이전트는 저장된 대화를 이어갈 수 없습니다. 준비되면 새 대화를 시작하세요.",
-    "imageReadFailed": "이미지를 읽지 못했습니다.",
     "composerAriaLabel": "CLI 에이전트에게 메시지",
     "composerPlaceholderReady": "이 프로젝트에 대해 에이전트에게 작업을 요청하세요",
     "composerPlaceholderIdle": "메시지를 보내려면 대화를 시작하거나 다시 연결하세요",

@@ -131,9 +131,7 @@
     "findReferences": "Etsi viitteet",
     "renameSymbol": "Nimeä symboli uudelleen",
     "bold": "Lihavointi",
-    "boldWithShortcut": "Lihavointi ({{shortcut}})",
     "italic": "Kursivointi",
-    "italicWithShortcut": "Kursivointi ({{shortcut}})",
     "underline": "Alleviivaus",
     "strikethrough": "Yliviivaus",
     "highlight": "Korostus",
@@ -164,9 +162,9 @@
     "codeBlock": "Koodilohko",
     "moreOptions": "Lisää muotoiluvaihtoehtoja",
     "citeOleafly": "Lisää Oleafly-viite tähän tiedostoon",
-    "undo": "Kumoa ({{shortcut}})",
-    "redo": "Tee uudelleen ({{shortcut}})",
-    "find": "Etsi ({{shortcut}})",
+    "undo": "Kumoa",
+    "redo": "Tee uudelleen",
+    "find": "Etsi",
     "goToPdf": "Siirry PDF:ään (SyncTeX)",
     "goToPdfTypst": "Siirry PDF-tiedostoon",
     "linkUrl": "Linkin URL",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Koodiäly",
       "navigation": "Navigointi",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Asetukset",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Käännä uudelleen",
-      "viaCommandPalette": "Komentopaletin kautta",
-      "askAiEditSelection": "Pyydä tekoälyä muokkaamaan valintaa",
-      "bold": "Lihavointi",
-      "italic": "Kursivointi",
-      "findAndReplace": "Etsi ja korvaa",
-      "undo": "Kumoa",
-      "redo": "Tee uudelleen",
-      "triggerAutocomplete": "Käynnistä automaattitäydennys",
-      "slashCommandMenu": "Kauttaviivakomentojen lisäysvalikko",
-      "indentOrAccept": "Sisennä tai hyväksy täydennys",
-      "goToDefinition": "Siirry määritelmään",
-      "findReferences": "Etsi viitteet",
-      "renameSymbol": "Nimeä symboli tai tiedosto uudelleen (koko projektissa)",
-      "formatDocument": "Muotoile Typst-dokumentti",
-      "commandPalette": "Komentopaletti",
-      "searchAllDocuments": "Hae kaikista dokumenteista",
-      "goToPdf": "Siirry PDF:ään (SyncTeX eteenpäin)",
-      "jumpToSource": "Hyppää PDF:stä lähdekoodiin",
-      "commitAndPush": "Commit ja työntö",
-      "openSettings": "Avaa asetukset",
-      "typstContinueList": "Jatka luetteloa uudella kohdalla",
-      "typstItemNewLine": "Aloita uusi rivi luettelokohdan sisällä",
-      "typstRemoveMarker": "Poista luettelomerkki kohdistimen edestä",
-      "typstIndentItem": "Sisennä luettelokohtaa yksi taso syvemmälle",
-      "typstOutdentItem": "Siirrä luettelokohtaa yksi taso ylemmäs",
-      "typstMathPair": "Sulje $-matematiikka automaattisesti, välilyönti muuttaa sen erilliseksi kaavaksi",
-      "typstWrapSelection": "Ympäröi valinta lihavoinnilla, korostuksella, raakatekstillä tai matematiikalla"
+      "typst": "Typst",
+      "view": "Näkymä",
+      "terminal": "Pääte",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1760,8 +1731,6 @@
     "loading": "Haetaan fontteja Typst-kääntäjältä",
     "summary_one": "{{count}} fonttiperhe, Typst {{version}}",
     "summary_other": "{{count}} fonttiperhettä, Typst {{version}}",
-    "systemOff": "Järjestelmän fontit ovat pois käytöstä tässä projektissa, joten vain projektin ja sisäänrakennetut fontit luetellaan.",
-    "noSources": "Tämä Typst-versio ei kerro, mistä kukin fontti tulee.",
     "empty": "Hakuasi vastaavia fonttiperheitä ei ole.",
     "copy": "Kopioi nimi",
     "copyAria": "Kopioi fonttiperheen nimi {{name}}",
@@ -1770,8 +1739,7 @@
       "system": "Järjestelmä",
       "embedded": "Sisäänrakennettu",
       "pack": "Fonttipaketti"
-    },
-    "fontsFolder": "Jos haluat käyttää fonttia tässä projektissa, lisää sen tiedosto projektin fonts-kansioon."
+    }
   },
   "typstVariants": {
     "title": "Käännösmuunnelmat",
@@ -1964,5 +1932,18 @@
     "linesByHand": "Tiedosto {{path}} muuttui, kun lukua lisättiin. Lisää nämä rivit siihen käsin.",
     "openChapter": "Avaa luku",
     "close": "Sulje"
+  },
+  "a11y": {
+    "editor": "Editori",
+    "editorLabel": "Editori: {{file}}",
+    "tabExit": "Sarkain sisentää. Jos haluat poistua editorista sarkaimella, paina Esc-näppäintä ja sitten sarkainta tai ota näppäimillä {{keys}} käyttöön tila, jossa sarkain siirtää kohdistusta.",
+    "tabFocusOn": "Sarkain siirtää kohdistusta",
+    "tabFocusOff": "Sarkain sisentää",
+    "problem": {
+      "error": "Virhe: {{message}}",
+      "warning": "Varoitus: {{message}}",
+      "info": "Tieto: {{message}}",
+      "hint": "Vihje: {{message}}"
+    }
   }
 }

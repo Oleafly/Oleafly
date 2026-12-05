@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { writeClipboardText } from "@/lib/clipboard";
 import { notifyError, toast } from "@/lib/toast";
-import { matchesShortcut, shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { blockFragment } from "./note-block-ids";
 import { type DocBlock, docBlockAt, ensureDocBlockId, findDocBlock } from "./note-block-links";
 import type { BlockRefs } from "./note-block-refs";
@@ -86,7 +86,7 @@ export function NoteBlockHandle({
   const openRef = useRef(open);
   openRef.current = open;
   const hideTimer = useRef<number | null>(null);
-  const keys = useShortcutStore((state) => shortcutLabel(state.bindings.notesCopyBlockLink));
+  const keys = useShortcutKey("notesCopyBlockLink");
   const backlinks = useNoteBacklinks(noteId);
   const counts = useMemo(() => blockLinkCounts(backlinks), [backlinks]);
 
@@ -212,12 +212,9 @@ export function NoteBlockHandle({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="left" className="w-64" onCloseAutoFocus={(event) => event.preventDefault()}>
-        <DropdownMenuItem className="gap-2 [&>svg]:size-4" onSelect={() => copy(spot.block)}>
+        <DropdownMenuItem className="gap-2 [&>svg]:size-4" keys={keys} onSelect={() => copy(spot.block)}>
           <Link2 aria-hidden />
           <span className="flex-1">{t(($) => $.notes.linksSearch.blocks.copyLink)}</span>
-          <span aria-hidden className="text-xs text-muted-foreground">
-            {keys}
-          </span>
         </DropdownMenuItem>
         {linked.length > 0 && (
           <>

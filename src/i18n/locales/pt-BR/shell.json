@@ -463,7 +463,7 @@
     },
     "options": "Opções de compilação",
     "recompile": "Compilar de novo",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Parar a compilação",
     "syntax": {
       "check": "Verificar a sintaxe antes de compilar",
@@ -552,12 +552,12 @@
     },
     "settings": "Configurações",
     "sidebar": {
-      "hide": "Ocultar a barra lateral ({{shortcut}})",
-      "show": "Mostrar a barra lateral ({{shortcut}})"
+      "hide": "Ocultar a barra lateral",
+      "show": "Mostrar a barra lateral"
     },
     "terminal": {
-      "hide": "Ocultar o terminal ({{shortcut}})",
-      "show": "Mostrar o terminal ({{shortcut}})"
+      "hide": "Ocultar o terminal",
+      "show": "Mostrar o terminal"
     }
   },
   "enginePicker": {
@@ -751,7 +751,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Espaço",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Clique"
   },
   "mcpActivity": {
     "clearLog": "Limpar o log",
@@ -898,7 +913,6 @@
     "research": "Espaço de pesquisa",
     "search": "Buscar no projeto",
     "sourceControl": "Controle de versão",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notas",
     "more": "Mais visualizações"
   },
@@ -1245,7 +1259,6 @@
     "committedRemoteFailed": "Commit feito localmente, mas {{step}} falhou: {{reason}}",
     "committedWithConflicts": "Commit feito localmente. Resolva os conflitos recebidos antes de enviar.",
     "confirmDiscard": "Confirmar o descarte",
-    "confirmDiscardTitle": "Descartar todas as alterações deste arquivo",
     "continueMerge": "Concluir a mesclagem",
     "copyCommitId": "Copiar o ID do commit",
     "create": "Criar",
@@ -1296,10 +1309,8 @@
     "pullShort": "Receber",
     "push": "Fazer commit e enviar para o origin",
     "pushShort": "Enviar",
-    "pushSkippedNoRemote": "⚠ Envio ignorado - nenhum remoto origin definido abaixo.",
     "refresh": "Atualizar",
     "remote": "Remoto",
-    "remoteHint": "Crie um repositório novo ou vincule um existente como remoto deste projeto e depois envie.",
     "removeCredential": "Remover a credencial salva",
     "repositoryLinkCopied": "Link do repositório copiado",
     "restoreCommit": "Restaurar versão",
@@ -1385,7 +1396,6 @@
     "compileFigureFirst": "Compile a figura antes",
     "compilePdfFirst": "O PDF precisa de uma compilação antes",
     "export": "Exportar",
-    "exportComplete": "Exportação em {{format}} concluída",
     "exportDocx": "Exportar como Word (.docx)",
     "exportEpub": "Exportar como EPUB (.epub)",
     "exportHtml": "Exportar como HTML (.html)",
@@ -1398,7 +1408,6 @@
     "exportPptx": "Exportar como PowerPoint (.pptx)",
     "exportSourceZip": "Exportar o código-fonte (.zip)",
     "exportTxt": "Exportar como texto simples (.txt)",
-    "exportZipFailed": "Não foi possível exportar o zip do projeto",
     "exporting": "Exportando .{{format}}…",
     "exportingStep": "Exportando .{{format}}: {{step}}",
     "stopExport": "Parar",
@@ -1868,5 +1877,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Barra lateral",
+    "editor": "Editor",
+    "preview": "Visualização do PDF",
+    "terminal": "Terminal",
+    "assistant": "Assistente de IA",
+    "notifications": "Notificações"
   }
 }

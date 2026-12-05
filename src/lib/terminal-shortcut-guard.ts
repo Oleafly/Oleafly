@@ -16,6 +16,8 @@ export const TERMINAL_APP_SHORTCUTS: readonly ShortcutId[] = [
   "closeTerminal",
   "nextTerminal",
   "previousTerminal",
+  "focusNextPart",
+  "focusPreviousPart",
 ];
 
 export function isAllowListedTerminalShortcut(event: TerminalKeyEvent): boolean {

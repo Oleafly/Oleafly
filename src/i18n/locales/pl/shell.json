@@ -464,7 +464,7 @@
     },
     "options": "Opcje kompilacji",
     "recompile": "Kompiluj ponownie",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Zatrzymaj kompilację",
     "syntax": {
       "check": "Sprawdź składnię przed kompilacją",
@@ -553,12 +553,12 @@
     },
     "settings": "Ustawienia",
     "sidebar": {
-      "hide": "Ukryj panel boczny ({{shortcut}})",
-      "show": "Pokaż panel boczny ({{shortcut}})"
+      "hide": "Ukryj panel boczny",
+      "show": "Pokaż panel boczny"
     },
     "terminal": {
-      "hide": "Ukryj terminal ({{shortcut}})",
-      "show": "Pokaż terminal ({{shortcut}})"
+      "hide": "Ukryj terminal",
+      "show": "Pokaż terminal"
     }
   },
   "enginePicker": {
@@ -753,7 +753,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spacja",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Kliknięcie"
   },
   "mcpActivity": {
     "clearLog": "Wyczyść dziennik",
@@ -901,7 +916,6 @@
     "research": "Badawczy obszar roboczy",
     "search": "Szukaj w projekcie",
     "sourceControl": "Kontrola wersji",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notatki",
     "more": "Więcej widoków"
   },
@@ -1262,7 +1276,6 @@
     "committedRemoteFailed": "Zatwierdzono lokalnie, ale krok {{step}} nie powiódł się: {{reason}}",
     "committedWithConflicts": "Zatwierdzono lokalnie. Rozwiąż pobrane konflikty przed wypchnięciem.",
     "confirmDiscard": "Potwierdź odrzucenie",
-    "confirmDiscardTitle": "Odrzuć wszystkie zmiany w tym pliku",
     "continueMerge": "Zakończ scalanie",
     "copyCommitId": "Kopiuj identyfikator commita",
     "create": "Utwórz",
@@ -1314,10 +1327,8 @@
     "pullShort": "Pobierz",
     "push": "Zatwierdź i wypchnij do origin",
     "pushShort": "Wypchnij",
-    "pushSkippedNoRemote": "⚠ Pominięto wypchnięcie - poniżej nie ustawiono zdalnego origin.",
     "refresh": "Odśwież",
     "remote": "Repozytorium zdalne",
-    "remoteHint": "Utwórz nowe repozytorium albo powiąż istniejące jako zdalne dla tego projektu, a potem wypchnij zmiany.",
     "removeCredential": "Usuń zapisane poświadczenie",
     "repositoryLinkCopied": "Skopiowano link do repozytorium",
     "restoreCommit": "Przywróć wersję",
@@ -1405,7 +1416,6 @@
     "compileFigureFirst": "Najpierw skompiluj rysunek",
     "compilePdfFirst": "PDF wymaga wcześniejszej kompilacji",
     "export": "Eksportuj",
-    "exportComplete": "Eksport {{format}} zakończony",
     "exportDocx": "Eksportuj jako Word (.docx)",
     "exportEpub": "Eksportuj jako EPUB (.epub)",
     "exportHtml": "Eksportuj jako HTML (.html)",
@@ -1418,7 +1428,6 @@
     "exportPptx": "Eksportuj jako PowerPoint (.pptx)",
     "exportSourceZip": "Eksportuj źródła (.zip)",
     "exportTxt": "Eksportuj jako zwykły tekst (.txt)",
-    "exportZipFailed": "Nie udało się wyeksportować archiwum zip projektu",
     "exporting": "Eksportowanie .{{format}}…",
     "exportingStep": "Eksportowanie .{{format}}: {{step}}",
     "stopExport": "Zatrzymaj",
@@ -1904,5 +1913,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Panel boczny",
+    "editor": "Edytor",
+    "preview": "Podgląd PDF",
+    "terminal": "Terminal",
+    "assistant": "Asystent AI",
+    "notifications": "Powiadomienia"
   }
 }

@@ -10,7 +10,6 @@
       "checkInstalled": "Vérifier les agents installés",
       "checkingAction": "Vérification",
       "checkingDescription": "Cela peut prendre un moment pendant qu'Oleafly examine les outils en ligne de commande de cet ordinateur.",
-      "checkingInstalled": "Vérification des agents installés",
       "checkingTitle": "Recherche d'agents en ligne de commande",
       "cliPathLabel": "Détecté dans",
       "cliTitle": "Outil en ligne de commande",
@@ -2611,6 +2610,14 @@
         "description": "Afficher le fichier ouvert ou sélectionné dans le Finder, l'Explorateur de fichiers ou votre gestionnaire de fichiers.",
         "label": "Afficher dans le gestionnaire de fichiers"
       },
+      "focusNextPart": {
+        "label": "Aller à la zone suivante",
+        "description": "Déplacer le focus clavier vers la zone suivante de la fenêtre : la barre latérale, l'éditeur, le PDF, l'assistant ou le terminal. Fonctionne aussi depuis le terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Aller à la zone précédente",
+        "description": "Déplacer le focus clavier vers la zone précédente de la fenêtre."
+      },
       "notesQuickSwitcher": {
         "description": "Trouver une note par son nom et l'ouvrir.",
         "label": "Notes : aller à une note"
@@ -2678,7 +2685,9 @@
       "prompt": "Appuyez sur la nouvelle combinaison de touches",
       "recordAriaLabel": "Enregistrement de {{action}}. Appuyez sur un raccourci.",
       "recording": "Enregistrement",
-      "resetAriaLabel": "Réinitialiser {{action}}"
+      "resetAriaLabel": "Réinitialiser {{action}}",
+      "recorded": "{{action}} : nouveau raccourci {{shortcut}}",
+      "resetDone": "{{action}} : retour au raccourci {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2721,7 +2730,61 @@
         "noteRedo": "Rétablir",
         "noteInsertMenu": "Ouvrir le menu d'insertion en début de ligne",
         "noteLinkMenu": "Lier à une note",
-        "noteTag": "Ajouter un tag"
+        "noteTag": "Ajouter un tag",
+        "typstContinueList": "Continuer la liste avec un nouvel élément",
+        "typstItemNewLine": "Commencer une nouvelle ligne dans l'élément de liste",
+        "typstRemoveMarker": "Supprimer le marqueur de liste avant le curseur",
+        "typstIndentItem": "Imbriquer l'élément de liste d'un niveau",
+        "typstOutdentItem": "Remonter l'élément de liste d'un niveau",
+        "typstMathPair": "Fermer automatiquement les maths $, Space les passe en maths hors ligne",
+        "typstWrapSelection": "Mettre la sélection en gras, emphase, code brut ou maths",
+        "formatTypstDocument": "Formater le document Typst",
+        "cut": "Couper",
+        "copy": "Copier",
+        "paste": "Coller",
+        "selectAll": "Tout sélectionner",
+        "addComment": "Ajouter un commentaire",
+        "findNext": "Rechercher la correspondance suivante",
+        "findPrevious": "Rechercher la correspondance précédente",
+        "moveLineUp": "Déplacer la ligne vers le haut",
+        "moveLineDown": "Déplacer la ligne vers le bas",
+        "copyLineUp": "Copier la ligne vers le haut",
+        "copyLineDown": "Copier la ligne vers le bas",
+        "selectAllMatches": "Sélectionner toutes les occurrences de la sélection",
+        "insertBlankLine": "Insérer une ligne en dessous",
+        "selectLine": "Sélectionner la ligne",
+        "indentLess": "Désindenter la ligne",
+        "indentMore": "Indenter la ligne",
+        "reindentSelection": "Réindenter les lignes sélectionnées",
+        "jumpToMatchingBracket": "Aller à la parenthèse correspondante",
+        "toggleBlockComment": "Activer ou désactiver le commentaire de bloc",
+        "toggleTabFocusMode": "Laisser Tab déplacer le focus hors de l'éditeur",
+        "foldRegion": "Replier",
+        "unfoldRegion": "Déplier",
+        "foldAll": "Tout replier",
+        "unfoldAll": "Tout déplier",
+        "undoSelection": "Annuler le dernier déplacement du curseur",
+        "redoSelection": "Rétablir le dernier déplacement du curseur",
+        "nextDiagnostic": "Aller au problème suivant",
+        "previousDiagnostic": "Aller au problème précédent",
+        "closeEnvironment": "Fermer l'environnement LaTeX ouvert",
+        "surroundEnvironment": "Entourer la sélection d'un environnement",
+        "latexContinueItem": "Continuer la liste ou fermer l'environnement",
+        "latexPlainNewline": "Nouvelle ligne sans élément de liste",
+        "latexRemoveItem": "Supprimer le marqueur d'élément ou la paire $ $ vide",
+        "saveAndFormatTypst": "Enregistrer et formater le document Typst",
+        "pdfFind": "Rechercher dans le PDF",
+        "pdfRotate": "Pivoter les pages",
+        "expandSelection": "Étendre la sélection",
+        "changeAllOccurrences": "Modifier toutes les occurrences",
+        "findWithSelection": "Rechercher le texte sélectionné",
+        "findSelectionNext": "Rechercher l'occurrence suivante de la sélection",
+        "findSelectionPrevious": "Rechercher l'occurrence précédente de la sélection",
+        "openReplace": "Rechercher et remplacer, avec le champ Remplacer ouvert",
+        "wordPartLeft": "Aller à la partie précédente du mot",
+        "wordPartRight": "Aller à la partie suivante du mot",
+        "toggleWordWrap": "Activer ou désactiver le renvoi à la ligne",
+        "saveFile": "Enregistrer le fichier"
       },
       "managed": "Géré par l'éditeur"
     },
@@ -2774,7 +2837,8 @@
         "toggleComment": "Commenter ou décommenter",
         "uppercase": "Majuscules"
       },
-      "unbound": "Non défini"
+      "unbound": "Non défini",
+      "cleared": "{{action}} : désormais sans raccourci"
     },
     "quickCapture": {
       "label": "Capture rapide depuis n'importe où",

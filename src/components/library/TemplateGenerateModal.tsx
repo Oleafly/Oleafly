@@ -14,10 +14,11 @@ import {
 import { modalCoordinator } from "@oleafly/templates";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { MODAL_PANEL_SURFACE, modalOverlayClassName } from "@/components/ui/modal-shell";
 import { Textarea } from "@/components/ui/textarea";
-import { cn, modKey } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { notifyError } from "@/lib/toast";
 import { friendlyHint } from "@/components/ai/chat-parts";
 import { ModelSelector, type ModelSelectorGroup } from "@/components/ai/ModelSelector";
@@ -366,18 +367,17 @@ export function TemplateGenerateModal({
                 <Button
                   data-testid="template-generate-run"
                   disabled={!description.trim()}
+                  aria-keyshortcuts={ariaKeyShortcuts("Mod-Enter")}
                   onClick={() => void generate(description)}
                 >
                   <Wand2 className="size-4" />
                   {t(($) => $.library.generate.run)}
-                  <span className="inline-flex items-center gap-1">
-                    <Kbd className="h-4 min-w-4 bg-primary-foreground/20 px-1 text-[0.625rem] text-primary-foreground">
-                      {modKey}
-                    </Kbd>
-                    <Kbd className="h-4 min-w-4 bg-primary-foreground/20 px-1 text-[0.625rem] text-primary-foreground">
-                      {"\u21B5"}
-                    </Kbd>
-                  </span>
+                  <KbdShortcut
+                    aria-hidden
+                    keys="Mod-Enter"
+                    size="sm"
+                    kbdClassName="bg-primary-foreground/20 text-primary-foreground"
+                  />
                 </Button>
               </div>
             </div>

@@ -20,6 +20,7 @@ import {
   type Catalog,
 } from "./resources";
 import { createEmitter } from "@/lib/emitter";
+import { setKeyNames } from "@/lib/keyboard";
 
 export const LOCALE_STORAGE_KEY = "oleafly.locale";
 export const LOCALE_CHANGED_EVENT = "i18n:locale-changed";
@@ -32,6 +33,7 @@ i18n.use(initReactI18next);
 let current: SupportedLocale = DEFAULT_LOCALE;
 i18n.on("languageChanged", (language: string) => {
   if (isSupportedLocale(language)) current = language;
+  applyKeyNames();
 });
 let target: SupportedLocale = DEFAULT_LOCALE;
 const requestedNamespaces = new Set<string>();
@@ -59,6 +61,10 @@ export function cachePreference(preference: LocalePreference): void {
   } catch {
     return;
   }
+}
+
+function applyKeyNames(): void {
+  setKeyNames(i18n.t(($) => $.shell.keys, { returnObjects: true }));
 }
 
 function setDocumentLocale(locale: SupportedLocale): void {

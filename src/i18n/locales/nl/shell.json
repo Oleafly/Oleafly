@@ -462,7 +462,7 @@
     },
     "options": "Compileeropties",
     "recompile": "Opnieuw compileren",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Compileren stoppen",
     "syntax": {
       "check": "Syntaxis controleren voor het compileren",
@@ -551,12 +551,12 @@
     },
     "settings": "Instellingen",
     "sidebar": {
-      "hide": "Zijbalk verbergen ({{shortcut}})",
-      "show": "Zijbalk tonen ({{shortcut}})"
+      "hide": "Zijbalk verbergen",
+      "show": "Zijbalk tonen"
     },
     "terminal": {
-      "hide": "Terminal verbergen ({{shortcut}})",
-      "show": "Terminal tonen ({{shortcut}})"
+      "hide": "Terminal verbergen",
+      "show": "Terminal tonen"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spatiebalk",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klik"
   },
   "mcpActivity": {
     "clearLog": "Logboek wissen",
@@ -895,7 +910,6 @@
     "research": "Onderzoekswerkruimte",
     "search": "Project doorzoeken",
     "sourceControl": "Versiebeheer",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notities",
     "more": "Meer weergaven"
   },
@@ -1228,7 +1242,6 @@
     "committedRemoteFailed": "Lokaal gecommit, maar {{step}} is mislukt: {{reason}}",
     "committedWithConflicts": "Lokaal gecommit. Los de opgehaalde conflicten op voordat je pusht.",
     "confirmDiscard": "Verwerpen bevestigen",
-    "confirmDiscardTitle": "Alle wijzigingen in dit bestand verwerpen",
     "continueMerge": "Merge voltooien",
     "copyCommitId": "Commit-ID kopiëren",
     "create": "Aanmaken",
@@ -1278,10 +1291,8 @@
     "pullShort": "Pull",
     "push": "Commit en push naar origin",
     "pushShort": "Push",
-    "pushSkippedNoRemote": "⚠ Push overgeslagen - hieronder is geen remote origin ingesteld.",
     "refresh": "Vernieuwen",
     "remote": "Remote",
-    "remoteHint": "Maak een nieuwe repo aan of koppel een bestaande als remote van dit project en push daarna.",
     "removeCredential": "Opgeslagen inloggegevens verwijderen",
     "repositoryLinkCopied": "Link naar de repository gekopieerd",
     "restoreCommit": "Versie terugzetten",
@@ -1365,7 +1376,6 @@
     "compileFigureFirst": "Compileer de figuur eerst",
     "compilePdfFirst": "Voor een PDF moet je eerst compileren",
     "export": "Exporteren",
-    "exportComplete": "Export naar {{format}} voltooid",
     "exportDocx": "Exporteren als Word (.docx)",
     "exportEpub": "Exporteren als EPUB (.epub)",
     "exportHtml": "Exporteren als HTML (.html)",
@@ -1378,7 +1388,6 @@
     "exportPptx": "Exporteren als PowerPoint (.pptx)",
     "exportSourceZip": "Broncode exporteren (.zip)",
     "exportTxt": "Exporteren als platte tekst (.txt)",
-    "exportZipFailed": "Kon de project-zip niet exporteren",
     "exporting": ".{{format}} exporteren…",
     "exportingStep": ".{{format}} exporteren: {{step}}",
     "stopExport": "Stoppen",
@@ -1832,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Zijbalk",
+    "editor": "Editor",
+    "preview": "PDF-voorbeeld",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Meldingen"
   }
 }

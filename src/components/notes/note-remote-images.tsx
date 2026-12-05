@@ -46,7 +46,7 @@ function RemoteImageMenu({ host, onLoadAll, onTrust }: Readonly<{ host: string; 
         <DropdownMenuTrigger
           aria-label={label}
           onMouseDown={(event) => event.preventDefault()}
-          className="flex size-5 shrink-0 items-center justify-center rounded text-foreground transition-colors hover:bg-accent focus-visible:bg-accent data-[state=open]:bg-accent motion-reduce:transition-none"
+          className="flex size-5 shrink-0 items-center justify-center rounded text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent motion-reduce:transition-none"
         >
           <ChevronDown aria-hidden className="size-3.5" />
         </DropdownMenuTrigger>

@@ -8,7 +8,7 @@ import { useHomeViewStore } from "@/store/home-view";
 import { useOpenFolderFlowStore } from "@/store/open-folder-flow";
 
 const ACTION =
-  "shrink-0 rounded-md border border-destructive/30 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-destructive/10 focus-visible:border-destructive/60 focus-visible:bg-destructive/10";
+  "shrink-0 rounded-md border border-destructive/30 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-destructive/10 focus-visible:border-destructive/60 focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 export function OpenFolderNotice({ className }: Readonly<{ className?: string }>) {
   const { t } = useTranslation(["library", "shell"]);
@@ -58,7 +58,7 @@ export function OpenFolderNotice({ className }: Readonly<{ className?: string }>
         type="button"
         aria-label={t(($) => $.library.openFolder.dismiss)}
         onClick={clearRefusal}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-foreground focus-visible:bg-destructive/10 focus-visible:text-foreground"
+        className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         <X aria-hidden="true" className="size-3.5" />
       </button>

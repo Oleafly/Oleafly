@@ -195,9 +195,24 @@ an icon and a label. Radix menus have their own items in
 item's label, for what the action applies to or why it is greyed out. A menu
 that opens from the right edge of the window takes `submenuSide="left"`, so its
 submenus open to the left and their chevrons sit on the left and point that way.
-`ToolbarMenuKeys` from `ui/toolbar-overflow.tsx` puts an item's key at the
-right end of a menu row, in toolbar and right-click menus alike. With `hidden`
-screen readers skip it, so give the item the same text as `aria-keyshortcuts`.
+A menu item's key goes in the `keys` prop of `DropdownMenuItem`,
+`ContextMenuItem`, `MenuRow` or `ToolbarMenuItem`, never in its label. It takes
+a key string such as `Mod-Shift-j`, shows it at the right end of the row through
+`MenuKeys` from `ui/kbd.tsx`, and sets `aria-keyshortcuts` on the item. Pass
+`useShortcutKey(id)` for an application shortcut (`shortcutKey(id)` outside
+React) or `builtInKey(id)` for a fixed editor key, so the row shows the key the
+user has now rather than the default.
+
+A right-click menu needs no keyboard code of its own. `installContextMenuKey`
+in `lib/context-menu-key.ts`, set up in `main.tsx`, turns Shift-F10 and the
+Menu key into a `contextmenu` event on the focused element, placed at the text
+cursor in an editor, so any `ContextMenuTrigger` around that element opens.
+
+Keys shown anywhere else use `KbdShortcut` from `ui/kbd.tsx` with the same key
+string. It splits the string into keycaps, with symbols on macOS and the key
+names of the interface language elsewhere. `lib/keyboard.ts` does the
+formatting: `keyText` for plain text such as an announcement, `keyTokens` for
+keycaps and `ariaKeyShortcuts` for the attribute. Don't format keys by hand.
 
 Removed and added text use the diff colours, `bg-diff-delete` and
 `bg-diff-insert`, with `-strong` for the change that's selected or hovered.
@@ -524,7 +539,18 @@ and turns the message into an alert when `failed` is set. Its buttons are
 Only one offer shows at a time, so a second one waits until the first closes.
 
 Hover help is a `Tooltip` from `ui/tooltip.tsx`, never the native `title`
-attribute. It renders into the body and stays inside the window.
+attribute. It renders into the body and stays inside the window. Its `keys`
+prop shows the action's key after the label; `TooltipIconButton` takes `keys`
+too and also sets `aria-keyshortcuts` on the button. A tooltip opens on hover
+and on keyboard focus, stays open while the pointer is over it and closes with
+Escape. Only one is open at a time, and moving to another button hands over at
+once instead of waiting for the delay again.
+
+A message that only a screen reader needs, such as "Tab moves focus" after a
+mode switch or the key a shortcut now has, goes through `announce(message)`
+from `ui/announcer.tsx` (`"assertive"` as the second argument for an
+interruption). Each window mounts one `Announcer`. Don't add a live region for
+a one-off message.
 
 Modal content goes in a `Dialog` from `ui/dialog.tsx`. A yes or no question
 is a `ConfirmationDialog` from `ui/confirmation-dialog.tsx`. A dialog that
@@ -683,7 +709,11 @@ Commented text and quotes use the comment tokens: `--comment-highlight` and
 text (`bg-comment-highlight`, `text-comment-ink` and so on in Tailwind).
 `commentMarkStyle()` in `ui/comments/comment-mark-styles.ts` draws the tint
 with its 2px underline, and CodeMirror marks use `COMMENT_RANGE_STYLES` from
-the same file. Indigo is the default; Settings › Appearance › Comment
+the same file. When one margin marker stands for several threads,
+`commentCountBadge()` from the same file puts the count on the icon's top-right
+corner. Comment and suggestion cards share `COMMENT_CARD`. A card opened from
+the editor gets `highlightCard()`: it turns white with the comment border, then
+fades back over three seconds, so no card stays lit. Indigo is the default; Settings › Appearance › Comment
 highlight color sets `data-comment-color` on the root (`graphite`, `leaf` or
 `accent`) to swap the set. Comments never use yellow or amber. `--success`
 (`text-success`) is the green for a resolved check and the "here now" dot.
@@ -723,10 +753,28 @@ Check these before writing a helper of your own.
 
 No element in any app gets a CSS `outline`, a focus ring (`ring-*`,
 `focus-visible:ring-*`, `outline-*`) or a box shadow drawn as a ring. Focus
-and selection show as a background tint such as `focus-visible:bg-accent` or a
-border colour change such as `focus-visible:border-ring`. The last rule in
-`src/styles/globals.css` turns outlines off everywhere. Keep it, and do not
-work around it.
+and selection show as a background tint or a border colour change. The last
+rule in `src/styles/globals.css` turns outlines off everywhere. Keep it, and do
+not work around it.
+
+Keyboard focus uses the `--focus` token. Buttons, links, menu items, tabs,
+options and tree rows fill with `bg-focus text-focus-foreground` on
+`:focus-visible`; a base rule in `globals.css` gives every such element that
+fill, so a new control gets it without extra classes. Cards, chips and other
+bordered controls change their border to `border-focus`. Text fields are the
+exception: a field border that lights up reads as an outline, so a field keeps
+its border and shows focus with a faint tint behind the text and its caret.
+
+Two system settings change the colours. With Windows High Contrast on
+(`forced-colors: active`), focus, the highlighted menu item and the selected
+option use the system's `Highlight` colours, and pressed, current or selected
+tabs and rows get a `Highlight` bar on their leading edge. With increased contrast on
+(`prefers-contrast: more`), muted text, borders and field edges get darker in
+light mode and lighter in dark mode. Check a new pattern in both.
+
+Each part of the window that F6 reaches is marked `data-pane` and named from
+`shell.regions`. `cyclePaneFocus` in `lib/pane-focus.ts` moves between them,
+so a new docked area only needs the attribute and a name.
 
 ## Text smoothing
 

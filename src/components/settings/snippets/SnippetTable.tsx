@@ -113,7 +113,7 @@ const SnippetTableRow = memo(function SnippetTableRow({
       <TableCell className="max-w-0 font-mono">
         <button
           type="button"
-          className="-mx-1 block max-w-full truncate rounded-sm px-1 text-left hover:bg-primary/10 focus-visible:bg-primary/10"
+          className="-mx-1 block max-w-full truncate rounded-sm px-1 text-left hover:bg-primary/10 focus-visible:bg-focus focus-visible:text-focus-foreground"
           onClick={() => onEdit(record)}
         >
           {record.trigger ?? t(($) => $.settings.snippets.library.noTrigger)}
