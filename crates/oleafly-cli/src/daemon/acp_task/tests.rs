@@ -111,6 +111,7 @@ fn copied_credentials_are_redacted() {
 #[test]
 fn continuation_prompts_say_the_turn_was_interrupted_and_name_the_handoff() {
     let resume = ResumeContext {
+        feedback: String::new(),
         reason: ResumeReason::Handoff,
         handoff: "Read three papers.".into(),
         plan: String::new(),
@@ -464,6 +465,7 @@ async fn an_interrupted_turn_resumes_with_a_continuation_prompt() {
     let launcher = fixture_launcher(&setup, vec![("FIXTURE_CAPS", "resume".into())]);
     let (_state, adapter) = adapter(&setup, launcher);
     let resume = ResumeContext {
+        feedback: String::new(),
         reason: ResumeReason::Handoff,
         handoff: "Halfway through the reading list.".into(),
         plan: String::new(),

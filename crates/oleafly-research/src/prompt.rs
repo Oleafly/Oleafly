@@ -119,13 +119,24 @@ pub fn resume_message(resume: &ResumeContext, record_dir: &str) -> String {
         ResumeReason::Retry => "the previous attempt stopped",
         ResumeReason::PlanApproved => "the user approved the plan below; carry it out",
         ResumeReason::Handoff => "the task moved to a new owner",
+        ResumeReason::Feedback => {
+            "the user reviewed your changes and left the feedback below; revise the work to address it, keep the changes they kept, and do not bring back the changes they undid"
+        }
     };
-    format!(
+    let message = format!(
         "You are resuming this task in the same workspace ({reason}). Read {record_dir}/handoff.md, plan.md and ledger.tsv before you act.\n\nHandoff:\n{}\n\nPlan:\n{}\n\nLast ledger rows:\n{}",
         none_or(&resume.handoff, "(empty)"),
         none_or(&resume.plan, "(empty)"),
         none_or(&resume.ledger_tail, "(none)")
-    )
+    );
+    if resume.reason == ResumeReason::Feedback {
+        format!(
+            "{message}\n\nReview feedback ({record_dir}/feedback.md):\n{}",
+            none_or(&resume.feedback, "(empty)")
+        )
+    } else {
+        message
+    }
 }
 
 fn state_text(state: RunState) -> &'static str {
@@ -249,6 +260,7 @@ mod tests {
     #[test]
     fn a_resume_message_names_its_reason() {
         let resume = ResumeContext {
+            feedback: String::new(),
             reason: ResumeReason::PlanApproved,
             handoff: "next: r003".into(),
             plan: "- [ ] baseline".into(),
@@ -259,6 +271,31 @@ mod tests {
         assert!(message.contains("the user approved the plan below; carry it out"));
         assert!(message.contains("Handoff:\nnext: r003"));
         assert!(message.contains("Last ledger rows:\n(none)"));
+    }
+
+    #[test]
+    fn a_feedback_resume_carries_the_review_feedback() {
+        let resume = ResumeContext {
+            feedback: "Keep change 1. Undid change 2.".into(),
+            reason: ResumeReason::Feedback,
+            handoff: String::new(),
+            plan: String::new(),
+            ledger_tail: String::new(),
+            previous_native_session_id: None,
+        };
+        let message = resume_message(&resume, "research/x");
+        assert!(message.contains("the user reviewed your changes"));
+        assert!(message.ends_with(
+            "Review feedback (research/x/feedback.md):\nKeep change 1. Undid change 2."
+        ));
+        let retry = resume_message(
+            &ResumeContext {
+                reason: ResumeReason::Retry,
+                ..resume
+            },
+            "research/x",
+        );
+        assert!(!retry.contains("Review feedback"));
     }
 
     #[test]

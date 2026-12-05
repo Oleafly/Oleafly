@@ -30,6 +30,8 @@ struct ApplyPlan {
     changes: Vec<TaskFileChange>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     shared_paths: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    staged_paths: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -50,31 +52,164 @@ enum ApplyFault {
     InterruptAfterSharing,
 }
 
+#[cfg(test)]
 pub(crate) fn apply_review(
     store: &TaskStore,
     task: &ResearchTask,
     project_root: &Path,
     selected_paths: &[String],
 ) -> Result<bool, String> {
+    apply_review_units(store, task, project_root, selected_paths, &BTreeMap::new())
+}
+
+pub(crate) fn apply_review_units(
+    store: &TaskStore,
+    task: &ResearchTask,
+    project_root: &Path,
+    selected_paths: &[String],
+    units: &BTreeMap<String, Vec<String>>,
+) -> Result<bool, String> {
     let document = SharedDocument::of(&task.project_id);
     apply_review_with_fault(
         store,
         task,
         project_root,
-        selected_paths,
+        Selection {
+            paths: selected_paths,
+            units,
+        },
         document.as_ref(),
         ApplyFault::None,
     )
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Selection<'a> {
+    pub(super) paths: &'a [String],
+    pub(super) units: &'a BTreeMap<String, Vec<String>>,
+}
+
+fn narrowed_text(
+    isolation: &TaskIsolation,
+    execution_files: &RootFiles,
+    change: &TaskFileChange,
+    ids: &[String],
+) -> Result<Option<String>, String> {
+    if change.kind != TaskFileChangeKind::Modified {
+        return Err(format!(
+            "{} is a new or deleted file, so it can only be applied as a whole.",
+            change.path
+        ));
+    }
+    let relative = normalized_relative(&change.path)?;
+    let missing = || {
+        format!(
+            "{} can't be applied change by change because its saved copies are no longer readable. Apply the whole file instead.",
+            change.path
+        )
+    };
+    let baseline = RootFiles::open(Path::new(&isolation.baseline_root))?;
+    let base = baseline
+        .read_text(
+            &relative,
+            change.before_sha256.as_deref().ok_or_else(missing)?,
+        )
+        .ok_or_else(missing)?;
+    let proposal = execution_files
+        .read_text(
+            &relative,
+            change.after_sha256.as_deref().ok_or_else(missing)?,
+        )
+        .ok_or_else(missing)?;
+    let split = oleafly_core::changes::split(&change.path, &base, &proposal);
+    let mut selected = Vec::new();
+    for id in ids {
+        let position = split
+            .units
+            .iter()
+            .position(|unit| &unit.id == id)
+            .ok_or_else(|| {
+                format!(
+                    "A change chosen in {} is no longer part of the task result. Open the review again.",
+                    change.path
+                )
+            })?;
+        if !selected.contains(&position) {
+            selected.push(position);
+        }
+    }
+    if selected.len() == split.units.len() {
+        return Ok(None);
+    }
+    Ok(Some(
+        oleafly_core::changes::rewrite(
+            &base,
+            &proposal,
+            &split.units,
+            &base,
+            &selected,
+            oleafly_core::changes::UnitState::Applied,
+        )
+        .text,
+    ))
+}
+
+fn narrow_to_units(
+    isolation: &TaskIsolation,
+    execution_files: &RootFiles,
+    units: &BTreeMap<String, Vec<String>>,
+    changes: &mut [TaskFileChange],
+    shared: &mut [SharedChange],
+    disk_count: usize,
+) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let mut staged = Vec::new();
+    for (index, change) in changes.iter_mut().enumerate() {
+        let Some(ids) = units.get(&change.path).filter(|ids| !ids.is_empty()) else {
+            continue;
+        };
+        let Some(text) = narrowed_text(isolation, execution_files, change, ids)? else {
+            continue;
+        };
+        change.after_sha256 = Some(format!("{:x}", Sha256::digest(text.as_bytes())));
+        change.after_size = Some(text.len() as u64);
+        if index >= disk_count {
+            let entry = &mut shared[index - disk_count];
+            entry.change = change.clone();
+            entry.after = text;
+        } else {
+            staged.push((change.path.clone(), text.into_bytes()));
+        }
+    }
+    Ok(staged)
+}
+
+fn stage_incoming(journal: &Path, staged: &[(String, Vec<u8>)]) -> Result<(), String> {
+    let incoming = journal.join("incoming");
+    for (path, bytes) in staged {
+        let target = incoming.join(normalized_relative(path)?);
+        create_real_directories(
+            target
+                .parent()
+                .ok_or_else(|| "A staged task file has no folder.".to_string())?,
+        )?;
+        let mut file = File::create(&target)
+            .map_err(|error| format!("could not stage a task change: {error}"))?;
+        file.write_all(bytes)
+            .and_then(|()| file.sync_all())
+            .map_err(|error| format!("could not stage a task change: {error}"))?;
+    }
+    Ok(())
 }
 
 fn apply_review_with_fault(
     store: &TaskStore,
     task: &ResearchTask,
     project_root: &Path,
-    selected_paths: &[String],
+    selection: Selection<'_>,
     document: Option<&SharedDocument>,
     fault: ApplyFault,
 ) -> Result<bool, String> {
+    let selected_paths = selection.paths;
     #[cfg(not(test))]
     let _ = fault;
     let isolation = task
@@ -95,12 +230,20 @@ fn apply_review_with_fault(
     validate_real_directory(&execution_root, "task workspace")?;
     let project_files = RootFiles::open(project_root)?;
     let execution_files = RootFiles::open(&execution_root)?;
-    let (on_disk, shared) = route_changes(document, isolation, &execution_files, selected);
+    let (on_disk, mut shared) = route_changes(document, isolation, &execution_files, selected);
     validate_base(&project_files, &on_disk)?;
     let disk_count = on_disk.len();
     let mut changes = on_disk;
     changes.extend(shared.iter().map(|shared| shared.change.clone()));
     validate_outputs(&execution_files, &changes)?;
+    let staged = narrow_to_units(
+        isolation,
+        &execution_files,
+        selection.units,
+        &mut changes,
+        &mut shared,
+        disk_count,
+    )?;
     let mut plan = ApplyPlan {
         task_id: task.id.clone(),
         project_id: task.project_id.clone(),
@@ -112,6 +255,7 @@ fn apply_review_with_fault(
             .iter()
             .map(|shared| shared.change.path.clone())
             .collect(),
+        staged_paths: staged.iter().map(|(path, _)| path.clone()).collect(),
     };
     let mut largest_plan = plan.clone();
     largest_plan.phase = ApplyPhase::Applied;
@@ -125,7 +269,9 @@ fn apply_review_with_fault(
         return Err(error);
     }
     let backups = journal.join("backups");
-    if let Err(error) = prepare_backups(&project_files, &backups, &plan.changes[..disk_count]) {
+    let prepared = prepare_backups(&project_files, &backups, &plan.changes[..disk_count])
+        .and_then(|()| stage_incoming(&journal, &staged));
+    if let Err(error) = prepared {
         let cleanup = retire_journal(&journal, "unused");
         return Err(match cleanup {
             Ok(()) => error,
@@ -139,11 +285,13 @@ fn apply_review_with_fault(
     for index in 0..disk_count {
         plan.applied_count = index + 1;
         write_plan(&journal, &plan)?;
+        let change = &plan.changes[index];
         if let Err(error) = apply_one(
             &project_files,
             &execution_files,
             &journal,
-            &plan.changes[index],
+            change,
+            plan.staged_paths.contains(&change.path),
         ) {
             let rollback = roll_back(project_root, &journal, &plan, document);
             return Err(match rollback {
@@ -197,7 +345,7 @@ fn apply_review_with_fault(
     }
     plan.phase = ApplyPhase::Applied;
     write_plan(&journal, &plan)?;
-    if plan.shared_paths.is_empty() {
+    if plan.shared_paths.is_empty() && plan.staged_paths.is_empty() {
         retire_journal(&journal, "completed")?;
     }
     if let Some(document) = document {
@@ -363,7 +511,12 @@ pub(crate) fn recover_pending_apply(
         return Ok(true);
     }
     if plan.phase == ApplyPhase::Applied {
-        if !selection_is_fully_applied(task, project_root, selected_paths)? {
+        let applied = if plan.staged_paths.is_empty() {
+            selection_is_fully_applied(task, project_root, selected_paths)?
+        } else {
+            disk_changes_applied(project_root, &plan)?
+        };
+        if !applied {
             return Err("A completed task apply changed before recovery could record it.".into());
         }
         retire_journal(&journal, "completed")?;
@@ -515,6 +668,7 @@ fn apply_one(
     execution_files: &RootFiles,
     journal: &Path,
     change: &TaskFileChange,
+    staged: bool,
 ) -> Result<(), WriteFailure> {
     let relative = normalized_relative(&change.path)?;
     match change.kind {
@@ -525,14 +679,16 @@ fn apply_one(
             let incoming_root = journal.join("incoming");
             create_real_directories(&incoming_root)?;
             let incoming_files = RootFiles::open(&incoming_root)?;
-            execution_files
-                .copy_to(
-                    &relative,
-                    &incoming_files,
-                    &relative,
-                    change.after_sha256.as_deref(),
-                )
-                .map_err(String::from)?;
+            if !staged {
+                execution_files
+                    .copy_to(
+                        &relative,
+                        &incoming_files,
+                        &relative,
+                        change.after_sha256.as_deref(),
+                    )
+                    .map_err(String::from)?;
+            }
             incoming_files.copy_to(
                 &relative,
                 project_files,
@@ -1085,6 +1241,88 @@ mod tests {
         );
     }
 
+    fn partial_fixture(
+        temp: &Path,
+    ) -> (
+        PathBuf,
+        ResearchTask,
+        Vec<oleafly_core::changes::Unit>,
+        TaskStore,
+    ) {
+        let project = temp.join("project");
+        let execution = temp.join("execution");
+        let baseline = temp.join("baseline");
+        for folder in [&project, &execution, &baseline] {
+            fs::create_dir(folder).unwrap();
+        }
+        let base = "First paragraph stays.\n\nThe method is slow.\n\nResults are good.\n";
+        let proposal = "First paragraph stays.\n\nThe method is fast.\n\nResults are excellent.\n";
+        fs::write(project.join("main.tex"), base).unwrap();
+        fs::write(baseline.join("main.tex"), base).unwrap();
+        fs::write(execution.join("main.tex"), proposal).unwrap();
+        let mut task = task(&project, &execution, base, proposal);
+        task.isolation.as_mut().unwrap().baseline_root = baseline.to_string_lossy().into_owned();
+        let units = oleafly_core::changes::split("main.tex", base, proposal).units;
+        assert_eq!(units.len(), 2);
+        let store = TaskStore::new(temp.join("store")).unwrap();
+        (project, task, units, store)
+    }
+
+    #[test]
+    fn chosen_changes_inside_a_file_are_applied_and_the_rest_left_out() {
+        let temp = tempfile::tempdir().unwrap();
+        let (project, task, units, store) = partial_fixture(temp.path());
+        let chosen = BTreeMap::from([("main.tex".to_owned(), vec![units[0].id.clone()])]);
+
+        assert!(
+            apply_review_units(&store, &task, &project, &["main.tex".into()], &chosen).unwrap()
+        );
+
+        assert_eq!(
+            fs::read_to_string(project.join("main.tex")).unwrap(),
+            "First paragraph stays.\n\nThe method is fast.\n\nResults are good.\n"
+        );
+        let plan = read_plan(&journal_dir(&store, &task)).unwrap();
+        assert_eq!(plan.phase, ApplyPhase::Applied);
+        assert_eq!(plan.staged_paths, vec!["main.tex".to_owned()]);
+        assert!(recover_pending_apply(&store, &task, &project, &["main.tex".into()]).unwrap());
+        assert!(read_plan(&journal_dir(&store, &task)).is_err());
+    }
+
+    #[test]
+    fn choosing_every_change_applies_the_task_file_as_it_is() {
+        let temp = tempfile::tempdir().unwrap();
+        let (project, task, units, store) = partial_fixture(temp.path());
+        let every = units.iter().map(|unit| unit.id.clone()).collect();
+        let chosen = BTreeMap::from([("main.tex".to_owned(), every)]);
+
+        assert!(
+            apply_review_units(&store, &task, &project, &["main.tex".into()], &chosen).unwrap()
+        );
+
+        assert_eq!(
+            fs::read_to_string(project.join("main.tex")).unwrap(),
+            "First paragraph stays.\n\nThe method is fast.\n\nResults are excellent.\n"
+        );
+        assert!(read_plan(&journal_dir(&store, &task)).is_err());
+    }
+
+    #[test]
+    fn a_change_that_is_no_longer_in_the_result_is_refused_before_writing() {
+        let temp = tempfile::tempdir().unwrap();
+        let (project, task, _units, store) = partial_fixture(temp.path());
+        let chosen = BTreeMap::from([("main.tex".to_owned(), vec!["0123456789abcdef".to_owned()])]);
+
+        let error =
+            apply_review_units(&store, &task, &project, &["main.tex".into()], &chosen).unwrap_err();
+
+        assert!(error.contains("no longer part of the task result"));
+        assert_eq!(
+            fs::read_to_string(project.join("main.tex")).unwrap(),
+            "First paragraph stays.\n\nThe method is slow.\n\nResults are good.\n"
+        );
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_change_to_a_linked_file_is_refused_by_name_before_anything_is_written() {
@@ -1179,7 +1417,10 @@ mod tests {
             &store,
             &task,
             &project,
-            &["main.tex".into()],
+            Selection {
+                paths: &["main.tex".into()],
+                units: &BTreeMap::new(),
+            },
             None,
             ApplyFault::InterruptAfterFirst,
         )
@@ -1264,6 +1505,7 @@ mod tests {
             phase: ApplyPhase::Preparing,
             applied_count: 0,
             shared_paths: Vec::new(),
+            staged_paths: Vec::new(),
             changes: vec![TaskFileChange {
                 path: "x".repeat(MAX_APPLY_PLAN_BYTES),
                 kind: TaskFileChangeKind::Added,

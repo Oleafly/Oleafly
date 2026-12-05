@@ -2,6 +2,7 @@ mod apply;
 pub(crate) mod host;
 pub(crate) mod pdf_text;
 mod preview;
+pub(crate) mod review;
 #[cfg(test)]
 #[path = "tests/scheduler.rs"]
 mod scheduler_tests;
@@ -426,13 +427,20 @@ pub async fn research_task_apply(
     let apply_store = store.clone();
     let apply_task = task.clone();
     let selected_paths = request.selected_paths.clone();
+    let selected_units = request.units.clone();
     let mutation = crate::project::mutate_project_worktree(
         &app_state,
         task.project_id.clone(),
         Some(request.expected_project_generation),
         move |project_root| {
-            apply::apply_review(&apply_store, &apply_task, project_root, &selected_paths)
-                .map(|changed| ((), changed))
+            apply::apply_review_units(
+                &apply_store,
+                &apply_task,
+                project_root,
+                &selected_paths,
+                &selected_units,
+            )
+            .map(|changed| ((), changed))
         },
     )
     .await;
@@ -489,7 +497,10 @@ pub async fn research_task_delete(
     state: tauri::State<'_, ResearchTaskState>,
     task_id: String,
 ) -> Result<(), String> {
-    blocking_task_command(&state, move |state| state.delete(&task_id)).await
+    let removed = task_id.clone();
+    blocking_task_command(&state, move |state| state.delete(&task_id)).await?;
+    review::remove_reviews(&removed);
+    Ok(())
 }
 
 #[tauri::command]
@@ -528,6 +539,20 @@ pub async fn research_task_approve_plan(
     ensure_enabled(&state)?;
     state
         .approve_plan(task_id, edited_plan)
+        .await
+        .map(|task| (&task).into())
+}
+
+#[tauri::command]
+pub async fn research_task_send_feedback(
+    state: tauri::State<'_, ResearchTaskState>,
+    task_id: String,
+    feedback: String,
+) -> Result<ResearchTaskView, String> {
+    ensure_enabled(&state)?;
+    check_task_id(&task_id)?;
+    state
+        .resume_with_feedback(task_id, feedback)
         .await
         .map(|task| (&task).into())
 }

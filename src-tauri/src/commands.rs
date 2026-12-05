@@ -467,6 +467,7 @@ pub async fn compile_project(
         ..
     } = main;
 
+    let started_ns = crate::pdf_review::now_ns();
     let mut result = crate::document_engine::compile(CompileRequest {
         app: &app,
         engine,
@@ -483,6 +484,7 @@ pub async fn compile_project(
     .await?;
     if let Err(error) = crate::project::ensure_compile_meta_unchanged(&project_id, &main_doc, &meta)
     {
+        crate::pdf_review::note_compile(&project_id, &main_doc, started_ns, false);
         result.ok = false;
         result.has_pdf = false;
         result.output_id = None;
@@ -507,6 +509,12 @@ pub async fn compile_project(
                 .push_str("\nOleafly stopped the compile on request.\n");
         }
     }
+    crate::pdf_review::note_compile(
+        &project_id,
+        &main_doc,
+        started_ns,
+        result.ok && result.has_pdf && !result.stopped,
+    );
     if result.ok {
         result.output_revision = Some(
             state

@@ -1108,6 +1108,7 @@ mod tests {
             prompt: "Survey the field".into(),
             record_dir: "research/survey".into(),
             resume: Some(oleafly_research::model::ResumeContext {
+                feedback: String::new(),
                 reason: oleafly_research::model::ResumeReason::PlanApproved,
                 handoff: String::new(),
                 plan: "1. Read the three papers".into(),

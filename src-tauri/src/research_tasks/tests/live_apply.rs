@@ -160,7 +160,10 @@ impl Fixture {
             &self.store,
             task,
             &self.project,
-            &paths,
+            Selection {
+                paths: &paths,
+                units: &std::collections::BTreeMap::new(),
+            },
             document,
             ApplyFault::None,
         )
@@ -375,7 +378,10 @@ fn an_unshared_project_keeps_the_journaled_disk_apply() {
         &fixture.store,
         &task,
         &fixture.project,
-        &["main.tex".into()],
+        Selection {
+            paths: &["main.tex".into()],
+            units: &std::collections::BTreeMap::new(),
+        },
         None,
         ApplyFault::InterruptAfterFirst,
     );
@@ -427,7 +433,10 @@ fn a_live_apply_interrupted_while_sharing_is_finished_by_recovery_not_rolled_bac
         &fixture.store,
         &task,
         &fixture.project,
-        &["figure.bin".into(), "main.tex".into()],
+        Selection {
+            paths: &["figure.bin".into(), "main.tex".into()],
+            units: &std::collections::BTreeMap::new(),
+        },
         Some(&rig.document()),
         ApplyFault::InterruptAfterSharing,
     );
