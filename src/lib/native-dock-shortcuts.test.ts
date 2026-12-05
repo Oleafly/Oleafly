@@ -223,6 +223,21 @@ describe("native dock shortcuts", () => {
         },
       );
     });
+
+    useShortcutStore.getState().setBinding("newWindow", { key: "n", mod: true, alt: true });
+
+    await vi.waitFor(() => {
+      expect(native.invoke).toHaveBeenLastCalledWith(
+        "set_dock_shortcut_accelerators",
+        {
+          terminalAccelerator: "Ctrl+Shift+E",
+          openFolderAccelerator: "Cmd+Alt+K",
+          zenModeAccelerator: "Cmd+Alt+Z",
+          settingsAccelerator: "Cmd+Alt+.",
+          newWindowAccelerator: "Cmd+Alt+N",
+        },
+      );
+    });
     stop();
   });
 
