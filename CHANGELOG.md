@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Undo or redo one change inside a file in the assistant's Review list (experimental, Settings > Experimentation > PDF review). Open a file in Review and each change in its diff gets its own Undo or Redo. A change is a word or phrase of prose, a command with its arguments, a formula, a whole environment when its `\begin` or `\end` changed, or a whole `.bib` entry, and code files change by lines. A change you edited after the turn is marked Edited and left alone, and the others still undo. A file with some changes undone shows Partly undone, and Undo or Undo all puts back the rest.
 - You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
 - The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
 - Visual snippets. Give a snippet `"visual": true` and a one-character trigger, then select text and type that character to wrap it, as in Obsidian's LaTeX Suite. A `U` snippet can turn a selected `a+b` in math into `\underbrace{a+b}_{}`. A visual snippet never fires without a selection.

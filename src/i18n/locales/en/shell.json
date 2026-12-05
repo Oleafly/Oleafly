@@ -1076,7 +1076,7 @@
         "saveFailed": "The PhiTeX switch could not be saved. Try again."
       },
       "pdfReview": {
-        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. Off by default while still in beta.",
+        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. In the assistant's Review list, you can also undo or redo one change inside a file. Off by default while still in beta.",
         "label": "PDF review"
       },
       "researchTasks": {

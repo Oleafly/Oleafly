@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use live_cli::{ready, rest_of, wait_for, WAIT};
 #[cfg(unix)]
-use live_cli::{send, terminate};
+use live_cli::{send, started_in, terminate};
 use oleafly_online::live::journal::{Holder, HolderKind, Journal, JournalError};
 use oleafly_online::projects::OverleafLink;
 use oleafly_online::service::SERVICE_ID;
@@ -769,7 +769,7 @@ async fn cli_live_keeps_trying_a_server_it_cannot_reach_and_names_what_it_never_
     std::fs::write(world.root.join("notes.tex"), "Notes\n").unwrap();
     world.mock.crash();
     let mut live = world.live(&[]);
-    state(&live, "offline");
+    started_in(&live, "offline");
     assert_eq!(terminate(&mut live, libc::SIGTERM).code(), Some(0));
     let rest = rest_of(&live);
     let stopped = rest

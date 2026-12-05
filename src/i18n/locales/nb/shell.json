@@ -1076,7 +1076,7 @@
         "saveFailed": "Bryteren for PhiTeX kunne ikke lagres. Prøv igjen."
       },
       "pdfReview": {
-        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Av som standard så lenge funksjonen er i beta.",
+        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. I assistentens Gå gjennom-liste kan du også angre eller gjøre om én enkelt endring i en fil. Av som standard så lenge funksjonen er i beta.",
         "label": "PDF-gjennomgang"
       },
       "researchTasks": {

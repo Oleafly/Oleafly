@@ -82,7 +82,7 @@ import {
   rememberOpenBuiltInTurn,
 } from "@/components/ai/turns/open-built-in-turns";
 import { presetPrompt, RESEARCH_PRESET_PROMPTS } from "@/lib/research-presets";
-import { TurnChangesCard } from "@/components/ai/turns/TurnChangesCard";
+import { LazyTurnChangesCard } from "@/components/ai/turns/LazyTurnChangesCard";
 import { agentProbeModel, agentWebSearchReady, approvalsList, approvalsSet, gitHeadOid, gitLog, gitShow, gitStatus, readFileContent, type AppConfig, type CustomProvider, type GitFileChange, type McpAgentServer, type ModelProbe, type Persona, type EngineFeature, type StoredModel, type ToolDecision } from "@/lib/tauri";
 import { checkProjectBudget } from "@/lib/ai-budget";
 import { listOllamaModelDetails, listOllamaModels, switchableThinkingModels } from "@/lib/ollama";
@@ -4119,7 +4119,7 @@ ${sandboxedCustom}`;
                   </div>
                 )}
               {msg.role === "assistant" && msg.turnChanges && !live && projectId && (
-                <TurnChangesCard
+                <LazyTurnChangesCard
                   projectId={projectId}
                   changes={msg.turnChanges}
                   showUnavailable={msg.id === firstUnavailableTurnId}

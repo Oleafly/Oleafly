@@ -1104,7 +1104,7 @@
         "saveFailed": "Nie udało się zapisać przełącznika PhiTeX. Spróbuj ponownie."
       },
       "pdfReview": {
-        "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Domyślnie wyłączone, dopóki funkcja jest w wersji beta.",
+        "description": "Dodawaj adnotacje do skompilowanego PDF: zaznacz tekst albo obrysuj ramką równanie lub rysunek i napisz komentarz. Wyślij adnotacje do asystenta razem z wierszami źródła, na które wskazują. Adnotacje zostają na tym komputerze. Na liście Przejrzyj asystenta możesz też cofnąć lub ponowić pojedynczą zmianę w pliku. Domyślnie wyłączone, dopóki funkcja jest w wersji beta.",
         "label": "Przegląd PDF"
       },
       "researchTasks": {

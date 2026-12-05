@@ -1090,7 +1090,7 @@
         "saveFailed": "Impossibile salvare l'impostazione di PhiTeX. Riprova."
       },
       "pdfReview": {
-        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Disattivato per impostazione predefinita finché è in beta.",
+        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Nell'elenco Rivedi dell'assistente puoi anche annullare o ripetere una singola modifica in un file. Disattivato per impostazione predefinita finché è in beta.",
         "label": "Revisione del PDF"
       },
       "researchTasks": {

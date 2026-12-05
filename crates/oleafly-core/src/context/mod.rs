@@ -1,5 +1,5 @@
 mod bib;
-mod latex;
+pub(crate) mod latex;
 mod markdown;
 pub(crate) mod text;
 mod typst;

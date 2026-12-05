@@ -1076,7 +1076,7 @@
         "saveFailed": "Reglaget för PhiTeX kunde inte sparas. Försök igen."
       },
       "pdfReview": {
-        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Avstängt som standard så länge funktionen är i beta.",
+        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. I assistentens Granska-lista kan du också ångra eller göra om en enskild ändring i en fil. Avstängt som standard så länge funktionen är i beta.",
         "label": "PDF-granskning"
       },
       "researchTasks": {
