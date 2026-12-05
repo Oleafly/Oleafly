@@ -1,3 +1,4 @@
+mod leftovers;
 mod protocol;
 mod session;
 mod ws;
@@ -40,6 +41,7 @@ pub(crate) struct Config {
     max_sessions: usize,
     max_starts: usize,
     start_window: Duration,
+    leftovers: Option<PathBuf>,
 }
 
 impl Default for Config {
@@ -51,8 +53,18 @@ impl Default for Config {
             max_sessions: 3,
             max_starts: 3,
             start_window: Duration::from_secs(120),
+            leftovers: leftovers_path(),
         }
     }
+}
+
+fn leftovers_path() -> Option<PathBuf> {
+    if cfg!(test) || cfg!(windows) {
+        return None;
+    }
+    crate::paths::oleafly_root()
+        .ok()
+        .map(|root| root.join("typst-sync-servers.json"))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -210,9 +222,10 @@ impl Registry {
             if state.starts.len() >= self.config.max_starts {
                 return Err("the Typst preview server keeps stopping".into());
             }
-            state.starts.push_back(now);
+            let program = resolve().await?;
+            state.starts.push_back(Instant::now());
             let spec = ServerSpec {
-                program: resolve().await?,
+                program,
                 root: target.root.clone(),
                 main: target.main.clone(),
                 environment: target.environment.clone(),
@@ -222,13 +235,20 @@ impl Registry {
             };
             let serial = self.serial.fetch_add(1, Ordering::Relaxed);
             let kills = self.kills.clone();
+            let record = self.config.leftovers.clone();
             let session = Session::start(
                 &spec,
                 key,
                 serial,
                 &*self.config.ports,
                 &self.config.timeouts,
-                &move |switch| remember_kill_switch(&kills, switch),
+                &move |switch| {
+                    if let Some(path) = record.clone() {
+                        let pid = switch.pid();
+                        tokio::task::spawn_blocking(move || leftovers::remember(&path, pid));
+                    }
+                    remember_kill_switch(&kills, switch)
+                },
             )
             .await?;
             state.session = Some(session);
@@ -484,7 +504,7 @@ where
             let candidates = &candidates;
             async move {
                 let outcome = match state.session.as_mut() {
-                    Some(session) => match session.push_sources(files, timeouts.compile).await {
+                    Some(session) => match session.push_sources(files, &timeouts).await {
                         Ok(()) => session.forward(filepath, candidates, &timeouts).await,
                         Err(error) => Err(error),
                     },
@@ -523,7 +543,7 @@ where
             let probes = &probes;
             async move {
                 let outcome = match state.session.as_mut() {
-                    Some(session) => match session.push_sources(files, timeouts.compile).await {
+                    Some(session) => match session.push_sources(files, &timeouts).await {
                         Ok(()) => session.inverse(probes, &timeouts).await,
                         Err(error) => Err(error),
                     },
@@ -608,8 +628,23 @@ pub async fn typst_sync_stop(project_id: Option<String>) -> Result<(), String> {
     Ok(())
 }
 
+fn stop_leftovers(path: &Path) {
+    let stopped = leftovers::stop(path);
+    if stopped > 0 {
+        let _ = crate::project::append_app_log(format!(
+            "Stopped {stopped} Typst preview servers that an earlier Oleafly left running."
+        ));
+    }
+}
+
 pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("typst-sync-lifecycle")
+        .setup(|_app, _api| {
+            if let Some(path) = REGISTRY.config.leftovers.clone() {
+                std::thread::spawn(move || stop_leftovers(&path));
+            }
+            Ok(())
+        })
         .on_event(|_app, event| {
             if let RunEvent::Exit = event {
                 REGISTRY.kill_all_now();

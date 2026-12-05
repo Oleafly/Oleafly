@@ -4,9 +4,11 @@ import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 import { test, expect } from "../fixtures";
 import {
+  caretIn,
   chooseAppSelectOption,
   clickButton,
   COLLAB_PANE,
+  compileAndWait,
   createBlankProject,
   createProjectFromTemplate,
   editorSource,
@@ -378,6 +380,82 @@ test("a form field edit reaches the peer, and the peer's edit leaves a draft in 
       );
       await stack.request({ cmd: "wait_text", contains: ['subject: "Draft subject"', "Peer note."] });
       await expectConverged(page, stack, ['to: "Board"', 'subject: "Draft subject"', "Peer note."], "main.typ");
+    });
+  } finally {
+    await stack.stop();
+  }
+});
+
+const SYNC_MAIN = '= Shared draft\n\nThe co-author writes in this paragraph.\n\n#include "chapter.typ"\n';
+const SYNC_CHAPTER = "== Field notes\n\nA lone quokka crossed the trail at dawn.\n";
+
+async function clickPdfWord(page: Page, word: string) {
+  const clicked = await page.evaluate<boolean>(`(() => {
+    const word = ${scriptValue(word)};
+    for (const span of document.querySelectorAll(".textLayer span")) {
+      const node = Array.from(span.childNodes).find((child) => child.nodeType === 3 && (child.textContent || "").includes(word));
+      if (!node) continue;
+      span.scrollIntoView({ block: "center" });
+      const at = node.textContent.indexOf(word);
+      const range = document.createRange();
+      range.setStart(node, at);
+      range.setEnd(node, at + word.length);
+      const rect = range.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const target = document.elementFromPoint(x, y) || span;
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window, detail: 1 }));
+      return true;
+    }
+    return false;
+  })()`);
+  if (!clicked) throw new Error(`the PDF has no ${JSON.stringify(word)} to click`);
+}
+
+async function editorSelection(page: Page): Promise<{ path: string | null; text: string }> {
+  return page.evaluate<{ path: string | null; text: string }>(
+    `Promise.all([import("/src/store/files.ts"), import("/src/components/editor/cm/controller.ts")]).then(([files, { getEditorView }]) => {
+      const view = getEditorView();
+      const selection = view?.state.selection.main;
+      return { path: files.useFilesStore.getState().activePath, text: selection ? view.state.sliceDoc(selection.from, selection.to) : "" };
+    })`,
+  );
+}
+
+test("a shared Typst project keeps the source and the PDF linked while the peer types", async ({ tauriPage: page }, testInfo) => {
+  test.setTimeout(600_000);
+  const stack = new CollabStack(STACK, testInfo.outputPath("collab-stack-typst-sync.log"));
+  try {
+    const ready = await stack.ready;
+
+    await test.step("the owner shares a compiled two-file Typst project and the peer joins", async () => {
+      await createProjectFromTemplate(page, "blank-typst", `Live Sync r${testInfo.retry}-${testInfo.repeatEachIndex}`);
+      await writeProjectText(page, "chapter.typ", SYNC_CHAPTER);
+      await replaceEditorSource(page, SYNC_MAIN);
+      await page.evaluate(`import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().saveActive()).then(() => true)`);
+      await signInToServer(page, ready);
+      const link = await shareWithEditors(page);
+      const joined = await stack.request({ cmd: "join", link });
+      expect(joined.file).toBe("main.typ");
+      await compileAndWait(page);
+      await page.waitForFunction(
+        `Array.from(document.querySelectorAll(".textLayer")).some((layer) => (layer.textContent || "").includes("quokka"))`,
+        60_000,
+      );
+    });
+
+    await test.step("a click on a word from the included file opens that file at the word while the peer types", async () => {
+      await caretIn(page, "co-author");
+      const typing = stack.request({ cmd: "type", text: " They keep typing here.", after: "writes in this paragraph.", delay_ms: 60 });
+      await clickPdfWord(page, "quokka");
+      await expect.poll(() => editorSelection(page), { timeout: 20_000 }).toEqual({ path: "chapter.typ", text: "quokka" });
+      await typing;
+    });
+
+    await test.step("the word under the cursor is shown in the PDF", async () => {
+      await caretIn(page, "crossed");
+      await page.evaluate(`import("/src/features/synctex.ts").then(({ forwardFromCursor }) => forwardFromCursor()).then(() => true)`);
+      await expect.poll(() => page.evaluate<boolean>(`!!document.querySelector(".ll-synctex-hl")`), { timeout: 10_000 }).toBe(true);
     });
   } finally {
     await stack.stop();
