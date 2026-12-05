@@ -419,7 +419,7 @@ test.describe("Notes workspace", () => {
     await expect(box).toBeHidden();
 
     await notes.searchBox();
-    await expect(sidebar.locator("kbd")).toHaveText("esc");
+    await expect(sidebar.locator("kbd")).toHaveText("Esc");
     const suggestions = sidebar.getByTestId("query-search-menu");
     await expect(suggestions).toBeVisible();
     await page.keyboard.press("Escape");
@@ -486,7 +486,7 @@ test.describe("Notes workspace", () => {
         await expect(notes.infoButton).toHaveCount(0);
       }
       const tabs = await notes.tabs.count();
-      await page.keyboard.press(chord("n", "q"));
+      await page.keyboard.press(process.platform === "darwin" ? "Meta+Alt+n" : "Control+n");
       await expect(notes.tabs).toHaveCount(tabs + 1);
     });
   }

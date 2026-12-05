@@ -134,7 +134,7 @@ export function PendingApprovals({ projectId, tasks, taskId }: Readonly<PendingA
                     code={approval.detail}
                     tabIndex={0}
                     aria-label={detailLabel(approval.kind)}
-                    preClassName="max-h-48 whitespace-pre-wrap break-all text-xs focus-visible:border-ring"
+                    preClassName="max-h-48 whitespace-pre-wrap break-all text-xs focus-visible:border-focus"
                   />
                 </div>
               ) : null}

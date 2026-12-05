@@ -225,7 +225,7 @@ function LanguageServiceSetupDialog({
                 </dt>
                 <dd className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
                   <a
-                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground focus-visible:rounded-sm focus-visible:bg-muted focus-visible:text-foreground"
+                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground focus-visible:rounded-sm focus-visible:bg-focus focus-visible:text-focus-foreground"
                     href={disclosure.license.url}
                     rel="noopener noreferrer"
                     target="_blank"
@@ -239,7 +239,7 @@ function LanguageServiceSetupDialog({
                     />
                   </a>
                   <a
-                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground focus-visible:rounded-sm focus-visible:bg-muted focus-visible:text-foreground"
+                    className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground focus-visible:rounded-sm focus-visible:bg-focus focus-visible:text-focus-foreground"
                     href={disclosure.sourceUrl}
                     rel="noopener noreferrer"
                     target="_blank"

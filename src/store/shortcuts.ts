@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { isAltGraphCharacter, isUnbindableKey, keyLabel } from "@/lib/keyboard";
+import { isAltGraphCharacter, isUnbindableKey, keyText } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 import { isWindows } from "@/lib/utils";
@@ -27,6 +27,8 @@ export type ShortcutId =
   | "copyPath"
   | "copyRelativePath"
   | "revealInFileManager"
+  | "focusNextPart"
+  | "focusPreviousPart"
   | "notesQuickSwitcher"
   | "notesTodayNote"
   | "notesGraph"
@@ -176,6 +178,14 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   },
   vscodeAltDefault("revealInFileManager", "r"),
   {
+    id: "focusNextPart",
+    defaultBinding: { key: "F6" },
+  },
+  {
+    id: "focusPreviousPart",
+    defaultBinding: { key: "F6", shift: true },
+  },
+  {
     id: "notesQuickSwitcher",
     defaultBinding: { key: "o", mod: true },
     scope: "notes",
@@ -191,13 +201,13 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     scope: "notes",
   },
   platformDefault("notesLocalGraph", { key: "g", mod: true, alt: true }, { key: "m", mod: true, shift: true }, "notes"),
-  platformDefault("notesOutline", { key: "o", mod: true, alt: true }, { key: "k", mod: true, shift: true }, "notes"),
+  platformDefault("notesOutline", { key: "o", mod: true, alt: true }, { key: "q", mod: true, shift: true }, "notes"),
   {
     id: "notesAskAgent",
     defaultBinding: { key: "j", mod: true },
     scope: "notes",
   },
-  platformDefault("notesNewNote", { key: "n", mod: true, alt: true }, { key: "q", mod: true, shift: true }, "notes"),
+  platformDefault("notesNewNote", { key: "n", mod: true, alt: true }, { key: "n", mod: true }, "notes"),
   platformDefault("notesSearch", { key: "f", mod: true, alt: true }, { key: "a", mod: true, shift: true }, "notes"),
   platformDefault("notesBookmark", { key: "b", mod: true, alt: true }, { key: "y", mod: true, shift: true }, "notes"),
   platformDefault("notesCopyLink", { key: "l", mod: true, alt: true }, { key: "x", mod: true, shift: true }, "notes"),
@@ -361,7 +371,7 @@ export function matchesShortcut(event: KeyboardEvent, binding: ShortcutBinding):
   );
 }
 
-function bindingKey(event: KeyboardEvent, apple: boolean): string {
+function eventKey(event: KeyboardEvent, apple: boolean): string {
   if (event.code === "Backquote") return event.shiftKey ? "~" : "`";
   const physical = optionLevelKey(event, apple) ?? nonLatinLayoutKey(event);
   if (physical) return physical;
@@ -375,7 +385,7 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
       !event.ctrlKey &&
       !FUNCTION_KEY.test(event.key) &&
       !(event.altKey && ALT_ARROW_KEY.test(event.key)) &&
-      !shiftAltChord(event.altKey, event.shiftKey, bindingKey(event, apple))) ||
+      !shiftAltChord(event.altKey, event.shiftKey, eventKey(event, apple))) ||
     (isUnbindableKey(event.key) && !optionLevelKey(event, apple)) ||
     event.key === "Tab" ||
     event.key === "Escape" ||
@@ -384,7 +394,7 @@ export function bindingFromEvent(event: KeyboardEvent): ShortcutBinding | null {
     return null;
   }
   return {
-    key: bindingKey(event, apple),
+    key: eventKey(event, apple),
     ...(event.metaKey || (event.ctrlKey && !apple) ? { mod: true } : {}),
     ...(event.ctrlKey && apple ? { ctrl: true } : {}),
     shift: event.shiftKey,
@@ -442,17 +452,24 @@ export function sameShortcutBinding(left: ShortcutBinding, right: ShortcutBindin
   );
 }
 
-export function shortcutParts(binding: ShortcutBinding): string[] {
-  const mac = onApplePlatform();
+export function bindingKey(binding: ShortcutBinding): string {
   const parts: string[] = [];
-  if (binding.mod) parts.push(mac ? "⌘" : "Ctrl");
-  if (binding.ctrl && (mac || !binding.mod)) parts.push("Ctrl");
-  if (binding.shift) parts.push(mac ? "⇧" : "Shift");
-  if (binding.alt) parts.push(mac ? "⌥" : "Alt");
-  parts.push(binding.key === " " ? "Space" : keyLabel(binding.key));
-  return parts;
+  if (binding.mod) parts.push("Mod");
+  if (binding.ctrl) parts.push("Ctrl");
+  if (binding.alt) parts.push("Alt");
+  if (binding.shift) parts.push("Shift");
+  parts.push(binding.key === " " ? "Space" : binding.key);
+  return parts.join("-");
+}
+
+export function shortcutKey(id: ShortcutId): string {
+  return bindingKey(useShortcutStore.getState().bindings[id]);
+}
+
+export function useShortcutKey(id: ShortcutId): string {
+  return useShortcutStore((state) => bindingKey(state.bindings[id]));
 }
 
 export function shortcutLabel(binding: ShortcutBinding): string {
-  return shortcutParts(binding).join(onApplePlatform() ? "" : "+");
+  return keyText(bindingKey(binding));
 }

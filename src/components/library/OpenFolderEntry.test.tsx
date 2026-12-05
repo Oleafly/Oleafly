@@ -7,7 +7,8 @@ import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
 import { useOpenFolderFlowStore } from "@/store/open-folder-flow";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutStore, bindingKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyTokens } from "@/lib/keyboard";
 
 const mocks = vi.hoisted(() => ({ openFolderWithPicker: vi.fn() }));
 vi.mock("@/features/open-folder", () => ({ openFolderWithPicker: mocks.openFolderWithPicker }));
@@ -34,10 +35,14 @@ describe("OpenFolderButton", () => {
     const button = screen.getByRole("button", { name: enLibrary.home.openFolder });
     expect(button).toHaveAttribute("aria-label", enLibrary.home.openFolder);
     expect(button.textContent).toBe("");
-    fireEvent.mouseEnter(button.parentElement as HTMLElement);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      `Open folder (${shortcutLabel(useShortcutStore.getState().bindings.openFolder)})`,
+    expect(button).toHaveAttribute(
+      "aria-keyshortcuts",
+      ariaKeyShortcuts(bindingKey(useShortcutStore.getState().bindings.openFolder)),
     );
+    fireEvent.mouseEnter(button.parentElement as HTMLElement);
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent(enLibrary.home.openFolder);
+    expect(tooltip).toHaveTextContent(keyTokens(bindingKey(useShortcutStore.getState().bindings.openFolder)).join(""));
     await user.click(button);
     expect(mocks.openFolderWithPicker).toHaveBeenCalledWith();
   });

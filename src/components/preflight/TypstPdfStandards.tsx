@@ -56,7 +56,7 @@ export function TypstPdfStandards({
             type="button"
             data-testid="typst-pdf-standard-export"
             onClick={() => void exportCurrentTypst({ format: "pdf", pdfStandard: standard })}
-            className="inline-flex items-center gap-1.5 rounded border border-input px-2 py-1 text-xs hover:bg-accent focus-visible:bg-accent"
+            className="inline-flex items-center gap-1.5 rounded border border-input px-2 py-1 text-xs hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <FileCheck2 className="size-3.5" /> {t(($) => $.preflight.typstStandards.export)}
           </button>

@@ -112,7 +112,7 @@ export default function AppPickerDialog({ open, onOpenChange, existing, onPick }
                   onDoubleClick={() => !unavailable && pick(app)}
                   className={cn(
                     "flex h-auto w-full items-center justify-start gap-3 whitespace-normal border px-3 py-2 text-left font-normal",
-                    "focus-visible:border-ring",
+                    "focus-visible:border-focus",
                     isSelected ? "border-primary bg-accent" : "border-transparent",
                   )}
                 >

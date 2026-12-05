@@ -8,11 +8,12 @@ import {
   type Transaction,
 } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { autoCandidates } from "@oleafly/snippets";
+import { autoCandidates, visualCandidates } from "@oleafly/snippets";
 import { vimOwnsInput } from "../latex-structure-commands";
 import { insertSnippet } from "./insert";
 import { autoExpandYieldsTo } from "./loader";
 import { fitsAt, snippetLookup } from "./lookup";
+import { overtypedField } from "./overtype";
 import { snippetPort } from "./port";
 import { popSnippetSession, snippetSessions } from "./session";
 
@@ -46,10 +47,32 @@ function singleCaretAt(state: EditorState, from: number, to: number): boolean {
   return ranges.length === 1 && main.empty && main.head === from && to === from;
 }
 
+function singleSelectionAt(state: EditorState, from: number, to: number): boolean {
+  const { ranges, main } = state.selection;
+  return ranges.length === 1 && !main.empty && main.from === from && main.to === to;
+}
+
+function wrapSelection(view: EditorView, from: number, to: number, text: string): boolean {
+  const state = view.state;
+  const port = snippetPort(state);
+  if (!port?.enabled().auto) return false;
+  const lookup = snippetLookup(state, from);
+  if (!lookup) return false;
+  const record = visualCandidates(lookup.index, text, lookup.ctx).find((candidate) =>
+    fitsAt(state, candidate, from, lookup.language),
+  );
+  if (!record) return false;
+  insertSnippet(view, record, from, to, "auto");
+  port.onAutoExpanded(record);
+  return true;
+}
+
 function expand(view: EditorView, from: number, to: number, text: string, insert: () => Transaction): boolean {
   if (text.length !== 1 || view.composing || view.compositionStarted || vimOwnsInput(view)) return false;
   const state = view.state;
-  if (state.readOnly || !singleCaretAt(state, from, to)) return false;
+  if (state.readOnly) return false;
+  if (singleSelectionAt(state, from, to)) return wrapSelection(view, from, to, text);
+  if (!singleCaretAt(state, from, to)) return false;
   const port = snippetPort(state);
   if (!port?.enabled().auto || yielded(state)) return false;
   const lookup = snippetLookup(state, from, text);
@@ -89,6 +112,7 @@ export function restoreAutoTrigger(view: EditorView): boolean {
 
 const autoExtension: Extension = [
   lastAutoExpansion,
+  overtypedField,
   Prec.high(EditorView.inputHandler.of(expand)),
   Prec.highest(keymap.of([{ key: "Backspace", run: restoreAutoTrigger }])),
 ];

@@ -469,7 +469,7 @@
     },
     "options": "Tuỳ chọn biên dịch",
     "recompile": "Biên dịch lại",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Dừng biên dịch",
     "syntax": {
       "check": "Kiểm tra cú pháp trước khi biên dịch",
@@ -558,12 +558,12 @@
     },
     "settings": "Cài đặt",
     "sidebar": {
-      "hide": "Ẩn thanh bên ({{shortcut}})",
-      "show": "Hiện thanh bên ({{shortcut}})"
+      "hide": "Ẩn thanh bên",
+      "show": "Hiện thanh bên"
     },
     "terminal": {
-      "hide": "Ẩn terminal ({{shortcut}})",
-      "show": "Hiện terminal ({{shortcut}})"
+      "hide": "Ẩn terminal",
+      "show": "Hiện terminal"
     }
   },
   "enginePicker": {
@@ -755,7 +755,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Nhấp chuột"
   },
   "mcpActivity": {
     "clearLog": "Xoá nhật ký",
@@ -902,7 +917,6 @@
     "research": "Không gian nghiên cứu",
     "search": "Tìm trong dự án",
     "sourceControl": "Quản lý mã nguồn",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Ghi chú",
     "more": "Thêm chế độ xem"
   },
@@ -1058,7 +1072,7 @@
         "saveFailed": "Không lưu được công tắc PhiTeX. Hãy thử lại."
       },
       "pdfReview": {
-        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
+        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Trong danh sách Xem xét của Trợ lý, bạn cũng có thể hoàn tác hoặc làm lại từng thay đổi trong một tệp. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
         "label": "Duyệt PDF"
       },
       "researchTasks": {
@@ -1801,5 +1815,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Thanh bên",
+    "editor": "Trình soạn thảo",
+    "preview": "Xem trước PDF",
+    "terminal": "Terminal",
+    "assistant": "Trợ lý AI",
+    "notifications": "Thông báo"
   }
 }

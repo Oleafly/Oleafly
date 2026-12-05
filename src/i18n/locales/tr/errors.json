@@ -8,6 +8,7 @@
     "folder_unavailable": "Yeni bir proje klasörü ayrılamadı.",
     "not_found": "Bu proje artık kitaplığınızda değil.",
     "not_recyclable": "Bu proje Geri Dönüşüm Kutusu'na taşınamaz.",
+    "open_in_another_window": "Bu proje başka bir Oleafly penceresinde açık. Önce orada kapatın, sonra yeniden deneyin.",
     "linked_missing": "Oleafly {{folder}} klasörünü bulamıyor. Taşınmış ya da silinmiş olabilir veya bağlı olmayan bir sürücüde olabilir.",
     "linked_replaced": "{{folder}} klasörü, Oleafly'nin daha önce açtığı klasör değil. Devam etmek için klasörü yeniden açın.",
     "linked_permission_denied": "Oleafly'nin {{folder}} klasörünü açma izni yok.",

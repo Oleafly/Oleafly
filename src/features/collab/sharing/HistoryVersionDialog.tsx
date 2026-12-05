@@ -145,7 +145,7 @@ export function HistoryVersionDialog({
                       "flex max-w-full items-center gap-1 rounded-md border px-2 py-1 font-mono text-xs transition-colors",
                       file === path
                         ? "border-primary/30 bg-primary/10 text-foreground"
-                        : "border-border text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent",
+                        : "border-border text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
                     )}
                   >
                     <FileText aria-hidden className="size-3 shrink-0" />

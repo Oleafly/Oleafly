@@ -8,6 +8,7 @@
     "folder_unavailable": "新しいプロジェクトフォルダを確保できませんでした。",
     "not_found": "このプロジェクトはライブラリにもうありません。",
     "not_recyclable": "このプロジェクトはごみ箱に移動できません。",
+    "open_in_another_window": "このプロジェクトは別の Oleafly ウィンドウで開いています。先にそちらで閉じてから、もう一度お試しください。",
     "linked_missing": "Oleafly でフォルダ {{folder}} が見つかりません。移動または削除されたか、接続されていないドライブ上にある可能性があります。",
     "linked_replaced": "フォルダ {{folder}} は、以前 Oleafly で開いたフォルダではありません。続けるには、もう一度開いてください。",
     "linked_permission_denied": "Oleafly にはフォルダ {{folder}} を開く権限がありません。",

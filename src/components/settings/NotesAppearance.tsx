@@ -146,7 +146,7 @@ function ChipRow<K extends "notesTaskBox">({
                 onClick={() => setValue(id)}
                 className={cn(
                   "flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors motion-reduce:transition-none",
-                  active ? "border-primary bg-primary/5 focus-visible:bg-primary/15" : "border-border hover:bg-accent focus-visible:bg-accent",
+                  active ? "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground" : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
                 )}
               >
                 {sample(id)}

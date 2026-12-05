@@ -421,7 +421,7 @@ const TreeRow = memo(function TreeRow({
       data-row-window-item
       className={cn(
         "group flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-[5px] pr-2 text-left text-[0.8125rem] leading-5",
-        "hover:bg-sidebar-accent focus-visible:bg-sidebar-accent",
+        "hover:bg-sidebar-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
         "aria-selected:bg-sidebar-accent aria-selected:text-sidebar-accent-foreground",
         isGroup && "font-medium",
         toneClasses(row.node.tone),

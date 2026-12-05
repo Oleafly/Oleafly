@@ -1,5 +1,7 @@
 import { DEFAULT_WRITING_SETTINGS, parseWritingSettings, type WritingSettings } from "@oleafly/preflight/writing/settings";
 import { create, type StoreApi } from "zustand";
+import { readString, writeString } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 import {
   createFile as apiCreateFile,
   copyFile as apiCopyFile,
@@ -146,6 +148,21 @@ export function texGapSignature(missing: readonly string[]): string {
 type ProjectTexStatus = NonNullable<Awaited<ReturnType<typeof projectTexStatus>>>;
 
 const MAX_ONE_CLICK_INSTALL = 25;
+const PROJECT_LIST_KEY = "oleafly.projects.signature";
+
+function projectListSignature(projects: readonly ProjectInfo[]): string {
+  const text = JSON.stringify(projects);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0;
+  }
+  return `${projects.length}:${hash.toString(36)}`;
+}
+
+function announceProjectList(projects: readonly ProjectInfo[]): void {
+  const signature = projectListSignature(projects);
+  if (readString(PROJECT_LIST_KEY) !== signature) writeString(PROJECT_LIST_KEY, signature);
+}
 
 interface TexDistributionGap {
   pinned: string;
@@ -1801,6 +1818,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     const projects = [...(await projectsInFlight)];
     projects.sort((a, b) => b.updated_at - a.updated_at);
     set({ projects, projectsLoaded: true });
+    announceProjectList(projects);
   },
 
   openProject: (id, shouldContinue = () => true) => {
@@ -3094,3 +3112,5 @@ function announceProjectDictionaryLocale(
 }
 
 useFilesStore.subscribe(announceProjectDictionaryLocale);
+
+followStorage([PROJECT_LIST_KEY], () => void useFilesStore.getState().refreshProjects());

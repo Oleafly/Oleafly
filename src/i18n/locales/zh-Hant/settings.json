@@ -2572,6 +2572,14 @@
         "description": "在 Finder、檔案總管或檔案管理員中顯示開啟或選取的檔案。",
         "label": "在檔案管理員中顯示"
       },
+      "focusNextPart": {
+        "label": "聚焦下一個區域",
+        "description": "將鍵盤焦點移到視窗的下一個區域：側邊欄、編輯器、PDF、助理或終端機。在終端機內也能使用。"
+      },
+      "focusPreviousPart": {
+        "label": "聚焦上一個區域",
+        "description": "將鍵盤焦點移到視窗的上一個區域。"
+      },
       "notesQuickSwitcher": {
         "description": "依名稱尋找筆記並開啟。",
         "label": "筆記：前往筆記"
@@ -2639,7 +2647,9 @@
       "prompt": "請按下新的按鍵組合",
       "recordAriaLabel": "正在錄製 {{action}}。請按下快捷鍵。",
       "recording": "錄製中",
-      "resetAriaLabel": "重設 {{action}}"
+      "resetAriaLabel": "重設 {{action}}",
+      "recorded": "{{action}} 的快捷鍵已設為 {{shortcut}}",
+      "resetDone": "{{action}} 的快捷鍵已還原為 {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2682,7 +2692,61 @@
         "noteRedo": "重做",
         "noteInsertMenu": "在行首開啟插入選單",
         "noteLinkMenu": "連結到筆記",
-        "noteTag": "新增標籤"
+        "noteTag": "新增標籤",
+        "typstContinueList": "以新項目延續清單",
+        "typstItemNewLine": "在清單項目內另起一行",
+        "typstRemoveMarker": "移除游標前的清單標記",
+        "typstIndentItem": "將清單項目往內縮一層",
+        "typstOutdentItem": "將清單項目往上移一層",
+        "typstMathPair": "自動閉合 $ 數學式，按 Space 轉為行間公式",
+        "typstWrapSelection": "以粗體、強調、程式碼或數學式包住選取範圍",
+        "formatTypstDocument": "格式化 Typst 文件",
+        "cut": "剪下",
+        "copy": "複製",
+        "paste": "貼上",
+        "selectAll": "全選",
+        "addComment": "新增評論",
+        "findNext": "尋找下一個",
+        "findPrevious": "尋找上一個",
+        "moveLineUp": "將行上移",
+        "moveLineDown": "將行下移",
+        "copyLineUp": "將行向上複製",
+        "copyLineDown": "將行向下複製",
+        "selectAllMatches": "選取所有與選取範圍相符的項目",
+        "insertBlankLine": "在下方插入行",
+        "selectLine": "選取整行",
+        "indentLess": "減少行縮排",
+        "indentMore": "增加行縮排",
+        "reindentSelection": "重新縮排選取的行",
+        "jumpToMatchingBracket": "前往對應的括號",
+        "toggleBlockComment": "切換區塊註解",
+        "toggleTabFocusMode": "讓 Tab 將焦點移出編輯器",
+        "foldRegion": "收合",
+        "unfoldRegion": "展開",
+        "foldAll": "全部收合",
+        "unfoldAll": "全部展開",
+        "undoSelection": "復原上一次游標操作",
+        "redoSelection": "重做上一次游標操作",
+        "nextDiagnostic": "前往下一個問題",
+        "previousDiagnostic": "前往上一個問題",
+        "closeEnvironment": "閉合目前開啟的 LaTeX 環境",
+        "surroundEnvironment": "以環境包住選取範圍",
+        "latexContinueItem": "延續清單或閉合環境",
+        "latexPlainNewline": "另起一行但不新增清單項目",
+        "latexRemoveItem": "移除清單標記或空的數學式配對",
+        "saveAndFormatTypst": "儲存並格式化 Typst 文件",
+        "pdfFind": "在 PDF 中尋找",
+        "pdfRotate": "旋轉頁面",
+        "expandSelection": "擴大選取範圍",
+        "changeAllOccurrences": "變更所有相符項目",
+        "findWithSelection": "尋找選取的文字",
+        "findSelectionNext": "尋找選取範圍的下一個相符項目",
+        "findSelectionPrevious": "尋找選取範圍的上一個相符項目",
+        "openReplace": "尋找與取代（顯示取代欄）",
+        "wordPartLeft": "移到單字的上一部分",
+        "wordPartRight": "移到單字的下一部分",
+        "toggleWordWrap": "切換自動換行",
+        "saveFile": "儲存檔案"
       },
       "managed": "由編輯器管理"
     },
@@ -2735,7 +2799,8 @@
         "toggleComment": "切換註解",
         "uppercase": "轉為大寫"
       },
-      "unbound": "未設定"
+      "unbound": "未設定",
+      "cleared": "{{action}} 現在沒有綁定按鍵"
     },
     "quickCapture": {
       "label": "隨處快速記錄",

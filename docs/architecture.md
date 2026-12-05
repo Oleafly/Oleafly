@@ -268,6 +268,23 @@ they compiled. Owners and editors share a compile with the project at most
 once a minute, as the app does. `pnpm check:web-budget` limits the JavaScript
 loaded at startup and gives each WebAssembly module its own size limit.
 
+## Reviewing agent changes
+
+`oleafly-core::changes` splits an edit to one file into changes that can be
+kept or undone one at a time. It diffs lines first, then the words inside the
+changed lines, with a Myers diff capped by an operation budget rather than a
+timer, so a file splits the same way on every machine. In LaTeX a change then
+grows to the whole command when the command or a short argument changed, to
+the whole formula, or to the whole environment when its `\begin` or `\end`
+changed. In a `.bib` file it grows to the entry. Each change gets an id from
+its path, kind, text and a little of the base text around it, so the id stays
+the same while other changes come and go. `locate` finds each change in the
+file as it is now and says whether it is applied, undone or edited since, and
+`rewrite` undoes or redoes the chosen changes and nothing else. The assistant's
+Review list reaches it through `agent_turn_revert_units` and
+`agent_turn_redo_units`. The later steps of PDF review (#465) use the same
+list.
+
 ## AI providers and model trust
 
 `crates/oleafly-agent` talks to every provider over one of four wire formats

@@ -162,7 +162,7 @@ export function SharedWithYou() {
           aria-expanded={!collapsed}
           aria-controls={listId}
           onClick={toggle}
-          className="-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 hover:bg-accent/60 focus-visible:bg-accent/60"
+          className="-mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 hover:bg-accent/60 focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <ChevronRight
             aria-hidden

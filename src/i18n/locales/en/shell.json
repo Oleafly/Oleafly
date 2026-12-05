@@ -470,7 +470,7 @@
     },
     "options": "Compile options",
     "recompile": "Recompile",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stop compilation",
     "syntax": {
       "check": "Check syntax before compile",
@@ -559,12 +559,12 @@
     },
     "settings": "Settings",
     "sidebar": {
-      "hide": "Hide sidebar ({{shortcut}})",
-      "show": "Show sidebar ({{shortcut}})"
+      "hide": "Hide sidebar",
+      "show": "Show sidebar"
     },
     "terminal": {
-      "hide": "Hide terminal ({{shortcut}})",
-      "show": "Show terminal ({{shortcut}})"
+      "hide": "Hide terminal",
+      "show": "Show terminal"
     }
   },
   "enginePicker": {
@@ -757,7 +757,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Click"
   },
   "mcpActivity": {
     "clearLog": "Clear log",
@@ -905,7 +920,6 @@
     "research": "Research workspace",
     "search": "Search Project",
     "sourceControl": "Source Control",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notes",
     "more": "More views"
   },
@@ -1072,7 +1086,7 @@
         "saveFailed": "The PhiTeX switch could not be saved. Try again."
       },
       "pdfReview": {
-        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. Off by default while still in beta.",
+        "description": "Annotate the compiled PDF: select text, or drag a box around an equation or figure, and write a comment. Send your annotations to the assistant with the source lines they point at. Annotations stay on this computer. In the assistant's Review list, you can also undo or redo one change inside a file. Off by default while still in beta.",
         "label": "PDF review"
       },
       "researchTasks": {
@@ -1837,5 +1851,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidebar",
+    "editor": "Editor",
+    "preview": "PDF preview",
+    "terminal": "Terminal",
+    "assistant": "AI assistant",
+    "notifications": "Notifications"
   }
 }

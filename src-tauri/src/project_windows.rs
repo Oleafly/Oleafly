@@ -19,6 +19,7 @@ const SESSION_FILE: &str = "windows.json";
 const SESSION_VERSION: u32 = 1;
 const SAVE_DELAY: Duration = Duration::from_millis(750);
 pub(crate) const LEAD_EVENT: &str = "window:lead";
+pub(crate) const OPEN_FILE_EVENT: &str = "window:open-file";
 
 pub(crate) fn is_project_window(label: &str) -> bool {
     label == MAIN_WINDOW
@@ -461,6 +462,19 @@ pub(crate) fn owner_of(project_id: &str) -> Option<String> {
     registry().owner(project_id).map(str::to_owned)
 }
 
+pub(crate) fn refuse_if_open_elsewhere<R: Runtime>(
+    webview: &Webview<R>,
+    project_id: &str,
+) -> Result<(), String> {
+    let caller = project_window_label(webview);
+    match owner_of(project_id) {
+        Some(owner) if caller.as_deref() != Some(owner.as_str()) => {
+            Err(crate::app_error::AppError::new("project.open_in_another_window").into())
+        }
+        _ => Ok(()),
+    }
+}
+
 pub(crate) fn project_of(label: &str) -> Option<String> {
     registry().project_of(label).map(str::to_owned)
 }
@@ -808,6 +822,37 @@ pub fn window_take_launch<R: Runtime>(webview: Webview<R>) -> Result<Option<Laun
 #[tauri::command]
 pub fn window_lead() -> Option<String> {
     lead()
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenFileRequest {
+    project_id: String,
+    path: String,
+    line: u32,
+}
+
+#[tauri::command]
+pub fn window_open_file<R: Runtime>(
+    app: AppHandle<R>,
+    project_id: String,
+    path: String,
+    line: Option<u32>,
+) -> Result<bool, String> {
+    crate::paths::validate_project_id(&project_id)?;
+    let Some(owner) = owner_of(&project_id) else {
+        return Ok(false);
+    };
+    if !reveal_label(&app, &owner) {
+        return Ok(false);
+    }
+    let request = OpenFileRequest {
+        project_id,
+        path,
+        line: line.unwrap_or(0),
+    };
+    let _ = app.emit_to(owner.as_str(), OPEN_FILE_EVENT, request);
+    Ok(true)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

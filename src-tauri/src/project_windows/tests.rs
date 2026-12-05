@@ -726,6 +726,79 @@ mod running_app {
     }
 
     #[test]
+    fn a_file_is_handed_to_the_window_that_shows_its_project() {
+        use tauri::Listener as _;
+        let scene = Scene::new();
+        let owner = scene.window("project-2");
+        scene.window(MAIN_WINDOW);
+        let heard = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let sink = heard.clone();
+        owner.listen(OPEN_FILE_EVENT, move |event| {
+            sink.lock().unwrap().push(event.payload().to_owned());
+        });
+        registry().settle("project-2", Some("alpha-one".into()));
+
+        assert_eq!(
+            window_open_file(
+                scene.handle().clone(),
+                "alpha-one".into(),
+                "chapters/intro.tex".into(),
+                Some(12)
+            ),
+            Ok(true)
+        );
+        assert_eq!(
+            window_open_file(
+                scene.handle().clone(),
+                "beta-two".into(),
+                "main.tex".into(),
+                None
+            ),
+            Ok(false)
+        );
+        assert!(window_open_file(
+            scene.handle().clone(),
+            "../escape".into(),
+            "main.tex".into(),
+            None
+        )
+        .is_err());
+        wait_until("the owner hears the request", || {
+            !heard.lock().unwrap().is_empty()
+        });
+        assert_eq!(
+            heard.lock().unwrap().as_slice(),
+            [r#"{"projectId":"alpha-one","path":"chapters/intro.tex","line":12}"#]
+        );
+    }
+
+    #[test]
+    fn a_project_open_in_another_window_cannot_be_removed_from_this_one() {
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        let other = scene.window("project-2");
+        let preview = scene.stray("preview");
+        registry().settle("project-2", Some("alpha-one".into()));
+        let refused = Err(crate::app_error::AppError::new("project.open_in_another_window").into());
+        assert_eq!(
+            refuse_if_open_elsewhere(&webview(&main), "alpha-one"),
+            refused
+        );
+        assert_eq!(
+            refuse_if_open_elsewhere(&webview(&preview), "alpha-one"),
+            refused
+        );
+        assert_eq!(
+            refuse_if_open_elsewhere(&webview(&other), "alpha-one"),
+            Ok(())
+        );
+        assert_eq!(
+            refuse_if_open_elsewhere(&webview(&main), "beta-two"),
+            Ok(())
+        );
+    }
+
+    #[test]
     fn a_saved_session_of_several_windows_comes_back_on_launch() {
         let scene = Scene::new();
         let _main = scene.window(MAIN_WINDOW);

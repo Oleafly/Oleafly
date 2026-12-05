@@ -21,7 +21,7 @@ import { useResearchTasksEnabled } from "@/store/research-tasks-flag";
 import { useCollabRail } from "@/components/collab/collab-rail";
 import { useChatRail } from "@/components/collab/chat-rail";
 import { useCommentsRail } from "@/components/collab/comments-rail";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
 import { useTheme } from "@/lib/theme";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
   DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import type { ThemePreference } from "@/lib/theme";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { builtInKey } from "@/lib/built-in-keys";
 
 const ctrlBtn = (active: boolean) =>
   cn(
@@ -54,8 +56,8 @@ const dockBtn = (active: boolean) =>
     active && "bg-primary/10 text-foreground hover:bg-primary/10",
   );
 
-const RAIL_TAB_SHORTCUT: Record<string, string> = {
-  refs: shortcut("Shift-F12"),
+const RAIL_TAB_KEYS: Readonly<Record<string, () => string>> = {
+  refs: () => builtInKey("findReferences"),
 };
 
 const RAIL_DIVIDER_WIDTH = 5;
@@ -114,16 +116,16 @@ function ViewButton({
   const { t } = useTranslation(["shell"]);
   const badge = useRailBadge(tab);
   const Icon = tab.icon;
-  const hotkey = RAIL_TAB_SHORTCUT[tab.id];
-  const label = railTabLabel(tab, ctx);
-  const name = hotkey ? t(($) => $.shell.rail.withShortcut, { label, shortcut: hotkey }) : label;
+  const keys = RAIL_TAB_KEYS[tab.id]?.();
+  const name = railTabLabel(tab, ctx);
   return (
-    <Tooltip label={name} side="bottom" suppressed={dragging !== null}>
+    <Tooltip label={name} keys={keys} side="bottom" suppressed={dragging !== null}>
       <button
         type="button"
         {...drag}
         data-tour={`rail-${tab.id}`}
         aria-label={name}
+        aria-keyshortcuts={ariaKeyShortcuts(keys)}
         aria-current={active ? "page" : undefined}
         onClick={onSelect}
         className={cn("relative", ctrlBtn(active || dragging === tab.id))}
@@ -243,15 +245,14 @@ export function SidebarCollapseToggle() {
   const showTree = useSettingsStore((s) => s.showTree);
   const toggleTree = useSettingsStore((s) => s.toggleTree);
   const sidebarSide = usePaneLayoutStore((s) => paneSide(s.layout, "sidebar"));
-  const shortcut = useShortcutStore((s) => shortcutLabel(s.bindings.toggleSidebar));
-  const label = showTree
-    ? t(($) => $.shell.dock.sidebar.hide, { shortcut })
-    : t(($) => $.shell.dock.sidebar.show, { shortcut });
+  const keys = useShortcutKey("toggleSidebar");
+  const label = showTree ? t(($) => $.shell.dock.sidebar.hide) : t(($) => $.shell.dock.sidebar.show);
   return (
-    <Tooltip label={label} side="bottom">
+    <Tooltip label={label} keys={keys} side="bottom">
       <button
         type="button"
         aria-label={label}
+        aria-keyshortcuts={ariaKeyShortcuts(keys)}
         onClick={toggleTree}
         className={ctrlBtn(false)}
       >
@@ -282,18 +283,13 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const setAssistantOpen = useSettingsStore((s) => s.setAssistantOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
-  const terminalShortcut = useShortcutStore((s) => shortcutLabel(s.bindings.toggleTerminal));
-  const settingsShortcut = useShortcutStore((s) => shortcutLabel(s.bindings.openSettings));
-  const terminalLabel = terminalOpen
-    ? t(($) => $.shell.dock.terminal.hide, { shortcut: terminalShortcut })
-    : t(($) => $.shell.dock.terminal.show, { shortcut: terminalShortcut });
+  const terminalKey = useShortcutKey("toggleTerminal");
+  const settingsKey = useShortcutKey("openSettings");
+  const terminalLabel = terminalOpen ? t(($) => $.shell.dock.terminal.hide) : t(($) => $.shell.dock.terminal.show);
   const assistantLabel = assistantOpen
     ? t(($) => $.shell.dock.assistant.hide)
     : t(($) => $.shell.dock.assistant.show);
-  const settingsLabel = t(($) => $.shell.rail.withShortcut, {
-    label: t(($) => $.shell.dock.settings),
-    shortcut: settingsShortcut,
-  });
+  const settingsLabel = t(($) => $.shell.dock.settings);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Resizing changes which actions this menu owns.
   useEffect(() => setMenuOpen(false), [overflow]);
@@ -301,13 +297,14 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
   return (
     <div className="contents">
       <ToolbarAction name="terminal">
-      <Tooltip label={terminalLabel} side="bottom">
+      <Tooltip label={terminalLabel} keys={terminalKey} side="bottom">
         <Button
           type="button"
           variant="ghost"
           size="icon"
           data-testid="rail-terminal-toggle"
-          aria-label={terminalLabel}
+          aria-label={t(($) => $.shell.regions.terminal)}
+          aria-keyshortcuts={ariaKeyShortcuts(terminalKey)}
           aria-pressed={terminalOpen}
           aria-describedby={showTerminalActivity ? terminalActivityId : undefined}
           onClick={() => setTerminalOpen(!terminalOpen)}
@@ -337,7 +334,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           variant="ghost"
           size="icon"
           data-testid="rail-assistant-toggle"
-          aria-label={assistantLabel}
+          aria-label={t(($) => $.shell.regions.assistant)}
           aria-pressed={assistantOpen}
           onClick={() => setAssistantOpen(!assistantOpen)}
           className={dockBtn(assistantOpen)}
@@ -350,9 +347,10 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
         <ThemeMenu key={hideTheme ? "hidden" : "visible"} triggerClassName={dockBtn(false)} />
       </ToolbarAction>
       <ToolbarAction name="settings" order={TOOLBAR_OVERFLOW.settings} hidden={hideSettings}>
-        <Tooltip label={settingsLabel} side="bottom">
+        <Tooltip label={settingsLabel} keys={settingsKey} side="bottom">
           <Button type="button" variant="ghost" size="icon" className={dockBtn(false)}
-            data-testid={hideSettings ? undefined : "open-settings"} aria-label={t(($) => $.shell.dock.settings)}
+            data-testid={hideSettings ? undefined : "open-settings"} aria-label={settingsLabel}
+            aria-keyshortcuts={ariaKeyShortcuts(settingsKey)}
             aria-describedby={CLOUD_ATTENTION_HINT_ID}
             onClick={() => setSettingsOpen(true)} {...intentProps("settings")}><SettingsIcon className="size-4" /></Button>
         </Tooltip>
@@ -387,7 +385,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent></DropdownMenuPortal>
           </DropdownMenuSub>}
-          {hideSettings && <DropdownMenuItem data-testid="open-settings" onSelect={() => setSettingsOpen(true)}>
+          {hideSettings && <DropdownMenuItem data-testid="open-settings" keys={settingsKey} onSelect={() => setSettingsOpen(true)}>
             <SettingsIcon className="size-4" />{settingsLabel}
           </DropdownMenuItem>}
         </DropdownMenuContent>

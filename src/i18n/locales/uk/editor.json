@@ -131,9 +131,7 @@
     "findReferences": "Знайти посилання",
     "renameSymbol": "Перейменувати символ",
     "bold": "Жирний",
-    "boldWithShortcut": "Жирний ({{shortcut}})",
     "italic": "Курсив",
-    "italicWithShortcut": "Курсив ({{shortcut}})",
     "underline": "Підкреслений",
     "strikethrough": "Закреслений",
     "highlight": "Виділення кольором",
@@ -164,9 +162,9 @@
     "codeBlock": "Блок коду",
     "moreOptions": "Більше параметрів форматування",
     "citeOleafly": "Додати цитування Oleafly до цього файлу",
-    "undo": "Скасувати дію ({{shortcut}})",
-    "redo": "Повторити дію ({{shortcut}})",
-    "find": "Знайти ({{shortcut}})",
+    "undo": "Скасувати дію",
+    "redo": "Повторити дію",
+    "find": "Знайти",
     "goToPdf": "Перейти до PDF (SyncTeX)",
     "goToPdfTypst": "Перейти до PDF",
     "linkUrl": "URL посилання",
@@ -513,39 +511,12 @@
       "codeIntelligence": "Аналітика коду",
       "navigation": "Навігація",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Налаштування",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Скомпілювати знову",
-      "viaCommandPalette": "Через палітру команд",
-      "askAiEditSelection": "Попросити ШІ відредагувати виділене",
-      "bold": "Жирний",
-      "italic": "Курсив",
-      "findAndReplace": "Знайти і замінити",
-      "undo": "Скасувати дію",
-      "redo": "Повторити дію",
-      "triggerAutocomplete": "Викликати автодоповнення",
-      "slashCommandMenu": "Меню вставлення командою зі скісною рискою",
-      "indentOrAccept": "Відступ або прийняти автодоповнення",
-      "goToDefinition": "Перейти до визначення",
-      "findReferences": "Знайти посилання",
-      "renameSymbol": "Перейменувати символ або файл (у всьому проєкті)",
-      "formatDocument": "Форматувати документ Typst",
-      "commandPalette": "Палітра команд",
-      "searchAllDocuments": "Пошук у всіх документах",
-      "goToPdf": "Перейти до PDF (SyncTeX вперед)",
-      "jumpToSource": "Перейти з PDF до коду",
-      "commitAndPush": "Закомітити і надіслати",
-      "openSettings": "Відкрити налаштування",
-      "typstContinueList": "Продовжити список новим пунктом",
-      "typstItemNewLine": "Почати новий рядок усередині пункту списку",
-      "typstRemoveMarker": "Видалити маркер списку перед курсором",
-      "typstIndentItem": "Вкласти пункт списку на рівень глибше",
-      "typstOutdentItem": "Підняти пункт списку на рівень вище",
-      "typstMathPair": "Автозакриття $ для формул, Space робить формулу виносною",
-      "typstWrapSelection": "Обгорнути виділене в жирний, курсив, код або формулу"
+      "typst": "Typst",
+      "view": "Вигляд",
+      "terminal": "Термінал",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -2017,5 +1988,18 @@
     "linesByHand": "{{path}} змінився, поки додавався розділ. Додайте ці рядки до нього вручну.",
     "openChapter": "Відкрити розділ",
     "close": "Закрити"
+  },
+  "a11y": {
+    "editor": "Редактор",
+    "editorLabel": "Редактор: {{file}}",
+    "tabExit": "Tab вставляє відступ. Щоб вийти з редактора клавішею Tab, натисніть Esc, а потім Tab, або комбінацією {{keys}} увімкніть режим, у якому Tab переміщує фокус.",
+    "tabFocusOn": "Tab переміщує фокус",
+    "tabFocusOff": "Tab вставляє відступ",
+    "problem": {
+      "error": "Помилка: {{message}}",
+      "warning": "Попередження: {{message}}",
+      "info": "Інформація: {{message}}",
+      "hint": "Підказка: {{message}}"
+    }
   }
 }

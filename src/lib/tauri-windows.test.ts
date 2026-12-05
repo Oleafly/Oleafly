@@ -10,6 +10,7 @@ import {
   requestAppQuit,
   windowClaimProject,
   windowLead,
+  windowOpenFile,
   windowOpenNew,
   windowSettleProject,
   windowTakeLaunch,
@@ -38,6 +39,12 @@ describe("window commands", () => {
       ["window_open_new", { projectId: null, request: "token-1", session: 7 }],
       ["window_open_new", { projectId: null, request: "token-2", session: null }],
     ]);
+  });
+
+  it("asks the window that shows a project to open one of its files", async () => {
+    invoke.mockResolvedValue(true);
+    await expect(windowOpenFile("thesis", "chapters/intro.tex", 12)).resolves.toBe(true);
+    expect(invoke).toHaveBeenCalledWith("window_open_file", { projectId: "thesis", path: "chapters/intro.tex", line: 12 });
   });
 
   it("reads what a new window was opened for", async () => {

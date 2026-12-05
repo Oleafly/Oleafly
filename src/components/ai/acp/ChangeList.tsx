@@ -42,7 +42,7 @@ function ChangeRow({
           aria-controls={panelId}
           aria-describedby={pathId}
           onClick={onToggle}
-          className="shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+          className="shrink-0 rounded px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {open ? t(($) => $.ai.acp.permission.diff.hideChange) : t(($) => $.ai.acp.permission.diff.showChange)}
         </button>

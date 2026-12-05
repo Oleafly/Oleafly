@@ -128,7 +128,7 @@ test("importing into a project with no bibliography refreshes the tree and the C
     20_000,
   );
 
-  await openRailTab(tauriPage, "References & citations (Shift-F12)");
+  await openRailTab(tauriPage, "References & citations");
   await waitLong(
     tauriPage,
     `!!document.querySelector('[aria-label^="Citations, "]')`,

@@ -8,6 +8,7 @@
     "folder_unavailable": "Không thể dành riêng thư mục dự án mới.",
     "not_found": "Dự án này không còn trong thư viện của bạn.",
     "not_recyclable": "Không thể chuyển dự án này vào Thùng rác.",
+    "open_in_another_window": "Dự án này đang mở trong một cửa sổ Oleafly khác. Hãy đóng nó ở đó trước rồi thử lại.",
     "linked_missing": "Oleafly không tìm thấy thư mục {{folder}}. Có thể nó đã bị di chuyển hoặc xoá, hoặc nằm trên ổ đĩa chưa kết nối.",
     "linked_replaced": "Thư mục {{folder}} không phải thư mục Oleafly đã mở trước đó. Hãy mở lại để tiếp tục.",
     "linked_permission_denied": "Oleafly không có quyền mở thư mục {{folder}}.",

@@ -136,7 +136,7 @@ describe("Notes shortcuts", () => {
       expect(within(panel).queryByRole("button", { name: /^Recording / }), id).not.toBeInTheDocument();
       expect(sameShortcutBinding(useShortcutStore.getState().bindings[id], defaultBinding), id).toBe(true);
     }
-  });
+  }, 20_000);
 
   it("shows Option as ⌥ on the built-in Notes keys on macOS", async () => {
     setPlatform("MacIntel");

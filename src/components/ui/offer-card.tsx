@@ -75,7 +75,7 @@ export function OfferCard({
         aria-label={t(($) => $.common.actions.close)}
         disabled={busy}
         onClick={onClose}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground disabled:opacity-50"
+        className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50"
       >
         <X aria-hidden className="size-3.5" />
       </button>

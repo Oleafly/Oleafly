@@ -32,6 +32,7 @@ export interface CommandContribution {
   label: Message;
   icon?: (ctx: AppContext) => ReactNode;
   hint?: Message;
+  keys?: Message;
   keywords?: Message;
   slash?: readonly string[];
   when?: (ctx: AppContext) => boolean;
@@ -146,6 +147,10 @@ export function commandGroup(c: CommandContribution, ctx: AppContext): string | 
 
 export function commandHint(c: CommandContribution, ctx: AppContext): string | undefined {
   return c.hint === undefined ? undefined : resolveMessage(c.hint, ctx);
+}
+
+export function commandKeys(c: CommandContribution, ctx: AppContext): string | undefined {
+  return c.keys === undefined ? undefined : resolveMessage(c.keys, ctx) || undefined;
 }
 
 export function commandKeywords(c: CommandContribution, ctx: AppContext): string {

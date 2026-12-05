@@ -23,9 +23,9 @@ import {
 import { PackCollage } from "./pack-images";
 
 const OUTLINE_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:border-ring focus-visible:bg-accent disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:border-ring focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
 const PRIMARY_BUTTON =
-  "inline-flex min-w-24 items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:bg-primary/85 disabled:opacity-60";
+  "inline-flex min-w-24 items-center justify-center gap-1.5 rounded-md border-2 border-transparent bg-primary px-2 py-1 text-xs text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:border-primary-foreground disabled:opacity-60";
 
 export { OUTLINE_BUTTON, PRIMARY_BUTTON };
 
@@ -158,7 +158,7 @@ export function PackList({
             aria-label={t(($) => $.settings.downloads.packs.refresh)}
             onClick={() => void refreshPackCatalogInBackground(true)}
             disabled={refreshing}
-            className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent disabled:opacity-60"
+            className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-60"
           >
             <RefreshCw className={cn("size-3.5", refreshing && "animate-spin motion-reduce:animate-none")} />
           </button>

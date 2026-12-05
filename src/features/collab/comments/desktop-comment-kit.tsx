@@ -84,7 +84,6 @@ export function useCommentComposerLabels(): CommentComposerLabels {
       hereNow: t(($) => $.collab.comments.hereNow),
       cancel: t(($) => $.common.actions.cancel),
       sending: t(($) => $.collab.comments.sending),
-      enter: t(($) => $.shell.keys.enter),
       notSent: t(($) => $.collab.comments.notSentShort),
       retry: t(($) => $.common.actions.retry),
       format: {

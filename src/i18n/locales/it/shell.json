@@ -471,7 +471,7 @@
     },
     "options": "Opzioni di compilazione",
     "recompile": "Ricompila",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Ferma la compilazione",
     "syntax": {
       "check": "Controlla la sintassi prima di compilare",
@@ -560,12 +560,12 @@
     },
     "settings": "Impostazioni",
     "sidebar": {
-      "hide": "Nascondi la barra laterale ({{shortcut}})",
-      "show": "Mostra la barra laterale ({{shortcut}})"
+      "hide": "Nascondi la barra laterale",
+      "show": "Mostra la barra laterale"
     },
     "terminal": {
-      "hide": "Nascondi il terminale ({{shortcut}})",
-      "show": "Mostra il terminale ({{shortcut}})"
+      "hide": "Nascondi il terminale",
+      "show": "Mostra il terminale"
     }
   },
   "enginePicker": {
@@ -758,8 +758,23 @@
     "scansGoTo": "Le scansioni vengono inviate a {{provider}}"
   },
   "keys": {
-    "enter": "Enter",
-    "esc": "esc"
+    "enter": "Invio",
+    "ctrl": "Ctrl",
+    "shift": "Maiusc",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spazio",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Canc",
+    "insert": "Ins",
+    "home": "Home",
+    "end": "Fine",
+    "pageUp": "PgSu",
+    "pageDown": "PgGiù",
+    "click": "Clic"
   },
   "mcpActivity": {
     "clearLog": "Svuota il log",
@@ -908,7 +923,6 @@
     "research": "Area di lavoro per la ricerca",
     "search": "Cerca nel progetto",
     "sourceControl": "Controllo del codice",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Note",
     "more": "Altre viste"
   },
@@ -1086,7 +1100,7 @@
         "saveFailed": "Impossibile salvare l'impostazione di PhiTeX. Riprova."
       },
       "pdfReview": {
-        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Disattivato per impostazione predefinita finché è in beta.",
+        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Nell'elenco Rivedi dell'assistente puoi anche annullare o ripetere una singola modifica in un file. Disattivato per impostazione predefinita finché è in beta.",
         "label": "Revisione del PDF"
       },
       "researchTasks": {
@@ -1873,5 +1887,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Barra laterale",
+    "editor": "Editor",
+    "preview": "Anteprima PDF",
+    "terminal": "Terminale",
+    "assistant": "Assistente AI",
+    "notifications": "Notifiche"
   }
 }

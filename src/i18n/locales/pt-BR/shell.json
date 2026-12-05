@@ -471,7 +471,7 @@
     },
     "options": "Opções de compilação",
     "recompile": "Compilar de novo",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Parar a compilação",
     "syntax": {
       "check": "Verificar a sintaxe antes de compilar",
@@ -560,12 +560,12 @@
     },
     "settings": "Configurações",
     "sidebar": {
-      "hide": "Ocultar a barra lateral ({{shortcut}})",
-      "show": "Mostrar a barra lateral ({{shortcut}})"
+      "hide": "Ocultar a barra lateral",
+      "show": "Mostrar a barra lateral"
     },
     "terminal": {
-      "hide": "Ocultar o terminal ({{shortcut}})",
-      "show": "Mostrar o terminal ({{shortcut}})"
+      "hide": "Ocultar o terminal",
+      "show": "Mostrar o terminal"
     }
   },
   "enginePicker": {
@@ -759,7 +759,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Espaço",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Clique"
   },
   "mcpActivity": {
     "clearLog": "Limpar o log",
@@ -908,7 +923,6 @@
     "research": "Espaço de pesquisa",
     "search": "Buscar no projeto",
     "sourceControl": "Controle de versão",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notas",
     "more": "Mais visualizações"
   },
@@ -1086,7 +1100,7 @@
         "saveFailed": "Não foi possível salvar o interruptor do PhiTeX. Tente de novo."
       },
       "pdfReview": {
-        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Desativado por padrão enquanto estiver em beta.",
+        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Na lista Revisar do assistente, você também pode desfazer ou refazer uma única alteração dentro de um arquivo. Desativado por padrão enquanto estiver em beta.",
         "label": "Revisão do PDF"
       },
       "researchTasks": {
@@ -1873,5 +1887,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Barra lateral",
+    "editor": "Editor",
+    "preview": "Visualização do PDF",
+    "terminal": "Terminal",
+    "assistant": "Assistente de IA",
+    "notifications": "Notificações"
   }
 }

@@ -471,7 +471,7 @@
     },
     "options": "Opțiuni de compilare",
     "recompile": "Recompilează",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Oprește compilarea",
     "syntax": {
       "check": "Verifică sintaxa înainte de compilare",
@@ -560,12 +560,12 @@
     },
     "settings": "Setări",
     "sidebar": {
-      "hide": "Ascunde bara laterală ({{shortcut}})",
-      "show": "Arată bara laterală ({{shortcut}})"
+      "hide": "Ascunde bara laterală",
+      "show": "Arată bara laterală"
     },
     "terminal": {
-      "hide": "Ascunde terminalul ({{shortcut}})",
-      "show": "Arată terminalul ({{shortcut}})"
+      "hide": "Ascunde terminalul",
+      "show": "Arată terminalul"
     }
   },
   "enginePicker": {
@@ -759,7 +759,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spațiu",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Clic"
   },
   "mcpActivity": {
     "clearLog": "Golește jurnalul",
@@ -908,7 +923,6 @@
     "research": "Spațiu de cercetare",
     "search": "Caută în proiect",
     "sourceControl": "Control al versiunilor",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notițe",
     "more": "Mai multe vizualizări"
   },
@@ -1086,7 +1100,7 @@
         "saveFailed": "Comutatorul PhiTeX nu a putut fi salvat. Încearcă din nou."
       },
       "pdfReview": {
-        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. Dezactivat implicit cât timp funcția este în beta.",
+        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. În lista Verifică a asistentului puteți, de asemenea, să anulați sau să refaceți o singură modificare dintr-un fișier. Dezactivat implicit cât timp funcția este în beta.",
         "label": "Revizuirea PDF-ului"
       },
       "researchTasks": {
@@ -1873,5 +1887,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Bară laterală",
+    "editor": "Editor",
+    "preview": "Previzualizare PDF",
+    "terminal": "Terminal",
+    "assistant": "Asistentul AI",
+    "notifications": "Notificări"
   }
 }

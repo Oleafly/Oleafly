@@ -40,8 +40,8 @@ import {
 import "./notes.css";
 
 const DRAFT_KEY = "oleafly.notes.quickCapture.draft";
-const SAVE_KEYS = "⌘↵";
-const TODAY_KEYS = "⌘⇧↵";
+const SAVE_KEYS = "Mod-Enter";
+const TODAY_KEYS = "Mod-Shift-Enter";
 const LAYERS = '[role="menu"], [role="dialog"], [role="listbox"], [data-radix-popper-content-wrapper]';
 const HOVER_ONLY =
   "pointer-events-none opacity-0 transition-opacity duration-150 motion-reduce:transition-none group-data-[hovered]/capture:pointer-events-auto group-data-[hovered]/capture:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 has-[[data-state=open]]:pointer-events-auto has-[[data-state=open]]:opacity-100";

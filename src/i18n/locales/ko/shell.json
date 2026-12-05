@@ -469,7 +469,7 @@
     },
     "options": "컴파일 옵션",
     "recompile": "다시 컴파일",
-    "runTooltip": "{{action}} {{engine}}({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "컴파일 중지",
     "syntax": {
       "check": "컴파일 전에 구문 검사",
@@ -558,12 +558,12 @@
     },
     "settings": "설정",
     "sidebar": {
-      "hide": "사이드바 숨기기({{shortcut}})",
-      "show": "사이드바 표시({{shortcut}})"
+      "hide": "사이드바 숨기기",
+      "show": "사이드바 표시"
     },
     "terminal": {
-      "hide": "터미널 숨기기({{shortcut}})",
-      "show": "터미널 표시({{shortcut}})"
+      "hide": "터미널 숨기기",
+      "show": "터미널 표시"
     }
   },
   "enginePicker": {
@@ -755,7 +755,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "클릭"
   },
   "mcpActivity": {
     "clearLog": "로그 지우기",
@@ -902,7 +917,6 @@
     "research": "연구 작업 공간",
     "search": "프로젝트 검색",
     "sourceControl": "소스 관리",
-    "withShortcut": "{{label}}({{shortcut}})",
     "notes": "노트",
     "more": "더 많은 보기"
   },
@@ -1058,7 +1072,7 @@
         "saveFailed": "PhiTeX 스위치를 저장하지 못했습니다. 다시 시도하세요."
       },
       "pdfReview": {
-        "description": "컴파일된 PDF에 주석을 답니다. 텍스트를 선택하거나 수식이나 그림 주위로 상자를 그린 뒤 의견을 적으세요. 주석은 가리키는 소스 줄과 함께 어시스턴트에게 보낼 수 있습니다. 주석은 이 컴퓨터에만 저장됩니다. 아직 베타라서 기본적으로 꺼져 있습니다.",
+        "description": "컴파일된 PDF에 주석을 답니다. 텍스트를 선택하거나 수식이나 그림 주위로 상자를 그린 뒤 의견을 적으세요. 주석은 가리키는 소스 줄과 함께 어시스턴트에게 보낼 수 있습니다. 주석은 이 컴퓨터에만 저장됩니다. 어시스턴트의 검토 목록에서는 파일 안의 변경 사항을 하나씩 실행 취소하거나 다시 실행할 수도 있습니다. 아직 베타라서 기본적으로 꺼져 있습니다.",
         "label": "PDF 검토"
       },
       "researchTasks": {
@@ -1801,5 +1815,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "사이드바",
+    "editor": "편집기",
+    "preview": "PDF 미리보기",
+    "terminal": "터미널",
+    "assistant": "AI 어시스턴트",
+    "notifications": "알림"
   }
 }

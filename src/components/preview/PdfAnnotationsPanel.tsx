@@ -71,7 +71,7 @@ function AnnotationText({
         type="button"
         className={cn(
           "min-w-0 rounded-sm px-1 py-0.5 text-left",
-          added ? ADDED : "-mx-1 w-[calc(100%+0.5rem)] hover:bg-accent focus-visible:bg-accent",
+          added ? ADDED : "-mx-1 w-[calc(100%+0.5rem)] hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
           !item.comment && "italic text-muted-foreground",
         )}
         onClick={onEdit}
@@ -260,7 +260,7 @@ function AnnotationRow({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-baseline gap-2 rounded-sm text-left focus-visible:bg-accent"
+            className="flex min-w-0 flex-1 items-baseline gap-2 rounded-sm text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
             onClick={onShow}
           >
             <span className={cn("shrink-0 font-medium", !resolved && "text-foreground")}>

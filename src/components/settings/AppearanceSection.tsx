@@ -1645,7 +1645,7 @@ function FileManagementTab() {
           aria-controls={hiddenFilesOpen ? "hidden-files-panel" : undefined}
           data-testid="hidden-files-toggle"
           onClick={() => setHiddenFilesOpen((open) => !open)}
-          className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-accent/40 focus-visible:bg-accent/60"
+          className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-accent/40 focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <span className="min-w-0 flex-1">
             <span id="hidden-files-heading" className="block text-sm font-medium">

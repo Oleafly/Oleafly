@@ -27,7 +27,7 @@ export function BreadcrumbLink({ asChild = false, className, ...props }: Readonl
     <Element
       data-slot="breadcrumb-link"
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
+        "inline-flex min-w-0 items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
         className,
       )}
       {...props}

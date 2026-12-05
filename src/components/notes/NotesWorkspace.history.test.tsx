@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
-import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import type { NoteDocument as NoteDocumentComponent } from "./NoteDocument";
 import type { NotesHome as NotesHomeComponent } from "./NotesHome";
 import type { NotesLibrary as NotesLibraryComponent } from "./NotesLibrary";
@@ -151,9 +150,10 @@ describe("NotesWorkspace back and forward", () => {
     renderWorkspace();
     await walk(user);
     fireEvent.mouseEnter(back().parentElement as HTMLElement);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      enShell.rail.withShortcut.replace("{{label}}", copy.back).replace("{{shortcut}}", "Alt+←"),
-    );
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent(copy.back);
+    expect(tooltip).toHaveTextContent("Alt←");
+    expect(back()).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowLeft");
   });
 
   it("walks back and forward through the places opened in one tab and brings back the note's scroll", async () => {

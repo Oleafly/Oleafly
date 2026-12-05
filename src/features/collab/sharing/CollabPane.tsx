@@ -182,7 +182,7 @@ function PersonRow({
           aria-label={goTo}
           aria-describedby={describedBy}
           onClick={() => void goToPerson(accountId)}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-accent focus-visible:bg-accent"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {content}
         </button>

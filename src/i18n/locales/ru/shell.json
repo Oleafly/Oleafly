@@ -472,7 +472,7 @@
     },
     "options": "Параметры компиляции",
     "recompile": "Скомпилировать заново",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Остановить компиляцию",
     "syntax": {
       "check": "Проверять синтаксис перед компиляцией",
@@ -561,12 +561,12 @@
     },
     "settings": "Настройки",
     "sidebar": {
-      "hide": "Скрыть боковую панель ({{shortcut}})",
-      "show": "Показать боковую панель ({{shortcut}})"
+      "hide": "Скрыть боковую панель",
+      "show": "Показать боковую панель"
     },
     "terminal": {
-      "hide": "Скрыть терминал ({{shortcut}})",
-      "show": "Показать терминал ({{shortcut}})"
+      "hide": "Скрыть терминал",
+      "show": "Показать терминал"
     }
   },
   "enginePicker": {
@@ -761,7 +761,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Пробел",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Щелчок"
   },
   "mcpActivity": {
     "clearLog": "Очистить журнал",
@@ -911,7 +926,6 @@
     "research": "Исследовательская область",
     "search": "Поиск по проекту",
     "sourceControl": "Контроль версий",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Заметки",
     "more": "Другие представления"
   },
@@ -1100,7 +1114,7 @@
         "saveFailed": "Не удалось сохранить переключатель PhiTeX. Попробуйте снова."
       },
       "pdfReview": {
-        "description": "Аннотируйте скомпилированный PDF: выделите текст или обведите рамкой формулу или рисунок и напишите комментарий. Отправьте аннотации ассистенту вместе со строками исходника, на которые они указывают. Аннотации хранятся на этом компьютере. По умолчанию выключено, пока функция в бета-версии.",
+        "description": "Аннотируйте скомпилированный PDF: выделите текст или обведите рамкой формулу или рисунок и напишите комментарий. Отправьте аннотации ассистенту вместе со строками исходника, на которые они указывают. Аннотации хранятся на этом компьютере. В списке «Проверить» у ассистента можно также отменить или повторить одно изменение внутри файла. По умолчанию выключено, пока функция в бета-версии.",
         "label": "Проверка PDF"
       },
       "researchTasks": {
@@ -1909,5 +1923,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Боковая панель",
+    "editor": "Редактор",
+    "preview": "Просмотр PDF",
+    "terminal": "Терминал",
+    "assistant": "ИИ-ассистент",
+    "notifications": "Уведомления"
   }
 }

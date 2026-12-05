@@ -61,7 +61,7 @@ describe("VersioningModal", () => {
 
     expect(screen.getByRole("button", { name: "Close versioning" })).toBeDisabled();
     await user.keyboard("{Escape}");
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Dismiss versioning" }));
+    fireEvent.mouseDown(screen.getByLabelText("Dismiss versioning", { selector: "button[aria-hidden]" }));
     expect(useSettingsStore.getState().versioningOpen).toBe(true);
 
     act(() => busyControl.report?.(false));
@@ -81,7 +81,7 @@ describe("VersioningModal", () => {
     act(() => useSettingsStore.getState().openVersioning());
     expect(screen.getByTestId("checkpoints-panel")).toBeInTheDocument();
 
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Dismiss versioning" }));
+    fireEvent.mouseDown(screen.getByLabelText("Dismiss versioning", { selector: "button[aria-hidden]" }));
     expect(useSettingsStore.getState().versioningOpen).toBe(false);
   });
 });

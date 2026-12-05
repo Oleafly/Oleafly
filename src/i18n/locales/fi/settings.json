@@ -2593,6 +2593,14 @@
         "description": "Näytä avoin tai valittu tiedosto Finderissa, Resurssienhallinnassa tai tiedostonhallinnassa.",
         "label": "Näytä tiedostonhallinnassa"
       },
+      "focusNextPart": {
+        "label": "Siirry seuraavaan alueeseen",
+        "description": "Siirrä näppäimistön kohdistus ikkunan seuraavaan alueeseen: sivupalkkiin, editoriin, PDF:ään, avustajaan tai päätteeseen. Toimii myös päätteessä."
+      },
+      "focusPreviousPart": {
+        "label": "Siirry edelliseen alueeseen",
+        "description": "Siirrä näppäimistön kohdistus ikkunan edelliseen alueeseen."
+      },
       "notesQuickSwitcher": {
         "description": "Etsi muistiinpano nimen perusteella ja avaa se.",
         "label": "Muistiinpanot: siirry muistiinpanoon"
@@ -2660,7 +2668,9 @@
       "prompt": "Paina uutta näppäinyhdistelmää",
       "recordAriaLabel": "Tallennetaan toimintoa {{action}}. Paina pikanäppäintä.",
       "recording": "Tallennetaan",
-      "resetAriaLabel": "Palauta {{action}}"
+      "resetAriaLabel": "Palauta {{action}}",
+      "recorded": "{{action}}: pikanäppäin on nyt {{shortcut}}",
+      "resetDone": "{{action}}: pikanäppäin on taas {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2703,7 +2713,61 @@
         "noteRedo": "Tee uudelleen",
         "noteInsertMenu": "Avaa lisäysvalikko rivin alussa",
         "noteLinkMenu": "Linkitä muistiinpanoon",
-        "noteTag": "Lisää tunniste"
+        "noteTag": "Lisää tunniste",
+        "typstContinueList": "Jatka luetteloa uudella kohdalla",
+        "typstItemNewLine": "Aloita uusi rivi luettelokohdan sisällä",
+        "typstRemoveMarker": "Poista luettelomerkki kohdistimen edestä",
+        "typstIndentItem": "Sisennä luettelokohtaa yksi taso syvemmälle",
+        "typstOutdentItem": "Siirrä luettelokohtaa yksi taso ylemmäs",
+        "typstMathPair": "Sulje $-matematiikka automaattisesti, välilyönti muuttaa sen erilliseksi kaavaksi",
+        "typstWrapSelection": "Ympäröi valinta lihavoinnilla, korostuksella, raakatekstillä tai matematiikalla",
+        "formatTypstDocument": "Muotoile Typst-dokumentti",
+        "cut": "Leikkaa",
+        "copy": "Kopioi",
+        "paste": "Liitä",
+        "selectAll": "Valitse kaikki",
+        "addComment": "Lisää kommentti",
+        "findNext": "Etsi seuraava",
+        "findPrevious": "Etsi edellinen",
+        "moveLineUp": "Siirrä riviä ylös",
+        "moveLineDown": "Siirrä riviä alas",
+        "copyLineUp": "Kopioi rivi yläpuolelle",
+        "copyLineDown": "Kopioi rivi alapuolelle",
+        "selectAllMatches": "Valitse kaikki valinnan esiintymät",
+        "insertBlankLine": "Lisää rivi alapuolelle",
+        "selectLine": "Valitse rivi",
+        "indentLess": "Vähennä rivin sisennystä",
+        "indentMore": "Sisennä rivi",
+        "reindentSelection": "Sisennä valitut rivit uudelleen",
+        "jumpToMatchingBracket": "Siirry vastaavaan sulkeeseen",
+        "toggleBlockComment": "Lisää tai poista lohkokommentti",
+        "toggleTabFocusMode": "Anna sarkaimen siirtää kohdistus pois editorista",
+        "foldRegion": "Kutista",
+        "unfoldRegion": "Laajenna",
+        "foldAll": "Kutista kaikki",
+        "unfoldAll": "Laajenna kaikki",
+        "undoSelection": "Kumoa viimeisin kohdistimen muutos",
+        "redoSelection": "Tee viimeisin kohdistimen muutos uudelleen",
+        "nextDiagnostic": "Siirry seuraavaan ongelmaan",
+        "previousDiagnostic": "Siirry edelliseen ongelmaan",
+        "closeEnvironment": "Sulje avoin LaTeX-ympäristö",
+        "surroundEnvironment": "Ympäröi valinta ympäristöllä",
+        "latexContinueItem": "Jatka luetteloa tai sulje ympäristö",
+        "latexPlainNewline": "Uusi rivi ilman luettelon kohtaa",
+        "latexRemoveItem": "Poista luettelomerkki tai tyhjä $-pari",
+        "saveAndFormatTypst": "Tallenna ja muotoile Typst-dokumentti",
+        "pdfFind": "Etsi PDF:stä",
+        "pdfRotate": "Kierrä sivuja",
+        "expandSelection": "Laajenna valintaa",
+        "changeAllOccurrences": "Muuta kaikki esiintymät",
+        "findWithSelection": "Etsi valittua tekstiä",
+        "findSelectionNext": "Etsi valinnan seuraava osuma",
+        "findSelectionPrevious": "Etsi valinnan edellinen osuma",
+        "openReplace": "Etsi ja korvaa, korvauskenttä auki",
+        "wordPartLeft": "Siirry sanan edelliseen osaan",
+        "wordPartRight": "Siirry sanan seuraavaan osaan",
+        "toggleWordWrap": "Rivitys päälle tai pois",
+        "saveFile": "Tallenna tiedosto"
       },
       "managed": "Editorin hallitsema"
     },
@@ -2756,7 +2820,8 @@
         "toggleComment": "Kommentoi tai poista kommentointi",
         "uppercase": "Isot kirjaimet"
       },
-      "unbound": "Ei asetettu"
+      "unbound": "Ei asetettu",
+      "cleared": "{{action}}: nyt ilman näppäintä"
     },
     "quickCapture": {
       "label": "Pikakirjaus mistä tahansa",

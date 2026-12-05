@@ -184,11 +184,7 @@ describe("Library states", () => {
     const openFolder = screen.getByRole("button", { name: enLibrary.home.openFolder });
     const importProject = screen.getByTestId("import-project-button");
     for (const button of [openFolder, importProject]) {
-      expect(button).toHaveClass(
-        "focus-visible:bg-accent",
-        "dark:focus-visible:bg-accent/60",
-        "focus-visible:text-foreground",
-      );
+      expect(button).toHaveClass("focus-visible:bg-focus", "focus-visible:text-focus-foreground");
     }
   });
 
@@ -504,11 +500,7 @@ describe("Library project dialogs", () => {
     await screen.findByPlaceholderText(
       enLibrary.projects.forkDialog.namePlaceholder,
     );
-    fireEvent.mouseDown(
-      screen.getByRole("button", {
-        name: enLibrary.projects.forkDialog.close,
-      }),
-    );
+    fireEvent.mouseDown(screen.getByLabelText(enLibrary.projects.forkDialog.close, { selector: "button[aria-hidden]" }));
     await waitFor(() =>
       expect(
         screen.queryByPlaceholderText(

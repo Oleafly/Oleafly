@@ -470,7 +470,7 @@
     },
     "options": "Kompileringsalternativ",
     "recompile": "Kompilera om",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stoppa kompileringen",
     "syntax": {
       "check": "Kontrollera syntaxen före kompilering",
@@ -559,12 +559,12 @@
     },
     "settings": "Inställningar",
     "sidebar": {
-      "hide": "Dölj sidofältet ({{shortcut}})",
-      "show": "Visa sidofältet ({{shortcut}})"
+      "hide": "Dölj sidofältet",
+      "show": "Visa sidofältet"
     },
     "terminal": {
-      "hide": "Dölj terminalen ({{shortcut}})",
-      "show": "Visa terminalen ({{shortcut}})"
+      "hide": "Dölj terminalen",
+      "show": "Visa terminalen"
     }
   },
   "enginePicker": {
@@ -757,7 +757,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Skift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Mellanslag",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klick"
   },
   "mcpActivity": {
     "clearLog": "Rensa loggen",
@@ -905,7 +920,6 @@
     "research": "Forskningsyta",
     "search": "Sök i projektet",
     "sourceControl": "Versionshantering",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Anteckningar",
     "more": "Fler vyer"
   },
@@ -1072,7 +1086,7 @@
         "saveFailed": "Reglaget för PhiTeX kunde inte sparas. Försök igen."
       },
       "pdfReview": {
-        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. Avstängt som standard så länge funktionen är i beta.",
+        "description": "Kommentera den kompilerade PDF:en: markera text, eller dra en ruta runt en ekvation eller figur, och skriv en kommentar. Skicka kommentarerna till assistenten tillsammans med källraderna de pekar på. Kommentarerna stannar på den här datorn. I assistentens Granska-lista kan du också ångra eller göra om en enskild ändring i en fil. Avstängt som standard så länge funktionen är i beta.",
         "label": "PDF-granskning"
       },
       "researchTasks": {
@@ -1837,5 +1851,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidofält",
+    "editor": "Redigerare",
+    "preview": "PDF-förhandsvisning",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Aviseringar"
   }
 }

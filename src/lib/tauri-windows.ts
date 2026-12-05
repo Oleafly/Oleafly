@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { PendingOpenRequest } from "@oleafly/backend-port";
 
 export const LEAD_WINDOW_EVENT = "window:lead";
+export const OPEN_FILE_EVENT = "window:open-file";
 
 export type WindowLaunch =
   | { kind: "project"; projectId: string }
@@ -26,6 +27,15 @@ export const windowSettleProject = (projectId: string | null) =>
 export const windowTakeLaunch = () => invoke<WindowLaunch | null>("window_take_launch");
 
 export const windowLead = () => invoke<string | null>("window_lead");
+
+export interface ForwardedFile {
+  projectId: string;
+  path: string;
+  line: number;
+}
+
+export const windowOpenFile = (projectId: string, path: string, line: number) =>
+  invoke<boolean>("window_open_file", { projectId, path, line });
 
 export const windowOpenNew = (
   target: { projectId: string } | { request: string; session: number | null } | null = null,

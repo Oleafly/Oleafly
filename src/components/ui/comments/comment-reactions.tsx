@@ -134,7 +134,7 @@ function ReactionPicker({
               type="button"
               aria-label={labels.reactWith(emoji)}
               onClick={() => pick(emoji)}
-              className="flex size-8 items-center justify-center rounded-full text-base transition-colors hover:bg-accent focus-visible:bg-accent"
+              className="flex size-8 items-center justify-center rounded-full text-base transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               {emoji}
             </button>
@@ -249,7 +249,7 @@ export function ReactionPills({ state }: Readonly<{ state: ReactionState }>) {
             aria-pressed={mine}
             aria-label={whoReacted(kit, reaction)}
             onClick={() => toggle(reaction.emoji, !mine)}
-            className={cn(pill, mine ? "hover:bg-primary/15 focus-visible:bg-primary/20" : "hover:bg-accent focus-visible:bg-accent")}
+            className={cn(pill, mine ? "hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground" : "hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground")}
           >
             {content}
           </button>

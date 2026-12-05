@@ -8,6 +8,7 @@
     "folder_unavailable": "Could not reserve a new project folder.",
     "not_found": "This project is no longer in your library.",
     "not_recyclable": "This project can't be moved to the Recycle Bin.",
+    "open_in_another_window": "This project is open in another Oleafly window. Close it there first, then try again.",
     "linked_missing": "Oleafly can't find the folder {{folder}}. It might have been moved or deleted, or it's on a drive that isn't connected.",
     "linked_replaced": "The folder {{folder}} isn't the one Oleafly opened before. Open it again to continue.",
     "linked_permission_denied": "Oleafly doesn't have permission to open the folder {{folder}}.",

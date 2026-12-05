@@ -1,16 +1,20 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import type { TFunction } from "i18next";
 import { ChevronRight, FileDiff, GitCommitHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import { type DiffChangeControl, editorPositions, useChangeControls } from "@/components/editor/diff/change-controls";
 import { i18n } from "@/i18n";
-import type { TurnChange, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
+import type { TurnChange, TurnFilePreview, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
 import { describeError } from "@/lib/app-error";
 import { cn } from "@/lib/utils";
 import type { ChatTurnChanges } from "@/store/chats";
+import { useSettingsStore } from "@/store/settings";
 import { DiffPreview } from "./DiffPreview";
 import {
+  changeKey,
   turnReviewFor,
   useTurnReviewStore,
   type TurnAction,
@@ -38,17 +42,29 @@ function changeKindText(change: TurnChange["change"]): string {
   return i18n.t(($) => $.ai.turnChanges.kind.modified);
 }
 
+function doneText(outcome: TurnOutcome): string {
+  const count = outcome.done;
+  if (outcome.scope === "changes") {
+    return outcome.action === "undo"
+      ? i18n.t(($) => $.ai.turnChanges.undidChanges, { count })
+      : i18n.t(($) => $.ai.turnChanges.redidChanges, { count });
+  }
+  return outcome.action === "undo"
+    ? i18n.t(($) => $.ai.turnChanges.undid, { count })
+    : i18n.t(($) => $.ai.turnChanges.redid, { count });
+}
+
 function outcomeText(outcome: TurnOutcome | null): string {
   if (!outcome || outcome.failed) return "";
   const parts: string[] = [];
-  if (outcome.done > 0) {
+  if (outcome.done > 0) parts.push(doneText(outcome));
+  if (outcome.edited) {
     parts.push(
-      outcome.action === "undo"
-        ? i18n.t(($) => $.ai.turnChanges.undid, { count: outcome.done })
-        : i18n.t(($) => $.ai.turnChanges.redid, { count: outcome.done }),
+      outcome.scope === "changes"
+        ? i18n.t(($) => $.ai.turnChanges.changeSkippedEdited)
+        : i18n.t(($) => $.ai.turnChanges.skippedEdited),
     );
   }
-  if (outcome.edited) parts.push(i18n.t(($) => $.ai.turnChanges.skippedEdited));
   if (outcome.failedWrites) parts.push(i18n.t(($) => $.ai.turnChanges.skippedFailed));
   return parts.join(" ");
 }
@@ -88,7 +104,7 @@ function headerActionFor(
   const eligible = source.filter(
     (file) => !file.alsoEditedHere && !committed[file.path] && stateOf(file) !== "edited",
   );
-  const toUndo = eligible.filter((file) => stateOf(file) === "applied");
+  const toUndo = eligible.filter((file) => stateOf(file) === "applied" || stateOf(file) === "partial");
   const toRedo = eligible.filter((file) => stateOf(file) === "undone");
   const anyCommitted = Object.keys(committed).length > 0;
   if (changes.moreFiles > 0 && !anyCommitted) {
@@ -112,9 +128,80 @@ function headerActionFor(
   return null;
 }
 
-function PreviewBody({ file, review }: Readonly<{ file: TurnChange; review: TurnReview }>) {
+function changeControlsFor(
+  t: TFunction<["common", "ai"]>,
+  preview: TurnFilePreview,
+  review: TurnReview,
+  busy: boolean,
+  run: (action: TurnAction, id: string) => void,
+): DiffChangeControl[] {
+  const inA = editorPositions(preview.before ?? "");
+  const inB = editorPositions(preview.after ?? "");
+  return preview.units.map((unit, position) => {
+    const pendingHere = review.pending === changeKey(preview.index, unit.id);
+    const where = { number: position + 1, line: unit.line, path: preview.path };
+    const control = {
+      fromA: inA(unit.fromA),
+      toA: inA(unit.toA),
+      fromB: inB(unit.fromB),
+      toB: inB(unit.toB),
+      muted: unit.state === "undone",
+      disabled: busy || (review.pending !== null && !pendingHere),
+      busy: pendingHere,
+      title: busy ? t(($) => $.ai.turnChanges.waitForRun) : undefined,
+    };
+    if (unit.state === "edited") {
+      return {
+        ...control,
+        label: t(($) => $.ai.turnChanges.changeEdited),
+        name: t(($) => $.ai.turnChanges.changeEditedLabel, where),
+        title: t(($) => $.ai.turnChanges.editedAfter),
+      };
+    }
+    const action: TurnAction = unit.state === "undone" ? "redo" : "undo";
+    return {
+      ...control,
+      label: action === "undo" ? t(($) => $.ai.turnChanges.undo) : t(($) => $.ai.turnChanges.redo),
+      name:
+        action === "undo"
+          ? t(($) => $.ai.turnChanges.undoChange, where)
+          : t(($) => $.ai.turnChanges.redoChange, where),
+      run: () => {
+        if (!pendingHere) run(action, unit.id);
+      },
+    };
+  });
+}
+
+function PreviewBody({
+  file,
+  review,
+  projectId,
+  snapshotId,
+  busy,
+  controllable,
+}: Readonly<{
+  file: TurnChange;
+  review: TurnReview;
+  projectId: string;
+  snapshotId: string;
+  busy: boolean;
+  controllable: boolean;
+}>) {
   const { t } = useTranslation(["common", "ai"]);
   const preview = review.previews[file.index];
+  const reviewing = useSettingsStore((state) => state.pdfReview);
+  const runChange = useTurnReviewStore((store) => store.runChange);
+  const controls = useMemo(
+    () =>
+      reviewing && controllable && preview && preview.units.length > 0
+        ? changeControlsFor(t, preview, review, busy, (action, id) => {
+            void runChange(projectId, snapshotId, action, preview.index, id);
+          })
+        : undefined,
+    [busy, controllable, preview, projectId, review, reviewing, runChange, snapshotId, t],
+  );
+  const setup = useChangeControls(controls);
   if (review.previewFailed === file.index) {
     return (
       <p role="alert" className="text-[0.6875rem] text-destructive">
@@ -132,6 +219,7 @@ function PreviewBody({ file, review }: Readonly<{ file: TurnChange; review: Turn
       newText={preview.after ?? ""}
       label={t(($) => $.ai.turnChanges.diffLabel, { path: preview.path })}
       loadingLabel={t(($) => $.ai.turnChanges.previewLoading)}
+      setup={setup}
     />
   );
 }
@@ -159,6 +247,7 @@ function FileRowStatus({
         </span>
       ) : null}
       {!commit && state === "undone" ? <span className="shrink-0">{t(($) => $.ai.turnChanges.undone)}</span> : null}
+      {!commit && state === "partial" ? <span className="shrink-0">{t(($) => $.ai.turnChanges.partial)}</span> : null}
       {!commit && state === "edited" ? (
         <span className="shrink-0">{t(($) => $.ai.turnChanges.editedAfter)}</span>
       ) : null}
@@ -243,7 +332,7 @@ function FileRow({
             onClick={() => {
               if (snapshotId) void togglePreview(projectId, snapshotId, file.index);
             }}
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground transition-colors hover:bg-accent focus-visible:bg-accent"
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ChevronRight
               aria-hidden
@@ -274,9 +363,16 @@ function FileRow({
           {t(($) => $.ai.turnChanges.alsoEdited)}
         </p>
       ) : null}
-      {open ? (
+      {open && snapshotId ? (
         <div id={panelId} className="mt-1.5">
-          <PreviewBody file={file} review={review} />
+          <PreviewBody
+            file={file}
+            review={review}
+            projectId={projectId}
+            snapshotId={snapshotId}
+            busy={busy}
+            controllable={!commit}
+          />
         </div>
       ) : null}
     </li>
@@ -391,7 +487,7 @@ function TurnFileList({
             aria-expanded={review.buildExpanded}
             aria-controls={buildId}
             onClick={onToggleBuild}
-            className="flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent focus-visible:bg-accent"
+            className="flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ChevronRight
               aria-hidden

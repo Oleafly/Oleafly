@@ -77,7 +77,8 @@ editor where it is. A single click jumps.
 ## Annotations (experimental)
 
 Annotations are off by default. Turn them on in Settings > Experimentation >
-PDF review.
+PDF review. The same switch gives each change in the assistant's Review list
+its own Undo and Redo, as described in [AI Copilot](AICopilot.md#change-and-approval-model).
 
 - Select text on the PDF, then pick what you want done with it. The selection
   snaps to whole words.

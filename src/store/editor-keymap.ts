@@ -1,6 +1,14 @@
 import { create } from "zustand";
 import { EDITOR_COMMAND_IDS, type EditorCommandId } from "@oleafly/editor";
-import { isAltGraphCharacter, isUnbindableKey, keyLabel } from "@/lib/keyboard";
+import {
+  isAltGraphCharacter,
+  isUnbindableKey,
+  KEY_MODIFIERS,
+  type KeyChord,
+  type KeyPlatform,
+  keyPlatform,
+  parseKeyChord,
+} from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
 
@@ -11,35 +19,28 @@ export interface EditorKeyDefinition {
   defaultKey: string;
 }
 
+type PlatformKey = Readonly<Record<KeyPlatform, string>>;
+
+function platformKey(id: EditorKeyId, keys: PlatformKey): EditorKeyDefinition {
+  return { id, defaultKey: keys[keyPlatform()] };
+}
+
 export const EDITOR_KEY_DEFINITIONS: readonly EditorKeyDefinition[] = [
-  { id: "uppercase", defaultKey: "Ctrl-u" },
-  { id: "lowercase", defaultKey: "Ctrl-Shift-u" },
+  platformKey("uppercase", { mac: "Ctrl-u", windows: "", linux: "" }),
+  platformKey("lowercase", { mac: "Ctrl-Shift-u", windows: "", linux: "" }),
   { id: "titleCase", defaultKey: "" },
-  { id: "deleteLine", defaultKey: "Mod-d" },
+  { id: "deleteLine", defaultKey: "Mod-Shift-k" },
   { id: "duplicate", defaultKey: "Mod-Shift-d" },
-  { id: "addCursorAbove", defaultKey: "Ctrl-Alt-ArrowUp" },
-  { id: "addCursorBelow", defaultKey: "Ctrl-Alt-ArrowDown" },
-  { id: "gotoLine", defaultKey: "Mod-Shift-l" },
+  platformKey("addCursorAbove", { mac: "Mod-Alt-ArrowUp", windows: "Ctrl-Alt-ArrowUp", linux: "Shift-Alt-ArrowUp" }),
+  platformKey("addCursorBelow", { mac: "Mod-Alt-ArrowDown", windows: "Ctrl-Alt-ArrowDown", linux: "Shift-Alt-ArrowDown" }),
+  { id: "gotoLine", defaultKey: "Ctrl-g" },
   { id: "toggleComment", defaultKey: "Mod-/" },
-  { id: "selectNextOccurrence", defaultKey: "" },
+  { id: "selectNextOccurrence", defaultKey: "Mod-d" },
   { id: "indentMore", defaultKey: "" },
   { id: "indentLess", defaultKey: "" },
 ];
 
 export type EditorKeyBindings = Record<EditorKeyId, string>;
-
-const MODIFIER_ORDER = ["Mod", "Cmd", "Ctrl", "Alt", "Shift"] as const;
-
-const MODIFIER_ALIASES: Readonly<Record<string, (typeof MODIFIER_ORDER)[number]>> = {
-  mod: "Mod",
-  cmd: "Cmd",
-  meta: "Cmd",
-  ctrl: "Ctrl",
-  control: "Ctrl",
-  alt: "Alt",
-  option: "Alt",
-  shift: "Shift",
-};
 
 const NAMED_KEYS = new Set([
   "ArrowUp",
@@ -59,37 +60,24 @@ const NAMED_KEYS = new Set([
   "Tab",
 ]);
 
-export interface ParsedEditorKey {
-  modifiers: (typeof MODIFIER_ORDER)[number][];
-  key: string;
-}
-
 function isFunctionKey(value: string): boolean {
   return /^F([1-9]|1[0-2])$/.test(value);
 }
 
 function isKeyName(value: string): boolean {
-  if (value.length === 1) return value.trim().length === 1 || value === " ";
+  if (value.length === 1) return value.trim().length === 1;
   return isFunctionKey(value) || NAMED_KEYS.has(value);
 }
 
-export function parseEditorKey(value: string): ParsedEditorKey | null {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parts = trimmed.split(/-(?!$)/);
-  const key = parts.pop() ?? "";
-  if (!isKeyName(key)) return null;
-  const modifiers: (typeof MODIFIER_ORDER)[number][] = [];
-  for (const part of parts) {
-    const modifier = MODIFIER_ALIASES[part.toLowerCase()];
-    if (!modifier || modifiers.includes(modifier)) return null;
-    modifiers.push(modifier);
-  }
+export function parseEditorKey(value: string): KeyChord | null {
+  const chord = parseKeyChord(value);
+  if (!chord || !isKeyName(chord.key)) return null;
+  const { modifiers, key } = chord;
   if (modifiers.length === 0 && !isFunctionKey(key)) return null;
   const shiftOnly = modifiers.every((modifier) => modifier === "Shift");
   if (shiftOnly && (key.length === 1 || key === "Space")) return null;
   if (modifiers.includes("Mod") && modifiers.includes("Cmd")) return null;
-  return { modifiers, key };
+  return chord;
 }
 
 export function isValidEditorKey(value: string): boolean {
@@ -99,7 +87,7 @@ export function isValidEditorKey(value: string): boolean {
 export function normalizeEditorKey(value: string): string {
   const parsed = parseEditorKey(value);
   if (!parsed) return "";
-  const ordered = MODIFIER_ORDER.filter((modifier) => parsed.modifiers.includes(modifier));
+  const ordered = KEY_MODIFIERS.filter((modifier) => parsed.modifiers.includes(modifier));
   const key = parsed.key.length === 1 ? parsed.key.toLowerCase() : parsed.key;
   return [...ordered, key].join("-");
 }
@@ -112,7 +100,7 @@ export function sameEditorKey(left: string, right: string): boolean {
     const modifiers = new Set<string>(parsed.modifiers.map((modifier) =>
       modifier === "Mod" ? (isApple() ? "Cmd" : "Ctrl") : modifier,
     ));
-    return [...MODIFIER_ORDER.filter((modifier) => modifiers.has(modifier)), parsed.key].join("-");
+    return [...KEY_MODIFIERS.filter((modifier) => modifiers.has(modifier)), parsed.key].join("-");
   };
   const normalized = effectiveKey(left);
   return normalized !== null && normalized === effectiveKey(right);
@@ -138,31 +126,6 @@ export function editorKeyFromEvent(event: KeyboardEvent): string | null {
   if (!isKeyName(named)) return null;
   const candidate = [...modifiers, named].join("-");
   return isValidEditorKey(candidate) ? normalizeEditorKey(candidate) : null;
-}
-
-const MODIFIER_LABELS: Readonly<Record<string, { mac: string; other: string }>> = {
-  Mod: { mac: "⌘", other: "Ctrl" },
-  Cmd: { mac: "⌘", other: "Win" },
-  Ctrl: { mac: "Ctrl", other: "Ctrl" },
-  Alt: { mac: "⌥", other: "Alt" },
-  Shift: { mac: "Shift", other: "Shift" },
-};
-
-export function editorKeyTokens(value: string): string[] {
-  const parsed = parseEditorKey(value);
-  if (!parsed) return [];
-  const mac = isApple();
-  const tokens = MODIFIER_ORDER.filter((modifier) => parsed.modifiers.includes(modifier)).map(
-    (modifier) => (mac ? MODIFIER_LABELS[modifier].mac : MODIFIER_LABELS[modifier].other),
-  );
-  tokens.push(keyLabel(parsed.key));
-  return tokens;
-}
-
-export function editorKeyLabel(value: string): string {
-  const tokens = editorKeyTokens(value);
-  if (tokens.length === 0) return "";
-  return isApple() ? tokens.join("") : tokens.join("+");
 }
 
 const defaults = Object.fromEntries(

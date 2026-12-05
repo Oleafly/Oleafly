@@ -9264,10 +9264,12 @@ fn clear_build_cache_blocking(project_id: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn recycle_project(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     project_id: String,
     state: tauri::State<'_, crate::state::AppState>,
     collab: tauri::State<'_, crate::collab::state::CollabState>,
 ) -> Result<(), String> {
+    crate::project_windows::refuse_if_open_elsewhere(&webview, &project_id)?;
     let (recycled, restarted) = crate::collab::live::resumed_if_failed(
         collab.inner(),
         crate::collab::live::app_host(app.clone()),

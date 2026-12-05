@@ -50,7 +50,7 @@ export function CommentQuote({
   const textId = useId();
   const anchored = state === "anchored";
   const changed = state === "outdated" || state === "detached";
-  const focusTint = anchored ? "focus-visible:bg-comment-active" : "focus-visible:bg-accent";
+  const focusTint = anchored ? "focus-visible:bg-comment-active" : "focus-visible:bg-focus focus-visible:text-focus-foreground";
   const text = (
     <span
       ref={ref}

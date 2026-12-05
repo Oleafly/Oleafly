@@ -98,7 +98,7 @@ function Inline({
           href={node.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary focus-visible:bg-primary/10"
+          className="text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {node.text}
         </a>

@@ -50,7 +50,7 @@ describe("Tabs", () => {
     expect(list.className).toContain("bg-muted");
     const trigger = screen.getByRole("tab", { name: "One" });
     expect(trigger.className).toContain("rounded-md");
-    expect(trigger.className).toContain("focus-visible:bg-accent/60");
+    expect(trigger.className).toContain("focus-visible:bg-focus");
     expect(trigger.className).not.toMatch(/(^|\s)\S*ring-/);
     expect(trigger.className).toContain("data-[state=active]:bg-background");
   });

@@ -12,6 +12,7 @@ import {
 import { isTauri } from "@tauri-apps/api/core";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { Button } from "@/components/ui/button";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { PdfViewer } from "@/components/pdf/PdfViewer";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Input } from "@/components/ui/input";
@@ -1013,7 +1014,7 @@ export function Library() {
               aria-label={t(($) => $.library.home.import)}
               className={cn(
                 HOME_CHROME_SURFACE,
-                "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground dark:focus-visible:bg-accent/60",
+                "size-10 rounded-2xl p-0 text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground dark:focus-visible:bg-focus",
               )}
             >
               {busy ? (
@@ -1264,9 +1265,9 @@ export function Library() {
             <h2 id="library-fork-title" className="text-base font-semibold">
               {t(($) => $.library.projects.forkDialog.title)}
             </h2>
-            <Button variant="ghost" size="icon" className="size-7" onClick={closeFork}>
+            <TooltipIconButton label={t(($) => $.library.projects.forkDialog.close)} onClick={closeFork}>
               <X className="size-4" />
-            </Button>
+            </TooltipIconButton>
           </div>
           <p className="mb-3 text-xs text-muted-foreground">
             <Trans

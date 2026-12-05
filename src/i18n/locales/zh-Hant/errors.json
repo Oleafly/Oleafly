@@ -8,6 +8,7 @@
     "folder_unavailable": "無法保留新的專案資料夾。",
     "not_found": "此專案已不在你的專案庫中。",
     "not_recyclable": "無法將此專案移至資源回收筒。",
+    "open_in_another_window": "此專案已在另一個 Oleafly 視窗中開啟。請先在那裡關閉它，然後再試一次。",
     "linked_missing": "Oleafly 找不到資料夾 {{folder}}。它可能已被移動或刪除，或位於未連接的磁碟機上。",
     "linked_replaced": "資料夾 {{folder}} 已不是 Oleafly 先前開啟的那個資料夾。請重新開啟以繼續。",
     "linked_permission_denied": "Oleafly 沒有開啟資料夾 {{folder}} 的權限。",

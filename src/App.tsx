@@ -40,6 +40,7 @@ import {
   editorVimUndo,
   editorVimRedo,
   getEditorView,
+  gotoLine,
 } from "@/components/editor/cm/controller";
 import { getWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import type { Editor as RichTextEditor } from "@tiptap/react";
@@ -61,6 +62,7 @@ import {
 } from "@/components/editor/LanguageServiceRuntimeBoundary";
 import { Library } from "@/components/library/Library";
 import { AutoCompileKeeper } from "@/components/layout/AutoCompileKeeper";
+import { CompileAnnouncer } from "@/components/layout/CompileAnnouncer";
 import { bootSplashHeld, dismissBootSplash, markBootStage } from "@/lib/boot-telemetry";
 import { useFilesStore } from "@/store/files";
 import { isCompileCheckpointCurrent, useCompileStore } from "@/store/compile";
@@ -72,6 +74,7 @@ import { useResearchTasksFlagStore } from "@/store/research-tasks-flag";
 import { editorCjkFontStack, fontFamilyName, fontFamilyStack, quotedFontFamily } from "@/lib/font-families";
 import { applyAppTypography } from "@/lib/app-typography";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
+import { cyclePaneFocus } from "@/lib/pane-focus";
 import { useTourStore } from "@/store/tours";
 import { useTypstFormsStore } from "@/store/typst-forms";
 import { AVAILABLE_TOUR_IDS } from "@/lib/tours/registry";
@@ -100,7 +103,8 @@ import { checkForUpdatesOnStartup, openUpdateWindow } from "@/lib/updater";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTauriEvent, useTauriSubscription, useWindowEvent } from "@/hooks/use-tauri-event";
-import { showProjectInTitle } from "@/lib/project-window";
+import { openForwardedFile, showProjectInTitle } from "@/lib/project-window";
+import { type ForwardedFile, OPEN_FILE_EVENT } from "@/lib/tauri-windows";
 import { followLeadWindow, isLeadWindow } from "@/lib/lead-window";
 import { useSeparatorHitArea } from "@/lib/panel-layout";
 import { AssistantOutputsBridge } from "@/components/ai/AssistantOutputsBridge";
@@ -811,6 +815,17 @@ function AppContent() {
     },
     native,
   );
+  useWindowEvent<ForwardedFile>(
+    OPEN_FILE_EVENT,
+    (request) => {
+      if (!request) return;
+      const files = useFilesStore.getState();
+      void openForwardedFile(request, () => useFilesStore.getState().projectId, files.openFile, (line) =>
+        window.setTimeout(() => gotoLine(line), 120),
+      );
+    },
+    native,
+  );
   useWindowEvent<{ section?: string }>(
     "settings:open",
     (payload) => {
@@ -864,6 +879,12 @@ function AppContent() {
         useSettingsStore.getState().toggleTree();
       } else if (matchesShortcut(e, useShortcutStore.getState().bindings.togglePreview)) {
         if (!togglePreviewPane()) return;
+        e.preventDefault();
+        e.stopPropagation();
+      } else {
+        const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
+        const backwards = matchesShortcut(e, focusPreviousPart);
+        if ((!backwards && !matchesShortcut(e, focusNextPart)) || !cyclePaneFocus(backwards)) return;
         e.preventDefault();
         e.stopPropagation();
       }
@@ -1400,6 +1421,9 @@ export default function App() {
       <LanguageServiceRuntime />
       <Contained resetKey={projectId}>
         <AutoCompileKeeper />
+      </Contained>
+      <Contained resetKey={projectId}>
+        <CompileAnnouncer />
       </Contained>
       <Contained resetKey={projectId}>
         <ProjectAvailabilityKeeper />

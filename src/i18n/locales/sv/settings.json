@@ -2593,6 +2593,14 @@
         "description": "Visa den öppna eller valda filen i Finder, Utforskaren eller filhanteraren.",
         "label": "Visa i filhanteraren"
       },
+      "focusNextPart": {
+        "label": "Flytta fokus till nästa område",
+        "description": "Flytta tangentbordsfokus till nästa område i fönstret: sidofältet, redigeraren, PDF:en, assistenten eller terminalen. Fungerar även inifrån terminalen."
+      },
+      "focusPreviousPart": {
+        "label": "Flytta fokus till föregående område",
+        "description": "Flytta tangentbordsfokus till föregående område i fönstret."
+      },
       "notesQuickSwitcher": {
         "description": "Hitta en anteckning efter namn och öppna den.",
         "label": "Anteckningar: gå till anteckning"
@@ -2660,7 +2668,9 @@
       "prompt": "Tryck på den nya tangentkombinationen",
       "recordAriaLabel": "Spelar in {{action}}. Tryck på ett kortkommando.",
       "recording": "Spelar in",
-      "resetAriaLabel": "Återställ {{action}}"
+      "resetAriaLabel": "Återställ {{action}}",
+      "recorded": "{{action}}: nu {{shortcut}}",
+      "resetDone": "{{action}}: tillbaka till {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2703,7 +2713,61 @@
         "noteRedo": "Gör om",
         "noteInsertMenu": "Öppna infogningsmenyn i början av en rad",
         "noteLinkMenu": "Länka till en anteckning",
-        "noteTag": "Lägg till en tagg"
+        "noteTag": "Lägg till en tagg",
+        "typstContinueList": "Fortsätt listan med en ny punkt",
+        "typstItemNewLine": "Börja en ny rad inuti listpunkten",
+        "typstRemoveMarker": "Ta bort punkttecknet före markören",
+        "typstIndentItem": "Flytta listpunkten en nivå djupare",
+        "typstOutdentItem": "Flytta listpunkten en nivå upp",
+        "typstMathPair": "Stäng $-matematik automatiskt, blanksteg gör det till matematik på egen rad",
+        "typstWrapSelection": "Omge markeringen med fet, betonad, rå text eller matematik",
+        "formatTypstDocument": "Formatera Typst-dokumentet",
+        "cut": "Klipp ut",
+        "copy": "Kopiera",
+        "paste": "Klistra in",
+        "selectAll": "Markera allt",
+        "addComment": "Lägg till en kommentar",
+        "findNext": "Sök nästa",
+        "findPrevious": "Sök föregående",
+        "moveLineUp": "Flytta raden uppåt",
+        "moveLineDown": "Flytta raden nedåt",
+        "copyLineUp": "Kopiera raden uppåt",
+        "copyLineDown": "Kopiera raden nedåt",
+        "selectAllMatches": "Markera alla förekomster av markeringen",
+        "insertBlankLine": "Infoga en rad nedanför",
+        "selectLine": "Markera raden",
+        "indentLess": "Minska indraget för raden",
+        "indentMore": "Öka indraget för raden",
+        "reindentSelection": "Beräkna om indraget för de markerade raderna",
+        "jumpToMatchingBracket": "Gå till matchande parentes",
+        "toggleBlockComment": "Lägg till eller ta bort blockkommentar",
+        "toggleTabFocusMode": "Låt Tab flytta fokus ut ur redigeraren",
+        "foldRegion": "Fäll ihop",
+        "unfoldRegion": "Fäll ut",
+        "foldAll": "Fäll ihop allt",
+        "unfoldAll": "Fäll ut allt",
+        "undoSelection": "Ångra den senaste markörförflyttningen",
+        "redoSelection": "Gör om den senaste markörförflyttningen",
+        "nextDiagnostic": "Gå till nästa problem",
+        "previousDiagnostic": "Gå till föregående problem",
+        "closeEnvironment": "Stäng den öppna LaTeX-miljön",
+        "surroundEnvironment": "Omslut markeringen med en miljö",
+        "latexContinueItem": "Fortsätt listan eller stäng miljön",
+        "latexPlainNewline": "Ny rad utan listpunkt",
+        "latexRemoveItem": "Ta bort punkttecknet eller det tomma matematikparet",
+        "saveAndFormatTypst": "Spara och formatera Typst-dokumentet",
+        "pdfFind": "Sök i PDF:en",
+        "pdfRotate": "Rotera sidorna",
+        "expandSelection": "Utöka markeringen",
+        "changeAllOccurrences": "Ändra alla förekomster",
+        "findWithSelection": "Sök efter den markerade texten",
+        "findSelectionNext": "Sök nästa träff för markeringen",
+        "findSelectionPrevious": "Sök föregående träff för markeringen",
+        "openReplace": "Sök och ersätt, med ersättningsfältet öppet",
+        "wordPartLeft": "Gå till föregående orddel",
+        "wordPartRight": "Gå till nästa orddel",
+        "toggleWordWrap": "Slå på eller av automatisk radbrytning",
+        "saveFile": "Spara filen"
       },
       "managed": "Hanteras av redigeraren"
     },
@@ -2756,7 +2820,8 @@
         "toggleComment": "Kommentera eller avkommentera",
         "uppercase": "Versaler"
       },
-      "unbound": "Inte angiven"
+      "unbound": "Inte angiven",
+      "cleared": "{{action}}: nu utan tangentbindning"
     },
     "quickCapture": {
       "label": "Snabbanteckning var du än är",

@@ -30,17 +30,17 @@ test("bold wraps the selection; undo and redo round-trip", async ({ tauriPage })
   const original = await editorSource(tauriPage);
 
   await selectWord(tauriPage, "Write");
-  await clickToolbarControl(tauriPage, '[aria-label^="Bold ("]', "Bold");
+  await clickToolbarControl(tauriPage, '[aria-label="Bold"][aria-keyshortcuts]', "Bold");
   await expect(tauriPage.locator(".cm-content")).toContainText("\\textbf{Write}");
 
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await tauriPage.waitForFunction(
     `!document.querySelector('.cm-content').textContent.includes('\\\\textbf{Write}')`,
     10_000,
   );
-  await tauriPage.click('[aria-label^="Redo ("]');
+  await tauriPage.click('[aria-label="Redo"][aria-keyshortcuts]');
   await expect(tauriPage.locator(".cm-content")).toContainText("\\textbf{Write}");
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await expectSourceRestoredAndSaved(tauriPage, original);
 });
 
@@ -53,7 +53,7 @@ test("toolbar inserts figure and table environments", async ({ tauriPage }) => {
   await clickToolbarControl(tauriPage, '[aria-label="Insert figure"]', "Insert figure");
   await tauriPage.click('[data-testid="figure-dialog-placeholder"]');
   await expect(tauriPage.locator(".cm-content")).toContainText("includegraphics");
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await expectSourceRestoredAndSaved(tauriPage, original);
 
   // On a narrow CI window "Insert table" can land in the toolbar's overflow
@@ -76,7 +76,7 @@ test("toolbar inserts figure and table environments", async ({ tauriPage }) => {
     } catch {}
   }
   if (!tableInserted) throw new Error("could not insert a table via the toolbar after 8 attempts");
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await tauriPage.waitForFunction(
     `!(document.querySelector('.cm-content')?.textContent || '').includes('tabular')`,
     5_000,
@@ -115,7 +115,7 @@ test("right-click context menu offers editor actions and inserts an equation", a
   await expect(tauriPage.getByText("Go to definition")).toBeVisible();
   await clickEditorContextPath(tauriPage, ["Insert", "Equation"]);
   await expect(tauriPage.locator(".cm-content")).toContainText("\\begin{equation}");
-  await tauriPage.click('[aria-label^="Undo ("]');
+  await tauriPage.click('[aria-label="Undo"][aria-keyshortcuts]');
   await tauriPage.waitForFunction(
     `!(document.querySelector('.cm-content')?.textContent || '').includes('begin{equation}')`,
     5_000,

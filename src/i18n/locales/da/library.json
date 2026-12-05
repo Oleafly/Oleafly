@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Nyt projekt",
-    "search": "Søg i dokumenter ({{shortcut}})",
+    "search": "Søg i dokumenter",
     "diagramComposer": "Diagrameditor",
     "notes": "Noter",
     "tools": "Oleafly-værktøjer",
@@ -76,7 +76,6 @@
       "locationExternal": "Eksterne projekter"
     },
     "openFolder": "Åbn mappe",
-    "openFolderShortcut": "Åbn mappe ({{shortcut}})",
     "createFirstProject": "Opret nyt projekt",
     "sortBy": "Sorter efter",
     "customFilter": "Tilpasset",

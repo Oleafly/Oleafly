@@ -470,7 +470,7 @@
     },
     "options": "Käännösasetukset",
     "recompile": "Käännä uudelleen",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Pysäytä kääntäminen",
     "syntax": {
       "check": "Tarkista syntaksi ennen kääntämistä",
@@ -559,12 +559,12 @@
     },
     "settings": "Asetukset",
     "sidebar": {
-      "hide": "Piilota sivupalkki ({{shortcut}})",
-      "show": "Näytä sivupalkki ({{shortcut}})"
+      "hide": "Piilota sivupalkki",
+      "show": "Näytä sivupalkki"
     },
     "terminal": {
-      "hide": "Piilota pääte ({{shortcut}})",
-      "show": "Näytä pääte ({{shortcut}})"
+      "hide": "Piilota pääte",
+      "show": "Näytä pääte"
     }
   },
   "enginePicker": {
@@ -757,7 +757,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Vaihto",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Välilyönti",
+    "tab": "Sarkain",
+    "backspace": "Askelpalautin",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Napsautus"
   },
   "mcpActivity": {
     "clearLog": "Tyhjennä loki",
@@ -905,7 +920,6 @@
     "research": "Tutkimustyötila",
     "search": "Hae projektista",
     "sourceControl": "Versionhallinta",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Muistiinpanot",
     "more": "Lisää näkymiä"
   },
@@ -1072,7 +1086,7 @@
         "saveFailed": "PhiTeX-kytkintä ei voitu tallentaa. Yritä uudelleen."
       },
       "pdfReview": {
-        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
+        "description": "Merkitse käännettyyn PDF:ään: valitse tekstiä tai vedä laatikko kaavan tai kuvan ympärille ja kirjoita kommentti. Lähetä merkinnät avustajalle yhdessä lähderivien kanssa, joihin ne osoittavat. Merkinnät pysyvät tällä tietokoneella. Avustajan Tarkista-luettelossa voit myös kumota tai tehdä uudelleen yksittäisen muutoksen tiedoston sisällä. Oletuksena pois päältä, kun toiminto on vielä beetavaiheessa.",
         "label": "PDF-tarkastus"
       },
       "researchTasks": {
@@ -1837,5 +1851,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sivupalkki",
+    "editor": "Editori",
+    "preview": "PDF-esikatselu",
+    "terminal": "Pääte",
+    "assistant": "Tekoälyavustaja",
+    "notifications": "Ilmoitukset"
   }
 }

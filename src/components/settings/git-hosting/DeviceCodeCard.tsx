@@ -38,7 +38,7 @@ export function DeviceCodeCard({
                 <button
                   type="button"
                   onClick={openPage}
-                  className="rounded-sm font-medium text-primary hover:underline focus-visible:bg-primary/10"
+                  className="rounded-sm font-medium text-primary hover:underline focus-visible:bg-focus focus-visible:text-focus-foreground"
                 />
               ),
             }}

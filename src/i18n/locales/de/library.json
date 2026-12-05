@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Neues Projekt",
-    "search": "Dokumente durchsuchen ({{shortcut}})",
+    "search": "Dokumente durchsuchen",
     "diagramComposer": "Diagramm-Editor",
     "notes": "Notizen",
     "tools": "Oleafly Tools",
@@ -76,7 +76,6 @@
       "locationExternal": "Externe Projekte"
     },
     "openFolder": "Ordner öffnen",
-    "openFolderShortcut": "Ordner öffnen ({{shortcut}})",
     "createFirstProject": "Neues Projekt anlegen",
     "sortBy": "Sortieren nach",
     "customFilter": "Benutzerdefiniert",

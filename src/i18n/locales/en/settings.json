@@ -2593,6 +2593,14 @@
         "description": "Show the open or selected file in Finder, File Explorer or your file manager.",
         "label": "Show in file manager"
       },
+      "focusNextPart": {
+        "label": "Focus next part",
+        "description": "Move the keyboard focus to the next area of the window: the sidebar, editor, PDF, assistant or terminal. Works from inside the terminal too."
+      },
+      "focusPreviousPart": {
+        "label": "Focus previous part",
+        "description": "Move the keyboard focus to the previous area of the window."
+      },
       "notesQuickSwitcher": {
         "description": "Find a note by name and open it.",
         "label": "Notes: go to note"
@@ -2660,7 +2668,9 @@
       "prompt": "Press the new key combination",
       "recordAriaLabel": "Recording {{action}}. Press a shortcut.",
       "recording": "Recording",
-      "resetAriaLabel": "Reset {{action}}"
+      "resetAriaLabel": "Reset {{action}}",
+      "recorded": "{{action}} is now {{shortcut}}",
+      "resetDone": "{{action}} is back to {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2703,7 +2713,61 @@
         "noteRedo": "Redo",
         "noteInsertMenu": "Open the insert menu at the start of a line",
         "noteLinkMenu": "Link to a note",
-        "noteTag": "Add a tag"
+        "noteTag": "Add a tag",
+        "typstContinueList": "Continue the list with a new item",
+        "typstItemNewLine": "Start a new line inside the list item",
+        "typstRemoveMarker": "Remove the list marker before the cursor",
+        "typstIndentItem": "Nest the list item one level deeper",
+        "typstOutdentItem": "Move the list item up one level",
+        "typstMathPair": "Auto-close $ math, Space turns it into display math",
+        "typstWrapSelection": "Wrap the selection in strong, emphasis, raw or math",
+        "formatTypstDocument": "Format Typst document",
+        "cut": "Cut",
+        "copy": "Copy",
+        "paste": "Paste",
+        "selectAll": "Select all",
+        "addComment": "Add a comment",
+        "findNext": "Find next",
+        "findPrevious": "Find previous",
+        "moveLineUp": "Move line up",
+        "moveLineDown": "Move line down",
+        "copyLineUp": "Copy line up",
+        "copyLineDown": "Copy line down",
+        "selectAllMatches": "Select all occurrences of the selection",
+        "insertBlankLine": "Insert line below",
+        "selectLine": "Select line",
+        "indentLess": "Outdent line",
+        "indentMore": "Indent line",
+        "reindentSelection": "Reindent selected lines",
+        "jumpToMatchingBracket": "Go to matching bracket",
+        "toggleBlockComment": "Toggle block comment",
+        "toggleTabFocusMode": "Let Tab move focus out of the editor",
+        "foldRegion": "Fold",
+        "unfoldRegion": "Unfold",
+        "foldAll": "Fold all",
+        "unfoldAll": "Unfold all",
+        "undoSelection": "Undo the last cursor change",
+        "redoSelection": "Redo the last cursor change",
+        "nextDiagnostic": "Go to next problem",
+        "previousDiagnostic": "Go to previous problem",
+        "closeEnvironment": "Close the open LaTeX environment",
+        "surroundEnvironment": "Surround the selection with an environment",
+        "latexContinueItem": "Continue the list or close the environment",
+        "latexPlainNewline": "New line without a list item",
+        "latexRemoveItem": "Remove the item marker or the empty math pair",
+        "saveAndFormatTypst": "Save and format the Typst document",
+        "pdfFind": "Find in the PDF",
+        "pdfRotate": "Rotate the pages",
+        "expandSelection": "Expand the selection",
+        "changeAllOccurrences": "Change all occurrences",
+        "findWithSelection": "Find the selected text",
+        "findSelectionNext": "Find the next match of the selection",
+        "findSelectionPrevious": "Find the previous match of the selection",
+        "openReplace": "Find and replace, with the replace field open",
+        "wordPartLeft": "Move to the previous word part",
+        "wordPartRight": "Move to the next word part",
+        "toggleWordWrap": "Toggle word wrap",
+        "saveFile": "Save the file"
       },
       "managed": "Managed by the editor"
     },
@@ -2756,7 +2820,8 @@
         "toggleComment": "Toggle comment",
         "uppercase": "Uppercase"
       },
-      "unbound": "Not set"
+      "unbound": "Not set",
+      "cleared": "{{action}} has no key now"
     },
     "quickCapture": {
       "label": "Quick capture from anywhere",

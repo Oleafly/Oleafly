@@ -90,7 +90,7 @@ describe("QuickSwitcher", () => {
     expect(options()[0]).toContain("Lab protocol");
     expect(options().slice(1).map((text) => text.replace("Vision", ""))).toEqual(["Masking ablation", "Reading list"]);
     expect(screen.getByText(copy.openHint)).toBeInTheDocument();
-    expect(screen.getByText("⌘")).toBeInTheDocument();
+    expect(screen.getAllByText("Ctrl").length).toBeGreaterThan(0);
   });
 
   it("matches aliases, opens with Enter and opens a new tab with Mod+Enter", async () => {

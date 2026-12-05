@@ -470,7 +470,7 @@
     },
     "options": "Kompileringsvalg",
     "recompile": "Kompiler på nytt",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Stopp kompileringen",
     "syntax": {
       "check": "Sjekk syntaksen før kompilering",
@@ -559,12 +559,12 @@
     },
     "settings": "Innstillinger",
     "sidebar": {
-      "hide": "Skjul sidepanelet ({{shortcut}})",
-      "show": "Vis sidepanelet ({{shortcut}})"
+      "hide": "Skjul sidepanelet",
+      "show": "Vis sidepanelet"
     },
     "terminal": {
-      "hide": "Skjul terminalen ({{shortcut}})",
-      "show": "Vis terminalen ({{shortcut}})"
+      "hide": "Skjul terminalen",
+      "show": "Vis terminalen"
     }
   },
   "enginePicker": {
@@ -757,7 +757,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Skift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Mellomrom",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klikk"
   },
   "mcpActivity": {
     "clearLog": "Tøm loggen",
@@ -905,7 +920,6 @@
     "research": "Forskningsarbeidsområde",
     "search": "Søk i prosjektet",
     "sourceControl": "Versjonskontroll",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notater",
     "more": "Flere visninger"
   },
@@ -1072,7 +1086,7 @@
         "saveFailed": "Bryteren for PhiTeX kunne ikke lagres. Prøv igjen."
       },
       "pdfReview": {
-        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Av som standard så lenge funksjonen er i beta.",
+        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. I assistentens Gå gjennom-liste kan du også angre eller gjøre om én enkelt endring i en fil. Av som standard så lenge funksjonen er i beta.",
         "label": "PDF-gjennomgang"
       },
       "researchTasks": {
@@ -1837,5 +1851,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Sidepanel",
+    "editor": "Editor",
+    "preview": "PDF-forhåndsvisning",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Varsler"
   }
 }

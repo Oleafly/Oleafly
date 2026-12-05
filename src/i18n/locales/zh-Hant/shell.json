@@ -469,7 +469,7 @@
     },
     "options": "編譯選項",
     "recompile": "重新編譯",
-    "runTooltip": "{{action}} {{engine}}（{{shortcut}}）",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "停止編譯",
     "syntax": {
       "check": "編譯前檢查語法",
@@ -558,12 +558,12 @@
     },
     "settings": "設定",
     "sidebar": {
-      "hide": "隱藏側邊欄（{{shortcut}}）",
-      "show": "顯示側邊欄（{{shortcut}}）"
+      "hide": "隱藏側邊欄",
+      "show": "顯示側邊欄"
     },
     "terminal": {
-      "hide": "隱藏終端機（{{shortcut}}）",
-      "show": "顯示終端機（{{shortcut}}）"
+      "hide": "隱藏終端機",
+      "show": "顯示終端機"
     }
   },
   "enginePicker": {
@@ -755,7 +755,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "點擊"
   },
   "mcpActivity": {
     "clearLog": "清除記錄檔",
@@ -902,7 +917,6 @@
     "research": "研究工作區",
     "search": "搜尋專案",
     "sourceControl": "原始檔控制",
-    "withShortcut": "{{label}}（{{shortcut}}）",
     "notes": "筆記",
     "more": "更多檢視"
   },
@@ -1058,7 +1072,7 @@
         "saveFailed": "無法儲存 PhiTeX 開關。請再試一次。"
       },
       "pdfReview": {
-        "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。仍在 beta 階段，預設為關閉。",
+        "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。在助理的「審閱」清單中，也可以復原或重做檔案中的單一處變更。仍在 beta 階段，預設為關閉。",
         "label": "PDF 審閱"
       },
       "researchTasks": {
@@ -1801,5 +1815,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "側邊欄",
+    "editor": "編輯器",
+    "preview": "PDF 預覽",
+    "terminal": "終端機",
+    "assistant": "AI 助理",
+    "notifications": "通知"
   }
 }

@@ -2572,6 +2572,14 @@
         "description": "在 Finder、文件资源管理器或文件管理器中显示打开或选中的文件。",
         "label": "在文件管理器中显示"
       },
+      "focusNextPart": {
+        "label": "聚焦下一个区域",
+        "description": "将键盘焦点移到窗口的下一个区域：侧边栏、编辑器、PDF、助手或终端。在终端内也可使用。"
+      },
+      "focusPreviousPart": {
+        "label": "聚焦上一个区域",
+        "description": "将键盘焦点移到窗口的上一个区域。"
+      },
       "notesQuickSwitcher": {
         "description": "按名称查找笔记并打开。",
         "label": "笔记：转到笔记"
@@ -2639,7 +2647,9 @@
       "prompt": "请按下新的组合键",
       "recordAriaLabel": "正在录制{{action}}，请按下快捷键",
       "recording": "录制中",
-      "resetAriaLabel": "重置{{action}}"
+      "resetAriaLabel": "重置{{action}}",
+      "recorded": "{{action}}的快捷键已设为 {{shortcut}}",
+      "resetDone": "{{action}}的快捷键已恢复为 {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2682,7 +2692,61 @@
         "noteRedo": "重做",
         "noteInsertMenu": "在行首打开插入菜单",
         "noteLinkMenu": "链接到笔记",
-        "noteTag": "添加标签"
+        "noteTag": "添加标签",
+        "typstContinueList": "用新的列表项继续列表",
+        "typstItemNewLine": "在列表项内另起一行",
+        "typstRemoveMarker": "删除光标前的列表标记",
+        "typstIndentItem": "将列表项缩进一级",
+        "typstOutdentItem": "将列表项上移一级",
+        "typstMathPair": "自动闭合 $ 公式，按 Space 转为行间公式",
+        "typstWrapSelection": "用粗体、强调、代码或公式包裹所选内容",
+        "formatTypstDocument": "格式化 Typst 文档",
+        "cut": "剪切",
+        "copy": "复制",
+        "paste": "粘贴",
+        "selectAll": "全选",
+        "addComment": "添加评论",
+        "findNext": "查找下一个",
+        "findPrevious": "查找上一个",
+        "moveLineUp": "向上移动行",
+        "moveLineDown": "向下移动行",
+        "copyLineUp": "向上复制行",
+        "copyLineDown": "向下复制行",
+        "selectAllMatches": "选择所选内容的所有匹配项",
+        "insertBlankLine": "在下方插入行",
+        "selectLine": "选择整行",
+        "indentLess": "减少行缩进",
+        "indentMore": "增加行缩进",
+        "reindentSelection": "重新缩进所选行",
+        "jumpToMatchingBracket": "跳转到匹配的括号",
+        "toggleBlockComment": "切换块注释",
+        "toggleTabFocusMode": "让 Tab 将焦点移出编辑器",
+        "foldRegion": "折叠",
+        "unfoldRegion": "展开",
+        "foldAll": "全部折叠",
+        "unfoldAll": "全部展开",
+        "undoSelection": "撤销上一次光标操作",
+        "redoSelection": "重做上一次光标操作",
+        "nextDiagnostic": "转到下一个问题",
+        "previousDiagnostic": "转到上一个问题",
+        "closeEnvironment": "闭合当前打开的 LaTeX 环境",
+        "surroundEnvironment": "用环境包裹所选内容",
+        "latexContinueItem": "继续列表或闭合环境",
+        "latexPlainNewline": "另起一行但不添加列表项",
+        "latexRemoveItem": "删除列表标记或空的公式对",
+        "saveAndFormatTypst": "保存并格式化 Typst 文档",
+        "pdfFind": "在 PDF 中查找",
+        "pdfRotate": "旋转页面",
+        "expandSelection": "扩大选择范围",
+        "changeAllOccurrences": "更改所有匹配项",
+        "findWithSelection": "查找所选文本",
+        "findSelectionNext": "查找所选内容的下一个匹配项",
+        "findSelectionPrevious": "查找所选内容的上一个匹配项",
+        "openReplace": "查找和替换（显示替换框）",
+        "wordPartLeft": "移到单词的上一部分",
+        "wordPartRight": "移到单词的下一部分",
+        "toggleWordWrap": "切换自动换行",
+        "saveFile": "保存文件"
       },
       "managed": "由编辑器管理"
     },
@@ -2735,7 +2799,8 @@
         "toggleComment": "切换注释",
         "uppercase": "转为大写"
       },
-      "unbound": "未设置"
+      "unbound": "未设置",
+      "cleared": "{{action}}已设为未绑定"
     },
     "quickCapture": {
       "label": "随处快速记录",

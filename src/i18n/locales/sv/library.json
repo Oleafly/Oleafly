@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Nytt projekt",
-    "search": "Sök dokument ({{shortcut}})",
+    "search": "Sök dokument",
     "diagramComposer": "Diagramverktyg",
     "notes": "Anteckningar",
     "tools": "Oleafly Tools",
@@ -76,7 +76,6 @@
       "locationExternal": "Externa projekt"
     },
     "openFolder": "Öppna mapp",
-    "openFolderShortcut": "Öppna mapp ({{shortcut}})",
     "createFirstProject": "Skapa nytt projekt",
     "sortBy": "Sortera efter",
     "customFilter": "Anpassad",

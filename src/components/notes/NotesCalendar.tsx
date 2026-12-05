@@ -41,7 +41,7 @@ interface CaptionInputs {
 
 const CaptionContext = createContext<CaptionInputs>({ monthly: () => undefined, can: () => false, open: () => undefined });
 
-const TODAY = "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground focus-visible:bg-primary/85 focus-visible:text-primary-foreground";
+const TODAY = "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:underline";
 
 function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);

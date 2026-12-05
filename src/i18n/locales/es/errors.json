@@ -8,6 +8,7 @@
     "folder_unavailable": "No se pudo reservar una carpeta nueva para el proyecto.",
     "not_found": "Este proyecto ya no está en tu biblioteca.",
     "not_recyclable": "Este proyecto no se puede mover a la papelera.",
+    "open_in_another_window": "Este proyecto está abierto en otra ventana de Oleafly. Ciérralo allí primero y vuelve a intentarlo.",
     "linked_missing": "Oleafly no encuentra la carpeta {{folder}}. Puede que se haya movido o eliminado, o que esté en una unidad que no está conectada.",
     "linked_replaced": "La carpeta {{folder}} no es la que Oleafly abrió antes. Vuelve a abrirla para continuar.",
     "linked_permission_denied": "Oleafly no tiene permiso para abrir la carpeta {{folder}}.",

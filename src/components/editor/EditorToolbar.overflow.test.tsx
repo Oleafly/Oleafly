@@ -153,6 +153,6 @@ describe("EditorToolbar overflow menu", () => {
     useFilesStore.setState({ projectKind: "diagram" });
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
 
-    expect(screen.getByLabelText(toolbar.switchToVisual)).toHaveTextContent(toolbar.canvas);
+    expect(screen.getByTestId("editor-mode-visual")).toHaveTextContent(toolbar.canvas);
   });
 });

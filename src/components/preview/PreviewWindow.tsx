@@ -425,13 +425,21 @@ export function PreviewWindow({
   );
   projectIdRef.current = projectId;
   compileStateRef.current = compileState;
+  const compileBlockedRef = useRef(false);
+  compileBlockedRef.current = Boolean(workspace?.noMainDocument) || !(workspace?.engineLoaded ?? false);
   previewDocumentRef.current = previewDocument;
 
   useEffect(() => {
-    if (disableNativeBridge || !isTauri() || usesNativeDockMenu()) return;
+    if (disableNativeBridge || !isTauri()) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-      if (!matchesShortcut(event, useShortcutStore.getState().bindings.openSettings)) return;
+      const { bindings } = useShortcutStore.getState();
+      if (matchesShortcut(event, bindings.recompile)) {
+        event.preventDefault();
+        if (!compileBlockedRef.current) void sendPreviewCommand(projectIdRef.current, { action: "compile" });
+        return;
+      }
+      if (usesNativeDockMenu() || !matchesShortcut(event, bindings.openSettings)) return;
       event.preventDefault();
       void sendPreviewCommand(projectIdRef.current, { action: "settings" });
     };

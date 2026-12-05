@@ -18,8 +18,8 @@ const MAX_ROWS = 100;
 const NO_PACKAGES: readonly never[] = [];
 
 const CHIP =
-  "rounded-full border px-2.5 py-0.5 text-[0.6875rem] transition-colors hover:bg-accent focus-visible:bg-accent";
-const CHIP_ACTIVE = "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 focus-visible:bg-primary/20";
+  "rounded-full border px-2.5 py-0.5 text-[0.6875rem] transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground";
+const CHIP_ACTIVE = "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 export interface PackageList<P> {
   readonly packages: readonly P[];

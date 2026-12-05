@@ -23,12 +23,14 @@ import {
 import { editorMessageOr } from "../message-keys";
 import { editorMessage } from "../messages";
 import { scheduleFlashEnd, snippetFlashEffect } from "./flash";
+import { clearOvertyped, overtypedText } from "./overtype";
 import { type SnippetPort, snippetPort } from "./port";
 import {
   fieldOffersList,
   firstFieldSelection,
   needsSnippetSession,
   pushSnippetSession,
+  type SnippetSession,
   snippetSessionFor,
   snippetSessionInstall,
 } from "./session";
@@ -67,28 +69,64 @@ export function defaultLineComment(language: SnippetLanguage | null): string {
   return language === "latex" || language === "bibtex" ? "%" : "//";
 }
 
-function lineComment(state: EditorState, at: number, language: SnippetLanguage | null): string {
-  const tokens = state.languageDataAt<{ line?: string }>("commentTokens", at);
-  return tokens.find((token) => token.line)?.line || defaultLineComment(language);
+interface CommentTokens {
+  line?: string;
+  block?: { open: string; close: string };
+}
+
+const DEFAULT_BLOCK_COMMENT: Readonly<Record<SnippetLanguage, readonly [string, string] | null>> = {
+  latex: null,
+  bibtex: null,
+  typst: ["/*", "*/"],
+  markdown: ["<!--", "-->"],
+};
+
+function commentTokens(state: EditorState, at: number, language: SnippetLanguage | null) {
+  const tokens = state.languageDataAt<CommentTokens>("commentTokens", at);
+  const block = tokens.find((token) => token.block)?.block;
+  return {
+    line: tokens.find((token) => token.line)?.line || defaultLineComment(language),
+    block: block ? ([block.open, block.close] as const) : language ? DEFAULT_BLOCK_COMMENT[language] : null,
+  };
+}
+
+interface Trigger {
+  from: number;
+  to: number;
+  cursor: number;
+}
+
+function selectionText(state: EditorState, range: SelectionRange, trigger: Trigger, plan: InsertPlan): string {
+  if (!plan.wraps) return "";
+  if (!range.empty) return state.sliceDoc(range.from, range.to);
+  return overtypedText(state, trigger.from, trigger.to) ?? "";
 }
 
 function renderEnv(
   state: EditorState,
   range: SelectionRange,
-  at: number,
+  trigger: Trigger,
   plan: InsertPlan,
   port: SnippetPort | null,
 ): RenderEnv {
-  const line = state.doc.lineAt(at);
+  const line = state.doc.lineAt(trigger.from);
   const head = state.sliceDoc(line.from, Math.min(line.to, line.from + INDENT_PROBE));
+  const caretLine = state.doc.lineAt(range.head);
+  const word = state.wordAt(range.head);
   const language = port?.language() ?? null;
+  const comments = commentTokens(state, trigger.from, language);
   return {
-    selection: plan.wraps ? state.sliceDoc(range.from, range.to) : "",
+    selection: selectionText(state, range, trigger, plan),
     clipboard: plan.clipboard,
     now: new Date(),
     fileName: port?.filePath() ?? null,
     projectName: port?.projectName() ?? null,
-    lineComment: lineComment(state, at, language),
+    lineComment: comments.line,
+    blockComment: comments.block,
+    line: caretLine.text,
+    lineNumber: caretLine.number,
+    word: word ? state.sliceDoc(word.from, word.to) : "",
+    cursor: trigger.cursor,
     captures: [...plan.captures],
     indent: (LEADING_INDENT.exec(head) as RegExpExecArray)[0],
     indentUnit: state.facet(indentUnit),
@@ -124,7 +162,7 @@ function restSelection(rendered: Rendered, from: number): EditorSelection {
 function insertAtMain(view: EditorView, plan: InsertPlan, from: number, to: number): void {
   const state = view.state;
   const port = snippetPort(state);
-  const rendered = renderBody(plan.nodes, renderEnv(state, state.selection.main, from, plan, port));
+  const rendered = renderBody(plan.nodes, renderEnv(state, state.selection.main, { from, to, cursor: 0 }, plan, port));
   const session = needsSnippetSession(rendered) ? snippetSessionFor(plan.recordId, rendered, from) : null;
   const end = from + rendered.text.length;
   const flash = snippetFlashEffect(from, end);
@@ -132,6 +170,7 @@ function insertAtMain(view: EditorView, plan: InsertPlan, from: number, to: numb
     changes: { from, to, insert: rendered.text },
     selection: session ? firstFieldSelection(session) : restSelection(rendered, from),
     effects: [
+      clearOvertyped.of(null),
       ...clearedCodeMirrorSnippet(state),
       ...snippetSessionInstall(state),
       ...(session ? [pushSnippetSession.of(session)] : []),
@@ -146,28 +185,74 @@ function insertAtMain(view: EditorView, plan: InsertPlan, from: number, to: numb
   if (session && fieldOffersList(session.fields[0])) startCompletion(view);
 }
 
-function insertAtEachCursor(view: EditorView, plan: InsertPlan, from: number, to: number): void {
-  const state = view.state;
+interface Piece {
+  start: number;
+  end: number;
+  rendered: Rendered;
+}
+
+function cursorPieces(state: EditorState, plan: InsertPlan, from: number, to: number): Piece[] {
   const port = snippetPort(state);
   const main = state.selection.main;
   const fromOffset = from - main.from;
   const toOffset = to - main.from;
   const replaced = state.sliceDoc(from, to);
+  const pieces: Piece[] = [];
+  state.selection.ranges.forEach((range, cursor) => {
+    let start = range === main ? from : range.from + fromOffset;
+    let end = range === main ? to : range.from + toOffset;
+    if (range !== main && (start < 0 || end > state.doc.length || state.sliceDoc(start, end) !== replaced)) {
+      start = range.from;
+      end = range.to;
+    }
+    pieces.push({ start, end, rendered: renderBody(plan.nodes, renderEnv(state, range, { from: start, to: end, cursor }, plan, port)) });
+  });
+  return pieces;
+}
+
+function sessionAcrossCursors(recordId: string, pieces: readonly Piece[]): SnippetSession {
+  let shift = 0;
+  const sessions = pieces.map((piece) => {
+    const session = snippetSessionFor(recordId, piece.rendered, piece.start + shift);
+    shift += piece.rendered.text.length - (piece.end - piece.start);
+    return session;
+  });
+  const [first] = sessions;
+  const fields = first.fields.map((field, order) => ({
+    ...field,
+    ranges: sessions.flatMap((session) => session.fields[order]?.ranges ?? []),
+  }));
+  if (!fields.some((field) => field.index === 0)) {
+    fields.push({ index: 0, ranges: sessions.map((session) => ({ from: session.exit, to: session.exit })) });
+  }
+  return { recordId, fields, mirrors: sessions.flatMap((session) => session.mirrors), active: 0, exit: first.exit };
+}
+
+function insertAtEachCursor(view: EditorView, plan: InsertPlan, from: number, to: number): void {
+  const state = view.state;
+  const pieces = cursorPieces(state, plan, from, to);
+  const changes = pieces.map((piece) => ({ from: piece.start, to: piece.end, insert: piece.rendered.text }));
+  const session = pieces.length > 0 && needsSnippetSession(pieces[0].rendered) ? sessionAcrossCursors(plan.recordId, pieces) : null;
+  let shift = 0;
+  const exits = pieces.map((piece) => {
+    const exit = piece.start + shift + piece.rendered.exit;
+    shift += piece.rendered.text.length - (piece.end - piece.start);
+    return EditorSelection.cursor(exit);
+  });
   view.dispatch({
-    ...state.changeByRange((range) => {
-      const start = range === main ? from : range.from + fromOffset;
-      const end = range === main ? to : range.from + toOffset;
-      if (range !== main && state.sliceDoc(start, end) !== replaced) return { range };
-      const rendered = renderBody(plan.nodes, renderEnv(state, range, start, plan, port));
-      return {
-        changes: { from: start, to: end, insert: rendered.text },
-        range: EditorSelection.cursor(start + rendered.exit),
-      };
-    }),
-    effects: [...clearedCodeMirrorSnippet(state), ...announced(plan)],
+    changes,
+    selection: session ? firstFieldSelection(session) : EditorSelection.create(exits),
+    effects: [
+      clearOvertyped.of(null),
+      ...clearedCodeMirrorSnippet(state),
+      ...snippetSessionInstall(state),
+      ...(session ? [pushSnippetSession.of(session)] : []),
+      ...announced(plan),
+    ],
     annotations: annotationsFor(plan),
     scrollIntoView: true,
   });
+  if (session && fieldOffersList(session.fields[0])) startCompletion(view);
 }
 
 function runPlan(view: EditorView, plan: InsertPlan, from: number, to: number): void {

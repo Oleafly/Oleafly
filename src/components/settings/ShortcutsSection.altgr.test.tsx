@@ -126,16 +126,16 @@ describe("ShortcutsSection with AltGr layouts", () => {
     ).toBe(capture);
     expect(useShortcutStore.getState().bindings.commandPalette).toEqual({ key: "k", mod: true });
 
-    // Ctrl+AltGr+9 on a German layout types nothing on Linux, so it records.
+    // Ctrl+AltGr+0 on a German layout types nothing on Linux, so it records.
     fireEvent.keyDown(capture, {
-      key: "]",
-      code: "Digit9",
+      key: "}",
+      code: "Digit0",
       ctrlKey: true,
       modifierAltGraph: true,
     });
 
     expect(useShortcutStore.getState().bindings.commandPalette).toEqual({
-      key: "]",
+      key: "}",
       mod: true,
       shift: false,
       alt: false,

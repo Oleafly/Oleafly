@@ -6,14 +6,26 @@ const api = vi.hoisted(() => ({
   settle: vi.fn(async () => {}),
   setTitle: vi.fn(async () => {}),
   logError: vi.fn(async () => {}),
+  openFile: vi.fn(),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => api.tauri }));
 vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ setTitle: api.setTitle }) }));
 vi.mock("@/lib/log", () => ({ logError: api.logError }));
-vi.mock("@/lib/tauri-windows", () => ({ windowClaimProject: api.claim, windowSettleProject: api.settle }));
+vi.mock("@/lib/tauri-windows", () => ({
+  windowClaimProject: api.claim,
+  windowOpenFile: api.openFile,
+  windowSettleProject: api.settle,
+}));
 
-import { claimProjectWindow, settleProjectWindow, showProjectInTitle, windowTitle } from "./project-window";
+import {
+  claimProjectWindow,
+  openFileInOwnerWindow,
+  openForwardedFile,
+  settleProjectWindow,
+  showProjectInTitle,
+  windowTitle,
+} from "./project-window";
 
 afterEach(() => {
   api.tauri = true;
@@ -65,5 +77,40 @@ describe("the project a window shows", () => {
     expect(windowTitle("  ")).toBe("Oleafly");
     showProjectInTitle("Thesis");
     expect(api.setTitle).toHaveBeenCalledWith("Thesis - Oleafly");
+  });
+});
+
+describe("a file asked for from another window", () => {
+  it("is handed to the window that shows its project", async () => {
+    api.openFile.mockResolvedValue(true);
+    await expect(openFileInOwnerWindow("paper", "main.tex", 4)).resolves.toBe(true);
+    expect(api.openFile).toHaveBeenCalledWith("paper", "main.tex", 4);
+  });
+
+  it("is not handed on outside the desktop app or when the hand-off fails", async () => {
+    api.tauri = false;
+    await expect(openFileInOwnerWindow("paper", "main.tex", 0)).resolves.toBe(false);
+    expect(api.openFile).not.toHaveBeenCalled();
+    api.tauri = true;
+    api.openFile.mockRejectedValue(new Error("gone"));
+    await expect(openFileInOwnerWindow("paper", "main.tex", 0)).resolves.toBe(false);
+    expect(api.logError).toHaveBeenCalledWith("open the file in the window that shows its project", expect.any(Error));
+  });
+
+  it("opens in the window that shows the project, at its line", async () => {
+    const open = vi.fn(async () => {});
+    const goTo = vi.fn();
+    await openForwardedFile({ projectId: "paper", path: "main.tex", line: 7 }, () => "paper", open, goTo);
+    expect(open).toHaveBeenCalledWith("main.tex");
+    expect(goTo).toHaveBeenCalledWith(7);
+    await openForwardedFile({ projectId: "paper", path: "refs.bib", line: 0 }, () => "paper", open, goTo);
+    expect(open).toHaveBeenLastCalledWith("refs.bib");
+    expect(goTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("is ignored by a window that shows another project", async () => {
+    const open = vi.fn(async () => {});
+    await openForwardedFile({ projectId: "paper", path: "main.tex", line: 1 }, () => "thesis", open, vi.fn());
+    expect(open).not.toHaveBeenCalled();
   });
 });

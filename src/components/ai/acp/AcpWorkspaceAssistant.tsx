@@ -28,7 +28,7 @@ import { AgentPickerRow, type AgentPickerEntry } from "@/components/ai/home/Agen
 import { isSkillAvailable, useSkills, type SkillEntry } from "@/lib/skills";
 import { cliResearchPresets, type ResearchPreset } from "@/lib/research-presets";
 import { gitIsInitialized, type FileEntry } from "@/lib/tauri";
-import { TurnChangesCard } from "@/components/ai/turns/TurnChangesCard";
+import { LazyTurnChangesCard } from "@/components/ai/turns/LazyTurnChangesCard";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { AgentLogo } from "./AgentLogo";
@@ -657,7 +657,7 @@ const AcpConversationMessages = memo(function AcpConversationMessages({
   const renderTurnChanges = useCallback(
     ({ key, msg }: RenderedMessage) =>
       msg.turnChanges ? (
-        <TurnChangesCard
+        <LazyTurnChangesCard
           projectId={projectId}
           changes={msg.turnChanges}
           showUnavailable={key === firstUnavailableKey}

@@ -8,6 +8,7 @@
     "folder_unavailable": "Det gick inte att reservera en ny projektmapp.",
     "not_found": "Projektet finns inte längre i ditt bibliotek.",
     "not_recyclable": "Projektet kan inte flyttas till papperskorgen.",
+    "open_in_another_window": "Projektet är öppet i ett annat Oleafly-fönster. Stäng det där först och försök sedan igen.",
     "linked_missing": "Oleafly hittar inte mappen {{folder}}. Den kan ha flyttats eller tagits bort, eller så ligger den på en enhet som inte är ansluten.",
     "linked_replaced": "Mappen {{folder}} är inte den som Oleafly öppnade tidigare. Öppna den igen för att fortsätta.",
     "linked_permission_denied": "Oleafly har inte behörighet att öppna mappen {{folder}}.",

@@ -22,8 +22,7 @@ export interface LanguageIndex {
   readonly prefixSorted: readonly SnippetRecord[];
   readonly autoByLastChar: ReadonlyMap<string, readonly SnippetRecord[]>;
   readonly regexByEnd: ReadonlyMap<EndClass, readonly SnippetRecord[]>;
-  readonly wrappers: readonly SnippetRecord[];
-  readonly triggerless: readonly SnippetRecord[];
+  readonly visualByChar: ReadonlyMap<string, readonly SnippetRecord[]>;
 }
 
 export interface SnippetLibrary {
@@ -97,7 +96,11 @@ function inLanguage(record: SnippetRecord, language: SnippetLanguage): boolean {
 }
 
 function buildIndex(records: readonly SnippetRecord[], language: SnippetLanguage): LanguageIndex {
-  const eligible = records.filter((record) => inLanguage(record, language));
+  const inThisLanguage = records.filter((record) => inLanguage(record, language));
+  const eligible = inThisLanguage.filter((record) => !record.visual);
+  const visualByChar = new Map<string, SnippetRecord[]>();
+  for (const record of inThisLanguage) if (record.visual) push(visualByChar, record.trigger as string, record);
+  for (const bucket of visualByChar.values()) bucket.sort((a, b) => compareCandidates(a, b, 0, 0));
   const literal = eligible.filter((record) => record.trigger !== null && record.regex === null);
   const prefixSorted = [...literal].sort((a, b) => compareKeys(a.trigger as string, b.trigger as string));
   const autoByLastChar = new Map<string, SnippetRecord[]>();
@@ -117,8 +120,7 @@ function buildIndex(records: readonly SnippetRecord[], language: SnippetLanguage
     prefixSorted,
     autoByLastChar,
     regexByEnd,
-    wrappers: eligible.filter((record) => record.wraps),
-    triggerless: eligible.filter((record) => record.trigger === null),
+    visualByChar,
   };
 }
 

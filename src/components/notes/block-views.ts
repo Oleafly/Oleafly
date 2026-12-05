@@ -563,7 +563,7 @@ const MEDIA_CAPTION = "mt-1.5 flex min-w-0 items-center justify-between gap-3 te
 const MEDIA_ACTION = cn(buttonVariants({ variant: "link", size: "xs" }), "h-auto shrink-0 px-0");
 const WATCH_ACTION = cn(
   buttonVariants({ variant: "link", size: "xs" }),
-  "h-auto shrink-0 gap-1 px-1.5 py-0.5 text-[0.8125rem] text-white hover:bg-white/15 focus-visible:bg-white/20 [&_svg]:size-3.5",
+  "h-auto shrink-0 gap-1 px-1.5 py-0.5 text-[0.8125rem] text-white hover:bg-white/15 focus-visible:bg-focus focus-visible:text-focus-foreground [&_svg]:size-3.5",
 );
 const MEDIA_CONTROLS = "a, button, audio, video, iframe";
 const FRAME_ORIGIN = /^http:\/\/127\.0\.0\.1:\d{1,5}$/u;

@@ -98,7 +98,7 @@ const AttachmentRow = memo(function AttachmentRow({
   const name = inNote ? (
     <button
       type="button"
-      className="min-w-0 truncate rounded-sm text-left text-sm transition-colors hover:text-primary focus-visible:bg-accent motion-reduce:transition-none"
+      className="min-w-0 truncate rounded-sm text-left text-sm transition-colors hover:text-primary focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
       onClick={() => actions.open(item)}
     >
       {item.name}

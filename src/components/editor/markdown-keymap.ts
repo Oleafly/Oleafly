@@ -6,6 +6,7 @@ import { lazyExtension, lazyExtensionFilled, reportEditorError } from "@oleafly/
 import type { EngineFormattingAction } from "@/lib/document-engine";
 import { sameEditorKey, useEditorKeymapStore } from "@/store/editor-keymap";
 import type { MarkdownTarget } from "./markdown-model";
+import { type BuiltInKeyId, builtInKeys, headingKey } from "@/lib/built-in-keys";
 
 type Engine = typeof import("./markdown-model");
 
@@ -196,6 +197,10 @@ function format(key: string, ...acts: Act[]): KeyBinding {
   };
 }
 
+function formats(id: BuiltInKeyId, ...acts: Act[]): KeyBinding[] {
+  return builtInKeys(id).map((key) => format(key, ...acts));
+}
+
 const handoffExtras = lazyExtension(async () => {
   if (!(await loadEngine())) throw new Error("the Markdown toolbar did not load");
   return (await import("./markdown-typing")).handoffExtras;
@@ -207,21 +212,19 @@ export const markdownFormatKeymap: Extension = [
   handoffExtras(),
   Prec.high(
     keymap.of([
-      format("Mod-b", (target) => target.bold()),
-      format("Mod-i", (target) => target.italic()),
-      format("Mod-Shift-i", (target) => target.italic()),
-      format("Mod-u", (target) => target.underline()),
-      format("Mod-Shift-u", (target) => target.underline()),
-      format("Mod-e", (target) => target.code()),
-      format("Mod-Shift-s", (target) => target.strike()),
-      format("Mod-.", (target) => target.superscript()),
-      format("Mod-Shift-,", (target) => target.subscript()),
-      format("Mod-Alt-0", (target) => target.paragraph()),
-      ...[1, 2, 3, 4, 5, 6].map((level) => format(`Mod-Alt-${level}`, (target) => target.heading(level))),
-      format("Mod-Shift-7", (target) => target.ordered()),
-      format("Mod-Shift-8", (target) => target.bullet()),
-      format("Mod-Shift-b", (target) => target.quote(), (target) => target.bold()),
-      format("Mod-Alt-c", (target) => target.codeBlock()),
+      ...formats("markdownBold", (target) => target.bold()),
+      ...formats("markdownItalic", (target) => target.italic()),
+      ...formats("markdownUnderline", (target) => target.underline()),
+      ...formats("markdownCode", (target) => target.code()),
+      ...formats("markdownStrike", (target) => target.strike()),
+      ...formats("markdownSuperscript", (target) => target.superscript()),
+      ...formats("markdownSubscript", (target) => target.subscript()),
+      ...formats("markdownText", (target) => target.paragraph()),
+      ...[1, 2, 3, 4, 5, 6].map((level) => format(headingKey("markdownHeadings", level), (target) => target.heading(level))),
+      ...formats("markdownNumberedList", (target) => target.ordered()),
+      ...formats("markdownBulletList", (target) => target.bullet()),
+      ...formats("markdownQuote", (target) => target.quote(), (target) => target.bold()),
+      ...formats("markdownCodeBlock", (target) => target.codeBlock()),
     ]),
   ),
 ];

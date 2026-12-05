@@ -6,7 +6,6 @@ import { useHomeViewStore } from "@/store/home-view";
 import { useNotesViewStore } from "@/store/notes-view";
 import { useSettingsStore } from "@/store/settings";
 import { useFilesStore } from "@/store/files";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
 import enLibrary from "@/i18n/locales/en/library.json" with { type: "json" };
 
 const themeMocks = vi.hoisted(() => ({
@@ -55,10 +54,11 @@ describe("HomeDock", () => {
   it("shows the settings shortcut in the tooltip but keeps the button name plain", async () => {
     render(<HomeDock />);
     const button = screen.getByRole("button", { name: enLibrary.dock.settings });
+    expect(button).toHaveAttribute("aria-keyshortcuts", "Control+,");
     fireEvent.mouseEnter(button.parentElement ?? button);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      `${enLibrary.dock.settings} (${shortcutLabel(useShortcutStore.getState().bindings.openSettings)})`,
-    );
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent(enLibrary.dock.settings);
+    expect(tooltip).toHaveTextContent("Ctrl,");
   });
 
   it("hides the LaTeX tools action when the experimental setting is off", () => {

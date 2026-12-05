@@ -18,7 +18,7 @@ const RadioGroupItem = React.forwardRef<
   <RadioGroupPrimitive.Item
     ref={ref}
     className={cn(
-      "aspect-square size-4 rounded-full border border-primary text-primary shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring",
+      "aspect-square size-4 rounded-full border border-primary text-primary shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:!border-2 focus-visible:border-focus",
       className,
     )}
     {...props}
@@ -43,7 +43,7 @@ const RadioGroupCard = React.forwardRef<
     )}
     {...props}
   >
-    <span className="w-full rounded-xl border-2 border-transparent p-[3px] transition-colors group-hover/radio-card:border-border group-focus-visible/radio-card:border-foreground/40 group-data-[state=checked]/radio-card:border-primary motion-reduce:transition-none">
+    <span className="w-full rounded-xl border-2 border-transparent p-[3px] transition-colors group-hover/radio-card:border-border group-focus-visible/radio-card:!border-focus group-data-[state=checked]/radio-card:border-primary motion-reduce:transition-none">
       {children}
     </span>
     <span className="flex max-w-full items-center gap-1 text-xs text-muted-foreground group-data-[state=checked]/radio-card:font-semibold group-data-[state=checked]/radio-card:text-foreground">

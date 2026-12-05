@@ -472,7 +472,7 @@
     },
     "options": "Параметри компіляції",
     "recompile": "Скомпілювати знову",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Зупинити компіляцію",
     "syntax": {
       "check": "Перевіряти синтаксис перед компіляцією",
@@ -561,12 +561,12 @@
     },
     "settings": "Налаштування",
     "sidebar": {
-      "hide": "Сховати бічну панель ({{shortcut}})",
-      "show": "Показати бічну панель ({{shortcut}})"
+      "hide": "Сховати бічну панель",
+      "show": "Показати бічну панель"
     },
     "terminal": {
-      "hide": "Сховати термінал ({{shortcut}})",
-      "show": "Показати термінал ({{shortcut}})"
+      "hide": "Сховати термінал",
+      "show": "Показати термінал"
     }
   },
   "enginePicker": {
@@ -761,7 +761,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Пробіл",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Клік"
   },
   "mcpActivity": {
     "clearLog": "Очистити журнал",
@@ -911,7 +926,6 @@
     "research": "Дослідницька робоча область",
     "search": "Пошук у проєкті",
     "sourceControl": "Контроль версій",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Нотатки",
     "more": "Інші подання"
   },
@@ -1100,7 +1114,7 @@
         "saveFailed": "Не вдалося зберегти перемикач PhiTeX. Спробуйте ще раз."
       },
       "pdfReview": {
-        "description": "Анотуйте скомпільований PDF: виділіть текст або обведіть рамкою формулу чи рисунок і напишіть коментар. Надішліть анотації асистентові разом із рядками вихідного коду, на які вони вказують. Анотації зберігаються на цьому комп'ютері. Типово вимкнено, поки функція в бета-версії.",
+        "description": "Анотуйте скомпільований PDF: виділіть текст або обведіть рамкою формулу чи рисунок і напишіть коментар. Надішліть анотації асистентові разом із рядками вихідного коду, на які вони вказують. Анотації зберігаються на цьому комп'ютері. У списку «Переглянути» асистента можна також скасувати або повторити одну зміну у файлі. Типово вимкнено, поки функція в бета-версії.",
         "label": "Перевірка PDF"
       },
       "researchTasks": {
@@ -1909,5 +1923,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Бічна панель",
+    "editor": "Редактор",
+    "preview": "Перегляд PDF",
+    "terminal": "Термінал",
+    "assistant": "Асистент ШІ",
+    "notifications": "Сповіщення"
   }
 }

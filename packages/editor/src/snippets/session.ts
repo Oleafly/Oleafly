@@ -139,6 +139,20 @@ function touchedBy(session: SnippetSession, changes: ChangeDesc): boolean {
   return touched;
 }
 
+function swallowedBy(session: SnippetSession, changes: ChangeDesc): boolean {
+  const ranges = sessionRanges(session);
+  let swallowed = false;
+  changes.iterChangedRanges((fromA, toA) => {
+    if (swallowed) return;
+    swallowed = ranges.some((range) =>
+      range.from === range.to
+        ? fromA < range.from && toA > range.to
+        : fromA <= range.from && toA >= range.to && (fromA < range.from || toA > range.to),
+    );
+  });
+  return swallowed;
+}
+
 function brokenByRemote(session: SnippetSession, changes: ChangeDesc): boolean {
   const ranges = session.fields.flatMap((field) => field.ranges);
   let broken = false;
@@ -176,7 +190,13 @@ function settle(stack: Stack, tr: Transaction): Stack {
   let kept: Stack;
   if (tr.annotation(remoteChange)) kept = stack.filter((session) => !brokenByRemote(session, tr.changes));
   else if (tr.isUserEvent("undo") || tr.isUserEvent("redo")) return EMPTY;
-  else kept = dropFromTop(stack, (session) => touchedBy(session, tr.changes));
+  else {
+    const deliberate = sessionsChangedOnPurpose(tr) || tr.effects.some((effect) => effect.is(popSnippetSession));
+    kept = dropFromTop(
+      stack,
+      (session) => touchedBy(session, tr.changes) && (deliberate || !swallowedBy(session, tr.changes)),
+    );
+  }
   const sync = syncOf(tr);
   return kept.map((session) => sync?.get(session) ?? mapSnippetSession(session, tr.changes));
 }

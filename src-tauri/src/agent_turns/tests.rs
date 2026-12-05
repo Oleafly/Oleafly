@@ -1164,3 +1164,283 @@ fn an_abandoned_copy_never_keeps_its_turn_open() {
     project.write("main.tex", "two");
     assert!(!project.finish(&next).overlapped);
 }
+
+async fn apply_units_now(
+    app: &tauri::App<MockRuntime>,
+    project: &Project,
+    snapshot: &str,
+    index: u32,
+    ids: &[&str],
+    direction: Direction,
+) -> TurnUnitsResult {
+    let generation = crate::project::project_mutation_generation(project.id.clone()).unwrap();
+    apply_turn_units(
+        app.handle(),
+        &app.state::<crate::state::AppState>(),
+        project.id.clone(),
+        UnitSelection {
+            snapshot_id: snapshot.to_owned(),
+            index,
+            ids: ids.iter().map(|id| (*id).to_owned()).collect(),
+        },
+        generation,
+        direction,
+    )
+    .await
+    .unwrap()
+}
+
+fn unit_states(preview: &TurnFilePreview) -> Vec<UnitState> {
+    preview.units.iter().map(|unit| unit.state).collect()
+}
+
+const PAPER_BEFORE: &str = "Intro text.\n\nThe value is $x=1$ here.\n\nEnd.\n";
+const PAPER_AFTER: &str = "Intro words.\n\nThe value is $x=2$ here.\n\nThe end.\n";
+
+#[tokio::test]
+async fn one_change_inside_a_file_is_undone_and_redone() {
+    let project = Project::new("turns-units");
+    project.write("main.tex", PAPER_BEFORE);
+    let snapshot = project.begin();
+    project.write("main.tex", PAPER_AFTER);
+    let changes = project.finish(&snapshot);
+    let index = file(&changes, "main.tex").index;
+
+    let shown = preview(&project.id, &snapshot, index).unwrap();
+    let pieces: Vec<(&str, &str, UnitKind)> = shown
+        .units
+        .iter()
+        .map(|unit| {
+            (
+                &PAPER_BEFORE[unit.from_a as usize..unit.to_a as usize],
+                &PAPER_AFTER[unit.from_b as usize..unit.to_b as usize],
+                unit.kind,
+            )
+        })
+        .collect();
+    assert_eq!(
+        pieces,
+        [
+            ("text", "words", UnitKind::Text),
+            ("$x=1$", "$x=2$", UnitKind::Math),
+            ("End", "The end", UnitKind::Text)
+        ]
+    );
+    assert_eq!(
+        shown.units.iter().map(|unit| unit.line).collect::<Vec<_>>(),
+        [1, 3, 5]
+    );
+    assert_eq!(unit_states(&shown), [UnitState::Applied; 3]);
+    let math = shown.units[1].id.clone();
+
+    let app = app();
+    let undone = apply_units_now(&app, &project, &snapshot, index, &[&math], Direction::Undo).await;
+    assert_eq!(undone.done, std::slice::from_ref(&math));
+    assert!(undone.skipped.is_empty());
+    assert_eq!(undone.project_state.reason, "agent-turn-revert");
+    assert!(undone.project_state.files_changed);
+    assert_eq!(
+        project.read("main.tex"),
+        "Intro words.\n\nThe value is $x=1$ here.\n\nThe end.\n"
+    );
+    assert_eq!(
+        states(&status(&project.id, &snapshot).unwrap()),
+        [TurnFileState::Partial]
+    );
+    let shown = preview(&project.id, &snapshot, index).unwrap();
+    assert_eq!(shown.state, TurnFileState::Partial);
+    assert_eq!(
+        unit_states(&shown),
+        [UnitState::Applied, UnitState::Undone, UnitState::Applied]
+    );
+
+    let again = apply_units_now(&app, &project, &snapshot, index, &[&math], Direction::Undo).await;
+    assert_eq!(again.done, std::slice::from_ref(&math));
+    assert!(!again.project_state.files_changed);
+
+    let whole = apply(
+        &app,
+        &project,
+        &snapshot,
+        Some(vec![index]),
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(whole.reverted, [index]);
+    assert_eq!(project.read("main.tex"), PAPER_BEFORE);
+    let whole = apply(
+        &app,
+        &project,
+        &snapshot,
+        Some(vec![index]),
+        Direction::Redo,
+    )
+    .await;
+    assert_eq!(whole.reverted, [index]);
+    assert_eq!(project.read("main.tex"), PAPER_AFTER);
+
+    let first = shown.units[0].id.clone();
+    let last = shown.units[2].id.clone();
+    apply_units_now(
+        &app,
+        &project,
+        &snapshot,
+        index,
+        &[&first, &last],
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(
+        project.read("main.tex"),
+        "Intro text.\n\nThe value is $x=2$ here.\n\nEnd.\n"
+    );
+    let redone = apply_units_now(&app, &project, &snapshot, index, &[&last], Direction::Redo).await;
+    assert_eq!(redone.done, [last]);
+    assert_eq!(redone.project_state.reason, "agent-turn-redo");
+    assert_eq!(
+        project.read("main.tex"),
+        "Intro text.\n\nThe value is $x=2$ here.\n\nThe end.\n"
+    );
+    let undo_all = apply(&app, &project, &snapshot, None, Direction::Undo).await;
+    assert_eq!(undo_all.reverted, [index]);
+    assert_eq!(project.read("main.tex"), PAPER_BEFORE);
+}
+
+#[tokio::test]
+async fn a_change_edited_after_the_turn_is_left_alone() {
+    let project = Project::new("turns-units-edited");
+    project.write("main.tex", PAPER_BEFORE);
+    let snapshot = project.begin();
+    project.write("main.tex", PAPER_AFTER);
+    let changes = project.finish(&snapshot);
+    let index = file(&changes, "main.tex").index;
+    let ids: Vec<String> = preview(&project.id, &snapshot, index)
+        .unwrap()
+        .units
+        .into_iter()
+        .map(|unit| unit.id)
+        .collect();
+    project.write(
+        "main.tex",
+        "Intro words.\n\nThe value is $x=2+y$ here.\n\nThe end.\nMy note.\n",
+    );
+
+    let shown = preview(&project.id, &snapshot, index).unwrap();
+    assert_eq!(shown.state, TurnFileState::Edited);
+    assert_eq!(
+        unit_states(&shown),
+        [UnitState::Applied, UnitState::Edited, UnitState::Applied]
+    );
+    assert_eq!(
+        states(&status(&project.id, &snapshot).unwrap()),
+        [TurnFileState::Edited]
+    );
+    let app = app();
+    let tried = apply_units_now(
+        &app,
+        &project,
+        &snapshot,
+        index,
+        &[&ids[1], &ids[0]],
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(tried.done, [ids[0].clone()]);
+    assert_eq!(
+        tried.skipped,
+        [TurnUnitSkipped {
+            id: ids[1].clone(),
+            reason: TurnRevertSkipReason::Edited
+        }]
+    );
+    assert_eq!(
+        project.read("main.tex"),
+        "Intro text.\n\nThe value is $x=2+y$ here.\n\nThe end.\nMy note.\n"
+    );
+    let whole = apply(
+        &app,
+        &project,
+        &snapshot,
+        Some(vec![index]),
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(whole.skipped[0].reason, TurnRevertSkipReason::Edited);
+}
+
+#[tokio::test]
+async fn changes_of_unknown_or_expired_turns_are_reported() {
+    let project = Project::new("turns-units-expired");
+    project.write("chapter.tex", PAPER_BEFORE);
+    let snapshot = project.begin();
+    project.write("chapter.tex", PAPER_AFTER);
+    project.write("fresh.tex", "new file\n");
+    let changes = project.finish(&snapshot);
+    let index = file(&changes, "chapter.tex").index;
+    let fresh = file(&changes, "fresh.tex").index;
+    assert!(preview(&project.id, &snapshot, fresh)
+        .unwrap()
+        .units
+        .is_empty());
+
+    let app = app();
+    let unknown = apply_units_now(
+        &app,
+        &project,
+        &snapshot,
+        index,
+        &["0123456789abcdef"],
+        Direction::Undo,
+    )
+    .await;
+    assert!(unknown.done.is_empty());
+    assert_eq!(unknown.skipped[0].reason, TurnRevertSkipReason::Expired);
+    let not_text = apply_units_now(
+        &app,
+        &project,
+        &snapshot,
+        fresh,
+        &["0123456789abcdef"],
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(not_text.skipped[0].reason, TurnRevertSkipReason::Expired);
+    let missing = apply_units_now(
+        &app,
+        &project,
+        "1-nope",
+        index,
+        &["a", "a"],
+        Direction::Undo,
+    )
+    .await;
+    assert_eq!(
+        missing.skipped,
+        [TurnUnitSkipped {
+            id: "a".into(),
+            reason: TurnRevertSkipReason::Expired
+        }]
+    );
+    project.remove("chapter.tex");
+    let gone = apply_units_now(&app, &project, &snapshot, index, &["a"], Direction::Undo).await;
+    assert_eq!(gone.skipped[0].reason, TurnRevertSkipReason::Edited);
+    let shown = preview(&project.id, &snapshot, index).unwrap();
+    assert!(shown
+        .units
+        .iter()
+        .all(|unit| unit.state == UnitState::Edited));
+}
+
+#[test]
+fn unit_offsets_count_utf16_code_units() {
+    let project = Project::new("turns-units-utf16");
+    project.write("notes.md", "caf\u{e9} \u{1f600} one\n");
+    let snapshot = project.begin();
+    project.write("notes.md", "caf\u{e9} \u{1f600} two\n");
+    let changes = project.finish(&snapshot);
+    let shown = preview(&project.id, &snapshot, file(&changes, "notes.md").index).unwrap();
+    assert_eq!(shown.units.len(), 1);
+    let unit = &shown.units[0];
+    assert_eq!((unit.from_a, unit.to_a), (8, 11));
+    assert_eq!((unit.from_b, unit.to_b), (8, 11));
+}

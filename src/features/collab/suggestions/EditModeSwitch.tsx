@@ -104,7 +104,7 @@ function ModeButtons({ mode, busy }: Readonly<{ mode: CollabEditMode; busy: bool
                 "flex size-7 items-center justify-center rounded transition-colors disabled:pointer-events-none",
                 active
                   ? "bg-primary/10 text-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent",
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
               )}
             >
               <Icon className="size-4" aria-hidden />
@@ -128,7 +128,7 @@ function OthersMenu({ edit }: Readonly<{ edit: Pick<EditModeState, "everyone" | 
           <button
             type="button"
             aria-label={label}
-            className="flex h-7 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+            className="flex h-7 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ChevronDown aria-hidden className="size-3.5" />
           </button>

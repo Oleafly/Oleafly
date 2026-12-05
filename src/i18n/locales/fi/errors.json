@@ -8,6 +8,7 @@
     "folder_unavailable": "Uutta projektikansiota ei voitu varata.",
     "not_found": "Tämä projekti ei ole enää kirjastossasi.",
     "not_recyclable": "Tätä projektia ei voi siirtää roskakoriin.",
+    "open_in_another_window": "Projekti on auki toisessa Oleafly-ikkunassa. Sulje se ensin siellä ja yritä sitten uudelleen.",
     "linked_missing": "Oleafly ei löydä kansiota {{folder}}. Se on ehkä siirretty tai poistettu, tai se on asemalla, jota ei ole liitetty.",
     "linked_replaced": "Kansio {{folder}} ei ole sama, jonka Oleafly avasi aiemmin. Jatka avaamalla se uudelleen.",
     "linked_permission_denied": "Oleaflyllä ei ole oikeutta avata kansiota {{folder}}.",

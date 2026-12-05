@@ -68,7 +68,7 @@ function SourceRow({
     <button
       type="button"
       data-testid={testId}
-      className={cn(className, "transition-colors hover:bg-accent/60 focus-visible:bg-accent/60")}
+      className={cn(className, "transition-colors hover:bg-accent/60 focus-visible:bg-focus focus-visible:text-focus-foreground")}
       title={t(($) => $.editor.typstInsights.openSource, { file: location.path, line: location.line })}
       onClick={() => onOpen(location)}
     >
@@ -182,7 +182,7 @@ function Overview({
           <button
             key={tab}
             type="button"
-            className="rounded-md border px-3 py-2 text-left transition-colors hover:bg-accent/60 focus-visible:bg-accent/60"
+            className="rounded-md border px-3 py-2 text-left transition-colors hover:bg-accent/60 focus-visible:bg-focus focus-visible:text-focus-foreground"
             onClick={() => onTab(tab)}
           >
             <span className="block font-mono text-lg tabular-nums">{count}</span>

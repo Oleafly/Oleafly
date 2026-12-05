@@ -17,7 +17,9 @@ import {
   type Layout,
   type PanelImperativeHandle,
 } from "react-resizable-panels";
+import { useTranslation } from "react-i18next";
 import { KeptAliveSlot } from "@/components/layout/KeptAliveSlot";
+import { i18n } from "@/i18n";
 import {
   assistantMinimumWidth,
   fileSidebarWidth,
@@ -80,10 +82,17 @@ function usePaneTree(): PaneTreeConfig {
   return config;
 }
 
-function VHandle({ id, onKeyDownCapture }: Readonly<{ id: string; onKeyDownCapture: KeyboardEventHandler<HTMLElement> }>) {
+interface HandleProps {
+  id: string;
+  label: string;
+  onKeyDownCapture: KeyboardEventHandler<HTMLElement>;
+}
+
+function VHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
   return (
     <Separator
       id={id}
+      aria-label={label}
       disableDoubleClick
       onKeyDownCapture={onKeyDownCapture}
       style={{ cursor: "col-resize" }}
@@ -107,10 +116,11 @@ function VHandle({ id, onKeyDownCapture }: Readonly<{ id: string; onKeyDownCaptu
   );
 }
 
-function HHandle({ id, onKeyDownCapture }: Readonly<{ id: string; onKeyDownCapture: KeyboardEventHandler<HTMLElement> }>) {
+function HHandle({ id, label, onKeyDownCapture }: Readonly<HandleProps>) {
   return (
     <Separator
       id={id}
+      aria-label={label}
       disableDoubleClick
       onKeyDownCapture={onKeyDownCapture}
       style={{ cursor: "row-resize" }}
@@ -189,7 +199,19 @@ function useMeasuredSize(row: boolean, appFontSize: number): [(element: HTMLDivE
   return [setElement, row ? sidebarPanelGroupWidth(size, appFontSize) : size];
 }
 
+function paneRegionLabel(pane: PaneId): string {
+  if (pane === "pdf") return i18n.t(($) => $.shell.regions.preview);
+  return i18n.t(($) => $.shell.regions[pane]);
+}
+
+function nodeLabel(node: PaneNode, shown: PaneShown): string {
+  if (isLeaf(node)) return paneRegionLabel(node.pane);
+  const first = renderedChildren(node, shown)[0];
+  return first ? nodeLabel(first, shown) : "";
+}
+
 export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit; root?: boolean }>) {
+  useTranslation(["shell"]);
   const config = usePaneTree();
   const row = node.direction === "row";
   const groupId = config.projectId ? workspacePanelId(config.projectId, node.id) : undefined;
@@ -307,7 +329,13 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         )}
       >
         {pane ? (
-          <KeptAliveSlot host={config.hosts[pane]} className="h-full min-h-0 min-w-0" />
+          <KeptAliveSlot
+            host={config.hosts[pane]}
+            className="h-full min-h-0 min-w-0"
+            data-pane={pane}
+            role={pane === "editor" ? "main" : "region"}
+            aria-label={paneRegionLabel(pane)}
+          />
         ) : (
           <PaneTreeGroup key={(child as PaneSplit).id} node={child as PaneSplit} />
         )}
@@ -334,7 +362,11 @@ export function PaneTreeGroup({ node, root = false }: Readonly<{ node: PaneSplit
         const previous = rendered[index - 1];
         if (!previous) return [panel];
         const id = separatorIdAfter(node, previous);
-        return [<Handle key={id} id={id} onKeyDownCapture={onKeyDown} />, panel];
+        const label = i18n.t(($) => $.workspace.explorer.resizeSections, {
+          first: nodeLabel(previous, config.shown),
+          second: nodeLabel(child, config.shown),
+        });
+        return [<Handle key={id} id={id} label={label} onKeyDownCapture={onKeyDown} />, panel];
       })}
     </Group>
   );

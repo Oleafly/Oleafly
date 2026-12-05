@@ -119,6 +119,8 @@ export function ModalShell({
     <div className={cn(modalOverlayClassName(layer, align), animated && OVERLAY_ANIMATION)}>
       <button
         type="button"
+        tabIndex={-1}
+        aria-hidden
         aria-label={closeLabel}
         className="absolute inset-0"
         onMouseDown={onBackdropMouseDown}

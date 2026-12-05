@@ -314,11 +314,11 @@ describe("open in new window", () => {
     expect(screen.queryByRole("menuitem", { name: enLibrary.projects.openInNewWindow })).toBeNull();
   });
 
-  it("opens a list row in a new window on a middle click only", () => {
+  it.each(["grid", "list"] as const)("opens a %s card in a new window on a middle click only", (layout) => {
     const openInNewWindow = vi.fn();
     const open = vi.fn();
     const projects = [project(1), { ...project(2), recovery_pending: true }];
-    render(<Collection layout="list" projects={projects} extra={{ open, openInNewWindow }} />);
+    render(<Collection layout={layout} projects={projects} extra={{ open, openInNewWindow }} />);
 
     expect(auxClick("Open Project 1", 2).defaultPrevented).toBe(false);
     expect(openInNewWindow).not.toHaveBeenCalled();

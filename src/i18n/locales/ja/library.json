@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "新規プロジェクト",
-    "search": "文書を検索（{{shortcut}}）",
+    "search": "文書を検索",
     "diagramComposer": "ダイアグラムコンポーザー",
     "notes": "ノート",
     "tools": "Oleafly ツール",
@@ -75,7 +75,6 @@
       "locationExternal": "外部プロジェクト"
     },
     "openFolder": "フォルダを開く",
-    "openFolderShortcut": "フォルダを開く（{{shortcut}}）",
     "createFirstProject": "新規プロジェクトを作成",
     "sortBy": "並べ替え",
     "customFilter": "カスタム",

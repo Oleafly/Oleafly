@@ -262,7 +262,7 @@ function SourceSelector({
               aria-pressed={active}
               onClick={() => onToggle(source.id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:border-ring",
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:border-focus",
                 active
                   ? "border-primary/35 bg-primary/10 text-primary"
                   : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground",

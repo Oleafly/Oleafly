@@ -4,11 +4,10 @@ import { useDeferredValue, useEffect, useMemo, useState, type KeyboardEvent as R
 import { useTranslation } from "react-i18next";
 import { COMMAND_GROUP as GROUP, COMMAND_ITEM as ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
 import { EmptyState } from "@/components/ui/empty";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { notifyError } from "@/lib/toast";
 import { isSelectionModifier } from "@/store/library-selection";
-import { isMac, shortcut } from "@/lib/utils";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
 import { NoteChip } from "./note-icons";
@@ -100,7 +99,6 @@ export function QuickSwitcher({ onOpenNote, onOpenNoteInNewTab }: Readonly<OpenH
     else if (matches.some((match) => match.note.id === selected)) choose(selected, true);
   };
 
-  const modKey = shortcut("⌘", isMac).replace(/\+$/u, "");
   return (
     <CommandDialogShell
       open={open}
@@ -117,12 +115,11 @@ export function QuickSwitcher({ onOpenNote, onOpenNoteInNewTab }: Readonly<OpenH
       footer={
         <div className="flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Kbd>↵</Kbd>
+            <KbdShortcut keys="Enter" />
             {t(($) => $.notes.vault.switcher.openHint)}
           </span>
           <span className="flex items-center gap-1">
-            <Kbd>{modKey}</Kbd>
-            <Kbd>↵</Kbd>
+            <KbdShortcut keys="Mod-Enter" />
             {t(($) => $.notes.vault.switcher.newTabHint)}
           </span>
         </div>

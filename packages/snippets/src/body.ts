@@ -21,16 +21,35 @@ export const KNOWN_VARIABLES: ReadonlySet<string> = new Set([
   "CURRENT_HOUR",
   "CURRENT_MINUTE",
   "CURRENT_SECOND",
+  "CURRENT_SECONDS_UNIX",
+  "CURRENT_TIMEZONE_OFFSET",
   "TM_FILENAME",
   "TM_FILENAME_BASE",
+  "TM_FILEPATH",
+  "TM_DIRECTORY",
+  "TM_DIRECTORY_BASE",
+  "RELATIVE_FILEPATH",
+  "TM_CURRENT_LINE",
+  "TM_CURRENT_WORD",
+  "TM_LINE_INDEX",
+  "TM_LINE_NUMBER",
+  "CURSOR_INDEX",
+  "CURSOR_NUMBER",
+  "WORKSPACE_NAME",
+  "WORKSPACE_FOLDER",
   "CLIPBOARD",
   "LINE_COMMENT",
+  "BLOCK_COMMENT_START",
+  "BLOCK_COMMENT_END",
   "SELECTION",
   "UUID",
   "RANDOM",
+  "RANDOM_HEX",
   "DATE",
   "PROJECT_NAME",
 ]);
+
+const SELECTION_NAMES: ReadonlySet<string> = new Set(["TM_SELECTED_TEXT", "VISUAL"]);
 
 const MESSAGES: Readonly<Record<BodyErrorCode, string>> = {
   unclosed: "A field opened here is never closed",
@@ -63,7 +82,7 @@ class Invalid {
 type Owned = Extract<BodyNode, { index: number }>;
 
 function normaliseName(name: string): string {
-  return name === "TM_SELECTED_TEXT" ? "SELECTION" : name;
+  return SELECTION_NAMES.has(name) ? "SELECTION" : name;
 }
 
 function pushText(nodes: BodyNode[], text: string): void {
@@ -418,9 +437,44 @@ class BodyParser {
   }
 }
 
+function highestIndex(nodes: readonly BodyNode[]): number {
+  let highest = 0;
+  for (const node of nodes) {
+    if ("index" in node) highest = Math.max(highest, node.index);
+    if (node.kind === "field") highest = Math.max(highest, highestIndex(node.placeholder));
+  }
+  return highest;
+}
+
+function unknownVariable(node: BodyNode): node is Extract<BodyNode, { kind: "variable" }> {
+  return (
+    node.kind === "variable" &&
+    !KNOWN_VARIABLES.has(node.name) &&
+    node.fallback.length === 0 &&
+    node.regex === undefined &&
+    node.format === undefined
+  );
+}
+
+function placeholdersForUnknown(nodes: BodyNode[]): BodyNode[] {
+  let next = highestIndex(nodes);
+  const indexes = new Map<string, number>();
+  const visit = (list: BodyNode[]): BodyNode[] =>
+    list.map((node) => {
+      if (node.kind === "field") return { ...node, placeholder: visit(node.placeholder) };
+      if (!unknownVariable(node)) return node;
+      const known = indexes.get(node.name);
+      if (known !== undefined) return { kind: "mirror", index: known };
+      next += 1;
+      indexes.set(node.name, next);
+      return { kind: "field", index: next, placeholder: [{ kind: "text", text: node.name }] };
+    });
+  return visit(nodes);
+}
+
 export function parseBody(body: string, options: { captures?: boolean } = {}): BodyParseResult {
   const parser = new BodyParser(body, options.captures ?? false);
-  const nodes = parser.parse();
+  const nodes = placeholdersForUnknown(parser.parse());
   return { nodes, errors: parser.errors };
 }
 

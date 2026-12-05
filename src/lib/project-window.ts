@@ -1,7 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { logError } from "@/lib/log";
-import { windowClaimProject, windowSettleProject } from "@/lib/tauri-windows";
+import { type ForwardedFile, windowClaimProject, windowOpenFile, windowSettleProject } from "@/lib/tauri-windows";
 
 const TITLE = "Oleafly";
 
@@ -35,4 +35,25 @@ export function showProjectInTitle(projectName: string): void {
   } catch (error) {
     report(error);
   }
+}
+
+export async function openFileInOwnerWindow(projectId: string, path: string, line: number): Promise<boolean> {
+  if (!isTauri()) return false;
+  try {
+    return await windowOpenFile(projectId, path, line);
+  } catch (error) {
+    void logError("open the file in the window that shows its project", error);
+    return false;
+  }
+}
+
+export async function openForwardedFile(
+  request: ForwardedFile,
+  shown: () => string | null,
+  open: (path: string) => Promise<unknown>,
+  goTo: (line: number) => void,
+): Promise<void> {
+  if (shown() !== request.projectId) return;
+  await open(request.path);
+  if (request.line > 0) goTo(request.line);
 }
