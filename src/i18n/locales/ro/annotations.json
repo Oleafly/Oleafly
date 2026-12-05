@@ -72,6 +72,109 @@
     "addComment": "Adaugă un comentariu",
     "clear": "Șterge tot",
     "clearConfirm": "Ștergeți toate adnotările din acest proiect? Acțiunea nu poate fi anulată.",
-    "send": "Trimite asistentului ({{n}})"
+    "send": "Trimite asistentului ({{n}})",
+    "aiReview": "Verifică cu AI",
+    "aiNone": "Verificarea cu AI nu a găsit nimic de semnalat.",
+    "aiAdded_one": "A fost adăugată {{count}} observație.",
+    "aiAdded_few": "Au fost adăugate {{count}} observații.",
+    "aiAdded_other": "Au fost adăugate {{count}} de observații.",
+    "aiDropped_one": "{{count}} observație nu se potrivea cu sursa, așa că a fost omisă.",
+    "aiDropped_few": "{{count}} observații nu se potriveau cu sursa, așa că au fost omise.",
+    "aiDropped_other": "{{count}} de observații nu se potriveau cu sursa, așa că au fost omise.",
+    "aiFailed": "Verificarea cu AI nu a putut rula.",
+    "export": "Exportă PDF-ul cu adnotări",
+    "exported": "PDF-ul cu adnotări a fost exportat.",
+    "exportFailed": "PDF-ul nu a putut fi exportat."
+  },
+  "export": {
+    "delete": "Șterge „{{quote}}”. {{comment}}",
+    "replace": "Înlocuiește „{{quote}}” cu: {{comment}}",
+    "insert": "După „{{quote}}”, inserează: {{comment}}"
+  },
+  "review": {
+    "title": "Modificări",
+    "titleCount": "Modificări ({{n}})",
+    "toolbar": "Modificări ({{n}})",
+    "hidePanel": "Ascunde modificările",
+    "end": "Încheie verificarea",
+    "phase": {
+      "loading": "Se încarcă modificările…",
+      "compiling": "Se compilează versiunea curentă…",
+      "building": "Se compilează versiunea de dinaintea modificărilor…",
+      "buildingAfter": "Se compilează versiunea cu modificările sarcinii…",
+      "mapping": "Se caută modificările în PDF…"
+    },
+    "failure": {
+      "error": "Verificarea nu a putut fi deschisă.",
+      "noChanges": "Niciun fișier sursă nu s-a schimbat, deci nu e nimic de verificat.",
+      "expired": "Acest schimb este prea vechi pentru a fi verificat.",
+      "afterFailed": "Documentul nu a putut fi compilat, așa că modificările nu pot fi arătate în PDF. Corectează erorile și deschide din nou verificarea.",
+      "taskFailed": "Versiunea documentului creată de sarcină nu a putut fi compilată, așa că modificările nu pot fi arătate în PDF."
+    },
+    "buildLog": "Jurnal de compilare",
+    "beforeMissing": "Versiunea de dinaintea modificărilor nu a putut fi compilată, așa că modificările sunt marcate pe rânduri întregi, nu pe cuvinte.",
+    "beforeMissingTask": "Versiunea curentă a documentului nu este disponibilă, așa că modificările sunt marcate pe rânduri întregi, nu pe cuvinte.",
+    "sourceOnly": "Acest tip de document nu poate fi asociat cu PDF-ul, așa că modificările sunt listate pe fișiere.",
+    "empty": "Nimic de verificat.",
+    "groups": {
+      "page": "În PDF",
+      "source": "În afara PDF-ului",
+      "elsewhere": "Modificat și în altă parte"
+    },
+    "elsewhereRunning": "Se compară restul documentului…",
+    "elsewhereNone": "Nimic altceva nu s-a schimbat.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Aceleași cuvinte, altă formatare",
+      "added": "Fișier nou",
+      "deleted": "Fișier șters"
+    },
+    "state": {
+      "undone": "Anulată",
+      "edited": "Editată după acest schimb"
+    },
+    "decision": {
+      "keep": "Păstrează",
+      "kept": "Păstrată",
+      "undo": "Anulează",
+      "undone": "Anulată",
+      "comment": "Comentează"
+    },
+    "action": {
+      "keep": "Păstrează modificarea {{number}}",
+      "undo": "Anulează modificarea {{number}}",
+      "comment": "Comentează modificarea {{number}}"
+    },
+    "keys": {
+      "keep": "Păstrează (A)",
+      "undo": "Anulează (R)",
+      "comment": "Comentează (C)",
+      "hint": "J și K trec de la o modificare la alta. A păstrează, R anulează, C comentează, N trece la următoarea modificare nedecisă, U retrage ultima ta decizie."
+    },
+    "note": "Adnotarea {{number}}",
+    "decided": "{{decided}} din {{total}} decise",
+    "apply": "Aplică",
+    "applied": "Modificările păstrate au fost aplicate.",
+    "applyFailed": "Modificările nu au putut fi aplicate.",
+    "feedback": "Trimite feedback",
+    "feedbackChip": "Verificare PDF",
+    "feedbackPrompt": "Iată verificarea mea a modificărilor.",
+    "feedbackSent": "Feedback trimis.",
+    "feedbackTaskSent": "Feedback trimis. Sarcina rulează din nou.",
+    "feedbackFailed": "Feedbackul nu a putut fi trimis.",
+    "previous": "Modificarea anterioară (K)",
+    "next": "Modificarea următoare (J)",
+    "position": "{{current}} din {{total}}",
+    "barLabel": "Modificarea {{number}}",
+    "showBefore": "Arată înainte",
+    "hideBefore": "Ascunde înainte",
+    "beforeTitle": "Înainte",
+    "beforeLabel": "Modificarea {{number}}, înainte",
+    "beforeUnavailable": "Versiunea anterioară a acestui pasaj nu este disponibilă.",
+    "commentLabel": "Comentariu la modificarea {{number}}",
+    "commentPlaceholder": "Ce ar trebui schimbat aici?",
+    "editedSince": "Modificarea a fost editată după acest schimb, așa că Oleafly a lăsat-o neatinsă.",
+    "writeFailed": "Fișierul nu a putut fi modificat. Salvează-ți munca și încearcă din nou.",
+    "saveFailed": "Decizia nu a putut fi salvată."
   }
 }

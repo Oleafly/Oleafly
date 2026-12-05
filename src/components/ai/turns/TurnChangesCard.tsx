@@ -9,6 +9,8 @@ import { type DiffChangeControl, editorPositions, useChangeControls } from "@/co
 import { i18n } from "@/i18n";
 import type { TurnChange, TurnFilePreview, TurnFileState, TurnUnavailable } from "@/lib/agent-turns";
 import { describeError } from "@/lib/app-error";
+import { type ReviewConversation, typesetSource } from "@/features/pdf-review/model";
+import { openPdfReview } from "@/features/pdf-review/open";
 import { cn } from "@/lib/utils";
 import type { ChatTurnChanges } from "@/store/chats";
 import { useSettingsStore } from "@/store/settings";
@@ -606,6 +608,7 @@ export function TurnChangesCard({
   className,
   onCommit,
   commitDefaultMessage = "",
+  conversation = null,
 }: Readonly<{
   projectId: string;
   changes: ChatTurnChanges;
@@ -613,6 +616,7 @@ export function TurnChangesCard({
   className?: string;
   onCommit?: (paths: string[], message: string) => Promise<void>;
   commitDefaultMessage?: string;
+  conversation?: ReviewConversation | null;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const snapshotId = changes.snapshotId;
@@ -629,6 +633,7 @@ export function TurnChangesCard({
   const hasFiles = changes.files.length + changes.moreFiles > 0;
   const undoable = !!snapshotId && !changes.unavailable && !review.expired;
   const [committing, setCommitting] = useState(false);
+  const reviewing = useSettingsStore((state) => state.pdfReview);
 
   useEffect(() => {
     if (hasFiles && snapshotId && !changes.unavailable) void loadStatus(projectId, snapshotId);
@@ -685,6 +690,21 @@ export function TurnChangesCard({
           >
             {t(($) => $.ai.turnChanges.review)}
           </Button>
+          {reviewing && undoable && source.some((file) => typesetSource(file.path)) ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              data-testid="turn-changes-review-pdf"
+              disabled={busy}
+              title={busy ? t(($) => $.ai.turnChanges.waitForRun) : undefined}
+              onClick={() => {
+                if (snapshotId) void openPdfReview({ kind: "turn", projectId, snapshotId, files: changes.files, conversation });
+              }}
+            >
+              {t(($) => $.ai.turnChanges.reviewOnPdf)}
+            </Button>
+          ) : null}
           {header ? (
             <HeaderActionButton
               action={header.action}

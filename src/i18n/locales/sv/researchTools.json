@@ -300,7 +300,8 @@
       },
       "startsAt": "Startar {{time}}",
       "olderActivity": "Tidigare aktivitet från den här körningen visas inte.",
-      "tooLargeToDiff": "Filen är för stor för att jämföras här, så bara storlekarna visas."
+      "tooLargeToDiff": "Filen är för stor för att jämföras här, så bara storlekarna visas.",
+      "reviewOnPdf": "Granska i PDF"
     },
     "confirm": {
       "stopTitle": "Vill du stoppa den här uppgiften?",

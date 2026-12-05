@@ -72,6 +72,109 @@
     "addComment": "Adicionar um comentário",
     "clear": "Excluir todas",
     "clearConfirm": "Excluir todas as anotações deste projeto? Não é possível desfazer.",
-    "send": "Enviar ao assistente ({{n}})"
+    "send": "Enviar ao assistente ({{n}})",
+    "aiReview": "Revisar com IA",
+    "aiNone": "A revisão com IA não encontrou nada a apontar.",
+    "aiAdded_one": "{{count}} apontamento adicionado.",
+    "aiAdded_many": "{{count}} apontamentos adicionados.",
+    "aiAdded_other": "{{count}} apontamentos adicionados.",
+    "aiDropped_one": "{{count}} apontamento não correspondia ao texto de origem e foi deixado de fora.",
+    "aiDropped_many": "{{count}} apontamentos não correspondiam ao texto de origem e foram deixados de fora.",
+    "aiDropped_other": "{{count}} apontamentos não correspondiam ao texto de origem e foram deixados de fora.",
+    "aiFailed": "Não foi possível executar a revisão com IA.",
+    "export": "Exportar o PDF com anotações",
+    "exported": "PDF com anotações exportado.",
+    "exportFailed": "Não foi possível exportar o PDF."
+  },
+  "export": {
+    "delete": "Excluir “{{quote}}”. {{comment}}",
+    "replace": "Substituir “{{quote}}” por: {{comment}}",
+    "insert": "Depois de “{{quote}}”, inserir: {{comment}}"
+  },
+  "review": {
+    "title": "Alterações",
+    "titleCount": "Alterações ({{n}})",
+    "toolbar": "Alterações ({{n}})",
+    "hidePanel": "Ocultar as alterações",
+    "end": "Encerrar revisão",
+    "phase": {
+      "loading": "Carregando as alterações…",
+      "compiling": "Compilando a versão atual…",
+      "building": "Compilando a versão de antes das alterações…",
+      "buildingAfter": "Compilando a versão com as alterações da tarefa…",
+      "mapping": "Procurando as alterações no PDF…"
+    },
+    "failure": {
+      "error": "Não foi possível abrir a revisão.",
+      "noChanges": "Nenhum arquivo de origem mudou, então não há nada para revisar.",
+      "expired": "Este turno é antigo demais para ser revisado.",
+      "afterFailed": "Não foi possível compilar o documento, então as alterações não podem ser mostradas no PDF. Corrija os erros e abra a revisão de novo.",
+      "taskFailed": "Não foi possível compilar a versão do documento feita pela tarefa, então as alterações não podem ser mostradas no PDF."
+    },
+    "buildLog": "Log de compilação",
+    "beforeMissing": "Não foi possível compilar a versão de antes das alterações, então elas são marcadas por linhas inteiras, não por palavras.",
+    "beforeMissingTask": "A versão atual do documento não está disponível, então as alterações são marcadas por linhas inteiras, não por palavras.",
+    "sourceOnly": "Este tipo de documento não pode ser associado ao PDF, então as alterações aparecem por arquivo.",
+    "empty": "Nada para revisar.",
+    "groups": {
+      "page": "No PDF",
+      "source": "Fora do PDF",
+      "elsewhere": "Também mudou em outros lugares"
+    },
+    "elsewhereRunning": "Comparando o restante do documento…",
+    "elsewhereNone": "Nada mais mudou.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Mesmas palavras, formatação diferente",
+      "added": "Arquivo novo",
+      "deleted": "Arquivo excluído"
+    },
+    "state": {
+      "undone": "Desfeita",
+      "edited": "Editada depois deste turno"
+    },
+    "decision": {
+      "keep": "Manter",
+      "kept": "Mantida",
+      "undo": "Desfazer",
+      "undone": "Desfeita",
+      "comment": "Comentar"
+    },
+    "action": {
+      "keep": "Manter a alteração {{number}}",
+      "undo": "Desfazer a alteração {{number}}",
+      "comment": "Comentar a alteração {{number}}"
+    },
+    "keys": {
+      "keep": "Manter (A)",
+      "undo": "Desfazer (R)",
+      "comment": "Comentar (C)",
+      "hint": "J e K passam de uma alteração para outra. A mantém, R desfaz, C comenta, N vai para a próxima alteração ainda não decidida, U volta atrás na sua última decisão."
+    },
+    "note": "Anotação {{number}}",
+    "decided": "{{decided}} de {{total}} decididas",
+    "apply": "Aplicar",
+    "applied": "As alterações que você manteve foram aplicadas.",
+    "applyFailed": "Não foi possível aplicar as alterações.",
+    "feedback": "Enviar retorno",
+    "feedbackChip": "Revisão do PDF",
+    "feedbackPrompt": "Esta é a minha revisão das alterações.",
+    "feedbackSent": "Retorno enviado.",
+    "feedbackTaskSent": "Retorno enviado. A tarefa está em execução de novo.",
+    "feedbackFailed": "Não foi possível enviar o retorno.",
+    "previous": "Alteração anterior (K)",
+    "next": "Próxima alteração (J)",
+    "position": "{{current}} de {{total}}",
+    "barLabel": "Alteração {{number}}",
+    "showBefore": "Mostrar antes",
+    "hideBefore": "Ocultar antes",
+    "beforeTitle": "Antes",
+    "beforeLabel": "Alteração {{number}}, antes",
+    "beforeUnavailable": "A versão anterior deste trecho não está disponível.",
+    "commentLabel": "Comentário sobre a alteração {{number}}",
+    "commentPlaceholder": "O que deveria mudar aqui?",
+    "editedSince": "Essa alteração foi editada depois deste turno, então o Oleafly não mexeu nela.",
+    "writeFailed": "Não foi possível alterar o arquivo. Salve seu trabalho e tente de novo.",
+    "saveFailed": "Não foi possível salvar a decisão."
   }
 }

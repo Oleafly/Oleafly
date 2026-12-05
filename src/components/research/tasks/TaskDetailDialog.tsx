@@ -42,6 +42,9 @@ import {
 } from "@/lib/research-tasks";
 import { getConfig } from "@/lib/tauri";
 import { notifyError } from "@/lib/toast";
+import { typesetSource } from "@/features/pdf-review/model";
+import { openPdfReview } from "@/features/pdf-review/open";
+import { useSettingsStore } from "@/store/settings";
 import type {
   ResearchTask,
   RetryMode,
@@ -813,6 +816,7 @@ export function TaskDetailDialog({
   const recordPrefix = task.recordDir ? `${task.recordDir}/` : null;
   const inRecord = (path: string) => recordPrefix !== null && path.startsWith(recordPrefix);
   const projectChanges = changedFiles.filter((change) => !inRecord(change.path));
+  const reviewing = useSettingsStore((state) => state.pdfReview);
   const recordChanges = changedFiles.filter((change) => inRecord(change.path));
   const [selectedPaths, setSelectedPaths] = useState<string[]>(() =>
     changedFiles.map((change) => change.path),
@@ -1325,6 +1329,19 @@ export function TaskDetailDialog({
           >
             {t(($) => $.researchTools.tasks.detail.discardChanges)}
           </Button>
+          {reviewing && projectChanges.some((change) => typesetSource(change.path)) ? (
+            <Button
+              variant="outline"
+              data-testid="research-task-review-pdf"
+              disabled={busy || applying}
+              onClick={() => {
+                onOpenChange(false);
+                void openPdfReview({ kind: "task", task });
+              }}
+            >
+              {t(($) => $.researchTools.tasks.detail.reviewOnPdf)}
+            </Button>
+          ) : null}
           <Button
             disabled={
               busy ||

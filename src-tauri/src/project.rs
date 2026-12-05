@@ -7201,6 +7201,16 @@ pub async fn export_pdf(
         .as_deref()
         .map(crate::commands::decode_b64)
         .transpose()?;
+    export_pdf_bytes(project_id, dest, bytes, &state).await
+}
+
+pub(crate) async fn export_pdf_bytes(
+    project_id: String,
+    dest: String,
+    bytes: Option<Vec<u8>>,
+    state: &crate::state::AppState,
+) -> Result<(), String> {
+    crate::path_grants::require_save(&dest)?;
     let staged_project = project_id.clone();
     let staged_dest = dest.clone();
     tauri::async_runtime::spawn_blocking(move || {

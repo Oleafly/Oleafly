@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { TurnUnit } from "@/lib/agent-turns";
 import type { ProjectStateChanged } from "@/lib/tauri";
 import { listenHere } from "@/lib/window-events";
 
@@ -351,6 +352,7 @@ export interface TaskFilePreview {
   projectSha256: string | null;
   baseIsCurrent: boolean;
   mergesWithShared: boolean;
+  units: TurnUnit[];
 }
 
 export interface TaskArtifactPreview {
@@ -391,10 +393,14 @@ export const applyResearchTask = (
   taskId: string,
   expectedProjectGeneration: number,
   selectedPaths: string[],
+  units: Record<string, string[]> = {},
 ) =>
   invoke<TaskApplyResult>("research_task_apply", {
-    request: { taskId, expectedProjectGeneration, selectedPaths },
+    request: { taskId, expectedProjectGeneration, selectedPaths, units },
   }).then((result) => ({ ...result, task: normalizeTask(result.task) }));
+
+export const sendResearchTaskFeedback = (taskId: string, feedback: string) =>
+  normalized(invoke<ResearchTask>("research_task_send_feedback", { taskId, feedback }));
 
 export const loadResearchTaskEvents = (
   taskId: string,

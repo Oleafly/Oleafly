@@ -1,0 +1,255 @@
+use std::collections::BTreeMap;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+
+use super::decisions::{self, DecisionChange, ReviewDecision};
+use super::stored::materialize;
+use super::*;
+use crate::collab::testing::TempLibrary;
+
+const PDF: &[u8] = b"%PDF-1.5\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n";
+
+fn gzip(text: &str) -> Vec<u8> {
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    encoder.write_all(text.as_bytes()).unwrap();
+    encoder.finish().unwrap()
+}
+
+fn project(library: &TempLibrary, id: &str) -> PathBuf {
+    library.project(
+        id,
+        &[
+            (
+                "project.json",
+                r#"{"name":"Thesis","main_doc":"main.tex","engine":"latexmk"}"#,
+            ),
+            (
+                "main.tex",
+                "\\documentclass{article}\n\\begin{document}\nHello\n\\end{document}\n",
+            ),
+        ],
+    )
+}
+
+fn synctex_for(root: &Path) -> String {
+    format!(
+        "SyncTeX Version:1\nInput:1:{}/main.tex\nContent:\n{{1\n[1,3:4736286,9736286:22609920,655360,0\n(1,3:4736286,9736286:1000000,655360,0\n]\n}}1\n",
+        root.display()
+    )
+}
+
+fn compiled(root: &Path) {
+    let build = root.join(".oleafly").join("build");
+    std::fs::create_dir_all(&build).unwrap();
+    std::fs::write(build.join("_oleafly_entry.pdf"), PDF).unwrap();
+    std::fs::write(
+        build.join("_oleafly_entry.synctex.gz"),
+        gzip(&synctex_for(root)),
+    )
+    .unwrap();
+}
+
+struct Enabled;
+
+impl Enabled {
+    fn on() -> Self {
+        pdf_review_enable(true);
+        Self
+    }
+}
+
+impl Drop for Enabled {
+    fn drop(&mut self) {
+        pdf_review_enable(false);
+    }
+}
+
+#[test]
+fn a_turn_keeps_the_pdf_only_when_the_last_compile_saw_every_source() {
+    let library = TempLibrary::new();
+    let root = project(&library, "pinned");
+    let started = now_ns();
+    compiled(&root);
+    let review = root.join("review-a");
+
+    pin_turn("pinned", &review, Some(started - 1));
+    assert!(!review.exists(), "nothing is kept while PDF review is off");
+
+    let _enabled = Enabled::on();
+    pin_turn("pinned", &review, Some(started - 1));
+    assert!(
+        !review.exists(),
+        "nothing is kept before any compile was seen"
+    );
+
+    note_compile("pinned", "main.tex", started, true);
+    pin_turn("pinned", &review, Some(started));
+    assert!(
+        !review.exists(),
+        "a source saved after the compile started makes the PDF stale"
+    );
+
+    pin_turn("pinned", &review, None);
+    assert!(!review.exists(), "an unknown source time keeps nothing");
+
+    pin_turn("pinned", &review, Some(started - 1));
+    let state = read_state(&review).expect("the PDF is kept");
+    assert_eq!(state.side, Side::Before);
+    assert_eq!(state.origin, StoredOrigin::Pinned);
+    assert_eq!(state.main_document, "main.tex");
+    assert!(state.synctex);
+    assert_eq!(std::fs::read(review.join(STORED_PDF)).unwrap(), PDF);
+
+    note_compile("pinned", "main.tex", started, false);
+    let other = root.join("review-b");
+    pin_turn("pinned", &other, Some(started - 1));
+    assert!(!other.exists(), "a failed compile forgets the last output");
+}
+
+#[test]
+fn a_pdf_older_than_the_compile_start_is_not_kept() {
+    let library = TempLibrary::new();
+    let root = project(&library, "old-pdf");
+    compiled(&root);
+    let _enabled = Enabled::on();
+    note_compile("old-pdf", "main.tex", now_ns() + 60_000_000_000, true);
+    let review = root.join("review");
+    pin_turn("old-pdf", &review, Some(0));
+    assert!(!review.exists());
+}
+
+#[test]
+fn the_kept_synctex_maps_lines_with_the_project_roots() {
+    let library = TempLibrary::new();
+    let root = project(&library, "mapped");
+    let started = now_ns();
+    compiled(&root);
+    let _enabled = Enabled::on();
+    note_compile("mapped", "main.tex", started, true);
+    let review = root.join("review");
+    pin_turn("mapped", &review, Some(started - 1));
+    let state = read_state(&review).unwrap();
+    let doc = parsed_stored(&review).unwrap();
+    let hits = forward_lines(&doc, "main.tex", &[3, 3], &state.roots);
+    assert_eq!(hits.len(), 2);
+    let hit = hits[0].as_ref().expect("line 3 is typeset");
+    assert_eq!(hit.rect.page, 1);
+}
+
+#[test]
+fn the_forward_lookup_is_capped() {
+    let doc = oleafly_doctools::synctex::parse("SyncTeX Version:1\nContent:\n");
+    let lines: Vec<i32> = (1..=(MAX_FORWARD_LINES as i32 + 50)).collect();
+    assert_eq!(
+        forward_lines(&doc, "main.tex", &lines, &[]).len(),
+        MAX_FORWARD_LINES
+    );
+}
+
+#[test]
+fn materializing_copies_sources_applies_overrides_and_skips_build_output() {
+    let from = tempfile::tempdir().unwrap();
+    let root = from.path();
+    for (path, text) in [
+        ("main.tex", "after"),
+        ("main.pdf", "%PDF"),
+        ("main.aux", "aux"),
+        ("chapters/one.tex", "one after"),
+        ("chapters/new.tex", "added by the turn"),
+        ("figures/plot.png", "png"),
+        (".git/HEAD", "ref"),
+        (".oleafly/build/x.pdf", "%PDF"),
+    ] {
+        let path = root.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let overrides = BTreeMap::from([
+        ("main.tex".to_owned(), Override::Text("before".into())),
+        ("chapters/new.tex".to_owned(), Override::Remove),
+        (
+            "chapters/gone.tex".to_owned(),
+            Override::Bytes(b"deleted by the turn".to_vec()),
+        ),
+        ("../escape.tex".to_owned(), Override::Text("no".into())),
+    ]);
+    let into = tempfile::tempdir().unwrap();
+    let copy = into.path().join("source");
+    materialize(root, &copy, &overrides).unwrap();
+    let read = |path: &str| std::fs::read_to_string(copy.join(path)).ok();
+    assert_eq!(read("main.tex").as_deref(), Some("before"));
+    assert_eq!(read("chapters/one.tex").as_deref(), Some("one after"));
+    assert_eq!(
+        read("chapters/gone.tex").as_deref(),
+        Some("deleted by the turn")
+    );
+    assert_eq!(read("figures/plot.png").as_deref(), Some("png"));
+    assert_eq!(read("chapters/new.tex"), None);
+    assert_eq!(read("main.pdf"), None);
+    assert_eq!(read("main.aux"), None);
+    assert!(!copy.join(".git").exists());
+    assert!(!copy.join(".oleafly").exists());
+    assert!(!into.path().join("escape.tex").exists());
+
+    std::fs::write(root.join("main.tex"), "changed again").unwrap();
+    materialize(root, &copy, &BTreeMap::new()).unwrap();
+    assert_eq!(read("main.tex").as_deref(), Some("changed again"));
+    assert_eq!(
+        read("chapters/gone.tex"),
+        None,
+        "a second copy starts clean"
+    );
+}
+
+#[test]
+fn decisions_are_saved_cleared_and_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let review = dir.path().join("review");
+    assert!(decisions::load(&review).unwrap().decisions.is_empty());
+    let saved = decisions::apply(
+        &review,
+        &[
+            DecisionChange {
+                id: "a1b2".into(),
+                decision: Some(ReviewDecision::Keep),
+            },
+            DecisionChange {
+                id: "file:3".into(),
+                decision: Some(ReviewDecision::Undo),
+            },
+        ],
+    )
+    .unwrap();
+    assert_eq!(saved.decisions.len(), 2);
+    let cleared = decisions::apply(
+        &review,
+        &[DecisionChange {
+            id: "a1b2".into(),
+            decision: None,
+        }],
+    )
+    .unwrap();
+    assert_eq!(cleared.decisions.len(), 1);
+    assert_eq!(
+        decisions::load(&review).unwrap().decisions["file:3"].decision,
+        ReviewDecision::Undo
+    );
+    assert!(decisions::apply(
+        &review,
+        &[DecisionChange {
+            id: "../x".into(),
+            decision: Some(ReviewDecision::Keep),
+        }],
+    )
+    .is_err());
+}
+
+#[test]
+fn review_refs_name_their_stored_side() {
+    let turn: ReviewRef =
+        serde_json::from_str(r#"{"kind":"turn","snapshotId":"0001-ab"}"#).unwrap();
+    let task: ReviewRef =
+        serde_json::from_str(r#"{"kind":"task","taskId":"task-1","generation":2}"#).unwrap();
+    assert_eq!(turn.stored_side(), Side::Before);
+    assert_eq!(task.stored_side(), Side::After);
+}

@@ -300,7 +300,8 @@
       },
       "startsAt": "Start op {{time}}",
       "olderActivity": "Eerdere activiteit van deze run wordt niet getoond.",
-      "tooLargeToDiff": "Dit bestand is te groot om hier te vergelijken, dus alleen de groottes worden getoond."
+      "tooLargeToDiff": "Dit bestand is te groot om hier te vergelijken, dus alleen de groottes worden getoond.",
+      "reviewOnPdf": "Controleren in PDF"
     },
     "confirm": {
       "stopTitle": "Deze taak stoppen?",

@@ -72,6 +72,107 @@
     "addComment": "Tilføj en kommentar",
     "clear": "Slet alle",
     "clearConfirm": "Vil du slette alle kommentarer i dette projekt? Det kan ikke fortrydes.",
-    "send": "Send til assistenten ({{n}})"
+    "send": "Send til assistenten ({{n}})",
+    "aiReview": "Gennemgå med AI",
+    "aiNone": "AI-gennemgangen fandt intet at påpege.",
+    "aiAdded_one": "Tilføjede {{count}} fund.",
+    "aiAdded_other": "Tilføjede {{count}} fund.",
+    "aiDropped_one": "{{count}} fund passede ikke til kilden, så det blev udeladt.",
+    "aiDropped_other": "{{count}} fund passede ikke til kilden, så de blev udeladt.",
+    "aiFailed": "AI-gennemgangen kunne ikke køre.",
+    "export": "Eksportér PDF'en med kommentarer",
+    "exported": "PDF'en med kommentarer blev eksporteret.",
+    "exportFailed": "PDF'en kunne ikke eksporteres."
+  },
+  "export": {
+    "delete": "Slet »{{quote}}«. {{comment}}",
+    "replace": "Erstat »{{quote}}« med: {{comment}}",
+    "insert": "Indsæt efter »{{quote}}«: {{comment}}"
+  },
+  "review": {
+    "title": "Ændringer",
+    "titleCount": "Ændringer ({{n}})",
+    "toolbar": "Ændringer ({{n}})",
+    "hidePanel": "Skjul ændringerne",
+    "end": "Afslut gennemgang",
+    "phase": {
+      "loading": "Indlæser ændringerne…",
+      "compiling": "Kompilerer den aktuelle version…",
+      "building": "Kompilerer versionen fra før ændringerne…",
+      "buildingAfter": "Kompilerer versionen med opgavens ændringer…",
+      "mapping": "Finder ændringerne i PDF'en…"
+    },
+    "failure": {
+      "error": "Gennemgangen kunne ikke åbnes.",
+      "noChanges": "Ingen kildefiler blev ændret, så der er intet at gennemgå.",
+      "expired": "Denne tur er for gammel til at blive gennemgået.",
+      "afterFailed": "Dokumentet kunne ikke kompileres, så ændringerne kan ikke vises i PDF'en. Ret fejlene, og åbn gennemgangen igen.",
+      "taskFailed": "Opgavens version af dokumentet kunne ikke kompileres, så ændringerne kan ikke vises i PDF'en."
+    },
+    "buildLog": "Kompileringslog",
+    "beforeMissing": "Versionen fra før ændringerne kunne ikke kompileres, så ændringer markeres med hele linjer, ikke enkelte ord.",
+    "beforeMissingTask": "Den aktuelle version af dokumentet er ikke tilgængelig, så ændringer markeres med hele linjer, ikke enkelte ord.",
+    "sourceOnly": "Denne dokumenttype kan ikke kobles til PDF'en, så ændringerne vises pr. fil.",
+    "empty": "Intet at gennemgå.",
+    "groups": {
+      "page": "I PDF'en",
+      "source": "Ikke i PDF'en",
+      "elsewhere": "Også ændret andre steder"
+    },
+    "elsewhereRunning": "Sammenligner resten af dokumentet…",
+    "elsewhereNone": "Intet andet blev ændret.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Samme ord, anden formatering",
+      "added": "Ny fil",
+      "deleted": "Slettet fil"
+    },
+    "state": {
+      "undone": "Fortrudt",
+      "edited": "Redigeret efter denne tur"
+    },
+    "decision": {
+      "keep": "Behold",
+      "kept": "Beholdt",
+      "undo": "Fortryd",
+      "undone": "Fortrudt",
+      "comment": "Kommentar"
+    },
+    "action": {
+      "keep": "Behold ændring {{number}}",
+      "undo": "Fortryd ændring {{number}}",
+      "comment": "Kommentér ændring {{number}}"
+    },
+    "keys": {
+      "keep": "Behold (A)",
+      "undo": "Fortryd (R)",
+      "comment": "Kommentar (C)",
+      "hint": "J og K flytter mellem ændringer. A beholder, R fortryder, C kommenterer, N går til den næste ubesluttede ændring, U tager din seneste beslutning tilbage."
+    },
+    "note": "Kommentar {{number}}",
+    "decided": "{{decided}} af {{total}} besluttet",
+    "apply": "Anvend",
+    "applied": "De ændringer, du beholdt, blev anvendt.",
+    "applyFailed": "Ændringerne kunne ikke anvendes.",
+    "feedback": "Send feedback",
+    "feedbackChip": "PDF-gennemgang",
+    "feedbackPrompt": "Her er min gennemgang af ændringerne.",
+    "feedbackSent": "Feedback sendt.",
+    "feedbackTaskSent": "Feedback sendt. Opgaven kører igen.",
+    "feedbackFailed": "Feedbacken kunne ikke sendes.",
+    "previous": "Forrige ændring (K)",
+    "next": "Næste ændring (J)",
+    "position": "{{current}} af {{total}}",
+    "barLabel": "Ændring {{number}}",
+    "showBefore": "Vis før",
+    "hideBefore": "Skjul før",
+    "beforeTitle": "Før",
+    "beforeLabel": "Ændring {{number}} før",
+    "beforeUnavailable": "Den tidligere version af denne passage er ikke tilgængelig.",
+    "commentLabel": "Kommentar til ændring {{number}}",
+    "commentPlaceholder": "Hvad skal ændres her?",
+    "editedSince": "Ændringen blev redigeret efter denne tur, så Oleafly lod den være.",
+    "writeFailed": "Filen kunne ikke ændres. Gem dit arbejde, og prøv igen.",
+    "saveFailed": "Beslutningen kunne ikke gemmes."
   }
 }

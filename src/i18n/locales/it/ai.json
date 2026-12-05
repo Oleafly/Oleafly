@@ -1096,7 +1096,8 @@
     "changeSkippedEdited": "Questa modifica è stata ritoccata dopo questo turno, quindi Oleafly non l'ha toccata.",
     "skippedFailed": "Non è stato possibile scrivere alcuni file.",
     "undoFailed": "Non è stato possibile annullare le modifiche. Salva il tuo lavoro e riprova.",
-    "redoFailed": "Non è stato possibile riapplicare le modifiche. Salva il tuo lavoro e riprova."
+    "redoFailed": "Non è stato possibile riapplicare le modifiche. Salva il tuo lavoro e riprova.",
+    "reviewOnPdf": "Rivedi nel PDF"
   },
   "presets": {
     "literatureSweep": "Ricognizione della letteratura",

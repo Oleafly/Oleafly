@@ -1052,7 +1052,8 @@
     "changeSkippedEdited": "이 변경 사항은 이번 차례 이후에 편집되어 Oleafly가 그대로 두었습니다.",
     "skippedFailed": "일부 파일을 쓰지 못했습니다.",
     "undoFailed": "변경 사항을 실행 취소하지 못했습니다. 작업을 저장한 뒤 다시 시도하세요.",
-    "redoFailed": "변경 사항을 다시 실행하지 못했습니다. 작업을 저장한 뒤 다시 시도하세요."
+    "redoFailed": "변경 사항을 다시 실행하지 못했습니다. 작업을 저장한 뒤 다시 시도하세요.",
+    "reviewOnPdf": "PDF에서 검토"
   },
   "presets": {
     "literatureSweep": "문헌 조사",

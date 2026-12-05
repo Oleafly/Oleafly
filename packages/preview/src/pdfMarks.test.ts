@@ -135,6 +135,32 @@ describe("paintPdfMarks", () => {
     expect(wrap.querySelector(".pdf-mark-layer")).toBeNull();
   });
 
+  it("tints changes, draws removals as a thin bar, and leaves the badge off when asked", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "c", label: "3", rects: [rect], tone: "change", badge: false },
+        { id: "c:removed", label: "3", rects: [rect], tone: "removal", badge: false },
+        { id: "d", label: "4", rects: [rect], tone: "removal", active: true },
+        { id: "e", label: "5", rects: [rect], tone: "change", active: true },
+      ],
+      { badgeLabel: (mark) => `Change ${mark.label}` },
+    );
+    const highlights = [...wrap.querySelectorAll<HTMLElement>(".pdf-mark")];
+    expect(highlights.map((mark) => mark.dataset.markTone)).toEqual(["change", "removal", "removal", "change"]);
+    expect(highlights[0].style.background).toContain("diff-insert-strong");
+    expect(highlights[1].style.width).toBe("2px");
+    expect(highlights[1].style.background).toContain("diff-delete-strong");
+    expect(highlights[2].style.width).toBe("3px");
+    expect(highlights[3].style.borderBottom).toContain("2px");
+    const badges = [...wrap.querySelectorAll<HTMLButtonElement>(".pdf-mark-badge")];
+    expect(badges.map((badge) => badge.getAttribute("aria-label"))).toEqual(["Change 4", "Change 5"]);
+  });
+
   it("waits for the page geometry", () => {
     const wrap = pageWrap(1, domRect(0, 0, 612, 792));
     paintPdfMarks(wrap, 1, undefined, marks, { badgeLabel: () => "" });

@@ -7,6 +7,7 @@ import {
   type ComposerContextItem,
 } from "@/lib/composer-context";
 import { refreshOpenFilesFromDisk } from "@/lib/external-file-changes";
+import { syncPdfReviewFlag } from "@/lib/pdf-review-flag";
 import { withoutFunctionKeyText } from "@oleafly/wysiwyg/function-key-text";
 import { registerAttachmentHolder, useComposerDrafts } from "@/store/composer-drafts";
 import {
@@ -531,6 +532,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       if (!get().sessions[sessionId] || !(await passesPromptGates(sessionId, required))) return false;
       const session = get().sessions[sessionId];
       if (!session) return false;
+      await syncPdfReviewFlag();
       const before = session.lastSequence;
       let context = draft.context ?? [];
       let selections = draft.selections;

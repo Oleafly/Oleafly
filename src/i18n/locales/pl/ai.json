@@ -1118,7 +1118,8 @@
     "changeSkippedEdited": "Ta zmiana została edytowana po tej turze, więc Oleafly zostawił ją bez zmian.",
     "skippedFailed": "Nie udało się zapisać niektórych plików.",
     "undoFailed": "Nie udało się cofnąć zmian. Zapisz swoją pracę i spróbuj ponownie.",
-    "redoFailed": "Nie udało się ponowić zmian. Zapisz swoją pracę i spróbuj ponownie."
+    "redoFailed": "Nie udało się ponowić zmian. Zapisz swoją pracę i spróbuj ponownie.",
+    "reviewOnPdf": "Przejrzyj w PDF"
   },
   "presets": {
     "literatureSweep": "Przeszukanie literatury",

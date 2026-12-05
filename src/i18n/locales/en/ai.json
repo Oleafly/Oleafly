@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "That change was edited after this turn, so Oleafly left it alone.",
     "skippedFailed": "Some files couldn't be written.",
     "undoFailed": "Couldn't undo the changes. Save your work and try again.",
-    "redoFailed": "Couldn't redo the changes. Save your work and try again."
+    "redoFailed": "Couldn't redo the changes. Save your work and try again.",
+    "reviewOnPdf": "Review on PDF"
   },
   "presets": {
     "literatureSweep": "Literature sweep",

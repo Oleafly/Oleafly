@@ -300,7 +300,8 @@
       },
       "startsAt": "Başlangıç: {{time}}",
       "olderActivity": "Bu çalıştırmanın önceki etkinliği gösterilmiyor.",
-      "tooLargeToDiff": "Bu dosya burada karşılaştırılamayacak kadar büyük, bu yüzden yalnızca boyutları gösteriliyor."
+      "tooLargeToDiff": "Bu dosya burada karşılaştırılamayacak kadar büyük, bu yüzden yalnızca boyutları gösteriliyor.",
+      "reviewOnPdf": "PDF'de incele"
     },
     "confirm": {
       "stopTitle": "Bu görev durdurulsun mu?",

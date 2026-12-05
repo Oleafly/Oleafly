@@ -133,6 +133,7 @@ function preview(path: string): TaskFilePreview {
     projectSha256: "before",
     baseIsCurrent: true,
     mergesWithShared: false,
+    units: [],
   };
 }
 

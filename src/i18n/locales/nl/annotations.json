@@ -72,6 +72,107 @@
     "addComment": "Opmerking toevoegen",
     "clear": "Alles verwijderen",
     "clearConfirm": "Alle annotaties in dit project verwijderen? Dit kan niet ongedaan worden gemaakt.",
-    "send": "Naar assistent sturen ({{n}})"
+    "send": "Naar assistent sturen ({{n}})",
+    "aiReview": "Nakijken met AI",
+    "aiNone": "De AI-controle vond niets om op te merken.",
+    "aiAdded_one": "{{count}} bevinding toegevoegd.",
+    "aiAdded_other": "{{count}} bevindingen toegevoegd.",
+    "aiDropped_one": "{{count}} bevinding kwam niet overeen met de bron en is weggelaten.",
+    "aiDropped_other": "{{count}} bevindingen kwamen niet overeen met de bron en zijn weggelaten.",
+    "aiFailed": "De AI-controle kon niet worden uitgevoerd.",
+    "export": "PDF met annotaties exporteren",
+    "exported": "PDF met annotaties geëxporteerd.",
+    "exportFailed": "De PDF kon niet worden geëxporteerd."
+  },
+  "export": {
+    "delete": "“{{quote}}” verwijderen. {{comment}}",
+    "replace": "“{{quote}}” vervangen door: {{comment}}",
+    "insert": "Na “{{quote}}” invoegen: {{comment}}"
+  },
+  "review": {
+    "title": "Wijzigingen",
+    "titleCount": "Wijzigingen ({{n}})",
+    "toolbar": "Wijzigingen ({{n}})",
+    "hidePanel": "Wijzigingen verbergen",
+    "end": "Controle beëindigen",
+    "phase": {
+      "loading": "Wijzigingen laden…",
+      "compiling": "Huidige versie compileren…",
+      "building": "Versie van vóór de wijzigingen compileren…",
+      "buildingAfter": "Versie met de wijzigingen van de taak compileren…",
+      "mapping": "Wijzigingen in de PDF zoeken…"
+    },
+    "failure": {
+      "error": "De controle kon niet worden geopend.",
+      "noChanges": "Er zijn geen bronbestanden gewijzigd, dus er is niets te controleren.",
+      "expired": "Deze beurt is te oud om te controleren.",
+      "afterFailed": "Het document kon niet worden gecompileerd, dus de wijzigingen kunnen niet in de PDF worden getoond. Los de fouten op en open de controle opnieuw.",
+      "taskFailed": "De versie van het document uit de taak kon niet worden gecompileerd, dus de wijzigingen kunnen niet in de PDF worden getoond."
+    },
+    "buildLog": "Compilatielogboek",
+    "beforeMissing": "De versie van vóór de wijzigingen kon niet worden gecompileerd, dus wijzigingen worden per hele regel gemarkeerd, niet per woord.",
+    "beforeMissingTask": "De huidige versie van het document is niet beschikbaar, dus wijzigingen worden per hele regel gemarkeerd, niet per woord.",
+    "sourceOnly": "Dit documenttype kan niet aan de PDF worden gekoppeld, dus de wijzigingen staan per bestand.",
+    "empty": "Niets te controleren.",
+    "groups": {
+      "page": "In de PDF",
+      "source": "Niet in de PDF",
+      "elsewhere": "Ook elders gewijzigd"
+    },
+    "elsewhereRunning": "De rest van het document vergelijken…",
+    "elsewhereNone": "Verder is er niets gewijzigd.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Dezelfde woorden, andere opmaak",
+      "added": "Nieuw bestand",
+      "deleted": "Verwijderd bestand"
+    },
+    "state": {
+      "undone": "Ongedaan gemaakt",
+      "edited": "Bewerkt na deze beurt"
+    },
+    "decision": {
+      "keep": "Behouden",
+      "kept": "Behouden",
+      "undo": "Ongedaan maken",
+      "undone": "Ongedaan gemaakt",
+      "comment": "Opmerking"
+    },
+    "action": {
+      "keep": "Wijziging {{number}} behouden",
+      "undo": "Wijziging {{number}} ongedaan maken",
+      "comment": "Opmerking bij wijziging {{number}}"
+    },
+    "keys": {
+      "keep": "Behouden (A)",
+      "undo": "Ongedaan maken (R)",
+      "comment": "Opmerking (C)",
+      "hint": "Met J en K ga je van wijziging naar wijziging. A behoudt, R maakt ongedaan, C voegt een opmerking toe, N gaat naar de volgende wijziging waarover je nog niet hebt beslist, U draait je laatste beslissing terug."
+    },
+    "note": "Annotatie {{number}}",
+    "decided": "{{decided}} van {{total}} beslist",
+    "apply": "Toepassen",
+    "applied": "De wijzigingen die je hebt behouden, zijn toegepast.",
+    "applyFailed": "De wijzigingen konden niet worden toegepast.",
+    "feedback": "Feedback sturen",
+    "feedbackChip": "PDF-controle",
+    "feedbackPrompt": "Hier is mijn controle van de wijzigingen.",
+    "feedbackSent": "Feedback verstuurd.",
+    "feedbackTaskSent": "Feedback verstuurd. De taak loopt weer.",
+    "feedbackFailed": "De feedback kon niet worden verstuurd.",
+    "previous": "Vorige wijziging (K)",
+    "next": "Volgende wijziging (J)",
+    "position": "{{current}} van {{total}}",
+    "barLabel": "Wijziging {{number}}",
+    "showBefore": "Eerdere versie tonen",
+    "hideBefore": "Eerdere versie verbergen",
+    "beforeTitle": "Eerder",
+    "beforeLabel": "Wijziging {{number}}, eerder",
+    "beforeUnavailable": "De eerdere versie van deze passage is niet beschikbaar.",
+    "commentLabel": "Opmerking bij wijziging {{number}}",
+    "commentPlaceholder": "Wat moet hier anders?",
+    "editedSince": "Die wijziging is na deze beurt bewerkt, dus Oleafly heeft haar met rust gelaten.",
+    "writeFailed": "Het bestand kon niet worden gewijzigd. Sla je werk op en probeer het opnieuw.",
+    "saveFailed": "De beslissing kon niet worden opgeslagen."
   }
 }

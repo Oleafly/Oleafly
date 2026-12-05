@@ -1,7 +1,8 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useFilesStore } from "@/store/files";
-import { usePreviewDetachedStore } from "@/store/preview-detached";
+import { showPreviewInWindow } from "@/lib/compile-preview";
+import { isPreviewDetached } from "@/store/preview-detached";
 import { useSettingsStore, type ViewMode } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
 import { useZenStore, type ZenLayoutSnapshot } from "@/store/zen";
@@ -55,16 +56,12 @@ function snapshotLayout(settings: SettingsSnapshot): ZenLayoutSnapshot {
   return { showTree, railTab, assistantOpen, workspaceHidden, viewMode, terminalOpen };
 }
 
-function previewDetached(projectId: string | null): boolean {
-  return projectId !== null && usePreviewDetachedStore.getState().projectId === projectId;
-}
-
 export function enterZenMode(): boolean {
   if (useZenStore.getState().active) return true;
   const projectId = useFilesStore.getState().projectId;
   if (!projectId || useTourStore.getState().activeTourId) return false;
   const settings = useSettingsStore.getState();
-  const detached = previewDetached(projectId);
+  const detached = isPreviewDetached(projectId);
   const pdfVisibleAtStart =
     !detached && !settings.workspaceHidden && settings.viewMode !== "editor";
   const fullscreen = isTauri() && settings.zenFullScreen;
@@ -104,11 +101,7 @@ export function toggleZenMode(): boolean {
 }
 
 export function openZenCompileLog(): void {
-  const settings = useSettingsStore.getState();
-  if (previewDetached(useFilesStore.getState().projectId)) {
-    void import("@/lib/preview-window").then((module) => module.reattachPreviewWindow());
-  }
-  if (settings.viewMode === "editor") settings.setViewMode("split");
+  showPreviewInWindow();
   useZenStore.getState().setLogsOpen(true);
 }
 

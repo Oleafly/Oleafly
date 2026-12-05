@@ -76,6 +76,7 @@ import {
 import { useFilesStore } from "@/store/files";
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { agentTurnBegin, agentTurnFinish, type TurnBegin } from "@/lib/agent-turns";
+import { syncPdfReviewFlag } from "@/lib/pdf-review-flag";
 import {
   closeLeftoverBuiltInTurns,
   forgetOpenBuiltInTurn,
@@ -542,6 +543,7 @@ async function beginBuiltInTurn(projectId: string): Promise<TurnBegin | null> {
     return null;
   }
   await closeLeftoverBuiltInTurns();
+  await syncPdfReviewFlag();
   try {
     const begun = await agentTurnBegin(projectId, BUILT_IN_TURN_LABEL);
     if (begun.snapshotId) rememberOpenBuiltInTurn(projectId, begun.snapshotId);
@@ -1364,6 +1366,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   >(null);
   const [restoringCheckpoint, setRestoringCheckpoint] = useState<string | null>(null);
   const handoffPending = useAgentHandoffStore((s) => s.pendingPrompt !== null);
+  const handoffChatId = useAgentHandoffStore((s) => s.pendingChatId);
   const handoffAutoSend = useAgentHandoffStore((s) => s.autoSend);
   const handoffTarget = useAgentHandoffStore((s) => s.target);
   const cliAssistantUsable = useAcpSessionsStore((s) => (s.catalog ?? []).some(acpUsable));
@@ -3894,6 +3897,13 @@ ${sandboxedCustom}`;
       }
     }
     if (handoffAutoSend && providerReady && !engineLoaded) return;
+    if (handoffChatId && handoffChatId !== activeChatId) {
+      const chat = useChatsStore.getState().byId(handoffChatId, scopeKey);
+      if (chat) {
+        void openChat(chat).finally(() => useAgentHandoffStore.setState({ pendingChatId: null }));
+        return;
+      }
+    }
     const h = useAgentHandoffStore.getState().consume();
     if (!h) return;
     if (h.images.length) pendingImagesRef.current.push(...h.images);
@@ -3917,6 +3927,10 @@ ${sandboxedCustom}`;
     engineLoaded,
     send,
     setInput,
+    activeChatId,
+    handoffChatId,
+    openChat,
+    scopeKey,
   ]);
 
   const prevProjectIdRef = useRef<string | null | undefined>(undefined);
@@ -4124,6 +4138,7 @@ ${sandboxedCustom}`;
                   changes={msg.turnChanges}
                   showUnavailable={msg.id === firstUnavailableTurnId}
                   className="mx-1 mt-1.5"
+                  conversation={activeChatId ? { kind: "chat", chatId: activeChatId } : null}
                 />
               )}
               {msg.role === "assistant" &&

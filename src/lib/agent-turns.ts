@@ -37,6 +37,9 @@ export interface TurnUnit {
   fromB: number;
   toB: number;
   line: number;
+  beforeLines: [number, number];
+  afterLines: [number, number];
+  currentLines: [number, number] | null;
   state: TurnUnitState;
 }
 export interface TurnFilePreview {

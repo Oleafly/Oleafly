@@ -302,7 +302,8 @@
       },
       "startsAt": "Začne {{time}}",
       "olderActivity": "Dřívější aktivita z tohoto běhu se nezobrazuje.",
-      "tooLargeToDiff": "Tento soubor je příliš velký na porovnání, proto se zobrazují jen jeho velikosti."
+      "tooLargeToDiff": "Tento soubor je příliš velký na porovnání, proto se zobrazují jen jeho velikosti.",
+      "reviewOnPdf": "Zkontrolovat v PDF"
     },
     "confirm": {
       "stopTitle": "Zastavit tuto úlohu?",

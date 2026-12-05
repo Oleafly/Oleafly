@@ -72,6 +72,105 @@
     "addComment": "添加意见",
     "clear": "全部删除",
     "clearConfirm": "删除这个项目中的所有批注？此操作无法撤销。",
-    "send": "发送给助手（{{n}}）"
+    "send": "发送给助手（{{n}}）",
+    "aiReview": "用 AI 审阅",
+    "aiNone": "AI 审阅没有发现需要指出的问题。",
+    "aiAdded_other": "已添加 {{count}} 条意见。",
+    "aiDropped_other": "{{count}} 条意见与源文件对不上，已略去。",
+    "aiFailed": "AI 审阅无法运行。",
+    "export": "导出带批注的 PDF",
+    "exported": "已导出带批注的 PDF。",
+    "exportFailed": "无法导出 PDF。"
+  },
+  "export": {
+    "delete": "删除“{{quote}}”。{{comment}}",
+    "replace": "将“{{quote}}”替换为：{{comment}}",
+    "insert": "在“{{quote}}”之后插入：{{comment}}"
+  },
+  "review": {
+    "title": "更改",
+    "titleCount": "更改（{{n}}）",
+    "toolbar": "更改（{{n}}）",
+    "hidePanel": "隐藏更改",
+    "end": "结束审阅",
+    "phase": {
+      "loading": "正在加载更改…",
+      "compiling": "正在编译当前版本…",
+      "building": "正在编译更改之前的版本…",
+      "buildingAfter": "正在编译包含任务更改的版本…",
+      "mapping": "正在 PDF 中查找更改…"
+    },
+    "failure": {
+      "error": "无法打开审阅。",
+      "noChanges": "没有源文件发生更改，因此没有需要审阅的内容。",
+      "expired": "这一轮太久远，无法审阅。",
+      "afterFailed": "文档无法编译，因此无法在 PDF 中显示这些更改。请修复错误后重新打开审阅。",
+      "taskFailed": "任务生成的文档版本无法编译，因此无法在 PDF 中显示其更改。"
+    },
+    "buildLog": "编译日志",
+    "beforeMissing": "更改之前的版本无法编译，因此更改按整行标记，而不是按单词标记。",
+    "beforeMissingTask": "文档的当前版本不可用，因此更改按整行标记，而不是按单词标记。",
+    "sourceOnly": "这种文档类型无法与 PDF 对应，因此更改按文件列出。",
+    "empty": "没有需要审阅的内容。",
+    "groups": {
+      "page": "在 PDF 中",
+      "source": "不在 PDF 中",
+      "elsewhere": "其他位置也有更改"
+    },
+    "elsewhereRunning": "正在比较文档的其余部分…",
+    "elsewhereNone": "没有其他更改。",
+    "page": "第 {{page}} 页",
+    "change": {
+      "noWordDifference": "文字相同，格式不同",
+      "added": "新文件",
+      "deleted": "已删除的文件"
+    },
+    "state": {
+      "undone": "已撤销",
+      "edited": "本轮之后被编辑过"
+    },
+    "decision": {
+      "keep": "保留",
+      "kept": "已保留",
+      "undo": "撤销",
+      "undone": "已撤销",
+      "comment": "评论"
+    },
+    "action": {
+      "keep": "保留更改 {{number}}",
+      "undo": "撤销更改 {{number}}",
+      "comment": "评论更改 {{number}}"
+    },
+    "keys": {
+      "keep": "保留 (A)",
+      "undo": "撤销 (R)",
+      "comment": "评论 (C)",
+      "hint": "J 和 K 在更改之间切换。A 保留，R 撤销，C 评论，N 跳到下一处尚未决定的更改，U 收回你的上一个决定。"
+    },
+    "note": "批注 {{number}}",
+    "decided": "已决定 {{decided}}/{{total}}",
+    "apply": "应用",
+    "applied": "已应用你保留的更改。",
+    "applyFailed": "无法应用这些更改。",
+    "feedback": "发送反馈",
+    "feedbackChip": "PDF 审阅",
+    "feedbackPrompt": "这是我对这些更改的审阅。",
+    "feedbackSent": "反馈已发送。",
+    "feedbackTaskSent": "反馈已发送，任务已重新运行。",
+    "feedbackFailed": "无法发送反馈。",
+    "previous": "上一处更改 (K)",
+    "next": "下一处更改 (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "更改 {{number}}",
+    "showBefore": "显示更改前",
+    "hideBefore": "隐藏更改前",
+    "beforeTitle": "更改前",
+    "beforeLabel": "更改 {{number}} 的更改前",
+    "beforeUnavailable": "这段文字的早期版本不可用。",
+    "commentLabel": "对更改 {{number}} 的评论",
+    "commentPlaceholder": "这里应该怎么改？",
+    "editedSince": "这处更改在本轮之后被编辑过，因此 Oleafly 没有改动它。",
+    "writeFailed": "无法更改文件。请保存你的工作后重试。",
+    "saveFailed": "无法保存这个决定。"
   }
 }

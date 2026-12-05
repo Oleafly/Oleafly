@@ -55,6 +55,13 @@ pub(super) fn task_file_preview(
         .flatten();
     let base_is_current = project_sha256.as_deref() == change.before_sha256.as_deref();
     let merges_with_shared = super::apply::merges_with_shared(document, &isolation, &change);
+    let units = match (change.kind, before.text.as_deref(), after.text.as_deref()) {
+        (super::model::TaskFileChangeKind::Modified, Some(base), Some(proposal)) => {
+            let current = current_text(project_root, &relative);
+            oleafly_core::changes::review_units(path, base, proposal, current.as_deref()).units
+        }
+        _ => Vec::new(),
+    };
     Ok(TaskFilePreview {
         path: path.to_string(),
         change: change.kind,
@@ -63,6 +70,7 @@ pub(super) fn task_file_preview(
         project_sha256,
         base_is_current,
         merges_with_shared,
+        units,
     })
 }
 
@@ -256,6 +264,35 @@ fn read_existing(root: &PreviewRoot, path: &Path) -> Result<TaskPreviewContent, 
         size: Some(size),
         sha256: Some(sha256),
     })
+}
+
+pub(super) fn read_verified(
+    root: &Path,
+    relative: &Path,
+    expected: &str,
+    limit: u64,
+) -> Result<Vec<u8>, String> {
+    let root = PreviewRoot::open(root)?;
+    let mut file = root
+        .open_file(relative)?
+        .ok_or_else(|| "The saved task file is missing.".to_string())?;
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("could not read the saved task file: {error}"))?;
+    if bytes.len() as u64 > limit {
+        return Err("The saved task file is too large to review on the PDF.".into());
+    }
+    if format!("{:x}", Sha256::digest(&bytes)) != expected {
+        return Err("The saved preview changed after the task finished.".into());
+    }
+    Ok(bytes)
+}
+
+fn current_text(project_root: Option<&Path>, relative: &Path) -> Option<String> {
+    let root = PreviewRoot::open(project_root?).ok()?;
+    read_existing(&root, relative).ok()?.text
 }
 
 struct PreviewRoot {

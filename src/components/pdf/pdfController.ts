@@ -10,5 +10,7 @@ export {
   gotoPdfPage,
   pageClickToBp,
   pdfPageText,
+  pdfPageCount,
+  pdfPageBox,
   type PdfTextRun,
 } from "@oleafly/preview/controller";

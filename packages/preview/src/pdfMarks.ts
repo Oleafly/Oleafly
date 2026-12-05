@@ -2,11 +2,15 @@ import type { SynctexRect } from "./pdfController";
 import { type ShownPageGeometry, shownBox } from "./pdfShownBox";
 import { wordRangeInText } from "./textHit";
 
+export type PdfMarkTone = "note" | "change" | "removal";
+
 export interface PdfMark {
   id: string;
   label: string;
   rects: readonly SynctexRect[];
   active?: boolean;
+  tone?: PdfMarkTone;
+  badge?: boolean;
 }
 
 export interface PdfTextSelectionInfo {
@@ -47,6 +51,35 @@ const MARK_COLORS = {
   badge: "var(--comment-ink, #3730a3)",
   activeBadge: "var(--comment-active-underline, #4f46e5)",
 } as const;
+const CHANGE_COLORS = {
+  fill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 42%, transparent)",
+  activeFill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 72%, transparent)",
+  line: "var(--diff-insert-strong, #7fdfa2)",
+  activeLine: "var(--comment-active-underline, #4f46e5)",
+  removal: "var(--diff-delete-strong, #f79ba6)",
+} as const;
+
+function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaration> {
+  const place = { position: "absolute", left: percent(box.left), top: percent(box.top), height: percent(box.height) };
+  if (mark.tone === "removal") {
+    return {
+      ...place,
+      width: mark.active ? "3px" : "2px",
+      marginLeft: "-1px",
+      borderRadius: "1px",
+      background: mark.active ? CHANGE_COLORS.activeLine : CHANGE_COLORS.removal,
+    };
+  }
+  const change = mark.tone === "change";
+  const colors = change ? CHANGE_COLORS : MARK_COLORS;
+  return {
+    ...place,
+    width: percent(box.width),
+    borderRadius: "2px",
+    background: mark.active ? colors.activeFill : colors.fill,
+    borderBottom: mark.active ? `2px solid ${colors.activeLine}` : `1px solid ${colors.line}`,
+  };
+}
 export const MARK_BADGE_CLASS = "pdf-mark-badge";
 const PAGE_WRAP_SELECTOR = "[data-page]";
 const MIN_MARK_HEIGHT = 4;
@@ -104,19 +137,11 @@ export function paintPdfMarks(
       const highlight = document.createElement("div");
       highlight.className = "pdf-mark";
       highlight.dataset.markId = mark.id;
+      if (mark.tone) highlight.dataset.markTone = mark.tone;
       highlight.setAttribute("aria-hidden", "true");
-      Object.assign(highlight.style, {
-        position: "absolute",
-        left: percent(box.left),
-        top: percent(box.top),
-        width: percent(box.width),
-        height: percent(box.height),
-        borderRadius: "2px",
-        background: mark.active ? MARK_COLORS.activeFill : MARK_COLORS.fill,
-        borderBottom: mark.active ? `2px solid ${MARK_COLORS.activeLine}` : `1px solid ${MARK_COLORS.line}`,
-      } as Partial<CSSStyleDeclaration>);
+      Object.assign(highlight.style, markStyle(mark, box));
       layer.appendChild(highlight);
-      if (badgePlaced) continue;
+      if (badgePlaced || mark.badge === false) continue;
       badgePlaced = true;
       const badge = document.createElement("button");
       badge.type = "button";

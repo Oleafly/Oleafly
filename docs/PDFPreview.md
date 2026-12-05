@@ -132,11 +132,83 @@ never written into the PDF. A file that can't be read is set aside next to the
 new one instead of being overwritten, and a file saved by a newer version of
 Oleafly opens read-only.
 
-The detached preview window doesn't show annotations yet.
+The detached preview window doesn't show annotations or reviews yet.
 
-PreviewPane loads `PdfAnnotationsHost` only while PDF review is on, so the
-startup chunk carries none of this. The host hands the viewer its props and the
-toolbar its controls, and draws its cards in a slot inside the preview.
+The **Annotations** list has two more buttons:
+
+- **Review with AI** sends the document's source, up to about 60,000
+  characters, to the AI provider set up in Settings, and asks for the problems
+  a co-author would raise. Each finding becomes a comment annotation on the
+  passage it quotes. A finding whose quote isn't in the source is left out,
+  and the message after the review says how many were.
+- **Export the PDF with annotations** saves a copy of the compiled PDF with
+  the open annotations as PDF comments, which other PDF readers show. Selected
+  text becomes a highlight and a region becomes a box. An annotation that
+  isn't placed on this PDF becomes a note on its page. Your comment, or the
+  text to put in for Replace and Insert, is the comment's text.
+
+PreviewPane loads `PdfAnnotationsHost` and `PdfReviewHost` only while PDF
+review is on, so the startup chunk carries none of this. Each host hands the
+viewer its props and the toolbar its controls, and draws its cards in a slot
+inside the preview.
+
+## Review changes on the PDF (experimental)
+
+PDF review also lets you read the assistant's edits on the compiled PDF. When
+a reply changes a source file of the document, the line under it that counts
+the changed files has a **Review on PDF** button. A research task waiting for
+review has one too, next to Apply.
+
+The review opens the PDF with each change marked where it was typeset.
+
+- Added and rewritten words are highlighted, and a thin mark shows where words
+  were taken out.
+- The change you're on gets a numbered badge and a small bar with **Keep**,
+  **Undo** and **Comment**. **Show before** in the bar adds a picture of the
+  same passage in the PDF from before the change, with the removed words
+  marked.
+- The **Changes** panel lists the changes in reading order with the words that
+  changed and their page. Changes that don't show on the PDF, such as an
+  edited source comment or a new macro, are listed under **Not on the PDF**.
+  When the preview is too narrow to show the page beside the panel, the panel
+  starts closed. The **Changes** button in the PDF toolbar opens it.
+  **Also changed elsewhere** lists text that changed only as a side effect,
+  like an equation number or a reference that moved.
+- Ticks beside the scrollbar show where the changes are.
+- J and K move between changes, and N jumps to the next one you haven't
+  decided. A keeps, R undoes, C comments and U takes back your last decision.
+
+For an assistant turn, **Undo** takes the change out of the file right away.
+It's the same per-change undo as the assistant's Review list, so a change you
+edited after the turn is left alone. **Keep** only records your decision.
+**Comment** adds an annotation tied to the change, and it shows in the
+Annotations list as well.
+
+**Send feedback** sends a summary of what you kept and undid, with your
+comments and any other open annotations, to the conversation the turn came
+from. That works for the built-in assistant and for CLI agents.
+
+For a research task, the PDF on screen is compiled from the task's version of
+the project, and the before is your project as it is now. Your files don't
+change until you click **Apply**, which writes every change except the ones
+you undid. **Send feedback** sends the task back to work in its own workspace
+with your notes.
+
+Finding the words that changed needs the PDF from before the changes. If the
+PDF on screen is up to date when a turn starts, Oleafly keeps a copy of it.
+If not, it compiles the earlier version in a scratch folder the first time you
+open the review, and when that version doesn't compile, changes are marked by
+whole lines. LaTeX changes are placed with SyncTeX and Typst changes with
+Tinymist. Markdown has no sync, and Tinymist can be missing, so then each
+changed line is found on the PDF by its words. A change with no words on the
+page, like a formula, stays under **Not on the PDF**. Your decisions
+are saved with the turn or the task, so you can close the review and pick it
+up later.
+
+The words on the two PDFs are compared in a background worker, so a long
+document doesn't hold up the window. The copies and decisions live in
+Oleafly's data folder, next to the turn's undo copy or the task's results, and
+go away with them.
 
 ## Reliability rules
 
@@ -163,3 +235,9 @@ toolbar its controls, and draws its cards in a slot inside the preview.
 - `src/store/pdf-annotations.ts`
 - `src-tauri/src/pdf_annotations.rs`
 - `packages/preview/src/pdfMarks.ts`
+- `src/components/preview/use-pdf-review.tsx`
+- `src/components/preview/PdfReviewPanel.tsx`
+- `src/features/pdf-review/`
+- `src-tauri/src/pdf_review.rs`
+- `src-tauri/src/pdf_annotated.rs`
+- `crates/oleafly-core/src/changes/review.rs`

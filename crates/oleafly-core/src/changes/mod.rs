@@ -1,5 +1,6 @@
 mod diff;
 mod place;
+mod review;
 mod structure;
 mod tokens;
 
@@ -14,6 +15,7 @@ use sha2::{Digest, Sha256};
 
 pub use diff::{diff, Budget, Edit};
 pub use place::{locate, partly_undone, rewrite, Located, Placement, Rewrite, UnitState};
+pub use review::{review_units, utf16_offsets, ReviewUnit, ReviewUnits};
 
 use structure::{expand, join_touching, stronger, Structures};
 use tokens::{tokens, Flavor};
@@ -387,5 +389,15 @@ impl LineIndex {
 
     pub fn line(&self, offset: usize) -> u32 {
         u32::try_from(self.starts.partition_point(|start| *start <= offset)).unwrap_or(u32::MAX)
+    }
+
+    pub fn span(&self, range: &Range<usize>) -> [u32; 2] {
+        let first = self.line(range.start);
+        let last = if range.end > range.start {
+            self.line(range.end - 1)
+        } else {
+            first
+        };
+        [first, last.max(first)]
     }
 }

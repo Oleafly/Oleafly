@@ -161,6 +161,7 @@ export function usePdfAnnotations({
   const [layer, setLayer] = useState<PdfAnnotationLayer | null>(null);
   const [stringsReady, setStringsReady] = useState(false);
   const [commenting, setCommenting] = useState(false);
+  const [aiReviewing, setAiReviewing] = useState(false);
   const attemptedRef = useRef<{ key: string; ids: Set<string> } | null>(null);
   const checkpointRef = useRef(checkpoint);
   checkpointRef.current = checkpoint;
@@ -377,6 +378,49 @@ export function usePdfAnnotations({
     handoffToAssistant("", { autoSend: false, context: annotationContextItems(annotations) });
   };
 
+  const aiReview = async () => {
+    if (aiReviewing) return;
+    if (!(await ensureAiProviderOrOpenSettings())) return;
+    setAiReviewing(true);
+    try {
+      const { reviewWithAi } = await import("@/features/pdf-review/ai-review");
+      const { added, dropped } = await reviewWithAi(projectId);
+      setPanelOpen(true);
+      setMarksShown(true);
+      if (added === 0 && dropped === 0) {
+        toast.info(i18n.t(($) => $.annotations.panel.aiNone));
+        return;
+      }
+      const parts = [i18n.t(($) => $.annotations.panel.aiAdded, { count: added })];
+      if (dropped > 0) parts.push(i18n.t(($) => $.annotations.panel.aiDropped, { count: dropped }));
+      toast.success(parts.join(" "));
+    } catch (error) {
+      notifyError("review the document with AI", error, i18n.t(($) => $.annotations.panel.aiFailed));
+    } finally {
+      setAiReviewing(false);
+    }
+  };
+
+  const exportAnnotated = async () => {
+    const shown = checkpointRef.current;
+    if (!shown) return;
+    try {
+      const [{ pickSavePath }, { exportAnnotatedPdf, exportFileName }] = await Promise.all([
+        import("@/lib/native-file-dialog"),
+        import("@/features/pdf-review/export"),
+      ]);
+      const dest = await pickSavePath({
+        defaultPath: exportFileName(),
+        filters: [{ name: "PDF", extensions: ["pdf"] }],
+      });
+      if (!dest) return;
+      await exportAnnotatedPdf(projectId, shown.mainDocument, dest, items, build);
+      toast.success(i18n.t(($) => $.annotations.panel.exported));
+    } catch (error) {
+      notifyError("export the PDF with annotations", error, i18n.t(($) => $.annotations.panel.exportFailed));
+    }
+  };
+
   const viewerProps = useMemo(
     () => ({
       annotationLayer: layer ?? undefined,
@@ -481,6 +525,9 @@ export function usePdfAnnotations({
               onShow={show}
               onPlaceAgain={(annotation) => setPlacingId(annotation?.id ?? null)}
               onSend={(annotations) => void send(annotations)}
+              onAiReview={() => void aiReview()}
+              aiReviewing={aiReviewing}
+              onExport={build ? () => void exportAnnotated() : undefined}
             />
           </Suspense>
         ) : null}
