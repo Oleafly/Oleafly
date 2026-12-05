@@ -1098,7 +1098,7 @@ export interface TextQuery {
   limit?: number;
 }
 
-export type TextSearchHit = SearchHit & { ranges: [number, number][] };
+export type TextSearchHit = SearchHit & { ranges: [number, number][]; columns?: [number, number] };
 
 export const textSearch = (projectId: string | null, query: TextQuery) =>
   invoke<TextSearchHit[]>("text_search", { projectId, query });

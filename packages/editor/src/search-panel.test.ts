@@ -303,11 +303,28 @@ describe("scrolling to a match", () => {
     return scrolls;
   }
 
-  function showLines(editor: EditorView, firstLine: number, lastLine: number): void {
-    vi.spyOn(editor.scrollDOM, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, (firstLine - 1) * LINE_HEIGHT, 400, (lastLine - firstLine + 1) * LINE_HEIGHT),
-    );
+  const rangeRects = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+
+  afterEach(() => {
+    if (rangeRects) Object.defineProperty(Range.prototype, "getClientRects", rangeRects);
+    else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  });
+
+  function caretAt(top: number): void {
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value: () => [new DOMRect(0, top, 8, LINE_HEIGHT)],
+    });
+  }
+
+  function showBox(editor: EditorView, top: number, height: number): void {
+    vi.spyOn(editor.scrollDOM, "getBoundingClientRect").mockReturnValue(new DOMRect(0, top, 400, height));
+    Object.defineProperty(editor.scrollDOM, "clientHeight", { configurable: true, value: height });
     vi.spyOn(editor, "documentTop", "get").mockReturnValue(0);
+  }
+
+  function showLines(editor: EditorView, firstLine: number, lastLine: number): void {
+    showBox(editor, (firstLine - 1) * LINE_HEIGHT, (lastLine - firstLine + 1) * LINE_HEIGHT);
     vi.spyOn(editor, "lineBlockAt").mockImplementation((pos) => {
       const line = editor.state.doc.lineAt(pos);
       const top = (line.number - 1) * LINE_HEIGHT;
@@ -338,24 +355,46 @@ describe("scrolling to a match", () => {
     expect(scrolls).toEqual(["nearest", "nearest", "center", "center"]);
   });
 
-  it("leaves a visible match in a long wrapped paragraph where it is", () => {
+  const PARAGRAPH_BLOCKS: Readonly<Record<number, readonly [number, number]>> = {
+    1: [0, LINE_HEIGHT],
+    2: [LINE_HEIGHT, 29 * LINE_HEIGHT],
+    3: [30 * LINE_HEIGHT, LINE_HEIGHT],
+  };
+
+  function wrappedParagraph(): EditorView {
     const paragraph = Array.from({ length: 60 }, (_, index) => (index === 30 ? "target" : "word")).join(" ");
     const editor = setup(`intro\n${paragraph}\noutro`);
-    const scrolls = recordScrolls(editor);
-    vi.spyOn(editor.scrollDOM, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 400, 200));
-    vi.spyOn(editor, "documentTop", "get").mockReturnValue(0);
+    showBox(editor, 100, 200);
     vi.spyOn(editor, "lineBlockAt").mockImplementation((pos) => {
       const line = editor.state.doc.lineAt(pos);
-      const top = line.number === 1 ? 0 : line.number === 2 ? LINE_HEIGHT : 30 * LINE_HEIGHT;
-      const height = line.number === 2 ? 29 * LINE_HEIGHT : LINE_HEIGHT;
+      const [top, height] = PARAGRAPH_BLOCKS[line.number];
       return { from: line.from, to: line.to, top, bottom: top + height, height } as never;
     });
-    const coords = vi.spyOn(editor, "coordsAtPos").mockImplementation(() => ({ left: 0, right: 0, top: 180, bottom: 200 }));
+    return editor;
+  }
+
+  it("leaves a visible match in a long wrapped paragraph where it is", () => {
+    const editor = wrappedParagraph();
+    const scrolls = recordScrolls(editor);
+    caretAt(180);
     fill("Find", "target");
     click("Next match (Enter)");
-    expect(coords).toHaveBeenCalled();
-    coords.mockImplementation(() => ({ left: 0, right: 0, top: 500, bottom: 520 }));
+    caretAt(500);
     click("Previous match (⇧Enter)");
     expect(scrolls).toEqual(["nearest", "center"]);
+  });
+
+  it("centers a match that sits under the search box", () => {
+    const editor = wrappedParagraph();
+    const scrolls = recordScrolls(editor);
+    const panel = editor.dom.querySelector(".cm-panels-top");
+    if (!(panel instanceof HTMLElement)) throw new Error("the search box is missing");
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 400, 40));
+    caretAt(110);
+    fill("Find", "target");
+    click("Next match (Enter)");
+    caretAt(150);
+    click("Previous match (⇧Enter)");
+    expect(scrolls).toEqual(["center", "nearest"]);
   });
 });
