@@ -39,12 +39,13 @@ export async function ensureAiProviderOrOpenSettings(): Promise<boolean> {
 
 export function handoffToAssistant(
   prompt: string,
-  opts?: { autoSend?: boolean; images?: string[]; context?: readonly ComposerContextItem[] },
+  opts?: { autoSend?: boolean; images?: string[]; context?: readonly ComposerContextItem[]; chatId?: string },
 ) {
   useAgentHandoffStore.getState().handoff(prompt, {
     autoSend: opts?.autoSend ?? false,
     images: opts?.images,
     context: opts?.context,
+    chatId: opts?.chatId,
   });
   revealAssistant();
 }

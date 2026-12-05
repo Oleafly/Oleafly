@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Ændringen blev redigeret efter denne tur, så Oleafly lod den være.",
     "skippedFailed": "Nogle filer kunne ikke skrives.",
     "undoFailed": "Ændringerne kunne ikke fortrydes. Gem dit arbejde, og prøv igen.",
-    "redoFailed": "Ændringerne kunne ikke gentages. Gem dit arbejde, og prøv igen."
+    "redoFailed": "Ændringerne kunne ikke gentages. Gem dit arbejde, og prøv igen.",
+    "reviewOnPdf": "Gennemgå i PDF"
   },
   "presets": {
     "literatureSweep": "Litteratursøgning",

@@ -15,7 +15,9 @@
     "./pdf.worker": "./src/pdf.worker.ts",
     "./mainThreadWorker": "./src/mainThreadWorker.ts",
     "./pdfDocumentOptions": "./src/pdfDocumentOptions.ts",
-    "./pdfWorkerRuntime": "./src/pdfWorkerRuntime.ts"
+    "./pdfWorkerRuntime": "./src/pdfWorkerRuntime.ts",
+    "./pdfStandalone": "./src/pdfStandalone.ts",
+    "./pdfWords": "./src/pdfWords.ts"
   },
   "dependencies": {
     "@oleafly/i18n-contract": "workspace:*",

@@ -664,9 +664,10 @@ const AcpConversationMessages = memo(function AcpConversationMessages({
           className="mt-1.5"
           onCommit={onCommit && msg.turnId ? (paths, message) => onCommit(msg.turnId ?? "", paths, message) : undefined}
           commitDefaultMessage={commitDefaultMessage}
+          conversation={activeId ? { kind: "acp", sessionId: activeId } : null}
         />
       ) : null,
-    [commitDefaultMessage, firstUnavailableKey, onCommit, projectId],
+    [activeId, commitDefaultMessage, firstUnavailableKey, onCommit, projectId],
   );
   return (
     <MessageList

@@ -299,7 +299,8 @@
       },
       "startsAt": "开始时间：{{time}}",
       "olderActivity": "此次运行较早的活动未显示。",
-      "tooLargeToDiff": "此文件太大，无法在此处比较，因此只显示其大小。"
+      "tooLargeToDiff": "此文件太大，无法在此处比较，因此只显示其大小。",
+      "reviewOnPdf": "在 PDF 中审阅"
     },
     "confirm": {
       "stopTitle": "停止此任务？",

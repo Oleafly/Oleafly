@@ -5,6 +5,8 @@ export {
   gotoPdfPage,
   pageClickToBp,
   pdfPageText,
+  pdfPageCount,
+  pdfPageBox,
   setPdfLogger,
   type PdfPageGeometry,
   type PdfTextRun,

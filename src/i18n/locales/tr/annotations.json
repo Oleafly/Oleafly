@@ -72,6 +72,107 @@
     "addComment": "Yorum ekle",
     "clear": "Tümünü sil",
     "clearConfirm": "Bu projedeki tüm notlar silinsin mi? Bu işlem geri alınamaz.",
-    "send": "Asistana gönder ({{n}})"
+    "send": "Asistana gönder ({{n}})",
+    "aiReview": "Yapay zekâ ile incele",
+    "aiNone": "Yapay zekâ incelemesi işaretlenecek bir şey bulmadı.",
+    "aiAdded_one": "{{count}} bulgu eklendi.",
+    "aiAdded_other": "{{count}} bulgu eklendi.",
+    "aiDropped_one": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
+    "aiDropped_other": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
+    "aiFailed": "Yapay zekâ incelemesi çalıştırılamadı.",
+    "export": "PDF'yi notlarla dışa aktar",
+    "exported": "PDF notlarla birlikte dışa aktarıldı.",
+    "exportFailed": "PDF dışa aktarılamadı."
+  },
+  "export": {
+    "delete": "“{{quote}}” silinsin. {{comment}}",
+    "replace": "“{{quote}}” şununla değiştirilsin: {{comment}}",
+    "insert": "“{{quote}}” sonrasına eklensin: {{comment}}"
+  },
+  "review": {
+    "title": "Değişiklikler",
+    "titleCount": "Değişiklikler ({{n}})",
+    "toolbar": "Değişiklikler ({{n}})",
+    "hidePanel": "Değişiklikleri gizle",
+    "end": "İncelemeyi bitir",
+    "phase": {
+      "loading": "Değişiklikler yükleniyor…",
+      "compiling": "Güncel sürüm derleniyor…",
+      "building": "Değişikliklerden önceki sürüm derleniyor…",
+      "buildingAfter": "Görevin değişikliklerini içeren sürüm derleniyor…",
+      "mapping": "Değişiklikler PDF'de aranıyor…"
+    },
+    "failure": {
+      "error": "İnceleme açılamadı.",
+      "noChanges": "Hiçbir kaynak dosya değişmedi, incelenecek bir şey yok.",
+      "expired": "Bu tur incelenemeyecek kadar eski.",
+      "afterFailed": "Belge derlenemedi, bu yüzden değişiklikleri PDF'de gösterilemiyor. Hataları düzeltip incelemeyi yeniden açın.",
+      "taskFailed": "Görevin oluşturduğu belge sürümü derlenemedi, bu yüzden değişiklikleri PDF'de gösterilemiyor."
+    },
+    "buildLog": "Derleme günlüğü",
+    "beforeMissing": "Değişikliklerden önceki sürüm derlenemedi, bu yüzden değişiklikler tek tek sözcükler yerine satırların tamamıyla işaretleniyor.",
+    "beforeMissingTask": "Belgenin güncel sürümü kullanılamıyor, bu yüzden değişiklikler tek tek sözcükler yerine satırların tamamıyla işaretleniyor.",
+    "sourceOnly": "Bu belge türü PDF ile eşleştirilemiyor, bu yüzden değişiklikler dosyaya göre listeleniyor.",
+    "empty": "İncelenecek bir şey yok.",
+    "groups": {
+      "page": "PDF'de",
+      "source": "PDF dışında",
+      "elsewhere": "Başka yerlerde de değişti"
+    },
+    "elsewhereRunning": "Belgenin geri kalanı karşılaştırılıyor…",
+    "elsewhereNone": "Başka bir şey değişmedi.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Aynı sözcükler, farklı biçim",
+      "added": "Yeni dosya",
+      "deleted": "Silinen dosya"
+    },
+    "state": {
+      "undone": "Geri alındı",
+      "edited": "Bu turdan sonra düzenlendi"
+    },
+    "decision": {
+      "keep": "Koru",
+      "kept": "Korundu",
+      "undo": "Geri al",
+      "undone": "Geri alındı",
+      "comment": "Yorum yap"
+    },
+    "action": {
+      "keep": "{{number}}. değişikliği koru",
+      "undo": "{{number}}. değişikliği geri al",
+      "comment": "{{number}}. değişikliğe yorum yap"
+    },
+    "keys": {
+      "keep": "Koru (A)",
+      "undo": "Geri al (R)",
+      "comment": "Yorum yap (C)",
+      "hint": "J ve K değişiklikler arasında gezinir. A korur, R geri alır, C yorum ekler, N karar verilmemiş sonraki değişikliğe gider, U son kararınızı geri çeker."
+    },
+    "note": "Not {{number}}",
+    "decided": "{{total}} değişiklikten {{decided}} tanesine karar verildi",
+    "apply": "Uygula",
+    "applied": "Koruduğunuz değişiklikler uygulandı.",
+    "applyFailed": "Değişiklikler uygulanamadı.",
+    "feedback": "Geri bildirim gönder",
+    "feedbackChip": "PDF incelemesi",
+    "feedbackPrompt": "Değişikliklere dair incelemem şöyle.",
+    "feedbackSent": "Geri bildirim gönderildi.",
+    "feedbackTaskSent": "Geri bildirim gönderildi. Görev yeniden çalışıyor.",
+    "feedbackFailed": "Geri bildirim gönderilemedi.",
+    "previous": "Önceki değişiklik (K)",
+    "next": "Sonraki değişiklik (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "{{number}}. değişiklik",
+    "showBefore": "Öncesini göster",
+    "hideBefore": "Öncesini gizle",
+    "beforeTitle": "Öncesi",
+    "beforeLabel": "{{number}}. değişikliğin öncesi",
+    "beforeUnavailable": "Bu bölümün önceki sürümü kullanılamıyor.",
+    "commentLabel": "{{number}}. değişikliğe yorum",
+    "commentPlaceholder": "Burada ne değişmeli?",
+    "editedSince": "Bu değişiklik bu turdan sonra düzenlendiği için Oleafly ona dokunmadı.",
+    "writeFailed": "Dosya değiştirilemedi. Çalışmanızı kaydedip yeniden deneyin.",
+    "saveFailed": "Karar kaydedilemedi."
   }
 }

@@ -1052,7 +1052,8 @@
     "changeSkippedEdited": "这处更改在本轮之后被编辑过，因此 Oleafly 没有改动它。",
     "skippedFailed": "部分文件无法写入。",
     "undoFailed": "无法撤销这些更改。请保存你的工作后重试。",
-    "redoFailed": "无法重做这些更改。请保存你的工作后重试。"
+    "redoFailed": "无法重做这些更改。请保存你的工作后重试。",
+    "reviewOnPdf": "在 PDF 中审阅"
   },
   "presets": {
     "literatureSweep": "文献检索",

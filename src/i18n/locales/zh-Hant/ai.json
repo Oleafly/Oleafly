@@ -1052,7 +1052,8 @@
     "changeSkippedEdited": "這處變更在這一輪之後被編輯過，因此 Oleafly 沒有動它。",
     "skippedFailed": "部分檔案無法寫入。",
     "undoFailed": "無法復原這些變更。請儲存你的工作，然後再試一次。",
-    "redoFailed": "無法重做這些變更。請儲存你的工作，然後再試一次。"
+    "redoFailed": "無法重做這些變更。請儲存你的工作，然後再試一次。",
+    "reviewOnPdf": "在 PDF 中審閱"
   },
   "presets": {
     "literatureSweep": "文獻檢索",

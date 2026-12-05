@@ -72,6 +72,109 @@
     "addComment": "Ajouter un commentaire",
     "clear": "Tout supprimer",
     "clearConfirm": "Supprimer toutes les annotations de ce projet ? Cette action est irréversible.",
-    "send": "Envoyer à l'assistant ({{n}})"
+    "send": "Envoyer à l'assistant ({{n}})",
+    "aiReview": "Relire avec l'IA",
+    "aiNone": "La relecture par l'IA n'a rien relevé.",
+    "aiAdded_one": "{{count}} remarque ajoutée.",
+    "aiAdded_many": "{{count}} remarques ajoutées.",
+    "aiAdded_other": "{{count}} remarques ajoutées.",
+    "aiDropped_one": "{{count}} remarque ne correspondait pas à la source et a été écartée.",
+    "aiDropped_many": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
+    "aiDropped_other": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
+    "aiFailed": "La relecture par l'IA n'a pas pu s'exécuter.",
+    "export": "Exporter le PDF avec les annotations",
+    "exported": "PDF avec annotations exporté.",
+    "exportFailed": "Impossible d'exporter le PDF."
+  },
+  "export": {
+    "delete": "Supprimer « {{quote}} ». {{comment}}",
+    "replace": "Remplacer « {{quote}} » par : {{comment}}",
+    "insert": "Après « {{quote}} », insérer : {{comment}}"
+  },
+  "review": {
+    "title": "Modifications",
+    "titleCount": "Modifications ({{n}})",
+    "toolbar": "Modifications ({{n}})",
+    "hidePanel": "Masquer les modifications",
+    "end": "Terminer la relecture",
+    "phase": {
+      "loading": "Chargement des modifications…",
+      "compiling": "Compilation de la version actuelle…",
+      "building": "Compilation de la version d'avant les modifications…",
+      "buildingAfter": "Compilation de la version avec les modifications de la tâche…",
+      "mapping": "Recherche des modifications dans le PDF…"
+    },
+    "failure": {
+      "error": "Impossible d'ouvrir la relecture.",
+      "noChanges": "Aucun fichier source n'a changé, il n'y a donc rien à relire.",
+      "expired": "Ce tour est trop ancien pour être relu.",
+      "afterFailed": "Le document n'a pas pu être compilé, ses modifications ne peuvent donc pas être affichées dans le PDF. Corrigez les erreurs et rouvrez la relecture.",
+      "taskFailed": "La version du document produite par la tâche n'a pas pu être compilée, ses modifications ne peuvent donc pas être affichées dans le PDF."
+    },
+    "buildLog": "Journal de compilation",
+    "beforeMissing": "La version d'avant les modifications n'a pas pu être compilée : les modifications sont marquées par lignes entières, pas par mots.",
+    "beforeMissingTask": "La version actuelle du document n'est pas disponible : les modifications sont marquées par lignes entières, pas par mots.",
+    "sourceOnly": "Ce type de document ne peut pas être associé au PDF, les modifications sont donc listées par fichier.",
+    "empty": "Rien à relire.",
+    "groups": {
+      "page": "Dans le PDF",
+      "source": "Hors du PDF",
+      "elsewhere": "Aussi modifié ailleurs"
+    },
+    "elsewhereRunning": "Comparaison du reste du document…",
+    "elsewhereNone": "Rien d'autre n'a changé.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Mêmes mots, mise en forme différente",
+      "added": "Nouveau fichier",
+      "deleted": "Fichier supprimé"
+    },
+    "state": {
+      "undone": "Annulée",
+      "edited": "Modifiée après ce tour"
+    },
+    "decision": {
+      "keep": "Garder",
+      "kept": "Gardée",
+      "undo": "Annuler",
+      "undone": "Annulée",
+      "comment": "Commenter"
+    },
+    "action": {
+      "keep": "Garder la modification {{number}}",
+      "undo": "Annuler la modification {{number}}",
+      "comment": "Commenter la modification {{number}}"
+    },
+    "keys": {
+      "keep": "Garder (A)",
+      "undo": "Annuler (R)",
+      "comment": "Commenter (C)",
+      "hint": "J et K passent d'une modification à l'autre. A garde, R annule, C commente, N passe à la prochaine modification non tranchée, U revient sur votre dernière décision."
+    },
+    "note": "Annotation {{number}}",
+    "decided": "{{decided}} sur {{total}} tranchées",
+    "apply": "Appliquer",
+    "applied": "Les modifications gardées ont été appliquées.",
+    "applyFailed": "Impossible d'appliquer les modifications.",
+    "feedback": "Envoyer un retour",
+    "feedbackChip": "Relecture du PDF",
+    "feedbackPrompt": "Voici ma relecture des modifications.",
+    "feedbackSent": "Retour envoyé.",
+    "feedbackTaskSent": "Retour envoyé. La tâche s'exécute de nouveau.",
+    "feedbackFailed": "Impossible d'envoyer le retour.",
+    "previous": "Modification précédente (K)",
+    "next": "Modification suivante (J)",
+    "position": "{{current}} sur {{total}}",
+    "barLabel": "Modification {{number}}",
+    "showBefore": "Afficher l'avant",
+    "hideBefore": "Masquer l'avant",
+    "beforeTitle": "Avant",
+    "beforeLabel": "Modification {{number}}, avant",
+    "beforeUnavailable": "La version précédente de ce passage n'est pas disponible.",
+    "commentLabel": "Commentaire sur la modification {{number}}",
+    "commentPlaceholder": "Que faudrait-il changer ici ?",
+    "editedSince": "Cette modification a été retouchée après ce tour, Oleafly n'y a donc pas touché.",
+    "writeFailed": "Impossible de modifier le fichier. Enregistrez votre travail et réessayez.",
+    "saveFailed": "Impossible d'enregistrer la décision."
   }
 }

@@ -72,6 +72,107 @@
     "addComment": "Kommentar hinzufügen",
     "clear": "Alle löschen",
     "clearConfirm": "Alle Anmerkungen in diesem Projekt löschen? Das lässt sich nicht rückgängig machen.",
-    "send": "An Assistenten senden ({{n}})"
+    "send": "An Assistenten senden ({{n}})",
+    "aiReview": "Mit KI prüfen",
+    "aiNone": "Die KI-Prüfung hat nichts gefunden.",
+    "aiAdded_one": "{{count}} Hinweis hinzugefügt.",
+    "aiAdded_other": "{{count}} Hinweise hinzugefügt.",
+    "aiDropped_one": "{{count}} Hinweis passte nicht zur Quelle und wurde weggelassen.",
+    "aiDropped_other": "{{count}} Hinweise passten nicht zur Quelle und wurden weggelassen.",
+    "aiFailed": "Die KI-Prüfung konnte nicht ausgeführt werden.",
+    "export": "PDF mit Anmerkungen exportieren",
+    "exported": "PDF mit Anmerkungen exportiert.",
+    "exportFailed": "Das PDF konnte nicht exportiert werden."
+  },
+  "export": {
+    "delete": "„{{quote}}“ löschen. {{comment}}",
+    "replace": "„{{quote}}“ ersetzen durch: {{comment}}",
+    "insert": "Nach „{{quote}}“ einfügen: {{comment}}"
+  },
+  "review": {
+    "title": "Änderungen",
+    "titleCount": "Änderungen ({{n}})",
+    "toolbar": "Änderungen ({{n}})",
+    "hidePanel": "Änderungen ausblenden",
+    "end": "Prüfung beenden",
+    "phase": {
+      "loading": "Änderungen werden geladen…",
+      "compiling": "Aktuelle Version wird kompiliert…",
+      "building": "Version vor den Änderungen wird kompiliert…",
+      "buildingAfter": "Version mit den Änderungen der Aufgabe wird kompiliert…",
+      "mapping": "Änderungen werden im PDF gesucht…"
+    },
+    "failure": {
+      "error": "Die Prüfung konnte nicht geöffnet werden.",
+      "noChanges": "Es wurden keine Quelldateien geändert, daher gibt es nichts zu prüfen.",
+      "expired": "Dieser Beitrag ist zu alt für eine Prüfung.",
+      "afterFailed": "Das Dokument ließ sich nicht kompilieren, daher können die Änderungen nicht im PDF gezeigt werden. Beheben Sie die Fehler und öffnen Sie die Prüfung erneut.",
+      "taskFailed": "Die Version der Aufgabe ließ sich nicht kompilieren, daher können ihre Änderungen nicht im PDF gezeigt werden."
+    },
+    "buildLog": "Kompilierprotokoll",
+    "beforeMissing": "Die Version vor den Änderungen ließ sich nicht kompilieren, daher werden Änderungen zeilenweise statt wortweise markiert.",
+    "beforeMissingTask": "Die aktuelle Version des Dokuments ist nicht verfügbar, daher werden Änderungen zeilenweise statt wortweise markiert.",
+    "sourceOnly": "Dieser Dokumenttyp lässt sich nicht dem PDF zuordnen, daher werden die Änderungen nach Datei aufgelistet.",
+    "empty": "Nichts zu prüfen.",
+    "groups": {
+      "page": "Im PDF",
+      "source": "Nicht im PDF",
+      "elsewhere": "Auch an anderer Stelle geändert"
+    },
+    "elsewhereRunning": "Der Rest des Dokuments wird verglichen…",
+    "elsewhereNone": "Sonst hat sich nichts geändert.",
+    "page": "S. {{page}}",
+    "change": {
+      "noWordDifference": "Gleiche Wörter, andere Formatierung",
+      "added": "Neue Datei",
+      "deleted": "Gelöschte Datei"
+    },
+    "state": {
+      "undone": "Rückgängig gemacht",
+      "edited": "Nach diesem Beitrag bearbeitet"
+    },
+    "decision": {
+      "keep": "Behalten",
+      "kept": "Behalten",
+      "undo": "Rückgängig",
+      "undone": "Rückgängig gemacht",
+      "comment": "Kommentar"
+    },
+    "action": {
+      "keep": "Änderung {{number}} behalten",
+      "undo": "Änderung {{number}} rückgängig machen",
+      "comment": "Änderung {{number}} kommentieren"
+    },
+    "keys": {
+      "keep": "Behalten (A)",
+      "undo": "Rückgängig (R)",
+      "comment": "Kommentar (C)",
+      "hint": "J und K wechseln zwischen den Änderungen. A behält, R macht rückgängig, C kommentiert, N springt zur nächsten offenen Änderung, U nimmt Ihre letzte Entscheidung zurück."
+    },
+    "note": "Anmerkung {{number}}",
+    "decided": "{{decided}} von {{total}} entschieden",
+    "apply": "Übernehmen",
+    "applied": "Die behaltenen Änderungen wurden übernommen.",
+    "applyFailed": "Die Änderungen konnten nicht übernommen werden.",
+    "feedback": "Feedback senden",
+    "feedbackChip": "PDF-Prüfung",
+    "feedbackPrompt": "Hier ist meine Prüfung der Änderungen.",
+    "feedbackSent": "Feedback gesendet.",
+    "feedbackTaskSent": "Feedback gesendet. Die Aufgabe läuft wieder.",
+    "feedbackFailed": "Das Feedback konnte nicht gesendet werden.",
+    "previous": "Vorherige Änderung (K)",
+    "next": "Nächste Änderung (J)",
+    "position": "{{current}} von {{total}}",
+    "barLabel": "Änderung {{number}}",
+    "showBefore": "Vorher anzeigen",
+    "hideBefore": "Vorher ausblenden",
+    "beforeTitle": "Vorher",
+    "beforeLabel": "Änderung {{number}} vorher",
+    "beforeUnavailable": "Die frühere Version dieser Passage ist nicht verfügbar.",
+    "commentLabel": "Kommentar zu Änderung {{number}}",
+    "commentPlaceholder": "Was soll sich hier ändern?",
+    "editedSince": "Die Änderung wurde nach diesem Beitrag bearbeitet, daher hat Oleafly sie unverändert gelassen.",
+    "writeFailed": "Die Datei konnte nicht geändert werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
+    "saveFailed": "Die Entscheidung konnte nicht gespeichert werden."
   }
 }

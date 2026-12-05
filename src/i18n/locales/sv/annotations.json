@@ -72,6 +72,107 @@
     "addComment": "Lägg till en kommentar",
     "clear": "Ta bort alla",
     "clearConfirm": "Vill du ta bort alla kommentarer i det här projektet? Det går inte att ångra.",
-    "send": "Skicka till assistenten ({{n}})"
+    "send": "Skicka till assistenten ({{n}})",
+    "aiReview": "Granska med AI",
+    "aiNone": "AI-granskningen hittade inget att påpeka.",
+    "aiAdded_one": "La till {{count}} fynd.",
+    "aiAdded_other": "La till {{count}} fynd.",
+    "aiDropped_one": "{{count}} fynd stämde inte med källan och utelämnades.",
+    "aiDropped_other": "{{count}} fynd stämde inte med källan och utelämnades.",
+    "aiFailed": "AI-granskningen kunde inte köras.",
+    "export": "Exportera PDF:en med kommentarer",
+    "exported": "PDF:en med kommentarer exporterades.",
+    "exportFailed": "PDF:en kunde inte exporteras."
+  },
+  "export": {
+    "delete": "Ta bort ”{{quote}}”. {{comment}}",
+    "replace": "Ersätt ”{{quote}}” med: {{comment}}",
+    "insert": "Infoga efter ”{{quote}}”: {{comment}}"
+  },
+  "review": {
+    "title": "Ändringar",
+    "titleCount": "Ändringar ({{n}})",
+    "toolbar": "Ändringar ({{n}})",
+    "hidePanel": "Dölj ändringarna",
+    "end": "Avsluta granskningen",
+    "phase": {
+      "loading": "Läser in ändringarna…",
+      "compiling": "Kompilerar den aktuella versionen…",
+      "building": "Kompilerar versionen från före ändringarna…",
+      "buildingAfter": "Kompilerar versionen med uppgiftens ändringar…",
+      "mapping": "Söker efter ändringarna i PDF:en…"
+    },
+    "failure": {
+      "error": "Granskningen kunde inte öppnas.",
+      "noChanges": "Inga källfiler ändrades, så det finns inget att granska.",
+      "expired": "Den här turen är för gammal för att granskas.",
+      "afterFailed": "Dokumentet gick inte att kompilera, så ändringarna kan inte visas i PDF:en. Rätta felen och öppna granskningen igen.",
+      "taskFailed": "Uppgiftens version av dokumentet gick inte att kompilera, så ändringarna kan inte visas i PDF:en."
+    },
+    "buildLog": "Kompileringslogg",
+    "beforeMissing": "Versionen från före ändringarna gick inte att kompilera, så ändringar markeras med hela rader, inte enskilda ord.",
+    "beforeMissingTask": "Den aktuella versionen av dokumentet är inte tillgänglig, så ändringar markeras med hela rader, inte enskilda ord.",
+    "sourceOnly": "Den här dokumenttypen kan inte kopplas till PDF:en, så ändringarna visas per fil.",
+    "empty": "Inget att granska.",
+    "groups": {
+      "page": "I PDF:en",
+      "source": "Inte i PDF:en",
+      "elsewhere": "Även ändrat på andra ställen"
+    },
+    "elsewhereRunning": "Jämför resten av dokumentet…",
+    "elsewhereNone": "Inget annat ändrades.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Samma ord, annan formatering",
+      "added": "Ny fil",
+      "deleted": "Borttagen fil"
+    },
+    "state": {
+      "undone": "Ångrad",
+      "edited": "Redigerad efter den här turen"
+    },
+    "decision": {
+      "keep": "Behåll",
+      "kept": "Behållen",
+      "undo": "Ångra",
+      "undone": "Ångrad",
+      "comment": "Kommentera"
+    },
+    "action": {
+      "keep": "Behåll ändring {{number}}",
+      "undo": "Ångra ändring {{number}}",
+      "comment": "Kommentera ändring {{number}}"
+    },
+    "keys": {
+      "keep": "Behåll (A)",
+      "undo": "Ångra (R)",
+      "comment": "Kommentera (C)",
+      "hint": "J och K flyttar mellan ändringarna. A behåller, R ångrar, C kommenterar, N går till nästa obeslutade ändring, U tar tillbaka ditt senaste beslut."
+    },
+    "note": "Kommentar {{number}}",
+    "decided": "{{decided}} av {{total}} beslutade",
+    "apply": "Tillämpa",
+    "applied": "Ändringarna du behöll har tillämpats.",
+    "applyFailed": "Ändringarna kunde inte tillämpas.",
+    "feedback": "Skicka feedback",
+    "feedbackChip": "PDF-granskning",
+    "feedbackPrompt": "Här är min granskning av ändringarna.",
+    "feedbackSent": "Feedback skickad.",
+    "feedbackTaskSent": "Feedback skickad. Uppgiften körs igen.",
+    "feedbackFailed": "Feedbacken kunde inte skickas.",
+    "previous": "Föregående ändring (K)",
+    "next": "Nästa ändring (J)",
+    "position": "{{current}} av {{total}}",
+    "barLabel": "Ändring {{number}}",
+    "showBefore": "Visa före",
+    "hideBefore": "Dölj före",
+    "beforeTitle": "Före",
+    "beforeLabel": "Ändring {{number}} före",
+    "beforeUnavailable": "Den tidigare versionen av det här stycket är inte tillgänglig.",
+    "commentLabel": "Kommentar till ändring {{number}}",
+    "commentPlaceholder": "Vad bör ändras här?",
+    "editedSince": "Ändringen redigerades efter den här turen, så Oleafly lät den vara.",
+    "writeFailed": "Filen kunde inte ändras. Spara ditt arbete och försök igen.",
+    "saveFailed": "Beslutet kunde inte sparas."
   }
 }

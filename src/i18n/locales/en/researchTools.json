@@ -300,7 +300,8 @@
       },
       "startsAt": "Starts {{time}}",
       "olderActivity": "Earlier activity from this run isn't shown.",
-      "tooLargeToDiff": "This file is too large to compare here, so only its sizes are shown."
+      "tooLargeToDiff": "This file is too large to compare here, so only its sizes are shown.",
+      "reviewOnPdf": "Review on PDF"
     },
     "confirm": {
       "stopTitle": "Stop this task?",

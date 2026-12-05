@@ -327,7 +327,7 @@ describe("research task commands", () => {
     const result = await applyResearchTask("t1", 4, ["main.tex", "refs.bib"]);
 
     expect(native.invoke).toHaveBeenCalledWith("research_task_apply", {
-      request: { taskId: "t1", expectedProjectGeneration: 4, selectedPaths: ["main.tex", "refs.bib"] },
+      request: { taskId: "t1", expectedProjectGeneration: 4, selectedPaths: ["main.tex", "refs.bib"], units: {} },
     });
     expect(result).toEqual({
       task: { ...OLD_TASK, ...NEW_FIELD_DEFAULTS, status: "completed" },

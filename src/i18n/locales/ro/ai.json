@@ -1096,7 +1096,8 @@
     "changeSkippedEdited": "Modificarea a fost editată după acest schimb, așa că Oleafly nu a atins-o.",
     "skippedFailed": "Unele fișiere nu au putut fi scrise.",
     "undoFailed": "Modificările nu au putut fi anulate. Salvează-ți munca și încearcă din nou.",
-    "redoFailed": "Modificările nu au putut fi refăcute. Salvează-ți munca și încearcă din nou."
+    "redoFailed": "Modificările nu au putut fi refăcute. Salvează-ți munca și încearcă din nou.",
+    "reviewOnPdf": "Verifică în PDF"
   },
   "presets": {
     "literatureSweep": "Explorarea literaturii",

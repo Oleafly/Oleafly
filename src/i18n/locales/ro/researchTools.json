@@ -301,7 +301,8 @@
       },
       "startsAt": "Pornește {{time}}",
       "olderActivity": "Activitatea anterioară din această rulare nu este afișată.",
-      "tooLargeToDiff": "Acest fișier este prea mare pentru a fi comparat aici, așa că se arată doar dimensiunile lui."
+      "tooLargeToDiff": "Acest fișier este prea mare pentru a fi comparat aici, așa că se arată doar dimensiunile lui.",
+      "reviewOnPdf": "Verifică în PDF"
     },
     "confirm": {
       "stopTitle": "Oprești această sarcină?",

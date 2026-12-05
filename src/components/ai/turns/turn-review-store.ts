@@ -67,6 +67,7 @@ interface TurnReviewState {
     pending: "all" | number,
   ) => Promise<void>;
   runChange: (projectId: string, snapshotId: string, action: TurnAction, index: number, id: string) => Promise<void>;
+  refresh: (projectId: string, snapshotId: string) => Promise<void>;
   reset: () => void;
 }
 
@@ -248,6 +249,9 @@ export const useTurnReviewStore = create<TurnReviewState>((set, get) => {
           (action === "undo" ? agentTurnRevertUnits : agentTurnRedoUnits)(projectId, snapshotId, index, [id], generation),
         (_review, result) => ({ outcome: outcomeOf(action, "changes", result.done.length, result.skipped) }),
       ),
+    refresh: async (projectId, snapshotId) => {
+      await Promise.all([get().loadStatus(projectId, snapshotId, true), refreshPreviews(projectId, snapshotId)]);
+    },
     reset: () => {
       statusRequests.clear();
       loadedStatus.clear();

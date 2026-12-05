@@ -1,10 +1,4 @@
-import * as pdfjsLib from "pdfjs-dist";
-import { installMainThreadPdfWorker } from "@oleafly/preview/mainThreadWorker";
-import { pdfDocumentOptions } from "@oleafly/preview/pdfDocumentOptions";
-import { createReadyPdfWorker, destroyPdfWorker, withTimeout } from "@oleafly/preview/pdfWorkerRuntime";
-
-const WORKER_SETUP_TIMEOUT_MS = 5_000;
-const LOAD_TIMEOUT_MS = 30_000;
+import { openStandalonePdf } from "@oleafly/preview/pdfStandalone";
 
 export interface SlideBox {
   readonly width: number;
@@ -17,75 +11,18 @@ export interface SlideDocument {
   destroy(): void;
 }
 
-interface LoadedDocument {
-  readonly document: pdfjsLib.PDFDocumentProxy;
-  readonly task: pdfjsLib.PDFDocumentLoadingTask;
-  readonly worker: pdfjsLib.PDFWorker;
-}
-
-async function loadWithWorker(bytes: Uint8Array): Promise<LoadedDocument> {
-  const worker = await createReadyPdfWorker(WORKER_SETUP_TIMEOUT_MS, "pdf worker setup");
-  let task: pdfjsLib.PDFDocumentLoadingTask | null = null;
-  try {
-    task = pdfjsLib.getDocument(pdfDocumentOptions({ data: bytes.slice(), worker }));
-    const document = await withTimeout(task.promise, LOAD_TIMEOUT_MS, "pdf load");
-    return { document, task, worker };
-  } catch (error) {
-    void task?.destroy().catch(() => {});
-    destroyPdfWorker(worker);
-    throw error;
-  }
-}
-
-async function loadDocument(bytes: Uint8Array): Promise<LoadedDocument> {
-  try {
-    return await loadWithWorker(bytes);
-  } catch {
-    await installMainThreadPdfWorker();
-    return loadWithWorker(bytes);
-  }
-}
-
 export async function openSlideDocument(bytes: Uint8Array): Promise<SlideDocument> {
-  const { document, task: loading, worker } = await loadDocument(bytes);
-  const tasks = new WeakMap<HTMLCanvasElement, pdfjsLib.RenderTask>();
-  let destroyed = false;
+  const standalone = await openStandalonePdf(bytes);
   return {
-    numPages: document.numPages,
-    async render(pageNumber, canvas, box, pixelRatio) {
-      if (destroyed || pageNumber < 1 || pageNumber > document.numPages) return false;
-      tasks.get(canvas)?.cancel();
-      const page = await document.getPage(pageNumber);
-      const natural = page.getViewport({ scale: 1 });
-      const fit = Math.max(0.01, Math.min(box.width / natural.width, box.height / natural.height));
-      const viewport = page.getViewport({ scale: fit * pixelRatio });
-      const scratch = window.document.createElement("canvas");
-      scratch.width = Math.max(1, Math.floor(viewport.width));
-      scratch.height = Math.max(1, Math.floor(viewport.height));
-      const context = scratch.getContext("2d");
-      if (!context) return false;
-      const task = page.render({ canvas: scratch, canvasContext: context, viewport, background: "#ffffff" });
-      tasks.set(canvas, task);
-      try {
-        await task.promise;
-      } catch {
-        return false;
-      } finally {
-        if (tasks.get(canvas) === task) tasks.delete(canvas);
-      }
-      if (destroyed) return false;
-      canvas.width = scratch.width;
-      canvas.height = scratch.height;
-      canvas.style.width = `${Math.round(viewport.width / pixelRatio)}px`;
-      canvas.style.height = `${Math.round(viewport.height / pixelRatio)}px`;
-      canvas.getContext("2d")?.drawImage(scratch, 0, 0);
-      return true;
+    numPages: standalone.numPages,
+    async render(page, canvas, box, pixelRatio) {
+      const size = await standalone.pageSize(page);
+      if (!size) return false;
+      const fit = Math.max(0.01, Math.min(box.width / size.width, box.height / size.height));
+      return standalone.renderClip(page, { page, x: 0, y: 0, width: size.width, height: size.height }, canvas, fit, pixelRatio);
     },
     destroy() {
-      if (destroyed) return;
-      destroyed = true;
-      void loading.destroy().catch(() => {});
-      worker.destroy();
+      standalone.destroy();
     },
   };
 }

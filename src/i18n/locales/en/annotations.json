@@ -72,6 +72,107 @@
     "addComment": "Add a comment",
     "clear": "Delete all",
     "clearConfirm": "Delete all annotations in this project? This can't be undone.",
-    "send": "Send to assistant ({{n}})"
+    "send": "Send to assistant ({{n}})",
+    "aiReview": "Review with AI",
+    "aiNone": "The AI review found nothing to flag.",
+    "aiAdded_one": "Added {{count}} finding.",
+    "aiAdded_other": "Added {{count}} findings.",
+    "aiDropped_one": "{{count}} finding didn't match the source, so it was left out.",
+    "aiDropped_other": "{{count}} findings didn't match the source, so they were left out.",
+    "aiFailed": "The AI review couldn't run.",
+    "export": "Export the PDF with annotations",
+    "exported": "Exported the PDF with annotations.",
+    "exportFailed": "The PDF couldn't be exported."
+  },
+  "export": {
+    "delete": "Delete “{{quote}}”. {{comment}}",
+    "replace": "Replace “{{quote}}” with: {{comment}}",
+    "insert": "After “{{quote}}”, insert: {{comment}}"
+  },
+  "review": {
+    "title": "Changes",
+    "titleCount": "Changes ({{n}})",
+    "toolbar": "Changes ({{n}})",
+    "hidePanel": "Hide the changes",
+    "end": "End review",
+    "phase": {
+      "loading": "Loading the changes…",
+      "compiling": "Compiling the current version…",
+      "building": "Compiling the version from before the changes…",
+      "buildingAfter": "Compiling the version with the task's changes…",
+      "mapping": "Finding the changes on the PDF…"
+    },
+    "failure": {
+      "error": "The review couldn't be opened.",
+      "noChanges": "No source files changed, so there's nothing to review.",
+      "expired": "This turn is too old to review.",
+      "afterFailed": "The document didn't compile, so its changes can't be shown on the PDF. Fix the errors and open the review again.",
+      "taskFailed": "The task's version of the document didn't compile, so its changes can't be shown on the PDF."
+    },
+    "buildLog": "Compile log",
+    "beforeMissing": "The version from before the changes didn't compile, so changes are marked by whole lines, not single words.",
+    "beforeMissingTask": "The current version of the document isn't available, so changes are marked by whole lines, not single words.",
+    "sourceOnly": "This document type can't be matched to the PDF, so changes are listed by file.",
+    "empty": "Nothing to review.",
+    "groups": {
+      "page": "On the PDF",
+      "source": "Not on the PDF",
+      "elsewhere": "Also changed elsewhere"
+    },
+    "elsewhereRunning": "Comparing the rest of the document…",
+    "elsewhereNone": "Nothing else changed.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Same words, different formatting",
+      "added": "New file",
+      "deleted": "Deleted file"
+    },
+    "state": {
+      "undone": "Undone",
+      "edited": "Edited after this turn"
+    },
+    "decision": {
+      "keep": "Keep",
+      "kept": "Kept",
+      "undo": "Undo",
+      "undone": "Undone",
+      "comment": "Comment"
+    },
+    "action": {
+      "keep": "Keep change {{number}}",
+      "undo": "Undo change {{number}}",
+      "comment": "Comment on change {{number}}"
+    },
+    "keys": {
+      "keep": "Keep (A)",
+      "undo": "Undo (R)",
+      "comment": "Comment (C)",
+      "hint": "J and K move between changes. A keeps, R undoes, C comments, N goes to the next undecided change, U takes back your last decision."
+    },
+    "note": "Note {{number}}",
+    "decided": "{{decided}} of {{total}} decided",
+    "apply": "Apply",
+    "applied": "Applied the changes you kept.",
+    "applyFailed": "The changes couldn't be applied.",
+    "feedback": "Send feedback",
+    "feedbackChip": "PDF review",
+    "feedbackPrompt": "Here's my review of your changes.",
+    "feedbackSent": "Feedback sent.",
+    "feedbackTaskSent": "Feedback sent. The task is running again.",
+    "feedbackFailed": "The feedback couldn't be sent.",
+    "previous": "Previous change (K)",
+    "next": "Next change (J)",
+    "position": "{{current}} of {{total}}",
+    "barLabel": "Change {{number}}",
+    "showBefore": "Show before",
+    "hideBefore": "Hide before",
+    "beforeTitle": "Before",
+    "beforeLabel": "Change {{number}} before",
+    "beforeUnavailable": "The earlier version of this passage isn't available.",
+    "commentLabel": "Comment on change {{number}}",
+    "commentPlaceholder": "What should change here?",
+    "editedSince": "That change was edited after this turn, so Oleafly left it alone.",
+    "writeFailed": "The file couldn't be changed. Save your work and try again.",
+    "saveFailed": "The decision couldn't be saved."
   }
 }

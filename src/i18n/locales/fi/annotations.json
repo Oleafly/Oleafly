@@ -72,6 +72,107 @@
     "addComment": "Lisää kommentti",
     "clear": "Poista kaikki",
     "clearConfirm": "Poistetaanko kaikki tämän projektin merkinnät? Tätä ei voi kumota.",
-    "send": "Lähetä avustajalle ({{n}})"
+    "send": "Lähetä avustajalle ({{n}})",
+    "aiReview": "Tarkista tekoälyllä",
+    "aiNone": "Tekoälyn tarkistus ei löytänyt huomautettavaa.",
+    "aiAdded_one": "Lisättiin {{count}} havainto.",
+    "aiAdded_other": "Lisättiin {{count}} havaintoa.",
+    "aiDropped_one": "{{count}} havainto ei vastannut lähdettä, joten se jätettiin pois.",
+    "aiDropped_other": "{{count}} havaintoa ei vastannut lähdettä, joten ne jätettiin pois.",
+    "aiFailed": "Tekoälyn tarkistusta ei voitu suorittaa.",
+    "export": "Vie PDF merkintöineen",
+    "exported": "PDF vietiin merkintöineen.",
+    "exportFailed": "PDF:ää ei voitu viedä."
+  },
+  "export": {
+    "delete": "Poista ”{{quote}}”. {{comment}}",
+    "replace": "Korvaa ”{{quote}}” tekstillä: {{comment}}",
+    "insert": "Lisää kohdan ”{{quote}}” jälkeen: {{comment}}"
+  },
+  "review": {
+    "title": "Muutokset",
+    "titleCount": "Muutokset ({{n}})",
+    "toolbar": "Muutokset ({{n}})",
+    "hidePanel": "Piilota muutokset",
+    "end": "Lopeta tarkistus",
+    "phase": {
+      "loading": "Ladataan muutoksia…",
+      "compiling": "Käännetään nykyistä versiota…",
+      "building": "Käännetään muutoksia edeltävää versiota…",
+      "buildingAfter": "Käännetään versiota tehtävän muutoksilla…",
+      "mapping": "Etsitään muutoksia PDF:stä…"
+    },
+    "failure": {
+      "error": "Tarkistusta ei voitu avata.",
+      "noChanges": "Lähdetiedostoja ei muutettu, joten tarkistettavaa ei ole.",
+      "expired": "Tämä vuoro on liian vanha tarkistettavaksi.",
+      "afterFailed": "Asiakirjaa ei voitu kääntää, joten sen muutoksia ei voi näyttää PDF:ssä. Korjaa virheet ja avaa tarkistus uudelleen.",
+      "taskFailed": "Tehtävän versiota asiakirjasta ei voitu kääntää, joten sen muutoksia ei voi näyttää PDF:ssä."
+    },
+    "buildLog": "Käännösloki",
+    "beforeMissing": "Muutoksia edeltävää versiota ei voitu kääntää, joten muutokset merkitään kokonaisina riveinä eikä sanoina.",
+    "beforeMissingTask": "Asiakirjan nykyinen versio ei ole saatavilla, joten muutokset merkitään kokonaisina riveinä eikä sanoina.",
+    "sourceOnly": "Tätä asiakirjatyyppiä ei voi yhdistää PDF:ään, joten muutokset luetellaan tiedostoittain.",
+    "empty": "Ei tarkistettavaa.",
+    "groups": {
+      "page": "PDF:ssä",
+      "source": "Ei PDF:ssä",
+      "elsewhere": "Muuttunut myös muualla"
+    },
+    "elsewhereRunning": "Verrataan asiakirjan loppuosaa…",
+    "elsewhereNone": "Mikään muu ei muuttunut.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Samat sanat, eri muotoilu",
+      "added": "Uusi tiedosto",
+      "deleted": "Poistettu tiedosto"
+    },
+    "state": {
+      "undone": "Kumottu",
+      "edited": "Muokattu tämän vuoron jälkeen"
+    },
+    "decision": {
+      "keep": "Säilytä",
+      "kept": "Säilytetty",
+      "undo": "Kumoa",
+      "undone": "Kumottu",
+      "comment": "Kommentoi"
+    },
+    "action": {
+      "keep": "Säilytä muutos {{number}}",
+      "undo": "Kumoa muutos {{number}}",
+      "comment": "Kommentoi muutosta {{number}}"
+    },
+    "keys": {
+      "keep": "Säilytä (A)",
+      "undo": "Kumoa (R)",
+      "comment": "Kommentoi (C)",
+      "hint": "J ja K siirtävät muutoksesta toiseen. A säilyttää, R kumoaa, C kommentoi, N siirtyy seuraavaan ratkaisemattomaan muutokseen ja U peruu viimeisimmän päätöksesi."
+    },
+    "note": "Merkintä {{number}}",
+    "decided": "{{decided}}/{{total}} päätetty",
+    "apply": "Ota käyttöön",
+    "applied": "Säilyttämäsi muutokset otettiin käyttöön.",
+    "applyFailed": "Muutoksia ei voitu ottaa käyttöön.",
+    "feedback": "Lähetä palaute",
+    "feedbackChip": "PDF-tarkistus",
+    "feedbackPrompt": "Tässä on tarkistukseni muutoksista.",
+    "feedbackSent": "Palaute lähetetty.",
+    "feedbackTaskSent": "Palaute lähetetty. Tehtävä on taas käynnissä.",
+    "feedbackFailed": "Palautetta ei voitu lähettää.",
+    "previous": "Edellinen muutos (K)",
+    "next": "Seuraava muutos (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "Muutos {{number}}",
+    "showBefore": "Näytä aiempi",
+    "hideBefore": "Piilota aiempi",
+    "beforeTitle": "Aiemmin",
+    "beforeLabel": "Muutos {{number}} aiemmin",
+    "beforeUnavailable": "Tämän kohdan aiempi versio ei ole saatavilla.",
+    "commentLabel": "Kommentti muutokseen {{number}}",
+    "commentPlaceholder": "Mitä tässä pitäisi muuttaa?",
+    "editedSince": "Muutosta muokattiin tämän vuoron jälkeen, joten Oleafly jätti sen ennalleen.",
+    "writeFailed": "Tiedostoa ei voitu muuttaa. Tallenna työsi ja yritä uudelleen.",
+    "saveFailed": "Päätöstä ei voitu tallentaa."
   }
 }

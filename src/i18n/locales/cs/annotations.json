@@ -72,6 +72,111 @@
     "addComment": "Přidat komentář",
     "clear": "Smazat vše",
     "clearConfirm": "Smazat všechny anotace v tomto projektu? Tuto akci nelze vrátit.",
-    "send": "Odeslat asistentovi ({{n}})"
+    "send": "Odeslat asistentovi ({{n}})",
+    "aiReview": "Zkontrolovat pomocí AI",
+    "aiNone": "Kontrola pomocí AI nic nenašla.",
+    "aiAdded_one": "Přidán {{count}} nález.",
+    "aiAdded_few": "Přidány {{count}} nálezy.",
+    "aiAdded_many": "Přidáno {{count}} nálezu.",
+    "aiAdded_other": "Přidáno {{count}} nálezů.",
+    "aiDropped_one": "{{count}} nález neodpovídal zdroji, a proto byl vynechán.",
+    "aiDropped_few": "{{count}} nálezy neodpovídaly zdroji, a proto byly vynechány.",
+    "aiDropped_many": "{{count}} nálezu neodpovídalo zdroji, a proto bylo vynecháno.",
+    "aiDropped_other": "{{count}} nálezů neodpovídalo zdroji, a proto byly vynechány.",
+    "aiFailed": "Kontrolu pomocí AI se nepodařilo spustit.",
+    "export": "Exportovat PDF s anotacemi",
+    "exported": "PDF s anotacemi bylo exportováno.",
+    "exportFailed": "PDF se nepodařilo exportovat."
+  },
+  "export": {
+    "delete": "Smazat „{{quote}}“. {{comment}}",
+    "replace": "Nahradit „{{quote}}“ textem: {{comment}}",
+    "insert": "Za „{{quote}}“ vložit: {{comment}}"
+  },
+  "review": {
+    "title": "Změny",
+    "titleCount": "Změny ({{n}})",
+    "toolbar": "Změny ({{n}})",
+    "hidePanel": "Skrýt změny",
+    "end": "Ukončit kontrolu",
+    "phase": {
+      "loading": "Načítání změn…",
+      "compiling": "Kompilace aktuální verze…",
+      "building": "Kompilace verze před změnami…",
+      "buildingAfter": "Kompilace verze se změnami úlohy…",
+      "mapping": "Hledání změn v PDF…"
+    },
+    "failure": {
+      "error": "Kontrolu se nepodařilo otevřít.",
+      "noChanges": "Nezměnily se žádné zdrojové soubory, takže není co kontrolovat.",
+      "expired": "Tento tah je příliš starý na kontrolu.",
+      "afterFailed": "Dokument se nepodařilo zkompilovat, takže jeho změny nelze ukázat v PDF. Opravte chyby a otevřete kontrolu znovu.",
+      "taskFailed": "Verzi dokumentu z úlohy se nepodařilo zkompilovat, takže její změny nelze ukázat v PDF."
+    },
+    "buildLog": "Výpis kompilace",
+    "beforeMissing": "Verzi před změnami se nepodařilo zkompilovat, takže změny jsou označeny celými řádky, ne jednotlivými slovy.",
+    "beforeMissingTask": "Aktuální verze dokumentu není k dispozici, takže změny jsou označeny celými řádky, ne jednotlivými slovy.",
+    "sourceOnly": "Tento typ dokumentu nelze spárovat s PDF, takže změny jsou uvedeny po souborech.",
+    "empty": "Není co kontrolovat.",
+    "groups": {
+      "page": "V PDF",
+      "source": "Mimo PDF",
+      "elsewhere": "Změněno i jinde"
+    },
+    "elsewhereRunning": "Porovnávání zbytku dokumentu…",
+    "elsewhereNone": "Nic dalšího se nezměnilo.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Stejná slova, jiné formátování",
+      "added": "Nový soubor",
+      "deleted": "Smazaný soubor"
+    },
+    "state": {
+      "undone": "Vráceno zpět",
+      "edited": "Upraveno po tomto tahu"
+    },
+    "decision": {
+      "keep": "Ponechat",
+      "kept": "Ponecháno",
+      "undo": "Vrátit zpět",
+      "undone": "Vráceno zpět",
+      "comment": "Komentář"
+    },
+    "action": {
+      "keep": "Ponechat změnu {{number}}",
+      "undo": "Vrátit zpět změnu {{number}}",
+      "comment": "Komentovat změnu {{number}}"
+    },
+    "keys": {
+      "keep": "Ponechat (A)",
+      "undo": "Vrátit zpět (R)",
+      "comment": "Komentář (C)",
+      "hint": "J a K přecházejí mezi změnami. A ponechá, R vrátí zpět, C přidá komentář, N přejde na další nerozhodnutou změnu, U vezme zpět poslední rozhodnutí."
+    },
+    "note": "Anotace {{number}}",
+    "decided": "Rozhodnuto {{decided}} z {{total}}",
+    "apply": "Použít",
+    "applied": "Ponechané změny byly použity.",
+    "applyFailed": "Změny se nepodařilo použít.",
+    "feedback": "Odeslat zpětnou vazbu",
+    "feedbackChip": "Kontrola PDF",
+    "feedbackPrompt": "Tady je moje kontrola změn.",
+    "feedbackSent": "Zpětná vazba byla odeslána.",
+    "feedbackTaskSent": "Zpětná vazba byla odeslána. Úloha znovu běží.",
+    "feedbackFailed": "Zpětnou vazbu se nepodařilo odeslat.",
+    "previous": "Předchozí změna (K)",
+    "next": "Další změna (J)",
+    "position": "{{current}} z {{total}}",
+    "barLabel": "Změna {{number}}",
+    "showBefore": "Zobrazit předchozí stav",
+    "hideBefore": "Skrýt předchozí stav",
+    "beforeTitle": "Předtím",
+    "beforeLabel": "Změna {{number}} předtím",
+    "beforeUnavailable": "Starší verze této pasáže není k dispozici.",
+    "commentLabel": "Komentář ke změně {{number}}",
+    "commentPlaceholder": "Co by se tu mělo změnit?",
+    "editedSince": "Tato změna byla po tomto tahu upravena, takže ji Oleafly nechal beze změny.",
+    "writeFailed": "Soubor se nepodařilo změnit. Uložte svou práci a zkuste to znovu.",
+    "saveFailed": "Rozhodnutí se nepodařilo uložit."
   }
 }

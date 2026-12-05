@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, ArrowRight, CheckCheck, Crosshair, PencilLine, RotateCcw, Send, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCheck,
+  Crosshair,
+  FileDown,
+  PencilLine,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { FloatingSidePanel } from "@/components/ui/floating-side-panel";
@@ -286,6 +297,9 @@ export function PdfAnnotationsPanel({
   onShow,
   onPlaceAgain,
   onSend,
+  onAiReview,
+  aiReviewing = false,
+  onExport,
 }: Readonly<{
   id: string;
   open: boolean;
@@ -294,6 +308,9 @@ export function PdfAnnotationsPanel({
   onShow: (annotation: PdfAnnotation) => void;
   onPlaceAgain: (annotation: PdfAnnotation | null) => void;
   onSend: (annotations: PdfAnnotation[]) => void;
+  onAiReview?: () => void;
+  aiReviewing?: boolean;
+  onExport?: () => void;
 }>) {
   const { t } = useTranslation(["annotations"]);
   const projectId = usePdfAnnotationsStore((state) => state.projectId);
@@ -409,6 +426,38 @@ export function PdfAnnotationsPanel({
       icon={<PencilLine />}
       closeLabel={t(($) => $.annotations.panel.close)}
       onClose={onClose}
+      headerActions={
+        <>
+          {onAiReview ? (
+            <Tooltip label={t(($) => $.annotations.panel.aiReview)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label={t(($) => $.annotations.panel.aiReview)}
+                aria-busy={aiReviewing || undefined}
+                disabled={aiReviewing || readOnly}
+                onClick={onAiReview}
+              >
+                {aiReviewing ? <Spinner className="size-3.5" /> : <Sparkles className="size-3.5" />}
+              </Button>
+            </Tooltip>
+          ) : null}
+          {onExport && items.length > 0 ? (
+            <Tooltip label={t(($) => $.annotations.panel.export)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label={t(($) => $.annotations.panel.export)}
+                onClick={onExport}
+              >
+                <FileDown className="size-3.5" />
+              </Button>
+            </Tooltip>
+          ) : null}
+        </>
+      }
       solid
       bodyClassName="px-0 pb-2 pt-0"
       footer={

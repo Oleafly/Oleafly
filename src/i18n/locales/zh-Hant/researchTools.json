@@ -299,7 +299,8 @@
       },
       "startsAt": "開始時間：{{time}}",
       "olderActivity": "這次執行較早的活動未顯示。",
-      "tooLargeToDiff": "這個檔案太大，無法在這裡比較，因此只顯示它的大小。"
+      "tooLargeToDiff": "這個檔案太大，無法在這裡比較，因此只顯示它的大小。",
+      "reviewOnPdf": "在 PDF 中審閱"
     },
     "confirm": {
       "stopTitle": "要停止這個任務嗎？",

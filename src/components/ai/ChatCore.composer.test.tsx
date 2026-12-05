@@ -3055,6 +3055,45 @@ describe("ChatCore context chips", () => {
     ]);
   });
 
+  it("opens the chat a hand-off was meant for and sends it there", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const target: StoredChat = {
+      id: "chat-2",
+      projectId,
+      title: "Earlier turn",
+      createdAt: 1,
+      updatedAt: 2,
+      headOid: null,
+      messages: [{ id: "u9", role: "user", content: "Tighten section 2" }],
+    };
+    useChatsStore.setState((state) => ({ chats: [...state.chats, target] }));
+    await renderChat();
+    act(() => useAgentHandoffStore.getState().handoff("Here's my review", { autoSend: true, chatId: "chat-2" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(useChatsStore.getState().activeId).toBe("chat-2");
+    expect(lastUserContent(0)).toBe("Here's my review");
+    expect(useAgentHandoffStore.getState().pendingChatId).toBeNull();
+    await completeRun(0, "Revised.");
+    expect(savedMessages("chat-2").map((message) => message.content)).toContain("Here's my review");
+  });
+
+  it("still delivers a hand-off whose chat can't be opened, in the chat on screen", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    useChatsStore.setState((state) => ({
+      chats: [
+        ...state.chats,
+        { id: "chat-3", projectId, title: "Unreadable", createdAt: 1, updatedAt: 2, headOid: null, messages: [], stub: true, messageCount: 2 },
+      ],
+    }));
+    mocks.chatRead.mockRejectedValue(new Error("unreadable"));
+    await renderChat();
+    act(() => useAgentHandoffStore.getState().handoff("Here's my review", { autoSend: true, chatId: "chat-3" }));
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(useChatsStore.getState().activeId).toBe("chat-1");
+    expect(lastUserContent(0)).toBe("Here's my review");
+    await completeRun(0, "Revised.");
+  });
+
   it("puts handed-off context in the composer with an empty box", async () => {
     const rendered = await renderChat();
     act(() => useAgentHandoffStore.getState().handoff("", { autoSend: false, context: [note] }));

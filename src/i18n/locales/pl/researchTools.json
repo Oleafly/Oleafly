@@ -302,7 +302,8 @@
       },
       "startsAt": "Start: {{time}}",
       "olderActivity": "Wcześniejsza aktywność z tego uruchomienia nie jest wyświetlana.",
-      "tooLargeToDiff": "Ten plik jest za duży, aby go tu porównać, więc wyświetlane są tylko jego rozmiary."
+      "tooLargeToDiff": "Ten plik jest za duży, aby go tu porównać, więc wyświetlane są tylko jego rozmiary.",
+      "reviewOnPdf": "Przejrzyj w PDF"
     },
     "confirm": {
       "stopTitle": "Zatrzymać to zadanie?",

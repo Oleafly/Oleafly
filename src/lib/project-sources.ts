@@ -3,6 +3,7 @@ import type {
   ProjectSourcesRequest,
   ProjectSourcesResult,
 } from "@oleafly/backend-port";
+import { mapPool } from "@/lib/map-pool";
 import * as tauri from "@/lib/tauri";
 
 const FALLBACK_READ_CONCURRENCY = 8;
@@ -111,30 +112,16 @@ async function readIndividually(
   paths: readonly string[],
   into: ProjectSourcesBatch,
 ): Promise<void> {
-  let cursor = 0;
-  const readers = Array.from(
-    {
-      length: Math.min(FALLBACK_READ_CONCURRENCY, Math.max(1, paths.length)),
-    },
-    async () => {
-      for (;;) {
-        const index = cursor++;
-        if (index >= paths.length) return;
-        const path = paths[index];
-        try {
-          stats.fallbackReads += 1;
-          const text = normalizeSourceText(
-            await tauri.readFileContent(projectId, path),
-          );
-          stats.transferredCharacters += text.length;
-          into.texts[path] = text;
-        } catch {
-          into.unreadable.add(path);
-        }
-      }
-    },
-  );
-  await Promise.all(readers);
+  await mapPool(paths, FALLBACK_READ_CONCURRENCY, async (path) => {
+    try {
+      stats.fallbackReads += 1;
+      const text = normalizeSourceText(await tauri.readFileContent(projectId, path));
+      stats.transferredCharacters += text.length;
+      into.texts[path] = text;
+    } catch {
+      into.unreadable.add(path);
+    }
+  });
 }
 
 function applyFreshFiles(

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadNamespace } from "@/i18n";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { usePdfViewStore } from "@/store/pdf-view";
@@ -90,6 +91,13 @@ vi.mock("./use-pdf-annotations", () => ({
   PdfAnnotationsHost: (props: Record<string, unknown>) => {
     annotationHosts.props.push(props);
     return <div data-testid="pdf-annotations-host" />;
+  },
+}));
+const reviewHosts = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
+vi.mock("./use-pdf-review", () => ({
+  PdfReviewHost: (props: Record<string, unknown>) => {
+    reviewHosts.props.push(props);
+    return <div data-testid="pdf-review-host" />;
   },
 }));
 
@@ -413,6 +421,62 @@ describe("PreviewPane toolbar", () => {
     expect(
       screen.getByRole("button", { name: enPreview.password.submit }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("PreviewPane PDF review", () => {
+  beforeAll(async () => {
+    await loadNamespace("annotations");
+  });
+
+  afterEach(() => {
+    annotationHosts.props = [];
+    reviewHosts.props = [];
+    useSettingsStore.setState({ pdfReview: false });
+  });
+
+  const lastReview = () => reviewHosts.props.at(-1) as { build: string | null; documentReady: boolean; onView: (view: unknown) => void };
+
+  it("adds the review's marks to the notes, swaps in a task's PDF and turns off jumping to the source", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    await renderWithPdf();
+    await waitFor(() => expect(lastReview()).toMatchObject({ documentReady: true }));
+    const shownBuild = lastReview().build;
+    expect(shownBuild).toBeTruthy();
+    const note = { id: "n1", label: "1", rects: [] };
+    const change = { id: "u1", label: "1", rects: [], tone: "change" };
+    const togglePanel = vi.fn();
+    act(() => {
+      (annotationHosts.props.at(-1) as { onView: (view: unknown) => void }).onView({ viewerProps: { marks: [note] }, toolbar: null });
+      lastReview().onView({
+        marks: [change],
+        annotationLayer: null,
+        document: null,
+        panelOpen: false,
+        toolbar: { count: 2, panelOpen: false, togglePanel },
+      });
+    });
+    await waitFor(() => expect(viewerStub.lastProps?.marks).toEqual([note, change]));
+    await userEvent.click(screen.getByRole("button", { name: "Changes (2)" }));
+    expect(togglePanel).toHaveBeenCalledOnce();
+
+    const bytes = new Uint8Array([4, 5]);
+    act(() =>
+      lastReview().onView({
+        marks: [change],
+        annotationLayer: null,
+        document: { bytes, identity: "review:t:1" },
+        panelOpen: true,
+        toolbar: { count: 2, panelOpen: true, togglePanel },
+      }),
+    );
+    await waitFor(() => expect(viewerStub.lastProps).toMatchObject({ data: bytes, documentIdentity: "review:t:1" }));
+    expect(viewerStub.lastProps?.marks).toEqual([change]);
+    expect(viewerStub.lastProps?.onInverse).toBeUndefined();
+    await waitFor(() => expect(lastReview()).toMatchObject({ build: "review:t:1", documentReady: true }));
+
+    act(() => lastReview().onView(null));
+    await waitFor(() => expect(viewerStub.lastProps?.documentIdentity).toBe(shownBuild));
   });
 });
 

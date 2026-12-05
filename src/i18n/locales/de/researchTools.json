@@ -300,7 +300,8 @@
       },
       "startsAt": "Beginnt {{time}}",
       "olderActivity": "Frühere Aktivität aus diesem Lauf wird nicht angezeigt.",
-      "tooLargeToDiff": "Diese Datei ist zu groß für einen Vergleich hier, deshalb werden nur ihre Größen angezeigt."
+      "tooLargeToDiff": "Diese Datei ist zu groß für einen Vergleich hier, deshalb werden nur ihre Größen angezeigt.",
+      "reviewOnPdf": "Im PDF prüfen"
     },
     "confirm": {
       "stopTitle": "Diese Aufgabe stoppen?",

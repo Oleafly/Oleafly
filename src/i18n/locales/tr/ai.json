@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Bu değişiklik bu turdan sonra düzenlendiği için Oleafly ona dokunmadı.",
     "skippedFailed": "Bazı dosyalar yazılamadı.",
     "undoFailed": "Değişiklikler geri alınamadı. Çalışmanızı kaydedip yeniden deneyin.",
-    "redoFailed": "Değişiklikler yinelenemedi. Çalışmanızı kaydedip yeniden deneyin."
+    "redoFailed": "Değişiklikler yinelenemedi. Çalışmanızı kaydedip yeniden deneyin.",
+    "reviewOnPdf": "PDF'de incele"
   },
   "presets": {
     "literatureSweep": "Geniş literatür taraması",

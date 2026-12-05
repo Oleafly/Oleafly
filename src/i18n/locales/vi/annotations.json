@@ -72,6 +72,105 @@
     "addComment": "Thêm nhận xét",
     "clear": "Xoá tất cả",
     "clearConfirm": "Xoá tất cả chú thích trong dự án này? Không thể hoàn tác.",
-    "send": "Gửi cho Trợ lý ({{n}})"
+    "send": "Gửi cho Trợ lý ({{n}})",
+    "aiReview": "Xem xét bằng AI",
+    "aiNone": "AI không tìm thấy điều gì cần lưu ý.",
+    "aiAdded_other": "Đã thêm {{count}} nhận xét.",
+    "aiDropped_other": "{{count}} nhận xét không khớp với văn bản nguồn nên đã bị bỏ qua.",
+    "aiFailed": "Không thể chạy xem xét bằng AI.",
+    "export": "Xuất PDF kèm chú thích",
+    "exported": "Đã xuất PDF kèm chú thích.",
+    "exportFailed": "Không thể xuất PDF."
+  },
+  "export": {
+    "delete": "Xóa “{{quote}}”. {{comment}}",
+    "replace": "Thay “{{quote}}” bằng: {{comment}}",
+    "insert": "Chèn sau “{{quote}}”: {{comment}}"
+  },
+  "review": {
+    "title": "Thay đổi",
+    "titleCount": "Thay đổi ({{n}})",
+    "toolbar": "Thay đổi ({{n}})",
+    "hidePanel": "Ẩn các thay đổi",
+    "end": "Kết thúc xem xét",
+    "phase": {
+      "loading": "Đang tải các thay đổi…",
+      "compiling": "Đang biên dịch phiên bản hiện tại…",
+      "building": "Đang biên dịch phiên bản trước khi thay đổi…",
+      "buildingAfter": "Đang biên dịch phiên bản có thay đổi của tác vụ…",
+      "mapping": "Đang tìm các thay đổi trong PDF…"
+    },
+    "failure": {
+      "error": "Không thể mở phần xem xét.",
+      "noChanges": "Không có tệp nguồn nào thay đổi nên không có gì để xem xét.",
+      "expired": "Lượt này đã quá cũ để xem xét.",
+      "afterFailed": "Không thể biên dịch tài liệu nên không thể hiển thị các thay đổi trong PDF. Hãy sửa lỗi rồi mở lại phần xem xét.",
+      "taskFailed": "Không thể biên dịch phiên bản tài liệu do tác vụ tạo nên không thể hiển thị các thay đổi trong PDF."
+    },
+    "buildLog": "Nhật ký biên dịch",
+    "beforeMissing": "Không thể biên dịch phiên bản trước khi thay đổi nên các thay đổi được đánh dấu theo cả dòng, không theo từng từ.",
+    "beforeMissingTask": "Không có phiên bản hiện tại của tài liệu nên các thay đổi được đánh dấu theo cả dòng, không theo từng từ.",
+    "sourceOnly": "Loại tài liệu này không thể đối chiếu với PDF nên các thay đổi được liệt kê theo tệp.",
+    "empty": "Không có gì để xem xét.",
+    "groups": {
+      "page": "Trong PDF",
+      "source": "Ngoài PDF",
+      "elsewhere": "Cũng thay đổi ở chỗ khác"
+    },
+    "elsewhereRunning": "Đang so sánh phần còn lại của tài liệu…",
+    "elsewhereNone": "Không có gì khác thay đổi.",
+    "page": "tr. {{page}}",
+    "change": {
+      "noWordDifference": "Cùng từ ngữ, khác định dạng",
+      "added": "Tệp mới",
+      "deleted": "Tệp đã xóa"
+    },
+    "state": {
+      "undone": "Đã hoàn tác",
+      "edited": "Đã sửa sau lượt này"
+    },
+    "decision": {
+      "keep": "Giữ",
+      "kept": "Đã giữ",
+      "undo": "Hoàn tác",
+      "undone": "Đã hoàn tác",
+      "comment": "Nhận xét"
+    },
+    "action": {
+      "keep": "Giữ thay đổi {{number}}",
+      "undo": "Hoàn tác thay đổi {{number}}",
+      "comment": "Nhận xét thay đổi {{number}}"
+    },
+    "keys": {
+      "keep": "Giữ (A)",
+      "undo": "Hoàn tác (R)",
+      "comment": "Nhận xét (C)",
+      "hint": "J và K chuyển giữa các thay đổi. A giữ, R hoàn tác, C nhận xét, N đến thay đổi tiếp theo chưa quyết định, U rút lại quyết định gần nhất."
+    },
+    "note": "Chú thích {{number}}",
+    "decided": "Đã quyết định {{decided}}/{{total}}",
+    "apply": "Áp dụng",
+    "applied": "Đã áp dụng các thay đổi bạn giữ lại.",
+    "applyFailed": "Không thể áp dụng các thay đổi.",
+    "feedback": "Gửi phản hồi",
+    "feedbackChip": "Xem xét PDF",
+    "feedbackPrompt": "Đây là phần xem xét của tôi về các thay đổi.",
+    "feedbackSent": "Đã gửi phản hồi.",
+    "feedbackTaskSent": "Đã gửi phản hồi. Tác vụ đang chạy lại.",
+    "feedbackFailed": "Không thể gửi phản hồi.",
+    "previous": "Thay đổi trước (K)",
+    "next": "Thay đổi sau (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "Thay đổi {{number}}",
+    "showBefore": "Hiện bản trước",
+    "hideBefore": "Ẩn bản trước",
+    "beforeTitle": "Trước",
+    "beforeLabel": "Thay đổi {{number}}, bản trước",
+    "beforeUnavailable": "Không có phiên bản trước của đoạn này.",
+    "commentLabel": "Nhận xét về thay đổi {{number}}",
+    "commentPlaceholder": "Ở đây cần thay đổi gì?",
+    "editedSince": "Thay đổi đó đã được sửa sau lượt này nên Oleafly giữ nguyên.",
+    "writeFailed": "Không thể thay đổi tệp. Hãy lưu việc đang làm và thử lại.",
+    "saveFailed": "Không thể lưu quyết định."
   }
 }

@@ -9,6 +9,7 @@ import {
   Contrast,
   Download,
   EyeOff,
+  FileDiff,
   FileText,
   Globe,
   ListTree,
@@ -47,6 +48,7 @@ import { cn } from "@/lib/utils";
 import { MAX_PREVIEW_SCALE, MIN_PREVIEW_SCALE } from "./preview-zoom";
 import type { PdfSyncToggle } from "./use-pdf-sync";
 import type { PdfAnnotationsToolbar } from "./use-pdf-annotations";
+import type { PdfReviewToolbar } from "./use-pdf-review";
 import { Spinner } from "@/components/ui/spinner";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -95,6 +97,7 @@ export interface PdfToolbarControlsProps {
   onCopyPath?: () => void;
   webPage?: boolean;
   annotations?: PdfAnnotationsToolbar | null;
+  review?: PdfReviewToolbar | null;
 }
 
 export type PresentMode = "start" | "page" | "presenter";
@@ -125,7 +128,7 @@ const PAGE_LAYOUTS: readonly {
 ];
 
 export function PdfToolbarControls({
-  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput, scale, setScale, setClampedScale, userZoom, fitPreview, exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null
+  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput, scale, setScale, setClampedScale, userZoom, fitPreview, exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, review = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
@@ -492,6 +495,17 @@ export function PdfToolbarControls({
           iconControl("annotation-marks", EyeOff, t(($) => $.annotations.toolbar.hide), annotations.toggleMarks, {
             active: !annotations.marksShown,
           }),
+        );
+      }
+      if (review) {
+        annotationGroup.unshift(
+          iconControl(
+            "review-changes",
+            FileDiff,
+            t(($) => $.annotations.review.toolbar, { n: review.count }),
+            review.togglePanel,
+            { active: review.panelOpen },
+          ),
         );
       }
     }

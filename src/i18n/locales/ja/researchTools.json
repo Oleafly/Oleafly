@@ -299,7 +299,8 @@
       },
       "startsAt": "開始: {{time}}",
       "olderActivity": "この実行の以前の経過は表示していません。",
-      "tooLargeToDiff": "このファイルは大きすぎてここでは比較できないため、サイズだけを表示しています。"
+      "tooLargeToDiff": "このファイルは大きすぎてここでは比較できないため、サイズだけを表示しています。",
+      "reviewOnPdf": "PDF でレビュー"
     },
     "confirm": {
       "stopTitle": "このタスクを停止しますか？",

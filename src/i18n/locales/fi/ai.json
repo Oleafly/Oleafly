@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Tätä muutosta on muokattu tämän vuoron jälkeen, joten Oleafly jätti sen ennalleen.",
     "skippedFailed": "Joitakin tiedostoja ei voitu kirjoittaa.",
     "undoFailed": "Muutoksia ei voitu kumota. Tallenna työsi ja yritä uudelleen.",
-    "redoFailed": "Muutoksia ei voitu tehdä uudelleen. Tallenna työsi ja yritä uudelleen."
+    "redoFailed": "Muutoksia ei voitu tehdä uudelleen. Tallenna työsi ja yritä uudelleen.",
+    "reviewOnPdf": "Tarkista PDF:ssä"
   },
   "presets": {
     "literatureSweep": "Kirjallisuuskartoitus",

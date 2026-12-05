@@ -95,6 +95,16 @@ export function pdfPageText(pageNo: number): Promise<PdfTextRun[] | null> {
   return pageText?.(pageNo) ?? Promise.resolve(null);
 }
 
+export function pdfPageCount(): number {
+  return pages.length;
+}
+
+export function pdfPageBox(pageNo: number): { width: number; height: number } | null {
+  const box = pageGeometry?.(pageNo)?.viewBox;
+  if (!box || box.length < 4) return null;
+  return { width: Math.abs(box[2] - box[0]), height: Math.abs(box[3] - box[1]) };
+}
+
 /**
  * A SyncTeX box, in points from the top-left of the page as TeX laid it out,
  * as a box on the shown page at scale 1. The page's own `/Rotate` and the
