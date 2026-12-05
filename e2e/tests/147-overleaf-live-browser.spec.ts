@@ -156,6 +156,90 @@ test("replying, resolving and track changes for everyone reach the app as calls"
   });
 });
 
+const LINE_THREADS = { section: "64f1c2a3b4c5d6e7f80900c1", sentence: "64f1c2a3b4c5d6e7f80900c2", itemize: "64f1c2a3b4c5d6e7f80900c3" };
+
+async function openCommentLines(page: Page) {
+  await openHarness(page, "view=comment-lines&live=online", { width: 1100, height: 720 });
+  await expect(page.getByTestId("harness-editor").locator(".cm-comment-marker")).toHaveCount(2);
+}
+
+test("a comment marker sits level with the line number and the lint icon, its count on the icon's corner", async ({ page }) => {
+  await openCommentLines(page);
+  const placed = await page.getByTestId("harness-editor").evaluate((editor) => {
+    const number = [...editor.querySelectorAll(".cm-lineNumbers .cm-gutterElement")].find((item) => item.textContent === "3");
+    const marker = [...editor.querySelectorAll(".cm-comment-marker")].find((item) => item.textContent === "2");
+    const bulb = editor.querySelector(".cm-lint-marker");
+    const badge = marker?.querySelector("[data-comment-count]");
+    const gutter = marker?.closest(".cm-gutter");
+    const line = editor.querySelectorAll(".cm-line")[2];
+    if (!number?.firstChild || !marker || !bulb || !badge || !gutter || !line) return null;
+    const range = document.createRange();
+    range.selectNodeContents(number);
+    const digit = range.getBoundingClientRect();
+    const icon = marker.getBoundingClientRect();
+    const lint = bulb.getBoundingClientRect();
+    const count = badge.getBoundingClientRect();
+    const column = gutter.getBoundingClientRect();
+    const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+    return {
+      wrapped: line.getBoundingClientRect().height / digit.height,
+      fromDigit: Math.abs(middle(icon) - middle(digit)),
+      fromLint: Math.abs(middle(icon) - middle(lint)),
+      gap: icon.left - digit.right,
+      badgeOnCorner:
+        count.left > (icon.left + icon.right) / 2 &&
+        count.left < icon.right &&
+        count.bottom > icon.top &&
+        count.bottom < middle(icon),
+      badgeInside: count.right <= column.right && count.top >= column.top,
+    };
+  });
+  expect(placed, "line 3 has a number, a lint icon and a counted marker").not.toBeNull();
+  expect(placed?.wrapped, "the paragraph wraps onto several lines").toBeGreaterThan(3);
+  expect(placed?.fromDigit).toBeLessThanOrEqual(2);
+  expect(placed?.fromLint).toBeLessThanOrEqual(1);
+  expect(placed?.gap).toBeGreaterThanOrEqual(0);
+  expect(placed?.gap).toBeLessThan(40);
+  expect(placed?.badgeOnCorner).toBe(true);
+  expect(placed?.badgeInside).toBe(true);
+});
+
+test("a marker for several comments lists them with avatars, and the one picked lights up and fades back", async ({ page }) => {
+  await openCommentLines(page);
+  const editor = page.getByTestId("harness-editor");
+  const several = editor.locator(".cm-comment-marker", { hasText: "2" });
+  await several.click();
+  const list = page.getByRole("dialog", { name: "Comments" });
+  const rows = list.getByRole("button");
+  await expect(rows).toHaveText([/Bob Smith.*Section 3\.3.*Test comment/, /Dana Ruiz.*sentence.*Another comment/]);
+  await expect(rows.locator('[data-slot="avatar"]')).toHaveCount(2);
+  await several.click();
+  await expect(list).toBeHidden();
+  await several.click();
+  await list.getByRole("button", { name: /sentence/ }).click();
+  await expect(list).toBeHidden();
+  const picked = page.locator(`[data-comment-thread="${LINE_THREADS.sentence}"]`);
+  await expect(picked).toHaveAttribute("aria-current", "true");
+  await expect(editor.locator(".cm-comment-active")).toHaveText("sentence");
+  const background = (id: string) =>
+    page.evaluate(
+      (thread) => getComputedStyle(document.querySelector(`[data-comment-thread="${thread}"]`) as Element).backgroundColor,
+      id,
+    );
+  expect(await background(LINE_THREADS.sentence)).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await background(LINE_THREADS.section)).toBe("rgba(0, 0, 0, 0)");
+  await expect.poll(() => background(LINE_THREADS.sentence), { timeout: 4_500 }).toBe("rgba(0, 0, 0, 0)");
+  await expect(picked).toHaveAttribute("aria-current", "true");
+  await expect(several).toHaveClass("cm-comment-marker");
+});
+
+test("a marker for one comment opens it straight away", async ({ page }) => {
+  await openCommentLines(page);
+  await page.getByTestId("harness-editor").locator(".cm-comment-marker").first().click();
+  await expect(page.locator(`[data-comment-thread="${LINE_THREADS.itemize}"]`)).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("dialog", { name: "Comments" })).toHaveCount(0);
+});
+
 const CHAT_SIZE = { width: 420, height: 760 };
 
 async function openChat(page: Page, query = "") {

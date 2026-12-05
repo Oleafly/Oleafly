@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Onderzoekswerkruimte",
-    "configureAgents": "Onderzoeksagents instellen",
     "openSettings": "Instellingen voor onderzoek",
     "configError": "De instellingen van de assistent konden niet worden geladen.",
     "tabTasks": "Taken",
@@ -244,9 +243,6 @@
       "dependencies": "Afhankelijkheden",
       "dependencyUnavailable": "Niet beschikbaar",
       "noActivity": "Voor deze run is geen activiteit vastgelegd.",
-      "activityGap_one": "{{count}} item ertussen wordt niet getoond.",
-      "activityGap_other": "{{count}} items ertussen worden niet getoond.",
-      "activityMore": "Meer activiteit wordt nog niet getoond.",
       "keepRunningDesktopApps": "Deze taak gebruikt desktop-apps, waarvoor je achter de computer moet zijn.",
       "startToRecord": "Start deze taak om de activiteit vast te leggen.",
       "reasoning": "Gemelde redenering",

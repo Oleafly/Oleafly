@@ -509,8 +509,7 @@
     "staleResponse": "Çevrimdışı redaksiyon eski bir yanıt döndürdü.",
     "stopped": "Çevrimdışı redaksiyon beklenmedik biçimde durdu.",
     "superseded": "Daha yeni bir redaksiyon isteği bunun yerini aldı.",
-    "timedOut": "Çevrimdışı redaksiyon zaman aşımına uğradı ve bir sonraki düzenlemede yeniden başlayacak.",
-    "dictionaryUnavailable": "Seçili yazım sözlüğü kurulu değil. Ayarlar'dan indirin."
+    "timedOut": "Çevrimdışı redaksiyon zaman aşımına uğradı ve bir sonraki düzenlemede yeniden başlayacak."
   },
   "skillGroups": {
     "shelf": "Alan rafı",

@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Badawczy obszar roboczy",
-    "configureAgents": "Skonfiguruj agentów badawczych",
     "openSettings": "Ustawienia badań",
     "configError": "Nie udało się wczytać ustawień asystenta.",
     "tabTasks": "Zadania",
@@ -246,12 +245,7 @@
       "dependencies": "Zależności",
       "dependencyUnavailable": "Niedostępne",
       "noActivity": "Dla tego uruchomienia nie zarejestrowano żadnej aktywności.",
-      "activityGap_one": "Pomiędzy nimi nie wyświetlono {{count}} elementu.",
-      "activityGap_other": "Pomiędzy nimi nie wyświetlono {{count}} elementu.",
-      "activityMore": "Dalsza aktywność nie została jeszcze wyświetlona.",
       "keepRunningDesktopApps": "To zadanie korzysta z aplikacji na komputerze, które wymagają Twojej obecności przy komputerze.",
-      "activityGap_many": "Pomiędzy nimi nie wyświetlono {{count}} elementów.",
-      "activityGap_few": "Pomiędzy nimi nie wyświetlono {{count}} elementów.",
       "startToRecord": "Uruchom to zadanie, aby rejestrować jego aktywność.",
       "reasoning": "Zgłoszone rozumowanie",
       "savedArtifact": "Zapisano {{label}}",

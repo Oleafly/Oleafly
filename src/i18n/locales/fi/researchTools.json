@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Tutkimustyötila",
-    "configureAgents": "Määritä tutkimusagentit",
     "openSettings": "Tutkimuksen asetukset",
     "configError": "Avustajan asetuksia ei voitu ladata.",
     "tabTasks": "Tehtävät",
@@ -244,9 +243,6 @@
       "dependencies": "Riippuvuudet",
       "dependencyUnavailable": "Ei käytettävissä",
       "noActivity": "Tälle ajolle ei kirjattu tapahtumia.",
-      "activityGap_one": "Välissä oleva {{count}} kohde ei näy.",
-      "activityGap_other": "Välissä olevaa {{count}} kohdetta ei näy.",
-      "activityMore": "Lisää tapahtumia ei näytetä vielä.",
       "keepRunningDesktopApps": "Tämä tehtävä käyttää työpöytäsovelluksia, jotka vaativat sinua koneen ääressä.",
       "startToRecord": "Käynnistä tämä tehtävä, niin sen tapahtumat kirjataan.",
       "reasoning": "Raportoitu päättely",

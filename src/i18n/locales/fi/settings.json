@@ -10,7 +10,6 @@
       "checkInstalled": "Tarkista asennetut agentit",
       "checkingAction": "Tarkistetaan",
       "checkingDescription": "Tämä voi kestää hetken, kun Oleafly tarkistaa tämän koneen komentorivityökalut.",
-      "checkingInstalled": "Tarkistetaan asennettuja agentteja",
       "checkingTitle": "Etsitään komentoriviagentteja",
       "cliPathLabel": "Havaittu sijainnissa",
       "cliTitle": "Komentorivityökalu",

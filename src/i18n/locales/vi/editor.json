@@ -1738,8 +1738,6 @@
     "searchPlaceholder": "Tìm phông",
     "loading": "Đang hỏi Typst về phông của nó",
     "summary_other": "{{count}} họ phông từ Typst {{version}}",
-    "systemOff": "Phông hệ thống tắt cho dự án này, nên chỉ liệt kê phông dự án và tích hợp.",
-    "noSources": "Phiên bản Typst này không cho biết mỗi phông đến từ đâu.",
     "empty": "Không có họ phông nào khớp.",
     "copy": "Sao chép tên",
     "copyAria": "Sao chép tên họ phông {{name}}",
@@ -1748,8 +1746,7 @@
       "system": "Hệ thống",
       "embedded": "Tích hợp",
       "pack": "Bộ phông"
-    },
-    "fontsFolder": "Để dùng phông trong dự án này, hãy thêm tệp phông vào thư mục fonts của dự án."
+    }
   },
   "typstVariants": {
     "title": "Biến thể dựng",

@@ -551,7 +551,6 @@
     "resumeTask": "Otevřete výzkumnou úlohu a v práci pokračujte.",
     "delegatedConversation": "Tato konverzace patří k běhu delegovaného agenta.",
     "noResume": "Tento agent neumí navázat na uložené konverzace. Až budete připraveni, začněte novou konverzaci.",
-    "imageReadFailed": "Obrázek se nepodařilo přečíst.",
     "composerAriaLabel": "Zpráva agentovi CLI",
     "composerPlaceholderReady": "Požádejte agenta, ať na tomto projektu zapracuje",
     "composerPlaceholderIdle": "Zprávu odešlete po zahájení nebo obnovení konverzace",

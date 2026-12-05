@@ -10,7 +10,6 @@
       "checkInstalled": "Comprobar los agentes instalados",
       "checkingAction": "Comprobando",
       "checkingDescription": "Esto puede tardar un momento mientras Oleafly revisa las herramientas de línea de comandos de este equipo.",
-      "checkingInstalled": "Comprobando los agentes instalados",
       "checkingTitle": "Buscando agentes de línea de comandos",
       "cliPathLabel": "Detectado en",
       "cliTitle": "Herramienta de línea de comandos",

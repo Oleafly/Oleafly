@@ -526,8 +526,7 @@
     "staleResponse": "La corrección sin conexión devolvió una respuesta desactualizada.",
     "stopped": "La corrección sin conexión se detuvo de forma inesperada.",
     "superseded": "Una petición de corrección más reciente sustituyó a esta.",
-    "timedOut": "La corrección sin conexión agotó su tiempo de espera y se reiniciará con la próxima edición.",
-    "dictionaryUnavailable": "El diccionario ortográfico elegido no está instalado. Descárgalo en Ajustes."
+    "timedOut": "La corrección sin conexión agotó su tiempo de espera y se reiniciará con la próxima edición."
   },
   "skillGroups": {
     "shelf": "Estante temático",

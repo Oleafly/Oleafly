@@ -10,7 +10,6 @@
       "checkInstalled": "Kiểm tra agent đã cài",
       "checkingAction": "Đang kiểm tra",
       "checkingDescription": "Việc này có thể mất một chút trong khi Oleafly kiểm tra các công cụ dòng lệnh trên máy tính này.",
-      "checkingInstalled": "Đang kiểm tra agent đã cài",
       "checkingTitle": "Đang tìm CLI agent",
       "cliPathLabel": "Phát hiện tại",
       "cliTitle": "Công cụ dòng lệnh",

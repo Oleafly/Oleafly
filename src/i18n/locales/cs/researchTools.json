@@ -1,7 +1,6 @@
 {
   "workspace": {
     "title": "Výzkumný prostor",
-    "configureAgents": "Nastavit výzkumné agenty",
     "openSettings": "Nastavení výzkumu",
     "configError": "Nastavení asistenta se nepodařilo načíst.",
     "tabTasks": "Úlohy",
@@ -246,12 +245,7 @@
       "dependencies": "Závislosti",
       "dependencyUnavailable": "Není k dispozici",
       "noActivity": "Pro tento běh nebyla zaznamenána žádná aktivita.",
-      "activityGap_one": "{{count}} položka mezi nimi není zobrazena.",
-      "activityGap_other": "{{count}} položek mezi nimi není zobrazeno.",
-      "activityMore": "Další aktivita zatím není zobrazena.",
       "keepRunningDesktopApps": "Tato úloha používá aplikace v počítači, které vyžadují vaši přítomnost u počítače.",
-      "activityGap_many": "{{count}} položky mezi nimi nejsou zobrazeny.",
-      "activityGap_few": "{{count}} položky mezi nimi nejsou zobrazeny.",
       "startToRecord": "Spusťte tuto úlohu a její aktivita se zaznamená.",
       "reasoning": "Nahlášené uvažování",
       "savedArtifact": "Uloženo {{label}}",

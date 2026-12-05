@@ -509,8 +509,7 @@
     "staleResponse": "Frakoblet korrekturlesing ga et utdatert svar.",
     "stopped": "Frakoblet korrekturlesing stoppet uventet.",
     "superseded": "En nyere korrekturforespørsel erstattet denne.",
-    "timedOut": "Frakoblet korrekturlesing brukte for lang tid og starter på nytt ved neste endring.",
-    "dictionaryUnavailable": "Stavekontrollordlisten du har valgt, er ikke installert. Last den ned i Innstillinger."
+    "timedOut": "Frakoblet korrekturlesing brukte for lang tid og starter på nytt ved neste endring."
   },
   "skillGroups": {
     "shelf": "Fagbibliotek",

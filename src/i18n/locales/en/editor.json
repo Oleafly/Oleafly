@@ -1760,8 +1760,6 @@
     "loading": "Asking Typst for its fonts",
     "summary_one": "{{count}} font family from Typst {{version}}",
     "summary_other": "{{count}} font families from Typst {{version}}",
-    "systemOff": "System fonts are off for this project, so only project and built-in fonts are listed.",
-    "noSources": "This Typst version does not say where each font comes from.",
     "empty": "No font families match your search.",
     "copy": "Copy name",
     "copyAria": "Copy the font family name {{name}}",
@@ -1770,8 +1768,7 @@
       "system": "System",
       "embedded": "Built in",
       "pack": "Font pack"
-    },
-    "fontsFolder": "To use a font in this project, add its file to the project's fonts folder."
+    }
   },
   "typstVariants": {
     "title": "Build variants",

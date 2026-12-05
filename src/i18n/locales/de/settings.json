@@ -10,7 +10,6 @@
       "checkInstalled": "Installierte Agenten prüfen",
       "checkingAction": "Wird geprüft",
       "checkingDescription": "Das kann einen Moment dauern, während Oleafly die Kommandozeilenwerkzeuge auf diesem Computer prüft.",
-      "checkingInstalled": "Installierte Agenten werden geprüft",
       "checkingTitle": "Es wird nach Kommandozeilenagenten gesucht",
       "cliPathLabel": "Gefunden unter",
       "cliTitle": "Kommandozeilenwerkzeug",

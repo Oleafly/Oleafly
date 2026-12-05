@@ -3,7 +3,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "@tiptap/pm/state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "@tiptap/pm/transform";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
-import { commentMarkStyle } from "@/components/ui/comments/comment-mark-styles";
+import { commentCountBadge, commentMarkStyle } from "@/components/ui/comments/comment-mark-styles";
 import { type NoteCommentRange, openNoteComment } from "@/lib/collab-live-bridge";
 import { cssText } from "@/lib/peer-colors";
 import { scrollBehavior } from "@/lib/reduced-motion";
@@ -74,24 +74,23 @@ function markerIcon(): SVGSVGElement {
   return svg;
 }
 
-function markerElement(ids: readonly string[], active: boolean): HTMLElement {
+function markerElement(ids: readonly string[]): HTMLElement {
   const root = document.createElement("button");
   root.type = "button";
   root.contentEditable = "false";
   root.tabIndex = -1;
   root.dataset.noteCommentMarker = ids.join(" ");
   root.className =
-    "absolute -right-9 top-0.5 z-10 flex h-5 select-none items-center gap-0.5 rounded px-1 text-[0.6875rem] font-medium leading-none transition-colors hover:bg-accent focus-visible:bg-accent";
+    "absolute -right-9 top-0.5 z-10 flex size-5 select-none items-center justify-center rounded transition-colors hover:bg-accent focus-visible:bg-accent";
   root.style.color = "var(--comment-active-underline)";
-  if (active) root.style.backgroundColor = "var(--comment-active)";
   const icon = markerIcon();
   icon.setAttribute("class", "size-3.5 shrink-0");
   root.append(icon);
-  if (ids.length > 1) root.append(String(ids.length));
+  if (ids.length > 1) root.append(commentCountBadge(ids.length));
   root.addEventListener("mousedown", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openNoteComment(ids[0], "marker");
+    openNoteComment(ids, "marker", root);
   });
   return root;
 }
@@ -115,16 +114,15 @@ function draftDecoration(doc: ProseMirrorNode, draft: NoteCommentRange | null): 
   return from < to ? [Decoration.inline(from, to, { style: ACTIVE_STYLE, "data-note-comment-draft": "true" })] : [];
 }
 
-function markerDecorations(doc: ProseMirrorNode, byBlock: ReadonlyMap<number, string[]>, selected: string | null): Decoration[] {
+function markerDecorations(doc: ProseMirrorNode, byBlock: ReadonlyMap<number, string[]>): Decoration[] {
   const markers: Decoration[] = [];
   for (const [pos, ids] of byBlock) {
     const node = doc.nodeAt(pos);
     if (!node || node.isLeaf) continue;
-    const active = selected !== null && ids.includes(selected);
     markers.push(
       Decoration.node(pos, pos + node.nodeSize, { class: "relative" }),
-      Decoration.widget(pos + 1, () => markerElement(ids, active), {
-        key: `comments:${ids.join(",")}:${active ? 1 : 0}`,
+      Decoration.widget(pos + 1, () => markerElement(ids), {
+        key: `comments:${ids.join(",")}`,
         side: -1,
         ignoreSelection: true,
         stopEvent: () => true,
@@ -136,7 +134,7 @@ function markerDecorations(doc: ProseMirrorNode, byBlock: ReadonlyMap<number, st
 
 function decorationsFor(doc: ProseMirrorNode, value: PlacedComments): DecorationSet {
   const { ranges, byBlock } = rangeDecorations(doc, value);
-  const decorations = [...ranges, ...draftDecoration(doc, value.draft), ...markerDecorations(doc, byBlock, value.selected)];
+  const decorations = [...ranges, ...draftDecoration(doc, value.draft), ...markerDecorations(doc, byBlock)];
   return decorations.length === 0 ? DecorationSet.empty : DecorationSet.create(doc, decorations);
 }
 
@@ -226,7 +224,7 @@ export const NoteCommentMarks = Extension.create({
           decorations: (state) => commentKey.getState(state)?.decorations,
           handleClick: (view, pos) => {
             const id = threadAt(view, pos);
-            if (id) openNoteComment(id, "text");
+            if (id) openNoteComment([id], "text");
             return false;
           },
         },

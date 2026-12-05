@@ -509,8 +509,7 @@
     "staleResponse": "Korrekturläsningen offline gav ett inaktuellt svar.",
     "stopped": "Korrekturläsningen offline stoppade oväntat.",
     "superseded": "En nyare begäran om korrekturläsning ersatte den här.",
-    "timedOut": "Korrekturläsningen offline överskred tidsgränsen och startar om vid nästa ändring.",
-    "dictionaryUnavailable": "Den valda stavningsordlistan är inte installerad. Ladda ner den i Inställningar."
+    "timedOut": "Korrekturläsningen offline överskred tidsgränsen och startar om vid nästa ändring."
   },
   "skillGroups": {
     "shelf": "Domänhylla",

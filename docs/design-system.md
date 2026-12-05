@@ -683,7 +683,11 @@ Commented text and quotes use the comment tokens: `--comment-highlight` and
 text (`bg-comment-highlight`, `text-comment-ink` and so on in Tailwind).
 `commentMarkStyle()` in `ui/comments/comment-mark-styles.ts` draws the tint
 with its 2px underline, and CodeMirror marks use `COMMENT_RANGE_STYLES` from
-the same file. Indigo is the default; Settings › Appearance › Comment
+the same file. When one margin marker stands for several threads,
+`commentCountBadge()` from the same file puts the count on the icon's top-right
+corner. Comment and suggestion cards share `COMMENT_CARD`. A card opened from
+the editor gets `highlightCard()`: it turns white with the comment border, then
+fades back over three seconds, so no card stays lit. Indigo is the default; Settings › Appearance › Comment
 highlight color sets `data-comment-color` on the root (`graphite`, `leaf` or
 `accent`) to swap the set. Comments never use yellow or amber. `--success`
 (`text-success`) is the green for a resolved check and the "here now" dot.

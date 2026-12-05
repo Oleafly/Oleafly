@@ -1760,8 +1760,6 @@
     "loading": "Typst wird nach seinen Schriften gefragt",
     "summary_one": "{{count}} Schriftfamilie von Typst {{version}}",
     "summary_other": "{{count}} Schriftfamilien von Typst {{version}}",
-    "systemOff": "Systemschriften sind für dieses Projekt ausgeschaltet, daher werden nur Projekt- und eingebaute Schriften aufgeführt.",
-    "noSources": "Diese Typst-Version gibt nicht an, woher die einzelnen Schriften stammen.",
     "empty": "Keine Schriftfamilien passen zu Ihrer Suche.",
     "copy": "Namen kopieren",
     "copyAria": "Namen der Schriftfamilie {{name}} kopieren",
@@ -1770,8 +1768,7 @@
       "system": "System",
       "embedded": "Eingebaut",
       "pack": "Schriftpaket"
-    },
-    "fontsFolder": "Um eine Schrift in diesem Projekt zu nutzen, legen Sie ihre Datei in den Ordner fonts des Projekts."
+    }
   },
   "typstVariants": {
     "title": "Kompiliervarianten",

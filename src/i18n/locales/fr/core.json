@@ -526,8 +526,7 @@
     "staleResponse": "La relecture hors ligne a renvoyé une réponse obsolète.",
     "stopped": "La relecture hors ligne s'est arrêtée de façon inattendue.",
     "superseded": "Une nouvelle demande de relecture a remplacé celle-ci.",
-    "timedOut": "La relecture hors ligne a dépassé le délai imparti et redémarrera à la prochaine modification.",
-    "dictionaryUnavailable": "Le dictionnaire orthographique sélectionné n'est pas installé. Téléchargez-le dans les Paramètres."
+    "timedOut": "La relecture hors ligne a dépassé le délai imparti et redémarrera à la prochaine modification."
   },
   "skillGroups": {
     "shelf": "Étagère thématique",

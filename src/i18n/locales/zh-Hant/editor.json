@@ -1738,8 +1738,6 @@
     "searchPlaceholder": "搜尋字型",
     "loading": "正在向 Typst 取得字型",
     "summary_other": "來自 Typst {{version}} 的 {{count}} 個字型家族",
-    "systemOff": "此專案已關閉系統字型，因此只列出專案字型與內建字型。",
-    "noSources": "這個 Typst 版本不會說明每個字型的來源。",
     "empty": "沒有符合搜尋的字型家族。",
     "copy": "複製名稱",
     "copyAria": "複製字型家族名稱 {{name}}",
@@ -1748,8 +1746,7 @@
       "system": "系統",
       "embedded": "內建",
       "pack": "字型套件"
-    },
-    "fontsFolder": "若要在此專案中使用某個字型，請將它的檔案加入專案的 fonts 資料夾。"
+    }
   },
   "typstVariants": {
     "title": "建置變體",
