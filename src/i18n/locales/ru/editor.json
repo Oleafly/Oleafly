@@ -131,9 +131,7 @@
     "findReferences": "Найти ссылки",
     "renameSymbol": "Переименовать символ",
     "bold": "Полужирный",
-    "boldWithShortcut": "Полужирный ({{shortcut}})",
     "italic": "Курсив",
-    "italicWithShortcut": "Курсив ({{shortcut}})",
     "underline": "Подчёркнутый",
     "strikethrough": "Зачёркнутый",
     "highlight": "Выделение цветом",
@@ -164,9 +162,9 @@
     "codeBlock": "Блок кода",
     "moreOptions": "Другие параметры форматирования",
     "citeOleafly": "Добавить цитату Oleafly в этот файл",
-    "undo": "Отменить ({{shortcut}})",
-    "redo": "Повторить ({{shortcut}})",
-    "find": "Найти ({{shortcut}})",
+    "undo": "Отменить",
+    "redo": "Повторить",
+    "find": "Найти",
     "goToPdf": "Перейти к PDF (SyncTeX)",
     "goToPdfTypst": "Перейти к PDF",
     "linkUrl": "Адрес URL ссылки",
@@ -513,39 +511,12 @@
       "codeIntelligence": "Анализ кода",
       "navigation": "Навигация",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Настройки",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Скомпилировать заново",
-      "viaCommandPalette": "Через палитру команд",
-      "askAiEditSelection": "Попросить ИИ изменить выделение",
-      "bold": "Полужирный",
-      "italic": "Курсив",
-      "findAndReplace": "Найти и заменить",
-      "undo": "Отменить",
-      "redo": "Повторить",
-      "triggerAutocomplete": "Вызвать автодополнение",
-      "slashCommandMenu": "Меню вставки по косой черте",
-      "indentOrAccept": "Отступ или принять автодополнение",
-      "goToDefinition": "Перейти к определению",
-      "findReferences": "Найти ссылки",
-      "renameSymbol": "Переименовать символ или файл (по всему проекту)",
-      "formatDocument": "Форматировать документ Typst",
-      "commandPalette": "Палитра команд",
-      "searchAllDocuments": "Поиск по всем документам",
-      "goToPdf": "Перейти к PDF (прямой SyncTeX)",
-      "jumpToSource": "Перейти из PDF к исходнику",
-      "commitAndPush": "Коммит и отправка",
-      "openSettings": "Открыть настройки",
-      "typstContinueList": "Продолжить список новым пунктом",
-      "typstItemNewLine": "Начать новую строку внутри пункта списка",
-      "typstRemoveMarker": "Удалить маркер списка перед курсором",
-      "typstIndentItem": "Вложить пункт списка на уровень глубже",
-      "typstOutdentItem": "Поднять пункт списка на уровень выше",
-      "typstMathPair": "Автозакрытие $ для формул, пробел делает формулу выключной",
-      "typstWrapSelection": "Обернуть выделенное в полужирный, курсив, код или формулу"
+      "typst": "Typst",
+      "view": "Вид",
+      "terminal": "Терминал",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -2017,5 +1988,18 @@
     "linesByHand": "{{path}} изменился, пока добавлялась глава. Добавьте эти строки в него вручную.",
     "openChapter": "Открыть главу",
     "close": "Закрыть"
+  },
+  "a11y": {
+    "editor": "Редактор",
+    "editorLabel": "Редактор: {{file}}",
+    "tabExit": "Tab вставляет отступ. Чтобы выйти из редактора клавишей Tab, нажмите Esc, а затем Tab, или сочетанием {{keys}} включите режим, в котором Tab перемещает фокус.",
+    "tabFocusOn": "Tab перемещает фокус",
+    "tabFocusOff": "Tab вставляет отступ",
+    "problem": {
+      "error": "Ошибка: {{message}}",
+      "warning": "Предупреждение: {{message}}",
+      "info": "Сведения: {{message}}",
+      "hint": "Подсказка: {{message}}"
+    }
   }
 }

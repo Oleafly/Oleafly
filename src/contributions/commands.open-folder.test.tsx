@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   commandGroup,
-  commandHint,
+  commandKeys,
   commandLabel,
   commandsFor,
   registry,
   type AppContext,
 } from "@oleafly/registry";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, useShortcutStore } from "@/store/shortcuts";
 
 const mocks = vi.hoisted(() => ({ openFolderWithPicker: vi.fn() }));
 
@@ -62,8 +62,8 @@ describe("open folder command", () => {
   it("sits with the project commands and shows the current shortcut", () => {
     const command = openFolder("palette", library);
     expect(command && commandGroup(command, library)).toBe(enShell.commandGroups.project);
-    expect(command && commandHint(command, library)).toBe(
-      shortcutLabel(useShortcutStore.getState().bindings.openFolder),
+    expect(command && commandKeys(command, library)).toBe(
+      bindingKey(useShortcutStore.getState().bindings.openFolder),
     );
   });
 

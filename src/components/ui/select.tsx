@@ -16,7 +16,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate focus-visible:border-ring",
+      "flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate focus-visible:border-focus focus-visible:bg-accent/40",
       className
     )}
     {...props}
@@ -119,7 +119,7 @@ const SelectItem = React.forwardRef<
       .filter((child): child is string | number => typeof child === "string" || typeof child === "number")
       .join("")}
     className={cn(
-      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 text-sm [overflow-wrap:anywhere] focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 text-sm [overflow-wrap:anywhere] focus:bg-accent focus:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       indicator === "left" ? "pl-8 pr-2" : "pl-2 pr-8",
       className
     )}

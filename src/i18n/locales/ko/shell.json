@@ -461,7 +461,7 @@
     },
     "options": "컴파일 옵션",
     "recompile": "다시 컴파일",
-    "runTooltip": "{{action}} {{engine}}({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "컴파일 중지",
     "syntax": {
       "check": "컴파일 전에 구문 검사",
@@ -550,12 +550,12 @@
     },
     "settings": "설정",
     "sidebar": {
-      "hide": "사이드바 숨기기({{shortcut}})",
-      "show": "사이드바 표시({{shortcut}})"
+      "hide": "사이드바 숨기기",
+      "show": "사이드바 표시"
     },
     "terminal": {
-      "hide": "터미널 숨기기({{shortcut}})",
-      "show": "터미널 표시({{shortcut}})"
+      "hide": "터미널 숨기기",
+      "show": "터미널 표시"
     }
   },
   "enginePicker": {
@@ -747,7 +747,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Space",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "클릭"
   },
   "mcpActivity": {
     "clearLog": "로그 지우기",
@@ -892,7 +907,6 @@
     "research": "연구 작업 공간",
     "search": "프로젝트 검색",
     "sourceControl": "소스 관리",
-    "withShortcut": "{{label}}({{shortcut}})",
     "notes": "노트",
     "more": "더 많은 보기"
   },
@@ -1791,5 +1805,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "사이드바",
+    "editor": "편집기",
+    "preview": "PDF 미리보기",
+    "terminal": "터미널",
+    "assistant": "AI 어시스턴트",
+    "notifications": "알림"
   }
 }

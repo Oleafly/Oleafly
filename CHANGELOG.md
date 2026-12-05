@@ -12,12 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
 - The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
 - The assistant can search the web with Keenable, Exa, Perplexity or Parallel, on top of Brave, Tavily and Serper. Web search keys have their own tab now, Settings > Integrations > Web search. Serper's key stays under Citations, because it also runs the Google Scholar source. With more than one key saved, you pick the provider the assistant uses. Automatic takes the first saved key in the order Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, so existing setups work as before. Models with a web search of their own still use it.
+- The editor uses VS Code's keys for the actions Oleafly has. Ctrl+D (⌘D on a Mac) selects the next match of the word, Ctrl+Shift+K (⌘⇧K) deletes the line, F8 goes to the next problem and Alt+click (Option-click on a Mac) adds a cursor. The find bar takes VS Code's toggles and replace keys too. Settings > Shortcuts lists every key.
+- F6 and Shift+F6 move the keyboard focus between the parts of the window, such as the sidebar, the editor, the PDF and the terminal.
+- Shift+F10 or the Menu key opens the context menu of whatever has focus. In an editor it opens at the text cursor.
+- Screen readers now hear compile results, the problem F8 lands on and each shortcut you record. The editor has a name and tells you how to leave it with Tab.
+- Key names follow the interface language, for example Strg in German and Maj in French.
 
 ### Changed
 
 - Citation Search in Settings is now Citations, and it lists only paper sources. Each source folds open like the AI provider list. The note on sources that need no key moved behind an info icon, and the Serper card now says its key also lets the assistant search the web.
 - The Git hosting tab in Settings > Integrations is now just Git, with the Git logo.
 - A collaborator's name no longer covers the line above their cursor all the time. It shows for a few seconds after they move or type, and again when you point at their cursor, in the code editor and in Notes. To keep names on, or to show them only when you point, change Settings > Appearance > Editor > Collaborator names.
+- Tooltips open when a control gets keyboard focus, stay open while you point at them, and close with Escape.
+- Keyboard focus is easier to see. Buttons, menu items, tabs and rows fill with a tint, and cards and switches change their border colour. Windows High Contrast and the Increase contrast setting are respected.
+- On Windows and Linux the Notes outline moved from Ctrl+Shift+K to Ctrl+Shift+Q, because Ctrl+Shift+K now deletes a line.
 
 ### Fixed
 
@@ -27,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
 - Clicking Ignore, or a fix such as Use ~, in the hover card over an underline left the card open, so it looked like nothing had happened. The card now closes when you click (#566).
 - Oleafly's built-in skills failed to load in coding agents that follow the Agent Skills format strictly, once Oleafly shared them into `~/.claude/skills` or `~/.agents/skills`. Their metadata held lists and nested fields where the format allows only text. The skills now keep plain text there, and skills you install from the skill shelf are converted the same way.
+- Some tooltips and menus kept showing an action's default key after you changed it. They now show your key, and so do the command palette, the shortcut reference and Settings (#565).
+- With Cancel focused in a confirmation dialog, Enter ran the action anyway. Enter now presses the button that has focus.
+- Screen readers found a second close button behind every dialog. It's hidden from them now, and the panel dividers, the notification area and the close button on notifications have names in your language.
+- On a Mac the shortcut list showed ⇧⌥F for formatting a Typst document, a key that types a character there instead. Typst formatting has no Mac key now.
 
 ## [0.4.14] - 2026-11-28
 

@@ -37,7 +37,6 @@ const LABELS: CommentKit["labels"] = {
   hereNow: "here now",
   cancel: "Cancel",
   sending: "Sending",
-  enter: "Enter",
   notSent: "Not sent.",
   retry: "Retry",
   format: {

@@ -64,7 +64,7 @@ import { isOutlineDocument, outlineRailClearance } from "./cm/outline-rail-clear
 import { resolveVisualAsset } from "./wysiwyg/asset-url";
 import { openVisualFigureEditor } from "./visual-figure-edit";
 import { referenceKindIn } from "./visual-reference-kind";
-import { completionSyntaxForPath } from "@/lib/document-engine";
+import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
 import { projectBibKeys } from "@/lib/project-intelligence/retained";
 import { useIndexStore } from "@/store/project-index";
@@ -87,6 +87,9 @@ import { currentDictionaryLocale } from "@/lib/proofreading/effective-locale";
 import { proofreadingPresentationDiagnostics } from "@/store/proofreading";
 import { logError } from "@/lib/log";
 import { useEditorThemeId } from "@/hooks/use-editor-theme";
+import { builtInKey } from "@/lib/built-in-keys";
+import { editorAccessibility, editorAccessibleName } from "@/components/editor/cm/editor-a11y";
+import { vscodeKeymap } from "@/components/editor/cm/vscode-keymap";
 
 function sourceProofreadingContextKey(
   projectId: string | null,
@@ -300,7 +303,14 @@ const HOST: EditorHost = {
   ],
 };
 
-const SHELL_EXTENSIONS: Extension[] = [inlineDiffPlugin, cursorSignalExtension(), historySignalExtension(), functionKeyTextInput];
+const SHELL_EXTENSIONS: Extension[] = [
+  inlineDiffPlugin,
+  cursorSignalExtension(),
+  historySignalExtension(),
+  functionKeyTextInput,
+  editorAccessibility,
+  vscodeKeymap,
+];
 
 const LATEX_EXTENSIONS: Extension[] = [
   createPreflightLinter(),
@@ -324,6 +334,14 @@ const PROJECT_INTELLIGENCE_EXTENSIONS: Extension[] = [
   ...languageServiceEditorExtensions(),
 ];
 
+function engineWrapsItalic(): boolean {
+  const { activePath, engine, engineLoaded } = useFilesStore.getState();
+  return (
+    formattingProfileForPath(engine, engineLoaded, activePath) !== "markdown" &&
+    formattingForPath(engine, engineLoaded, activePath, "italic")?.kind === "wrap"
+  );
+}
+
 const EXTRA_KEYMAP: KeyBinding[] = [
   recompileShortcutBinding,
   {
@@ -338,8 +356,9 @@ const EXTRA_KEYMAP: KeyBinding[] = [
   },
   ...latexListKeymap,
   ...latexStructureKeymap,
-  { key: "Mod-l", run: (v) => { toggleInlineEdit(v); return true; } },
-  { key: "Mod-Alt-m", run: requestComment },
+  { key: builtInKey("italic"), run: engineWrapsItalic },
+  { key: builtInKey("askAiEditSelection"), run: (v) => { toggleInlineEdit(v); return true; } },
+  { key: builtInKey("addComment"), run: requestComment },
 ];
 
 let snippetPort: SnippetPort | null = null;
@@ -369,23 +388,7 @@ export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean 
       active={active}
       host={HOST}
       extraExtensions={[...SHELL_EXTENSIONS, collabEditorSlot(), commentsEditorSlot(), suggestionsEditorSlot()]}
-      extraExtensionsForPath={(path) => {
-        if (hasTypstFormsLint(path)) return [typstFormsLint(path)];
-        if (!path || !/\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
-          return [];
-        }
-        const pathTools = [
-          ...(isOutlineDocument(path) ? [outlineRailClearance] : []),
-          ...(/\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : []),
-        ];
-        if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
-          return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
-        }
-        if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
-        return isMarkdownPath(path)
-          ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
-          : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
-      }}
+      extraExtensionsForPath={(path) => [editorAccessibleName(path), ...pathExtensions(path)]}
       extraCompletionSourcesForPath={(path) =>
         editorCompletionSourcesForPath(path, languageServiceCompletion)
       }
@@ -394,4 +397,22 @@ export function CodeMirrorEditor({ active = true }: Readonly<{ active?: boolean 
       snippets={editorSnippetPort()}
     />
   );
+}
+
+function pathExtensions(path: string | null): Extension[] {
+  if (hasTypstFormsLint(path)) return [typstFormsLint(path)];
+  if (!path || !/\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
+    return [];
+  }
+  const pathTools = [
+    ...(isOutlineDocument(path) ? [outlineRailClearance] : []),
+    ...(/\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : []),
+  ];
+  if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
+    return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
+  }
+  if (/\.typ$/i.test(path)) return [...TYPST_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
+  return isMarkdownPath(path)
+    ? [markdownFormatKeymap, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools]
+    : [...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
 }

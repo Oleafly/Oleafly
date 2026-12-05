@@ -88,7 +88,7 @@ describe("the CLI history menu", () => {
     const dialog = await screen.findByTestId("acp-history-dialog");
     expect(within(dialog).getByRole("textbox", { name: "Search conversations" })).toBeInTheDocument();
     await waitFor(() => expect(acpSessionPage).toHaveBeenCalledWith("paper", { query: undefined, before: undefined, limit: 50 }));
-    fireEvent.mouseDown(screen.getAllByRole("button", { name: "Close" })[0]);
+    fireEvent.mouseDown(screen.getByLabelText("Close", { selector: "button[aria-hidden]" }));
     await waitFor(() => expect(screen.queryByTestId("acp-history-dialog")).toBeNull());
   });
 

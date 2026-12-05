@@ -226,7 +226,7 @@ export function AddCitationDialog() {
                 type="button"
                 key={`${hit.library}:${hit.itemKey}`}
                 onClick={() => pickZotero(hit)}
-                className="rounded-md border border-transparent px-2.5 py-1.5 text-left hover:bg-accent focus-visible:bg-accent"
+                className="rounded-md border border-transparent px-2.5 py-1.5 text-left hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <span className="flex items-baseline gap-2">
                   <span className="shrink-0 font-mono text-xs">{hit.citationKey}</span>

@@ -205,7 +205,7 @@ function PackHeader({ pack, onBack }: Readonly<{ pack: PackInfo; onBack: () => v
         type="button"
         data-testid="pack-back"
         onClick={onBack}
-        className="inline-flex w-fit items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent"
+        className="inline-flex w-fit items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         <ArrowLeft className="size-3.5" />
         {t(($) => $.settings.downloads.packs.back)}

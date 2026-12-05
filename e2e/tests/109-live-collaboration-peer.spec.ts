@@ -358,7 +358,7 @@ test("a form field edit reaches the peer, and the peer's edit leaves a draft in 
       const link = await shareWithEditors(page);
       const joined = await stack.request({ cmd: "join", link });
       expect(joined.file).toBe("main.typ");
-      await page.click('[aria-label="Switch to WYSIWYG view"]');
+      await page.click('[data-testid="editor-mode-visual"]');
       await waitLong(page, `!!document.querySelector(".cm-content .ofl-visual-form-card")`, 30_000);
     });
 
@@ -399,7 +399,7 @@ test("a Markdown Visual edit reaches the peer, and the peer's typing keeps the a
       const link = await shareWithEditors(page);
       const joined = await stack.request({ cmd: "join", link });
       expect(joined.file).toBe("main.md");
-      await page.click('[aria-label="Switch to WYSIWYG view"]');
+      await page.click('[data-testid="editor-mode-visual"]');
       await waitRichEditorText(page, "visual", ["Start writing here."], 30_000);
       await waitLong(
         page,
@@ -425,7 +425,7 @@ test("a Markdown Visual edit reaches the peer, and the peer's typing keeps the a
     });
 
     await test.step("the source view, the peer and the file on disk hold the same text", async () => {
-      await page.click('[aria-label="Switch to source view"]');
+      await page.click('[data-testid="editor-mode-code"]');
       const merged = await expectConverged(page, stack, [`${VISUAL_APP}!`, VISUAL_PEER], "main.md");
       expect(merged.startsWith("---\ntitle: Untitled Markdown Document\n---\n")).toBe(true);
       expect(merged).toContain(`# Untitled ${VISUAL_PEER} Markdown Document`);

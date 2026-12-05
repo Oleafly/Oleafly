@@ -1,5 +1,5 @@
 import type { SelectionRange } from "@codemirror/state";
-import { EditorView, type Panel } from "@codemirror/view";
+import { type Command, EditorView, type Panel } from "@codemirror/view";
 import {
   search,
   getSearchQuery,
@@ -10,6 +10,7 @@ import {
   replaceNext,
   replaceAll,
   closeSearchPanel,
+  openSearchPanel,
   selectMatches,
 } from "@codemirror/search";
 import type { EditorTranslator } from "./messages";
@@ -274,6 +275,21 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
   rows.append(findRow, replaceRow);
   wrap.append(expandBtn, rows);
 
+  const panelAction = panelKeyAction(isApplePlatform());
+  wrap.addEventListener("keydown", (e) => {
+    const action = panelAction(e);
+    if (!action) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (action === "case") caseBtn.click();
+    else if (action === "word") wordBtn.click();
+    else if (action === "regex") reBtn.click();
+    else if (action === "preserve") preserveBtn.click();
+    else if (action === "selectAll") selectMatches(view);
+    else if (action === "replaceOne") doReplaceNext();
+    else doReplaceAll();
+  });
+
   function commit() {
     view.dispatch({
       effects: setSearchQuery.of(
@@ -328,7 +344,11 @@ function createSearchPanel(view: EditorView, t: EditorTranslator): Panel {
     }
   });
   replaceInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && (isApplePlatform() ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      doReplaceAll();
+    } else if (e.key === "Enter") {
       e.preventDefault();
       doReplaceNext();
     } else if (e.key === "Escape") {
@@ -498,6 +518,39 @@ function matchIsInView(view: EditorView, range: SelectionRange): boolean {
   const end = view.coordsAtPos(range.to, -1);
   return start !== null && end !== null && start.top >= box.top && end.bottom <= box.bottom;
 }
+
+type PanelKeyAction = "case" | "word" | "regex" | "preserve" | "selectAll" | "replaceOne" | "replaceAll";
+
+const TOGGLE_CODES: Readonly<Record<string, PanelKeyAction>> = {
+  KeyC: "case",
+  KeyW: "word",
+  KeyR: "regex",
+  KeyP: "preserve",
+};
+
+function isApplePlatform(): boolean {
+  return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+}
+
+function panelKeyAction(mac: boolean): (event: KeyboardEvent) => PanelKeyAction | null {
+  return (event) => {
+    const primary = mac ? event.metaKey : event.ctrlKey;
+    const other = mac ? event.ctrlKey : event.metaKey;
+    if (other) return null;
+    if (event.key === "Enter" && event.altKey) return primary ? "replaceAll" : "selectAll";
+    if (event.code === "Digit1" && primary && event.shiftKey && !event.altKey) return "replaceOne";
+    if (event.shiftKey || !event.altKey || primary !== mac) return null;
+    const action = TOGGLE_CODES[event.code] ?? null;
+    return mac && action === "preserve" ? null : action;
+  };
+}
+
+export const openReplacePanel: Command = (view) => {
+  openSearchPanel(view);
+  const toggle = view.dom.querySelector<HTMLButtonElement>(".cm-vs-search .cm-vs-expand");
+  if (toggle?.getAttribute("aria-expanded") === "false") toggle.click();
+  return true;
+};
 
 export function scrollToMatch(range: SelectionRange, view: EditorView) {
   return EditorView.scrollIntoView(range, { y: matchIsInView(view, range) ? "nearest" : "center" });

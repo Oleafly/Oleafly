@@ -1605,6 +1605,12 @@ export async function fillCommandPalette(
   }
 }
 
+const SHOWN_LABEL = `(element) => {
+  const copy = element.cloneNode(true);
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+  return (copy.textContent ?? "").trim();
+}`;
+
 /**
  * Select a visible command by its rendered label. The native bridge sends a
  * synthetic key event to the input, which can race cmdk's controlled
@@ -1614,15 +1620,17 @@ export async function fillCommandPalette(
 export async function chooseCommandPaletteItem(page: Page, label: string): Promise<void> {
   const serializedLabel = scriptValue(label);
   await page.waitForFunction(
-    `Array.from(document.querySelectorAll('[cmdk-item]')).some(
-      (item) => item.textContent.trim() === ${serializedLabel}
-    )`,
+    `(() => {
+      const shownLabel = ${SHOWN_LABEL};
+      return Array.from(document.querySelectorAll('[cmdk-item]')).some((item) => shownLabel(item) === ${serializedLabel});
+    })()`,
     10_000,
   );
   const selected = await page.evaluate<boolean>(
     `(() => {
+      const shownLabel = ${SHOWN_LABEL};
       const item = Array.from(document.querySelectorAll('[cmdk-item]'))
-        .find((entry) => entry.textContent.trim() === ${serializedLabel});
+        .find((entry) => shownLabel(entry) === ${serializedLabel});
       if (!(item instanceof HTMLElement)) return false;
       item.click();
       return true;
@@ -1941,8 +1949,8 @@ export async function clickToolbarControl(page: Page, barSelector: string, menuT
   // popover is closed - never inferred from whether the target row is visible
   // (which is false during the popover's entrance frame too).
   const attemptExpression = `(() => {
-    const element = document.querySelector(${scriptValue(barSelector)});
-    if (element instanceof HTMLElement) {
+    for (const element of document.querySelectorAll(${scriptValue(barSelector)})) {
+      if (!(element instanceof HTMLElement)) continue;
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
       if (
@@ -1961,10 +1969,11 @@ export async function clickToolbarControl(page: Page, barSelector: string, menuT
         }
       }
     }
+    const shownLabel = ${SHOWN_LABEL};
     const button = Array.from(
       document.querySelectorAll('[data-radix-popper-content-wrapper] button, [data-radix-popper-content-wrapper] [role="menuitem"]')
     ).find((candidate) => {
-      if (candidate.textContent?.trim() !== ${scriptValue(menuText)}) return false;
+      if (shownLabel(candidate) !== ${scriptValue(menuText)}) return false;
       const style = getComputedStyle(candidate);
       const rect = candidate.getBoundingClientRect();
       return style.display !== 'none'

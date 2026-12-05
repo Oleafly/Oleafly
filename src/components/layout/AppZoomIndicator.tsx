@@ -5,7 +5,7 @@ import { ZoomBar } from "@/components/ui/zoom-bar";
 import { DEFAULT_APP_ZOOM, useAppZoomFeedback, zoomApp } from "@/lib/app-zoom";
 import { cn } from "@/lib/utils";
 import { APP_ZOOM_LEVELS, useSettingsStore } from "@/store/settings";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
 
 export const APP_ZOOM_INDICATOR_MS = 2000;
 
@@ -20,7 +20,9 @@ export function AppZoomIndicator() {
   const { t } = useTranslation(["shell"]);
   const level = useSettingsStore((state) => state.appZoom);
   const shown = useAppZoomFeedback((state) => state.shown);
-  const bindings = useShortcutStore((state) => state.bindings);
+  const zoomOutKey = useShortcutKey("zoomOut");
+  const zoomInKey = useShortcutKey("zoomIn");
+  const resetKey = useShortcutKey("resetZoom");
   const [dismissed, setDismissed] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -60,12 +62,8 @@ export function AppZoomIndicator() {
         onReset={() => zoomApp(0)}
         resetLabel={t(($) => $.shell.zoomIndicator.reset)}
         resetDisabled={level === DEFAULT_APP_ZOOM}
-        labels={{
-          zoomOut,
-          zoomIn,
-          zoomOutTooltip: t(($) => $.shell.rail.withShortcut, { label: zoomOut, shortcut: shortcutLabel(bindings.zoomOut) }),
-          zoomInTooltip: t(($) => $.shell.rail.withShortcut, { label: zoomIn, shortcut: shortcutLabel(bindings.zoomIn) }),
-        }}
+        labels={{ zoomOut, zoomIn }}
+        keys={{ zoomOut: zoomOutKey, zoomIn: zoomInKey, reset: resetKey }}
       />
     </div>,
     document.body,

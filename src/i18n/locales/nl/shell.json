@@ -462,7 +462,7 @@
     },
     "options": "Compileeropties",
     "recompile": "Opnieuw compileren",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Compileren stoppen",
     "syntax": {
       "check": "Syntaxis controleren voor het compileren",
@@ -551,12 +551,12 @@
     },
     "settings": "Instellingen",
     "sidebar": {
-      "hide": "Zijbalk verbergen ({{shortcut}})",
-      "show": "Zijbalk tonen ({{shortcut}})"
+      "hide": "Zijbalk verbergen",
+      "show": "Zijbalk tonen"
     },
     "terminal": {
-      "hide": "Terminal verbergen ({{shortcut}})",
-      "show": "Terminal tonen ({{shortcut}})"
+      "hide": "Terminal verbergen",
+      "show": "Terminal tonen"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spatiebalk",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Klik"
   },
   "mcpActivity": {
     "clearLog": "Logboek wissen",
@@ -895,7 +910,6 @@
     "research": "Onderzoekswerkruimte",
     "search": "Project doorzoeken",
     "sourceControl": "Versiebeheer",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notities",
     "more": "Meer weergaven"
   },
@@ -1827,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Zijbalk",
+    "editor": "Editor",
+    "preview": "PDF-voorbeeld",
+    "terminal": "Terminal",
+    "assistant": "AI-assistent",
+    "notifications": "Meldingen"
   }
 }

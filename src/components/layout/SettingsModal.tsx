@@ -1279,7 +1279,7 @@ export function SettingsModal() {
               aria-expanded={tourGuidesOpen}
               aria-controls="tour-guides-panel"
               onClick={() => setTourGuidesOpen((value) => !value)}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-accent/60"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-medium">
@@ -1310,7 +1310,7 @@ export function SettingsModal() {
                   startTour(projectId ? "workspace" : "home"),
                 );
               }}
-              className="relative -m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-accent"
+              className="relative -m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               <SettingsSwitchIndicator checked={toursEnabled} />
             </button>
@@ -1350,7 +1350,7 @@ export function SettingsModal() {
                       onClick={() =>
                         useTourStore.getState().setTourEnabled(id, !checked)
                       }
-                      className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-accent"
+                      className="-m-1 rounded-full p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
                     >
                       <SettingsSwitchIndicator checked={checked} />
                     </button>
@@ -1594,7 +1594,7 @@ function SettingsFooter() {
                 data-testid={`settings-footer-${link.id}`}
                 aria-label={link.label}
                 onClick={link.onClick}
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:bg-background/60 focus-visible:text-foreground"
+                className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 {link.icon}
               </button>

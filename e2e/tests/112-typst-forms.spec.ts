@@ -20,7 +20,7 @@ const fixture = (path: string) => readFileSync(new URL(path, FIXTURE), "utf8");
 const VENDORED = "typst-packages/local/acme-report/0.1.0";
 
 async function openVisual(page: Page) {
-  await page.click('[aria-label="Switch to WYSIWYG view"]');
+  await page.click('[data-testid="editor-mode-visual"]');
   await expect(page.locator(".cm-editor.ofl-visual-parsed")).toBeVisible({ timeout: 20_000 });
 }
 

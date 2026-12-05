@@ -12,8 +12,8 @@ const SURFACE: Readonly<Record<WorkspaceBannerTone, string>> = {
 };
 
 const ACTION: Readonly<Record<WorkspaceBannerTone, string>> = {
-  primary: "hover:bg-primary/10 focus-visible:border-primary/40 focus-visible:bg-primary/15",
-  neutral: "hover:bg-accent focus-visible:border-border focus-visible:bg-accent",
+  primary: "hover:bg-primary/10 focus-visible:border-primary/40 focus-visible:bg-focus focus-visible:text-focus-foreground",
+  neutral: "hover:bg-accent focus-visible:border-border focus-visible:bg-focus focus-visible:text-focus-foreground",
   warning: "hover:bg-amber-500/15 focus-visible:border-amber-500/40 focus-visible:bg-amber-500/20",
 };
 

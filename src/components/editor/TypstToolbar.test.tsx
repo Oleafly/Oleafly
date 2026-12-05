@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enSymbols from "@/i18n/locales/en/symbols.json" with { type: "json" };
-import { shortcut } from "@/lib/utils";
 
 const editorHistory = vi.hoisted(() => ({ canUndo: true, canRedo: true }));
 vi.mock("@/components/editor/history-signal", () => ({ useEditorHistory: () => editorHistory }));
@@ -94,8 +93,6 @@ import { useSnippetStore } from "@/features/snippets/store";
 import { TypstToolbar } from "./TypstToolbar";
 
 const toolbar = en.toolbar;
-const withShortcut = (template: string, keys: string) =>
-  template.replace("{{shortcut}}", shortcut(keys));
 
 function widenToolbar(width: number) {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -124,8 +121,8 @@ describe("TypstToolbar", () => {
     expect(screen.getByLabelText(en.projectInfo.trigger)).toBeInTheDocument();
 
     const buttons: [string, keyof typeof commands][] = [
-      [withShortcut(toolbar.boldWithShortcut, "⌘B"), "insertTypstBold"],
-      [withShortcut(toolbar.italicWithShortcut, "⌘I"), "insertTypstItalic"],
+      [toolbar.bold, "insertTypstBold"],
+      [toolbar.italic, "insertTypstItalic"],
       [toolbar.underline, "insertTypstUnderline"],
       [toolbar.strikethrough, "insertTypstStrikethrough"],
       [toolbar.inlineCode, "insertTypstRawInline"],
@@ -146,9 +143,9 @@ describe("TypstToolbar", () => {
       fireEvent.click(screen.getByLabelText(label));
       expect(commands[command], label).toHaveBeenCalledOnce();
     }
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.undo, "⌘Z")));
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.redo, "⌘⇧Z")));
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.find, "⌘F")));
+    fireEvent.click(screen.getByLabelText(toolbar.undo));
+    fireEvent.click(screen.getByLabelText(toolbar.redo));
+    fireEvent.click(screen.getByLabelText(toolbar.find));
     expect(controller.editorUndo).toHaveBeenCalledOnce();
     expect(controller.editorRedo).toHaveBeenCalledOnce();
     expect(controller.editorFind).toHaveBeenCalledOnce();
@@ -158,12 +155,12 @@ describe("TypstToolbar", () => {
     widenToolbar(4000);
     Object.assign(editorHistory, { canUndo: false, canRedo: true });
     const { rerender } = render(<TypstToolbar />);
-    expect(screen.getByLabelText(withShortcut(toolbar.undo, "⌘Z"))).toBeDisabled();
-    expect(screen.getByLabelText(withShortcut(toolbar.redo, "⌘⇧Z"))).toBeEnabled();
+    expect(screen.getByLabelText(toolbar.undo)).toBeDisabled();
+    expect(screen.getByLabelText(toolbar.redo)).toBeEnabled();
     Object.assign(editorHistory, { canUndo: true, canRedo: false });
     rerender(<TypstToolbar />);
-    expect(screen.getByLabelText(withShortcut(toolbar.undo, "⌘Z"))).toBeEnabled();
-    expect(screen.getByLabelText(withShortcut(toolbar.redo, "⌘⇧Z"))).toBeDisabled();
+    expect(screen.getByLabelText(toolbar.undo)).toBeEnabled();
+    expect(screen.getByLabelText(toolbar.redo)).toBeDisabled();
     Object.assign(editorHistory, { canUndo: true, canRedo: true });
   });
 

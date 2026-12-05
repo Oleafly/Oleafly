@@ -30,7 +30,7 @@ export function WebToggle({
         className={cn(
           "ai-composer-web relative h-7 shrink-0 gap-1.5 px-2",
           on
-            ? "bg-primary/10 hover:bg-primary/15 focus-visible:bg-primary/20"
+            ? "bg-primary/10 hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground"
             : "text-muted-foreground hover:text-foreground",
         )}
       >

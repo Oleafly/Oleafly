@@ -76,7 +76,7 @@ function FindingRow({
         type="button"
         disabled={!finding.file}
         onClick={() => onOpen(finding)}
-        className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-accent disabled:cursor-default disabled:hover:bg-transparent"
+        className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:cursor-default disabled:hover:bg-transparent"
       >
         <Badge variant={finding.kind === "error" ? "destructive" : "warning"} size="sm" className="mt-0.5 shrink-0">
           {finding.kind === "error" ? t(($) => $.shell.typstUpgrade.error) : t(($) => $.shell.typstUpgrade.warning)}

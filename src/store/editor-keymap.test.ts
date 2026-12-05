@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   EDITOR_KEY_DEFAULTS,
   EDITOR_KEY_DEFINITIONS,
   editorKeyFromEvent,
-  editorKeyLabel,
   editorKeysDifferFromDefaults,
-  editorKeyTokens,
   isValidEditorKey,
   mergeEditorKeys,
   normalizeEditorKey,
@@ -163,20 +161,6 @@ describe("editorKeyFromEvent", () => {
   });
 });
 
-describe("editorKeyTokens", () => {
-  it("renders platform glyphs and arrow symbols", () => {
-    expect(editorKeyTokens("Mod-Shift-d")).toEqual(["Ctrl", "Shift", "D"]);
-    expect(editorKeyTokens("Ctrl-Alt-ArrowDown")).toEqual(["Ctrl", "Alt", "↓"]);
-    setPlatform("MacIntel");
-    expect(editorKeyTokens("Mod-Shift-d")).toEqual(["⌘", "Shift", "D"]);
-    expect(editorKeyLabel("Mod-Shift-d")).toBe("⌘ShiftD");
-  });
-
-  it("renders nothing for an unbound action", () => {
-    expect(editorKeyTokens("")).toEqual([]);
-    expect(editorKeyLabel("")).toBe("");
-  });
-});
 
 describe("mergeEditorKeys", () => {
   it("merges defaults, keeps explicit unbindings and drops unknown ids", () => {
@@ -198,7 +182,7 @@ describe("mergeEditorKeys", () => {
     expect(mergeEditorKeys({ deleteLine: "Shift-!" }).deleteLine).toBe(
       EDITOR_KEY_DEFAULTS.deleteLine,
     );
-    expect(EDITOR_KEY_DEFAULTS.deleteLine).toBe("Mod-d");
+    expect(EDITOR_KEY_DEFAULTS.deleteLine).toBe("Mod-Shift-k");
     expect(mergeEditorKeys(null)).toEqual({ ...EDITOR_KEY_DEFAULTS });
     expect(mergeEditorKeys("nope")).toEqual({ ...EDITOR_KEY_DEFAULTS });
   });
@@ -245,21 +229,23 @@ describe("useEditorKeymapStore", () => {
 });
 
 describe("EDITOR_KEY_DEFINITIONS", () => {
-  it("ships the reference defaults and leaves the rest unbound", () => {
-    const defaults = Object.fromEntries(
-      EDITOR_KEY_DEFINITIONS.map((definition) => [definition.id, definition.defaultKey]),
-    );
+  it.each([
+    ["MacIntel", { uppercase: "Ctrl-u", lowercase: "Ctrl-Shift-u", addCursorAbove: "Mod-Alt-ArrowUp", addCursorBelow: "Mod-Alt-ArrowDown" }],
+    ["Win32", { uppercase: "", lowercase: "", addCursorAbove: "Ctrl-Alt-ArrowUp", addCursorBelow: "Ctrl-Alt-ArrowDown" }],
+    ["Linux x86_64", { uppercase: "", lowercase: "", addCursorAbove: "Shift-Alt-ArrowUp", addCursorBelow: "Shift-Alt-ArrowDown" }],
+  ])("ships VS Code's defaults on %s and leaves the rest unbound", async (platform, perPlatform) => {
+    setPlatform(platform);
+    vi.resetModules();
+    const { EDITOR_KEY_DEFINITIONS: definitions } = await import("@/store/editor-keymap");
+    const defaults = Object.fromEntries(definitions.map((definition) => [definition.id, definition.defaultKey]));
     expect(defaults).toMatchObject({
-      uppercase: "Ctrl-u",
-      lowercase: "Ctrl-Shift-u",
+      ...perPlatform,
       titleCase: "",
-      deleteLine: "Mod-d",
+      deleteLine: "Mod-Shift-k",
       duplicate: "Mod-Shift-d",
-      addCursorAbove: "Ctrl-Alt-ArrowUp",
-      addCursorBelow: "Ctrl-Alt-ArrowDown",
-      gotoLine: "Mod-Shift-l",
+      gotoLine: "Ctrl-g",
       toggleComment: "Mod-/",
-      selectNextOccurrence: "",
+      selectNextOccurrence: "Mod-d",
       indentMore: "",
       indentLess: "",
     });

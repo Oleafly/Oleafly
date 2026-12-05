@@ -10,7 +10,6 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import { loadNamespace } from "@/i18n";
-import { shortcut } from "@/lib/utils";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import type { DocumentEngineDescriptor } from "@/lib/tauri";
 import { useDiagramComposerStore } from "@/store/diagram-composer";
@@ -48,7 +47,6 @@ import { setWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 
 const toolbar = en.toolbar;
-const withShortcut = (template: string, keys: string) => template.replace("{{shortcut}}", shortcut(keys));
 
 function widenToolbar(width: number) {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -89,15 +87,15 @@ describe("MarkdownToolbar", () => {
     widenToolbar(2000);
     await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn() });
 
-    expect(screen.getByLabelText(toolbar.switchToSource)).toHaveTextContent(toolbar.code);
-    expect(screen.getByLabelText(toolbar.switchToVisual)).toHaveTextContent(toolbar.visual);
+    expect(screen.getByTestId("editor-mode-code")).toHaveTextContent(toolbar.code);
+    expect(screen.getByTestId("editor-mode-visual")).toHaveTextContent(toolbar.visual);
     expect(screen.queryByLabelText(toolbar.moreOptions)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.boldWithShortcut, "⌘B")));
+    fireEvent.click(screen.getByLabelText(toolbar.bold));
     expect(view.state.doc.toString()).toBe("Hello **world**\n");
     fireEvent.click(screen.getByLabelText(toolbar.underline));
     expect(view.state.doc.toString()).toBe("Hello **<u>world</u>**\n");
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.undo, "⌘Z")));
-    fireEvent.click(screen.getByLabelText(withShortcut(toolbar.redo, "⌘⇧Z")));
+    fireEvent.click(screen.getByLabelText(toolbar.undo));
+    fireEvent.click(screen.getByLabelText(toolbar.redo));
     expect(history.editorUndo).toHaveBeenCalledOnce();
     expect(history.editorRedo).toHaveBeenCalledOnce();
   });
@@ -409,10 +407,10 @@ describe("MarkdownToolbar", () => {
     useFolderAccessStore.setState({ projectId: "p1", status: { read_only: true } as never });
     try {
       await renderBar({ wysiwyg, onToggleWysiwyg: vi.fn() });
-      expect(screen.getByLabelText(withShortcut(toolbar.boldWithShortcut, "⌘B"))).toBeDisabled();
+      expect(screen.getByLabelText(toolbar.bold)).toBeDisabled();
       expect(screen.getByLabelText(toolbar.insertTable)).toBeDisabled();
       expect(screen.getByLabelText(toolbar.linkUrl)).toBeDisabled();
-      expect(screen.getByLabelText(toolbar.switchToVisual)).not.toBeDisabled();
+      expect(screen.getByTestId("editor-mode-visual")).not.toBeDisabled();
     } finally {
       useFolderAccessStore.setState({ projectId: null, status: null });
       useFilesStore.setState({ projectId: null });
@@ -425,7 +423,7 @@ describe("MarkdownToolbar", () => {
     useCollabEditorGate.setState({ projectId: "p1", ...role });
     await renderBar({ wysiwyg, onToggleWysiwyg: vi.fn() });
     return {
-      bold: screen.getByLabelText(withShortcut(toolbar.boldWithShortcut, "⌘B")),
+      bold: screen.getByLabelText(toolbar.bold),
       table: screen.getByLabelText(toolbar.insertTable),
     };
   }
@@ -515,7 +513,7 @@ describe("MarkdownToolbar", () => {
     widenToolbar(2000);
     await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), showProjectInfo: false });
 
-    expect(screen.getByLabelText(toolbar.switchToSource)).toBeInTheDocument();
+    expect(screen.getByTestId("editor-mode-code")).toBeInTheDocument();
     expect(screen.queryByLabelText(en.projectInfo.trigger)).not.toBeInTheDocument();
   });
 
@@ -523,8 +521,8 @@ describe("MarkdownToolbar", () => {
     widenToolbar(2000);
     await renderBar({ wysiwyg: false });
 
-    expect(screen.queryByLabelText(toolbar.switchToSource)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(toolbar.switchToVisual)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("editor-mode-code")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("editor-mode-visual")).not.toBeInTheDocument();
     expect(screen.getByLabelText(toolbar.underline)).toBeInTheDocument();
   });
 
@@ -553,7 +551,7 @@ describe("MarkdownToolbar", () => {
     const onToggleWysiwyg = vi.fn();
     await renderBar({ wysiwyg: false, onToggleWysiwyg });
 
-    fireEvent.click(screen.getByLabelText(toolbar.switchToVisual));
+    fireEvent.click(screen.getByTestId("editor-mode-visual"));
 
     expect(onToggleWysiwyg).toHaveBeenCalledOnce();
   });
@@ -576,9 +574,9 @@ describe("MarkdownToolbar", () => {
     await user.click(both);
     await user.click(screen.getByRole("menuitemradio", { name: toolbar.split }));
     expect(onModeChange).toHaveBeenLastCalledWith("both", "split");
-    fireEvent.click(screen.getByLabelText(toolbar.switchToSource));
+    fireEvent.click(screen.getByTestId("editor-mode-code"));
     expect(onModeChange).toHaveBeenLastCalledWith("code");
-    fireEvent.click(screen.getByLabelText(toolbar.switchToVisual));
+    fireEvent.click(screen.getByTestId("editor-mode-visual"));
     expect(onModeChange).toHaveBeenLastCalledWith("visual");
     expect(onToggleWysiwyg).not.toHaveBeenCalled();
   });
@@ -589,7 +587,7 @@ describe("MarkdownToolbar", () => {
     await renderBar({ wysiwyg: false, onToggleWysiwyg: vi.fn(), mode: "code", onModeChange });
     await user.click(screen.getByRole("button", { name: toolbar.both }));
     await user.keyboard("{Escape}");
-    expect(screen.getByLabelText(toolbar.switchToSource)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("editor-mode-code")).toHaveAttribute("aria-pressed", "true");
     expect(onModeChange).not.toHaveBeenCalled();
   });
 

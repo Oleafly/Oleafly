@@ -61,7 +61,7 @@ describe("SettingsOptionCards focus", () => {
         ]}
       />,
     );
-    expect(screen.getByRole("button", { name: "B" }).className).toContain("focus-visible:bg-primary/15");
-    expect(screen.getByRole("button", { name: "A" }).className).toContain("focus-visible:bg-accent");
+    expect(screen.getByRole("button", { name: "B" }).className).toContain("focus-visible:bg-focus");
+    expect(screen.getByRole("button", { name: "A" }).className).toContain("focus-visible:bg-focus");
   });
 });

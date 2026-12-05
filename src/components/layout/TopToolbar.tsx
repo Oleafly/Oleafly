@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -43,7 +44,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import { LAYOUT_PRESET_ICONS, SavedLayoutIcon } from "@/components/icons/LayoutPresetIcons";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { useInitialFocus } from "@/components/ui/use-initial-focus";
@@ -74,7 +75,8 @@ import {
   type SavedLayout,
 } from "@/store/saved-layouts";
 import { confirmAction } from "@/store/confirm-dialog";
-import { shortcutLabel, shortcutParts, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { enterZenMode } from "@/lib/zen-mode";
 import { notebookOutput } from "@/lib/notebook-engines";
 import {
@@ -230,22 +232,23 @@ function activeLayoutPreset(
 
 function ZenModeMenuItem() {
   const { t } = useTranslation(["shell"]);
-  const binding = useShortcutStore((s) => s.bindings.toggleZenMode);
+  const keys = useShortcutKey("toggleZenMode");
   return (
     <DropdownMenuItem
       data-testid="layout-zen-mode"
-      aria-keyshortcuts={shortcutLabel(binding)}
+      aria-keyshortcuts={ariaKeyShortcuts(keys)}
       onSelect={() => enterZenMode()}
     >
       <Focus className="size-4 text-muted-foreground" />
       <span className="flex-1 whitespace-nowrap">{t(($) => $.shell.toolbar.layouts.zenMode)}</span>
-      <KbdGroup aria-hidden data-testid="layout-zen-mode-keys" className="ml-auto gap-0.5 pl-3">
-        {shortcutParts(binding).map((part) => (
-          <Kbd key={part} className="h-4 min-w-4 rounded-[3px] px-0.5 text-[0.625rem]">
-            {part}
-          </Kbd>
-        ))}
-      </KbdGroup>
+      <KbdShortcut
+        aria-hidden
+        data-testid="layout-zen-mode-keys"
+        keys={keys}
+        size="sm"
+        className="ml-auto gap-0.5 pl-3"
+        kbdClassName="rounded-[3px] px-0.5"
+      />
     </DropdownMenuItem>
   );
 }
@@ -287,9 +290,9 @@ function NameDialog({
         <h2 id={titleId} className="text-base font-semibold">
           {title}
         </h2>
-        <Button variant="ghost" size="icon" className="size-7" onClick={onClose}>
+        <TooltipIconButton label={closeLabel} onClick={onClose}>
           <X className="size-4" />
-        </Button>
+        </TooltipIconButton>
       </div>
       {description && <p className="mb-3 text-xs text-muted-foreground">{description}</p>}
       <div className="flex items-center gap-2">
@@ -493,15 +496,19 @@ function ViewModeSwitch({
   setViewMode: (v: ViewMode) => void;
 }>) {
   useTranslation();
+  const togglePreviewKey = useShortcutKey("togglePreview");
+  const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
   return (
     <div className="flex items-center rounded-md border border-border bg-muted/40 p-0.5">
       {VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => {
         const active = viewMode === mode;
+        const keys = mode === toggleTarget ? togglePreviewKey : undefined;
         return (
-          <Tooltip key={mode} label={label} side="bottom">
+          <Tooltip key={mode} label={label} keys={keys} side="bottom">
             <button
               type="button"
               aria-label={label}
+              aria-keyshortcuts={ariaKeyShortcuts(keys)}
               aria-pressed={active}
               onClick={() => setViewMode(mode)}
               className={cn(

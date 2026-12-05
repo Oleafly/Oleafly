@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { LATEX_ENGINE, UNKNOWN_ENGINE } from "@/lib/document-engine";
 import type { DocumentEngineDescriptor } from "@/lib/tauri";
-import { shortcut } from "@/lib/utils";
+import { keyText } from "@/lib/keyboard";
 import { useFilesStore } from "@/store/files";
 
 const view = vi.hoisted(() => ({
@@ -141,7 +141,7 @@ import { HEADING_LEVELS } from "@/components/editor/latex-commands";
 import { TYPST_HEADING_LEVELS } from "@/components/editor/typst-commands";
 import { loadFileRename } from "@/lib/file-references/rename-trigger";
 import { useTableImportStore } from "@/store/table-import";
-import { EditorContextMenu } from "./EditorContextMenu";
+import { EditorContextMenu, EditorContextMenuItems } from "./EditorContextMenu";
 
 const menu = en.contextMenu;
 const toolbar = en.toolbar;
@@ -181,6 +181,8 @@ function clickPath(...labels: string[]) {
 }
 
 describe("EditorContextMenu", () => {
+  beforeAll(() => EditorContextMenuItems.preload(), 30_000);
+
   beforeEach(() => {
     vi.clearAllMocks();
     controller.getEditorView.mockReturnValue(view);
@@ -376,15 +378,15 @@ describe("EditorContextMenu", () => {
   it("lists every LaTeX entry with its shortcut", () => {
     openMenu(LATEX_ENGINE, true);
 
-    expect(screen.getByText(menu.askAi)).toHaveTextContent(shortcut("⌘L"));
-    expect(screen.getByText(toolbar.goToDefinition)).toHaveTextContent(shortcut("F12"));
-    expect(screen.getByText(toolbar.findReferences)).toHaveTextContent(shortcut("⇧F12"));
-    expect(screen.getByText(toolbar.renameSymbol)).toHaveTextContent(shortcut("F2"));
+    expect(screen.getByText(menu.askAi)).toHaveTextContent(keyText("Mod-l"));
+    expect(screen.getByText(toolbar.goToDefinition)).toHaveTextContent(keyText("F12"));
+    expect(screen.getByText(toolbar.findReferences)).toHaveTextContent(keyText("Shift-F12"));
+    expect(screen.getByText(toolbar.renameSymbol)).toHaveTextContent(keyText("F2"));
     expect(screen.getByText(toolbar.goToPdf)).toBeInTheDocument();
 
     openSubmenus(menu.format);
-    expect(screen.getByText(toolbar.bold)).toHaveTextContent(shortcut("⌘B"));
-    expect(screen.getByText(toolbar.italic)).toHaveTextContent(shortcut("⌘I"));
+    expect(screen.getByText(toolbar.bold)).toHaveTextContent(keyText("Mod-b"));
+    expect(screen.getByText(toolbar.italic)).toHaveTextContent(keyText("Mod-i"));
     expect(screen.getByText(toolbar.underline)).toBeInTheDocument();
     expect(screen.getByText(toolbar.inlineCode)).toBeInTheDocument();
 
@@ -586,12 +588,12 @@ describe("EditorContextMenu", () => {
 
     const roots = screen.getAllByRole("menuitem").map((item) => item.textContent?.replace(/\s+/gu, " ").trim());
     expect(roots.slice(0, 6)).toEqual([
-      `${menu.askAi}${shortcut("⌘L")}`,
+      `${menu.askAi}${keyText("Mod-l")}`,
       enShell.snippets.saveAsSnippet,
-      `${menu.cut}${shortcut("⌘X")}`,
-      `${menu.copy}${shortcut("⌘C")}`,
-      `${menu.paste}${shortcut("⌘V")}`,
-      `${menu.selectAll}${shortcut("⌘A")}`,
+      `${menu.cut}${keyText("Mod-x")}`,
+      `${menu.copy}${keyText("Mod-c")}`,
+      `${menu.paste}${keyText("Mod-v")}`,
+      `${menu.selectAll}${keyText("Mod-a")}`,
     ]);
     expect(screen.getByText(menu.format)).toHaveAttribute("aria-haspopup", "menu");
     expect(screen.getByText(menu.insert)).toHaveAttribute("aria-haspopup", "menu");

@@ -4,16 +4,16 @@ import { useAutoSizeTextarea } from "@/components/ai/use-auto-size-textarea";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Listbox, ListboxOption } from "@/components/ui/listbox";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn, isMac, modKey } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { useCommentKit } from "./comment-kit";
 import { insertAtCaret, type TextEdit, toggleBullets, wrapSelection } from "./comment-markdown";
 import { type CommentMember, insertMention, matchMembers, mentionQuery } from "./mentions";
 
-const SUBMIT_KEYS = isMac ? "Meta+Enter" : "Control+Enter";
+const SUBMIT_KEY = "Mod-Enter";
 export const ACTIVITY_IDLE_MS = 6_000;
 const ACTIVITY_REFRESH_MS = 2_000;
 const FORMATS = ["bold", "italic", "strike", "code"] as const;
@@ -39,7 +39,6 @@ export interface CommentComposerLabels {
   hereNow: string;
   cancel: string;
   sending: string;
-  enter: string;
   notSent: string;
   retry: string;
   format: CommentFormatLabels;
@@ -163,15 +162,6 @@ function FormatButton({
         <Icon aria-hidden className="size-3.5" />
       </Button>
     </Tooltip>
-  );
-}
-
-function ShortcutKeys({ enter, className }: Readonly<{ enter: string; className?: string }>) {
-  return (
-    <KbdGroup className={className}>
-      <Kbd className="h-4 min-w-4 px-1 text-[0.625rem]">{modKey}</Kbd>
-      <Kbd className="h-4 min-w-4 px-1 text-[0.625rem]">{enter}</Kbd>
-    </KbdGroup>
   );
 }
 
@@ -418,23 +408,16 @@ export function CommentComposer({
               {labels.cancel}
             </Button>
           ) : null}
-          <Tooltip
-            label={
-              <span className="flex items-center gap-1.5">
-                {submitLabel}
-                <ShortcutKeys enter={labels.enter} />
-              </span>
-            }
-          >
+          <Tooltip label={submitLabel} keys={SUBMIT_KEY}>
             <Button
               type="button"
               size="icon"
               aria-label={submitLabel}
-              aria-keyshortcuts={SUBMIT_KEYS}
+              aria-keyshortcuts={ariaKeyShortcuts(SUBMIT_KEY)}
               aria-disabled={busy || empty}
               className={cn(
                 "size-7 shrink-0 rounded-full",
-                empty && !busy && "cursor-default bg-muted text-muted-foreground hover:bg-muted focus-visible:bg-muted",
+                empty && !busy && "cursor-default bg-muted text-muted-foreground hover:bg-muted focus-visible:border-focus focus-visible:bg-muted focus-visible:text-muted-foreground",
               )}
               onClick={() => {
                 if (!busy && !empty) void submit();

@@ -14,7 +14,7 @@ import { LINE_ICON_PREFIX, LINE_ICONS, NOTE_COLOR_HEX, NOTE_COLOR_LABELS, noteCo
 import type { NoteColor } from "./types";
 
 const CELL =
-  "flex size-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent";
+  "flex size-8 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
 const SELECTED = "note-chip hover:text-current";
 const DEFAULT_LINE_ICON = `${LINE_ICON_PREFIX}notebook-pen`;
 

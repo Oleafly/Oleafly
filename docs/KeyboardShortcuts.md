@@ -2,7 +2,16 @@
 
 Shortcuts are application contributions backed by a small typed store. The
 default bindings are platform-aware: `Mod` means Command on macOS and Ctrl on
-Windows and Linux.
+Windows and Linux. The defaults follow VS Code wherever Oleafly has the same
+feature.
+
+Every place that names a key reads it from the same bindings: tooltips, menus,
+the command palette, the shortcut reference (Command-/ or Ctrl-/) and Settings >
+Keyboard Shortcuts. Rebind an action and all of them show the new key. On macOS
+keys show as symbols (⇧⌘J). On Windows and Linux they use the key names printed
+on keyboards for the interface language, so German shows Strg+Umschalt+J.
+Buttons and menu items also give their keys to screen readers through
+`aria-keyshortcuts`.
 
 ## Default bindings
 
@@ -29,8 +38,8 @@ Windows and Linux.
 | Copy path | Command-Option-C | Shift-Alt-C (Windows), Ctrl-Alt-C (Linux) |
 | Copy relative path | Command-Shift-Option-C | Ctrl-Shift-Alt-C |
 | Show in file manager | Command-Option-R | Shift-Alt-R (Windows), Ctrl-Alt-R (Linux) |
-| Close LaTeX environment | Command-Option-. | Ctrl-Alt-. |
-| Surround with environment | Command-Option-E | Ctrl-Alt-E |
+| Focus next part | F6 | F6 |
+| Focus previous part | Shift-F6 | Shift-F6 |
 
 New terminal works anywhere in a project. Close terminal, Next terminal and
 Previous terminal act while focus is in the terminal dock, including inside a
@@ -46,6 +55,10 @@ opened. Press Escape twice within half a second, or use the same shortcut, to
 leave. Command-B and Ctrl-B still mean Bold while the editor has focus, so the
 sidebar toggle only works from outside the editor. Settings > Appearance >
 Project has the Zen mode options.
+
+Focus next part and Focus previous part move the keyboard focus around the
+window: sidebar, editor, PDF, assistant and terminal, skipping the ones that are
+hidden. They work from inside the terminal too.
 
 Copy path, Copy relative path and Show in file manager use the same default
 keys as VS Code. In the Explorer they act on the file row that has focus, and
@@ -63,11 +76,55 @@ The reference list is generated from `SHORTCUT_DEFINITIONS` in
 ## Editor keys
 
 These live in the editor's own keymap rather than the shortcut store, so they
-are not remappable. They apply in LaTeX sources. The keys in the next two
-sections are the exception.
+are not remappable. `src/lib/built-in-keys.ts` lists them, and the keys Oleafly
+adds to the editor are bound from that list, so the shortcut reference and
+Settings always match what the editor does. The reference hides a key when an
+application shortcut or an editor key you recorded uses it, since that one
+wins.
+
+| Action | macOS | Windows/Linux |
+| --- | --- | --- |
+| Move line up, down | Option-Up, Option-Down | Alt-Up, Alt-Down |
+| Copy line up, down | Shift-Option-Up, Shift-Option-Down | Shift-Alt-Up, Shift-Alt-Down (Ctrl-Shift-Alt on Linux) |
+| Select all occurrences of the selection | Command-Shift-L | Ctrl-Shift-L |
+| Change all occurrences | Command-F2 | Ctrl-F2 |
+| Expand the selection | Ctrl-Shift-Command-Right | Shift-Alt-Right |
+| Find next, previous | Command-G, Command-Shift-G, F3, Shift-F3 | F3, Shift-F3 |
+| Find the selected text | Command-E | |
+| Find the next, previous match of the selection | Command-F3, Shift-Command-F3 | Ctrl-F3, Shift-Ctrl-F3 |
+| Find and replace with the replace field open | Command-Option-F | Ctrl-H |
+| Go to matching bracket | Shift-Command-\ | Shift-Ctrl-\ |
+| Toggle block comment | | Shift-Alt-A (Ctrl-Shift-A on Linux) |
+| Fold, unfold | Command-Option-[, Command-Option-] | Ctrl-Shift-[, Ctrl-Shift-] |
+| Fold all, unfold all | Ctrl-Option-[, Ctrl-Option-] | Ctrl-Alt-[, Ctrl-Alt-] |
+| Undo, redo the last cursor change | Command-U, Command-Shift-U | Ctrl-U, Alt-U |
+| Move to the previous, next word part | Ctrl-Option-Left, Ctrl-Option-Right | |
+| Toggle word wrap | | Alt-Z |
+| Go to next, previous problem | F8, Shift-F8 | F8, Shift-F8 |
+| Let Tab move focus out of the editor | Ctrl-Shift-M | Ctrl-M |
+| Suggest completions | Ctrl-Space, Option-Escape | Ctrl-Space |
+| Save the file | Command-S | Ctrl-S |
+| Add a cursor | Option-click | Alt-click |
+| Column selection | Shift-Option-drag | Shift-Alt-drag |
+
+Command-click and Ctrl-click go to a definition, as in VS Code, which is why
+adding a cursor uses Option or Alt. On macOS the editor never takes Option with
+a letter, because on most keyboard layouts that types a character (ą on a
+Polish keyboard, @ on a German one), so block comment has no key there.
+
+The find bar takes VS Code's keys while it has focus: Option-Command-C,
+Option-Command-W and Option-Command-R on macOS, or Alt-C, Alt-W, Alt-R and
+Alt-P elsewhere, switch match case, whole word, regular expression and preserve
+case. Option-Enter or Alt-Enter selects every match, Shift-Command-1 or
+Ctrl-Shift-1 replaces one, and Command-Option-Enter or Ctrl-Alt-Enter replaces
+all. Command-Enter or Ctrl-Enter in the replace field replaces all too.
+
+LaTeX sources add these:
 
 | Key | Effect |
 | --- | --- |
+| Command-Option-. or Ctrl-Alt-. | Closes the open environment |
+| Command-Option-E or Ctrl-Alt-E | Surrounds the selection with an environment |
 | Enter on an `\item` line | Starts the next item at the same level |
 | Enter at the end of a `\begin{...}` line | Writes the matching `\end` below |
 | Shift-Enter | Plain newline, no item marker |
@@ -76,7 +133,8 @@ sections are the exception.
 
 The completion popup binds Enter ahead of these keys. When it has a suggestion
 ready, it takes the key; otherwise Enter falls through to the editor keys
-below.
+above. Typst and Markdown files have their own list keys and formatting keys;
+the shortcut reference shows the ones for the file in front.
 
 ## Keybinding modes
 
@@ -98,24 +156,24 @@ shortcuts and these together.
 
 | Action | macOS | Windows/Linux |
 | --- | --- | --- |
-| Uppercase | Ctrl-U | Ctrl-U |
-| Lowercase | Ctrl-Shift-U | Ctrl-Shift-U |
+| Uppercase | Ctrl-U | unbound |
+| Lowercase | Ctrl-Shift-U | unbound |
 | Title case | unbound | unbound |
-| Delete line | Command-D | Ctrl-D |
+| Delete line | Command-Shift-K | Ctrl-Shift-K |
 | Duplicate selection or line | Command-Shift-D | Ctrl-Shift-D |
-| Add cursor above | Ctrl-Option-Up | Ctrl-Alt-Up |
-| Add cursor below | Ctrl-Option-Down | Ctrl-Alt-Down |
-| Go to line | Command-Shift-L | Ctrl-Shift-L |
+| Add cursor above | Command-Option-Up | Ctrl-Alt-Up (Windows), Shift-Alt-Up (Linux) |
+| Add cursor below | Command-Option-Down | Ctrl-Alt-Down (Windows), Shift-Alt-Down (Linux) |
+| Go to line | Ctrl-G | Ctrl-G |
 | Toggle comment | Command-/ | Ctrl-/ |
-| Select next occurrence | unbound | unbound |
+| Select next occurrence | Command-D | Ctrl-D |
 | Indent | unbound | unbound |
 | Outdent | unbound | unbound |
 
-Two defaults shadow a CodeMirror one. Delete line takes `Mod-D` from select
-next occurrence, which is why that action ships unbound; bind it elsewhere if
-you want it. Uppercase takes `Ctrl-U` from undo selection on Windows and
-Linux. `Shift-Mod-K` still deletes a line and `Mod-Alt-Up` and `Mod-Alt-Down`
-still add cursors whatever you remap.
+These are VS Code's keys. Uppercase and lowercase have no VS Code default; they
+keep Ctrl-U and Ctrl-Shift-U on macOS only, because on Windows and Linux Ctrl-U
+undoes the last cursor change. On Windows and Linux, Ctrl-G goes to a line, so
+find next stays on F3 there. CodeMirror's own `Shift-Mod-K` still deletes a
+line and `Mod-Alt-Up` and `Mod-Alt-Down` still add cursors whatever you remap.
 
 `Mod-/` is also the default for the shortcut reference. Inside the editor the
 comment toggle wins and the reference stays shut; anywhere else the reference
@@ -176,7 +234,7 @@ lists them in a Notes tab and can rebind them. See [Notes](Notes.md).
 | Notes: today's note | Command-Shift-D | Ctrl-Shift-D |
 | Notes: graph | Command-Shift-G | Ctrl-Shift-G |
 | Notes: local graph | Command-Option-G | Ctrl-Shift-M |
-| Notes: outline | Command-Option-O | Ctrl-Shift-K |
+| Notes: outline | Command-Option-O | Ctrl-Shift-Q |
 | Notes: ask agent | Command-J | Ctrl-J |
 | Notes: new note | Command-Option-N | Ctrl-Shift-N |
 | Notes: search notes | Command-Option-F | Ctrl-Shift-A |
@@ -251,9 +309,36 @@ F6 or Ctrl-Tab moves focus to the next panel of the Notes window, and adding
 Shift goes back. On a focused tab, Left, Right, Home and End move between tabs,
 and Delete or Backspace closes it.
 
+## Keyboard and screen reader use
+
+- F6 and Shift-F6 move between the parts of the window. Each part is a named
+  region, so a screen reader announces where the focus landed.
+- In the editor, Tab indents. To leave the editor with the keyboard, press
+  Escape and then Tab, or turn on Tab focus mode with Ctrl-M (Ctrl-Shift-M on
+  macOS) so Tab moves the focus until you turn it off. A screen reader
+  announces the mode, and the editor's description says how to leave.
+- F8 and Shift-F8 move to the next or previous problem, and a screen reader
+  reads its message.
+- Shift-F10, or the Menu key on keyboards that have one, opens the right-click
+  menu of whatever has focus: a file, a tab, a project card, or the editor at
+  the text cursor. In the terminal, Shift-F10 goes to the shell.
+- A screen reader hears how each compile ended. Automatic compiles only speak
+  up when the result changes, so typing doesn't bring a stream of
+  announcements.
+- The editor's accessible name includes the open file's name.
+- When you record a shortcut in Settings, Escape cancels and Tab leaves the
+  recorder. The new key, a reset or a clash with another action is announced.
+- Tooltips open on keyboard focus as well as on hover, stay open while the
+  pointer is over them, and close with Escape.
+- Focus shows as a fill or a border colour, never an outline, and Windows
+  High Contrast and the operating system's increased contrast setting are
+  respected.
+
 ## Configuration model
 
 - Users can change bindings from the shortcut settings surface.
+- No two default bindings clash, across application shortcuts, editor keys and
+  Notes shortcuts. A test checks it for every platform.
 - Bindings are validated before being stored in local application state.
 - Reset one binding or restore all defaults.
 - Modifier-only keys and invalid platform combinations are rejected.
@@ -266,6 +351,11 @@ and Delete or Backspace closes it.
 ## Engineering anchors
 
 - `src/store/shortcuts.ts`: definitions, matching, persistence, and labels.
+- `src/lib/keyboard.ts`: one parser and formatter for every key shown in the
+  app, with localized key names and the `aria-keyshortcuts` form.
+- `src/lib/built-in-keys.ts`: the fixed editor, PDF and Notes keys.
+- `src/components/editor/cm/vscode-keymap.ts` and `editor-a11y.ts`: the VS Code
+  editor keys Oleafly adds and the keyboard accessibility keys.
 - `src/store/editor-keymap.ts`: editor key definitions, parsing, and
   persistence.
 - `packages/editor/src/editor-commands.ts` and `emacs-mode.ts`: the editor

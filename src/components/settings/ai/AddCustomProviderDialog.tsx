@@ -6,7 +6,8 @@ import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import {
   Dialog,
   DialogContent,
@@ -266,7 +267,7 @@ export function AddCustomProviderDialog({
                       disabled={busy}
                       onClick={() => applyPreset(preset)}
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-2 text-xs transition-colors focus-visible:border-ring disabled:opacity-50",
+                        "inline-flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-2 text-xs transition-colors focus-visible:border-focus disabled:opacity-50",
                         chosen ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-accent",
                       )}
                     >
@@ -396,11 +397,12 @@ export function AddCustomProviderDialog({
           <Button
             data-testid="custom-provider-submit"
             disabled={busy}
+            aria-keyshortcuts={ariaKeyShortcuts("Enter")}
             onClick={() => void submit()}
           >
             {busy ? <Spinner size="sm" /> : null}
             {submitLabel}
-            <Kbd className="h-4 min-w-4 bg-background/25 px-1 text-[0.625rem] text-current">{"↵"}</Kbd>
+            <KbdShortcut aria-hidden keys="Enter" size="sm" kbdClassName="bg-background/25 text-current" />
           </Button>
         </DialogFooter>
       </DialogContent>

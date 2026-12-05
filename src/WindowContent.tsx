@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/lib/theme";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { appQueryClient } from "@/lib/query";
 import { Toaster } from "@/components/ui/sonner";
+import { Announcer } from "@/components/ui/announcer";
 import { ConfirmHost } from "@/components/ui/confirm-host";
 import { loadNamespace } from "@/i18n";
 import { useTypstMigrationStore } from "@/store/typst-migration";
@@ -181,6 +182,7 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
             <PreviewWindow />
           </Suspense>
           <Toaster />
+          <Announcer />
         </ThemeProvider>
       </QueryClientProvider>
     );
@@ -204,6 +206,7 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
         <Suspense fallback={null}>
           <QuickCaptureWindow />
         </Suspense>
+        <Announcer />
       </ThemeProvider>
     );
   }
@@ -224,6 +227,7 @@ export function WindowContent({ view }: Readonly<{ view: WindowView }>) {
       <Contained>
         <Toaster />
       </Contained>
+      <Announcer />
       <ConfirmHost />
       <Contained>
         <DevContextMenu />

@@ -462,7 +462,7 @@
     },
     "options": "Optionen für das Kompilieren",
     "recompile": "Neu kompilieren",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Kompilieren stoppen",
     "syntax": {
       "check": "Syntax vor dem Kompilieren prüfen",
@@ -551,12 +551,12 @@
     },
     "settings": "Einstellungen",
     "sidebar": {
-      "hide": "Seitenleiste ausblenden ({{shortcut}})",
-      "show": "Seitenleiste anzeigen ({{shortcut}})"
+      "hide": "Seitenleiste ausblenden",
+      "show": "Seitenleiste anzeigen"
     },
     "terminal": {
-      "hide": "Terminal ausblenden ({{shortcut}})",
-      "show": "Terminal anzeigen ({{shortcut}})"
+      "hide": "Terminal ausblenden",
+      "show": "Terminal anzeigen"
     }
   },
   "enginePicker": {
@@ -748,8 +748,23 @@
     "scansGoTo": "Scans werden an {{provider}} gesendet"
   },
   "keys": {
-    "enter": "Enter",
-    "esc": "esc"
+    "enter": "Eingabe",
+    "ctrl": "Strg",
+    "shift": "Umschalt",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Leertaste",
+    "tab": "Tab",
+    "backspace": "Rücktaste",
+    "delete": "Entf",
+    "insert": "Einfg",
+    "home": "Pos1",
+    "end": "Ende",
+    "pageUp": "Bild↑",
+    "pageDown": "Bild↓",
+    "click": "Klick"
   },
   "mcpActivity": {
     "clearLog": "Protokoll leeren",
@@ -895,7 +910,6 @@
     "research": "Forschungsbereich",
     "search": "Projekt durchsuchen",
     "sourceControl": "Versionsverwaltung",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notizen",
     "more": "Weitere Ansichten"
   },
@@ -1827,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Seitenleiste",
+    "editor": "Editor",
+    "preview": "PDF-Vorschau",
+    "terminal": "Terminal",
+    "assistant": "KI-Assistent",
+    "notifications": "Benachrichtigungen"
   }
 }

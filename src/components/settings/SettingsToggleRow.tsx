@@ -55,7 +55,7 @@ export function SettingsToggleRow({
         "transition-colors",
         disabled
           ? "cursor-not-allowed opacity-60"
-          : "cursor-pointer hover:bg-accent focus-visible:border-ring focus-visible:bg-accent",
+          : "cursor-pointer hover:bg-accent focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground",
       )}
       label={label}
       description={description}

@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Yeni proje",
-    "search": "Belgelerde ara ({{shortcut}})",
+    "search": "Belgelerde ara",
     "diagramComposer": "Diyagram Oluşturucu",
     "notes": "Notlar",
     "tools": "Oleafly Tools",
@@ -76,7 +76,6 @@
       "locationExternal": "Harici projeler"
     },
     "openFolder": "Klasör aç",
-    "openFolderShortcut": "Klasör aç ({{shortcut}})",
     "createFirstProject": "Yeni proje oluştur",
     "sortBy": "Sıralama ölçütü",
     "customFilter": "Özel",

@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Uusi projekti",
-    "search": "Hae dokumenteista ({{shortcut}})",
+    "search": "Hae dokumenteista",
     "diagramComposer": "Kaavioeditori",
     "notes": "Muistiinpanot",
     "tools": "Oleafly Tools",
@@ -76,7 +76,6 @@
       "locationExternal": "Ulkoiset projektit"
     },
     "openFolder": "Avaa kansio",
-    "openFolderShortcut": "Avaa kansio ({{shortcut}})",
     "createFirstProject": "Luo uusi projekti",
     "sortBy": "Järjestä",
     "customFilter": "Mukautettu",

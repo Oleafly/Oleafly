@@ -661,47 +661,64 @@ test("letter spacing and a custom font size reach the editor text", async ({ tau
   }
 });
 
+const ADD_CURSOR_BELOW: Readonly<Record<string, { alt: boolean; ctrl?: boolean; mod?: boolean; shift?: boolean }>> = {
+  darwin: { mod: true, alt: true },
+  win32: { ctrl: true, alt: true },
+  linux: { shift: true, alt: true },
+};
+
+async function selectionRanges(page: Page) {
+  return await page.evaluate<number[][]>(
+    `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) =>
+      getEditorView().state.selection.ranges.map((range) => [range.from, range.to]),
+    )`,
+  );
+}
+
 test("the default editor keys run their commands", async ({ tauriPage }) => {
   test.setTimeout(240_000);
+  const mac = process.platform === "darwin";
   await openPrefsProject(tauriPage);
+
+  if (mac) {
+    await replaceEditorSource(tauriPage, "alpha beta\ngamma delta\n");
+    await selectInEditor(tauriPage, 0, 5);
+    await pressInEditor(tauriPage, "u", "KeyU", 85, { ctrl: true });
+    await expect
+      .poll(async () => await editorSource(tauriPage), { timeout: 10_000 })
+      .toBe("ALPHA beta\ngamma delta\n");
+  }
+
   await replaceEditorSource(tauriPage, "alpha beta\ngamma delta\n");
-
-  await selectInEditor(tauriPage, 0, 5);
-  await pressInEditor(tauriPage, "u", "KeyU", 85, { ctrl: true });
-  await expect
-    .poll(async () => await editorSource(tauriPage), { timeout: 10_000 })
-    .toContain("ALPHA beta");
-
   await caretAt(tauriPage, 0);
   await pressInEditor(tauriPage, "D", "KeyD", 68, { mod: true, shift: true });
   await expect
     .poll(async () => await editorSource(tauriPage), { timeout: 10_000 })
-    .toContain("ALPHA beta\nALPHA beta\n");
+    .toBe("alpha beta\nalpha beta\ngamma delta\n");
 
-  await pressInEditor(tauriPage, "d", "KeyD", 68, { mod: true });
+  await pressInEditor(tauriPage, "K", "KeyK", 75, { mod: true, shift: true });
   await expect
     .poll(async () => await editorSource(tauriPage), { timeout: 10_000 })
-    .toBe("ALPHA beta\ngamma delta\n");
+    .toBe("alpha beta\ngamma delta\n");
 
+  await replaceEditorSource(tauriPage, "beta alpha beta\n");
   await caretAt(tauriPage, 0);
-  await pressInEditor(tauriPage, "ArrowDown", "ArrowDown", 40, {
-    ctrl: true,
-    alt: true,
-  });
+  await pressInEditor(tauriPage, "d", "KeyD", 68, { mod: true });
+  await expect.poll(async () => await selectionRanges(tauriPage), { timeout: 10_000 }).toEqual([[0, 4]]);
+  await pressInEditor(tauriPage, "d", "KeyD", 68, { mod: true });
   await expect
-    .poll(
-      async () =>
-        await tauriPage.evaluate<number>(
-          `import("/src/components/editor/cm/controller.ts").then(
-            ({ getEditorView }) => getEditorView().state.selection.ranges.length,
-          )`,
-        ),
-      { timeout: 10_000 },
-    )
-    .toBe(2);
+    .poll(async () => await selectionRanges(tauriPage), { timeout: 10_000 })
+    .toEqual([
+      [0, 4],
+      [11, 15],
+    ]);
 
   await caretAt(tauriPage, 0);
-  await pressInEditor(tauriPage, "L", "KeyL", 76, { mod: true, shift: true });
+  await pressInEditor(tauriPage, "ArrowDown", "ArrowDown", 40, ADD_CURSOR_BELOW[process.platform]);
+  await expect.poll(async () => (await selectionRanges(tauriPage)).length, { timeout: 10_000 }).toBe(2);
+
+  await caretAt(tauriPage, 0);
+  await pressInEditor(tauriPage, "g", "KeyG", 71, { ctrl: true });
   await waitLong(
     tauriPage,
     `!!document.querySelector('.cm-dialog input[name="line"]')`,
@@ -766,10 +783,10 @@ test("remapping an editor key takes effect without a reload", async ({
         (button) => (button.getAttribute('aria-label') ?? '').startsWith('Recording '),
       );
       recording.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'K',
-        code: 'KeyK',
-        keyCode: 75,
-        which: 75,
+        key: 'E',
+        code: 'KeyE',
+        keyCode: 69,
+        which: 69,
         ctrlKey: !apple,
         metaKey: apple,
         shiftKey: true,
@@ -781,14 +798,14 @@ test("remapping an editor key takes effect without a reload", async ({
   );
   await waitLong(
     tauriPage,
-    `JSON.parse(localStorage.getItem("oleafly.editorKeymap") ?? "{}").deleteLine === "Mod-Shift-k"`,
+    `JSON.parse(localStorage.getItem("oleafly.editorKeymap") ?? "{}").deleteLine === "Mod-Shift-e"`,
     10_000,
   );
   await closeSettings(tauriPage);
 
   await replaceEditorSource(tauriPage, "alpha\nbeta\n");
   await caretAt(tauriPage, 0);
-  await pressInEditor(tauriPage, "K", "KeyK", 75, { mod: true, shift: true });
+  await pressInEditor(tauriPage, "E", "KeyE", 69, { mod: true, shift: true });
   await expect
     .poll(async () => await editorSource(tauriPage), { timeout: 10_000 })
     .toBe("beta\n");

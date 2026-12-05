@@ -849,7 +849,7 @@ The the Qwertzuiopz.
     const name = `E2E ${entry.format} Visual Proofreading ${RUN}`;
     await createProjectForFormat(tauriPage, entry.format, name);
     await replaceEditorSource(tauriPage, entry.source);
-    await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+    await tauriPage.click('[data-testid="editor-mode-visual"]');
     await expect(tauriPage.getByText("Visual proof")).toBeVisible({
       timeout: 20_000,
     });
@@ -871,7 +871,7 @@ The the Qwertzuiopz.
       ).first(),
     ).toBeVisible({ timeout: 20_000 });
     await expectDesktopShellAnchored(tauriPage);
-    await tauriPage.click('[aria-label="Switch to source view"]');
+    await tauriPage.click('[data-testid="editor-mode-code"]');
     await expect(tauriPage.locator(".cm-content")).toBeVisible({
       timeout: 10_000,
     });

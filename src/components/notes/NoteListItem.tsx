@@ -118,7 +118,7 @@ export function NoteRowMenu({
             size="icon"
             aria-label={label}
             data-testid={testId}
-            className="mt-1 size-7 shrink-0 text-muted-foreground opacity-0 transition-opacity hover:bg-background/60 focus-visible:bg-background/60 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100 motion-reduce:transition-none [@media(pointer:coarse)]:opacity-100"
+            className="mt-1 size-7 shrink-0 text-muted-foreground opacity-0 transition-opacity hover:bg-background/60 focus-visible:bg-focus focus-visible:text-focus-foreground group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100 motion-reduce:transition-none [@media(pointer:coarse)]:opacity-100"
           >
             <MoreHorizontal aria-hidden />
           </Button>
@@ -151,7 +151,7 @@ export function NoteSectionToggle({
       aria-expanded={open}
       {...button}
       className={cn(
-        "flex items-center gap-1 rounded-md font-medium transition-colors hover:bg-accent focus-visible:bg-accent motion-reduce:transition-none",
+        "flex items-center gap-1 rounded-md font-medium transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none",
         panel ? "h-8 w-full px-2 text-left text-sm text-foreground" : "h-7 px-1.5 text-xs text-muted-foreground hover:text-foreground",
         className,
       )}

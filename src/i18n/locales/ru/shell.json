@@ -464,7 +464,7 @@
     },
     "options": "Параметры компиляции",
     "recompile": "Скомпилировать заново",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Остановить компиляцию",
     "syntax": {
       "check": "Проверять синтаксис перед компиляцией",
@@ -553,12 +553,12 @@
     },
     "settings": "Настройки",
     "sidebar": {
-      "hide": "Скрыть боковую панель ({{shortcut}})",
-      "show": "Показать боковую панель ({{shortcut}})"
+      "hide": "Скрыть боковую панель",
+      "show": "Показать боковую панель"
     },
     "terminal": {
-      "hide": "Скрыть терминал ({{shortcut}})",
-      "show": "Показать терминал ({{shortcut}})"
+      "hide": "Скрыть терминал",
+      "show": "Показать терминал"
     }
   },
   "enginePicker": {
@@ -753,7 +753,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Пробел",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Щелчок"
   },
   "mcpActivity": {
     "clearLog": "Очистить журнал",
@@ -901,7 +916,6 @@
     "research": "Исследовательская область",
     "search": "Поиск по проекту",
     "sourceControl": "Контроль версий",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Заметки",
     "more": "Другие представления"
   },
@@ -1899,5 +1913,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Боковая панель",
+    "editor": "Редактор",
+    "preview": "Просмотр PDF",
+    "terminal": "Терминал",
+    "assistant": "ИИ-ассистент",
+    "notifications": "Уведомления"
   }
 }

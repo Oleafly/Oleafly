@@ -2589,6 +2589,14 @@
         "description": "Vis den åbne eller valgte fil i Finder, Stifinder eller din filhåndtering.",
         "label": "Vis i filhåndteringen"
       },
+      "focusNextPart": {
+        "label": "Flyt fokus til næste område",
+        "description": "Flyt tastaturfokus til næste område i vinduet: sidepanelet, editoren, PDF'en, assistenten eller terminalen. Virker også inde fra terminalen."
+      },
+      "focusPreviousPart": {
+        "label": "Flyt fokus til forrige område",
+        "description": "Flyt tastaturfokus til forrige område i vinduet."
+      },
       "notesQuickSwitcher": {
         "description": "Find en note ud fra navnet, og åbn den.",
         "label": "Noter: gå til note"
@@ -2656,7 +2664,9 @@
       "prompt": "Tryk på den nye tastekombination",
       "recordAriaLabel": "Optager {{action}}. Tryk på en genvej.",
       "recording": "Optager",
-      "resetAriaLabel": "Nulstil {{action}}"
+      "resetAriaLabel": "Nulstil {{action}}",
+      "recorded": "{{action}}: nu {{shortcut}}",
+      "resetDone": "{{action}}: tilbage til {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2699,7 +2709,61 @@
         "noteRedo": "Gentag",
         "noteInsertMenu": "Åbn indsætningsmenuen i starten af en linje",
         "noteLinkMenu": "Link til en note",
-        "noteTag": "Tilføj et tag"
+        "noteTag": "Tilføj et tag",
+        "typstContinueList": "Fortsæt listen med et nyt punkt",
+        "typstItemNewLine": "Start en ny linje i listepunktet",
+        "typstRemoveMarker": "Fjern punkttegnet før markøren",
+        "typstIndentItem": "Ryk listepunktet et niveau ind",
+        "typstOutdentItem": "Ryk listepunktet et niveau op",
+        "typstMathPair": "Luk $-matematik automatisk, mellemrum gør det til matematik på egen linje",
+        "typstWrapSelection": "Omgiv markeringen med fed, fremhævet, rå tekst eller matematik",
+        "formatTypstDocument": "Formater Typst-dokumentet",
+        "cut": "Klip",
+        "copy": "Kopier",
+        "paste": "Sæt ind",
+        "selectAll": "Vælg alt",
+        "addComment": "Tilføj en kommentar",
+        "findNext": "Find næste",
+        "findPrevious": "Find forrige",
+        "moveLineUp": "Flyt linjen op",
+        "moveLineDown": "Flyt linjen ned",
+        "copyLineUp": "Kopier linjen op",
+        "copyLineDown": "Kopier linjen ned",
+        "selectAllMatches": "Marker alle forekomster af markeringen",
+        "insertBlankLine": "Indsæt en linje nedenunder",
+        "selectLine": "Marker linjen",
+        "indentLess": "Ryk linjen ud",
+        "indentMore": "Ryk linjen ind",
+        "reindentSelection": "Ret indrykningen af de markerede linjer",
+        "jumpToMatchingBracket": "Gå til den tilhørende parentes",
+        "toggleBlockComment": "Slå blokkommentar til eller fra",
+        "toggleTabFocusMode": "Lad Tab flytte fokus ud af editoren",
+        "foldRegion": "Fold sammen",
+        "unfoldRegion": "Fold ud",
+        "foldAll": "Fold alt sammen",
+        "unfoldAll": "Fold alt ud",
+        "undoSelection": "Fortryd den seneste markørbevægelse",
+        "redoSelection": "Gentag den seneste markørbevægelse",
+        "nextDiagnostic": "Gå til næste problem",
+        "previousDiagnostic": "Gå til forrige problem",
+        "closeEnvironment": "Luk det åbne LaTeX-miljø",
+        "surroundEnvironment": "Omslut markeringen med et miljø",
+        "latexContinueItem": "Fortsæt listen eller luk miljøet",
+        "latexPlainNewline": "Ny linje uden listepunkt",
+        "latexRemoveItem": "Fjern punkttegnet eller det tomme matematikpar",
+        "saveAndFormatTypst": "Gem og formater Typst-dokumentet",
+        "pdfFind": "Søg i PDF'en",
+        "pdfRotate": "Roter siderne",
+        "expandSelection": "Udvid markeringen",
+        "changeAllOccurrences": "Ændr alle forekomster",
+        "findWithSelection": "Find den markerede tekst",
+        "findSelectionNext": "Find næste træf for markeringen",
+        "findSelectionPrevious": "Find forrige træf for markeringen",
+        "openReplace": "Find og erstat, med erstatningsfeltet åbent",
+        "wordPartLeft": "Gå til forrige orddel",
+        "wordPartRight": "Gå til næste orddel",
+        "toggleWordWrap": "Slå linjeombrydning til eller fra",
+        "saveFile": "Gem filen"
       },
       "managed": "Styres af editoren"
     },
@@ -2752,7 +2816,8 @@
         "toggleComment": "Slå kommentar til eller fra",
         "uppercase": "Store bogstaver"
       },
-      "unbound": "Ikke angivet"
+      "unbound": "Ikke angivet",
+      "cleared": "{{action}}: nu uden genvej"
     },
     "quickCapture": {
       "label": "Hurtig notering fra alle apps",

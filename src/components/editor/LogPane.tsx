@@ -269,7 +269,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
           aria-expanded={collapsible ? expanded : undefined}
           disabled={!collapsible}
           onClick={() => setExpanded((value) => !value)}
-          className="flex min-w-0 flex-1 items-start gap-2 rounded px-1 text-left disabled:cursor-default focus-visible:bg-accent/60"
+          className="flex min-w-0 flex-1 items-start gap-2 rounded px-1 text-left disabled:cursor-default focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {collapsible &&
             (expanded ? (
@@ -303,7 +303,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
             type="button"
             aria-label={t(($) => $.editor.log.copyError)}
             onClick={() => void copyError()}
-            className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+            className="flex shrink-0 items-center rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
           </button>
@@ -314,7 +314,7 @@ function ErrorCard({ err, log }: Readonly<{ err: CompileError; log: string }>) {
               type="button"
               aria-label={t(($) => $.editor.log.goToLocation)}
               onClick={() => void openErrorLocation()}
-              className="flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+              className="flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               {t(($) => $.editor.log.open)}
               <ArrowUpRight className="size-3" />
@@ -380,7 +380,7 @@ const DiagnosticCard = memo(function DiagnosticCard({ d }: Readonly<{ d: LogDiag
                 type="button"
                 data-tooltip={t(($) => $.editor.log.goToLocation)}
                 onClick={() => void openLocation(d.file, d.line as number)}
-                className="mt-0.5 flex items-center gap-0.5 rounded font-mono text-[0.65625rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-accent/60"
+                className="mt-0.5 flex items-center gap-0.5 rounded font-mono text-[0.65625rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 {displayText(location)}
                 <ArrowUpRight className="size-3" />
@@ -526,7 +526,7 @@ function RawLogSection({
             aria-label={t(($) => $.editor.log.clearAria)}
             disabled={clearDisabled}
             onClick={onClear}
-            className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground disabled:cursor-default disabled:opacity-50"
+            className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground disabled:cursor-default disabled:opacity-50"
           >
             <Eraser className="size-3" />
             {t(($) => $.editor.log.clear)}

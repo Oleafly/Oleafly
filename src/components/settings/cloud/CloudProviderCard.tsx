@@ -94,7 +94,7 @@ function ProviderOption({
       aria-describedby={`${id}-hint`}
       disabled={!provider.available || connectBusy}
       onClick={() => onChoose(provider)}
-      className="flex min-w-0 flex-col items-start gap-2.5 rounded-lg border bg-background p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent focus-visible:border-primary focus-visible:bg-accent disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-background"
+      className="flex min-w-0 flex-col items-start gap-2.5 rounded-lg border bg-background p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent focus-visible:border-primary focus-visible:bg-focus focus-visible:text-focus-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:bg-background"
     >
       <CloudProviderLogo kind={provider.kind} size="sm" />
       <span className="min-w-0">
@@ -354,7 +354,7 @@ function AdvancedSection({
             data-testid="cloud-disconnect"
             disabled={disconnecting}
             onClick={onDisconnect}
-            className="shrink-0 hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive"
+            className="shrink-0 hover:bg-destructive/10 hover:text-destructive focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             {disconnecting ? <Spinner /> : <Unplug aria-hidden className="size-3.5" />}
             {t(($) => $.cloud.disconnect)}

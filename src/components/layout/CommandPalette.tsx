@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   commandGroup,
   commandHint,
+  commandKeys,
   commandKeywords,
   commandLabel,
   commandsFor,
@@ -19,6 +20,8 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { useModalLayer } from "@/components/ui/use-modal-accessibility";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
+import { MenuKeys } from "@/components/ui/kbd";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 
 export function CommandPalette() {
   const open = useSettingsStore((s) => s.paletteOpen);
@@ -160,6 +163,7 @@ export function CommandPalette() {
               icon={c.icon?.(ctx)}
               label={commandLabel(c, ctx)}
               hint={commandHint(c, ctx)}
+              keys={commandKeys(c, ctx)}
               searchValue={`${commandLabel(c, ctx)} ${commandKeywords(c, ctx)} ${commandAliasSearchText(c.slash)}`}
               onSelect={run(() => c.run(ctx))}
             />
@@ -174,12 +178,14 @@ function PaletteItem({
   icon,
   label,
   hint,
+  keys,
   searchValue,
   onSelect,
 }: Readonly<{
   icon: ReactNode;
   label: string;
   hint?: string;
+  keys?: string;
   searchValue: string;
   onSelect: () => void;
 }>) {
@@ -187,12 +193,15 @@ function PaletteItem({
     <Command.Item
       value={searchValue}
       onSelect={onSelect}
+      aria-keyshortcuts={ariaKeyShortcuts(keys)}
       className={COMMAND_ITEM}
     >
       <span className="text-muted-foreground">{icon}</span>
       <span>{label}</span>
-      {hint && (
-        <span className="ml-auto text-xs text-muted-foreground">{hint}</span>
+      {keys ? (
+        <MenuKeys keys={keys} />
+      ) : (
+        hint && <span className="ml-auto text-xs text-muted-foreground">{hint}</span>
       )}
     </Command.Item>
   );

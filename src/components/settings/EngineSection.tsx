@@ -168,7 +168,7 @@ function typstSourceLabel(source: TypstSource): string {
 }
 
 const ROW_BUTTON =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent focus-visible:bg-accent disabled:opacity-50";
+  "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
 
 function TypstVersionRow({
   entry,

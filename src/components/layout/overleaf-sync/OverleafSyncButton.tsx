@@ -299,7 +299,7 @@ function TokenDialog({
           onClick={() => {
             openExternal(overleafTokenPage(server)).catch((error) => void logError("open overleaf settings", error));
           }}
-          className="inline-flex w-fit items-center gap-1 rounded px-1 text-sm font-medium text-primary hover:bg-accent focus-visible:bg-accent"
+          className="inline-flex w-fit items-center gap-1 rounded px-1 text-sm font-medium text-primary hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {t(($) => $.shell.overleafSync.token.openSettings)}
           <ExternalLink aria-hidden className="size-3.5" />
@@ -396,10 +396,10 @@ function ConflictDialog({
           ))}
         </ul>
         <div className="flex gap-2 text-xs">
-          <button type="button" onClick={() => pickAll("local")} className="rounded px-1 font-medium hover:bg-accent focus-visible:bg-accent">
+          <button type="button" onClick={() => pickAll("local")} className="rounded px-1 font-medium hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground">
             {t(($) => $.shell.overleafSync.conflicts.allMine)}
           </button>
-          <button type="button" onClick={() => pickAll("remote")} className="rounded px-1 font-medium hover:bg-accent focus-visible:bg-accent">
+          <button type="button" onClick={() => pickAll("remote")} className="rounded px-1 font-medium hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground">
             {t(($) => $.shell.overleafSync.conflicts.allTheirs)}
           </button>
         </div>
@@ -439,7 +439,7 @@ function SidePicker({ value, onChange }: Readonly<{ value: SyncSide | undefined;
           aria-pressed={value === side}
           onClick={() => onChange(side)}
           className={cn(
-            "rounded px-2 py-0.5 text-xs text-muted-foreground transition-colors focus-visible:bg-accent/60",
+            "rounded px-2 py-0.5 text-xs text-muted-foreground transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground",
             value === side ? "bg-accent text-foreground" : "hover:text-foreground",
           )}
         >

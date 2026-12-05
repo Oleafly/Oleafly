@@ -11,7 +11,8 @@ import type { ProjectInfo } from "@oleafly/backend-port";
 import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
 import { useFilesStore } from "@/store/files";
 import { useProjectColorsStore } from "@/store/project-colors";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutStore, bindingKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyTokens } from "@/lib/keyboard";
 import { NotesLibrary } from "./NotesLibrary";
 import { NOTE_COLOR_HEX } from "./note-icons";
 import { NotesDataProvider, type NotesData } from "./notes-data";
@@ -611,10 +612,10 @@ describe("NotesLibrary header", () => {
     renderLibrary();
     const button = screen.getByRole("button", { name: copy.search });
     fireEvent.mouseEnter(button.parentElement as HTMLElement);
-    const keys = shortcutLabel(useShortcutStore.getState().bindings.notesSearch);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      enShell.rail.withShortcut.replace("{{label}}", copy.search).replace("{{shortcut}}", keys),
-    );
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent(copy.search);
+    expect(tooltip).toHaveTextContent(keyTokens(bindingKey(useShortcutStore.getState().bindings.notesSearch)).join(""));
+    expect(button).toHaveAttribute("aria-keyshortcuts", ariaKeyShortcuts(bindingKey(useShortcutStore.getState().bindings.notesSearch)));
   });
 
   it("folds the brand away into a focused search field from the Search button", async () => {
@@ -625,7 +626,7 @@ describe("NotesLibrary header", () => {
     expect(screen.queryByRole("button", { name: enShell.home.ariaLabel })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: copy.search })).not.toBeInTheDocument();
     expect(header(container)).toContainElement(search);
-    expect(within(header(container)).getByText(enShell.keys.esc).tagName).toBe("KBD");
+    expect(within(header(container)).getByText(enShell.keys.escape).tagName).toBe("KBD");
     const newNote = screen.getByRole("button", { name: copy.newNote });
     expect(search.compareDocumentPosition(newNote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

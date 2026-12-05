@@ -183,7 +183,7 @@ describe("AddCitationDialog", () => {
   it("closes when the backdrop is used", async () => {
     render(<AddCitationDialog />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: copy.close }));
+    await user.click(screen.getByLabelText(copy.close, { selector: "button[aria-hidden]" }));
     await waitFor(() => expect(useCitationStore.getState().open).toBe(false));
   });
 

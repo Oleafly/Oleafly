@@ -350,8 +350,8 @@ describe("the editor host", () => {
 
   it("adds language extensions only to source files", () => {
     const { extraExtensionsForPath } = mountProps();
-    expect(extraExtensionsForPath(null)).toEqual([]);
-    expect(extraExtensionsForPath("image.png")).toEqual([]);
+    expect(extraExtensionsForPath(null)).toHaveLength(1);
+    expect(extraExtensionsForPath("image.png")).toHaveLength(1);
     const latex = extraExtensionsForPath("main.tex");
     const typst = extraExtensionsForPath("main.typ");
     const markdown = extraExtensionsForPath("notes.md");

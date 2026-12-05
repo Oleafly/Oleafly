@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "新增專案",
-    "search": "搜尋文件（{{shortcut}}）",
+    "search": "搜尋文件",
     "diagramComposer": "圖表編排器",
     "notes": "筆記",
     "tools": "Oleafly 工具",
@@ -75,7 +75,6 @@
       "locationExternal": "外部專案"
     },
     "openFolder": "開啟資料夾",
-    "openFolderShortcut": "開啟資料夾（{{shortcut}}）",
     "createFirstProject": "建立新專案",
     "sortBy": "排序方式",
     "customFilter": "自訂",

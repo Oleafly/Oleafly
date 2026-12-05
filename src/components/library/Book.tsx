@@ -151,7 +151,7 @@ export function Book({
         onMouseLeave={onPreviewCancel}
         onFocus={onPreviewRequest}
         onBlur={onPreviewCancel}
-        className="block w-full cursor-pointer rounded-md border border-transparent text-left focus-visible:border-ring"
+        className="block w-full cursor-pointer rounded-md border border-transparent text-left focus-visible:border-focus"
       >
         <div
           style={{ perspective: "1600px" }}

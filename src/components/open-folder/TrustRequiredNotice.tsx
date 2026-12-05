@@ -77,7 +77,7 @@ export function RestrictedTerminalBadge({
             type="button"
             aria-label={status}
             data-testid="terminal-restricted"
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-transparent text-amber-600 transition-colors hover:bg-accent focus-visible:border-border focus-visible:bg-accent data-[state=open]:bg-accent dark:text-amber-400"
+            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-transparent text-amber-600 transition-colors hover:bg-accent focus-visible:border-border focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent dark:text-amber-400"
           >
             <ShieldAlert aria-hidden className="size-3.5" />
           </button>

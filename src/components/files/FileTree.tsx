@@ -1395,7 +1395,7 @@ function TreeRowIcon({
                 event.stopPropagation();
                 void import("@/lib/compile-preview").then(({ recompileWithPreview }) => recompileWithPreview());
               }}
-              className="flex size-3.5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-foreground focus-visible:bg-sidebar-accent-foreground/10"
+              className="flex size-3.5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-sidebar-accent-foreground/10 hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
             >
               <Play aria-hidden className="size-3 fill-current" />
             </button>
@@ -1528,7 +1528,7 @@ function TreeRowGitMark({ node, git }: Readonly<{ node: TreeNode; git: GitDecora
 
 function treeRowClass(active: boolean, selected: boolean, dropTarget: boolean): string {
   return cn(
-    "group flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent focus-visible:bg-sidebar-accent",
+    "group flex cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
     active && "bg-sidebar-accent",
     selected && !active && "bg-sidebar-accent/60",
     dropTarget && "bg-primary/15",
@@ -1683,7 +1683,7 @@ function TreeRow({
           type="button"
           aria-label={t(($) => $.workspace.files.moreActions, { name: node.name })}
           onClick={openRowMenu}
-          className="flex size-5 shrink-0 items-center justify-center rounded text-transparent hover:bg-sidebar-accent-foreground/10 group-hover:text-inherit group-focus-within:text-inherit focus-visible:text-inherit focus-visible:bg-sidebar-accent-foreground/10"
+          className="flex size-5 shrink-0 items-center justify-center rounded text-transparent hover:bg-sidebar-accent-foreground/10 group-hover:text-inherit group-focus-within:text-inherit focus-visible:text-focus-foreground focus-visible:bg-focus"
         >
           <span aria-hidden className="ofl-row-more-icon" />
         </button>

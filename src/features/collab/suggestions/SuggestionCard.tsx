@@ -272,7 +272,7 @@ export const SuggestionCard = memo(function SuggestionCard({
             data-thread-jump
             onClick={jump}
             onKeyDown={moveFocus}
-            className="block w-full rounded-sm text-left text-xs text-foreground/85 transition-colors hover:text-foreground focus-visible:bg-accent"
+            className="block w-full rounded-sm text-left text-xs text-foreground/85 transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <SuggestedText suggestion={suggestion} replaced={replaced} hue={hue} />
           </button>

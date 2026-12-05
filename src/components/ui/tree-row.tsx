@@ -46,7 +46,7 @@ export function TreeRow({
           aria-expanded={expanded}
           aria-label={toggleLabel}
           onClick={onToggle}
-          className="flex size-3.5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-sidebar-foreground focus-visible:bg-accent/60"
+          className="flex size-3.5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-sidebar-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <ChevronRight aria-hidden className={cn("size-3 transition-transform motion-reduce:transition-none", expanded && "rotate-90")} />
         </button>
@@ -58,7 +58,7 @@ export function TreeRow({
         aria-label={ariaLabel}
         {...(tooltip ? { [DELEGATED_TOOLTIP_ATTRIBUTE]: tooltip } : {})}
         onClick={onSelect}
-        className={cn("min-w-0 flex-1 truncate text-left text-[0.8125rem] leading-5 focus-visible:bg-accent/60", labelClassName)}
+        className={cn("min-w-0 flex-1 truncate text-left text-[0.8125rem] leading-5 focus-visible:bg-focus focus-visible:text-focus-foreground", labelClassName)}
       >
         {label}
       </button>

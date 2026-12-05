@@ -2568,6 +2568,14 @@
         "description": "開いているファイルまたは選択したファイルを、Finder、エクスプローラー、またはファイルマネージャーで表示します。",
         "label": "ファイルマネージャーで表示"
       },
+      "focusNextPart": {
+        "label": "次の領域へフォーカスを移動",
+        "description": "キーボードフォーカスをウィンドウの次の領域（サイドバー、エディタ、PDF、アシスタント、ターミナル）へ移動します。ターミナルの中からでも使えます。"
+      },
+      "focusPreviousPart": {
+        "label": "前の領域へフォーカスを移動",
+        "description": "キーボードフォーカスをウィンドウの前の領域へ移動します。"
+      },
       "notesQuickSwitcher": {
         "description": "名前でノートを探して開きます。",
         "label": "ノート: ノートへ移動"
@@ -2635,7 +2643,9 @@
       "prompt": "新しいキーの組み合わせを押してください",
       "recordAriaLabel": "{{action}} を記録中です。ショートカットを押してください。",
       "recording": "記録中",
-      "resetAriaLabel": "{{action}} をリセット"
+      "resetAriaLabel": "{{action}} をリセット",
+      "recorded": "{{action}} のショートカットを {{shortcut}} に設定しました",
+      "resetDone": "{{action}} のショートカットを {{shortcut}} に戻しました"
     },
     "builtIn": {
       "labels": {
@@ -2678,7 +2688,61 @@
         "noteRedo": "やり直す",
         "noteInsertMenu": "行頭で挿入メニューを開く",
         "noteLinkMenu": "ノートにリンク",
-        "noteTag": "タグを追加"
+        "noteTag": "タグを追加",
+        "typstContinueList": "新しい項目でリストを続ける",
+        "typstItemNewLine": "リスト項目内で改行する",
+        "typstRemoveMarker": "カーソルの前のリスト記号を削除",
+        "typstIndentItem": "リスト項目を 1 段深くする",
+        "typstOutdentItem": "リスト項目を 1 段上げる",
+        "typstMathPair": "$ の数式を自動で閉じ、Space でディスプレイ数式に切り替え",
+        "typstWrapSelection": "選択範囲を太字、強調、コード、数式で囲む",
+        "formatTypstDocument": "Typst の文書を整形",
+        "cut": "カット",
+        "copy": "コピー",
+        "paste": "ペースト",
+        "selectAll": "すべてを選択",
+        "addComment": "コメントを追加",
+        "findNext": "次を検索",
+        "findPrevious": "前を検索",
+        "moveLineUp": "行を上へ移動",
+        "moveLineDown": "行を下へ移動",
+        "copyLineUp": "行を上へコピー",
+        "copyLineDown": "行を下へコピー",
+        "selectAllMatches": "選択範囲と一致する箇所をすべて選択",
+        "insertBlankLine": "下に行を挿入",
+        "selectLine": "行を選択",
+        "indentLess": "行のインデントを減らす",
+        "indentMore": "行のインデントを増やす",
+        "reindentSelection": "選択した行のインデントを整える",
+        "jumpToMatchingBracket": "対応する括弧へ移動",
+        "toggleBlockComment": "ブロックコメントを切り替え",
+        "toggleTabFocusMode": "Tab でエディタの外にフォーカスを移動",
+        "foldRegion": "折りたたむ",
+        "unfoldRegion": "展開する",
+        "foldAll": "すべて折りたたむ",
+        "unfoldAll": "すべて展開する",
+        "undoSelection": "直前のカーソル操作を元に戻す",
+        "redoSelection": "直前のカーソル操作をやり直す",
+        "nextDiagnostic": "次の問題へ移動",
+        "previousDiagnostic": "前の問題へ移動",
+        "closeEnvironment": "開いている LaTeX 環境を閉じる",
+        "surroundEnvironment": "選択範囲を環境で囲む",
+        "latexContinueItem": "リストを続ける、または環境を閉じる",
+        "latexPlainNewline": "リスト項目を追加せずに改行",
+        "latexRemoveItem": "リスト記号、または空の数式のペアを削除",
+        "saveAndFormatTypst": "Typst の文書を保存して整形",
+        "pdfFind": "PDF 内を検索",
+        "pdfRotate": "ページを回転",
+        "expandSelection": "選択範囲を拡張",
+        "changeAllOccurrences": "一致箇所をすべて変更",
+        "findWithSelection": "選択したテキストを検索",
+        "findSelectionNext": "選択範囲の次の一致を検索",
+        "findSelectionPrevious": "選択範囲の前の一致を検索",
+        "openReplace": "置換欄を開いた状態で検索と置換",
+        "wordPartLeft": "単語内の前の区切りへ移動",
+        "wordPartRight": "単語内の次の区切りへ移動",
+        "toggleWordWrap": "行の折り返しを切り替え",
+        "saveFile": "ファイルを保存"
       },
       "managed": "エディタが管理します"
     },
@@ -2731,7 +2795,8 @@
         "toggleComment": "コメントを切り替え",
         "uppercase": "大文字にする"
       },
-      "unbound": "未設定"
+      "unbound": "未設定",
+      "cleared": "{{action}} のキーの割り当てを外しました"
     },
     "quickCapture": {
       "label": "どこからでもクイックメモ",

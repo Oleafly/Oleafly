@@ -70,7 +70,7 @@ export function CollapsibleSection({
           aria-controls={contentId}
           onClick={toggle}
           className={cn(
-            "flex min-w-0 flex-1 items-center rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-accent/60",
+            "flex min-w-0 flex-1 items-center rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground",
             group ? "gap-1.5" : "gap-2",
           )}
         >

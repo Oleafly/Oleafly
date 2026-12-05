@@ -62,7 +62,7 @@ export function SearchField({
               onChange("");
               ref.current?.focus();
             }}
-            className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <X aria-hidden className="size-3" />
           </button>

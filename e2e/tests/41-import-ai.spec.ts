@@ -142,7 +142,7 @@ IMAGEANCHOR
   server.setReply(
     "\\begin{equation}\\mathrm{VISUALVISIONSEMANTIC}=x+1\\end{equation}",
   );
-  await tauriPage.click('[aria-label="Switch to WYSIWYG view"]');
+  await tauriPage.click('[data-testid="editor-mode-visual"]');
   await expect(tauriPage.locator(".cm-content .ofl-visual-end-document")).toBeVisible({ timeout: 10_000 });
   await setEditorCaretAfter(tauriPage, "IMAGEANCHOR");
   await tauriPage.evaluate(
@@ -180,7 +180,7 @@ IMAGEANCHOR
     })()`,
   );
   await waitEditorContains(tauriPage, "VISUALVISIONSEMANTIC", 60_000);
-  await tauriPage.click('[aria-label="Switch to source view"]');
+  await tauriPage.click('[data-testid="editor-mode-code"]');
   const visualProbe = await compileAndProbe(tauriPage);
   expect(visualProbe.text).toContain("VISUALVISIONSEMANTIC");
 });

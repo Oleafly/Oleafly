@@ -28,7 +28,7 @@ export interface ThreadMenu {
 
 export const MENU_BUTTON = "shrink-0 text-muted-foreground hover:text-foreground";
 
-export const HEADER_BUTTON = "size-6 hover:bg-foreground/10 focus-visible:bg-foreground/10 data-[state=open]:bg-foreground/10";
+export const HEADER_BUTTON = "size-6 hover:bg-foreground/10 focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-foreground/10";
 
 const DESTRUCTIVE_ITEM = "text-destructive focus:text-destructive [&_svg]:text-destructive";
 

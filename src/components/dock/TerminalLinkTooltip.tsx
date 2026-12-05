@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
-import { cn, modKey } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { modifierKeyText } from "@/lib/keyboard";
 import type { TerminalLinkHover } from "./terminal-link-provider";
 
 export interface TerminalLinkTip extends TerminalLinkHover {
@@ -29,8 +30,8 @@ export function TerminalLinkTooltip({ tip }: Readonly<{ tip: TerminalLinkTip }>)
 
   const hint =
     tip.kind === "url"
-      ? t(($) => $.workspace.terminal.links.openUrl, { modifier: modKey })
-      : t(($) => $.workspace.terminal.links.openFile, { modifier: modKey });
+      ? t(($) => $.workspace.terminal.links.openUrl, { modifier: modifierKeyText() })
+      : t(($) => $.workspace.terminal.links.openFile, { modifier: modifierKeyText() });
 
   return createPortal(
     <span

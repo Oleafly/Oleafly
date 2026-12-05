@@ -20,7 +20,8 @@ import { logError } from "@/lib/log";
 import { notifyError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useNoteTabsStore } from "@/store/note-tabs";
-import { matchesShortcut, shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyText } from "@/lib/keyboard";
 import { NoteAssistant, type NoteAssistantHandle, type NoteEditorBridge } from "./NoteAssistant";
 import { NoteBacklinks } from "./NoteBacklinks";
 import { NoteBlockHandle } from "./NoteBlockHandle";
@@ -392,7 +393,7 @@ function NoteEditor({
   const [canUndo, setCanUndo] = useState(false);
   const [bubble, setBubble] = useState<BubbleAnchor | null>(null);
   const bubbleHeldRef = useRef(false);
-  const askKeys = useShortcutStore((state) => shortcutLabel(state.bindings.notesAskAgent));
+  const askKey = useShortcutKey("notesAskAgent");
   const width = useNoteWidth();
   const editingTitle = useRef(false);
   const savedDocRef = useRef<ProseMirrorNode | null>(editor.state.doc);
@@ -1064,8 +1065,8 @@ function NoteEditor({
                 }
                 triggerClassName={
                   facts.icon
-                    ? "-ml-1 mb-3 size-auto rounded-xl p-1 transition-colors hover:bg-accent focus-visible:bg-accent [&_svg]:size-7"
-                    : "-ml-1.5 mb-2 h-7 w-auto rounded-md px-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:opacity-100 group-hover/header:opacity-100 data-[state=open]:opacity-100"
+                    ? "-ml-1 mb-3 size-auto rounded-xl p-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground [&_svg]:size-7"
+                    : "-ml-1.5 mb-2 h-7 w-auto rounded-md px-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:opacity-100 group-hover/header:opacity-100 data-[state=open]:opacity-100"
                 }
               />
             )}
@@ -1166,12 +1167,12 @@ function NoteEditor({
             <Button
               variant="ghost"
               size="xs"
-              aria-keyshortcuts={askKeys}
+              aria-keyshortcuts={ariaKeyShortcuts(askKey)}
               onClick={() => assistantRef.current?.quote(selectedText(editor, wholeNote))}
             >
               {t(($) => $.notes.document.askAgent)}
               <span aria-hidden className="text-muted-foreground">
-                {askKeys}
+                {keyText(askKey)}
               </span>
             </Button>
             {onSendToPaper && (
