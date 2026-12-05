@@ -412,7 +412,7 @@ pub async fn acp_check_agent(
     path: Option<String>,
 ) -> Result<AgentCheck, String> {
     let owner = caller_label(&webview)?;
-    super::setup::require_main_window(owner.as_str())?;
+    super::setup::require_project_window(owner.as_str())?;
     runtime
         .agent_definition(&agent_id)
         .map_err(|_| String::from(super::setup::program_error("unknown_agent")))?;
@@ -429,7 +429,7 @@ pub async fn acp_pick_agent_program(
     agent_id: String,
 ) -> Result<Option<String>, String> {
     let owner = caller_label(&webview)?;
-    super::setup::require_main_window(owner.as_str())?;
+    super::setup::require_project_window(owner.as_str())?;
     let definition = runtime
         .agent_definition(&agent_id)
         .map_err(|_| String::from(super::setup::program_error("unknown_agent")))?;
@@ -459,7 +459,7 @@ pub async fn acp_set_agent_program(
     path: Option<String>,
 ) -> Result<AgentStatus, String> {
     let owner = caller_label(&webview)?;
-    super::setup::require_main_window(owner.as_str())?;
+    super::setup::require_project_window(owner.as_str())?;
     let definition = runtime
         .agent_definition(&agent_id)
         .map_err(|_| String::from(super::setup::program_error("unknown_agent")))?;
@@ -543,7 +543,7 @@ pub async fn acp_set_preferences(
     runtime: State<'_, Arc<AcpRuntime>>,
     prefs: AcpPreferences,
 ) -> Result<AcpPreferences, String> {
-    super::setup::require_main_window(caller_label(&webview)?.as_str())?;
+    super::setup::require_project_window(caller_label(&webview)?.as_str())?;
     runtime.inner().clone().set_preferences(prefs).await
 }
 
@@ -563,7 +563,7 @@ pub async fn acp_set_agent_preferences(
     agent_id: String,
     prefs: AgentPreferences,
 ) -> Result<AgentPreferences, String> {
-    super::setup::require_main_window(caller_label(&webview)?.as_str())?;
+    super::setup::require_project_window(caller_label(&webview)?.as_str())?;
     runtime
         .inner()
         .clone()
@@ -579,7 +579,7 @@ pub async fn acp_set_agent_preference(
     slot: String,
     value: serde_json::Value,
 ) -> Result<AgentPreferences, String> {
-    super::setup::require_main_window(caller_label(&webview)?.as_str())?;
+    super::setup::require_project_window(caller_label(&webview)?.as_str())?;
     runtime
         .inner()
         .clone()

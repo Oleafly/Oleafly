@@ -8,6 +8,7 @@
     "folder_unavailable": "Não foi possível reservar uma nova pasta de projeto.",
     "not_found": "Este projeto não está mais na sua biblioteca.",
     "not_recyclable": "Não é possível mover este projeto para a Lixeira.",
+    "open_in_another_window": "Este projeto está aberto em outra janela do Oleafly. Feche-o lá primeiro e tente de novo.",
     "linked_missing": "O Oleafly não encontra a pasta {{folder}}. Ela pode ter sido movida ou excluída, ou está em uma unidade que não está conectada.",
     "linked_replaced": "A pasta {{folder}} não é a mesma que o Oleafly abriu antes. Abra-a novamente para continuar.",
     "linked_permission_denied": "O Oleafly não tem permissão para abrir a pasta {{folder}}.",
@@ -350,7 +351,7 @@
       "unknown_agent": "O Oleafly não conhece este agente.",
       "declined": "O programa não foi alterado.",
       "check_running": "Já há um teste deste agente em andamento.",
-      "main_window": "Altere os programas dos agentes pela janela principal."
+      "main_window": "Altere os programas dos agentes por uma janela de projeto."
     },
     "start": {
       "cancelled": "A inicialização foi cancelada.",
@@ -609,7 +610,7 @@
     "pdf_too_large": "Este PDF passa do limite de 256 MB do Mathpix.",
     "timed_out": "O Mathpix não terminou este PDF em 30 minutos. Tente com menos páginas.",
     "cancelled": "A conversão do Mathpix foi interrompida.",
-    "wrong_window": "O Mathpix só pode ser usado na janela principal do Oleafly.",
+    "wrong_window": "O Mathpix só pode ser usado em uma janela de projeto.",
     "pdf_too_large_ipc": "Este computador pode enviar PDFs de até 16 MB ao Mathpix. Divida o PDF e tente de novo."
   },
   "mcp": {
@@ -629,7 +630,7 @@
     "not_bounded": "O Cua Driver não iniciou com os limites do Oleafly, então o Oleafly o parou.",
     "needs_permissions": "O Cua Driver está aguardando as permissões do macOS. Ligue Acessibilidade e Gravação de Tela para o CuaDriver em Ajustes do Sistema e tente de novo.",
     "task_unattended": "Tarefas que rodam em um horário agendado ou depois que o Oleafly fecha não podem usar aplicativos de desktop.",
-    "main_window": "Altere Computer Use na janela principal."
+    "main_window": "Altere Computer Use em uma janela de projeto."
   },
   "notes": {
     "typst_empty": "Este bloco Typst está vazio.",

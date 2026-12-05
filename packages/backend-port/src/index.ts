@@ -40,6 +40,7 @@ export interface InitialState {
     config: AppConfig | null;
     projects: ProjectInfo[];
     pending_open?: PendingOpenRequest[];
+    run?: string;
 }
 export type OpenRequestSource = "launch" | "forwarded" | "os" | "picker" | "test";
 export interface PendingOpenRequest {
@@ -1276,6 +1277,7 @@ export type CollabErrorCode =
     | "overleaf_linked"
     | "collab_shared"
     | "live_elsewhere"
+    | "other_project_live"
     | "access_ended"
     | "failed"
     | "overleaf_unsent"

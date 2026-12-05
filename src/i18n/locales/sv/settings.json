@@ -2557,6 +2557,10 @@
         "label": "Öppna mapp",
         "description": "Öppna en mapp från datorn som ett projekt."
       },
+      "newWindow": {
+        "label": "Nytt fönster",
+        "description": "Öppna ett fönster till med biblioteket."
+      },
       "toggleZenMode": {
         "description": "Dölj allt utom din text, eller visa allt igen.",
         "label": "Växla Zen-läge"

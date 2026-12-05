@@ -48,7 +48,7 @@ impl Default for Config {
             timeouts: Timeouts::default(),
             ports: Arc::new(session::reserve_ports),
             idle: Duration::from_secs(10 * 60),
-            max_sessions: 3,
+            max_sessions: 8,
             max_starts: 3,
             start_window: Duration::from_secs(120),
         }

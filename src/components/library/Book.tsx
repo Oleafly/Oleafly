@@ -82,6 +82,7 @@ export function Book({
   variant = "book",
   width = 150,
   onClick,
+  onAuxClick,
   openLabel,
   starred,
   onStarToggle,
@@ -104,6 +105,7 @@ export function Book({
   variant?: Variant;
   width?: number;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onAuxClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   openLabel?: string;
   starred?: boolean;
   onStarToggle?: () => void;
@@ -147,6 +149,7 @@ export function Book({
         aria-label={openLabel ?? t(($) => $.library.projects.open, { name: title })}
         aria-pressed={pressed}
         onClick={onClick}
+        onAuxClick={onAuxClick}
         onMouseEnter={onPreviewRequest}
         onMouseLeave={onPreviewCancel}
         onFocus={onPreviewRequest}

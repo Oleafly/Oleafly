@@ -38,6 +38,9 @@ import { primeResearchTasksFlag, useResearchTasksFlagStore } from "@/store/resea
 import { useCompileStore } from "@/store/compile";
 import { supportsFigureTools } from "@/lib/document-engine";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
+import { logError } from "@/lib/log";
+import { onLeadWindowChange } from "@/lib/lead-window";
+import { currentWindowLabel } from "@/lib/window-events";
 import { appNoteMcpDeps, createNoteMcpTools, NOTE_MCP_MUTATING_TOOLS } from "@/components/notes/note-mcp-tools";
 
 export type McpContent =
@@ -1004,6 +1007,27 @@ async function initializeMcpBridge(): Promise<void> {
   }
 }
 
+async function followMcpHost(host: boolean): Promise<void> {
+  if (host) {
+    rendererRuntime.superseded = false;
+    rendererRuntime.startupReady ??= initializeMcpBridge().catch((error) => {
+      rendererRuntime.startupReady = null;
+      throw error;
+    });
+    await rendererRuntime.startupReady;
+    return;
+  }
+  rendererRuntime.startupReady = null;
+  await disconnectRendererSession().catch(() => {});
+  revokeMcpBridgeCalls();
+}
+
+function startLeadMcpBridge(): () => void {
+  return onLeadWindowChange((lead) => {
+    void followMcpHost(lead).catch((error: unknown) => logError("hand the MCP server to this window", error));
+  });
+}
+
 export async function startMcpBridge(): Promise<() => void> {
   if (E2E_HOOKS) {
     const w = window as unknown as {
@@ -1025,6 +1049,7 @@ export async function startMcpBridge(): Promise<() => void> {
     w.__mcpStopHeartbeat = stopRendererHeartbeat;
   }
 
+  if (currentWindowLabel() !== null) return startLeadMcpBridge();
   rendererRuntime.startupReady ??= initializeMcpBridge().catch((error) => {
     rendererRuntime.startupReady = null;
     throw error;

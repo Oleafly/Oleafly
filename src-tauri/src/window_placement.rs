@@ -12,10 +12,11 @@ const SAVE_DELAY: Duration = Duration::from_millis(750);
 const SIZE_SLACK: f64 = 2.0;
 const MOVE_SLACK: f64 = 1.0;
 const FRAME_SLACK: f64 = 20.0;
+const CASCADE_STEP: f64 = 28.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Placement {
+pub(crate) struct Placement {
     x: f64,
     y: f64,
     width: f64,
@@ -298,6 +299,39 @@ fn place<R: Runtime>(window: &Window<R>, placement: &Placement, positioned: bool
     }
 }
 
+pub(crate) fn sample<R: Runtime>(
+    window: &Window<R>,
+    current: Option<Placement>,
+) -> Option<Placement> {
+    let next = next(current, seen(window)?)?;
+    moved(current, &next).then_some(next)
+}
+
+pub(crate) fn restore<R: Runtime>(window: &Window<R>, saved: Placement) -> Placement {
+    let positioned = !positions_unknown();
+    let areas = work_areas(window);
+    let placement = if positioned {
+        fit(saved, &areas, frame_slack())
+    } else {
+        fit_size(saved, &areas)
+    };
+    place(window, &placement, positioned);
+    placement
+}
+
+pub(crate) fn cascade<R: Runtime>(window: &Window<R>, from: &Window<R>) -> Option<Placement> {
+    let Some(Seen::Normal(origin)) = seen(from) else {
+        return None;
+    };
+    let shifted = Placement {
+        x: origin.x + CASCADE_STEP,
+        y: origin.y + CASCADE_STEP,
+        maximized: false,
+        ..origin
+    };
+    Some(restore(window, shifted))
+}
+
 pub(crate) fn apply<R: Runtime>(window: &Window<R>) {
     let saved = if cfg!(feature = "e2e-testing") {
         None
@@ -311,17 +345,7 @@ pub(crate) fn apply<R: Runtime>(window: &Window<R>) {
         }
     };
     let current = match saved {
-        Some(saved) => {
-            let positioned = !positions_unknown();
-            let areas = work_areas(window);
-            let placement = if positioned {
-                fit(saved, &areas, frame_slack())
-            } else {
-                fit_size(saved, &areas)
-            };
-            place(window, &placement, positioned);
-            Some(placement)
-        }
+        Some(saved) => Some(restore(window, saved)),
         None => {
             let launch = match seen(window) {
                 Some(Seen::Normal(placement)) => Some(Placement {

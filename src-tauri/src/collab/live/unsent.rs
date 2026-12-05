@@ -411,7 +411,7 @@ mod tests {
                     binding.server_url = url;
                     save_binding(paths, PROJECT, &binding).unwrap();
                 }
-                start(&state, host, PROJECT).await.unwrap();
+                start(&state, host, PROJECT, None).await.unwrap();
                 (github, test_server, signed.server_id, later)
             });
             let lab = Lab {
@@ -490,7 +490,7 @@ mod tests {
         fn start_again(&self, host: Arc<dyn LiveHost>) -> Result<(), String> {
             tauri::async_runtime::block_on(async {
                 stop(PROJECT).await;
-                start(&self.state, host, PROJECT).await
+                start(&self.state, host, PROJECT, None).await
             })
             .map(|_| ())
             .map_err(|error| CollabCommandError::from(error).code.to_owned())

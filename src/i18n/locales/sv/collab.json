@@ -224,6 +224,7 @@
     "overleaf_linked": "Det här projektet är länkat till Overleaf. Ta bort länken för att dela det på en Oleafly Server.",
     "collab_shared": "Det här projektet delas på en Oleafly Server. Sluta dela det där för att redigera det live med Overleaf.",
     "live_elsewhere": "Det här projektet är live i ett annat Oleafly-fönster. Avsluta liveredigeringen där och försök sedan igen.",
+    "other_project_live": "Ett annat Oleafly-fönster har redan ett annat projekt live. Stäng det projektet där och välj sedan Synka igen.",
     "access_ended": "Du har inte längre åtkomst till det här projektet, så det kan inte redigeras live. Din kopia finns kvar på den här datorn. Be ägaren att dela det med dig igen.",
     "failed": "Liveredigeringen kunde inte starta på grund av ett fel. Dina ändringar finns kvar på den här datorn. Vänta en stund och välj sedan Synka igen.",
     "overleaf_unsent": "Vissa ändringar har inte nått Overleaf än. Återuppta liveredigeringen för att skicka dem och ta sedan bort länken.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Servern behöver uppdateras",
     "serverChanged": "Ny server på adressen",
     "failed": "Stoppad efter ett fel",
+    "refused": "Kunde inte börja synka",
     "engineSpent": "Omstart krävs"
   },
   "toolbar": {

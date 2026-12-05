@@ -18,7 +18,6 @@ use tauri::{Emitter, Manager};
 
 use crate::proc::NoConsole as _;
 
-const MAIN_WINDOW: &str = "main";
 const CLI_UNAVAILABLE: &str = "The command-line tool isn't available.";
 const BUILD_TIMEOUT_SECONDS: u64 = 300;
 const MAX_LOG_TAIL: usize = 16 * 1024;
@@ -222,7 +221,7 @@ impl ResearchHost for AppResearchHost {
 
     fn attention_changed(&self, summary: &AttentionSummary) {
         if let Some(app) = &self.app {
-            let _ = app.emit_to(MAIN_WINDOW, "research-attention", summary);
+            crate::project_windows::emit_to_all(app, "research-attention", summary);
         }
     }
 

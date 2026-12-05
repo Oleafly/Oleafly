@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { nextTabSeq } from "@/store/tab-order";
 import { readString, writeString } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 export type DiffSide = "working" | "staged" | "disk";
 export type DiffMode = "split" | "unified";
@@ -66,6 +67,8 @@ export const useDiffStore = create<DiffState>((set) => ({
     set({ mode });
   },
 }));
+
+followStorage([MODE_KEY], () => useDiffStore.setState({ mode: loadMode() }));
 
 export function activeDiff(s: DiffState): OpenDiff | null {
   return s.diffs.find((d) => diffKey(d) === s.activeKey) ?? null;

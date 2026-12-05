@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { isAltGraphCharacter, isUnbindableKey, keyText } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 import { isWindows } from "@/lib/utils";
 
 export type ShortcutId =
@@ -18,6 +19,7 @@ export type ShortcutId =
   | "togglePreview"
   | "toggleZenMode"
   | "openFolder"
+  | "newWindow"
   | "openSettings"
   | "zoomIn"
   | "zoomOut"
@@ -150,6 +152,10 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultBinding: { key: "o", mod: true, shift: true },
   },
   {
+    id: "newWindow",
+    defaultBinding: { key: "n", mod: true, shift: true },
+  },
+  {
     id: "openSettings",
     defaultBinding: { key: ",", mod: true },
   },
@@ -201,7 +207,7 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
     defaultBinding: { key: "j", mod: true },
     scope: "notes",
   },
-  platformDefault("notesNewNote", { key: "n", mod: true, alt: true }, { key: "n", mod: true, shift: true }, "notes"),
+  platformDefault("notesNewNote", { key: "n", mod: true, alt: true }, { key: "n", mod: true }, "notes"),
   platformDefault("notesSearch", { key: "f", mod: true, alt: true }, { key: "a", mod: true, shift: true }, "notes"),
   platformDefault("notesBookmark", { key: "b", mod: true, alt: true }, { key: "y", mod: true, shift: true }, "notes"),
   platformDefault("notesCopyLink", { key: "l", mod: true, alt: true }, { key: "x", mod: true, shift: true }, "notes"),
@@ -262,6 +268,8 @@ export function isValidBinding(value: unknown): value is ShortcutBinding {
   );
 }
 
+const NOTES_NEW_NOTE_BEFORE_NEW_WINDOW: ShortcutBinding = { key: "n", mod: true, shift: true };
+
 function storedBindings(value: unknown): ShortcutBindings {
   const defaults = defaultBindings();
   const parsed = value as Record<string, unknown>;
@@ -270,15 +278,25 @@ function storedBindings(value: unknown): ShortcutBindings {
     const binding = parsed[id];
     if (isValidBinding(binding)) clean[id] = binding;
   }
+  if (
+    parsed.newWindow === undefined &&
+    !onApplePlatform() &&
+    clean.notesNewNote &&
+    sameShortcutBinding(clean.notesNewNote, NOTES_NEW_NOTE_BEFORE_NEW_WINDOW)
+  ) {
+    delete clean.notesNewNote;
+  }
   return { ...defaults, ...clean };
 }
 
+const STORAGE_KEY = "oleafly.shortcuts";
+
 function loadBindings(): ShortcutBindings {
-  return readJson("oleafly.shortcuts", defaultBindings(), storedBindings);
+  return readJson(STORAGE_KEY, defaultBindings(), storedBindings);
 }
 
 function saveBindings(bindings: ShortcutBindings) {
-  writeJson("oleafly.shortcuts", bindings);
+  writeJson(STORAGE_KEY, bindings);
 }
 
 interface ShortcutState {
@@ -308,6 +326,8 @@ export const useShortcutStore = create<ShortcutState>((set) => ({
     set({ bindings: defaults });
   },
 }));
+
+followStorage([STORAGE_KEY], () => useShortcutStore.setState({ bindings: loadBindings() }));
 
 const PHYSICAL_KEY = /^(?:Key([A-Z])|Digit(\d))$/;
 const PRINTABLE_ASCII = /^[\x20-\x7e]$/;

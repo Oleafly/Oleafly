@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { panelLayoutKey } from "@/lib/panel-layout";
+import { installStorageSync } from "@/lib/storage-sync";
 import { useFilesStore } from "@/store/files";
 import { DEFAULT_PANE_LAYOUT, layoutKey, movePane, reportSplitSizes, usePaneLayoutStore, withLiveSizes } from "@/store/pane-layout";
 import { useSettingsStore } from "@/store/settings";
@@ -145,6 +146,31 @@ describe("saved layouts", () => {
     expect(shown()).toBe("Narrow tree");
     useSettingsStore.setState({ showTree: false });
     expect(shown()).toBeUndefined();
+  });
+
+  it("follows layouts saved or cleared in another window", () => {
+    const uninstall = installStorageSync(window);
+    const elsewhere = (value: string | null) => {
+      if (value === null) localStorage.removeItem(SAVED_LAYOUTS_KEY);
+      else localStorage.setItem(SAVED_LAYOUTS_KEY, value);
+      window.dispatchEvent(new StorageEvent("storage", { key: SAVED_LAYOUTS_KEY, storageArea: localStorage }));
+    };
+    try {
+      const good = {
+        id: "a",
+        name: "Reading",
+        tree: movePane(DEFAULT_PANE_LAYOUT, "terminal", { kind: "edge", side: "top" }),
+        flags: FLAGS,
+      };
+      elsewhere(JSON.stringify({ version: 1, layouts: [good, { ...good, id: "b", name: "" }] }));
+      expect(names()).toEqual(["Reading"]);
+      expect(useSavedLayoutsStore.getState().layouts[0]?.tree).toEqual(good.tree);
+
+      elsewhere(null);
+      expect(names()).toEqual([]);
+    } finally {
+      uninstall();
+    }
   });
 
   it("drops bad entries from a stored list and never throws on a broken one", async () => {

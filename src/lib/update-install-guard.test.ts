@@ -13,7 +13,7 @@ vi.mock("@tauri-apps/api/event", () => ({
     return () => mocks.events.delete(name);
   }),
 }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke, isTauri: () => false }));
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ projectId: mocks.projectId, flushForQuit: mocks.flush }) } }));
 import { registerUpdateInstallGuard } from "./update-install-guard";
 

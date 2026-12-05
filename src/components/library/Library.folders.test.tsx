@@ -12,6 +12,16 @@ const readCompiledPdf = vi.fn(async () => new Uint8Array([1]));
 const copyIntoLibrary = vi.fn<(projectId: string, name: string) => Promise<string | null>>();
 const toastSuccess = vi.fn();
 const notifyError = vi.fn();
+const desktop = vi.hoisted(() => ({ tauri: false, openProjectInNewWindow: vi.fn(async (_projectId: string) => {}) }));
+
+vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
+  isTauri: () => desktop.tauri,
+}));
+vi.mock("@/features/open-folder", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/open-folder")>()),
+  openProjectInNewWindow: desktop.openProjectInNewWindow,
+}));
 
 vi.mock("@/components/library/HomeDock", () => ({
   HomeDock: () => null,
@@ -186,6 +196,8 @@ beforeEach(() => {
   ]) {
     mock.mockReset();
   }
+  desktop.tauri = false;
+  desktop.openProjectInNewWindow.mockReset().mockResolvedValue(undefined);
   probeProjectAvailability.mockResolvedValue([]);
   revealProject.mockResolvedValue(undefined);
   removeLinkedProject.mockResolvedValue(undefined);
@@ -745,5 +757,47 @@ describe("folder menu outcomes", () => {
       expect(toastSuccess).toHaveBeenCalledWith(enLibrary.folder.remove.done.replace("{{name}}", "Thesis")),
     );
     expect(notifyError).not.toHaveBeenCalled();
+  });
+});
+
+describe("open in new window", () => {
+  it("opens a reachable folder in a new window from its menu", async () => {
+    desktop.tauri = true;
+    reportAll({ "linked-thesis": "ok" });
+    await renderLibrary();
+    openActions("Thesis");
+
+    fireEvent.click(await screen.findByRole("menuitem", { name: enLibrary.projects.openInNewWindow }));
+
+    expect(desktop.openProjectInNewWindow).toHaveBeenCalledWith("linked-thesis");
+    expect(openProject).not.toHaveBeenCalled();
+  });
+
+  it("explains an unreachable folder instead of opening it in a new window", async () => {
+    desktop.tauri = true;
+    useSettingsStore.setState({ homeProjectLayout: "list" });
+    reportAll({ "linked-thesis": "missing" });
+    await renderLibrary();
+    await screen.findAllByText(enLibrary.folder.state.missing);
+
+    fireEvent(
+      screen.getByRole("button", { name: "Open Thesis" }),
+      new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }),
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: enLibrary.folder.unavailable.missing.title.replace("{{name}}", "Thesis"),
+      }),
+    ).toBeInTheDocument();
+    expect(desktop.openProjectInNewWindow).not.toHaveBeenCalled();
+    expect(openProject).not.toHaveBeenCalled();
+  });
+
+  it("is not offered outside the desktop app", async () => {
+    await renderLibrary();
+    openActions("Thesis");
+    await screen.findByRole("menu");
+    expect(screen.queryByRole("menuitem", { name: enLibrary.projects.openInNewWindow })).toBeNull();
   });
 });

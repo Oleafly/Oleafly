@@ -224,6 +224,7 @@
     "overleaf_linked": "Tento projekt je propojený s Overleaf. Pokud ho chcete sdílet na Oleafly Server, zrušte propojení.",
     "collab_shared": "Tento projekt je sdílený na Oleafly Server. Pokud ho chcete živě upravovat s Overleaf, přestaňte ho tam sdílet.",
     "live_elsewhere": "Tento projekt je živě otevřený v jiném okně Oleafly. Zastavte tam živé úpravy a zkuste to znovu.",
+    "other_project_live": "Jiné okno Oleafly už má živě otevřený jiný projekt. Zavřete tam ten projekt a pak zvolte Znovu synchronizovat.",
     "access_ended": "K tomuto projektu už nemáte přístup, takže ho nelze upravovat živě. Vaše kopie zůstane v tomto počítači. Požádejte vlastníka, aby vám ho znovu nasdílel.",
     "failed": "Živé úpravy se kvůli chybě nepodařilo spustit. Vaše změny zůstanou v tomto počítači. Chvíli počkejte a pak zvolte Znovu synchronizovat.",
     "overleaf_unsent": "Některé změny ještě nedorazily do Overleafu. Obnovte živé úpravy, abyste je odeslali, a pak projekt odpojte.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Server potřebuje aktualizaci",
     "serverChanged": "Na adrese je nový server",
     "failed": "Zastaveno po chybě",
+    "refused": "Synchronizaci nešlo spustit",
     "engineSpent": "Je potřeba restart"
   },
   "toolbar": {

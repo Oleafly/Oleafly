@@ -44,3 +44,14 @@ A file from the system opens the folder that holds it, with the same checks as a
 ## Arguments and second launches
 
 The app accepts `--open-folder <path>`, `--open-folder=<path>` and bare paths. Relative paths resolve against the working directory of the process that received them. When the app is already running, the single-instance plugin forwards a new launch's arguments and working directory, and the running app queues them the same way.
+
+## Which window opens it
+
+Every window runs in the one Oleafly process, and Rust decides which window gets each folder from the system (`src-tauri/src/project_windows.rs`):
+
+- If the folder's project is already open in a window, that window comes to the front, and a file from the system opens in it. A project never opens in two windows.
+- Otherwise the folder goes to a window that shows only the Library, the one used last if there are several.
+- Otherwise Oleafly opens a new window for it. Several folders that arrive together each get their own window, and files from one folder go to the same window.
+- A second launch without a path brings the last used window to the front.
+
+**Open folder…**, Open Recent and the Library open a project in the current window, as before. **Open Folder in New Window…** (File menu and the command palette) and **Open in new window** on a Library card open it in a new window instead, unless it is already open somewhere.

@@ -19,9 +19,6 @@ export interface PresentationParams {
 
 export type PresentationView = "present" | "presenter";
 
-export const PRESENTATION_WINDOW = "presentation";
-export const PRESENTER_WINDOW = "presenter";
-
 export const PRESENTATION_EVENTS = {
   goto: "presentation:goto",
   blank: "presentation:blank",

@@ -224,6 +224,7 @@
     "overleaf_linked": "Tämä projekti on yhdistetty Overleafiin. Poista yhteys, niin voit jakaa sen Oleafly Serverillä.",
     "collab_shared": "Tämä projekti on jaettu Oleafly Serverillä. Lopeta jakaminen siellä, niin voit muokata sitä livenä Overleafissa.",
     "live_elsewhere": "Tämä projekti on auki reaaliaikaisessa muokkauksessa toisessa Oleafly-ikkunassa. Lopeta reaaliaikainen muokkaus siellä ja yritä sitten uudelleen.",
+    "other_project_live": "Toisessa Oleafly-ikkunassa on jo toinen projekti reaaliaikaisessa muokkauksessa. Sulje se projekti siellä ja valitse sitten Synkronoi uudelleen.",
     "access_ended": "Sinulla ei ole enää pääsyä tähän projektiin, joten sitä ei voi muokata reaaliaikaisesti. Kopiosi jää tälle tietokoneelle. Pyydä omistajaa jakamaan se kanssasi uudelleen.",
     "failed": "Reaaliaikainen muokkaus ei käynnistynyt virheen vuoksi. Muutoksesi pysyvät tällä tietokoneella. Odota hetki ja valitse sitten Synkronoi uudelleen.",
     "overleaf_unsent": "Joitakin muutoksia ei ole vielä päätynyt Overleafiin. Jatka reaaliaikaista muokkausta, niin ne lähetetään, ja poista sitten linkitys.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Palvelin tarvitsee päivityksen",
     "serverChanged": "Osoitteessa on uusi palvelin",
     "failed": "Pysähtyi virheeseen",
+    "refused": "Synkronointia ei voitu aloittaa",
     "engineSpent": "Uudelleenkäynnistys tarvitaan"
   },
   "toolbar": {

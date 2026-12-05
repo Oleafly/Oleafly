@@ -18,11 +18,13 @@ use crate::collab::state::CollabState;
 #[tauri::command]
 pub async fn collab_live_start(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: tauri::State<'_, CollabState>,
     project_id: String,
 ) -> Result<LiveInfo, CollabCommandError> {
     let host: Arc<dyn LiveHost> = Arc::new(AppLiveHost::new(app.clone()));
-    let info = start(state.inner(), host, &project_id)
+    let window = crate::project_windows::project_window_label(&webview);
+    let info = start(state.inner(), host, &project_id, window.as_deref())
         .await
         .map_err(CollabCommandError::from)?;
     settle_started(app, project_id).await;

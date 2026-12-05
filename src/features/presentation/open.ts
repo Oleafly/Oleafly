@@ -3,13 +3,8 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { availableMonitors, currentMonitor, type Monitor } from "@tauri-apps/api/window";
 import { i18n } from "@/i18n";
 import { logError } from "@/lib/log";
-import {
-  PRESENTATION_WINDOW,
-  PRESENTER_WINDOW,
-  presentationQuery,
-  type PresentationParams,
-  type PresentationSource,
-} from "./navigation";
+import { childWindowLabel, ownerWindowLabel } from "@/lib/child-windows";
+import { presentationQuery, type PresentationParams, type PresentationSource } from "./navigation";
 
 export interface StartPresentationOptions {
   readonly projectId: string;
@@ -91,17 +86,16 @@ async function closeWindow(label: string): Promise<void> {
   if (existing) await existing.destroy().catch(() => {});
 }
 
-export async function closePresentation(): Promise<void> {
-  await Promise.all([PRESENTATION_WINDOW, PRESENTER_WINDOW].map(closeWindow));
-}
-
 function watchErrors(window: WebviewWindow, scope: string): void {
   void window.once("tauri://error", (event) => void logError(scope, event.payload));
 }
 
 export async function startPresentation(options: StartPresentationOptions): Promise<PresentationParams | null> {
   if (!isTauri()) return null;
-  await closePresentation();
+  const owner = ownerWindowLabel();
+  const audienceLabel = childWindowLabel("presentation", owner);
+  const presenterLabel = childWindowLabel("presenter", owner);
+  await Promise.all([audienceLabel, presenterLabel].map(closeWindow));
   const params: PresentationParams = {
     session: crypto.randomUUID(),
     projectId: options.projectId,
@@ -118,7 +112,7 @@ export async function startPresentation(options: StartPresentationOptions): Prom
     currentMonitor().catch(() => null),
   ]);
   const placement = placePresentation(monitors, current, options.presenter);
-  const audience = new WebviewWindow(PRESENTATION_WINDOW, {
+  const audience = new WebviewWindow(audienceLabel, {
     url: `index.html?${presentationQuery(params, "present").toString()}`,
     title: i18n.t(($) => $.preview.presentation.windowTitle),
     fullscreen: placement.fullscreen,
@@ -128,7 +122,7 @@ export async function startPresentation(options: StartPresentationOptions): Prom
   });
   watchErrors(audience, "presentation-window");
   if (options.presenter) {
-    const presenter = new WebviewWindow(PRESENTER_WINDOW, {
+    const presenter = new WebviewWindow(presenterLabel, {
       url: `index.html?${presentationQuery(params, "presenter").toString()}`,
       title: i18n.t(($) => $.preview.presentation.presenterTitle),
       resizable: true,

@@ -2557,6 +2557,10 @@
         "label": "Åpne mappe",
         "description": "Åpne en mappe fra datamaskinen som et prosjekt."
       },
+      "newWindow": {
+        "label": "Nytt vindu",
+        "description": "Åpne et nytt vindu med biblioteket."
+      },
       "toggleZenMode": {
         "description": "Skjul alt unntatt teksten din, eller vis alt igjen.",
         "label": "Slå Zen-modus av eller på"

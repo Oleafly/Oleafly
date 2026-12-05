@@ -284,9 +284,11 @@ pub(crate) fn purge_expired_removals_at_startup() {
 #[tauri::command]
 pub async fn remove_linked_project(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     project_id: String,
 ) -> Result<(), String> {
     use tauri::Manager as _;
+    crate::project_windows::refuse_if_open_elsewhere(&webview, &project_id)?;
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX))

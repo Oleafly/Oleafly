@@ -105,7 +105,7 @@ impl From<CollabError> for CollabCommandError {
     }
 }
 
-const PASSED_THROUGH: [&str; 52] = [
+const PASSED_THROUGH: [&str; 53] = [
     "not_admitted",
     "setup_code_invalid",
     "device_in_use",
@@ -152,6 +152,7 @@ const PASSED_THROUGH: [&str; 52] = [
     "page_too_large",
     "page_taken_down",
     "live_elsewhere",
+    "other_project_live",
     "collab_shared",
     "overleaf_linked",
     "overleaf_unsent",
@@ -240,7 +241,7 @@ impl CollabHost for AppHost {
     }
 
     fn signed_in(&self) {
-        crate::single_instance::reveal_main_window(&self.app);
+        crate::project_windows::reveal_current(&self.app);
     }
 
     fn device_name(&self) -> String {

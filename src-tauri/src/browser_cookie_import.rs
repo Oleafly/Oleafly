@@ -11,7 +11,6 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 pub use oleafly_online::browser_cookies::BrowserId as BrowserCookieSourceId;
 
-const MAIN_WEBVIEW_LABEL: &str = "main";
 const STORED_WITHIN: Duration = Duration::from_secs(3);
 const STORED_POLL: Duration = Duration::from_millis(100);
 const NO_PROFILES: &str = "Oleafly could not locate your browser profiles.";
@@ -39,7 +38,8 @@ pub struct BrowserCookieImportSummary {
 pub async fn detect_browser_cookie_sources<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<Vec<DetectedCookieSource>, String> {
-    validate_command_caller(webview.label()).map_err(|error| error.to_string())?;
+    validate_command_caller(crate::caller::own_window_label(&webview).as_deref())
+        .map_err(|error| error.to_string())?;
     let home = browser_home()?;
     tauri::async_runtime::spawn_blocking(move || {
         reader::detect_sources_at(&home, HostPlatform::current(), ImportPolicy::App)
@@ -57,11 +57,11 @@ pub async fn import_browser_cookies<R: Runtime>(
     webview: Webview<R>,
     request: BrowserCookieImportRequest,
 ) -> Result<BrowserCookieImportSummary, String> {
-    validate_command_caller(webview.label()).map_err(|error| error.to_string())?;
+    validate_command_caller(crate::caller::own_window_label(&webview).as_deref())
+        .map_err(|error| error.to_string())?;
     let platform = HostPlatform::current();
     validate_supported_import(platform, request.browser).map_err(|error| error.to_string())?;
     validate_import_request(
-        webview.label(),
         request.confirmed,
         &request.profile,
         request.domain.as_deref(),
@@ -147,20 +147,19 @@ pub async fn import_browser_cookies<R: Runtime>(
     })
 }
 
-fn validate_command_caller(caller: &str) -> Result<(), CookieImportError> {
-    if caller != MAIN_WEBVIEW_LABEL {
-        return Err(CookieImportError::UnauthorizedCaller);
+fn validate_command_caller(caller: Option<&str>) -> Result<(), CookieImportError> {
+    if caller.is_some_and(crate::project_windows::is_project_window) {
+        Ok(())
+    } else {
+        Err(CookieImportError::UnauthorizedCaller)
     }
-    Ok(())
 }
 
 fn validate_import_request(
-    caller: &str,
     confirmed: bool,
     profile: &str,
     domain: Option<&str>,
 ) -> Result<(), CookieImportError> {
-    validate_command_caller(caller)?;
     if !confirmed {
         return Err(CookieImportError::ConfirmationRequired);
     }
@@ -494,34 +493,48 @@ mod tests {
     use std::collections::HashMap;
 
     use super::{
-        cookie_import_prompt, runtime_cookie, until_stored, validate_import_request,
-        BrowserCookieImportSummary, BrowserCookieSourceId, CookieImportError, HostPlatform,
-        STORED_POLL,
+        cookie_import_prompt, runtime_cookie, until_stored, validate_command_caller,
+        validate_import_request, BrowserCookieImportSummary, BrowserCookieSourceId,
+        CookieImportError, HostPlatform, STORED_POLL,
     };
 
     #[test]
     fn accepts_only_single_profile_components() {
         assert_eq!(
-            validate_import_request("main", true, "../Default", None),
+            validate_import_request(true, "../Default", None),
             Err(CookieImportError::InvalidProfile)
         );
         assert_eq!(
-            validate_import_request("main", true, "Default", Some("example.com:443")),
+            validate_import_request(true, "Default", Some("example.com:443")),
             Err(CookieImportError::InvalidDomain)
         );
-        assert!(validate_import_request("main", true, "Profile 2", Some("example.com")).is_ok());
+        assert!(validate_import_request(true, "Profile 2", Some("example.com")).is_ok());
     }
 
     #[test]
-    fn requires_confirmation_from_the_main_webview() {
+    fn requires_confirmation() {
         assert_eq!(
-            validate_import_request("main", false, "Default", None),
+            validate_import_request(false, "Default", None),
             Err(CookieImportError::ConfirmationRequired)
         );
-        assert_eq!(
-            validate_import_request("oleafly-browser-pane-1", true, "Default", None),
-            Err(CookieImportError::UnauthorizedCaller)
-        );
+    }
+
+    #[test]
+    fn only_a_project_window_may_copy_cookies() {
+        assert!(validate_command_caller(Some("main")).is_ok());
+        assert!(validate_command_caller(Some("project-2")).is_ok());
+        for caller in [
+            None,
+            Some("preview"),
+            Some("oleafly-browser-pane-1"),
+            Some("project-x"),
+        ] {
+            assert_eq!(
+                validate_command_caller(caller),
+                Err(CookieImportError::UnauthorizedCaller),
+                "{caller:?}"
+            );
+        }
     }
 
     #[test]
@@ -717,7 +730,7 @@ mod tests {
     fn a_copy_always_names_the_site_it_signs_in_to() {
         for domain in [None, Some(""), Some("  ")] {
             assert_eq!(
-                validate_import_request("main", true, "Default", domain),
+                validate_import_request(true, "Default", domain),
                 Err(CookieImportError::InvalidDomain),
                 "{domain:?}"
             );
@@ -846,12 +859,5 @@ mod tests {
                 .iter()
                 .all(|form| form.name() == "site_session" && form.path() == Some("/")));
         }
-    }
-
-    #[test]
-    fn the_main_window_may_still_copy_cookies() {
-        assert!(
-            validate_import_request("main", true, "Default", Some("www.latex.example")).is_ok()
-        );
     }
 }

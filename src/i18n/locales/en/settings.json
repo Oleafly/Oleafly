@@ -2557,6 +2557,10 @@
         "label": "Open folder",
         "description": "Open a folder from your computer as a project."
       },
+      "newWindow": {
+        "label": "New window",
+        "description": "Open another window on the Library."
+      },
       "toggleZenMode": {
         "description": "Hide everything except your writing, or bring it back.",
         "label": "Toggle Zen mode"

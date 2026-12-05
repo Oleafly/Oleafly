@@ -20,7 +20,9 @@
     "view": "檢視",
     "toggleTerminal": "切換終端機",
     "file": "檔案",
+    "newWindow": "新增視窗",
     "openFolder": "開啟資料夾…",
+    "openFolderNewWindow": "在新視窗中開啟資料夾…",
     "openRecent": "最近開啟",
     "noRecent": "沒有最近的專案",
     "window": "視窗",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "檢視選單無法使用",
     "menuItemUnavailable": "選單項目 {{id}} 無法使用",
     "fullAccessDeclined": "未啟用完整存取權。",
-    "approvalDialogClosed": "原生核准對話框意外關閉。"
+    "approvalDialogClosed": "原生核准對話框意外關閉。",
+    "windowOpenFailed": "Oleafly 無法開啟新視窗。",
+    "notProjectWindow": "只有專案視窗可以執行此操作。"
   },
   "systemIntegration": {
     "openInOleafly": "在 Oleafly 中開啟",

@@ -93,6 +93,13 @@ describe("Overleaf delete question", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
+  it("leaves a delete in a project another window shows to that window, even with Always set", () => {
+    useSettingsStore.setState({ overleafDeletes: "always" });
+    receiveOverleafTree({ projectId: "other", kind: "delete_asked", paths: ["x.tex"] });
+    expect(live.overleafLiveDelete).not.toHaveBeenCalled();
+    expect(useOverleafTree.getState()).toMatchObject({ projectId: null, asking: [] });
+  });
+
   it("asks only in the project the delete happened in", () => {
     receiveOverleafTree({ projectId: "other", kind: "delete_asked", paths: ["x.tex"] });
     render(<OverleafDeleteDialog />);

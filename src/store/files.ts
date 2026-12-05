@@ -1,5 +1,8 @@
 import { DEFAULT_WRITING_SETTINGS, parseWritingSettings, type WritingSettings } from "@oleafly/preflight/writing/settings";
 import { create, type StoreApi } from "zustand";
+import { readString, writeString } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
+import { inProjectWindow } from "@/lib/window-events";
 import {
   createFile as apiCreateFile,
   copyFile as apiCopyFile,
@@ -48,6 +51,7 @@ import {
 import { UNKNOWN_ENGINE } from "@/lib/document-engine";
 import { i18n } from "@/i18n";
 import { logError } from "@/lib/log";
+import { claimProjectWindow, settleProjectWindow } from "@/lib/project-window";
 import { notifyError, toast } from "@/lib/toast";
 import { decodeAppError, SHELL_ESCAPE_DECLINED } from "@/lib/app-error";
 import { SaveFlushError, type SaveFailure } from "@/store/save-flush-error";
@@ -145,6 +149,21 @@ export function texGapSignature(missing: readonly string[]): string {
 type ProjectTexStatus = NonNullable<Awaited<ReturnType<typeof projectTexStatus>>>;
 
 const MAX_ONE_CLICK_INSTALL = 25;
+const PROJECT_LIST_KEY = "oleafly.projects.signature";
+
+function projectListSignature(projects: readonly ProjectInfo[]): string {
+  const text = JSON.stringify(projects);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193) >>> 0;
+  }
+  return `${projects.length}:${hash.toString(36)}`;
+}
+
+function announceProjectList(projects: readonly ProjectInfo[]): void {
+  const signature = projectListSignature(projects);
+  if (readString(PROJECT_LIST_KEY) !== signature) writeString(PROJECT_LIST_KEY, signature);
+}
 
 interface TexDistributionGap {
   pinned: string;
@@ -1449,6 +1468,20 @@ async function openProjectTransition(
   set: FilesSet,
   get: FilesGet,
 ): Promise<void> {
+  if (get().projectId !== id && !(await claimProjectWindow(id))) return;
+  try {
+    await switchToClaimedProject(id, shouldContinue, set, get);
+  } finally {
+    settleProjectWindow(get().projectId);
+  }
+}
+
+async function switchToClaimedProject(
+  id: string,
+  shouldContinue: () => boolean,
+  set: FilesSet,
+  get: FilesGet,
+): Promise<void> {
   const prepared = await prepareProjectSwitch(id, shouldContinue, set, get);
   if (!prepared) return;
   if (prepared.previousProjectId && prepared.previousProjectId !== id) {
@@ -1786,6 +1819,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     const projects = [...(await projectsInFlight)];
     projects.sort((a, b) => b.updated_at - a.updated_at);
     set({ projects, projectsLoaded: true });
+    announceProjectList(projects);
   },
 
   openProject: (id, shouldContinue = () => true) => {
@@ -1837,6 +1871,7 @@ export const useFilesStore = create<FilesStore>((set, get) => ({
     resetMutationGeneration();
     useProjectAvailabilityStore.getState().reset(null);
     set(EMPTY_PROJECT_STATE);
+    settleProjectWindow(null);
   }),
 
   dismissSaveBlocked: () => {
@@ -3078,3 +3113,11 @@ function announceProjectDictionaryLocale(
 }
 
 useFilesStore.subscribe(announceProjectDictionaryLocale);
+
+followStorage([PROJECT_LIST_KEY], () => {
+  if (!inProjectWindow()) return;
+  useFilesStore
+    .getState()
+    .refreshProjects()
+    .catch((error: unknown) => void logError("reload the project list another window changed", error));
+});

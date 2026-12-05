@@ -8,6 +8,7 @@
     "folder_unavailable": "Es konnte kein neuer Projektordner reserviert werden.",
     "not_found": "Dieses Projekt ist nicht mehr in Ihrer Bibliothek.",
     "not_recyclable": "Dieses Projekt kann nicht in den Papierkorb verschoben werden.",
+    "open_in_another_window": "Dieses Projekt ist in einem anderen Oleafly-Fenster geöffnet. Schließen Sie es dort zuerst und versuchen Sie es dann erneut.",
     "linked_missing": "Oleafly kann den Ordner {{folder}} nicht finden. Er wurde möglicherweise verschoben oder gelöscht, oder er liegt auf einem Laufwerk, das nicht angeschlossen ist.",
     "linked_replaced": "Der Ordner {{folder}} ist nicht der Ordner, den Oleafly zuvor geöffnet hat. Öffnen Sie ihn erneut, um fortzufahren.",
     "linked_permission_denied": "Oleafly hat keine Berechtigung, den Ordner {{folder}} zu öffnen.",
@@ -348,7 +349,7 @@
       "unknown_agent": "Oleafly kennt diesen Agenten nicht.",
       "declined": "Das Programm wurde nicht geändert.",
       "check_running": "Für diesen Agenten läuft bereits ein Test.",
-      "main_window": "Ändern Sie die Programme der Agenten im Hauptfenster."
+      "main_window": "Ändern Sie die Programme der Agenten in einem Projektfenster."
     },
     "start": {
       "cancelled": "Der Start wurde abgebrochen.",
@@ -605,7 +606,7 @@
     "pdf_too_large": "Dieses PDF ist größer als das Limit von 256 MB für Mathpix.",
     "timed_out": "Mathpix hat dieses PDF nicht innerhalb von 30 Minuten fertiggestellt. Versuchen Sie es mit weniger Seiten.",
     "cancelled": "Die Mathpix-Umwandlung wurde gestoppt.",
-    "wrong_window": "Mathpix kann nur im Oleafly-Hauptfenster verwendet werden.",
+    "wrong_window": "Mathpix kann nur in einem Projektfenster verwendet werden.",
     "pdf_too_large_ipc": "Dieser Computer kann PDFs bis 16 MB an Mathpix senden. Teilen Sie das PDF und versuchen Sie es erneut."
   },
   "mcp": {
@@ -625,7 +626,7 @@
     "not_bounded": "Cua Driver ist nicht mit den Grenzen von Oleafly gestartet, daher hat Oleafly es beendet.",
     "needs_permissions": "Cua Driver wartet auf seine macOS-Berechtigungen. Aktivieren Sie Bedienungshilfen und Bildschirmaufnahme für CuaDriver in den Systemeinstellungen und versuchen Sie es dann erneut.",
     "task_unattended": "Aufgaben, die nach Zeitplan oder nach dem Schließen von Oleafly laufen, können keine Desktop-Apps verwenden.",
-    "main_window": "Ändern Sie Computer Use im Hauptfenster."
+    "main_window": "Ändern Sie Computer Use in einem Projektfenster."
   },
   "notes": {
     "typst_empty": "Dieser Typst-Block ist leer.",

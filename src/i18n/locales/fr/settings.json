@@ -2578,6 +2578,10 @@
         "label": "Ouvrir un dossier",
         "description": "Ouvrir un dossier de votre ordinateur comme projet."
       },
+      "newWindow": {
+        "label": "Nouvelle fenêtre",
+        "description": "Ouvre une autre fenêtre sur la bibliothèque."
+      },
       "toggleZenMode": {
         "description": "Masquer tout sauf le texte, ou tout rétablir.",
         "label": "Activer ou désactiver le mode Zen"

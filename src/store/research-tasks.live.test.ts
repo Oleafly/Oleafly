@@ -10,7 +10,7 @@ const native = vi.hoisted(() => ({
   runExternalProjectMutation: vi.fn(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke, isTauri: () => false }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: native.listen }));
 vi.mock("@/store/files", () => ({
   useFilesStore: {

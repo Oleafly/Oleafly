@@ -224,6 +224,7 @@
     "overleaf_linked": "Questo progetto è collegato a Overleaf. Scollegalo per condividerlo su un Oleafly Server.",
     "collab_shared": "Questo progetto è condiviso su un Oleafly Server. Smetti di condividerlo lì per modificarlo dal vivo con Overleaf.",
     "live_elsewhere": "Questo progetto è dal vivo in un'altra finestra di Oleafly. Interrompi lì la modifica dal vivo, poi riprova.",
+    "other_project_live": "Un'altra finestra di Oleafly ha già un altro progetto dal vivo. Chiudi lì quel progetto, poi scegli Riavvia la sincronizzazione.",
     "access_ended": "Non hai più accesso a questo progetto, quindi non può essere modificato dal vivo. La tua copia resta su questo computer. Chiedi al proprietario di condividerlo di nuovo con te.",
     "failed": "La modifica dal vivo non è partita a causa di un errore. Le tue modifiche restano su questo computer. Aspetta un momento, poi scegli Riavvia la sincronizzazione.",
     "overleaf_unsent": "Alcune modifiche non sono ancora arrivate su Overleaf. Riprendi la modifica dal vivo per inviarle, poi scollega il progetto.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Il server va aggiornato",
     "serverChanged": "Nuovo server a questo indirizzo",
     "failed": "Interrotto da un errore",
+    "refused": "Impossibile avviare la sincronizzazione",
     "engineSpent": "Riavvio necessario"
   },
   "toolbar": {

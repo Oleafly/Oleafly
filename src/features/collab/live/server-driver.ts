@@ -10,6 +10,7 @@ const REFUSALS: Readonly<Partial<Record<CollabErrorCode, CollabLiveEndedReason>>
   not_found: "signed_out",
   server_removed: "server_removed",
   server_unknown: "server_removed",
+  other_project_live: "failed",
 };
 
 export function serverDriver(refreshShare: () => Promise<void>): LiveBackendDriver {

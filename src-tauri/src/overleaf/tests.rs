@@ -96,7 +96,7 @@ fn only_an_e2e_build_lists_the_scripted_sign_in_browser() {
 }
 
 #[test]
-fn browser_sign_in_answers_only_the_main_window() {
+fn browser_sign_in_answers_only_project_windows() {
     let app = tauri::test::mock_builder()
         .build(tauri::test::mock_context(tauri::test::noop_assets()))
         .unwrap();
@@ -153,6 +153,27 @@ fn browser_sign_in_answers_only_the_main_window() {
     assert!(icons.iter().all(|(key, icon)| {
         browsers.iter().any(|browser| browser.key == *key) && icon.starts_with("data:image/")
     }));
+    let window = |label: &str| {
+        tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+            .build()
+            .unwrap()
+            .as_ref()
+            .clone()
+    };
+    let missing = tauri::async_runtime::block_on(super::overleaf_sign_in_with_browser(
+        window("project-2"),
+        None,
+        "no-such-browser".into(),
+    ))
+    .unwrap_err();
+    assert!(
+        missing.contains("\"overleaf.browser_missing\""),
+        "{missing}"
+    );
+    refused(
+        tauri::async_runtime::block_on(super::overleaf_sign_in_browsers(window("preview")))
+            .unwrap_err(),
+    );
 }
 
 #[test]

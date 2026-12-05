@@ -5,6 +5,7 @@ import { projectsKey } from "@/lib/queries/projects";
 import { logError } from "@/lib/log";
 import { initialState, seedStarterPersonas, type PendingOpenRequest } from "@/lib/tauri";
 import { starterPersonasForInstall } from "@/lib/starter-personas";
+import { rememberAppRun } from "@/lib/window-events";
 import { useFilesStore } from "@/store/files";
 
 let snapshotConfig: AppConfig | null = null;
@@ -23,6 +24,7 @@ export async function hydrateFromSnapshot(): Promise<void> {
     const snapshot = await initialState();
     snapshotConfig = snapshot.config;
     snapshotPendingOpen = snapshot.pending_open ?? [];
+    rememberAppRun(snapshot.run);
     appQueryClient().setQueryData(projectsKey, snapshot.projects);
     const projects = [...snapshot.projects];
     projects.sort((a, b) => b.updated_at - a.updated_at);

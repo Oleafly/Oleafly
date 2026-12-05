@@ -1,6 +1,6 @@
 import { i18n } from "@/i18n";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { acquireEditorMutationLease } from "@/lib/editor-mutation-lease";
 import { useFilesStore } from "@/store/files";
 
@@ -12,12 +12,12 @@ export async function registerUpdateInstallGuard(setBusy: (busy: boolean) => voi
     active = null;
     setBusy(false);
   };
-  const stopFinished = await listen<string>("update-install-finished", ({ payload }) => {
+  const stopFinished = await listenHere<string>("update-install-finished", ({ payload }) => {
     if (active?.token === payload) release();
   });
   let stopPrepare: () => void;
   try {
-    stopPrepare = await listen<string>("update-install-prepare", ({ payload: token }) => {
+    stopPrepare = await listenHere<string>("update-install-prepare", ({ payload: token }) => {
       if (disposed || active) return;
       void (async () => {
         const projectId = useFilesStore.getState().projectId;

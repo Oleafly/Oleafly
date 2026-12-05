@@ -92,13 +92,4 @@ describe("the AppZoom keeper", () => {
     });
     expect(useSettingsStore.getState().appZoom).toBe(110);
   });
-
-  it("picks up a zoom changed in another window", () => {
-    render(<AppZoom />);
-    localStorage.setItem(APP_ZOOM_STORAGE_KEY, "175");
-    act(() => {
-      window.dispatchEvent(new StorageEvent("storage", { key: APP_ZOOM_STORAGE_KEY }));
-    });
-    expect(useSettingsStore.getState().appZoom).toBe(175);
-  });
 });

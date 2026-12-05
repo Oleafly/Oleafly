@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 
 const MAX_PAGES = 300;
 
@@ -16,7 +16,7 @@ export async function answerPdfTextRequest(token: string): Promise<void> {
 }
 
 export function mountResearchPdfBridge(): Promise<() => void> {
-  return listen<{ token: string }>("research-pdf-text-request", (event) => {
+  return listenHere<{ token: string }>("research-pdf-text-request", (event) => {
     void answerPdfTextRequest(event.payload.token);
   });
 }

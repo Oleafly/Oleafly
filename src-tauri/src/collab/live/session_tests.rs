@@ -96,7 +96,7 @@ fn starting_live_again_for_a_live_project_answers() {
                 last_status: Mutex::new(LiveStatus::Connecting),
             });
             *guard(&ACTIVE) = Some(Live::Server(Arc::clone(&active)));
-            let again = start(&state, Arc::new(SilentHost), "already-live").await;
+            let again = start(&state, Arc::new(SilentHost), "already-live", None).await;
             *guard(&ACTIVE) = None;
             active.handle.stop();
             let _ = done.send(again.is_ok());
@@ -439,7 +439,13 @@ fn opening_a_project_after_its_session_ended_says_why() {
             ("plain", "signed_out"),
             ("removed", "server_removed"),
         ] {
-            let started = start(&state, Arc::clone(&host) as Arc<dyn LiveHost>, project).await;
+            let started = start(
+                &state,
+                Arc::clone(&host) as Arc<dyn LiveHost>,
+                project,
+                None,
+            )
+            .await;
             let refused = crate::collab::commands::CollabCommandError::from(
                 started.expect_err("a project without a session never goes live"),
             );

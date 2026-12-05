@@ -30,7 +30,7 @@ const MAX_MESSAGE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_HEADER_BYTES: usize = 8 * 1024;
 const MAX_STDERR_BYTES: usize = 256 * 1024;
 const STDERR_CHUNK_BYTES: usize = 8 * 1024;
-const MAX_ACTIVE_SESSIONS: usize = 4;
+const MAX_ACTIVE_SESSIONS: usize = 8;
 const MAX_TERMINAL_SESSIONS: usize = 32;
 const OUTBOUND_QUEUE_DEPTH: usize = 64;
 const OUTBOUND_SEND_TIMEOUT: Duration = Duration::from_secs(5);
@@ -1293,6 +1293,31 @@ pub fn lifecycle_plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
 }
 
 impl LanguageServiceState {
+    pub(crate) fn release_window(&self, label: &str) {
+        let records: Vec<SessionRecord> = {
+            let registry = lock_unpoisoned(&self.registry.inner);
+            registry
+                .active
+                .values()
+                .filter(|record| record.owner_label == label)
+                .cloned()
+                .collect()
+        };
+        if records.is_empty() {
+            return;
+        }
+        tauri::async_runtime::spawn(async move {
+            for record in records {
+                if let Err(error) = stop_session_record(&record).await {
+                    let _ = crate::project::append_app_log(format!(
+                        "Could not stop a language server of a closed window: {}",
+                        error.message
+                    ));
+                }
+            }
+        });
+    }
+
     fn shutdown_all_now(&self) {
         if self.registry.shutting_down.swap(true, Ordering::AcqRel) {
             return;

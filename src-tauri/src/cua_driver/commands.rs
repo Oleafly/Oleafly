@@ -15,8 +15,8 @@ use crate::mcp::protocol::ToolMeta;
 
 const MAX_CONFIRM_LINES: usize = 10;
 
-fn require_main<R: Runtime>(webview: &Webview<R>) -> Result<(), String> {
-    if crate::caller::own_window_label(webview).as_deref() == Some("main") {
+fn require_project_window<R: Runtime>(webview: &Webview<R>) -> Result<(), String> {
+    if crate::project_windows::is_project_webview(webview) {
         Ok(())
     } else {
         Err(AppError::new("desktop_apps.main_window").into())
@@ -142,7 +142,7 @@ fn status_blocking(
 pub async fn cua_driver_status<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<DesktopAppsStatus, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let state = global();
     let settings = state
         .as_ref()
@@ -315,7 +315,7 @@ pub async fn cua_driver_settings_set<R: Runtime>(
     app: AppHandle<R>,
     settings: CuaDriverConfig,
 ) -> Result<CuaDriverConfig, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let state = global().ok_or_else(unavailable)?;
     let platform = Platform::current().ok_or_else(unavailable)?;
     let driver_problem = if settings.enabled && !state.settings().enabled {
@@ -346,7 +346,7 @@ pub async fn cua_driver_settings_set<R: Runtime>(
 pub async fn cua_driver_installed_apps<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<Vec<InstalledApp>, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let platform = Platform::current().ok_or_else(unavailable)?;
     let apps = tauri::async_runtime::spawn_blocking(move || apps::list_installed_apps(platform))
         .await
@@ -360,7 +360,7 @@ pub async fn cua_driver_app_icons<R: Runtime>(
     webview: Webview<R>,
     keys: Vec<String>,
 ) -> Result<std::collections::HashMap<String, String>, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     tauri::async_runtime::spawn_blocking(move || super::icons::icons_for(&keys))
         .await
         .map_err(blocking_error)
@@ -372,7 +372,7 @@ pub async fn cua_driver_pick_app<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Option<InstalledApp>, String> {
     use tauri_plugin_dialog::DialogExt;
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let platform = Platform::current().ok_or_else(unavailable)?;
     let (sender, receiver) = tokio::sync::oneshot::channel();
     let mut dialog = app.dialog().file();
@@ -675,7 +675,7 @@ pub(crate) async fn run_test(
 pub async fn cua_driver_test<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<DesktopAppsTestReport, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let state = global().ok_or_else(unavailable)?;
     let platform = Platform::current().ok_or_else(unavailable)?;
     run_test(&state, platform).await
@@ -689,7 +689,7 @@ pub(crate) fn tool_spec(state: Option<&CuaDriverState>) -> Option<ToolMeta> {
 pub async fn cua_driver_tool_spec<R: Runtime>(
     webview: Webview<R>,
 ) -> Result<Option<ToolMeta>, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     Ok(tool_spec(global().as_deref()))
 }
 
@@ -799,6 +799,35 @@ mod tests {
             );
             refused(cua_driver_test(webview.clone()).await.map(|_| ()));
             refused(cua_driver_tool_spec(webview.clone()).await.map(|_| ()));
+        });
+    }
+
+    #[test]
+    fn settings_commands_answer_every_project_window_own_webview() {
+        let app = tauri::test::mock_builder()
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let window = |label: &str| -> Webview<tauri::test::MockRuntime> {
+            tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+                .build()
+                .unwrap()
+                .as_ref()
+                .clone()
+        };
+        let second = window("project-2");
+        let pane = second
+            .window()
+            .add_child(
+                tauri::webview::WebviewBuilder::new("cua-pane", Default::default()),
+                tauri::LogicalPosition::new(0, 0),
+                tauri::LogicalSize::new(400, 600),
+            )
+            .unwrap();
+        tauri::async_runtime::block_on(async {
+            assert!(cua_driver_tool_spec(window("main")).await.is_ok());
+            assert!(cua_driver_tool_spec(second).await.is_ok());
+            let error = cua_driver_tool_spec(pane).await.unwrap_err();
+            assert!(error.contains("desktop_apps.main_window"), "{error}");
         });
     }
 
