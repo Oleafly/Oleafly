@@ -11,6 +11,7 @@ static UNANSWERED_SINCE: Mutex<Option<Instant>> = Mutex::new(None);
 static WAITING: Mutex<Option<BTreeSet<String>>> = Mutex::new(None);
 static CLOSING: Mutex<BTreeMap<String, Instant>> = Mutex::new(BTreeMap::new());
 static CLOSE_CONFIRMED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+static LISTENING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 pub const ANSWER_GRACE: Duration = Duration::from_secs(8);
 pub const REQUEST_EXPIRY: Duration = Duration::from_secs(60);
@@ -36,6 +37,31 @@ fn close_confirmed() -> MutexGuard<'static, BTreeSet<String>> {
     CLOSE_CONFIRMED
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
+}
+
+fn listening() -> MutexGuard<'static, BTreeSet<String>> {
+    LISTENING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+pub fn mark_listening(window: &str) {
+    listening().insert(window.to_owned());
+}
+
+pub fn forget_listening(window: &str) {
+    listening().remove(window);
+}
+
+pub fn listens(window: &str) -> bool {
+    listening().contains(window)
+}
+
+pub fn listening_among(windows: &[String]) -> Vec<String> {
+    let listening = listening();
+    windows
+        .iter()
+        .filter(|window| listening.contains(window.as_str()))
+        .cloned()
+        .collect()
 }
 
 pub fn restart_pending() -> bool {
@@ -107,6 +133,7 @@ pub fn record_answer(window: &str, open: &[String], now: Instant) -> Answer {
 }
 
 pub fn window_gone(window: &str) -> bool {
+    forget_listening(window);
     close_confirmed().remove(window);
     closing().remove(window);
     let mut waiting = waiting();
@@ -124,7 +151,7 @@ pub enum WindowClose {
 }
 
 pub fn decide_window_close(window: &str, now: Instant) -> WindowClose {
-    if close_confirmed().remove(window) {
+    if close_confirmed().remove(window) || !listens(window) {
         closing().remove(window);
         return WindowClose::Allow;
     }
@@ -245,7 +272,7 @@ pub(crate) fn request_quit<R: Runtime>(app: &AppHandle<R>, restart: bool) {
     match decide_main_window_close(Instant::now(), install_gate_pending()) {
         CloseDecision::Allow => finish_quit(app),
         CloseDecision::AskPageToFlush => {
-            let windows = crate::project_windows::open_labels(app);
+            let windows = listening_among(&crate::project_windows::open_labels(app));
             if windows.is_empty() {
                 mark_flush_confirmed();
                 finish_quit(app);
@@ -284,7 +311,7 @@ pub fn confirm_quit_flush<R: Runtime>(
         mark_restart_pending();
     }
     let window = crate::caller::own_window_label(&webview).unwrap_or_default();
-    let open = crate::project_windows::open_labels(&app);
+    let open = listening_among(&crate::project_windows::open_labels(&app));
     match record_answer(&window, &open, Instant::now()) {
         Answer::Waiting => return,
         Answer::AskOthers(others) => {
@@ -326,6 +353,13 @@ pub async fn confirm_window_close<R: Runtime>(
 }
 
 #[tauri::command]
+pub fn window_answers_close<R: Runtime>(webview: tauri::Webview<R>) {
+    if let Some(window) = crate::project_windows::project_window_label(&webview) {
+        mark_listening(&window);
+    }
+}
+
+#[tauri::command]
 pub fn cancel_window_close<R: Runtime>(webview: tauri::Webview<R>) {
     if let Some(window) = crate::project_windows::project_window_label(&webview) {
         clear_window_close(&window);
@@ -350,6 +384,7 @@ mod tests {
 
     fn fresh_gate() -> Instant {
         clear_flush_confirmed();
+        listening().clear();
         Instant::now()
     }
 
@@ -627,6 +662,7 @@ mod tests {
         let _lock = test_lock().blocking_lock();
         let start = fresh_gate();
         clear_window_close("project-2");
+        mark_listening("project-2");
 
         assert_eq!(
             decide_window_close("project-2", start),
@@ -658,6 +694,7 @@ mod tests {
         let _lock = test_lock().blocking_lock();
         let start = fresh_gate();
         clear_window_close("project-3");
+        mark_listening("project-3");
         decide_window_close("project-3", start);
 
         assert_eq!(
@@ -672,10 +709,54 @@ mod tests {
     }
 
     #[test]
+    fn a_window_whose_page_is_not_listening_yet_closes_at_once() {
+        let _lock = test_lock().blocking_lock();
+        let start = fresh_gate();
+        clear_window_close("project-5");
+
+        assert_eq!(decide_window_close("project-5", start), WindowClose::Allow);
+        assert!(!closing().contains_key("project-5"));
+
+        mark_listening("project-5");
+        assert_eq!(
+            decide_window_close("project-5", start),
+            WindowClose::AskPageToFlush
+        );
+        window_gone("project-5");
+        assert!(!listens("project-5"), "a closed window is forgotten");
+        assert_eq!(
+            decide_window_close("project-5", start + Duration::from_secs(1)),
+            WindowClose::Allow
+        );
+        forget_listening("project-5");
+        clear_window_close("project-5");
+    }
+
+    #[test]
+    fn a_quit_waits_only_for_the_windows_that_listen() {
+        let _lock = test_lock().blocking_lock();
+        fresh_gate();
+        mark_listening("main");
+        mark_listening("project-3");
+        assert_eq!(
+            listening_among(&labels(&["main", "project-2", "project-3"])),
+            labels(&["main", "project-3"])
+        );
+        forget_listening("main");
+        assert_eq!(
+            listening_among(&labels(&["main", "project-2", "project-3"])),
+            labels(&["project-3"])
+        );
+        assert!(listening_among(&labels(&["project-2"])).is_empty());
+        listening().clear();
+    }
+
+    #[test]
     fn a_cancelled_close_asks_again_next_time() {
         let _lock = test_lock().blocking_lock();
         let start = fresh_gate();
         clear_window_close("project-4");
+        mark_listening("project-4");
         decide_window_close("project-4", start);
         clear_window_close("project-4");
 
@@ -731,7 +812,9 @@ mod tests {
             clear_flush_confirmed();
             let app = mock_app();
             let main = window(&app, "main");
-            let _other = window(&app, "project-2");
+            let other = window(&app, "project-2");
+            window_answers_close(main.as_ref().clone());
+            window_answers_close(other.as_ref().clone());
             let asked = heard(&app, QUIT_FLUSH_EVENT);
             request_app_quit(app.handle().clone(), Some(true));
             assert!(restart_pending());
@@ -745,6 +828,7 @@ mod tests {
             cancel_quit_flush();
             assert!(waiting().is_none());
             assert!(!restart_pending());
+            listening().clear();
         }
 
         #[test]
@@ -753,7 +837,9 @@ mod tests {
             clear_flush_confirmed();
             let app = mock_app();
             let main = window(&app, "main");
-            let _other = window(&app, "project-2");
+            let other = window(&app, "project-2");
+            window_answers_close(main.as_ref().clone());
+            window_answers_close(other.as_ref().clone());
             let asked = heard(&app, QUIT_FLUSH_EVENT);
             confirm_quit_flush(app.handle().clone(), main.as_ref().clone(), Some(true));
             assert_eq!(next(&asked), "true");
@@ -765,6 +851,7 @@ mod tests {
             on_window_gone(app.handle(), "preview");
             assert!(!flush_confirmed());
             clear_flush_confirmed();
+            listening().clear();
         }
 
         #[test]
@@ -814,8 +901,18 @@ mod tests {
             assert!(!close_confirmed().contains("project-2"));
             assert_eq!(
                 decide_window_close("project-2", Instant::now()),
+                WindowClose::Allow,
+                "a page that does not listen yet has nothing to save"
+            );
+            window_answers_close(preview.as_ref().clone());
+            window_answers_close(other.as_ref().clone());
+            assert!(!listens("preview"));
+            assert!(listens("project-2"));
+            assert_eq!(
+                decide_window_close("project-2", Instant::now()),
                 WindowClose::AskPageToFlush
             );
+            forget_listening("project-2");
             cancel_window_close(preview.as_ref().clone());
             clear_window_close("project-2");
         }

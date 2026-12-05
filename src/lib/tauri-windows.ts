@@ -49,5 +49,6 @@ export const windowOpenNew = (
 export const requestAppQuit = (restart: boolean) => invoke<void>("request_app_quit", { restart });
 
 export const confirmWindowClose = () => invoke<void>("confirm_window_close");
+export const windowAnswersClose = () => invoke<void>("window_answers_close");
 
 export const cancelWindowClose = () => invoke<void>("cancel_window_close");

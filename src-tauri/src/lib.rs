@@ -291,6 +291,10 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         match quit_gate::decide_main_window_close(std::time::Instant::now(), install_gate_pending) {
             quit_gate::CloseDecision::Allow => {}
             quit_gate::CloseDecision::AskPageToFlush => {
+                if !quit_gate::listens(window.label()) {
+                    quit_gate::mark_flush_confirmed();
+                    return;
+                }
                 api.prevent_close();
                 quit_gate::ask_windows(
                     window.app_handle(),
@@ -1153,6 +1157,7 @@ pub fn run() {
             quit_gate::request_app_quit,
             quit_gate::confirm_window_close,
             quit_gate::cancel_window_close,
+            quit_gate::window_answers_close,
             project_windows::window_claim_project,
             project_windows::window_settle_project,
             project_windows::window_take_launch,

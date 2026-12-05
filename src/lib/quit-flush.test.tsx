@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   logError: vi.fn(async () => {}),
   notifyError: vi.fn(),
   confirmWindowClose: vi.fn(async () => {}),
+  windowAnswersClose: vi.fn(async () => {}),
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({
@@ -42,6 +43,7 @@ vi.mock("@/lib/tauri-windows", () => ({
   }),
   confirmWindowClose: mocks.confirmWindowClose,
   cancelWindowClose: vi.fn(async () => {}),
+  windowAnswersClose: mocks.windowAnswersClose,
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ notifyError: mocks.notifyError }));
@@ -125,6 +127,7 @@ beforeEach(() => {
   mocks.cancelQuitFlush.mockReset().mockResolvedValue(undefined);
   mocks.confirmQuitDuringInstall.mockReset().mockResolvedValue(undefined);
   mocks.confirmWindowClose.mockReset().mockResolvedValue(undefined);
+  mocks.windowAnswersClose.mockReset().mockResolvedValue(undefined);
   mocks.flushForQuit.mockReset().mockResolvedValue(undefined);
   mocks.logError.mockClear();
   mocks.notifyError.mockClear();
@@ -330,12 +333,28 @@ describe("quit requests after a UI crash", () => {
     expect(mocks.confirmQuitDuringInstall).not.toHaveBeenCalled();
   });
 
+  it("tells the app it answers close requests once it listens for them, and logs a refusal", async () => {
+    mocks.windowAnswersClose.mockImplementationOnce(async () => {
+      expect(mocks.handlers.get(QUIT_FLUSH_REQUESTED)?.size).toBe(1);
+    });
+    uninstall = await installQuitFallback();
+    expect(mocks.windowAnswersClose).toHaveBeenCalledOnce();
+    uninstall();
+
+    const refused = new Error("not a project window");
+    mocks.windowAnswersClose.mockRejectedValueOnce(refused);
+    uninstall = await installQuitFallback();
+    await settle();
+    expect(mocks.logError).toHaveBeenCalledWith("say this window answers close requests", refused);
+  });
+
   it("stays out of the way outside the desktop app", async () => {
     mocks.isTauri.mockReturnValue(false);
     uninstall = await installQuitFallback();
 
     expect(mocks.handlers.get(QUIT_FLUSH_REQUESTED)?.size ?? 0).toBe(0);
     expect(mocks.handlers.get(INSTALL_QUIT_BLOCKED)?.size ?? 0).toBe(0);
+    expect(mocks.windowAnswersClose).not.toHaveBeenCalled();
   });
 });
 

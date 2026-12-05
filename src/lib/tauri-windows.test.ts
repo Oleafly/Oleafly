@@ -7,6 +7,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 import {
   cancelWindowClose,
   confirmWindowClose,
+  windowAnswersClose,
   requestAppQuit,
   windowClaimProject,
   windowLead,
@@ -70,10 +71,12 @@ describe("window commands", () => {
     await confirmWindowClose();
     await cancelWindowClose();
     await requestAppQuit(true);
+    await windowAnswersClose();
     expect(invoke.mock.calls).toEqual([
       ["confirm_window_close"],
       ["cancel_window_close"],
       ["request_app_quit", { restart: true }],
+      ["window_answers_close"],
     ]);
   });
 });
