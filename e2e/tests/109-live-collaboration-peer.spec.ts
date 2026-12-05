@@ -428,11 +428,23 @@ test("a shared Typst project keeps the source and the PDF linked while the peer 
   try {
     const ready = await stack.ready;
 
-    await test.step("the owner shares a compiled two-file Typst project and the peer joins", async () => {
+    await test.step("a click on a word from an included file opens that file at the word", async () => {
       await createProjectFromTemplate(page, "blank-typst", `Live Sync r${testInfo.retry}-${testInfo.repeatEachIndex}`);
       await writeProjectText(page, "chapter.typ", SYNC_CHAPTER);
       await replaceEditorSource(page, SYNC_MAIN);
       await page.evaluate(`import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().saveActive()).then(() => true)`);
+      await compileAndWait(page);
+      await page.waitForFunction(
+        `Array.from(document.querySelectorAll(".textLayer")).some((layer) => (layer.textContent || "").includes("quokka"))`,
+        60_000,
+      );
+      await caretIn(page, "co-author");
+      await clickPdfWord(page, "quokka");
+      await expect.poll(() => editorSelection(page), { timeout: 120_000 }).toEqual({ path: "chapter.typ", text: "quokka" });
+    });
+
+    await test.step("the owner shares the project and the peer joins", async () => {
+      await page.evaluate(`import("/src/store/files.ts").then(({ useFilesStore }) => useFilesStore.getState().openFile("main.typ")).then(() => true)`);
       await signInToServer(page, ready);
       const link = await shareWithEditors(page);
       const joined = await stack.request({ cmd: "join", link });
@@ -444,7 +456,10 @@ test("a shared Typst project keeps the source and the PDF linked while the peer 
       );
     });
 
-    await test.step("a click on a word from the included file opens that file at the word while the peer types", async () => {
+    await test.step("with the preview server stopped, a click lands on the word in seconds while the peer types", async () => {
+      await page.evaluate(
+        `import("/src/store/files.ts").then(({ useFilesStore }) => window.__TAURI_INTERNALS__.invoke("typst_sync_stop", { projectId: useFilesStore.getState().projectId })).then(() => true)`,
+      );
       await caretIn(page, "co-author");
       const typing = stack.request({ cmd: "type", text: " They keep typing here.", after: "writes in this paragraph.", delay_ms: 60 });
       await clickPdfWord(page, "quokka");
