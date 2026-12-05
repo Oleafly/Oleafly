@@ -128,6 +128,7 @@ describe("HotkeysModal", () => {
   it("filters on label, category and key, and says when nothing matches", () => {
     open();
     const search = screen.getByLabelText(hotkeys.searchLabel);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     fireEvent.change(search, { target: { value: actions.forwardSync.label } });
     expect(screen.getByTestId("app-forwardSync")).toBeInTheDocument();
     expect(screen.queryByTestId("app-recompile")).not.toBeInTheDocument();
