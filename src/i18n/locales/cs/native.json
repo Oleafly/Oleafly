@@ -169,7 +169,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Otevřít v Oleafly",
-    "openWithOleafly": "Otevřít v aplikaci Oleafly"
+    "openWithOleafly": "Otevřít v aplikaci Oleafly",
+    "signInFlatpak": "Spouštění při přihlášení není ve verzi Oleafly pro Flatpak dostupné."
   },
   "collab": {
     "localCopy": "{{name}} (místní kopie)"

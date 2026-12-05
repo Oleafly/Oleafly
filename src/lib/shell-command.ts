@@ -9,6 +9,7 @@ const STATES = [
   "outdated",
   "occupied",
   "packaged",
+  "flatpak",
 ] as const;
 
 export type ShellCommandState = (typeof STATES)[number];

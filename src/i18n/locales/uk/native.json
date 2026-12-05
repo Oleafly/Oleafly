@@ -169,7 +169,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Відкрити в Oleafly",
-    "openWithOleafly": "Відкрити за допомогою Oleafly"
+    "openWithOleafly": "Відкрити за допомогою Oleafly",
+    "signInFlatpak": "Версія Oleafly для Flatpak не може запускатися під час входу в систему."
   },
   "collab": {
     "localCopy": "{{name}} (локальна копія)"

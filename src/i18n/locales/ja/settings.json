@@ -2466,6 +2466,7 @@
       "removed": "{{path}} を削除しました。"
     },
     "state": {
+      "flatpak": "Flatpak でインストールされています。ターミナルで {{command}} を実行してください",
       "installed": "{{path}} にインストール済みです。",
       "moveApp": "先に Oleafly を「アプリケーション」フォルダに移動してから、ここでコマンドをインストールしてください。",
       "notInstalled": "oleafly を {{directory}} に追加します。",

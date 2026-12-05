@@ -3,7 +3,7 @@ import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updat
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { logError } from "@/lib/log";
-import { useUpdatesStore } from "@/store/updates";
+import { type UpdateRoute, useUpdatesStore } from "@/store/updates";
 
 const UPDATE_WINDOW_LABEL = "update";
 
@@ -23,8 +23,29 @@ const UPDATE_WINDOW_LABEL = "update";
 let inFlight: Promise<Update | null> | null = null;
 let checking: Promise<Update | null> | null = null;
 
+let routeRequest: Promise<UpdateRoute> | null = null;
+
+export function updateRoute(): Promise<UpdateRoute> {
+  const known = useUpdatesStore.getState().route;
+  if (known) return Promise.resolve(known);
+  if (!isTauri()) return Promise.resolve("inPlace");
+  routeRequest ??= invoke<UpdateRoute>("update_route")
+    .then((route) => {
+      const resolved: UpdateRoute = route === "flatpak" || route === "releasePage" ? route : "inPlace";
+      useUpdatesStore.getState().setRoute(resolved);
+      return resolved;
+    })
+    .catch((): UpdateRoute => "inPlace")
+    .finally(() => { routeRequest = null; });
+  return routeRequest;
+}
+
+export const openSoftwareCenter = () => invoke<void>("open_software_center");
+
 export async function findUpdate(): Promise<Update | null> {
   if (!isTauri()) return null;
+  const route = useUpdatesStore.getState().route ?? (await updateRoute());
+  if (route === "flatpak") return null;
   checking ??= check({ timeout: 15000 }).then((update) => update ?? null).finally(() => { checking = null; });
   return checking;
 }
@@ -109,6 +130,7 @@ export async function openUpdateWindow(opts: { manual?: boolean } = {}): Promise
 export function checkForUpdatesOnStartup(): void {
   if (import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === "1") return;
   void (async () => {
+    if ((await updateRoute()) === "flatpak") return;
     const update = await runUpdateCheck();
     if (update) await openUpdateWindow();
   })();

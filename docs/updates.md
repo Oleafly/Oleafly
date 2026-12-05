@@ -15,6 +15,22 @@ Updater artifacts are generated only when the release workflow has access to
 the updater-signing private key. Update failure handling remains available when
 an installed build cannot use the signed feed.
 
+## Installs that update some other way
+
+The `update_route` command tells each window how this copy gets new versions:
+
+- `inPlace`: macOS, Windows and an AppImage in a folder Oleafly can write to.
+  The update window downloads, verifies and installs the update.
+- `releasePage`: a `.deb` or `.rpm`, or an AppImage in a folder Oleafly can't
+  write to. Oleafly still checks, and the update window links to the release
+  page instead of offering **Update now**.
+- `flatpak`: Oleafly runs inside a Flatpak, which it learns from
+  `/.flatpak-info`. The software center installs updates, so the updater plugin
+  isn't loaded and nothing checks GitHub. About and Settings say so in one line,
+  and the update window, which the collaboration pane and What's new can still
+  open, has an **Open software center** button that opens
+  `appstream://<app id>`.
+
 ## How it works
 
 1. The release workflow builds signed **updater artifacts** and a `latest.json`

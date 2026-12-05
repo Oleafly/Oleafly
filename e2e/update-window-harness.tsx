@@ -118,7 +118,7 @@ function fakeFetcher(failing: () => boolean): ReleasePageFetcher {
     });
 }
 
-const PHASES: UpdatePhase[] = ["checking", "available", "downloading", "error", "upToDate"];
+const PHASES: UpdatePhase[] = ["checking", "available", "downloading", "error", "upToDate", "flatpak"];
 
 const params = new URLSearchParams(window.location.search);
 const initialPhase = (PHASES as string[]).includes(params.get("state") ?? "")
@@ -296,6 +296,7 @@ function Harness() {
             window.setTimeout(() => setPhase("available"), 600);
           }}
           onOpenRelease={() => record("release")}
+          onOpenSoftwareCenter={() => record("software center")}
           onOpenLink={(url) => record(`link ${url}`)}
           history={{
             entries: history.entries,

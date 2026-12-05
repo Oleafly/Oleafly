@@ -169,7 +169,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Oleafly'de aç",
-    "openWithOleafly": "Oleafly ile aç"
+    "openWithOleafly": "Oleafly ile aç",
+    "signInFlatpak": "Oleafly'nin Flatpak sürümü, oturum açtığınızda başlatılamaz."
   },
   "collab": {
     "localCopy": "{{name}} (yerel kopya)"

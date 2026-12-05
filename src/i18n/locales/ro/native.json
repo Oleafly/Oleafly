@@ -169,7 +169,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Deschide în Oleafly",
-    "openWithOleafly": "Deschide cu Oleafly"
+    "openWithOleafly": "Deschide cu Oleafly",
+    "signInFlatpak": "Versiunea Flatpak a Oleafly nu poate porni când te conectezi la computer."
   },
   "collab": {
     "localCopy": "{{name}} (copie locală)"

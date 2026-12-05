@@ -227,6 +227,24 @@ describe("ShellCommandRow", () => {
     expect(screen.queryByTestId("shell-command-hint")).toBeNull();
   });
 
+  it("tells a Flatpak user the command to run instead of offering to install one", async () => {
+    const command = "flatpak run --command=oleafly-cli com.oleafly.Oleafly";
+    mocks.shellCommandStatus.mockResolvedValue({
+      state: "flatpak",
+      path: command,
+      directory: null,
+      method: null,
+      on_path: false,
+      after_sign_in: false,
+      hint: null,
+    });
+    render(<ShellCommandRow />);
+    await expectState(fill(copy.state.flatpak, { command }));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByTestId("shell-command-hint")).toBeNull();
+    expect(mocks.installShellCommand).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["unavailable", copy.state.unavailable],
     ["move_app", copy.state.moveApp],

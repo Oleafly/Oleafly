@@ -2466,6 +2466,7 @@
       "removed": "Đã gỡ {{path}}."
     },
     "state": {
+      "flatpak": "Đã cài bằng Flatpak. Trong terminal, hãy chạy {{command}}",
       "installed": "Đã cài tại {{path}}.",
       "moveApp": "Hãy chuyển Oleafly vào thư mục Ứng dụng trước, rồi cài lệnh ở đây.",
       "notInstalled": "Thêm oleafly vào {{directory}}.",
