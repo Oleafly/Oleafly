@@ -17,7 +17,7 @@ import { ThemeSegmentedControl } from "@/components/layout/ThemeControls";
 import { i18n } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { Tooltip } from "@/components/ui/tooltip";
 import { celebrate } from "@/lib/confetti";
 import { START_TOUR_EVENT, takeUnheardTourStart } from "@/lib/tour";
@@ -37,7 +37,8 @@ import {
   type TourContext,
   type TourStepDefinition,
 } from "@/lib/tours/registry";
-import { cn, modKey, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { useTheme } from "@/lib/theme";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
@@ -53,7 +54,6 @@ function omitTitle<T extends { title: string }>({ title: _title, ...rest }: T) {
 
 const REQUEST_TOUR_QUIT_EVENT = "oleafly:request-tour-quit";
 
-const KBD_CHIP = "h-4 min-w-4 px-1 text-[0.625rem]";
 
 const TOUR_OVERLAY_COLOR = "rgba(0, 0, 0, 0.72)";
 
@@ -82,17 +82,11 @@ export function scatter(index: number, offset: number): number {
   return ((index + 1) * GOLDEN_RATIO_CONJUGATE + offset) % 1;
 }
 
-function ChordHint({ variant, back }: Readonly<{ variant?: "primary"; back?: boolean }>) {
-  const chipClass =
-    variant === "primary"
-      ? `${KBD_CHIP} bg-primary-foreground/20 text-primary-foreground`
-      : KBD_CHIP;
-  return (
-    <span className="inline-flex items-center gap-1">
-      <Kbd className={chipClass}>{modKey}</Kbd>
-      <Kbd className={chipClass}>{back ? "←" : "↵"}</Kbd>
-    </span>
-  );
+const NEXT_KEY = "Mod-Enter";
+const BACK_KEY = "Mod-ArrowLeft";
+
+function ChordHint() {
+  return <KbdShortcut aria-hidden keys={NEXT_KEY} size="sm" kbdClassName="bg-primary-foreground/20 text-primary-foreground" />;
 }
 
 const DOT_WINDOW = 7;
@@ -313,15 +307,17 @@ function TourTooltip(props: Readonly<TourTooltipProps>) {
               variant="ghost"
               size="sm"
               className="text-muted-foreground"
+              aria-keyshortcuts={ariaKeyShortcuts("Escape")}
             >
               {t(($) => $.shell.tour.skip)}
-              <Kbd className={KBD_CHIP}>{t(($) => $.shell.keys.esc)}</Kbd>
+              <KbdShortcut aria-hidden keys="Escape" size="sm" />
             </Button>
           </Tooltip>
           {index > 0 ? (
-            <Tooltip label={`${backProps.title} (${shortcut("⌘←")})`}>
+            <Tooltip label={backProps.title} keys={BACK_KEY}>
               <Button
                 {...omitTitle(backProps)}
+                aria-keyshortcuts={ariaKeyShortcuts(BACK_KEY)}
                 data-testid="tour-back"
                 variant="secondary"
                 size="icon"
@@ -335,12 +331,13 @@ function TourTooltip(props: Readonly<TourTooltipProps>) {
             <Tooltip label={primaryProps.title}>
               <Button
                 {...omitTitle(primaryProps)}
+                aria-keyshortcuts={ariaKeyShortcuts(NEXT_KEY)}
                 disabled={!inputReady}
                 size="sm"
                 className="rounded-full px-3"
               >
                 {isLastStep ? t(($) => $.common.actions.done) : t(($) => $.common.actions.next)}
-                <ChordHint variant="primary" />
+                <ChordHint />
               </Button>
             </Tooltip>
           ) : null}
@@ -757,9 +754,9 @@ function Welcome({ onStart }: Readonly<{ onStart: () => void }>) {
             className="mx-auto mt-2.5 max-w-[19rem]"
           />
         </div>
-        <Button className="mt-5" onClick={onStart}>
+        <Button className="mt-5" aria-keyshortcuts={ariaKeyShortcuts(NEXT_KEY)} onClick={onStart}>
           {t(($) => $.shell.tour.showMeAround)}
-          <ChordHint variant="primary" />
+          <ChordHint />
         </Button>
       </div>
     </div>

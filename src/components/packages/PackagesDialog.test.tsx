@@ -191,7 +191,7 @@ describe("showPackagesDialog", () => {
     showPackagesDialog(provider(async () => list(items(2))));
 
     expect(await screen.findByText("2 results")).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole("button", { name: "Close sample packages" }));
+    fireEvent.mouseDown(screen.getByLabelText("Close sample packages", { selector: "button[aria-hidden]" }));
     await waitFor(() => expect(screen.queryByText("2 results")).toBeNull());
 
     showPackagesDialog(provider(async () => list(items(4))));

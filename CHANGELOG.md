@@ -12,22 +12,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Undo or redo one change inside a file in the assistant's Review list (experimental, Settings > Experimentation > PDF review). Open a file in Review and each change in its diff gets its own Undo or Redo. A change is a word or phrase of prose, a command with its arguments, a formula, a whole environment when its `\begin` or `\end` changed, or a whole `.bib` entry, and code files change by lines. A change you edited after the turn is marked Edited and left alone, and the others still undo. A file with some changes undone shows Partly undone, and Undo or Undo all puts back the rest.
 - You can add a Word document as a chapter. In the Add chapter dialog, choose a Word document instead of a project. Oleafly converts it and shows the chapter before anything is written, and the document's images go into the chapter's folder.
 - The Oleafly agent can read the PDFs in your project, such as the papers you cite. It gets each page's text with the page number in front, and it can start at any page up to 300. It says so when a PDF is a scan with no text or is locked with a password. It used to try pdftotext, which most Macs don't have.
+- Visual snippets. Give a snippet `"visual": true` and a one-character trigger, then select text and type that character to wrap it, as in Obsidian's LaTeX Suite. A `U` snippet can turn a selected `a+b` in math into `\underbrace{a+b}_{}`. A visual snippet never fires without a selection.
+- Snippets read every VS Code snippet variable, such as `TM_CURRENT_LINE`, `TM_CURRENT_WORD`, `TM_LINE_NUMBER`, `CURSOR_NUMBER`, `RELATIVE_FILEPATH`, `BLOCK_COMMENT_START` and `RANDOM_HEX`, and the `kebabcase` and `snakecase` transforms. `${VISUAL}` is another name for the selection.
+- A snippet inserted with several cursors gets its fields at every cursor, and Tab moves through them together, as in VS Code. It used to leave only a copy of the text at each cursor.
 - The assistant can search the web with Keenable, Exa, Perplexity or Parallel, on top of Brave, Tavily and Serper. Web search keys have their own tab now, Settings > Integrations > Web search. Serper's key stays under Citations, because it also runs the Google Scholar source. With more than one key saved, you pick the provider the assistant uses. Automatic takes the first saved key in the order Brave, Tavily, Serper, Keenable, Exa, Perplexity, Parallel, so existing setups work as before. Models with a web search of their own still use it.
+- The editor uses VS Code's keys for the actions Oleafly has. Ctrl+D (⌘D on a Mac) selects the next match of the word, Ctrl+Shift+K (⌘⇧K) deletes the line, F8 goes to the next problem and Alt+click (Option-click on a Mac) adds a cursor. The find bar takes VS Code's toggles and replace keys too. Settings > Shortcuts lists every key.
+- F6 and Shift+F6 move the keyboard focus between the parts of the window, such as the sidebar, the editor, the PDF and the terminal.
+- Shift+F10 or the Menu key opens the context menu of whatever has focus. In an editor it opens at the text cursor.
+- Screen readers now hear compile results, the problem F8 lands on and each shortcut you record. The editor has a name and tells you how to leave it with Tab.
+- Key names follow the interface language, for example Strg in German and Maj in French.
 
 ### Changed
 
 - Citation Search in Settings is now Citations, and it lists only paper sources. Each source folds open like the AI provider list. The note on sources that need no key moved behind an info icon, and the Serper card now says its key also lets the assistant search the web.
 - The Git hosting tab in Settings > Integrations is now just Git, with the Git logo.
+- A VS Code snippet file named after a language, such as `latex.json` or `markdown.json`, now applies to that language only, as it does in VS Code. Its snippets used to show up in every language. Scopes for Quarto, R Markdown and the LaTeX Workshop languages (`doctex`, `latex-expl3`, `rsweave`) count too.
+- An unknown variable such as `${name}` in a snippet becomes a field that holds its name, as in VS Code, instead of plain text.
 - A collaborator's name no longer covers the line above their cursor all the time. It shows for a few seconds after they move or type, and again when you point at their cursor, in the code editor and in Notes. To keep names on, or to show them only when you point, change Settings > Appearance > Editor > Collaborator names.
+- Tooltips open when a control gets keyboard focus, stay open while you point at them, and close with Escape.
+- Keyboard focus is easier to see. Buttons, menu items, tabs and rows fill with a tint, and cards and switches change their border colour. Windows High Contrast and the Increase contrast setting are respected.
+- On Windows and Linux the Notes outline moved from Ctrl+Shift+K to Ctrl+Shift+Q, because Ctrl+Shift+K now deletes a line.
 
 ### Fixed
 
+- Selecting text, typing a snippet's trigger over it and pressing Tab now wraps the selection, as in VS Code. `${TM_SELECTED_TEXT}` used to come out empty, so `\hl{${1:${TM_SELECTED_TEXT}}}` gave `\hl{}` (#575).
+- Text expanders such as Raycast, Alfred and TextExpander turned "msas" into "msasM" instead of "MS-AS" (#575). They delete the abbreviation with Backspace and then paste. On macOS the paste could arrive before those Backspaces, which then deleted the end of the pasted text. The editor, Visual mode and notes now apply the keys in the order you pressed them.
+- After you replaced all the text, or a selection that held a snippet's field, Tab kept walking the old snippet's fields instead of expanding the next trigger. An edit like that now ends the snippet.
+- A snippet's regular expression transform now runs its else branch when the expression doesn't match, as in VS Code.
 - Export as Word left equation references in the later chapters of a long book as raw labels, like "Equation (eq:20-5)", because it read the numbers from only 20 of the build's files. It now reads up to 200.
 - In a shared project, a collaborator's cursor jumped back a few characters while you typed, often onto the line above, and then jumped forward again. Their app sent its cursor back after each of your keystrokes, and that position arrived after you had typed more. A cursor now stays put when a late position only trails your own typing, and Oleafly no longer sends your cursor when only someone else's edit moved it.
 - While a collaborator typed, their cursor sat one letter behind their text and caught up in small jumps. It now moves past each letter as it arrives. In Notes, the mark beside a collaborator's paragraph no longer hops to the paragraph above while you type.
 - Adding a chapter from a project converted from Word broke the build. The chapter now brings the counters, boxes and @ macros it uses, takes its title from the document's own heading, and adds the table packages it needs to the main file. The packages it lists for you to add by hand no longer include ones that load only on some engines.
 - Clicking Ignore, or a fix such as Use ~, in the hover card over an underline left the card open, so it looked like nothing had happened. The card now closes when you click (#566).
 - Oleafly's built-in skills failed to load in coding agents that follow the Agent Skills format strictly, once Oleafly shared them into `~/.claude/skills` or `~/.agents/skills`. Their metadata held lists and nested fields where the format allows only text. The skills now keep plain text there, and skills you install from the skill shelf are converted the same way.
+- Some tooltips and menus kept showing an action's default key after you changed it. They now show your key, and so do the command palette, the shortcut reference and Settings (#565).
+- With Cancel focused in a confirmation dialog, Enter ran the action anyway. Enter now presses the button that has focus.
+- Screen readers found a second close button behind every dialog. It's hidden from them now, and the panel dividers, the notification area and the close button on notifications have names in your language.
+- On a Mac the shortcut list showed ⇧⌥F for formatting a Typst document, a key that types a character there instead. Typst formatting has no Mac key now.
 
 ## [0.4.14] - 2026-11-28
 

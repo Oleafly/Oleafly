@@ -8,7 +8,8 @@ import { TileButton } from "@/components/ui/tile-button";
 import { formatDate } from "@/lib/intl";
 import { randomFraction } from "@/lib/random";
 import { cn } from "@/lib/utils";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts, keyText } from "@/lib/keyboard";
 import { NoteChip } from "./note-icons";
 import { localDate, TEMPLATES_BY_ID } from "./note-templates";
 import { TemplatePicker, useNoteFromTemplate } from "./TemplatePicker";
@@ -52,7 +53,7 @@ export function NotesStart({ hasNotes, onNewNote, onOpenNote, onImport, classNam
   const greeting = useGreeting(hasNotes ? GREETINGS_WITH_NOTES : GREETINGS_FIRST_NOTE);
   const [today] = useState(() => new Date());
   const [picking, setPicking] = useState(false);
-  const newNoteKeys = useShortcutStore((state) => shortcutLabel(state.bindings.notesNewNote));
+  const newNoteKey = useShortcutKey("notesNewNote");
   const template = useNoteFromTemplate(onOpenNote);
   const starters = hasNotes ? STARTERS.slice(0, STARTERS_WITH_NOTES) : STARTERS;
 
@@ -77,7 +78,8 @@ export function NotesStart({ hasNotes, onNewNote, onOpenNote, onImport, classNam
                   </span>
                 }
                 name={t(($) => $.notes.vault.templates.blank)}
-                hint={<span aria-hidden>{newNoteKeys}</span>}
+                hint={<span aria-hidden>{keyText(newNoteKey)}</span>}
+                aria-keyshortcuts={ariaKeyShortcuts(newNoteKey)}
                 onClick={onNewNote}
               />
             )}

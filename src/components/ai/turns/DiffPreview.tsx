@@ -27,7 +27,7 @@ export function DiffPreview({
   setup?: DiffSetup;
 }>) {
   return (
-    <div className={cn("overflow-hidden rounded-md border transition-colors focus-within:border-ring", className)}>
+    <div className={cn("overflow-hidden rounded-md border transition-colors focus-within:border-focus", className)}>
       <Suspense fallback={<p className="px-3 py-2 text-[0.6875rem] text-muted-foreground">{loadingLabel}</p>}>
         <InlineDiffPreview
           path={path}

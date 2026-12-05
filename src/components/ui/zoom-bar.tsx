@@ -2,16 +2,22 @@ import { Minus, Plus } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FloatingBar } from "@/components/ui/floating-bar";
+import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { formatNumber } from "@/lib/intl";
 import { cn } from "@/lib/utils";
 
 export interface ZoomBarLabels {
   readonly zoomOut: string;
   readonly zoomIn: string;
-  readonly zoomOutTooltip?: ReactNode;
-  readonly zoomInTooltip?: ReactNode;
   readonly value?: string;
+}
+
+export interface ZoomBarKeys {
+  readonly zoomOut?: string;
+  readonly zoomIn?: string;
+  readonly reset?: string;
 }
 
 export interface ZoomBarProps extends Omit<ComponentProps<"div">, "children" | "role"> {
@@ -25,6 +31,7 @@ export interface ZoomBarProps extends Omit<ComponentProps<"div">, "children" | "
   readonly resetDisabled?: boolean;
   readonly size?: "sm" | "md";
   readonly labels: ZoomBarLabels;
+  readonly keys?: ZoomBarKeys;
 }
 
 const VALUE_SIZES = {
@@ -43,13 +50,14 @@ export function ZoomBar({
   resetDisabled = false,
   size = "md",
   labels,
+  keys = {},
   ...bar
 }: ZoomBarProps) {
   return (
     <FloatingBar {...bar}>
       <TooltipIconButton
         label={labels.zoomOut}
-        tooltip={labels.zoomOutTooltip}
+        keys={keys.zoomOut}
         side="top"
         className="rounded-full"
         disabled={value <= min}
@@ -62,7 +70,7 @@ export function ZoomBar({
       </output>
       <TooltipIconButton
         label={labels.zoomIn}
-        tooltip={labels.zoomInTooltip}
+        keys={keys.zoomIn}
         side="top"
         className="rounded-full"
         disabled={value >= max}
@@ -71,21 +79,31 @@ export function ZoomBar({
         <Plus aria-hidden />
       </TooltipIconButton>
       {resetIcon ? (
-        <TooltipIconButton label={resetLabel} side="top" className="rounded-full" disabled={resetDisabled} onClick={onReset}>
+        <TooltipIconButton
+          label={resetLabel}
+          keys={keys.reset}
+          side="top"
+          className="rounded-full"
+          disabled={resetDisabled}
+          onClick={onReset}
+        >
           {resetIcon}
         </TooltipIconButton>
       ) : (
         <>
           <span aria-hidden className="mx-1 h-4 w-px bg-border" />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 rounded-full text-muted-foreground"
-            disabled={resetDisabled}
-            onClick={onReset}
-          >
-            {resetLabel}
-          </Button>
+          <Tooltip label={resetLabel} keys={keys.reset} side="top" suppressed={!keys.reset}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 rounded-full text-muted-foreground"
+              aria-keyshortcuts={ariaKeyShortcuts(keys.reset)}
+              disabled={resetDisabled}
+              onClick={onReset}
+            >
+              {resetLabel}
+            </Button>
+          </Tooltip>
         </>
       )}
     </FloatingBar>

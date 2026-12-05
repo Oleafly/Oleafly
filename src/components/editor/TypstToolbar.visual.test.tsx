@@ -42,16 +42,16 @@ describe("TypstToolbar visual switch", () => {
   it("switches between the code and visual surfaces", () => {
     const toggle = vi.fn();
     const { rerender } = render(<TypstToolbar wysiwyg={false} onToggleWysiwyg={toggle} />);
-    expect(screen.getByLabelText(en.toolbar.switchToSource)).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByLabelText(en.toolbar.switchToVisual));
+    expect(screen.getByTestId("editor-mode-code")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByTestId("editor-mode-visual"));
     expect(toggle).toHaveBeenCalledOnce();
     rerender(<TypstToolbar wysiwyg onToggleWysiwyg={toggle} />);
-    expect(screen.getByLabelText(en.toolbar.switchToVisual)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("editor-mode-visual")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(en.toolbar.visual)).toBeInTheDocument();
   });
 
   it("has no switch when the host offers no visual mode", () => {
     render(<TypstToolbar />);
-    expect(screen.queryByLabelText(en.toolbar.switchToVisual)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("editor-mode-visual")).not.toBeInTheDocument();
   });
 });

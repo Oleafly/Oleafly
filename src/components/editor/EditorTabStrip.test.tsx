@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
+import { installContextMenuKey } from "@/lib/context-menu-key";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
@@ -106,11 +107,18 @@ describe("editor tab menu", () => {
   });
 
   it("opens the same menu from the keyboard", () => {
-    renderStrip();
+    const uninstall = installContextMenuKey(window);
+    try {
+      renderStrip();
+      const tab = screen.getByText("methods.tex").closest("button") as HTMLButtonElement;
+      tab.focus();
 
-    fireEvent.keyDown(screen.getByText("methods.tex"), { key: "F10", shiftKey: true });
+      fireEvent.keyDown(tab, { key: "F10", shiftKey: true });
 
-    expect(screen.getByTestId("editor-tab-menu")).toBeInTheDocument();
+      expect(screen.getByTestId("editor-tab-menu")).toBeInTheDocument();
+    } finally {
+      uninstall();
+    }
   });
 
   it("closes the other tabs, files and diffs alike, and keeps the clicked one", () => {

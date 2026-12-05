@@ -1,8 +1,12 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+
+const ACTIVATES_ON_ENTER =
+  'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="checkbox"], [role="switch"], [role="link"], [role="menuitem"], [role="option"], [role="tab"]';
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -47,6 +51,7 @@ export function ConfirmationDialog({
       ) {
         return;
       }
+      if (target instanceof Element && target.closest(ACTIVATES_ON_ENTER)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       onConfirm();
@@ -80,18 +85,26 @@ export function ConfirmationDialog({
       </p>
       {children}
       <div className="mt-5 flex justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={onCancel} data-modal-initial-focus>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onCancel}
+          aria-keyshortcuts={ariaKeyShortcuts("Escape")}
+          data-modal-initial-focus={confirmOnEnter ? undefined : true}
+        >
           {cancelLabel ?? t(($) => $.common.actions.cancel)}
-          <Kbd className="h-4 min-w-4 px-1 text-[0.625rem]">{t(($) => $.shell.keys.esc)}</Kbd>
+          <KbdShortcut aria-hidden keys="Escape" size="sm" />
         </Button>
         <Button
           variant={destructive ? "destructive" : "default"}
           size="sm"
           onClick={onConfirm}
+          aria-keyshortcuts={confirmOnEnter ? ariaKeyShortcuts("Enter") : undefined}
+          data-modal-initial-focus={confirmOnEnter ? true : undefined}
         >
           {confirmLabel}
           {confirmOnEnter ? (
-            <Kbd className="h-4 min-w-4 bg-background/25 px-1 text-[0.625rem] text-current">↵</Kbd>
+            <KbdShortcut aria-hidden keys="Enter" size="sm" kbdClassName="bg-background/25 text-current" />
           ) : null}
         </Button>
       </div>

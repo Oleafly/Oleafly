@@ -10,16 +10,15 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/ui/empty";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { ColorDot } from "@/components/ui/color-swatch";
-import { Kbd } from "@/components/ui/kbd";
+import { KbdShortcut } from "@/components/ui/kbd";
 import { MenuRow } from "@/components/ui/menu-row";
 import { QuerySearch } from "@/components/ui/query-search";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { useNow } from "@/hooks/use-now";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
 import { formatRelativeTimeFrom } from "@/lib/intl";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
-import { shortcutLabel, type ShortcutId, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, type ShortcutId, useShortcutStore } from "@/store/shortcuts";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { cn, isMac } from "@/lib/utils";
 import { isSelectionModifier } from "@/store/library-selection";
@@ -352,7 +351,7 @@ function FilterChips<T extends string>({
           asChild
           variant={value === option ? "primaryGhost" : "outline"}
           size="sm"
-          className="gap-1 transition-colors hover:bg-accent focus-visible:bg-accent motion-reduce:transition-none aria-pressed:hover:bg-primary/15"
+          className="gap-1 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none aria-pressed:hover:bg-primary/15"
         >
           <button type="button" aria-pressed={value === option} onClick={() => onChange(option)}>
             {render(option)}
@@ -364,13 +363,13 @@ function FilterChips<T extends string>({
 }
 
 function SearchTrailing({ canSearch, query, mode }: Readonly<{ canSearch: boolean; query: string; mode: SearchMode }>) {
-  const { t } = useTranslation(["shell"]);
+  useTranslation(["shell"]);
   return (
     <>
       {canSearch && (query.trim() !== "" || mode !== "ranked") && (
         <SearchModeMenu value={mode} onChange={(next) => useSearchModeStore.getState().setMode("notes", next)} />
       )}
-      <Kbd className={cn("mr-1", query !== "" && "hidden @min-[15rem]:inline-flex")}>{t(($) => $.shell.keys.esc)}</Kbd>
+      <KbdShortcut aria-hidden keys="Escape" className={cn("mr-1", query !== "" && "hidden @min-[15rem]:inline-flex")} />
     </>
   );
 }
@@ -397,17 +396,13 @@ function SearchNoResults({ search, query }: Readonly<{ search: NoteSearchState; 
 }
 
 function StartRow({ icon, label, shortcut, onClick }: Readonly<{ icon: ReactNode; label: string; shortcut?: ShortcutId; onClick: () => void }>) {
-  const keys = useShortcutStore((state) => (shortcut ? shortcutLabel(state.bindings[shortcut]) : ""));
+  const keys = useShortcutStore((state) => (shortcut ? bindingKey(state.bindings[shortcut]) : undefined));
   return (
     <MenuRow
       icon={icon}
       className="[&_svg]:size-4"
-      label={
-        <span className="flex min-w-0 items-center justify-between gap-2">
-          <span className="truncate">{label}</span>
-          {keys && <Kbd aria-hidden>{keys}</Kbd>}
-        </span>
-      }
+      label={label}
+      keys={keys}
       onClick={onClick}
     />
   );
@@ -771,15 +766,15 @@ export function NotesLibrary({
             className="h-9 rounded-xl bg-background focus-within:border-primary"
           />
         </div>
-        <TooltipIconButton
+        <ShortcutButton
           label={t(($) => $.notes.library.newNote)}
+          shortcut="notesNewNote"
           variant="default"
           className="size-8 shrink-0"
-          disabled={!onNewNote}
           onClick={onNewNote}
         >
           <Plus aria-hidden />
-        </TooltipIconButton>
+        </ShortcutButton>
       </div>
       {tag && (
         <div className="flex border-b border-sidebar-border px-2 py-1.5">

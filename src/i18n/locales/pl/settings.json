@@ -2631,6 +2631,14 @@
         "description": "Pokaż otwarty lub zaznaczony plik w Finderze, Eksploratorze plików lub menedżerze plików.",
         "label": "Pokaż w menedżerze plików"
       },
+      "focusNextPart": {
+        "label": "Przenieś fokus do następnej części okna",
+        "description": "Przenieś fokus klawiatury do następnego obszaru okna: panelu bocznego, edytora, PDF, asystenta lub terminala. Działa także w terminalu."
+      },
+      "focusPreviousPart": {
+        "label": "Przenieś fokus do poprzedniej części okna",
+        "description": "Przenieś fokus klawiatury do poprzedniego obszaru okna."
+      },
       "notesQuickSwitcher": {
         "description": "Znajdź notatkę po nazwie i ją otwórz.",
         "label": "Notatki: przejdź do notatki"
@@ -2698,7 +2706,9 @@
       "prompt": "Naciśnij nową kombinację klawiszy",
       "recordAriaLabel": "Nagrywanie {{action}}. Naciśnij skrót.",
       "recording": "Nagrywanie",
-      "resetAriaLabel": "Zresetuj {{action}}"
+      "resetAriaLabel": "Zresetuj {{action}}",
+      "recorded": "{{action}}: nowy skrót {{shortcut}}",
+      "resetDone": "{{action}}: przywrócono domyślny skrót {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2741,7 +2751,61 @@
         "noteRedo": "Ponów",
         "noteInsertMenu": "Otwórz menu wstawiania na początku wiersza",
         "noteLinkMenu": "Link do notatki",
-        "noteTag": "Dodaj tag"
+        "noteTag": "Dodaj tag",
+        "typstContinueList": "Kontynuuj listę nowym elementem",
+        "typstItemNewLine": "Zacznij nowy wiersz w elemencie listy",
+        "typstRemoveMarker": "Usuń znacznik listy przed kursorem",
+        "typstIndentItem": "Zagnieźdź element listy o poziom głębiej",
+        "typstOutdentItem": "Przenieś element listy o poziom wyżej",
+        "typstMathPair": "Automatycznie zamykaj wzór $, a spacja zmienia go we wzór wyeksponowany",
+        "typstWrapSelection": "Otocz zaznaczenie pogrubieniem, wyróżnieniem, tekstem surowym lub wzorem",
+        "formatTypstDocument": "Formatuj dokument Typst",
+        "cut": "Wytnij",
+        "copy": "Kopiuj",
+        "paste": "Wklej",
+        "selectAll": "Zaznacz wszystko",
+        "addComment": "Dodaj komentarz",
+        "findNext": "Znajdź następne",
+        "findPrevious": "Znajdź poprzednie",
+        "moveLineUp": "Przenieś wiersz w górę",
+        "moveLineDown": "Przenieś wiersz w dół",
+        "copyLineUp": "Kopiuj wiersz w górę",
+        "copyLineDown": "Kopiuj wiersz w dół",
+        "selectAllMatches": "Zaznacz wszystkie wystąpienia zaznaczenia",
+        "insertBlankLine": "Wstaw wiersz poniżej",
+        "selectLine": "Zaznacz wiersz",
+        "indentLess": "Zmniejsz wcięcie wiersza",
+        "indentMore": "Zwiększ wcięcie wiersza",
+        "reindentSelection": "Popraw wcięcia zaznaczonych wierszy",
+        "jumpToMatchingBracket": "Przejdź do pasującego nawiasu",
+        "toggleBlockComment": "Przełącz komentarz blokowy",
+        "toggleTabFocusMode": "Pozwól klawiszowi Tab przenosić fokus poza edytor",
+        "foldRegion": "Zwiń",
+        "unfoldRegion": "Rozwiń",
+        "foldAll": "Zwiń wszystko",
+        "unfoldAll": "Rozwiń wszystko",
+        "undoSelection": "Cofnij ostatni ruch kursora",
+        "redoSelection": "Ponów ostatni ruch kursora",
+        "nextDiagnostic": "Przejdź do następnego problemu",
+        "previousDiagnostic": "Przejdź do poprzedniego problemu",
+        "closeEnvironment": "Zamknij otwarte środowisko LaTeX",
+        "surroundEnvironment": "Otocz zaznaczenie środowiskiem",
+        "latexContinueItem": "Kontynuuj listę albo zamknij środowisko",
+        "latexPlainNewline": "Nowy wiersz bez elementu listy",
+        "latexRemoveItem": "Usuń znacznik elementu albo pustą parę $ $",
+        "saveAndFormatTypst": "Zapisz i sformatuj dokument Typst",
+        "pdfFind": "Znajdź w PDF",
+        "pdfRotate": "Obróć strony",
+        "expandSelection": "Rozszerz zaznaczenie",
+        "changeAllOccurrences": "Zmień wszystkie wystąpienia",
+        "findWithSelection": "Znajdź zaznaczony tekst",
+        "findSelectionNext": "Znajdź następne wystąpienie zaznaczenia",
+        "findSelectionPrevious": "Znajdź poprzednie wystąpienie zaznaczenia",
+        "openReplace": "Znajdź i zamień z otwartym polem zamiany",
+        "wordPartLeft": "Przejdź do poprzedniej części słowa",
+        "wordPartRight": "Przejdź do następnej części słowa",
+        "toggleWordWrap": "Przełącz zawijanie wierszy",
+        "saveFile": "Zapisz plik"
       },
       "managed": "Zarządzane przez edytor"
     },
@@ -2794,7 +2858,8 @@
         "toggleComment": "Przełącz komentarz",
         "uppercase": "Wielkie litery"
       },
-      "unbound": "Nieustawione"
+      "unbound": "Nieustawione",
+      "cleared": "{{action}}: teraz bez skrótu"
     },
     "quickCapture": {
       "label": "Szybka notatka z dowolnego miejsca",

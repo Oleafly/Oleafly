@@ -57,8 +57,8 @@ describe("EditorToolbar wysiwyg toggle", () => {
   it("shows a Code/Visual segmented switch and calls onToggleWysiwyg when the Visual segment is clicked while off", () => {
     const onToggleWysiwyg = vi.fn();
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={onToggleWysiwyg} />);
-    expect(screen.getByLabelText("Switch to source view")).toHaveTextContent("Code");
-    const visualBtn = screen.getByLabelText("Switch to WYSIWYG view");
+    expect(screen.getByTestId("editor-mode-code")).toHaveTextContent("Code");
+    const visualBtn = screen.getByTestId("editor-mode-visual");
     expect(visualBtn).toHaveTextContent("Visual");
     expect(screen.queryByRole("button", { name: "Split" })).not.toBeInTheDocument();
     fireEvent.click(visualBtn);
@@ -68,17 +68,17 @@ describe("EditorToolbar wysiwyg toggle", () => {
   it("does not call onToggleWysiwyg when clicking the already-active segment", () => {
     const onToggleWysiwyg = vi.fn();
     render(<EditorToolbar wysiwyg={true} onToggleWysiwyg={onToggleWysiwyg} />);
-    fireEvent.click(screen.getByLabelText("Switch to WYSIWYG view"));
+    fireEvent.click(screen.getByTestId("editor-mode-visual"));
     expect(onToggleWysiwyg).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByLabelText("Switch to source view"));
+    fireEvent.click(screen.getByTestId("editor-mode-code"));
     expect(onToggleWysiwyg).toHaveBeenCalledTimes(1);
   });
 
   it("places the mode switch ahead of undo, and the info button after the formatting controls", () => {
     render(<EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />);
     const order = [
-      screen.getByLabelText("Switch to source view"),
-      screen.getByLabelText(/^Undo \(/u),
+      screen.getByTestId("editor-mode-code"),
+      screen.getByLabelText("Undo"),
       screen.getByLabelText("Project info"),
     ];
 
@@ -101,11 +101,11 @@ describe("EditorToolbar wysiwyg toggle", () => {
     const { rerender } = render(
       <EditorToolbar wysiwyg={false} onToggleWysiwyg={vi.fn()} />,
     );
-    expect(screen.getByLabelText(/^Find \(/u)).toBeInTheDocument();
+    expect(screen.getByLabelText("Find")).toBeInTheDocument();
     expect(screen.getByLabelText("Go to PDF (SyncTeX)")).toBeInTheDocument();
 
     rerender(<EditorToolbar wysiwyg={true} onToggleWysiwyg={vi.fn()} />);
-    expect(screen.getByLabelText(/^Find \(/u)).toBeInTheDocument();
+    expect(screen.getByLabelText("Find")).toBeInTheDocument();
     expect(screen.getByLabelText("Go to PDF (SyncTeX)")).toBeInTheDocument();
     expect(screen.getByLabelText("Project info")).toBeInTheDocument();
   });
@@ -188,7 +188,7 @@ describe("EditorToolbar focus", () => {
     expect(selected).toHaveLength(1);
     const classes = selected[0].className.split(/\s+/u);
     expect(classes).toContain("bg-primary");
-    expect(classes.filter((name) => name.startsWith("focus-visible:"))).toEqual(["focus-visible:bg-primary/85"]);
+    expect(classes.filter((name) => name.startsWith("focus-visible:"))).toEqual(["focus-visible:border-primary-foreground"]);
     expect(classes.filter((name) => /(^|:)(ring|outline|shadow)/u.test(name))).toEqual([]);
   });
 });

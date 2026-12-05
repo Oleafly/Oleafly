@@ -47,7 +47,8 @@ import { getEditorView, gotoLine } from "@/components/editor/cm/controller";
 import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { objectKey } from "@/lib/react-key";
 import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd, KbdShortcut } from "@/components/ui/kbd";
+import { keyText } from "@/lib/keyboard";
 import { useFavoritesStore } from "@/store/favorites";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { basename } from "@/lib/path-utils";
@@ -532,7 +533,7 @@ export function SearchOmnibar() {
       footer={
         <div className="flex items-center gap-3 border-t border-border px-3 py-1.5 text-[0.6875rem] text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Kbd className="border bg-background text-foreground">{t(($) => $.shell.keys.enter)}</Kbd>
+            <KbdShortcut keys="Enter" kbdClassName="border bg-background text-foreground" />
             <span>{mode === "snippets" ? t(($) => $.shell.snippets.palette.insert) : t(($) => $.common.actions.open)}</span>
           </span>
           <span className="flex items-center gap-1">
@@ -557,7 +558,7 @@ export function SearchOmnibar() {
           <Row
             icon={<Plus className="size-4" />}
             title={t(($) => $.shell.omnibar.createProject)}
-            hint={t(($) => $.shell.keys.enter)}
+            hint={keyText("Enter")}
             onSelect={() => runAction(() => setNewProjectOpen(true))}
           />
         </Group>
@@ -571,7 +572,7 @@ export function SearchOmnibar() {
                 ? t(($) => $.shell.commands.theme.toLight)
                 : t(($) => $.shell.commands.theme.toDark)
             }
-            hint={t(($) => $.shell.keys.enter)}
+            hint={keyText("Enter")}
             onSelect={() => runAction(toggleTheme)}
           />
         </Group>
@@ -581,7 +582,7 @@ export function SearchOmnibar() {
           <Row
             icon={<Settings className="size-4" />}
             title={t(($) => $.shell.commands.settings.label)}
-            hint={t(($) => $.shell.keys.enter)}
+            hint={keyText("Enter")}
             onSelect={() => runAction(() => setSettingsOpen(true))}
           />
         </Group>
@@ -596,7 +597,7 @@ export function SearchOmnibar() {
           <Row
             icon={action.icon?.(ctx)}
             title={commandLabel(action, ctx)}
-            hint={t(($) => $.shell.keys.enter)}
+            hint={keyText("Enter")}
             onSelect={() => runAction(() => action.run(ctx))}
           />
         </Group>
@@ -607,7 +608,7 @@ export function SearchOmnibar() {
             <Row
               icon={<Link2 className="size-4" />}
               title={t(($) => $.shell.omnibar.openReferences)}
-              hint={t(($) => $.shell.keys.enter)}
+              hint={keyText("Enter")}
               onSelect={() => runAction(() => setRailTab("refs"))}
             />
           ) : (

@@ -449,7 +449,7 @@ export default function SettingsFileCard() {
           aria-controls={viewOpen ? "settings-file-json" : undefined}
           data-testid="settings-file-view"
           onClick={() => setViewOpen((open) => !open)}
-          className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/40 focus-visible:bg-accent/60"
+          className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent/40 focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           <span className="min-w-0 flex-1 font-medium">{t(($) => $.settingsFile.view.label)}</span>
           <ChevronRight

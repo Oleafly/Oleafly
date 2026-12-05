@@ -364,6 +364,22 @@ describe("staying alive and ending", () => {
     expect(depth(view)).toBe(0);
   });
 
+  it("ends when a local edit swallows a field and more, as replacing the whole text does", () => {
+    const view = expand(snippetEditor("Text |"));
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: "Fresh text hl" },
+      selection: EditorSelection.cursor(13),
+    });
+    expect(depth(view)).toBe(0);
+    const field = expand(snippetEditor("Text |"), sum);
+    const [from, to] = [field.state.selection.main.from, field.state.selection.main.to];
+    field.dispatch({ changes: { from, to, insert: "k=0" } });
+    expect(depth(field)).toBe(1);
+    const head = field.state.selection.main.head;
+    field.dispatch({ changes: { from: head, insert: "!" }, selection: EditorSelection.cursor(head + 1) });
+    expect(depth(field)).toBe(1);
+  });
+
   it("ends the innermost session on Escape and lets Escape through", () => {
     const view = expand(snippetEditor("|"));
     expand(view, sum);

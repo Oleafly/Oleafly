@@ -161,7 +161,7 @@ export function HistoryCompareDialog({
                       aria-expanded={expanded}
                       aria-controls={expanded ? diffId : undefined}
                       onClick={() => toggle(path)}
-                      className="flex w-full min-w-0 items-center gap-2 rounded-md px-1 py-0.5 text-left text-xs transition-colors hover:bg-accent focus-visible:bg-accent"
+                      className="flex w-full min-w-0 items-center gap-2 rounded-md px-1 py-0.5 text-left text-xs transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
                     >
                       <ChevronRight
                         aria-hidden

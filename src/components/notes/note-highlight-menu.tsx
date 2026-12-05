@@ -2,7 +2,9 @@ import type { Editor } from "@tiptap/react";
 import { Eraser, Highlighter } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { MENU_ICON, ToolbarMenuButton, ToolbarMenuKeys, ToolbarSubMenu } from "@/components/ui/toolbar-overflow";
+import { MenuKeys } from "@/components/ui/kbd";
+import { MENU_ICON, ToolbarMenuButton, ToolbarSubMenu } from "@/components/ui/toolbar-overflow";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { NOTES_HIGHLIGHT_COLORS, type NotesHighlightColor } from "@/lib/notes-appearance";
 import { cn } from "@/lib/utils";
 import { useNotesPrefsStore } from "@/store/notes-prefs";
@@ -33,12 +35,13 @@ export function HighlightMenu({
         <DropdownMenuCheckboxItem
           key={option}
           checked={color === option}
+          aria-keyshortcuts={option === last ? ariaKeyShortcuts(keys) : undefined}
           onSelect={() => editor.chain().focus().toggleHighlight(option).run()}
           className="gap-2"
         >
           <HighlightSwatch color={option} />
           {t(($) => $.notes.highlight.colors[option])}
-          {option === last && <ToolbarMenuKeys keys={keys} />}
+          {option === last && <MenuKeys keys={keys} />}
         </DropdownMenuCheckboxItem>
       ))}
       <DropdownMenuSeparator />

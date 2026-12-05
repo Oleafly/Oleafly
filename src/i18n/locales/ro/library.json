@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Proiect nou",
-    "search": "Caută în documente ({{shortcut}})",
+    "search": "Caută în documente",
     "diagramComposer": "Compozitorul de diagrame",
     "notes": "Notițe",
     "tools": "Instrumente Oleafly",
@@ -77,7 +77,6 @@
       "locationExternal": "Proiecte externe"
     },
     "openFolder": "Deschide un folder",
-    "openFolderShortcut": "Deschide un folder ({{shortcut}})",
     "createFirstProject": "Creează un proiect nou",
     "sortBy": "Sortează după",
     "customFilter": "Personalizat",

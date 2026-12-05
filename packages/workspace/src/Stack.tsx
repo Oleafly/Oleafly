@@ -76,7 +76,7 @@ function SectionHeader({
       aria-controls={controls}
       aria-describedby={described.length > 0 ? described.join(" ") : undefined}
       aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-      className="flex h-full w-full min-w-0 items-center gap-1.5 px-2 text-left text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground focus-visible:bg-accent"
+      className="flex h-full w-full min-w-0 items-center gap-1.5 px-2 text-left text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       onClick={() => onToggle(id)}
       onKeyDown={(event) => {
         if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
@@ -193,7 +193,7 @@ export function StackBody({
                 onShift={(delta, size) => onResize(id, next, delta, size)}
                 onEven={() => onEven(id, next)}
                 onResizing={onResizing}
-                className="absolute inset-x-2 -bottom-0.5 z-20 h-1 cursor-row-resize rounded-full transition-colors hover:bg-primary/40 focus-visible:bg-primary/50 motion-reduce:transition-none"
+                className="absolute inset-x-2 -bottom-0.5 z-20 h-1 cursor-row-resize rounded-full transition-colors hover:bg-primary/40 focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
               />
             )}
           </div>

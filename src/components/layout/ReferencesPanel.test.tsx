@@ -95,7 +95,7 @@ describe("ReferencesPanel controls", () => {
     ).toHaveAttribute("aria-selected", "true");
     for (const tab of tabs) {
       expect(tab.className).toContain("text-sm");
-      expect(tab.className).toContain("focus-visible:bg-accent/60");
+      expect(tab.className).toContain("focus-visible:bg-focus");
     }
     const citations = screen.getByRole("tab", { name: "Citations, 1" });
     expect(citations.querySelector("[aria-hidden]:last-child")?.textContent).toBe("1");

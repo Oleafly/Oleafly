@@ -168,7 +168,7 @@ const NoteTableRow = memo(function NoteTableRow({
               if (isSelectionModifier(event) && onOpenNoteInNewTab) onOpenNoteInNewTab(note.id);
               else onOpenNote(note.id);
             }}
-            className="flex w-full min-w-0 items-center gap-2 rounded-md px-1 py-0.5 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent motion-reduce:transition-none"
+            className="flex w-full min-w-0 items-center gap-2 rounded-md px-1 py-0.5 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
           >
             <NoteChip icon={icon} color={note.color} className="size-5 rounded" />
             <span className="truncate font-medium">{note.title}</span>

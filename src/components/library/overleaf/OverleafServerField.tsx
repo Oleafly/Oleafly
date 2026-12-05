@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useOverleafImportStore } from "@/store/overleaf-import";
 
 export const LINK_BUTTON =
-  "rounded px-1 font-medium text-foreground transition-colors hover:bg-accent focus-visible:bg-accent disabled:opacity-50";
+  "rounded px-1 font-medium text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
 
 export function OverleafServerField({
   disabled = false,

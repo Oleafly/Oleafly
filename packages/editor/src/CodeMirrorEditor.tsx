@@ -17,7 +17,6 @@ import {
   dropCursor,
   logException,
   rectangularSelection,
-  crosshairCursor,
   type KeyBinding,
 } from "@codemirror/view";
 import {
@@ -80,6 +79,7 @@ import { bibtexCompletions } from "./bibtex-completions";
 import { createBibtexLinter } from "./bibtex-linter";
 import { latexFolding } from "./latex-folding";
 import { ghostCompletion } from "./ghost-completion";
+import { pasteOrder } from "./paste-order";
 import {
   snippetAutoExpand,
   snippetGhostHint,
@@ -1081,8 +1081,8 @@ export function CodeMirrorEditor({
         indentOnInput(),
         indentCompartment.of(indentExtensions(tabSize)),
         bracketMatching(),
-        rectangularSelection(),
-        crosshairCursor(),
+        rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey }),
+        EditorView.clickAddsSelectionRange.of((event) => event.altKey && !event.shiftKey),
         highlightSelectionMatches(),
         ...diagnosticPresentationExtensions(),
         lineWrapCompartment.of(lineWrapExtensionFor(lineWrap, initialVisual)),
@@ -1109,6 +1109,7 @@ export function CodeMirrorEditor({
           transaction.docChanged && (host.isEditLocked?.() || sessionsRef.current.readOnly) ? [] : transaction),
         ...(extraExtensions ?? []),
         hostToolsCompartment.of(extraExtensionsForPath?.(initialPath) ?? []),
+        pasteOrder(),
         tabOrderKeymap(),
         keymap.of([...completionKeymap]),
         editorKeymapCompartment.of(keymap.of(editorCommandKeymap(editorKeys))),

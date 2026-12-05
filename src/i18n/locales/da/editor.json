@@ -131,9 +131,7 @@
     "findReferences": "Find referencer",
     "renameSymbol": "Omdøb symbolet",
     "bold": "Fed",
-    "boldWithShortcut": "Fed ({{shortcut}})",
     "italic": "Kursiv",
-    "italicWithShortcut": "Kursiv ({{shortcut}})",
     "underline": "Understreget",
     "strikethrough": "Gennemstreget",
     "highlight": "Fremhævning",
@@ -164,9 +162,9 @@
     "codeBlock": "Kodeblok",
     "moreOptions": "Flere formateringsmuligheder",
     "citeOleafly": "Føj Oleafly-citationen til denne fil",
-    "undo": "Fortryd ({{shortcut}})",
-    "redo": "Gentag ({{shortcut}})",
-    "find": "Find ({{shortcut}})",
+    "undo": "Fortryd",
+    "redo": "Gentag",
+    "find": "Find",
     "goToPdf": "Gå til PDF (SyncTeX)",
     "goToPdfTypst": "Gå til PDF",
     "linkUrl": "URL til linket",
@@ -499,39 +497,12 @@
       "codeIntelligence": "Kodeindsigt",
       "navigation": "Navigation",
       "pdf": "PDF",
-      "git": "Git",
       "settings": "Indstillinger",
-      "typst": "Typst"
-    },
-    "actions": {
-      "recompile": "Kompiler igen",
-      "viaCommandPalette": "Via kommandopaletten",
-      "askAiEditSelection": "Bed AI om at redigere markeringen",
-      "bold": "Fed",
-      "italic": "Kursiv",
-      "findAndReplace": "Find og erstat",
-      "undo": "Fortryd",
-      "redo": "Gentag",
-      "triggerAutocomplete": "Udløs automatisk fuldførelse",
-      "slashCommandMenu": "Indsætningsmenu med skråstregskommandoer",
-      "indentOrAccept": "Indryk / accepter fuldførelsen",
-      "goToDefinition": "Gå til definitionen",
-      "findReferences": "Find referencer",
-      "renameSymbol": "Omdøb symbol eller fil (i hele projektet)",
-      "formatDocument": "Formater Typst-dokumentet",
-      "commandPalette": "Kommandopalet",
-      "searchAllDocuments": "Søg i alle dokumenter",
-      "goToPdf": "Gå til PDF (SyncTeX fremad)",
-      "jumpToSource": "Hop til kilden fra PDF'en",
-      "commitAndPush": "Commit og push",
-      "openSettings": "Åbn indstillinger",
-      "typstContinueList": "Fortsæt listen med et nyt punkt",
-      "typstItemNewLine": "Start en ny linje i listepunktet",
-      "typstRemoveMarker": "Fjern punkttegnet før markøren",
-      "typstIndentItem": "Ryk listepunktet et niveau ind",
-      "typstOutdentItem": "Ryk listepunktet et niveau op",
-      "typstMathPair": "Luk $-matematik automatisk, mellemrum gør det til matematik på egen linje",
-      "typstWrapSelection": "Omgiv markeringen med fed, fremhævet, rå tekst eller matematik"
+      "typst": "Typst",
+      "view": "Vis",
+      "terminal": "Terminal",
+      "latex": "LaTeX",
+      "markdown": "Markdown"
     }
   },
   "citations": {
@@ -1961,5 +1932,18 @@
     "linesByHand": "{{path}} blev ændret, mens kapitlet blev tilføjet. Føj disse linjer til den manuelt.",
     "openChapter": "Åbn kapitel",
     "close": "Luk"
+  },
+  "a11y": {
+    "editor": "Editor",
+    "editorLabel": "Editor: {{file}}",
+    "tabExit": "Tab indrykker. Tryk på Escape og derefter Tab for at forlade editoren med Tab, eller slå Tab-fokustilstand til med {{keys}}.",
+    "tabFocusOn": "Tab flytter fokus",
+    "tabFocusOff": "Tab indrykker",
+    "problem": {
+      "error": "Fejl: {{message}}",
+      "warning": "Advarsel: {{message}}",
+      "info": "Info: {{message}}",
+      "hint": "Tip: {{message}}"
+    }
   }
 }

@@ -128,6 +128,7 @@ import { noteWordCount } from "./note-word-count";
 import { useOptionalNotesData } from "./notes-data";
 import { matchingCitations } from "./note-citations";
 import type { CitationItem } from "./types";
+import { builtInKey } from "@/lib/built-in-keys";
 
 type Level = 1 | 2 | 3 | 4 | 5 | 6;
 type Align = "left" | "center" | "right";
@@ -159,17 +160,17 @@ const MARKS = [
 ] as const;
 type Mark = (typeof MARKS)[number]["id"];
 const KEYS = {
-  bold: "⌘B",
-  italic: "⌘I",
-  underline: "⌘U",
-  strike: "⌘⇧S",
-  code: "⌘E",
-  highlight: "⌘⇧H",
-  superscript: "⌘.",
-  subscript: "⌘⇧,",
-  bullet: "⌘⇧8",
-  ordered: "⌘⇧7",
-  task: "⌘⇧9",
+  bold: builtInKey("noteBold"),
+  italic: builtInKey("noteItalic"),
+  underline: builtInKey("noteUnderline"),
+  strike: builtInKey("noteStrike"),
+  code: builtInKey("noteCode"),
+  highlight: builtInKey("noteHighlight"),
+  superscript: builtInKey("noteSuperscript"),
+  subscript: builtInKey("noteSubscript"),
+  bullet: builtInKey("noteBulletList"),
+  ordered: builtInKey("noteNumberedList"),
+  task: builtInKey("noteTaskList"),
 } as const;
 const EMPTY_ITEM = "px-2 py-1.5 text-xs text-muted-foreground";
 const CALLOUT_MARKER = "[!note] ";
@@ -520,8 +521,8 @@ export function NoteToolbar({
   const menuItems = (items: readonly Item[], inset = false) =>
     items.map(({ id, ...rest }) => <ToolbarMenuItem key={id} inset={inset} {...rest} />);
   const barButtons = (items: readonly Item[]) =>
-    items.map(({ id, icon: Icon, label, checked, disabled, onSelect }) => (
-      <IconBtn key={id} title={label} active={checked} disabled={disabled} onClick={onSelect}>
+    items.map(({ id, icon: Icon, label, checked, disabled, keys, onSelect }) => (
+      <IconBtn key={id} title={label} keys={keys} active={checked} disabled={disabled} onClick={onSelect}>
         <Icon aria-hidden className="size-4" />
       </IconBtn>
     ));
@@ -604,8 +605,14 @@ export function NoteToolbar({
     item("deleteTable", Trash2, t(($) => $.editor.tableToolbar.deleteTable), () => run().deleteTable().run()),
   ];
   const history = [
-    item("undo", Undo2, t(($) => $.editor.hotkeys.actions.undo), () => run().undo().run(), { disabled: !state.canUndo }),
-    item("redo", Redo2, t(($) => $.editor.hotkeys.actions.redo), () => run().redo().run(), { disabled: !state.canRedo }),
+    item("undo", Undo2, t(($) => $.editor.toolbar.undo), () => run().undo().run(), {
+      disabled: !state.canUndo,
+      keys: builtInKey("noteUndo"),
+    }),
+    item("redo", Redo2, t(($) => $.editor.toolbar.redo), () => run().redo().run(), {
+      disabled: !state.canRedo,
+      keys: builtInKey("noteRedo"),
+    }),
   ];
   const blockMenu = () =>
     blockGroups().map(({ id, kinds }, index) => (

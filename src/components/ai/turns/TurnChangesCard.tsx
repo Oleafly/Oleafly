@@ -332,7 +332,7 @@ function FileRow({
             onClick={() => {
               if (snapshotId) void togglePreview(projectId, snapshotId, file.index);
             }}
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground transition-colors hover:bg-accent focus-visible:bg-accent"
+            className="flex min-w-0 flex-1 items-center gap-1.5 rounded px-1 py-0.5 text-left text-foreground transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ChevronRight
               aria-hidden
@@ -487,7 +487,7 @@ function TurnFileList({
             aria-expanded={review.buildExpanded}
             aria-controls={buildId}
             onClick={onToggleBuild}
-            className="flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent focus-visible:bg-accent"
+            className="flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <ChevronRight
               aria-hidden

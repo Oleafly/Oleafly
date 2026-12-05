@@ -12,7 +12,7 @@ import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import type { NoteBlockHit, NoteSearchHit } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { isSelectionModifier } from "@/store/library-selection";
-import { shortcutLabel, type ShortcutId, useShortcutStore } from "@/store/shortcuts";
+import { type ShortcutId, useShortcutKey } from "@/store/shortcuts";
 import { NoteChip } from "./note-icons";
 import type { TagNode } from "./note-search";
 import { tagTone } from "./note-tags";
@@ -264,17 +264,9 @@ export function ShortcutButton({
   label,
   shortcut,
   ...props
-}: Readonly<{ label: string; shortcut: ShortcutId } & Omit<ComponentProps<typeof TooltipIconButton>, "label" | "tooltip">>) {
-  const { t } = useTranslation(["shell"]);
-  const keys = useShortcutStore((state) => shortcutLabel(state.bindings[shortcut]));
-  return (
-    <TooltipIconButton
-      label={label}
-      tooltip={t(($) => $.shell.rail.withShortcut, { label, shortcut: keys })}
-      disabled={!props.onClick}
-      {...props}
-    />
-  );
+}: Readonly<{ label: string; shortcut: ShortcutId } & Omit<ComponentProps<typeof TooltipIconButton>, "label" | "tooltip" | "keys">>) {
+  const keys = useShortcutKey(shortcut);
+  return <TooltipIconButton label={label} keys={keys} disabled={!props.onClick} {...props} />;
 }
 
 const FOOTER_BUTTON = "size-8";

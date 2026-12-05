@@ -4,7 +4,7 @@ import { type Browser, expect, type Page, test, webkit } from "@playwright/test"
 const BASE_URL = process.env.OLEAFLY_BROWSER_TEST_URL ?? "http://localhost:1420";
 
 type Snapshot = { doc: string; head: number; ghost: string | null; chip: string | null; aiRequests: number; expanded: string[] };
-type Options = { fastMath: boolean; ai: string | null };
+type Options = { fastMath: boolean; ai: string | null; user: Record<string, unknown> | null; anchor: number | null };
 type Harness = { mount(doc: string, caret: number, options: Options): Promise<void>; snapshot(): Snapshot };
 
 async function open(page: Page): Promise<string[]> {
@@ -19,12 +19,14 @@ async function open(page: Page): Promise<string[]> {
 }
 
 async function mount(page: Page, marked: string, options: Partial<Options> = {}): Promise<void> {
-  const caret = marked.indexOf("|");
-  const doc = marked.slice(0, caret) + marked.slice(caret + 1);
+  const start = marked.indexOf("«");
+  const plain = start < 0 ? marked : marked.slice(0, start) + marked.slice(start + 1);
+  const caret = plain.indexOf("|");
+  const doc = plain.slice(0, caret) + plain.slice(caret + 1);
   await page.evaluate(
     ([text, at, chosen]) =>
       (window as unknown as { __snippets: Harness }).__snippets.mount(text as string, at as number, chosen as Options),
-    [doc, caret, { fastMath: false, ai: null, ...options }] as const,
+    [doc, caret, { fastMath: false, ai: null, user: null, anchor: start < 0 ? null : start, ...options }] as const,
   );
 }
 
@@ -105,6 +107,30 @@ async function snippetsBeatAi(page: Page): Promise<string[]> {
   return errors;
 }
 
+const USER_SNIPPETS = {
+  Highlight: { prefix: "hl", body: ["\\hl{${1:${TM_SELECTED_TEXT}}}"], description: "Highlight text" },
+  Underbrace: { prefix: "U", body: "\\underbrace{${VISUAL}}_{$1}$0", visual: true, where: "math" },
+};
+
+async function selectionSnippets(page: Page): Promise<string[]> {
+  const errors = await open(page);
+
+  await mount(page, "Some «important| words", { user: USER_SNIPPETS });
+  await typeKeys(page, "hl");
+  await expect.poll(async () => (await snapshot(page)).chip).toBe("⇥ Highlight");
+  await page.keyboard.press("Tab");
+  expect(await marked(page)).toBe("Some \\hl{important|} words");
+
+  await mount(page, "$x = «a+b|$", { user: USER_SNIPPETS });
+  await typeKeys(page, "U");
+  expect(await marked(page)).toBe("$x = \\underbrace{a+b}_{|}$");
+
+  await mount(page, "$x = |$", { user: USER_SNIPPETS });
+  await typeKeys(page, "U");
+  expect(await marked(page)).toBe("$x = U|$");
+  return errors;
+}
+
 test.describe("snippets in Chromium", () => {
   test("hints name the snippet Tab inserts, and prose never expands", async ({ page }) => {
     expect(await hintsAndTab(page)).toEqual([]);
@@ -116,6 +142,10 @@ test.describe("snippets in Chromium", () => {
 
   test("a snippet hint keeps the AI from asking and wins the Tab key", async ({ page }) => {
     expect(await snippetsBeatAi(page)).toEqual([]);
+  });
+
+  test("a trigger typed over a selection wraps it, and a visual snippet wraps on one key", async ({ page }) => {
+    expect(await selectionSnippets(page)).toEqual([]);
   });
 });
 
@@ -150,5 +180,9 @@ test.describe("snippets in WebKit", () => {
 
   test("a snippet hint keeps the AI from asking and wins the Tab key", async () => {
     expect(await inWebKit(snippetsBeatAi)).toEqual([]);
+  });
+
+  test("a trigger typed over a selection wraps it, and a visual snippet wraps on one key", async () => {
+    expect(await inWebKit(selectionSnippets)).toEqual([]);
   });
 });

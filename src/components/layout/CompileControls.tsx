@@ -48,7 +48,9 @@ import { isCalepinEngine, isNotebookEngine } from "@/lib/notebook-engines";
 import { openNotebookToolSettings, useNotebookToolchainStore } from "@/store/notebook-toolchain";
 import { recompileWithPreview } from "@/lib/compile-preview";
 import { activeTypstVariant, useTypstVariantStore } from "@/store/typst-variant";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { useShortcutKey } from "@/store/shortcuts";
 import { compileSettingsForEngine } from "@/lib/document-engine";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { useCoauthorsChangedSince } from "@/lib/live-file-mirror";
@@ -735,8 +737,8 @@ export function CompileControlsView({
   const runTooltip = t(($) => $.shell.compile.runTooltip, {
     action: compileLabel,
     engine: engine.label,
-    shortcut: shortcut("⌘↵"),
   });
+  const recompileKey = useShortcutKey("recompile");
   const renderCompileIcon = () => {
     if (compiling) return <Spinner size="sm" />;
     if (hasCompileResult) return <RefreshCw className="size-3.5" />;
@@ -746,6 +748,7 @@ export function CompileControlsView({
   return (
   <ButtonGroup data-tour="project-compile" className="shrink-0">
     <Tooltip
+      keys={blocked ? undefined : recompileKey}
       label={
         blockedReason ??
         (coauthorsChanged || targetNote ? (
@@ -777,6 +780,7 @@ export function CompileControlsView({
         )}
         disabled={!blocked && (compiling || !engineLoaded)}
         aria-disabled={blocked || undefined}
+        aria-keyshortcuts={ariaKeyShortcuts(recompileKey)}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (blocked) return;

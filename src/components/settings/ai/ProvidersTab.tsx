@@ -609,7 +609,7 @@ export function ProvidersTab({
                   type="button"
                   onClick={() => setOpenProviders((m) => ({ ...m, [p.id]: !isOpen }))}
                   aria-expanded={isOpen}
-                  className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-accent/60"
+                  className="flex min-w-0 flex-1 items-start gap-2 rounded-md text-left after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground"
                 >
                   <div className="min-w-0 flex-1">
                     <span className="inline-flex items-center gap-1.5 font-medium">

@@ -21,7 +21,6 @@ export function AnnotationCommentKit({ children }: Readonly<{ children: ReactNod
         hereNow: "",
         cancel: t(($) => $.common.actions.cancel),
         sending: t(($) => $.annotations.composer.saving),
-        enter: t(($) => $.shell.keys.enter),
         notSent: t(($) => $.annotations.composer.notSaved),
         retry: t(($) => $.common.actions.retry),
         format: {

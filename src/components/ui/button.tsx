@@ -10,16 +10,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:bg-primary/85",
+          "border-2 border-transparent bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:border-primary-foreground",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:bg-destructive/85",
+          "border-2 border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:border-destructive-foreground",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:bg-accent focus-visible:text-accent-foreground",
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground focus-visible:border-focus focus-visible:bg-focus focus-visible:text-focus-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:bg-secondary/70",
-        ghost: "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
-        ghostPrimary: "text-primary hover:bg-primary/10 hover:text-primary focus-visible:bg-primary/10",
-        link: "text-primary underline-offset-4 hover:underline focus-visible:bg-primary/10",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:bg-focus focus-visible:text-focus-foreground",
+        ghost: "hover:bg-accent hover:text-accent-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
+        ghostPrimary: "text-primary hover:bg-primary/10 hover:text-primary focus-visible:bg-focus focus-visible:text-focus-foreground",
+        link: "text-primary underline-offset-4 hover:underline focus-visible:bg-focus focus-visible:text-focus-foreground",
       },
       size: {
         default: "h-9 px-4 py-2",

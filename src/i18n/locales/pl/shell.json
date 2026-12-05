@@ -464,7 +464,7 @@
     },
     "options": "Opcje kompilacji",
     "recompile": "Kompiluj ponownie",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Zatrzymaj kompilację",
     "syntax": {
       "check": "Sprawdź składnię przed kompilacją",
@@ -553,12 +553,12 @@
     },
     "settings": "Ustawienia",
     "sidebar": {
-      "hide": "Ukryj panel boczny ({{shortcut}})",
-      "show": "Pokaż panel boczny ({{shortcut}})"
+      "hide": "Ukryj panel boczny",
+      "show": "Pokaż panel boczny"
     },
     "terminal": {
-      "hide": "Ukryj terminal ({{shortcut}})",
-      "show": "Pokaż terminal ({{shortcut}})"
+      "hide": "Ukryj terminal",
+      "show": "Pokaż terminal"
     }
   },
   "enginePicker": {
@@ -753,7 +753,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Spacja",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "PageUp",
+    "pageDown": "PageDown",
+    "click": "Kliknięcie"
   },
   "mcpActivity": {
     "clearLog": "Wyczyść dziennik",
@@ -901,7 +916,6 @@
     "research": "Badawczy obszar roboczy",
     "search": "Szukaj w projekcie",
     "sourceControl": "Kontrola wersji",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notatki",
     "more": "Więcej widoków"
   },
@@ -1899,5 +1913,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Panel boczny",
+    "editor": "Edytor",
+    "preview": "Podgląd PDF",
+    "terminal": "Terminal",
+    "assistant": "Asystent AI",
+    "notifications": "Powiadomienia"
   }
 }

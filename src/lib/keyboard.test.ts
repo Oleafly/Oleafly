@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it } from "vitest";
-import { isAltGraphCharacter, isUnbindableKey } from "./keyboard";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  ariaKeyShortcuts,
+  ENGLISH_KEY_NAMES,
+  isAltGraphCharacter,
+  isUnbindableKey,
+  keyText,
+  keyTokens,
+  parseKeyChord,
+  setKeyNames,
+} from "./keyboard";
 
 function setPlatform(value: string) {
   Object.defineProperty(navigator, "platform", { value, configurable: true });
@@ -131,5 +140,81 @@ describe("isUnbindableKey", () => {
     for (const key of ["q", "`", "Enter", "F5", " "]) {
       expect(isUnbindableKey(key)).toBe(false);
     }
+  });
+});
+
+describe("key formatting", () => {
+  afterEach(() => {
+    setKeyNames(ENGLISH_KEY_NAMES);
+  });
+
+  it("writes macOS chords with glyphs, Command first", () => {
+    setPlatform("MacIntel");
+    expect(keyTokens("Mod-Shift-j")).toEqual(["⌘", "⇧", "J"]);
+    expect(keyText("Mod-Shift-Alt-c")).toBe("⌘⇧⌥C");
+    expect(keyText("Mod-Ctrl-Shift-f")).toBe("⌘⌃⇧F");
+    expect(keyText("Mod-Enter")).toBe("⌘↵");
+    expect(keyText("Shift-F12")).toBe("⇧F12");
+    expect(keyText("Mod-Backspace")).toBe("⌘⌫");
+  });
+
+  it("writes Windows and Linux chords with words joined by plus", () => {
+    setPlatform("Win32");
+    expect(keyText("Mod-Shift-j")).toBe("Ctrl+Shift+J");
+    expect(keyText("Mod-Ctrl-Shift-f")).toBe("Ctrl+Shift+F");
+    expect(keyText("Cmd-l")).toBe("Win+L");
+    expect(keyText("Shift-Alt-ArrowUp")).toBe("Shift+Alt+↑");
+    setPlatform("Linux x86_64");
+    expect(keyText("Cmd-l")).toBe("Super+L");
+    expect(keyText("Mod-Enter")).toBe("Ctrl+Enter");
+  });
+
+  it("shows the backquote key for a shifted tilde and keeps minus as a key", () => {
+    setPlatform("Win32");
+    expect(keyText("Ctrl-Shift-~")).toBe("Ctrl+Shift+`");
+    expect(keyText("Mod--")).toBe("Ctrl+-");
+  });
+
+  it("writes key sequences and plain keys", () => {
+    setPlatform("Win32");
+    expect(keyText("Escape Escape")).toBe("Esc Esc");
+    expect(keyTokens("$ Space")).toEqual(["$", "Space"]);
+    expect(keyText("F8")).toBe("F8");
+  });
+
+  it("returns nothing for empty or malformed keys", () => {
+    expect(keyTokens("")).toEqual([]);
+    expect(keyText("Hyper-x")).toBe("");
+    expect(ariaKeyShortcuts("", undefined, null)).toBeUndefined();
+  });
+
+  it("uses the localised key names it is given", () => {
+    setPlatform("Win32");
+    setKeyNames({ ...ENGLISH_KEY_NAMES, ctrl: "Strg", shift: "Umschalt", escape: "Esc" });
+    expect(keyText("Mod-Shift-p")).toBe("Strg+Umschalt+P");
+  });
+
+  it("formats aria-keyshortcuts with WAI-ARIA key names", () => {
+    setPlatform("MacIntel");
+    expect(ariaKeyShortcuts("Mod-Shift-j")).toBe("Meta+Shift+J");
+    expect(ariaKeyShortcuts("Mod-Ctrl-Shift-f")).toBe("Meta+Control+Shift+F");
+    setPlatform("Win32");
+    expect(ariaKeyShortcuts("Mod-Shift-j")).toBe("Control+Shift+J");
+    expect(ariaKeyShortcuts("Mod-Ctrl-Shift-f")).toBe("Control+Shift+F");
+    expect(ariaKeyShortcuts("Mod-Shift-z", "Mod-y")).toBe("Control+Shift+Z Control+Y");
+    expect(ariaKeyShortcuts("Mod-+")).toBe("Control+Plus");
+    expect(ariaKeyShortcuts("Escape")).toBe("Escape");
+  });
+
+  it("leaves pointer gestures and sequences out of aria-keyshortcuts", () => {
+    setPlatform("Win32");
+    expect(ariaKeyShortcuts("Mod-Click")).toBeUndefined();
+    expect(ariaKeyShortcuts("Escape Escape")).toBeUndefined();
+  });
+
+  it("parses modifier aliases and rejects repeats", () => {
+    expect(parseKeyChord("Cmd-Option-x")).toEqual({ modifiers: ["Cmd", "Alt"], key: "x" });
+    expect(parseKeyChord("Mod-Mod-x")).toBeNull();
+    expect(parseKeyChord("Mod--")).toEqual({ modifiers: ["Mod"], key: "-" });
   });
 });

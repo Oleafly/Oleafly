@@ -204,8 +204,8 @@ export function ArtifactPanel({ note, selectedId, onSelect, onInsert, onNewProje
                   onClick={() => onSelect(artifact.id)}
                   aria-current={selected?.id === artifact.id ? "true" : undefined}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent",
-                    selected?.id === artifact.id && "bg-primary/10 font-medium hover:bg-primary/15 focus-visible:bg-primary/15",
+                    "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
+                    selected?.id === artifact.id && "bg-primary/10 font-medium hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground",
                   )}
                 >
                   <KindChip kind={artifact.kind} />

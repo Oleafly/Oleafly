@@ -57,7 +57,7 @@ export function SettingsOptionCards<T extends string>({
               onClick={() => onChange(option.id)}
               className={cn(
                 "flex min-w-0 flex-col items-center gap-2 rounded-md border p-3 text-center text-xs font-medium break-words transition-colors motion-reduce:transition-none",
-                active ? "border-primary bg-primary/5 focus-visible:bg-primary/15" : "border-border hover:bg-accent focus-visible:bg-accent",
+                active ? "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground" : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
               )}
             >
               {option.preview}

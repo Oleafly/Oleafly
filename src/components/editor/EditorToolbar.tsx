@@ -53,7 +53,10 @@ import { runCiteOleaflyAction } from "@/features/cite-oleafly";
 import { openLatexPackages } from "@/components/packages/open";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { builtInKey } from "@/lib/built-in-keys";
+import { useShortcutKey } from "@/store/shortcuts";
 import {
   HEADING_LEVELS,
   insertAlign,
@@ -102,6 +105,7 @@ export function Divider() {
 export function IconBtn({
   onClick,
   title,
+  keys,
   children,
   wide,
   active,
@@ -110,6 +114,7 @@ export function IconBtn({
 }: Readonly<{
   onClick: () => void;
   title: string;
+  keys?: string;
   children: ReactNode;
   wide?: boolean;
   active?: boolean;
@@ -117,17 +122,18 @@ export function IconBtn({
   "data-tour"?: string;
 }>) {
   return (
-    <Tooltip label={title} side="bottom">
+    <Tooltip label={title} keys={keys} side="bottom">
       <button
         type="button"
         onMouseDown={(e) => e.preventDefault()}
         onClick={onClick}
         aria-label={title}
+        aria-keyshortcuts={ariaKeyShortcuts(keys)}
         aria-pressed={active}
         disabled={disabled}
         data-tour={dataTour}
         className={cn(
-          "flex h-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground disabled:pointer-events-none disabled:opacity-50",
+          "flex h-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground disabled:pointer-events-none disabled:opacity-50",
           wide ? "w-auto px-1.5" : "w-7",
           active && "bg-primary/10 text-foreground",
         )}
@@ -140,8 +146,10 @@ export function IconBtn({
 
 function modeSegment(selected: boolean, className?: string): string {
   return cn(
-    "rounded-full px-2.5 py-1 transition-colors",
-    selected ? "bg-primary text-primary-foreground focus-visible:bg-primary/85" : "text-muted-foreground hover:text-foreground",
+    "rounded-full border-2 border-transparent px-2 py-0.5 transition-colors",
+    selected
+      ? "bg-primary text-primary-foreground focus-visible:border-primary-foreground"
+      : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
     className,
   );
 }
@@ -174,24 +182,28 @@ export function WysiwygModeSwitch({
       data-tour={dataTour}
       className="flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
     >
-      <button
-        type="button"
-        onClick={() => selectMode("code")}
-        aria-label={t(($) => $.editor.toolbar.switchToSource)}
-        aria-pressed={mode === "code"}
-        className={modeSegment(mode === "code")}
-      >
-        {t(($) => $.editor.toolbar.code)}
-      </button>
-      <button
-        type="button"
-        onClick={() => selectMode("visual")}
-        aria-label={t(($) => $.editor.toolbar.switchToVisual)}
-        aria-pressed={mode === "visual"}
-        className={modeSegment(mode === "visual")}
-      >
-        {secondLabel ?? t(($) => $.editor.toolbar.visual)}
-      </button>
+      <Tooltip label={t(($) => $.editor.toolbar.switchToSource)}>
+        <button
+          type="button"
+          data-testid="editor-mode-code"
+          onClick={() => selectMode("code")}
+          aria-pressed={mode === "code"}
+          className={modeSegment(mode === "code")}
+        >
+          {t(($) => $.editor.toolbar.code)}
+        </button>
+      </Tooltip>
+      <Tooltip label={t(($) => $.editor.toolbar.switchToVisual)}>
+        <button
+          type="button"
+          data-testid="editor-mode-visual"
+          onClick={() => selectMode("visual")}
+          aria-pressed={mode === "visual"}
+          className={modeSegment(mode === "visual")}
+        >
+          {secondLabel ?? t(($) => $.editor.toolbar.visual)}
+        </button>
+      </Tooltip>
       {onModeChange && <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
@@ -226,19 +238,27 @@ export function btnControl(
   Icon: LucideIcon,
   label: string,
   onClick: () => void,
-  extra: { active?: boolean; disabled?: boolean; tooltip?: string; flagsMore?: boolean } = {},
+  extra: { active?: boolean; disabled?: boolean; tooltip?: string; keys?: string; flagsMore?: boolean } = {},
 ): ToolbarControl {
   return {
     id,
     width: ICON_BUTTON_WIDTH,
     active: extra.flagsMore ?? extra.active,
     render: () => (
-      <IconBtn onClick={onClick} title={extra.tooltip ?? label} active={extra.active} disabled={extra.disabled}>
+      <IconBtn onClick={onClick} title={extra.tooltip ?? label} keys={extra.keys} active={extra.active} disabled={extra.disabled}>
         <Icon className="size-4" />
       </IconBtn>
     ),
     renderMenu: () => (
-      <ToolbarMenuItem key={id} icon={Icon} label={label} disabled={extra.disabled} checked={extra.active} onSelect={onClick} />
+      <ToolbarMenuItem
+        key={id}
+        icon={Icon}
+        label={label}
+        keys={extra.keys}
+        disabled={extra.disabled}
+        checked={extra.active}
+        onSelect={onClick}
+      />
     ),
   };
 }
@@ -334,9 +354,9 @@ function ListDropdown({ variant }: Readonly<{ variant: "bar" | "menu" }>) {
 }
 
 const CODE_ACTIONS = [
-  { key: "definition", icon: ArrowRightToLine, action: goToDefinition, keys: "F12", label: "goToDefinition" },
-  { key: "references", icon: SearchCode, action: findReferences, keys: "⇧F12", label: "findReferences" },
-  { key: "rename", icon: Pencil, action: startRename, keys: "F2", label: "renameSymbol" },
+  { key: "definition", icon: ArrowRightToLine, action: goToDefinition, label: "goToDefinition" },
+  { key: "references", icon: SearchCode, action: findReferences, label: "findReferences" },
+  { key: "rename", icon: Pencil, action: startRename, label: "renameSymbol" },
 ] as const;
 
 export function CodeIntelDropdown({ variant }: Readonly<{ variant: "bar" | "menu" }>) {
@@ -348,13 +368,13 @@ export function CodeIntelDropdown({ variant }: Readonly<{ variant: "bar" | "menu
       label={t(($) => $.editor.toolbar.code)}
       ariaLabel={t(($) => $.editor.toolbar.codeIntelligence)}
       heading={t(($) => $.editor.toolbar.code)}
-      items={CODE_ACTIONS.map(({ key, icon: Icon, action, keys, label }) => ({
+      items={CODE_ACTIONS.map(({ key, icon: Icon, action, label }) => ({
         key,
         onSelect: () => withProjectSymbol(action),
+        keys: builtInKey(label),
         content: (
           <>
             <Icon className="size-4" /> {t(($) => $.editor.toolbar[label])}
-            <span className="ml-auto text-[0.625rem] text-muted-foreground">{shortcut(keys)}</span>
           </>
         ),
       }))}
@@ -383,6 +403,7 @@ export function EditorToolbar({
   const latexProject = engineLoaded && engine.source_format === "latex";
   const latexDocument = latexProject && projectKind !== "diagram" && projectKind !== "image";
   const fastMath = useFastMath("latex");
+  const forwardSyncKey = useShortcutKey("forwardSync");
 
   const controls = useMemo<ToolbarControl[]>(() => {
     const list: ToolbarControl[] = [
@@ -393,20 +414,8 @@ export function EditorToolbar({
         renderMenu: () => <HeadingDropdown key="heading" variant="menu" levels={HEADING_LEVELS} insert={insertHeading} />,
       },
       dividerControl("divider-1"),
-      btnControl(
-        "bold",
-        Bold,
-        t(($) => $.editor.toolbar.bold),
-        insertBold,
-        { tooltip: t(($) => $.editor.toolbar.boldWithShortcut, { shortcut: shortcut("⌘B") }) },
-      ),
-      btnControl(
-        "italic",
-        Italic,
-        t(($) => $.editor.toolbar.italic),
-        insertItalic,
-        { tooltip: t(($) => $.editor.toolbar.italicWithShortcut, { shortcut: shortcut("⌘I") }) },
-      ),
+      btnControl("bold", Bold, t(($) => $.editor.toolbar.bold), insertBold, { keys: builtInKey("bold") }),
+      btnControl("italic", Italic, t(($) => $.editor.toolbar.italic), insertItalic, { keys: builtInKey("italic") }),
       btnControl("underline", Underline, t(($) => $.editor.toolbar.underline), insertUnderline),
       dividerControl("divider-2"),
       btnControl("code", Code, t(($) => $.editor.toolbar.inlineCode), insertCode),
@@ -505,10 +514,10 @@ export function EditorToolbar({
       />
       <Divider />
 
-      <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo, { shortcut: shortcut("⌘Z") })}>
+      <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
         <Undo2 className="size-4" />
       </IconBtn>
-      <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo, { shortcut: shortcut("⌘⇧Z") })}>
+      <IconBtn onClick={editorRedo} disabled={!history.canRedo} title={t(($) => $.editor.toolbar.redo)} keys={builtInKey("redo")}>
         <Redo2 className="size-4" />
       </IconBtn>
 
@@ -562,13 +571,13 @@ export function EditorToolbar({
           </IconBtn>
         )}
         <ProjectInfoButton surface="source" />
-        <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find, { shortcut: shortcut("⌘F") })}>
+        <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />
         </IconBtn>
         {syncTexSupported && (
           <>
             <Divider />
-            <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdf)}>
+            <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdf)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>
           </>

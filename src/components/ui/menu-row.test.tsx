@@ -22,7 +22,7 @@ describe("MenuRow", () => {
     fireEvent.click(row);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(row).toHaveAttribute("type", "button");
-    expect(row).toHaveClass("hover:bg-accent", "focus-visible:bg-accent", "text-xs");
+    expect(row).toHaveClass("hover:bg-accent", "focus-visible:bg-focus", "text-xs");
     expect(row).not.toHaveClass("text-sm");
     expect(screen.getByTestId("row-icon").parentElement).toHaveClass("text-muted-foreground");
   });

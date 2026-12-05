@@ -22,6 +22,7 @@
     "./typst-math-paste": "./src/typst-math-paste.ts",
     "./CodeMirrorEditor": "./src/CodeMirrorEditor.tsx",
     "./sticky-scroll": "./src/sticky-scroll.ts",
+    "./late-keys": "./src/late-keys.ts",
     "./emacs-mode": "./src/emacs-mode.ts",
     "./visual": "./src/visual/index.ts",
     "./visual/appearance": "./src/visual/appearance.ts",

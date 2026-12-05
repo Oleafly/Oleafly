@@ -8,7 +8,9 @@ import { WindowControls } from "@/components/layout/WindowControls";
 import { recompileWithPreview } from "@/lib/compile-preview";
 import { mainDocumentMissing } from "@/lib/main-document";
 import { useFullscreen } from "@/lib/use-fullscreen";
-import { cn, shortcut } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
+import { useShortcutKey } from "@/store/shortcuts";
 import { toggleZenCompileLog } from "@/lib/zen-mode";
 import { useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
@@ -102,15 +104,16 @@ function CompileCornerButton({ revealed }: Readonly<{ revealed: boolean }>) {
   const hasResult = status === "success" || status === "error";
   const label = hasResult ? t(($) => $.shell.compile.recompile) : t(($) => $.shell.compile.compile);
   const visible = revealed || focused;
+  const recompileKey = useShortcutKey("recompile");
   return (
     <Tooltip
+      keys={blocked ? undefined : recompileKey}
       label={
         blocked
           ? t(($) => $.shell.openedFolder.noMain)
           : t(($) => $.shell.compile.runTooltip, {
               action: label,
               engine: engine.label,
-              shortcut: shortcut("⌘↵"),
             })
       }
       side="bottom"
@@ -121,6 +124,7 @@ function CompileCornerButton({ revealed }: Readonly<{ revealed: boolean }>) {
         variant="ghost"
         size="sm"
         aria-label={label}
+        aria-keyshortcuts={ariaKeyShortcuts(recompileKey)}
         disabled={blocked || !engineLoaded}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

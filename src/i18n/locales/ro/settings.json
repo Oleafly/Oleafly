@@ -2610,6 +2610,14 @@
         "description": "Afișează fișierul deschis sau selectat în Finder, Explorer sau managerul de fișiere.",
         "label": "Afișează în managerul de fișiere"
       },
+      "focusNextPart": {
+        "label": "Treci la zona următoare",
+        "description": "Mută focalizarea tastaturii în zona următoare a ferestrei: bara laterală, editorul, PDF-ul, asistentul sau terminalul. Funcționează și din terminal."
+      },
+      "focusPreviousPart": {
+        "label": "Treci la zona anterioară",
+        "description": "Mută focalizarea tastaturii în zona anterioară a ferestrei."
+      },
       "notesQuickSwitcher": {
         "description": "Găsește o notiță după nume și deschide-o.",
         "label": "Notițe: mergi la o notiță"
@@ -2677,7 +2685,9 @@
       "prompt": "Apasă noua combinație de taste",
       "recordAriaLabel": "Se înregistrează {{action}}. Apasă o scurtătură.",
       "recording": "Se înregistrează",
-      "resetAriaLabel": "Resetează {{action}}"
+      "resetAriaLabel": "Resetează {{action}}",
+      "recorded": "{{action}}: scurtătura este acum {{shortcut}}",
+      "resetDone": "{{action}}: scurtătura a revenit la {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2720,7 +2730,61 @@
         "noteRedo": "Refă",
         "noteInsertMenu": "Deschide meniul de inserare la începutul unei linii",
         "noteLinkMenu": "Legătură către o notiță",
-        "noteTag": "Adaugă o etichetă"
+        "noteTag": "Adaugă o etichetă",
+        "typstContinueList": "Continuă lista cu un element nou",
+        "typstItemNewLine": "Începe un rând nou în interiorul elementului din listă",
+        "typstRemoveMarker": "Elimină marcajul de listă dinaintea cursorului",
+        "typstIndentItem": "Mută elementul din listă cu un nivel mai adânc",
+        "typstOutdentItem": "Mută elementul din listă cu un nivel mai sus",
+        "typstMathPair": "Închide automat $ pentru formule, Spațiu o face ecuație pe rând separat",
+        "typstWrapSelection": "Încadrează selecția în aldin, cursiv, cod sau formulă",
+        "formatTypstDocument": "Formatează documentul Typst",
+        "cut": "Decupează",
+        "copy": "Copiază",
+        "paste": "Lipește",
+        "selectAll": "Selectează tot",
+        "addComment": "Adaugă un comentariu",
+        "findNext": "Caută potrivirea următoare",
+        "findPrevious": "Caută potrivirea anterioară",
+        "moveLineUp": "Mută linia în sus",
+        "moveLineDown": "Mută linia în jos",
+        "copyLineUp": "Copiază linia deasupra",
+        "copyLineDown": "Copiază linia dedesubt",
+        "selectAllMatches": "Selectează toate aparițiile selecției",
+        "insertBlankLine": "Inserează o linie dedesubt",
+        "selectLine": "Selectează linia",
+        "indentLess": "Redu indentarea liniei",
+        "indentMore": "Indentează linia",
+        "reindentSelection": "Refă indentarea liniilor selectate",
+        "jumpToMatchingBracket": "Mergi la paranteza corespunzătoare",
+        "toggleBlockComment": "Adaugă sau elimină un comentariu de bloc",
+        "toggleTabFocusMode": "Lasă Tab să mute focalizarea în afara editorului",
+        "foldRegion": "Restrânge",
+        "unfoldRegion": "Extinde",
+        "foldAll": "Restrânge tot",
+        "unfoldAll": "Extinde tot",
+        "undoSelection": "Anulează ultima mutare a cursorului",
+        "redoSelection": "Refă ultima mutare a cursorului",
+        "nextDiagnostic": "Mergi la problema următoare",
+        "previousDiagnostic": "Mergi la problema anterioară",
+        "closeEnvironment": "Închide mediul LaTeX deschis",
+        "surroundEnvironment": "Încadrează selecția într-un mediu",
+        "latexContinueItem": "Continuă lista sau închide mediul",
+        "latexPlainNewline": "Rând nou fără element de listă",
+        "latexRemoveItem": "Elimină marcajul de listă sau perechea goală de $",
+        "saveAndFormatTypst": "Salvează și formatează documentul Typst",
+        "pdfFind": "Caută în PDF",
+        "pdfRotate": "Rotește paginile",
+        "expandSelection": "Extinde selecția",
+        "changeAllOccurrences": "Modifică toate aparițiile",
+        "findWithSelection": "Caută textul selectat",
+        "findSelectionNext": "Caută potrivirea următoare a selecției",
+        "findSelectionPrevious": "Caută potrivirea anterioară a selecției",
+        "openReplace": "Caută și înlocuiește, cu câmpul de înlocuire deschis",
+        "wordPartLeft": "Mergi la partea anterioară a cuvântului",
+        "wordPartRight": "Mergi la partea următoare a cuvântului",
+        "toggleWordWrap": "Comută ruperea liniilor",
+        "saveFile": "Salvează fișierul"
       },
       "managed": "Gestionate de editor"
     },
@@ -2773,7 +2837,8 @@
         "toggleComment": "Comentează sau decomentează",
         "uppercase": "Litere mari"
       },
-      "unbound": "Nesetată"
+      "unbound": "Nesetată",
+      "cleared": "{{action}}: nu mai are nicio tastă"
     },
     "quickCapture": {
       "label": "Notare rapidă de oriunde",

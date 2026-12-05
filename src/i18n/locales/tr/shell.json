@@ -462,7 +462,7 @@
     },
     "options": "Derleme seçenekleri",
     "recompile": "Yeniden derle",
-    "runTooltip": "{{action}} {{engine}} ({{shortcut}})",
+    "runTooltip": "{{action}} {{engine}}",
     "stop": "Derlemeyi durdur",
     "syntax": {
       "check": "Derlemeden önce sözdizimini denetle",
@@ -551,12 +551,12 @@
     },
     "settings": "Ayarlar",
     "sidebar": {
-      "hide": "Kenar çubuğunu gizle ({{shortcut}})",
-      "show": "Kenar çubuğunu göster ({{shortcut}})"
+      "hide": "Kenar çubuğunu gizle",
+      "show": "Kenar çubuğunu göster"
     },
     "terminal": {
-      "hide": "Terminali gizle ({{shortcut}})",
-      "show": "Terminali göster ({{shortcut}})"
+      "hide": "Terminali gizle",
+      "show": "Terminali göster"
     }
   },
   "enginePicker": {
@@ -749,7 +749,22 @@
   },
   "keys": {
     "enter": "Enter",
-    "esc": "esc"
+    "ctrl": "Ctrl",
+    "shift": "Shift",
+    "alt": "Alt",
+    "win": "Win",
+    "super": "Super",
+    "escape": "Esc",
+    "space": "Boşluk",
+    "tab": "Tab",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "insert": "Insert",
+    "home": "Home",
+    "end": "End",
+    "pageUp": "Page Up",
+    "pageDown": "Page Down",
+    "click": "Tıklama"
   },
   "mcpActivity": {
     "clearLog": "Günlüğü temizle",
@@ -895,7 +910,6 @@
     "research": "Araştırma çalışma alanı",
     "search": "Projede Ara",
     "sourceControl": "Kaynak Denetimi",
-    "withShortcut": "{{label}} ({{shortcut}})",
     "notes": "Notlar",
     "more": "Diğer görünümler"
   },
@@ -1827,5 +1841,13 @@
     "done": "Done. These files now open in Oleafly.",
     "doneMac": "Done. If macOS asks you to confirm a type another app opens now, choose Use Oleafly.",
     "failed": "Some file types couldn't be changed. Try again in Settings › General."
+  },
+  "regions": {
+    "sidebar": "Kenar çubuğu",
+    "editor": "Düzenleyici",
+    "preview": "PDF önizlemesi",
+    "terminal": "Terminal",
+    "assistant": "Yapay zeka asistanı",
+    "notifications": "Bildirimler"
   }
 }

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   commandGroup,
-  commandHint,
+  commandKeys,
   commandKeywords,
   commandLabel,
   commandsFor,
@@ -9,7 +9,7 @@ import {
   type AppContext,
 } from "@oleafly/registry";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { bindingKey, useShortcutStore } from "@/store/shortcuts";
 
 const mocks = vi.hoisted(() => ({ toggleZenMode: vi.fn(), togglePreviewPane: vi.fn(), zoomApp: vi.fn() }));
 
@@ -58,8 +58,8 @@ describe("Zoom commands", () => {
     }
     const zoomIn = commandsFor("palette", project).find((command) => command.id === "palette.zoomIn");
     expect(zoomIn && commandLabel(zoomIn, project)).toBe(enShell.commands.zoomIn.label);
-    expect(zoomIn && commandHint(zoomIn, project)).toBe(
-      shortcutLabel(useShortcutStore.getState().bindings.zoomIn),
+    expect(zoomIn && commandKeys(zoomIn, project)).toBe(
+      bindingKey(useShortcutStore.getState().bindings.zoomIn),
     );
     zoomIn?.run(project);
     expect(mocks.zoomApp).toHaveBeenCalledWith(1);
@@ -73,8 +73,8 @@ describe("Toggle PDF Preview command", () => {
   it("is in the command palette while a project is open, with the current shortcut", () => {
     const command = previewCommand(project);
     expect(command && commandLabel(command, project)).toBe(enShell.commands.togglePreview.label);
-    expect(command && commandHint(command, project)).toBe(
-      shortcutLabel(useShortcutStore.getState().bindings.togglePreview),
+    expect(command && commandKeys(command, project)).toBe(
+      bindingKey(useShortcutStore.getState().bindings.togglePreview),
     );
     expect(previewCommand(library)).toBeUndefined();
     command?.run(project);
@@ -97,13 +97,13 @@ describe("Toggle Zen Mode command", () => {
   it("sits with the settings commands and shows the current shortcut", () => {
     const command = zenCommand("palette", project);
     expect(command && commandGroup(command, project)).toBe(enShell.commandGroups.settings);
-    expect(command && commandHint(command, project)).toBe(
-      shortcutLabel(useShortcutStore.getState().bindings.toggleZenMode),
+    expect(command && commandKeys(command, project)).toBe(
+      bindingKey(useShortcutStore.getState().bindings.toggleZenMode),
     );
     useShortcutStore.getState().setBinding("toggleZenMode", { key: "z", mod: true, alt: true });
     try {
-      expect(command && commandHint(command, project)).toBe(
-        shortcutLabel({ key: "z", mod: true, alt: true }),
+      expect(command && commandKeys(command, project)).toBe(
+        bindingKey({ key: "z", mod: true, alt: true }),
       );
     } finally {
       useShortcutStore.getState().resetBinding("toggleZenMode");

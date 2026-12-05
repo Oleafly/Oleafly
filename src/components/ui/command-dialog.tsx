@@ -4,7 +4,7 @@ import { SEARCH_INPUT } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const COMMAND_ITEM =
-  "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-sm data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground";
+  "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-sm data-[selected=true]:bg-focus data-[selected=true]:text-focus-foreground data-[selected=true]:**:text-focus-foreground";
 export const COMMAND_GROUP =
   "px-1 text-xs font-medium text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5";
 

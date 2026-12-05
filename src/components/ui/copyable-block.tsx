@@ -6,7 +6,7 @@ import { useCopyStatus } from "@/components/ui/use-copy-status";
 
 export { COPIED_FEEDBACK_MS } from "@/components/ui/use-copy-status";
 
-export const COPY_BUTTON_CLASS = `relative rounded-md border border-border/60 bg-background/90 p-1.5 text-muted-foreground shadow-sm backdrop-blur-sm after:absolute after:-inset-2 after:content-[''] hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground ${BLOCK_REVEAL}`;
+export const COPY_BUTTON_CLASS = `relative rounded-md border border-border/60 bg-background/90 p-1.5 text-muted-foreground shadow-sm backdrop-blur-sm after:absolute after:-inset-2 after:content-[''] hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground ${BLOCK_REVEAL}`;
 
 export function CopyableBlock({
   children,

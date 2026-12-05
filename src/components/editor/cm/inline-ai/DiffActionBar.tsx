@@ -25,7 +25,7 @@ export function DiffAction({
         aria-keyshortcuts={keyShortcut}
         className={cn(
           "inline-flex size-7 items-center justify-center text-primary transition-colors",
-          "hover:bg-primary/15 focus-visible:bg-primary/15",
+          "hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground",
         )}
       >
         <Icon className="size-4" />
@@ -73,7 +73,7 @@ export function DiffActionBar({
             type="button"
             onClick={onOpenInAgent}
             aria-label={t(($) => $.editor.inlineAi.openInAgent)}
-            className="inline-flex size-7 items-center justify-center rounded-md text-primary transition-colors hover:bg-primary/15 focus-visible:bg-primary/15"
+            className="inline-flex size-7 items-center justify-center rounded-md text-primary transition-colors hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground"
           >
             <MessageSquareShare className="size-4" />
           </button>
@@ -139,7 +139,7 @@ export function DiffWithdrawnBar({ onDismiss }: Readonly<{ onDismiss: () => void
       <button
         type="button"
         onClick={onDismiss}
-        className="shrink-0 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+        className="shrink-0 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         {t(($) => $.editor.inlineAi.dismiss)}
       </button>

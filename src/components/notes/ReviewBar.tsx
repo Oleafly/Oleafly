@@ -18,7 +18,7 @@ interface ReviewBarProps {
 }
 
 const STEP =
-  "flex size-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent";
+  "flex size-7 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 export function ReviewBar({
   count,

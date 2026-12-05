@@ -495,7 +495,7 @@ export function ProjectImportDialog({
                 data-testid="project-import-back"
                 disabled={busy}
                 onClick={() => { setView("sources"); setErrorMessage(null); setPendingPath(null); }}
-                className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+                className="rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
               </button>

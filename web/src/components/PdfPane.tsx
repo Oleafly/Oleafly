@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn, shortcut } from "@/lib/utils";
+import { keyText } from "@/lib/keyboard";
+import { cn } from "@/lib/utils";
 import { outputUrl, type WebApi } from "../api";
 import { outputKey, sharedOutputs, shownLocal } from "../compile/outputs";
+import { COMPILE_KEY } from "../editor/extensions";
 import { previewMessage } from "../i18n/packages";
 import { patchCompile, useWeb } from "../store";
 import { useActions } from "./context";
@@ -214,7 +216,7 @@ export function PdfPane({ api, projectId }: Readonly<{ api: WebApi; projectId: s
     <div className="@container flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-9 flex-wrap items-center gap-1 border-b px-2 py-1">
         {compile.ready ? (
-          <Tooltip label={t(($) => $.web.compile.hint, { shortcut: shortcut("⌘S") })}>
+          <Tooltip label={t(($) => $.web.compile.hint, { shortcut: keyText(COMPILE_KEY) })}>
             <Button
               type="button"
               size="xs"

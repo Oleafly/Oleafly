@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ThemeMenu } from "@/components/layout/ThemeControls";
 import { isNoteProject } from "@/lib/library-projects";
-import { cn, isMac, shortcut } from "@/lib/utils";
+import { cn, isMac } from "@/lib/utils";
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { intentProps } from "@/lib/preloadable";
 import { useFilesStore } from "@/store/files";
 import { useHomeViewStore } from "@/store/home-view";
-import { shortcutLabel, useShortcutStore } from "@/store/shortcuts";
+import { useShortcutKey } from "@/store/shortcuts";
+import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { useSettingsStore } from "@/store/settings";
 import { openDiagramComposerChooser, openNotes, openToolsGallery } from "@/features/open-tool";
 import { HOME_CHROME_SURFACE } from "@/components/library/home-chrome";
@@ -38,9 +39,11 @@ function DockButton({
   describedBy,
   tooltipSide,
   intent,
+  keys,
 }: Readonly<{
   label: string;
   tooltip?: string;
+  keys?: string;
   icon: ReactNode;
   onClick: () => void;
   primary?: boolean;
@@ -52,7 +55,7 @@ function DockButton({
   intent?: string;
 }>) {
   return (
-    <Tooltip label={tooltip} side={tooltipSide}>
+    <Tooltip label={tooltip ?? label} keys={keys} side={tooltipSide}>
       <Button
         data-testid={testId}
         data-tour={tour}
@@ -60,6 +63,7 @@ function DockButton({
         variant={primary ? "default" : "ghost"}
         size="icon"
         aria-label={label}
+        aria-keyshortcuts={ariaKeyShortcuts(keys)}
         aria-describedby={describedBy}
         className={primary ? DOCK_BUTTON_SHAPE : dockButtonClass(active)}
         onClick={onClick}
@@ -75,7 +79,8 @@ export function HomeDock() {
   const { t } = useTranslation(["library", "shell"]);
   const setNewProjectOpen = useSettingsStore((s) => s.setNewProjectOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
-  const settingsShortcut = useShortcutStore((s) => shortcutLabel(s.bindings.openSettings));
+  const settingsKey = useShortcutKey("openSettings");
+  const searchKey = useShortcutKey("searchDocuments");
   const setSearchOpen = useSettingsStore((s) => s.setSearchOpen);
   const dockPlacement = useSettingsStore((s) => s.dockPlacement);
   const latexTools = useSettingsStore((s) => s.latexTools);
@@ -100,7 +105,8 @@ export function HomeDock() {
       />
       {hasProjects && (
         <DockButton
-          label={t(($) => $.library.dock.search, { shortcut: shortcut("⌘⇧F") })}
+          label={t(($) => $.library.dock.search)}
+          keys={searchKey}
           icon={<Search className="size-4" />}
           onClick={() => setSearchOpen(true)}
           testId="open-search"
@@ -144,10 +150,7 @@ export function HomeDock() {
       />
       <DockButton
         label={t(($) => $.library.dock.settings)}
-        tooltip={t(($) => $.shell.rail.withShortcut, {
-          label: t(($) => $.library.dock.settings),
-          shortcut: settingsShortcut,
-        })}
+        keys={settingsKey}
         icon={<SettingsIcon className="size-4" />}
         onClick={() => setSettingsOpen(true)}
         testId="open-settings"

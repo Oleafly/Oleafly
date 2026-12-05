@@ -2631,6 +2631,14 @@
         "description": "Zobrazit otevřený nebo vybraný soubor ve Finderu, Průzkumníku souborů nebo správci souborů.",
         "label": "Zobrazit ve správci souborů"
       },
+      "focusNextPart": {
+        "label": "Přesunout fokus do další části okna",
+        "description": "Přesunout fokus klávesnice do další oblasti okna: postranního panelu, editoru, PDF, asistenta nebo terminálu. Funguje i v terminálu."
+      },
+      "focusPreviousPart": {
+        "label": "Přesunout fokus do předchozí části okna",
+        "description": "Přesunout fokus klávesnice do předchozí oblasti okna."
+      },
       "notesQuickSwitcher": {
         "description": "Najít poznámku podle názvu a otevřít ji.",
         "label": "Poznámky: přejít na poznámku"
@@ -2698,7 +2706,9 @@
       "prompt": "Stiskněte novou kombinaci kláves",
       "recordAriaLabel": "Nahrává se {{action}}. Stiskněte zkratku.",
       "recording": "Nahrává se",
-      "resetAriaLabel": "Obnovit {{action}}"
+      "resetAriaLabel": "Obnovit {{action}}",
+      "recorded": "{{action}}: nová zkratka {{shortcut}}",
+      "resetDone": "{{action}}: obnovena výchozí zkratka {{shortcut}}"
     },
     "builtIn": {
       "labels": {
@@ -2741,7 +2751,61 @@
         "noteRedo": "Znovu",
         "noteInsertMenu": "Otevřít nabídku vkládání na začátku řádku",
         "noteLinkMenu": "Odkaz na poznámku",
-        "noteTag": "Přidat štítek"
+        "noteTag": "Přidat štítek",
+        "typstContinueList": "Pokračovat v seznamu novou položkou",
+        "typstItemNewLine": "Začít nový řádek uvnitř položky seznamu",
+        "typstRemoveMarker": "Odstranit značku seznamu před kurzorem",
+        "typstIndentItem": "Zanořit položku seznamu o úroveň hlouběji",
+        "typstOutdentItem": "Posunout položku seznamu o úroveň výš",
+        "typstMathPair": "Automaticky uzavřít matematiku $, mezerník z ní udělá rovnici na samostatném řádku",
+        "typstWrapSelection": "Obalit výběr tučným písmem, zdůrazněním, surovým textem nebo matematikou",
+        "formatTypstDocument": "Formátovat dokument Typst",
+        "cut": "Vyjmout",
+        "copy": "Kopírovat",
+        "paste": "Vložit",
+        "selectAll": "Vybrat vše",
+        "addComment": "Přidat komentář",
+        "findNext": "Najít další",
+        "findPrevious": "Najít předchozí",
+        "moveLineUp": "Přesunout řádek nahoru",
+        "moveLineDown": "Přesunout řádek dolů",
+        "copyLineUp": "Kopírovat řádek nahoru",
+        "copyLineDown": "Kopírovat řádek dolů",
+        "selectAllMatches": "Vybrat všechny výskyty vybraného textu",
+        "insertBlankLine": "Vložit řádek pod aktuální",
+        "selectLine": "Vybrat řádek",
+        "indentLess": "Zmenšit odsazení řádku",
+        "indentMore": "Zvětšit odsazení řádku",
+        "reindentSelection": "Znovu odsadit vybrané řádky",
+        "jumpToMatchingBracket": "Přejít na odpovídající závorku",
+        "toggleBlockComment": "Přepnout blokový komentář",
+        "toggleTabFocusMode": "Nechat klávesu Tab přesouvat fokus mimo editor",
+        "foldRegion": "Sbalit",
+        "unfoldRegion": "Rozbalit",
+        "foldAll": "Sbalit vše",
+        "unfoldAll": "Rozbalit vše",
+        "undoSelection": "Vrátit poslední pohyb kurzoru",
+        "redoSelection": "Znovu provést poslední pohyb kurzoru",
+        "nextDiagnostic": "Přejít na další problém",
+        "previousDiagnostic": "Přejít na předchozí problém",
+        "closeEnvironment": "Uzavřít otevřené prostředí LaTeX",
+        "surroundEnvironment": "Obalit výběr prostředím",
+        "latexContinueItem": "Pokračovat v seznamu nebo uzavřít prostředí",
+        "latexPlainNewline": "Nový řádek bez položky seznamu",
+        "latexRemoveItem": "Odstranit značku položky nebo prázdnou dvojici $ $",
+        "saveAndFormatTypst": "Uložit a naformátovat dokument Typst",
+        "pdfFind": "Najít v PDF",
+        "pdfRotate": "Otočit stránky",
+        "expandSelection": "Rozšířit výběr",
+        "changeAllOccurrences": "Změnit všechny výskyty",
+        "findWithSelection": "Najít vybraný text",
+        "findSelectionNext": "Najít další výskyt vybraného textu",
+        "findSelectionPrevious": "Najít předchozí výskyt vybraného textu",
+        "openReplace": "Najít a nahradit s otevřeným polem pro nahrazení",
+        "wordPartLeft": "Přejít na předchozí část slova",
+        "wordPartRight": "Přejít na další část slova",
+        "toggleWordWrap": "Přepnout zalamování řádků",
+        "saveFile": "Uložit soubor"
       },
       "managed": "Spravuje editor"
     },
@@ -2794,7 +2858,8 @@
         "toggleComment": "Přepnout komentář",
         "uppercase": "Velká písmena"
       },
-      "unbound": "Nenastaveno"
+      "unbound": "Nenastaveno",
+      "cleared": "{{action}}: nyní bez zkratky"
     },
     "quickCapture": {
       "label": "Rychlý záznam odkudkoli",

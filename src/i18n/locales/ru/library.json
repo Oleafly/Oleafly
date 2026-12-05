@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Новый проект",
-    "search": "Поиск по документам ({{shortcut}})",
+    "search": "Поиск по документам",
     "diagramComposer": "Конструктор диаграмм",
     "notes": "Заметки",
     "tools": "Инструменты Oleafly",
@@ -78,7 +78,6 @@
       "locationExternal": "Внешние проекты"
     },
     "openFolder": "Открыть папку",
-    "openFolderShortcut": "Открыть папку ({{shortcut}})",
     "createFirstProject": "Создать новый проект",
     "sortBy": "Сортировать по",
     "customFilter": "Пользовательский",

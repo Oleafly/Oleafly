@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Nový projekt",
-    "search": "Hledat v dokumentech ({{shortcut}})",
+    "search": "Hledat v dokumentech",
     "diagramComposer": "Skladatel diagramů",
     "notes": "Poznámky",
     "tools": "Oleafly Tools",
@@ -78,7 +78,6 @@
       "locationExternal": "Externí projekty"
     },
     "openFolder": "Otevřít složku",
-    "openFolderShortcut": "Otevřít složku ({{shortcut}})",
     "createFirstProject": "Vytvořit nový projekt",
     "sortBy": "Řadit podle",
     "customFilter": "Vlastní",

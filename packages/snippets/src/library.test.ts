@@ -145,15 +145,20 @@ describe("forLanguage", () => {
     expect(library([fastMath]).forLanguage("latex").regexByEnd.get("b")?.map((record) => record.id)).toEqual(["fm.tab"]);
   });
 
-  it("lists wrappers and triggerless records", () => {
-    expect(latex.wrappers.map((record) => record.id)).toEqual(["wrap"]);
-    expect(latex.triggerless.map((record) => record.id)).toEqual(["wrap"]);
+  it("keeps visual snippets out of every typed index and files them by their character", () => {
+    const file = snippetFile("mine", "user", {
+      under: { prefix: "U", body: "\\underbrace{${VISUAL}}_{$1}", visual: true, where: "math" },
+      plain: { prefix: "U", body: "U!", expand: "auto" },
+    });
+    const index = library([file]).forLanguage("latex");
+    expect(index.visualByChar.get("U")?.map((record) => record.id)).toEqual(["under"]);
+    expect(index.prefixSorted.map((record) => record.id)).toEqual(["plain"]);
+    expect(index.autoByLastChar.get("U")?.map((record) => record.id)).toEqual(["plain"]);
   });
 
   it("includes any-language records and only records with a body for the language", () => {
     const typst = snippets.forLanguage("typst");
     expect(typst.prefixSorted.map((record) => record.id)).toEqual(["fm.tab", "typstOnly", "anywhere"]);
-    expect(typst.wrappers.map((record) => record.id)).toEqual(["wrap"]);
     expect(snippets.forLanguage("markdown").prefixSorted.map((record) => record.id)).toEqual(["fm.tab", "anywhere"]);
   });
 });

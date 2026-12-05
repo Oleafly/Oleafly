@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "새 프로젝트",
-    "search": "문서 검색({{shortcut}})",
+    "search": "문서 검색",
     "diagramComposer": "다이어그램 작성기",
     "notes": "노트",
     "tools": "Oleafly 도구",
@@ -75,7 +75,6 @@
       "locationExternal": "외부 프로젝트"
     },
     "openFolder": "폴더 열기",
-    "openFolderShortcut": "폴더 열기({{shortcut}})",
     "createFirstProject": "새 프로젝트 만들기",
     "sortBy": "정렬 기준",
     "customFilter": "사용자 지정",

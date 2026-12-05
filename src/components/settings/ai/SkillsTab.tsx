@@ -338,7 +338,7 @@ const SCOPE_SEGMENT =
   "rounded border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:border-primary/50";
 const SCOPE_SEGMENT_ACTIVE = "border-border bg-background text-foreground";
 const SCOPE_SEGMENT_IDLE =
-  "border-transparent text-muted-foreground hover:text-foreground focus-visible:bg-background/60 focus-visible:text-foreground";
+  "border-transparent text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground";
 
 function SkillScopeControl({
   scope,
@@ -632,7 +632,7 @@ function SkillCard({
                   name: skill.name,
                 })}
                 onClick={() => onResetProject(skill.id)}
-                className="rounded px-1 text-[0.625rem] font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 disabled:opacity-50"
+                className="rounded px-1 text-[0.625rem] font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50"
               >
                 {t(($) => $.settings.ai.skills.resetProject)}
               </button>

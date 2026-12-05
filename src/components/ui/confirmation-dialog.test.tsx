@@ -74,11 +74,28 @@ describe("ConfirmationDialog", () => {
       fireEvent.keyDown(outside, { key: "Enter" });
       expect(props.onConfirm).not.toHaveBeenCalled();
 
-      fireEvent.keyDown(screen.getByRole("button", { name: /Discard/ }), { key: "Enter" });
+      fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Enter" });
       expect(props.onConfirm).toHaveBeenCalledTimes(1);
     } finally {
       outside.remove();
     }
+  });
+
+  it("lets Enter on a focused button do that button's own action", () => {
+    const props = dialog();
+
+    fireEvent.keyDown(screen.getByRole("button", { name: /Cancel/ }), { key: "Enter" });
+
+    expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("starts on the confirm button when Enter confirms, and names keys without reading them", () => {
+    dialog();
+
+    const confirm = screen.getByRole("button", { name: "Discard" });
+    expect(confirm).toHaveAttribute("data-modal-initial-focus");
+    expect(confirm).toHaveAttribute("aria-keyshortcuts", "Enter");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("aria-keyshortcuts", "Escape");
   });
 
   it("skips the Enter shortcut and its hint when confirmOnEnter is off", () => {

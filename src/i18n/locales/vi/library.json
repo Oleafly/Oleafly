@@ -1,7 +1,7 @@
 {
   "dock": {
     "newProject": "Dự án mới",
-    "search": "Tìm kiếm tài liệu ({{shortcut}})",
+    "search": "Tìm kiếm tài liệu",
     "diagramComposer": "Trình tạo sơ đồ",
     "notes": "Ghi chú",
     "tools": "Công cụ Oleafly",
@@ -75,7 +75,6 @@
       "locationExternal": "Dự án bên ngoài"
     },
     "openFolder": "Mở thư mục",
-    "openFolderShortcut": "Mở thư mục ({{shortcut}})",
     "createFirstProject": "Tạo dự án mới",
     "sortBy": "Sắp xếp theo",
     "customFilter": "Tuỳ chỉnh",

@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn, shortcut } from "@/lib/utils";
+import { keyText } from "@/lib/keyboard";
+import { cn } from "@/lib/utils";
 import type { WebApi } from "../api";
 import { shownHasSyncTex } from "../compile/outputs";
-import { webEditorKeymap } from "../editor/extensions";
+import { SHOW_IN_PDF_KEY, webEditorKeymap } from "../editor/extensions";
 import type { CollabEditMode, WebFile } from "../protocol";
 import { abilitiesFor, effectiveMode } from "../roles";
 import { useWeb } from "../store";
@@ -72,7 +73,7 @@ export function SourceToolbar({ file, loaded }: Readonly<{ file: WebFile | null;
       </p>
       {text ? <ModeSwitch /> : null}
       {text && synced ? (
-        <Tooltip label={t(($) => $.web.compile.showInPdfHint, { shortcut: shortcut("⌘⇧J") })}>
+        <Tooltip label={t(($) => $.web.compile.showInPdfHint, { shortcut: keyText(SHOW_IN_PDF_KEY) })}>
           <Button
             type="button"
             size="xs"
