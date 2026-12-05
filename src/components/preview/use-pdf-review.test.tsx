@@ -199,6 +199,10 @@ describe("PdfReviewHost", () => {
     mount("build-1", true, 600);
     await waitFor(() => expect(usePdfReviewStore.getState().session?.panelOpen).toBe(false));
     cleanup();
+    usePdfReviewStore.setState({ session: session({ id: 9 }) });
+    mount("build-1", true, 800);
+    await waitFor(() => expect(usePdfReviewStore.getState().session?.panelOpen).toBe(false));
+    cleanup();
     usePdfReviewStore.setState({ session: session({ id: 10 }) });
     mount("build-1", true, 1200);
     await screen.findByRole("heading", { name: "Changes (2)" });

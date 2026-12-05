@@ -1,8 +1,8 @@
 import { pageLines, type PdfLine } from "@oleafly/preview/pdfWords";
-import { pdfPageText } from "@/components/pdf/pdfController";
 import { mapPool } from "@/lib/map-pool";
 import type { SynctexRect } from "@/lib/tauri";
 import type { SideMapper } from "./map";
+import type { WordSource } from "./words";
 
 const MAX_PARAGRAPH_LINES = 40;
 const PARALLEL_LOOKUPS = 4;
@@ -30,12 +30,12 @@ export function paragraphAt(lines: readonly PdfLine[], point: SynctexRect): Sync
   return boxes;
 }
 
-export function typstMapper(projectId: string, mainDoc: string): SideMapper {
+export function typstMapper(projectId: string, mainDoc: string, source: WordSource | null): SideMapper {
   const pages = new Map<number, Promise<PdfLine[]>>();
   const linesOn = (page: number) => {
     let found = pages.get(page);
     if (!found) {
-      found = pdfPageText(page).then((runs) => (runs ? pageLines(page, runs) : []));
+      found = source ? source.text(page).then((runs) => (runs ? pageLines(page, runs) : [])) : Promise.resolve([]);
       pages.set(page, found);
     }
     return found;
@@ -44,10 +44,18 @@ export function typstMapper(projectId: string, mainDoc: string): SideMapper {
     async lines(path, lines) {
       const sync = await import("@/features/typst-sync");
       sync.watchTypstSyncProject(projectId);
-      return mapPool(lines, PARALLEL_LOOKUPS, async (line) => {
-        const point = await sync.typstForward({ projectId, mainDoc, file: path, line, column: null }).catch(() => null);
+      let failure: unknown = null;
+      const boxes = await mapPool(lines, PARALLEL_LOOKUPS, async (line) => {
+        const point = await sync.typstForward({ projectId, mainDoc, file: path, line, column: null }).catch((error: unknown) => {
+          failure = error;
+          return null;
+        });
         return point ? paragraphAt(await linesOn(point.page), point) : [];
       });
+      if (failure !== null && boxes.every((found) => found.length === 0)) {
+        throw failure instanceof Error ? failure : new Error(String(failure));
+      }
+      return boxes;
     },
   };
 }

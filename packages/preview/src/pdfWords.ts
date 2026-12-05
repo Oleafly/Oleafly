@@ -25,6 +25,7 @@ const TRAILING_HYPHEN = /\p{L}-$/u;
 const LOWER_START = /^\p{Ll}/u;
 const TRAILING_SPACE = /\s$/u;
 const SAME_WORD_GAP = 0.18;
+const MEASURE_SIZE = 100;
 const LINE_OVERLAP = 0.5;
 
 export function wordKey(text: string): string {
@@ -68,12 +69,32 @@ function lineFor(lines: PdfLine[], current: PdfLine | null, page: number, run: P
   return line;
 }
 
-function addRunWords(line: PdfLine, run: PdfTextRun, index: number, glueFirst: boolean) {
+let measurer: OffscreenCanvasRenderingContext2D | null = null;
+
+function measuring(): OffscreenCanvasRenderingContext2D | null {
+  if (!measurer && typeof OffscreenCanvas === "function") measurer = new OffscreenCanvas(1, 1).getContext("2d");
+  return measurer;
+}
+
+function offsetsIn(run: PdfTextRun): (index: number) => number {
   const perChar = run.width / run.str.length;
+  const even = (index: number) => index * perChar;
+  const context = run.fontFamily ? measuring() : null;
+  if (!context) return even;
+  context.font = `${MEASURE_SIZE}px ${run.fontFamily}`;
+  const total = context.measureText(run.str).width;
+  if (!(total > 0)) return even;
+  const scale = run.width / total;
+  return (index) => context.measureText(run.str.slice(0, index)).width * scale;
+}
+
+function addRunWords(line: PdfLine, run: PdfTextRun, index: number, glueFirst: boolean) {
+  const offset = offsetsIn(run);
   let first = true;
   for (const match of run.str.matchAll(WORD)) {
     const start = match.index ?? 0;
-    const word = { text: match[0], page: line.page, x: run.x + start * perChar, y: run.top, width: match[0].length * perChar, height: run.height };
+    const left = offset(start);
+    const word = { text: match[0], page: line.page, x: run.x + left, y: run.top, width: offset(start + match[0].length) - left, height: run.height };
     pushWord(line, word, first && start === 0 && glueFirst, index);
     first = false;
   }

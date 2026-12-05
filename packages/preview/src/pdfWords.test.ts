@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PdfTextRun } from "./pdfController";
 import { mergeWordRects, pageLines, wordInRects, wordKey, wordRect } from "./pdfWords";
 
@@ -35,6 +35,29 @@ describe("pageLines", () => {
   it("skips runs with no text or no height", () => {
     const lines = pageLines(1, [{ str: "", x: 0, top: 0, width: 0, height: 10, hasEOL: true }, { ...run("x", 0, 0), height: 0 }]);
     expect(lines).toEqual([]);
+  });
+});
+
+describe("word boxes in a proportional font", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("places words by the measured width of the text before them, scaled to the run", () => {
+    const wide = (text: string) => [...text].reduce((sum, char) => sum + (char === "m" ? 3 : 1), 0) * 10;
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext() {
+          return { font: "", measureText: (text: string) => ({ width: wide(text) }) };
+        }
+      },
+    );
+    const [line] = pageLines(1, [{ ...run("mmm ab", 0, 100, 60), fontFamily: "serif" }]);
+    expect(line.words[0]).toMatchObject({ text: "mmm", x: 0, width: 45 });
+    expect(line.words[1]).toMatchObject({ text: "ab", x: 50, width: 10 });
+    const [even] = pageLines(1, [run("mmm ab", 0, 100, 60)]);
+    expect(even.words[1]).toMatchObject({ x: 40, width: 20 });
   });
 });
 

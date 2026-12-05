@@ -43,10 +43,15 @@ export function forwardMapper(
   return {
     async lines(path, lines) {
       if (lines.length === 0) return [];
-      const hits = await forward(path, lines).catch(() => null);
-      return lines.map((_, index) => hitBoxes(hits?.[index] ?? null));
+      const hits = await forward(path, lines);
+      return lines.map((_, index) => hitBoxes(hits[index] ?? null));
     },
   };
+}
+
+export function withFallback(primary: SideMapper | null, fallback: SideMapper): SideMapper {
+  if (!primary) return fallback;
+  return { lines: (path, lines) => primary.lines(path, lines).catch(() => fallback.lines(path, lines)) };
 }
 
 function lineCount(text: string | null): number {

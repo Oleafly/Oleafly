@@ -15,6 +15,7 @@ const compile = vi.hoisted(() => ({
   current: true,
   recompile: vi.fn(async () => {}),
   compiledSources: null as { fsEpoch: number; texts: Record<string, string> } | null,
+  busy: false,
 }));
 const pages = vi.hoisted(() => ({
   after: { 1: ["Intro text", "The quick fox jumps", "End"] } as Record<number, string[]>,
@@ -32,6 +33,7 @@ vi.mock("@/lib/pdf-review", () => ipc);
 vi.mock("@/lib/research-tasks", () => tasks);
 vi.mock("@/lib/compile-preview", () => ({ recompileWithPreview: compile.recompile }));
 vi.mock("@/store/compile", () => ({
+  compileIsBusy: () => compile.busy,
   isCompileCheckpointCurrent: () => compile.current,
   useCompileStore: {
     getState: () => ({
@@ -107,6 +109,7 @@ beforeEach(() => {
   usePdfReviewStore.getState().close();
   for (const mock of [...Object.values(turns), ...Object.values(ipc), tasks.previewResearchTaskFile]) mock.mockReset();
   compile.current = true;
+  compile.busy = false;
   compile.compiledSources = null;
   compile.recompile.mockClear();
   standalone.destroy.mockClear();
@@ -203,6 +206,31 @@ describe("opening a turn review", () => {
     compile.compiledSources = { fsEpoch: 1, texts: { "main.tex": "Intro text\nThe quick fox jumps\nEnd\n" } };
     await openTurn();
     expect(compile.recompile).not.toHaveBeenCalled();
+    usePdfReviewStore.getState().close();
+    compile.compiledSources = { fsEpoch: 1, texts: {} };
+    await openTurn();
+    expect(compile.recompile).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a compile that is still running before it trusts the shown PDF", async () => {
+    compile.compiledSources = { fsEpoch: 1, texts: { "main.tex": "Intro text\nThe quick fox jumps\nEnd\n" } };
+    compile.busy = true;
+    const opening = openTurn();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(usePdfReviewStore.getState().session?.phase).toBe("compiling");
+    compile.busy = false;
+    await opening;
+    expect(compile.recompile).not.toHaveBeenCalled();
+    expect(usePdfReviewStore.getState().session?.phase).toBe("waiting");
+  });
+
+  it("maps only the newest build when the shown PDF changes during a pass", async () => {
+    await openTurn();
+    const first = usePdfReviewStore.getState().map("build-1");
+    const second = usePdfReviewStore.getState().map("build-2");
+    await Promise.all([first, second]);
+    expect(usePdfReviewStore.getState().session).toMatchObject({ phase: "ready", mappedBuild: "build-2" });
+    expect(usePdfReviewStore.getState().session?.changes[0]).toMatchObject({ addedText: "quick", removedText: "slow" });
   });
 
   it("compiles first when the shown PDF is out of date", async () => {

@@ -45,7 +45,7 @@ interface Options {
 
 const NO_MARKS: PdfMark[] = [];
 const PANEL_ID = "pdf-review-panel";
-const NARROW_PREVIEW = 720;
+const NARROW_PREVIEW_REM = 60;
 const OFF_SCREEN = new DOMRect(-10_000, -10_000, 0, 0);
 
 function hits(point: { page: number; x: number; y: number }, rects: readonly SynctexRect[], slack = 2): boolean {
@@ -136,6 +136,11 @@ function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
   }
 }
 
+function narrowPreview(width: number): boolean {
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return width > 0 && width < NARROW_PREVIEW_REM * rem;
+}
+
 function covers(cover: DOMRect, rect: DOMRect): boolean {
   return rect.left < cover.right && rect.right > cover.left && rect.top < cover.bottom && rect.bottom > cover.top;
 }
@@ -193,8 +198,7 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
   const sessionId = session?.id ?? null;
   useEffect(() => {
     if (sessionId === null) return;
-    const width = scrollerRef.current?.clientWidth ?? 0;
-    if (width > 0 && width < NARROW_PREVIEW) usePdfReviewStore.getState().togglePanel(false);
+    if (narrowPreview(scrollerRef.current?.clientWidth ?? 0)) usePdfReviewStore.getState().togglePanel(false);
   }, [sessionId, scrollerRef]);
 
   const activeKey = session?.activeKey ?? null;

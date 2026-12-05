@@ -170,6 +170,8 @@ The review opens the PDF with each change marked where it was typeset.
 - The **Changes** panel lists the changes in reading order with the words that
   changed and their page. Changes that don't show on the PDF, such as an
   edited source comment or a new macro, are listed under **Not on the PDF**.
+  When the preview is too narrow to show the page beside the panel, the panel
+  starts closed. The **Changes** button in the PDF toolbar opens it.
   **Also changed elsewhere** lists text that changed only as a side effect,
   like an equation number or a reference that moved.
 - Ticks beside the scrollbar show where the changes are.
@@ -197,7 +199,9 @@ PDF on screen is up to date when a turn starts, Oleafly keeps a copy of it.
 If not, it compiles the earlier version in a scratch folder the first time you
 open the review, and when that version doesn't compile, changes are marked by
 whole lines. LaTeX changes are placed with SyncTeX and Typst changes with
-Tinymist. In other formats the panel lists the changes by file. Your decisions
+Tinymist. Markdown has no sync, and Tinymist can be missing, so then each
+changed line is found on the PDF by its words. A change with no words on the
+page, like a formula, stays under **Not on the PDF**. Your decisions
 are saved with the turn or the task, so you can close the review and pick it
 up later.
 

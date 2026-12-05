@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TurnUnit } from "@/lib/agent-turns";
 import type { SynctexRect } from "@/lib/tauri";
-import { forwardMapper, groupChanges, hitBoxes, placeUnits, sampleLines, type SideMapper } from "./map";
+import { forwardMapper, groupChanges, hitBoxes, placeUnits, sampleLines, type SideMapper, withFallback } from "./map";
 import type { ReviewFile, ReviewTarget } from "./model";
 
 const turn: ReviewTarget = { kind: "turn", projectId: "p", snapshotId: "s", conversation: null };
@@ -61,9 +61,15 @@ describe("sampleLines and hitBoxes", () => {
     ).toEqual([{ page: 2, x: 5, y: 6, width: 7, height: 8 }]);
   });
 
-  it("turns a failed lookup into empty boxes", async () => {
+  it("falls back only when a lookup fails or the side has no sync", async () => {
+    const box = { page: 1, x: 1, y: 2, width: 3, height: 4 };
+    const fallback: SideMapper = { lines: async (_path, lines) => lines.map(() => [box]) };
     const failing = forwardMapper(() => Promise.reject(new Error("no synctex")));
-    expect(await failing.lines("main.tex", [1, 2])).toEqual([[], []]);
+    await expect(failing.lines("main.tex", [1])).rejects.toThrow("no synctex");
+    expect(await withFallback(failing, fallback).lines("main.tex", [1, 2])).toEqual([[box], [box]]);
+    const untypeset = forwardMapper(async (_path, lines) => lines.map(() => null));
+    expect(await withFallback(untypeset, fallback).lines("main.tex", [1])).toEqual([[]]);
+    expect(await withFallback(null, fallback).lines("main.tex", [1])).toEqual([[box]]);
     expect(await failing.lines("main.tex", [])).toEqual([]);
   });
 });

@@ -15,11 +15,12 @@ import {
   synctexForwardLines,
 } from "@/lib/pdf-review";
 import { previewResearchTaskFile, type ResearchTask } from "@/lib/research-tasks";
+import { readFileContent } from "@/lib/tauri";
 import { resolveEffectiveMainDoc } from "@/lib/tex-root";
-import { isCompileCheckpointCurrent, useCompileStore } from "@/store/compile";
+import { compileIsBusy, isCompileCheckpointCurrent, useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import { alignInBackground, stopAlignWorker } from "./align-client";
-import { forwardMapper, groupChanges, placeUnits, type SideMapper } from "./map";
+import { forwardMapper, groupChanges, placeUnits, type SideMapper, withFallback } from "./map";
 import {
   type ElsewhereChange,
   type ReviewChange,
@@ -30,7 +31,9 @@ import {
   readingOrder,
   reviewRef,
   sameTarget,
+  typesetSource,
 } from "./model";
+import { textMapper } from "./text-map";
 import { typstMapper } from "./typst";
 import { attachWords, findElsewhere, type WordSource } from "./words";
 
@@ -88,8 +91,11 @@ interface PdfReviewState {
 }
 
 let beforeDocument: StandalonePdf | null = null;
+let latestBuild: string | null = null;
 let nextSessionId = 1;
 const MAX_FILES = 60;
+const COMPILE_POLL_MS = 50;
+const COMPILE_WAIT_MS = 5 * 60_000;
 
 export function reviewBeforeDocument(): StandalonePdf | null {
   return beforeDocument;
@@ -185,39 +191,66 @@ function compileCurrent(projectId: string): boolean {
 }
 
 function compiledMatches(files: readonly ReviewFile[]): boolean {
-  const compiled = useCompileStore.getState().compiledSources;
-  if (!compiled) return true;
-  return files.every((file) => {
-    const text = compiled.texts[file.path];
-    return text === undefined || file.after === null || text === file.after;
-  });
+  const texts = useCompileStore.getState().compiledSources?.texts;
+  return files.every((file) => file.after === null || !typesetSource(file.path) || texts?.[file.path] === file.after);
+}
+
+function compileIdle(deadline = Date.now() + COMPILE_WAIT_MS): Promise<void> {
+  if (!compileIsBusy() || Date.now() >= deadline) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, COMPILE_POLL_MS)).then(() => compileIdle(deadline));
 }
 
 async function ensureCompiled(projectId: string, files: readonly ReviewFile[] = []): Promise<boolean> {
+  await compileIdle();
   if (compileCurrent(projectId) && compiledMatches(files)) return true;
   await recompileWithPreview().catch((error: unknown) => logError("compile for the PDF review", error));
+  await compileIdle();
   return compileCurrent(projectId);
 }
 
-function liveMapper(projectId: string, mainDocument: string): SideMapper {
+function liveMapper(projectId: string, mainDocument: string, words: WordSource | null): SideMapper {
   const { typst } = engineInfo();
-  if (typst) return typstMapper(projectId, mainDocument);
+  if (typst) return typstMapper(projectId, mainDocument, words);
   return forwardMapper((path, lines) => synctexForwardLines(projectId, mainDocument, path, lines));
 }
 
 const NO_BOXES: SideMapper = { lines: (_path, lines) => Promise.resolve(lines.map(() => [])) };
 
-function storedMapper(target: ReviewTarget, stored: StoredPdf | null): SideMapper {
-  if (!stored?.synctex) return NO_BOXES;
+function storedMapper(target: ReviewTarget, stored: StoredPdf | null): SideMapper | null {
+  if (!stored?.synctex) return null;
   const ref = reviewRef(target);
   return forwardMapper((path, lines) => pdfReviewForward(target.projectId, ref, path, lines));
 }
 
-function mappers(target: ReviewTarget, mainDocument: string, stored: StoredPdf | null) {
+function savedText(projectId: string) {
+  return (path: string): Promise<string | null> => readFileContent(projectId, path).catch(() => null);
+}
+
+function fileText(files: readonly ReviewFile[], side: "before" | "after") {
+  return (path: string) => files.find((file) => file.path === path)?.[side] ?? null;
+}
+
+interface SideWords {
+  after: WordSource;
+  before: WordSource | null;
+}
+
+function mappers(target: ReviewTarget, mainDocument: string, stored: StoredPdf | null, files: readonly ReviewFile[], words: SideWords) {
   const { sync } = engineInfo();
-  const liveSide = sync ? liveMapper(target.projectId, mainDocument) : NO_BOXES;
+  const turn = target.kind === "turn";
+  const liveSource = turn ? words.after : words.before;
+  const liveSide = sync ? liveMapper(target.projectId, mainDocument, liveSource) : null;
   const storedSide = storedMapper(target, stored);
-  return target.kind === "turn" ? { sync, after: liveSide, before: storedSide } : { sync, after: storedSide, before: liveSide };
+  const saved = savedText(target.projectId);
+  const afterSource = turn ? saved : fileText(files, "after");
+  const beforeSource = turn ? fileText(files, "before") : saved;
+  const afterText = textMapper(words.after, afterSource);
+  const beforeText = words.before ? textMapper(words.before, beforeSource) : NO_BOXES;
+  return {
+    sync,
+    after: withFallback(turn ? liveSide : storedSide, afterText),
+    before: withFallback(turn ? storedSide : liveSide, beforeText),
+  };
 }
 
 function keptActive(activeKey: string | null, ordered: readonly ReviewChange[]): string | null {
@@ -371,15 +404,16 @@ export const usePdfReviewStore = create<PdfReviewState>((set, get) => {
     if (!isLive()) return;
     const stored = storedSides.get(session.id) ?? null;
     const { target, mainDocument } = session;
-    const { sync, after, before } = mappers(target, mainDocument, stored);
-    const placements = await placeUnits(target, files, after, before);
-    if (!isLive()) return;
     const document = beforeDocument;
     const afterPages = pdfPageCount();
+    const words = { after: liveWords(afterPages), before: document ? standaloneWords(document) : null };
+    const { sync, after, before } = mappers(target, mainDocument, stored, files, words);
+    const placements = await placeUnits(target, files, after, before);
+    if (!isLive()) return;
     let changes = groupChanges(target, placements);
-    if (document && afterPages > 0) {
+    if (words.before && afterPages > 0) {
       const deriveAfter = target.kind === "task" && !stored?.synctex;
-      changes = await attachWords(changes, liveWords(afterPages), standaloneWords(document), alignInBackground, isLive, deriveAfter);
+      changes = await attachWords(changes, words.after, words.before, alignInBackground, isLive, deriveAfter);
       if (!isLive()) return;
     }
     const ordered = readingOrder(changes);
@@ -387,7 +421,7 @@ export const usePdfReviewStore = create<PdfReviewState>((set, get) => {
       files,
       changes: ordered,
       phase: "ready",
-      sourceOnly: !sync && target.kind === "turn",
+      sourceOnly: !sync && target.kind === "turn" && !ordered.some((change) => change.page > 0),
       activeKey: keptActive(current.activeKey, ordered),
     }));
     if (document && afterPages > 0) await mapElsewhere(session.id, ordered, document, afterPages, isLive);
@@ -434,20 +468,26 @@ export const usePdfReviewStore = create<PdfReviewState>((set, get) => {
       set({ session: null });
     },
     map: async (build) => {
+      latestBuild = build;
       const session = get().session;
       if (!session || session.mappedBuild === build) return;
       if (session.phase !== "waiting" && session.phase !== "ready") return;
       const isLive = live(session.id);
       update(session.id, { phase: session.phase === "ready" ? "ready" : "mapping", mappedBuild: build });
       try {
-        await mapSession(session, isLive);
+        await mapSession(session, () => isLive() && latestBuild === build);
       } catch (error) {
         if (!isLive()) return;
         void logError("map the PDF review", error);
         update(session.id, (current) =>
           current.changes.length > 0 ? { phase: "ready" } : { phase: "failed", failure: "error" },
         );
+        return;
       }
+      const newer = latestBuild;
+      if (!isLive() || newer === null || newer === build) return;
+      update(session.id, (current) => ({ phase: current.phase === "mapping" ? "waiting" : current.phase, mappedBuild: null }));
+      await get().map(newer);
     },
     reload: async () => {
       const session = get().session;

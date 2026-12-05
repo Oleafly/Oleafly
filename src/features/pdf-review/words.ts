@@ -119,7 +119,7 @@ function caretsFor(removedRuns: number[][], before: SideText, after: SideText, i
   return carets;
 }
 
-function lineBoxes(words: readonly PdfWord[]): SynctexRect[] {
+export function lineBoxes(words: readonly PdfWord[]): SynctexRect[] {
   const boxes = new Map<string, SynctexRect>();
   for (const word of words) {
     const key = `${word.page}:${word.line}`;
@@ -159,7 +159,7 @@ function narrowed(region: number[], anchors: readonly number[], changed: ArrayLi
   const span = widen(anchors, changed, length);
   if (span.length === 0) return region;
   const low = span[0];
-  const high = span[span.length - 1];
+  const high = span.at(-1) ?? low;
   return region.filter((index) => index >= low && index <= high);
 }
 
