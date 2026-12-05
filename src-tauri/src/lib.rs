@@ -47,6 +47,7 @@ mod dictionaries;
 mod document_engine;
 mod document_stats;
 mod download_settings;
+mod flatpak;
 mod folder_listing;
 mod folder_status;
 mod folder_watch;
@@ -569,9 +570,10 @@ pub fn run() {
 
     #[cfg(desktop)]
     {
-        builder = builder
-            .plugin(tauri_plugin_updater::Builder::new().build())
-            .plugin(tauri_plugin_process::init());
+        if flatpak::app_id().is_none() {
+            builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+        }
+        builder = builder.plugin(tauri_plugin_process::init());
         if let Some(plugin) = quick_capture::plugin() {
             builder = builder.plugin(plugin);
         }
@@ -834,7 +836,8 @@ pub fn run() {
             language_service::language_service_status,
             language_service::language_service_install,
             language_service::language_service_install_status,
-            commands::updater_self_installable,
+            updater::update_route,
+            updater::open_software_center,
             updater::download_update,
             updater::install_update,
             updater::confirm_update_install,

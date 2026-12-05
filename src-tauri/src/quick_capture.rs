@@ -100,6 +100,9 @@ fn sign_in_exec() -> login_item::LoginExec {
 }
 
 fn start_at_sign_in(wanted: bool) -> LoginItemState {
+    if crate::flatpak::app_id().is_some() {
+        return crate::flatpak::sign_in_unsupported();
+    }
     sign_in_change(
         crate::single_instance::enabled_for_this_launch(),
         LoginEnv::current(),
@@ -153,6 +156,9 @@ pub(crate) fn launch_command(appimage: Option<String>, exe: Option<String>) -> O
 }
 
 fn this_launch_command() -> Option<String> {
+    if let Some(app_id) = crate::flatpak::app_id() {
+        return Some(crate::flatpak::run_command(app_id, FLAG));
+    }
     let exe = std::env::current_exe()
         .ok()
         .map(|path| path.to_string_lossy().into_owned());

@@ -25,8 +25,9 @@ const EVERY_WINDOW: &[&str] = &[
 const UPDATE: &[&str] = &[
     "download_update",
     "install_update",
+    "open_software_center",
     "release_notes_page",
-    "updater_self_installable",
+    "update_route",
 ];
 
 const PREVIEW: &[&str] = &[

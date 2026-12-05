@@ -93,14 +93,8 @@
     <release version="0.4.8" date="2026-10-25">
       <url type="details">https://github.com/Oleafly/Oleafly/releases/tag/v0.4.8</url>
     </release>
-    <release version="0.4.8-rc" date="2026-10-25" type="development">
-      <url type="details">https://github.com/Oleafly/Oleafly/releases/tag/v0.4.8-rc</url>
-    </release>
     <release version="0.4.7" date="2026-10-18">
       <url type="details">https://github.com/Oleafly/Oleafly/releases/tag/v0.4.7</url>
-    </release>
-    <release version="0.4.7-rc" date="2026-10-16" type="development">
-      <url type="details">https://github.com/Oleafly/Oleafly/releases/tag/v0.4.7-rc</url>
     </release>
     <release version="0.4.6" date="2026-10-09">
       <url type="details">https://github.com/Oleafly/Oleafly/releases/tag/v0.4.6</url>
