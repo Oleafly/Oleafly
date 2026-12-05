@@ -302,11 +302,9 @@ export function HotkeysModal() {
             </ul>
           </section>
         ))}
-        {filtered.length === 0 && (
-          <p role="status" className="py-8 text-center text-sm text-muted-foreground">
-            {t(($) => $.editor.hotkeys.empty)}
-          </p>
-        )}
+        <output className="block text-center text-sm text-muted-foreground">
+          {filtered.length === 0 && <span className="block py-8">{t(($) => $.editor.hotkeys.empty)}</span>}
+        </output>
       </div>
     </ModalShell>
   );
