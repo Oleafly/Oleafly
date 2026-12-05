@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { confirmQuitDuringInstall, confirmQuitFlush } from "@/lib/tauri";
-import { confirmWindowClose, requestAppQuit } from "@/lib/tauri-windows";
+import { confirmWindowClose, requestAppQuit, windowAnswersClose } from "@/lib/tauri-windows";
 import { listenHere } from "@/lib/window-events";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
@@ -87,6 +87,7 @@ export async function installQuitFallback(): Promise<() => void> {
       );
     }),
   ]);
+  void windowAnswersClose().catch((error: unknown) => logError("say this window answers close requests", error));
   return () => {
     for (const stop of stops) stop();
   };
