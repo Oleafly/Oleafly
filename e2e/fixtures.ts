@@ -310,6 +310,7 @@ function createNativeTest(dismissTours: boolean) {
         const locale = localeForSpec(testInfo.file);
         await page.evaluate(`(function(){
           localStorage.removeItem("oleafly.shortcuts");
+          localStorage.removeItem("oleafly.appZoom");
           localStorage.setItem("oleafly.locale", "${locale}");
           localStorage.setItem("oleafly.latexTools", "1");
           localStorage.setItem("oleafly.openInTree", "0");
