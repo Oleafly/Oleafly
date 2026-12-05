@@ -737,6 +737,7 @@ pub(crate) fn on_page_load<R: Runtime>(
     let Some(label) = project_window_label(webview) else {
         return;
     };
+    crate::quit_gate::forget_listening(&label);
     crate::collab::live::release_window(&label);
     let changed = registry().settle(&label, None);
     if changed {
