@@ -87,10 +87,50 @@ pub struct StoredBuild {
 }
 
 pub(crate) fn now_ns() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|elapsed| i64::try_from(elapsed.as_nanos()).unwrap_or(i64::MAX))
-        .unwrap_or(0)
+    file_clock_ns().unwrap_or_else(|| {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|elapsed| i64::try_from(elapsed.as_nanos()).unwrap_or(i64::MAX))
+            .unwrap_or(0)
+    })
+}
+
+#[cfg(windows)]
+fn file_clock_ns() -> Option<i64> {
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
+    const UNIX_EPOCH_TICKS: u64 = 116_444_736_000_000_000;
+    let mut now = FILETIME {
+        dwLowDateTime: 0,
+        dwHighDateTime: 0,
+    };
+    // SAFETY: GetSystemTimeAsFileTime only writes the FILETIME it is given.
+    unsafe { GetSystemTimeAsFileTime(&mut now) };
+    let ticks = (u64::from(now.dwHighDateTime) << 32) | u64::from(now.dwLowDateTime);
+    let nanos = ticks.checked_sub(UNIX_EPOCH_TICKS)?.checked_mul(100)?;
+    i64::try_from(nanos).ok()
+}
+
+#[cfg(target_os = "linux")]
+fn file_clock_ns() -> Option<i64> {
+    let mut now = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: clock_gettime only writes the timespec it is given.
+    if unsafe { libc::clock_gettime(libc::CLOCK_REALTIME_COARSE, &mut now) } != 0 {
+        return None;
+    }
+    let since = std::time::Duration::new(
+        u64::try_from(now.tv_sec).ok()?,
+        u32::try_from(now.tv_nsec).ok()?,
+    );
+    i64::try_from(since.as_nanos()).ok()
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
+fn file_clock_ns() -> Option<i64> {
+    None
 }
 
 fn log(message: String) {

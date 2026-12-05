@@ -107,6 +107,20 @@ fn a_turn_keeps_the_pdf_only_when_the_last_compile_saw_every_source() {
 }
 
 #[test]
+fn a_file_written_after_the_compile_start_is_never_stamped_before_it() {
+    let dir = tempfile::tempdir().unwrap();
+    for index in 0..300 {
+        let started = now_ns();
+        let path = dir.path().join(format!("{index}.pdf"));
+        std::fs::write(&path, PDF).unwrap();
+        assert!(
+            written_since(&path, started),
+            "write {index} looks older than the compile that made it"
+        );
+    }
+}
+
+#[test]
 fn a_pdf_older_than_the_compile_start_is_not_kept() {
     let library = TempLibrary::new();
     let root = project(&library, "old-pdf");
