@@ -56,6 +56,7 @@ export interface SnippetRecord {
   priority: number;
   bodies: Partial<Record<SnippetLanguage | "default", BodyNode[]>>;
   wraps: boolean;
+  visual?: boolean;
   typstSince?: [number, number];
   collection: string;
   layer: LayerId;
@@ -73,6 +74,7 @@ export type SnippetProblemCode =
   | "ordinary-words"
   | "regex-every-key"
   | "regex-aliases"
+  | "visual-trigger"
   | "header"
   | "unreadable";
 

@@ -79,6 +79,7 @@ import { bibtexCompletions } from "./bibtex-completions";
 import { createBibtexLinter } from "./bibtex-linter";
 import { latexFolding } from "./latex-folding";
 import { ghostCompletion } from "./ghost-completion";
+import { pasteOrder } from "./paste-order";
 import {
   snippetAutoExpand,
   snippetGhostHint,
@@ -1108,6 +1109,7 @@ export function CodeMirrorEditor({
           transaction.docChanged && (host.isEditLocked?.() || sessionsRef.current.readOnly) ? [] : transaction),
         ...(extraExtensions ?? []),
         hostToolsCompartment.of(extraExtensionsForPath?.(initialPath) ?? []),
+        pasteOrder(),
         tabOrderKeymap(),
         keymap.of([...completionKeymap]),
         editorKeymapCompartment.of(keymap.of(editorCommandKeymap(editorKeys))),

@@ -37,6 +37,7 @@ import { isRecompileShortcut } from "@/components/editor/cm/recompile-shortcut";
 import { requestLiveNoteComment, showCommentsTab } from "@/components/collab/comments-rail";
 import { NoteCommentMarks } from "@/components/notes/note-comment-marks";
 import { isRemoteTransaction, noteSourceOf, VISUAL_DIALECT } from "@/components/notes/note-live-doc";
+import { PasteOrder } from "@/components/editor/wysiwyg/paste-order";
 import { NOTE_CORE_EXTENSIONS } from "@/components/notes/note-markdown";
 import { NotePeerMarks } from "@/components/notes/note-presence-decorations";
 import {
@@ -249,6 +250,7 @@ export function WysiwygEditor({ wysiwyg }: Readonly<{ wysiwyg: boolean }>) {
   const editor = useEditor({
     extensions: [
       ...PACKAGE_EXTENSIONS,
+      PasteOrder,
       QuoteOrBoldKey,
       ExternalMutationGate,
       VisualProjectIntelligence,

@@ -141,8 +141,30 @@ describe("parseBody", () => {
     ]);
   });
 
-  it("keeps unknown bare names as text but reads braced ones", () => {
-    expect(nodes("$foo ${foo}")).toEqual([text("$foo "), { kind: "variable", name: "foo", fallback: [] }]);
+  it("keeps unknown bare names as text and makes braced ones a field, as VS Code does", () => {
+    expect(nodes("$foo ${foo}")).toEqual([text("$foo "), { kind: "field", index: 1, placeholder: [text("foo")] }]);
+  });
+
+  it("numbers unknown variables after the highest field and links repeats of one name", () => {
+    expect(nodes("${2:a} ${name} ${other} ${name} ${known:x}")).toEqual([
+      { kind: "field", index: 2, placeholder: [text("a")] },
+      text(" "),
+      { kind: "field", index: 3, placeholder: [text("name")] },
+      text(" "),
+      { kind: "field", index: 4, placeholder: [text("other")] },
+      text(" "),
+      { kind: "mirror", index: 3 },
+      text(" "),
+      { kind: "variable", name: "known", fallback: [text("x")] },
+    ]);
+  });
+
+  it("reads TM_SELECTED_TEXT and VISUAL as the selection", () => {
+    expect(nodes("$TM_SELECTED_TEXT ${VISUAL}")).toEqual([
+      { kind: "variable", name: "SELECTION", fallback: [] },
+      text(" "),
+      { kind: "variable", name: "SELECTION", fallback: [] },
+    ]);
   });
 
   it("reads regex captures when the snippet is a regex", () => {

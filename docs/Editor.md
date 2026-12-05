@@ -353,7 +353,23 @@ Settings > Snippets.
   labels, citation keys, references or files. Snippets nest: a snippet
   inserted in a field is filled first, then Tab returns to the outer one.
   Escape leaves the fields and keeps the text. A co-author typing elsewhere
-  never ends your fields.
+  never ends your fields. An edit that swallows a whole field and more, such
+  as replacing all the text, ends the snippet. With several cursors, every
+  cursor gets its own copy and its own fields, and Tab moves through them
+  together.
+- Selections. Select text, type a trigger over it and press Tab, pick the
+  snippet from the list, or let an As you type trigger finish. The snippet
+  gets the text you typed over as `${TM_SELECTED_TEXT}` (also `${SELECTION}`
+  or `${VISUAL}`), the way VS Code does it, so
+  `\hl{${1:${TM_SELECTED_TEXT}}}` turns a selected word into `\hl{word}`.
+  Later lines of a selected paragraph get the indentation of the snippet line
+  they land on.
+- Visual snippets. A snippet with `"visual": true` and a one-character
+  trigger wraps the selection the moment you type that character over it,
+  like the visual snippets of Obsidian's LaTeX Suite. With
+  `{"prefix": "U", "body": "\\underbrace{${VISUAL}}_{$1}", "visual": true, "where": "math"}`,
+  selecting `a+b` in math and typing `U` gives `\underbrace{a+b}_{}`. A visual
+  snippet never fires without a selection and needs As you type to be on.
 - Where As you type snippets fire. Each one fires only where it is allowed,
   and most only in math. Math is found from the start of the paragraph.
   Nothing fires in comments, verbatim, command names, `\label`, `\ref`,
@@ -371,6 +387,33 @@ Settings > Snippets.
   the open file's language first, with a preview. Save as snippet in the
   editor's context menu turns a selection into a snippet and suggests which
   parts should become fields.
+- VS Code snippets. Oleafly reads every VS Code snippet variable:
+  `TM_SELECTED_TEXT`, `TM_CURRENT_LINE`, `TM_CURRENT_WORD`, `TM_LINE_INDEX`,
+  `TM_LINE_NUMBER`, `TM_FILENAME`, `TM_FILENAME_BASE`, `TM_DIRECTORY`,
+  `TM_DIRECTORY_BASE`, `TM_FILEPATH`, `RELATIVE_FILEPATH`, `CLIPBOARD`,
+  `WORKSPACE_NAME`, `WORKSPACE_FOLDER`, `CURSOR_INDEX`, `CURSOR_NUMBER`, the
+  `CURRENT_*` date and time variables with `CURRENT_SECONDS_UNIX` and
+  `CURRENT_TIMEZONE_OFFSET`, `RANDOM`, `RANDOM_HEX`, `UUID`, `LINE_COMMENT`,
+  `BLOCK_COMMENT_START` and `BLOCK_COMMENT_END`. The file paths are paths
+  inside the project, and the workspace variables give the project's name.
+  Transforms take `upcase`, `downcase`, `capitalize`, `camelcase`,
+  `pascalcase`, `kebabcase` and `snakecase`, and run their else branch when
+  the expression doesn't match. An unknown `${name}` becomes a field holding
+  its name, as in VS Code. A bare `$name` that is not a variable stays as
+  text, so `$x$` math needs no escaping. A file named after a language, such
+  as `latex.json`, `typst.json`, `markdown.json` or `quarto.json`, applies to
+  that language only, as in VS Code. In a `scope`, `quarto`, `rmd` and
+  `rmarkdown` mean Markdown, and `doctex`, `latex-expl3`, `rsweave`,
+  `jlweave` and `pweave` mean LaTeX.
+- Text expanders. Raycast, Alfred, TextExpander, aText, Typinator and
+  Espanso work in Code and Visual mode and in notes. Most of them delete the
+  abbreviation with Backspace and then paste the expansion. On macOS the
+  app's Edit menu runs that paste at once, while the Backspaces still wait
+  their turn in the web view, so the paste could land first and the
+  Backspaces then ate its end ("msas" became "msasM"). Every key event
+  carries the time it was pressed, so when keys pressed before a paste
+  arrive after it, the editor takes the paste back, applies those keys, and
+  pastes again once the paste shortcut is released.
 - Files. Your snippets are JSON files in the `snippets` folder of the
   Oleafly data folder, in VS Code's snippet format with optional extra keys.
   `_state.json` there holds which collections are off and your changes to

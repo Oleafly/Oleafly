@@ -8,6 +8,7 @@ import {
 } from "@oleafly/wysiwyg";
 import type { AnyExtension, JSONContent, NodeViewRenderer } from "@tiptap/core";
 import { noteMathRanges } from "@/components/editor/wysiwyg/markdown-source";
+import { PasteOrder } from "@/components/editor/wysiwyg/paste-order";
 import { NoteCallout, NoteCalloutTitle } from "./note-callouts";
 import { NoteField } from "./note-fields";
 import { NoteHighlight } from "./note-highlight";
@@ -31,6 +32,7 @@ export function noteBaseExtensions(options: WysiwygExtensionOptions = {}, views:
     NoteCallout.configure({ view: views?.callout ?? null }),
     NoteField.configure({ views: views !== null }),
     BlockId,
+    PasteOrder,
   ];
 }
 

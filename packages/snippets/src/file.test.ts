@@ -103,8 +103,49 @@ describe("parseSnippetFile", () => {
     ["typst", ["typst"]],
     ["markdown, bibtex", ["markdown", "bibtex"]],
     ["javascript,latex", ["latex"]],
+    ["quarto", ["markdown"]],
+    ["rmd,typst", ["typst", "markdown"]],
+    ["doctex,latex-expl3", ["latex"]],
   ])("maps the VS Code scope %s", (scope, languages) => {
     expect(only(JSON.stringify({ a: { prefix: "a", body: "x", scope } })).languages).toEqual(languages);
+  });
+
+  it.each([
+    ["latex", "user", ["latex"]],
+    ["LaTeX-2", "user", ["latex"]],
+    ["quarto", "project", ["markdown"]],
+    ["typst", "pack", "any"],
+    ["mine", "user", "any"],
+  ] as const)("reads a file named %s in the %s layer as VS Code reads a language snippet file", (collection, layer, languages) => {
+    const file = parseSnippetFile(JSON.stringify({ a: { prefix: "a", body: "x" } }), collection, layer);
+    expect(file.records[0].languages).toEqual(languages);
+  });
+
+  it("keeps a visual snippet with a one-character trigger and refuses any other trigger", () => {
+    const file = parseSnippetFile(
+      JSON.stringify({
+        under: { prefix: "U", body: "\\underbrace{${VISUAL}}", visual: true },
+        long: { prefix: "UB", body: "x", visual: true },
+        regex: { prefix: "re:U", body: "x", visual: true },
+        many: { prefix: ["U", "V"], body: "x", visual: true },
+        none: { body: "x", visual: true },
+      }),
+      "mine",
+      "user",
+    );
+    expect(file.records.map((record) => [record.id, record.visual, record.wraps])).toEqual([["under", true, true]]);
+    expect(file.problems.map((problem) => [problem.id, problem.code])).toEqual([
+      ["long", "visual-trigger"],
+      ["regex", "visual-trigger"],
+      ["many", "visual-trigger"],
+      ["none", "visual-trigger"],
+    ]);
+    expect(JSON.parse(serializeSnippetFile(file.records)).under.visual).toBe(true);
+  });
+
+  it("lets a scope in the entry win over the file's name", () => {
+    const file = parseSnippetFile(JSON.stringify({ a: { prefix: "a", body: "x", scope: "typst" } }), "latex", "user");
+    expect(file.records[0].languages).toEqual(["typst"]);
   });
 
   it.each(["javascript", "plaintext"])("warns when the scope %s names no language Oleafly edits", (scope) => {

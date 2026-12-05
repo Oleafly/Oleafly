@@ -30,6 +30,7 @@ const ENTRIES = {
   "math.alpha": { languages: ["latex"], prefix: "@a", body: "\\alpha", expand: "auto", where: "math", inWord: true },
   "math.pair": { languages: ["latex"], prefix: "qq", body: "${1:a}=${1/upper}$0", expand: "auto", where: "text" },
   "math.wide": { languages: ["latex"], prefix: "xx", body: "YYYY", expand: "auto", where: "text", inWord: true },
+  "visual.under": { languages: ["latex"], prefix: "U", body: "\\underbrace{${VISUAL}}_{$1}$0", visual: true, where: "math" },
 };
 
 const theorem = snippetRecord("thm", "\\begin{theorem}[${1:Name}]\\label{thm:${1/slug}}\n\t$0\n\\end{theorem}");
@@ -176,6 +177,20 @@ describe("snippetAutoExpand", () => {
 
     const cursors = mathEditor("$x |$ $y |$");
     expect(type(cursors, "//").state.doc.toString()).toBe("$x //$ $y //$");
+  });
+
+  it("wraps a selection in a visual snippet when its character is typed over it, and only there", () => {
+    const view = mathEditor("$a+b|$");
+    view.dispatch({ selection: { anchor: 1, head: 4 } });
+    type(view, "U");
+    expect(withCursor(view)).toBe("$\\underbrace{a+b}_{|}$");
+    expect(type(mathEditor("$x |$"), "U").state.doc.toString()).toBe("$x U$");
+    const text = mathEditor("a+b|");
+    text.dispatch({ selection: { anchor: 0, head: 3 } });
+    expect(type(text, "U").state.doc.toString()).toBe("U");
+    const off = mathEditor("$a|$", { enabled: () => ({ list: true, tab: true, auto: false, hint: true }) });
+    off.dispatch({ selection: { anchor: 1, head: 2 } });
+    expect(type(off, "U").state.doc.toString()).toBe("$U$");
   });
 
   it("never fires without a language", () => {

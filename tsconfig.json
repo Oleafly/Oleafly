@@ -45,6 +45,7 @@
       "@oleafly/editor/typst-math-render": ["./packages/editor/src/typst-math-render.ts"],
       "@oleafly/editor/CodeMirrorEditor": ["./packages/editor/src/CodeMirrorEditor.tsx"],
       "@oleafly/editor/sticky-scroll": ["./packages/editor/src/sticky-scroll.ts"],
+      "@oleafly/editor/late-keys": ["./packages/editor/src/late-keys.ts"],
       "@oleafly/editor/emacs-mode": ["./packages/editor/src/emacs-mode.ts"],
       "@oleafly/editor/math-preview": ["./packages/editor/src/math-preview.ts"],
       "@oleafly/editor/prose": ["./packages/editor/src/prose.ts"],

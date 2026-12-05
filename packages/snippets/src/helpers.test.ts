@@ -48,6 +48,17 @@ describe("applyRegexTransform", () => {
     expect(transform("a", "(a)", "${1:+a\\}b}")).toBe("a}b");
   });
 
+  it("runs the else branch only when the expression does not match", () => {
+    expect(transform("abc", "^z", "${1:?yes:no}")).toBe("no");
+    expect(transform("abc", "^z", "${1:-none}")).toBe("none");
+    expect(transform("abc", "^z", "${1:+yes}")).toBe("abc");
+    expect(transform("abc", "^z", "${1:a\\}b}")).toBe("a}b");
+    expect(transform("abc", "^z", "${1:no close")).toBe("abc");
+    expect(transform("abc", "^z", "${1:a\\")).toBe("abc");
+    const hostile = `${"${0:".repeat(50_000)}\\[`;
+    expect(transform("abc", "^z", hostile)).toBe("abc");
+  });
+
   it("splits an if-else on the first colon that is not escaped", () => {
     expect(transform("a", "(a)?(b)?", "${2:?yes\\:1:no}")).toBe("no");
     expect(transform("a", "(a)?(b)?", "${1:?yes\\:1:no}")).toBe("yes:1");

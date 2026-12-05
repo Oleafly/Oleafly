@@ -83,17 +83,37 @@ describe("insertSnippet", () => {
     expect(view.state.doc.toString()).toBe("word[]");
   });
 
-  it("renders one copy at each cursor with no fields", () => {
+  it("renders one copy at each cursor, keeps the text where the trigger differs, and moves through the fields at all of them, as VS Code does", () => {
     const view = snippetEditor("a fig|\nb fig|\nc fog|");
     const main = view.state.selection.main.head;
     insertSnippet(view, frac, main - 3, main, "tab");
-    expect(view.state.doc.toString()).toBe("a \\frac{}{}\nb \\frac{}{}\nc fog");
+    expect(view.state.doc.toString()).toBe("a \\frac{}{}\nb \\frac{}{}\nc fog\\frac{}{}");
+    expect(depth(view)).toBe(1);
+    expect(view.state.selection.ranges.map((range) => range.head)).toEqual([8, 20, 35]);
+    type(view, "x");
+    expect(view.state.doc.toString()).toBe("a \\frac{x}{}\nb \\frac{x}{}\nc fog\\frac{x}{}");
+    press(view, "Tab");
+    type(view, "y");
+    press(view, "Tab");
+    expect(view.state.doc.toString()).toBe("a \\frac{x}{y}\nb \\frac{x}{y}\nc fog\\frac{x}{y}");
+    expect(view.state.selection.ranges.map((range) => range.head)).toEqual([13, 27, 44]);
     expect(depth(view)).toBe(0);
+  });
+
+  it("puts a caret at each exit when the snippet has no fields", () => {
     const spread = snippetEditor("x|\ny|");
-    insertSnippet(spread, frac, spread.state.selection.main.head, spread.state.selection.main.head, "palette");
-    expect(spread.state.doc.toString()).toBe("x\\frac{}{}\ny\\frac{}{}");
-    expect(spread.state.selection.ranges.map((range) => range.head)).toEqual([10, 21]);
+    insertSnippet(spread, snippetRecord("tex", "\\TeX{}"), 1, 1, "palette");
+    expect(spread.state.doc.toString()).toBe("x\\TeX{}\ny\\TeX{}");
+    expect(spread.state.selection.ranges.map((range) => range.head)).toEqual([7, 15]);
     expect(depth(spread)).toBe(0);
+  });
+
+  it("fills the line, word, line number and cursor number at each cursor", () => {
+    const record = snippetRecord("where", "${TM_LINE_NUMBER}:${CURSOR_NUMBER}:${TM_CURRENT_WORD}:${TM_FILEPATH}");
+    const view = snippetEditor("a w|\nb w|", { port: fakePort({ filePath: () => "chapters/a.tex" }) });
+    const main = view.state.selection.main.head;
+    insertSnippet(view, record, main - 1, main, "tab");
+    expect(view.state.doc.toString()).toBe("a 1:1:w:chapters/a.tex\nb 2:2:w:chapters/a.tex");
   });
 
   it("marks auto expansions as typing and the rest as completion, with an announcement", () => {
