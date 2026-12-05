@@ -79,7 +79,11 @@ pub struct TextSearchHit {
     pub line: u32,
     pub preview: String,
     pub ranges: Vec<[u32; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub columns: Option<[u32; 2]>,
 }
+
+type MatchingLine = (u32, String, Vec<[u32; 2]>, Option<[u32; 2]>);
 
 struct Term {
     kind: TermKind,
@@ -294,7 +298,7 @@ fn preview(line: &str, ranges: &[(usize, usize)]) -> (String, Vec<[u32; 2]>) {
     (shown.to_string(), utf16_ranges(shown, &shifted))
 }
 
-fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<(u32, String, Vec<[u32; 2]>)> {
+fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<MatchingLine> {
     let mut lines: BTreeMap<u64, (String, Vec<(usize, usize)>)> = BTreeMap::new();
     let mut searcher = SearcherBuilder::new()
         .binary_detection(BinaryDetection::quit(0))
@@ -317,8 +321,16 @@ fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<(u32, String, Ve
         .into_iter()
         .map(|(number, (line, mut ranges))| {
             ranges.sort_unstable();
+            let columns = ranges
+                .first()
+                .and_then(|first| utf16_ranges(&line, &[*first]).first().copied());
             let (shown, units) = preview(&line, &ranges);
-            (u32::try_from(number).unwrap_or(u32::MAX), shown, units)
+            (
+                u32::try_from(number).unwrap_or(u32::MAX),
+                shown,
+                units,
+                columns,
+            )
         })
         .collect()
 }
@@ -439,6 +451,7 @@ impl<'a> Walk<'a> {
                     0,
                     rel.clone(),
                     path_ranges(self.compiled, &file, &mut self.fuzzy),
+                    None,
                 )],
             };
             let room = if self.compiled.mode.greps() {
@@ -449,13 +462,14 @@ impl<'a> Walk<'a> {
             let hits: Vec<TextSearchHit> = lines
                 .into_iter()
                 .take(room)
-                .map(|(line, preview, ranges)| TextSearchHit {
+                .map(|(line, preview, ranges, columns)| TextSearchHit {
                     project_id: id.to_string(),
                     project_name: name.to_string(),
                     path: rel.clone(),
                     line,
                     preview,
                     ranges,
+                    columns,
                 })
                 .collect();
             self.keep(Scored { score, hits });
@@ -848,6 +862,34 @@ mod tests {
                 ("main.tex".to_string(), 3, "\\end{a}".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn hits_say_where_the_match_sits_on_a_line_longer_than_the_preview() {
+        let words = "word ".repeat(80);
+        let line = format!("  \u{1F600} {words}needle and more");
+        let dir = folder(&[("main.tex", &format!("\\section{{A}}\n{line}\n"))]);
+        let found = |asked: TextQuery| {
+            let compiled = compile(&asked).unwrap();
+            let mut walk = Walk::new(&compiled);
+            walk.root("p", "Paper", dir.path());
+            walk.hits()
+        };
+        let hits = found(query(
+            SearchMode::Exact,
+            vec![branch(vec![text("needle")], vec![])],
+        ));
+        let start = line[..line.find("needle").unwrap()].encode_utf16().count() as u32;
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].line, 2);
+        assert!(hits[0].ranges.is_empty());
+        assert_eq!(hits[0].columns, Some([start, start + 6]));
+        let named = found(query(
+            SearchMode::Exact,
+            vec![branch(vec![of(TermKind::Path, "main")], vec![])],
+        ));
+        assert_eq!(named.len(), 1);
+        assert_eq!(named[0].columns, None);
     }
 
     #[test]
