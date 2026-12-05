@@ -2557,6 +2557,10 @@
         "label": "Map openen",
         "description": "Open een map van je computer als project."
       },
+      "newWindow": {
+        "label": "Nieuw venster",
+        "description": "Open nog een venster met de bibliotheek."
+      },
       "toggleZenMode": {
         "description": "Verberg alles behalve je tekst, of breng alles terug.",
         "label": "Zenmodus aan- of uitzetten"

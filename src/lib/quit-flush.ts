@@ -1,11 +1,13 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { emit, listen } from "@tauri-apps/api/event";
 import { confirmQuitDuringInstall, confirmQuitFlush } from "@/lib/tauri";
+import { confirmWindowClose, requestAppQuit } from "@/lib/tauri-windows";
+import { listenHere } from "@/lib/window-events";
 import { logError } from "@/lib/log";
 import { useFilesStore } from "@/store/files";
 import { i18n } from "@/i18n";
 
 export const QUIT_FLUSH_REQUESTED = "quit-flush-requested";
+export const WINDOW_CLOSE_REQUESTED = "window-close-requested";
 export const INSTALL_QUIT_BLOCKED = "tinytex-quit-blocked";
 const QUIT_FLUSH_TIMEOUT_MS = 5_000;
 
@@ -15,7 +17,7 @@ const claims: Record<QuitResponder, number> = { flush: 0, install: 0 };
 let answering = false;
 
 export function requestRestart(): Promise<void> {
-  return emit(QUIT_FLUSH_REQUESTED, true);
+  return requestAppQuit(true);
 }
 
 export function flushForQuitWithDeadline(): Promise<void> {
@@ -58,23 +60,27 @@ export function answerQuitRequest(answer: () => Promise<void>): void {
     });
 }
 
-async function flushThenConfirm(restart: boolean): Promise<void> {
+async function flushThenConfirm(leave: () => Promise<void>): Promise<void> {
   try {
     await flushForQuitWithDeadline();
   } catch (error) {
     await logError("save before quitting without the workspace", error);
   }
-  await confirmQuitFlush(restart);
+  await leave();
 }
 
 export async function installQuitFallback(): Promise<() => void> {
   if (!isTauri()) return () => {};
   const stops = await Promise.all([
-    listen<boolean>(QUIT_FLUSH_REQUESTED, (event) => {
+    listenHere<boolean>(QUIT_FLUSH_REQUESTED, (event) => {
       if (claims.flush > 0) return;
-      answerQuitRequest(() => flushThenConfirm(event.payload === true));
+      answerQuitRequest(() => flushThenConfirm(() => confirmQuitFlush(event.payload === true)));
     }),
-    listen(INSTALL_QUIT_BLOCKED, () => {
+    listenHere(WINDOW_CLOSE_REQUESTED, () => {
+      if (claims.flush > 0) return;
+      answerQuitRequest(() => flushThenConfirm(confirmWindowClose));
+    }),
+    listenHere(INSTALL_QUIT_BLOCKED, () => {
       if (claims.install > 0) return;
       void confirmQuitDuringInstall().catch((error: unknown) =>
         logError("quit during install without the workspace", error),

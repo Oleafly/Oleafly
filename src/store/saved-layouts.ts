@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 import { replaceStoredPanelLayout } from "@/lib/panel-layout";
 import { workspacePanelId } from "@/lib/workspace-layout";
 import { useFilesStore } from "@/store/files";
@@ -230,3 +231,7 @@ export const useSavedLayoutsStore = create<SavedLayoutsState>((set, get) => ({
   startNaming: (id) => set({ naming: { id } }),
   stopNaming: () => set({ naming: null }),
 }));
+
+followStorage([SAVED_LAYOUTS_KEY], () =>
+  useSavedLayoutsStore.setState({ layouts: readJson(SAVED_LAYOUTS_KEY, [], parseSaved) }),
+);

@@ -2536,6 +2536,10 @@
         "label": "打开文件夹",
         "description": "将电脑上的文件夹作为项目打开。"
       },
+      "newWindow": {
+        "label": "新建窗口",
+        "description": "再打开一个显示库的窗口。"
+      },
       "toggleZenMode": {
         "description": "隐藏写作内容以外的一切，或将其恢复。",
         "label": "切换禅模式"

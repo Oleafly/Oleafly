@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { TurnUnit } from "@/lib/agent-turns";
 import type { ProjectStateChanged } from "@/lib/tauri";
+import { listenHere } from "@/lib/window-events";
 
 export type ResearchTaskStatus =
   | "queued"
@@ -449,7 +450,7 @@ export const listenForResearchTaskChanges = (
 export const listenForResearchTaskEvents = (
   onEvent: (event: TaskTranscriptEvent) => void,
 ): Promise<UnlistenFn> =>
-  listen<TaskTranscriptEvent>("research-task-event", (event) => onEvent(event.payload));
+  listenHere<TaskTranscriptEvent>("research-task-event", (event) => onEvent(event.payload));
 
 export interface TaskTranscriptDelta {
   taskId: string;
@@ -464,7 +465,7 @@ export interface TaskTranscriptDelta {
 export const listenForResearchTaskDeltas = (
   onDelta: (delta: TaskTranscriptDelta) => void,
 ): Promise<UnlistenFn> =>
-  listen<TaskTranscriptDelta>("research-task-delta", (event) => onDelta(event.payload));
+  listenHere<TaskTranscriptDelta>("research-task-delta", (event) => onDelta(event.payload));
 
 export const watchResearchTask = (taskId: string | null) =>
   invoke<void>("research_task_watch", { taskId });
@@ -558,7 +559,7 @@ export const loadResearchAttention = () => invoke<AttentionSummary>("research_ta
 export const listenForResearchAttention = (
   onSummary: (summary: AttentionSummary) => void,
 ): Promise<UnlistenFn> =>
-  listen<AttentionSummary>("research-attention", (event) => onSummary(event.payload));
+  listenHere<AttentionSummary>("research-attention", (event) => onSummary(event.payload));
 
 export type NotificationPermission = "granted" | "denied" | "prompt";
 

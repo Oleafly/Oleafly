@@ -8,6 +8,7 @@
     "folder_unavailable": "Impossible de réserver un nouveau dossier de projet.",
     "not_found": "Ce projet n'est plus dans votre bibliothèque.",
     "not_recyclable": "Ce projet ne peut pas être déplacé vers la corbeille.",
+    "open_in_another_window": "Ce projet est ouvert dans une autre fenêtre d’Oleafly. Fermez-le d’abord là-bas, puis réessayez.",
     "linked_missing": "Oleafly ne trouve pas le dossier {{folder}}. Il a peut-être été déplacé ou supprimé, ou il se trouve sur un disque qui n'est pas connecté.",
     "linked_replaced": "Le dossier {{folder}} n'est pas celui qu'Oleafly a ouvert auparavant. Ouvrez-le à nouveau pour continuer.",
     "linked_permission_denied": "Oleafly n'a pas l'autorisation d'ouvrir le dossier {{folder}}.",
@@ -350,7 +351,7 @@
       "unknown_agent": "Oleafly ne connaît pas cet agent.",
       "declined": "Le programme n'a pas été changé.",
       "check_running": "Un test de cet agent est déjà en cours.",
-      "main_window": "Modifiez les programmes des agents depuis la fenêtre principale."
+      "main_window": "Modifiez les programmes des agents depuis une fenêtre de projet."
     },
     "start": {
       "cancelled": "Le démarrage a été annulé.",
@@ -609,7 +610,7 @@
     "pdf_too_large": "Ce PDF dépasse la limite de 256 Mo de Mathpix.",
     "timed_out": "Mathpix n'a pas terminé ce PDF en 30 minutes. Essayez avec moins de pages.",
     "cancelled": "La conversion Mathpix a été arrêtée.",
-    "wrong_window": "Mathpix ne peut être utilisé que depuis la fenêtre principale d'Oleafly.",
+    "wrong_window": "Mathpix ne peut être utilisé que depuis une fenêtre de projet.",
     "pdf_too_large_ipc": "Cet ordinateur peut envoyer à Mathpix des PDF jusqu'à 16 Mo. Découpez le PDF et réessayez."
   },
   "mcp": {
@@ -629,7 +630,7 @@
     "not_bounded": "Cua Driver n'a pas démarré avec les limites d'Oleafly, alors Oleafly l'a arrêté.",
     "needs_permissions": "Cua Driver attend ses autorisations macOS. Activez Accessibilité et Enregistrement de l'écran pour CuaDriver dans Réglages Système, puis réessayez.",
     "task_unattended": "Les tâches qui s'exécutent selon une planification ou après la fermeture d'Oleafly ne peuvent pas utiliser les applications de bureau.",
-    "main_window": "Modifiez Computer Use depuis la fenêtre principale."
+    "main_window": "Modifiez Computer Use depuis une fenêtre de projet."
   },
   "notes": {
     "typst_empty": "Ce bloc Typst est vide.",

@@ -156,6 +156,7 @@ describe("native dock shortcuts", () => {
         openFolderAccelerator: "Cmd+Shift+O",
         zenModeAccelerator: "Cmd+Ctrl+Shift+F",
         settingsAccelerator: "Cmd+,",
+        newWindowAccelerator: "Cmd+Shift+N",
       },
     );
 
@@ -173,6 +174,7 @@ describe("native dock shortcuts", () => {
           openFolderAccelerator: "Cmd+Shift+O",
           zenModeAccelerator: "Cmd+Ctrl+Shift+F",
           settingsAccelerator: "Cmd+,",
+          newWindowAccelerator: "Cmd+Shift+N",
         },
       );
     });
@@ -187,6 +189,7 @@ describe("native dock shortcuts", () => {
           openFolderAccelerator: "Cmd+Alt+K",
           zenModeAccelerator: "Cmd+Ctrl+Shift+F",
           settingsAccelerator: "Cmd+,",
+          newWindowAccelerator: "Cmd+Shift+N",
         },
       );
     });
@@ -201,6 +204,7 @@ describe("native dock shortcuts", () => {
           openFolderAccelerator: "Cmd+Alt+K",
           zenModeAccelerator: "Cmd+Alt+Z",
           settingsAccelerator: "Cmd+,",
+          newWindowAccelerator: "Cmd+Shift+N",
         },
       );
     });
@@ -215,6 +219,22 @@ describe("native dock shortcuts", () => {
           openFolderAccelerator: "Cmd+Alt+K",
           zenModeAccelerator: "Cmd+Alt+Z",
           settingsAccelerator: "Cmd+Alt+.",
+          newWindowAccelerator: "Cmd+Shift+N",
+        },
+      );
+    });
+
+    useShortcutStore.getState().setBinding("newWindow", { key: "n", mod: true, alt: true });
+
+    await vi.waitFor(() => {
+      expect(native.invoke).toHaveBeenLastCalledWith(
+        "set_dock_shortcut_accelerators",
+        {
+          terminalAccelerator: "Ctrl+Shift+E",
+          openFolderAccelerator: "Cmd+Alt+K",
+          zenModeAccelerator: "Cmd+Alt+Z",
+          settingsAccelerator: "Cmd+Alt+.",
+          newWindowAccelerator: "Cmd+Alt+N",
         },
       );
     });

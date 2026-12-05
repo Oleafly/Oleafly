@@ -1,4 +1,5 @@
 import { emitTo } from "@tauri-apps/api/event";
+import { childWindowLabel } from "@/lib/child-windows";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import type { SynctexForwardHit } from "@/lib/tauri";
 
@@ -13,5 +14,5 @@ export interface PreviewForwardJump {
 }
 
 export function sendPreviewForward(jump: PreviewForwardJump): Promise<void> {
-  return emitTo("preview", PREVIEW_FORWARD_EVENT, jump);
+  return emitTo(childWindowLabel("preview"), PREVIEW_FORWARD_EVENT, jump);
 }

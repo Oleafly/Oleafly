@@ -16,7 +16,6 @@ import {
   tlmgrInstall,
   tlmgrInstallMissing,
   validateCompileFingerprint,
-  withEventListener,
   type CompileError,
   type CompileResult,
   type DocumentEngineDescriptor,
@@ -54,6 +53,7 @@ import { lintLatexText } from "@oleafly/editor";
 import { activeTypstVariant } from "@/store/typst-variant";
 import { notifyError, toast } from "@/lib/toast";
 import { logError } from "@/lib/log";
+import { listenHere } from "@/lib/window-events";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import {
   describeTexBlocker,
@@ -1294,6 +1294,12 @@ export function reportCompileSaveFailure(
   else void logError(scope, error);
 }
 
+function stopOwnCompile(): Promise<boolean> {
+  const projectId =
+    useCompileStore.getState().lastAttemptIdentity?.projectId ?? useFilesStore.getState().projectId;
+  return projectId ? cancelCompile(projectId) : Promise.resolve(false);
+}
+
 export function stopOutdatedAutomaticCompile(editedAt: number, now = Date.now()): boolean {
   const { status, phase, compileTimeMs } = useCompileStore.getState();
   if (status !== "compiling" || phase !== "building") return false;
@@ -1304,7 +1310,7 @@ export function stopOutdatedAutomaticCompile(editedAt: number, now = Date.now())
   outdatedStopRequested = true;
   nextIsRestart = true;
   clearQueuedRerun();
-  void cancelCompile().catch((error: unknown) => logError("stop compile", error));
+  void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
   return true;
 }
 
@@ -1329,7 +1335,7 @@ export function failureOutsideSource(): string | null {
 export function stopRunningCompileQuietly(): boolean {
   if (useCompileStore.getState().status !== "compiling") return false;
   clearQueuedRerun();
-  void cancelCompile().catch((error: unknown) => logError("stop compile", error));
+  void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
   return true;
 }
 
@@ -2467,7 +2473,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
     userStops++;
     clearQueuedRerun();
     try {
-      await cancelCompile();
+      await stopOwnCompile();
     } catch (error) {
       notifyError("stop compile", error);
     }
@@ -2476,7 +2482,7 @@ export const useCompileStore = create<CompileState>((set, get) => ({
   reset: () => {
     dismissLostTextOutside(useFilesStore.getState().projectId);
     if (activeCompileIntent !== null || get().status === "compiling") {
-      void cancelCompile().catch((error: unknown) => logError("stop compile", error));
+      void stopOwnCompile().catch((error: unknown) => logError("stop compile", error));
     }
     compileSeq++;
     clearQueuedRerun();
@@ -2690,43 +2696,44 @@ export const useCompileStore = create<CompileState>((set, get) => ({
       compiledSourceSnapshot: captured.snapshot,
       origin,
     };
+    let stopLogListener: (() => void) | undefined;
     try {
-      return await withEventListener("compile:log", (chunk: string) => logPump.push(chunk), async () => {
-        if (identityStale() || checkpointAdvanced()) return undefined;
-        const wholeProject = options?.wholeProject === true ? ([true] as const) : ([] as const);
-        const compileOnce = () =>
-          compileProject(
+      stopLogListener = await listenHere<string>("compile:log", ({ payload }) => logPump.push(payload));
+      if (identityStale() || checkpointAdvanced()) return undefined;
+      const wholeProject = options?.wholeProject === true ? ([true] as const) : ([] as const);
+      const compileOnce = () =>
+        compileProject(
+          projectId,
+          mainDoc,
+          offlinePolicy.offline,
+          get().compileMode === "fast",
+          get().stopOnFirstError,
+          activeTypstVariant(projectId, engine),
+          ...wholeProject,
+        );
+      const result = !crossFormat && livePreviewRoutes(get(), useFilesStore.getState(), projectId)
+        ? await compileThroughLivePreview(
             projectId,
             mainDoc,
             offlinePolicy.offline,
-            get().compileMode === "fast",
-            get().stopOnFirstError,
             activeTypstVariant(projectId, engine),
-            ...wholeProject,
-          );
-        const result = !crossFormat && livePreviewRoutes(get(), useFilesStore.getState(), projectId)
-          ? await compileThroughLivePreview(
-              projectId,
-              mainDoc,
-              offlinePolicy.offline,
-              activeTypstVariant(projectId, engine),
-              origin !== "automatic" || options?.fromScratch === true,
-              identityStale,
-              compileOnce,
-            )
-          : await compileOnce();
-        logPump.flush();
-        if (result.stopped) {
-          applyStoppedCompile(set, identityStale);
-          return result;
-        }
-        return await applyCompileResult(applyContext, result);
-      });
+            origin !== "automatic" || options?.fromScratch === true,
+            identityStale,
+            compileOnce,
+          )
+        : await compileOnce();
+      logPump.flush();
+      if (result.stopped) {
+        applyStoppedCompile(set, identityStale);
+        return result;
+      }
+      return await applyCompileResult(applyContext, result);
     } catch (e) {
       if (reportLocationError(projectId, e)) pauseCompileForMissingFolder(applyContext, e);
       else handleCompileException(applyContext, e);
       return undefined;
     } finally {
+      stopLogListener?.();
       logPump.dispose();
       finishCompileAttempt({
         set,

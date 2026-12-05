@@ -62,7 +62,7 @@ import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { readSidebarView } from "@/store/sidebar-view-state";
-import { collabErrorText } from "../errors";
+import { collabErrorMessage, collabErrorText } from "../errors";
 import { InlineAlert } from "../feedback";
 import { goToPerson } from "../live/go-to-person";
 import { liveJoinedProjectId, liveSelfId, peerPlaces, useCollabLiveStore, type PeerPlaces } from "../live/live-store";
@@ -586,6 +586,8 @@ function ServerRemovedActions({ projectId }: Readonly<{ projectId: string }>) {
 
 function EndedDetails({ state, server }: Readonly<{ state: SyncState; server: string }>) {
   const { t } = useTranslation(["collab", "shell"]);
+  const refused = useCollabLiveStore((live) => live.refused);
+  const refusedParams = useCollabLiveStore((live) => live.refusedParams);
   const button = "h-7 text-xs";
   if (state === "clientTooOld") {
     return (
@@ -617,7 +619,9 @@ function EndedDetails({ state, server }: Readonly<{ state: SyncState; server: st
   if (state === "failed") {
     return (
       <>
-        <p className="text-muted-foreground">{t(($) => $.collab.activity.failed)}</p>
+        <p className="text-muted-foreground">
+          {refused ? collabErrorMessage(refused, undefined, refusedParams) : t(($) => $.collab.activity.failed)}
+        </p>
         <PopoverClose asChild>
           <Button
             type="button"

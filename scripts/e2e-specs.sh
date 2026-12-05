@@ -24,6 +24,6 @@ e2e_launch_seed_for() {
   if e2e_needs_notes "${1:-}"; then
     notes="1"
   fi
-  printf '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"%s","oleafly.notes":"%s","oleafly.preview.detached.*":null}' "$live" "$notes"
+  printf '{"oleafly.dictionary.locale":"en_US","oleafly.spellcheck":"1","oleafly.harper":"1","oleafly.liveCollaboration":"%s","oleafly.notes":"%s","oleafly.appZoom":null,"oleafly.preview.detached.*":null}' "$live" "$notes"
   return "$?"
 }

@@ -2578,6 +2578,10 @@
         "label": "Apri cartella",
         "description": "Apri una cartella del computer come progetto."
       },
+      "newWindow": {
+        "label": "Nuova finestra",
+        "description": "Apre un'altra finestra sulla libreria."
+      },
       "toggleZenMode": {
         "description": "Nasconde tutto tranne il testo, oppure ripristina tutto.",
         "label": "Attiva o disattiva la modalità Zen"

@@ -361,12 +361,14 @@ pub async fn pdf_review_forward(
 #[tauri::command]
 pub async fn pdf_review_build(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: tauri::State<'_, crate::state::AppState>,
     project_id: String,
     review: ReviewRef,
     main_document: String,
 ) -> Result<StoredBuild, String> {
-    stored::build(&app, &state, &project_id, &review, &main_document).await
+    let window = crate::caller::own_window_label(&webview);
+    stored::build(&app, window, &state, &project_id, &review, &main_document).await
 }
 
 #[tauri::command]

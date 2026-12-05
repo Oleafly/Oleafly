@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window. Native file dialogs run in Rust, so the dialog plugin is not exposed to any window.",
-  "windows": ["main"],
+  "description": "Every project window. Native file dialogs run in Rust, so the dialog plugin is not exposed to any window.",
+  "windows": ["main", "project-*"],
   "permissions": [
     "core:default",
     "notification:allow-is-permission-granted",

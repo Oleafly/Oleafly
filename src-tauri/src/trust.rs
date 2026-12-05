@@ -1187,8 +1187,8 @@ pub async fn trust_folder<R: tauri::Runtime>(
     scope: TrustScope,
 ) -> Result<ProjectTrust, String> {
     use tauri::Emitter as _;
-    if webview.label() != "main" || webview.window().label() != "main" {
-        return Err(unavailable("folder trust is only granted from the main window").into());
+    if !crate::project_windows::is_project_webview(&webview) {
+        return Err(unavailable("folder trust is only granted from a project window").into());
     }
     let lookup_id = project_id.clone();
     let target = tauri::async_runtime::spawn_blocking(move || grant_target(&lookup_id, scope))
@@ -2344,6 +2344,50 @@ mod tests {
             project_trust(&notes).unwrap(),
             TrustState::Trusted(TrustSource::ParentFolder)
         );
+    }
+
+    #[test]
+    fn folder_trust_is_granted_only_from_a_project_window() {
+        let library = crate::collab::testing::TempLibrary::new();
+        library.project("trust-window", &[("main.tex", "x")]);
+        let app = tauri::test::mock_builder()
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let window = |label: &str| {
+            tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+                .build()
+                .unwrap()
+                .as_ref()
+                .clone()
+        };
+        let main = window("main");
+        let second = window("project-2");
+        let preview = window("preview");
+        let pane = second
+            .window()
+            .add_child(
+                tauri::webview::WebviewBuilder::new("trust-pane", Default::default()),
+                tauri::LogicalPosition::new(0, 0),
+                tauri::LogicalSize::new(400, 600),
+            )
+            .unwrap();
+        let ask = |webview: &tauri::Webview<tauri::test::MockRuntime>| {
+            tauri::async_runtime::block_on(trust_folder(
+                webview.clone(),
+                app.handle().clone(),
+                "trust-window".into(),
+                TrustScope::Parent,
+            ))
+            .unwrap_err()
+        };
+        for webview in [&main, &second] {
+            let error = ask(webview);
+            assert!(error.contains("no parent grant"), "{error}");
+        }
+        for webview in [&preview, &pane] {
+            let error = ask(webview);
+            assert!(error.contains("from a project window"), "{error}");
+        }
     }
 
     #[test]

@@ -6,7 +6,7 @@ export function createDesktopCompilePort(projectId: string): CompilePort {
   return {
     supports: (target) => target.engine !== "unknown",
     async compile(target) {
-      if (running > 0) await cancelCompile();
+      if (running > 0) await cancelCompile(projectId);
       running += 1;
       try {
         const result = await compileProject(projectId, target.mainDocument);
@@ -26,7 +26,7 @@ export function createDesktopCompilePort(projectId: string): CompilePort {
       }
     },
     stop() {
-      if (running > 0) void cancelCompile();
+      if (running > 0) void cancelCompile(projectId);
     },
     syncTex(output) {
       if (!output.pdf) return Promise.resolve(null);

@@ -6,6 +6,7 @@ use oleafly_live::live::{bases, disk_pass, live_disk};
 
 mod downloads;
 mod editor;
+mod holder;
 mod host;
 mod import;
 mod kept;
@@ -27,6 +28,7 @@ pub mod uploads;
 
 pub use editor::document_snapshot;
 pub(super) use editor::{comment_live, edit_live, live_root, read_live, review_live};
+pub(crate) use holder::release_window;
 pub use host::LiveHost;
 pub use lifecycle::{finish_for_quit, forget, resumed_if_failed, stop, window_focused, QUIT_WAIT};
 pub use local_events::{app_wrote, folder_changed, wants_local_events};

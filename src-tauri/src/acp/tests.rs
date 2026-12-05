@@ -1967,10 +1967,21 @@ fn only_one_check_runs_per_agent() {
 }
 
 #[test]
-fn setup_commands_belong_to_the_main_window() {
-    assert!(super::setup::require_main_window("main").is_ok());
-    for label in ["preview", "update", "settings-popout"] {
-        assert!(super::setup::require_main_window(label)
+fn setup_commands_belong_to_a_project_window() {
+    for label in ["main", "project-2", "project-14"] {
+        assert!(
+            super::setup::require_project_window(label).is_ok(),
+            "{label}"
+        );
+    }
+    for label in [
+        "preview",
+        "update",
+        "settings-popout",
+        "project-",
+        "project-x",
+    ] {
+        assert!(super::setup::require_project_window(label)
             .unwrap_err()
             .contains("acp.program.main_window"));
     }

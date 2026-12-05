@@ -8,9 +8,39 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { NOTES_PERIODIC_DEFAULTS, NOTES_PERIODIC_KEY } from "@/lib/notes-periodic";
 import "./tests/setup";
-import type { CaptureRequest } from "./quick-capture";
+import { CAPTURE_EVENT, CAPTURE_SHOWN_EVENT, CAPTURED_EVENT, type CaptureRequest } from "./quick-capture";
 import { type CaptureBridge, QuickCaptureWindow } from "./QuickCaptureWindow";
 import { typeInto } from "./tests/kb-editor-fixtures";
+
+const desktop = vi.hoisted(() => ({
+  tauri: false,
+  handlers: new Map<string, (event: { payload: unknown }) => void>(),
+  emitTo: vi.fn(async (_target: string, _event: string, _payload: unknown) => {}),
+  hide: vi.fn(async () => {}),
+}));
+
+vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
+  isTauri: () => desktop.tauri,
+}));
+vi.mock("@tauri-apps/api/event", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/event")>()),
+  emitTo: desktop.emitTo,
+  listen: vi.fn(async (event: string, handler: (event: { payload: unknown }) => void) => {
+    desktop.handlers.set(event, handler);
+    return () => desktop.handlers.delete(event);
+  }),
+}));
+vi.mock("@tauri-apps/api/window", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/window")>()),
+  getCurrentWindow: () => ({ label: "quick-capture", hide: desktop.hide }),
+}));
+
+function heard(event: string, payload: unknown): void {
+  const handler = desktop.handlers.get(event);
+  if (!handler) throw new Error(`nothing listens to ${event}`);
+  handler({ payload });
+}
 
 const strings = enNotes.quickCapture;
 const DRAFT_KEY = "oleafly.notes.quickCapture.draft";
@@ -309,5 +339,50 @@ describe("QuickCaptureWindow", () => {
     if (!button) throw new Error("no block button");
     fireEvent.pointerOver(button);
     expect(await screen.findByRole("tooltip")).toHaveTextContent(button.dataset.tooltip ?? "");
+  });
+});
+
+describe("QuickCaptureWindow in the desktop app", () => {
+  beforeEach(() => {
+    desktop.tauri = true;
+    desktop.handlers.clear();
+    desktop.emitTo.mockClear();
+    desktop.hide.mockClear();
+  });
+
+  afterEach(() => {
+    desktop.tauri = false;
+  });
+
+  async function saveAndAnswer(text: string): Promise<string> {
+    type(text);
+    press("Enter", { ctrlKey: true });
+    await waitFor(() => expect(desktop.emitTo).toHaveBeenCalledTimes(1));
+    const [target, event, request] = desktop.emitTo.mock.calls[0] ?? [];
+    expect(event).toBe(CAPTURE_EVENT);
+    expect(request).toMatchObject({ text, target: "new" });
+    act(() => heard(CAPTURED_EVENT, { id: (request as CaptureRequest).id, noteId: "n1" }));
+    await waitFor(() => expect(desktop.hide).toHaveBeenCalledTimes(1));
+    desktop.emitTo.mockClear();
+    desktop.hide.mockClear();
+    return target ?? "";
+  }
+
+  it("saves through the project window that last showed it and ignores other windows", async () => {
+    const view = render(<QuickCaptureWindow />);
+    await waitFor(() => expect(desktop.handlers.has(CAPTURE_SHOWN_EVENT)).toBe(true));
+
+    act(() => heard(CAPTURE_SHOWN_EVENT, "preview"));
+    await expect(saveAndAnswer("First idea")).resolves.toBe("main");
+
+    act(() => heard(CAPTURE_SHOWN_EVENT, "project-2"));
+    await expect(saveAndAnswer("Second idea")).resolves.toBe("project-2");
+
+    act(() => heard(CAPTURE_SHOWN_EVENT, null));
+    await expect(saveAndAnswer("Third idea")).resolves.toBe("project-2");
+    expect(editor().getText()).toBe("");
+
+    view.unmount();
+    await waitFor(() => expect(desktop.handlers.has(CAPTURE_SHOWN_EVENT)).toBe(false));
   });
 });

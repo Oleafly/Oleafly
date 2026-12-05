@@ -26,7 +26,6 @@ import {
   cancelIsolatedCompile,
   compileIsolated,
   readIsolatedPdf,
-  withEventListener,
   writeProjectBytes,
   writeFileContent,
   writeBytesFile,
@@ -48,6 +47,7 @@ import { diagramCodeExtensions, diagramLanguageExtensions } from "@/components/d
 import { useFullscreen } from "@/lib/use-fullscreen";
 import { isMac } from "@/lib/utils";
 import { logError } from "@/lib/log";
+import { listenHere } from "@/lib/window-events";
 import { pickSavePath } from "@/lib/native-file-dialog";
 import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { sharedWriteRefusal, writeSharedText } from "@/lib/shared-document-writes";
@@ -138,11 +138,13 @@ const FIGURE_LOG_EVENT = "figure:log";
 
 const HOST: DiagramHost = {
   compileIsolated: async (projectId, source, onLog) => {
-    const run = () => compileIsolated(projectId, source, useSettingsStore.getState().offline);
+    const stopLog = onLog ? await listenHere<string>(FIGURE_LOG_EVENT, ({ payload }) => onLog(payload)) : null;
     try {
-      return await (onLog ? withEventListener(FIGURE_LOG_EVENT, onLog, run) : run());
+      return await compileIsolated(projectId, source, useSettingsStore.getState().offline);
     } catch (error) {
       throw describedWriteFailure(error);
+    } finally {
+      stopLog?.();
     }
   },
   stopCompile: async () => {

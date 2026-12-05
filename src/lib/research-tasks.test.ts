@@ -9,8 +9,9 @@ const native = vi.hoisted(() => ({
   unlisten: vi.fn(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke, isTauri: () => true }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: native.listen }));
+vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: "project-2" }) }));
 
 import {
   acceptResearchTaskResult,
@@ -110,6 +111,8 @@ function currentTask(overrides: Partial<ResearchTask> = {}): ResearchTask {
     ...overrides,
   });
 }
+
+const HERE = { target: { kind: "WebviewWindow", label: "project-2" } };
 
 function emit(name: string, payload: unknown): void {
   const handler = native.handlers.get(name);
@@ -535,7 +538,7 @@ describe("research task events", () => {
     await listenForResearchTaskEvents(onEvent);
     emit("research-task-event", row);
 
-    expect(native.listen).toHaveBeenCalledWith("research-task-event", expect.any(Function));
+    expect(native.listen).toHaveBeenCalledWith("research-task-event", expect.any(Function), HERE);
     expect(onEvent).toHaveBeenCalledWith(row);
   });
 
@@ -553,7 +556,7 @@ describe("research task events", () => {
     await listenForResearchTaskDeltas(onDelta);
     emit("research-task-delta", delta);
 
-    expect(native.listen).toHaveBeenCalledWith("research-task-delta", expect.any(Function));
+    expect(native.listen).toHaveBeenCalledWith("research-task-delta", expect.any(Function), HERE);
     expect(onDelta).toHaveBeenCalledWith(delta);
   });
 
@@ -563,7 +566,7 @@ describe("research task events", () => {
     await listenForResearchAttention(onSummary);
     emit("research-attention", { byProject: { paper: 3 } });
 
-    expect(native.listen).toHaveBeenCalledWith("research-attention", expect.any(Function));
+    expect(native.listen).toHaveBeenCalledWith("research-attention", expect.any(Function), HERE);
     expect(onSummary).toHaveBeenCalledWith({ byProject: { paper: 3 } });
   });
 });

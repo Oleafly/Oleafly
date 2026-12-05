@@ -10,6 +10,7 @@ import {
   parseKeyChord,
 } from "@/lib/keyboard";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 export type EditorKeyId = EditorCommandId;
 
@@ -191,3 +192,5 @@ export const useEditorKeymapStore = create<EditorKeymapState>((set) => ({
     set({ keys });
   },
 }));
+
+followStorage([STORAGE_KEY], () => useEditorKeymapStore.setState({ keys: loadBindings() }));

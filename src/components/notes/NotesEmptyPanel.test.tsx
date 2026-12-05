@@ -148,7 +148,7 @@ describe("NotesEmptyPanel layout", () => {
   it("shows the shortcut for this platform", () => {
     setPlatform("Win32");
     panel();
-    expect(screen.getByRole("button", { name: templates.blank })).toHaveTextContent("Ctrl+Shift+N");
+    expect(screen.getByRole("button", { name: templates.blank })).toHaveTextContent("Ctrl+N");
   });
 
   it("creates a note from a template tile and opens it here", async () => {

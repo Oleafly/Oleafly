@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { followPersistedStore } from "@/lib/storage-sync";
 
 export const AI_TOOL_SETTINGS_STORAGE_KEY = "oleafly.ai-tools";
 
@@ -82,6 +83,8 @@ export function createAiToolSettingsStore(storage: StateStorage = browserStorage
 }
 
 export const useAiToolSettingsStore = createAiToolSettingsStore();
+
+followPersistedStore(useAiToolSettingsStore);
 
 export function setToolEnabled(name: string, enabled: boolean): void {
   useAiToolSettingsStore.getState().setToolEnabled(name, enabled);

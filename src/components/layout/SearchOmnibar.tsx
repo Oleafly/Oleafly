@@ -44,6 +44,7 @@ import { projectModifiedLabel } from "@/lib/project-format";
 import { libraryProjects } from "@/lib/library-projects";
 import { i18n } from "@/i18n";
 import { getEditorView, gotoLine } from "@/components/editor/cm/controller";
+import { openFileInOwnerWindow } from "@/lib/project-window";
 import { isWysiwygActive } from "@/components/editor/wysiwyg/controller";
 import { objectKey } from "@/lib/react-key";
 import { COMMAND_GROUP, COMMAND_ITEM, CommandDialogShell } from "@/components/ui/command-dialog";
@@ -476,7 +477,10 @@ export function SearchOmnibar() {
   const openHit = async (hit: SearchHit) => {
     close();
     await openProject(hit.project_id);
-    if (useFilesStore.getState().projectId !== hit.project_id) return;
+    if (useFilesStore.getState().projectId !== hit.project_id) {
+      await openFileInOwnerWindow(hit.project_id, hit.path, hit.line);
+      return;
+    }
     await openFile(hit.path);
     if (hit.line > 0) window.setTimeout(() => gotoLine(hit.line), 120);
   };

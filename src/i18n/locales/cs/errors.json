@@ -8,6 +8,7 @@
     "folder_unavailable": "Nepodařilo se vyhradit novou složku projektu.",
     "not_found": "Tento projekt už ve vaší knihovně není.",
     "not_recyclable": "Tento projekt nelze přesunout do koše.",
+    "open_in_another_window": "Tento projekt je otevřený v jiném okně Oleafly. Nejdřív ho tam zavřete a pak to zkuste znovu.",
     "linked_missing": "Oleafly nemůže najít složku {{folder}}. Mohla být přesunuta nebo smazána, nebo je na disku, který není připojený.",
     "linked_replaced": "Složka {{folder}} není ta, kterou Oleafly otevřel dříve. Chcete-li pokračovat, otevřete ji znovu.",
     "linked_permission_denied": "Oleafly nemá oprávnění otevřít složku {{folder}}.",
@@ -352,7 +353,7 @@
       "unknown_agent": "Oleafly tohoto agenta nezná.",
       "declined": "Program nebyl změněn.",
       "check_running": "Test tohoto agenta už probíhá.",
-      "main_window": "Programy agentů měňte v hlavním okně."
+      "main_window": "Programy agentů měňte v okně projektu."
     },
     "start": {
       "cancelled": "Spuštění bylo zrušeno.",
@@ -613,7 +614,7 @@
     "pdf_too_large": "Toto PDF překračuje limit Mathpix 256 MB.",
     "timed_out": "Mathpix toto PDF nezpracoval do 30 minut. Zkuste méně stránek.",
     "cancelled": "Převod v Mathpix byl zastaven.",
-    "wrong_window": "Mathpix lze používat jen z hlavního okna Oleafly.",
+    "wrong_window": "Mathpix lze používat jen z okna projektu.",
     "pdf_too_large_ipc": "Tento počítač umí posílat PDF do Mathpix o velikosti nejvýše 16 MB. Rozdělte PDF a zkuste to znovu."
   },
   "mcp": {
@@ -633,7 +634,7 @@
     "not_bounded": "Cua Driver se nespustil s limity Oleafly, proto ho Oleafly zastavil.",
     "needs_permissions": "Cua Driver čeká na svá oprávnění v macOS. V Nastavení systému zapněte pro CuaDriver Zpřístupnění a Nahrávání obrazovky a zkuste to znovu.",
     "task_unattended": "Úlohy, které běží podle plánu nebo po zavření Oleafly, nemohou používat aplikace v počítači.",
-    "main_window": "Nastavení funkce Computer Use měňte v hlavním okně."
+    "main_window": "Nastavení funkce Computer Use měňte v okně projektu."
   },
   "notes": {
     "typst_empty": "Tento blok Typst je prázdný.",

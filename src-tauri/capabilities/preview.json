@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "preview",
-  "description": "The detached PDF preview window: its own window controls, opening links, copying the output path, and opening the presentation windows.",
-  "windows": ["preview"],
+  "description": "Each project window's detached PDF preview window: its own window controls, opening links, copying the output path, and opening the presentation windows.",
+  "windows": ["preview", "preview-project-*"],
   "permissions": [
     "core:default",
     "notification:allow-is-permission-granted",

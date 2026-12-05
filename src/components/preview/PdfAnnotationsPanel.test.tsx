@@ -133,6 +133,17 @@ describe("PdfAnnotationsPanel", () => {
     expect(screen.queryByText("Done already.")).toBeNull();
   });
 
+  it("keeps what another window folded for its own project when this one folds a group", async () => {
+    seed([note({ status: "resolved", comment: "Done already." })]);
+    renderPanel();
+    localStorage.setItem("oleafly.pdfAnnotations.folded", JSON.stringify({ q: { drafts: true } }));
+    await userEvent.click(screen.getByRole("button", { name: `${strings.status.resolved} · 1` }));
+    expect(JSON.parse(localStorage.getItem("oleafly.pdfAnnotations.folded") ?? "{}")).toEqual({
+      q: { drafts: true },
+      p: { resolved: false },
+    });
+  });
+
   it("opens a folded group when its note becomes the active one", () => {
     seed([note({ status: "resolved", comment: "Done already." })]);
     renderPanel();

@@ -8,6 +8,7 @@
     "folder_unavailable": "Det gick inte att reservera en ny projektmapp.",
     "not_found": "Projektet finns inte längre i ditt bibliotek.",
     "not_recyclable": "Projektet kan inte flyttas till papperskorgen.",
+    "open_in_another_window": "Projektet är öppet i ett annat Oleafly-fönster. Stäng det där först och försök sedan igen.",
     "linked_missing": "Oleafly hittar inte mappen {{folder}}. Den kan ha flyttats eller tagits bort, eller så ligger den på en enhet som inte är ansluten.",
     "linked_replaced": "Mappen {{folder}} är inte den som Oleafly öppnade tidigare. Öppna den igen för att fortsätta.",
     "linked_permission_denied": "Oleafly har inte behörighet att öppna mappen {{folder}}.",
@@ -348,7 +349,7 @@
       "unknown_agent": "Oleafly känner inte till den här agenten.",
       "declined": "Programmet ändrades inte.",
       "check_running": "Ett test av den här agenten körs redan.",
-      "main_window": "Byt agentprogram från huvudfönstret."
+      "main_window": "Byt agentprogram från ett projektfönster."
     },
     "start": {
       "cancelled": "Starten avbröts.",
@@ -605,7 +606,7 @@
     "pdf_too_large": "Den här PDF:en är större än gränsen på 256 MB för Mathpix.",
     "timed_out": "Mathpix blev inte klar med den här PDF:en inom 30 minuter. Försök med färre sidor.",
     "cancelled": "Mathpix-konverteringen stoppades.",
-    "wrong_window": "Mathpix kan bara användas från Oleaflys huvudfönster.",
+    "wrong_window": "Mathpix kan bara användas från ett projektfönster.",
     "pdf_too_large_ipc": "Den här datorn kan skicka PDF-filer till Mathpix på upp till 16 MB. Dela PDF:en och försök igen."
   },
   "mcp": {
@@ -625,7 +626,7 @@
     "not_bounded": "Cua Driver startade inte med Oleaflys gränser, så Oleafly stoppade det.",
     "needs_permissions": "Cua Driver väntar på sina macOS-behörigheter. Slå på Hjälpmedel och Skärminspelning för CuaDriver i Systeminställningar och försök igen.",
     "task_unattended": "Uppgifter som körs enligt schema eller efter att Oleafly har stängts kan inte använda skrivbordsappar.",
-    "main_window": "Ändra Computer Use från huvudfönstret."
+    "main_window": "Ändra Computer Use från ett projektfönster."
   },
   "notes": {
     "typst_empty": "Det här Typst-blocket är tomt.",

@@ -12,8 +12,8 @@ export function useCloudBackupsOn(): boolean {
   return connected && notesOn;
 }
 
-export function useCloudBackupSchedule(): void {
-  const active = useCloudBackupsOn();
+export function useCloudBackupSchedule(lead = true): void {
+  const active = useCloudBackupsOn() && lead;
   useEffect(() => {
     if (!active) return;
     let timer: number | undefined;

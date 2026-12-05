@@ -24,6 +24,11 @@ const tauri = vi.hoisted(() => ({ renderTypstSnippet: vi.fn(async () => ({ statu
 
 const kitContext = vi.hoisted(() => ({ value: null as unknown }));
 
+const windowEvents = vi.hoisted(() => ({
+  unlisten: vi.fn(),
+  handlers: new Map<string, (event: { payload: string }) => void>(),
+}));
+
 vi.mock("@oleafly/diagram", () => {
   const DiagramKitContext = createContext(null);
   kitContext.value = DiagramKitContext;
@@ -61,7 +66,6 @@ vi.mock("@/lib/agent-backend", () => ({ completeText: vi.fn() }));
 vi.mock("@/lib/tauri", () => ({
   cancelIsolatedCompile: vi.fn(async () => true),
   compileIsolated: vi.fn(),
-  withEventListener: vi.fn((_event: string, _handler: unknown, run: () => unknown) => run()),
   readIsolatedPdf: vi.fn(),
   writeProjectBytes: vi.fn(),
   writeFileContent: vi.fn(),
@@ -74,12 +78,19 @@ vi.mock("@/lib/tauri", () => ({
   getConfig: vi.fn(),
   renderTypstSnippet: tauri.renderTypstSnippet,
 }));
+vi.mock("@/lib/window-events", () => ({
+  listenHere: vi.fn(async (event: string, handler: (event: { payload: string }) => void) => {
+    windowEvents.handlers.set(event, handler);
+    return windowEvents.unlisten;
+  }),
+}));
 vi.mock("@/lib/tauri-collab", () => ({
   collabWriteText: vi.fn(async () => ({ handled: true })),
 }));
 
 import * as tauriApi from "@/lib/tauri";
 import * as tauriCollab from "@/lib/tauri-collab";
+import { listenHere } from "@/lib/window-events";
 import { completeText } from "@/lib/agent-backend";
 import { APP_ERROR_PREFIX } from "@/lib/app-error";
 import { pickSavePath } from "@/lib/native-file-dialog";
@@ -228,10 +239,17 @@ describe("the diagram host adapters", () => {
     const props = await openComposer();
     vi.mocked(tauriApi.compileIsolated).mockResolvedValue({ ok: true } as never);
     const onLog = vi.fn();
+    windowEvents.unlisten.mockClear();
+    vi.mocked(tauriApi.compileIsolated).mockImplementation(async () => {
+      windowEvents.handlers.get("figure:log")?.({ payload: "line\n" });
+      return { ok: true } as never;
+    });
 
     await props.host.compileIsolated("scratch", "x", onLog);
 
-    expect(tauriApi.withEventListener).toHaveBeenCalledWith("figure:log", onLog, expect.any(Function));
+    expect(listenHere).toHaveBeenCalledWith("figure:log", expect.any(Function));
+    expect(onLog).toHaveBeenCalledWith("line\n");
+    expect(windowEvents.unlisten).toHaveBeenCalledOnce();
     expect(tauriApi.compileIsolated).toHaveBeenCalledWith("scratch", "x", false);
   });
 

@@ -5,6 +5,7 @@ import {
   withoutSoftHyphens,
 } from "@/lib/proofreading/word-edges";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
+import { followPersistedStore } from "@/lib/storage-sync";
 import { toast } from "@/lib/toast";
 import {
   clearWordsIgnoredHere,
@@ -464,6 +465,8 @@ export const useDictionary = create<DictionaryState>()(
     }
   )
 );
+
+followPersistedStore(useDictionary, announceProofreadingChange);
 
 export function isWordIgnored(projectId: string | null, word: string): boolean {
   const key = dictionaryKey(word);

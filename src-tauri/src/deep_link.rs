@@ -4,11 +4,10 @@ mod tests;
 use serde::Serialize;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::webview::{PageLoadEvent, PageLoadPayload};
-use tauri::{AppHandle, Emitter, Manager, Runtime, Webview};
+use tauri::{AppHandle, Manager, Runtime, Webview};
 
 pub(crate) const SCHEME: &str = "oleafly";
 pub(crate) const TEMPLATE_LINK_EVENT: &str = "template-link";
-const MAIN_WINDOW: &str = "main";
 const TEMPLATE_HOST: &str = "template";
 const MAX_LINK_LEN: usize = 512;
 pub(crate) const MAX_ID_LEN: usize = 128;
@@ -136,12 +135,12 @@ pub(crate) fn receive<R: Runtime>(app: &AppHandle<R>, raw: &str) {
 }
 
 fn deliver<R: Runtime>(app: &AppHandle<R>, link: TemplateLink) {
-    crate::single_instance::reveal_main_window(app);
+    crate::project_windows::reveal_current(app);
     let Some(inbox) = app.try_state::<LinkInbox>() else {
         return;
     };
     if let Some(link) = inbox.admit(link) {
-        let _ = app.emit_to(MAIN_WINDOW, TEMPLATE_LINK_EVENT, link);
+        crate::project_windows::emit_to_current(app, TEMPLATE_LINK_EVENT, link);
     }
 }
 
@@ -238,7 +237,7 @@ fn register_at_runtime<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub(crate) fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<'_>) {
-    if crate::caller::own_window_label(webview).as_deref() != Some(MAIN_WINDOW)
+    if !crate::project_windows::is_project_webview(webview)
         || !matches!(payload.event(), PageLoadEvent::Started)
     {
         return;
@@ -249,7 +248,7 @@ pub(crate) fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadP
 }
 
 pub(crate) fn claim_for<R: Runtime>(webview: &Webview<R>) -> Option<TemplateLink> {
-    if crate::caller::own_window_label(webview).as_deref() != Some(MAIN_WINDOW) {
+    if !crate::project_windows::is_project_webview(webview) {
         return None;
     }
     webview.try_state::<LinkInbox>()?.open()

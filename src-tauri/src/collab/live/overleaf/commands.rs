@@ -18,8 +18,9 @@ use super::{
 };
 use crate::app_error::AppError;
 use crate::collab::commands::{signed_out, CollabCommandError};
+use crate::collab::live::holder::{make_room, note_started};
 use crate::collab::live::host::{AppLiveHost, DiskHost, LiveHost};
-use crate::collab::live::lifecycle::{stop, stop_any};
+use crate::collab::live::lifecycle::stop;
 use crate::collab::live::live_tree::LiveTree;
 use crate::collab::live::payloads::{LiveInfo, OverleafMember, StatusPayload};
 use crate::collab::live::session::{
@@ -202,10 +203,20 @@ fn stopped(host: &dyn LiveHost, project_id: &str, reason: EndReason) {
     });
 }
 
+#[cfg(test)]
 pub(crate) async fn start(
     host: Arc<dyn LiveHost>,
     paths: &oleafly_collab::CollabPaths,
     project_id: &str,
+) -> Result<LiveInfo, CollabError> {
+    start_from(host, paths, project_id, None).await
+}
+
+pub(crate) async fn start_from(
+    host: Arc<dyn LiveHost>,
+    paths: &oleafly_collab::CollabPaths,
+    project_id: &str,
+    window: Option<&str>,
 ) -> Result<LiveInfo, CollabError> {
     if let Some(live) = live_now(project_id) {
         live.repeat_status();
@@ -235,7 +246,7 @@ pub(crate) async fn start(
             checked = check(paths, project_id).await?;
             continue;
         }
-        stop_any().await;
+        make_room(project_id, window).await?;
         let joined = Arc::new(tokio::sync::Mutex::new(()));
         let held = Arc::clone(&joined).lock_owned().await;
         let cancelled = Arc::new(tokio::sync::Notify::new());
@@ -312,6 +323,7 @@ pub(crate) async fn start(
         return Err(not_live());
     }
     *guard(&ACTIVE) = Some(Live::Overleaf(Arc::clone(&live)));
+    note_started(project_id, window);
     drop(lifecycle);
     drop(held);
     Live::Overleaf(Arc::clone(&live)).import_later(None);
@@ -321,11 +333,13 @@ pub(crate) async fn start(
 #[tauri::command]
 pub async fn overleaf_live_start(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: tauri::State<'_, CollabState>,
     project_id: String,
 ) -> Result<LiveInfo, CollabCommandError> {
     let host: Arc<dyn LiveHost> = Arc::new(AppLiveHost::new(app.clone()));
-    let info = start(host, state.paths()?, &project_id)
+    let window = crate::project_windows::project_window_label(&webview);
+    let info = start_from(host, state.paths()?, &project_id, window.as_deref())
         .await
         .map_err(CollabCommandError::from)?;
     crate::collab::live::commands::settle_started(app, project_id).await;

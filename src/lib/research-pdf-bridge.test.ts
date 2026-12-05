@@ -4,10 +4,10 @@ const invoke = vi.fn();
 const extractPdfText = vi.fn();
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
-vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(async () => () => {}) }));
+vi.mock("@/lib/window-events", () => ({ listenHere: vi.fn(async () => () => {}) }));
 vi.mock("@/lib/pdf-text", () => ({ extractPdfText: (...args: unknown[]) => extractPdfText(...args) }));
 
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { answerPdfTextRequest, mountResearchPdfBridge } from "./research-pdf-bridge";
 
 describe("research PDF bridge", () => {
@@ -104,15 +104,15 @@ describe("research PDF bridge", () => {
     ]);
   });
 
-  it("answers each request the backend sends while mounted", async () => {
-    vi.mocked(listen).mockClear();
+  it("answers each request the backend sends to this window while mounted", async () => {
+    vi.mocked(listenHere).mockClear();
     invoke.mockImplementation(async (command: string) =>
       command === "research_pdf_text_fetch" ? new Uint8Array([37, 80, 68, 70]).buffer : undefined,
     );
     extractPdfText.mockResolvedValue({ pages: ["page one"], numPages: 1 });
 
     const stop = await mountResearchPdfBridge();
-    const [name, handler] = vi.mocked(listen).mock.calls[0];
+    const [name, handler] = vi.mocked(listenHere).mock.calls[0];
     handler({ event: name, id: 1, payload: { token: "t6" } });
 
     expect(name).toBe("research-pdf-text-request");

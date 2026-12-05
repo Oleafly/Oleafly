@@ -8,6 +8,7 @@
     "folder_unavailable": "새 프로젝트 폴더를 확보하지 못했습니다.",
     "not_found": "이 프로젝트는 더 이상 라이브러리에 없습니다.",
     "not_recyclable": "이 프로젝트는 휴지통으로 이동할 수 없습니다.",
+    "open_in_another_window": "이 프로젝트는 다른 Oleafly 창에서 열려 있습니다. 먼저 그 창에서 닫은 다음 다시 시도하세요.",
     "linked_missing": "Oleafly에서 {{folder}} 폴더를 찾을 수 없습니다. 이동되었거나 삭제되었을 수 있고, 연결되지 않은 드라이브에 있을 수도 있습니다.",
     "linked_replaced": "{{folder}} 폴더는 이전에 Oleafly에서 열었던 폴더가 아닙니다. 계속하려면 다시 여세요.",
     "linked_permission_denied": "Oleafly에 {{folder}} 폴더를 열 권한이 없습니다.",
@@ -346,7 +347,7 @@
       "unknown_agent": "Oleafly가 알지 못하는 에이전트입니다.",
       "declined": "프로그램을 변경하지 않았습니다.",
       "check_running": "이 에이전트의 테스트가 이미 실행 중입니다.",
-      "main_window": "에이전트 프로그램은 주 창에서 변경하세요."
+      "main_window": "에이전트 프로그램은 프로젝트 창에서 변경하세요."
     },
     "start": {
       "cancelled": "시작이 취소되었습니다.",
@@ -601,7 +602,7 @@
     "pdf_too_large": "이 PDF는 Mathpix의 256MB 한도보다 큽니다.",
     "timed_out": "Mathpix가 30분 안에 이 PDF를 처리하지 못했습니다. 페이지 수를 줄여 보세요.",
     "cancelled": "Mathpix 변환을 중지했습니다.",
-    "wrong_window": "Mathpix는 Oleafly 기본 창에서만 사용할 수 있습니다.",
+    "wrong_window": "Mathpix는 프로젝트 창에서만 사용할 수 있습니다.",
     "pdf_too_large_ipc": "이 컴퓨터에서는 Mathpix에 16MB까지 PDF를 보낼 수 있습니다. PDF를 나눈 다음 다시 시도하세요."
   },
   "mcp": {
@@ -621,7 +622,7 @@
     "not_bounded": "Cua Driver가 Oleafly의 제한을 적용한 상태로 시작되지 않아 Oleafly가 중지했습니다.",
     "needs_permissions": "Cua Driver가 macOS 권한을 기다리고 있습니다. 시스템 설정에서 CuaDriver에 대해 손쉬운 사용과 화면 기록을 켠 다음 다시 시도하세요.",
     "task_unattended": "예약에 따라 실행되거나 Oleafly를 닫은 뒤에 실행되는 작업은 데스크톱 앱을 사용할 수 없습니다.",
-    "main_window": "Computer Use 설정은 기본 창에서 변경하세요."
+    "main_window": "Computer Use 설정은 프로젝트 창에서 변경하세요."
   },
   "notes": {
     "typst_empty": "이 Typst 블록은 비어 있습니다.",

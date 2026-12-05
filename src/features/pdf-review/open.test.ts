@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const calls = vi.hoisted(() => ({ reveal: vi.fn(), open: vi.fn(async () => {}), log: vi.fn() }));
-vi.mock("@/lib/compile-preview", () => ({ revealPreviewForCompile: calls.reveal }));
+const calls = vi.hoisted(() => ({ show: vi.fn(), open: vi.fn(async () => {}), log: vi.fn() }));
+vi.mock("@/lib/compile-preview", () => ({ showPreviewInWindow: calls.show }));
 vi.mock("@/lib/log", () => ({ logError: calls.log }));
 vi.mock("./store", () => ({ usePdfReviewStore: { getState: () => ({ open: calls.open }) } }));
 
@@ -14,11 +14,11 @@ beforeEach(() => {
 });
 
 describe("openPdfReview", () => {
-  it("shows the PDF beside the editor, then opens the review", async () => {
+  it("shows the PDF in the window, then opens the review", async () => {
     await openPdfReview(request);
-    expect(calls.reveal).toHaveBeenCalledOnce();
+    expect(calls.show).toHaveBeenCalledOnce();
     expect(calls.open).toHaveBeenCalledWith(request);
-    expect(calls.reveal.mock.invocationCallOrder[0]).toBeLessThan(calls.open.mock.invocationCallOrder[0]);
+    expect(calls.show.mock.invocationCallOrder[0]).toBeLessThan(calls.open.mock.invocationCallOrder[0]);
   });
 
   it("logs a review that fails to open", async () => {

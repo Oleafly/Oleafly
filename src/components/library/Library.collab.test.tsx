@@ -121,14 +121,18 @@ beforeEach(() => {
 describe("Library collaboration", () => {
   it("labels shared projects and lists what others shared", async () => {
     await renderLibrary();
-    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument());
+    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument(), {
+      timeout: 5_000,
+    });
     expect(within(card("Open Paper")).queryByText(enCollab.library.kind)).toBeNull();
     expect(await screen.findByText("Shared with you stub")).toBeInTheDocument();
   });
 
   it("filters by Shared and keeps In Oleafly to projects that are not shared", async () => {
     await renderLibrary();
-    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument());
+    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument(), {
+      timeout: 5_000,
+    });
     openFilters();
     fireEvent.pointerDown(locationSelect() as HTMLElement, { button: 0, ctrlKey: false, pointerType: "mouse" });
     expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
@@ -156,7 +160,9 @@ describe("Library collaboration", () => {
     });
     useFilesStore.setState({ projects: [GRANT, PAPER, thesis] });
     await renderLibrary();
-    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument());
+    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument(), {
+      timeout: 5_000,
+    });
     act(() => useFilesStore.setState({ projects: [PAPER, thesis] }));
     openFilters();
     fireEvent.pointerDown(locationSelect() as HTMLElement, { button: 0, ctrlKey: false, pointerType: "mouse" });
@@ -173,7 +179,9 @@ describe("Library collaboration", () => {
 
   it("offers Share in the project menu", async () => {
     await renderLibrary();
-    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument());
+    await waitFor(() => expect(within(card("Open Grant")).getByText(enCollab.library.kind)).toBeInTheDocument(), {
+      timeout: 5_000,
+    });
     fireEvent.pointerDown(
       screen.getAllByRole("button", { name: enLibrary.projects.actions.replace("{{name}}", "Paper") })[0],
       { button: 0, ctrlKey: false, pointerType: "mouse" },

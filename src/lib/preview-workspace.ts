@@ -1,5 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
-import { emitTo, listen } from "@tauri-apps/api/event";
+import { emitTo } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   compileLogCleared,
@@ -32,6 +32,8 @@ import { applyTypstCompileOptions, chooseTypstVariant } from "@/lib/typst-compil
 import type { TypstOptionsUpdate } from "@/lib/typst-options";
 import { applyShellEscape, offerTexSetupAfterSwitch } from "@/lib/latex-compile-actions";
 import { isCalepinEngine, isNotebookEngine, shownHtmlOutput } from "@/lib/notebook-engines";
+import { childWindowLabel, ownerWindowLabel } from "@/lib/child-windows";
+import { listenHere } from "@/lib/window-events";
 
 type FileState = ReturnType<typeof useFilesStore.getState>;
 export interface PreviewWorkspaceSnapshot extends
@@ -93,18 +95,19 @@ function typstOptionsUpdate(payload: { systemFonts?: unknown; reproducible?: unk
 }
 
 export function sendPreviewCommand(projectId: string, command: PreviewWorkspaceCommand): Promise<void> {
-  return emitTo("main", "preview:command", { projectId, ...command });
+  return emitTo(ownerWindowLabel(), "preview:command", { projectId, ...command });
 }
 
 export async function startPreviewWorkspaceBridge(): Promise<() => void> {
   if (!isTauri()) return () => {};
+  const preview = childWindowLabel("preview");
   const publish = () => {
     const files = useFilesStore.getState();
     const projectId = files.projectId;
     if (!projectId || usePreviewDetachedStore.getState().projectId !== projectId) return;
     const compile = useCompileStore.getState();
     const previewState = previewWindowState(compile.status, compile.lastAttemptIdentity, compile.lastCompileCheckpoint, compile.failureReason);
-    void emitTo("preview", "preview:workspace", {
+    void emitTo(preview, "preview:workspace", {
       projectId, projectName: files.projectName, engine: files.engine, engineLoaded: files.engineLoaded, mainDoc: files.mainDoc,
       status: compile.status, log: compile.log, errors: compile.errors, diagnostics: compile.diagnostics,
       compileTimeMs: compile.compileTimeMs, compileRevision: compile.lastCompileCheckpoint?.outputRevision ?? 0,
@@ -125,7 +128,7 @@ export async function startPreviewWorkspaceBridge(): Promise<() => void> {
         ? { ...previewState, projectStateRevision: currentProjectStateRevision() } : undefined,
     } satisfies PreviewWorkspaceSnapshot).catch(() => {});
   };
-  const offRequest = await listen<PreviewWorkspaceCommand & { projectId?: string }>("preview:command", ({ payload }) => {
+  const offRequest = await listenHere<PreviewWorkspaceCommand & { projectId?: string }>("preview:command", ({ payload }) => {
     const projectId = payload?.projectId;
     if (!projectId || projectId !== useFilesStore.getState().projectId) return;
     const run = async () => {

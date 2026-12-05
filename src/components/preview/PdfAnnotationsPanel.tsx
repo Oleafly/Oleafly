@@ -48,13 +48,17 @@ function readFolded(value: unknown): Folded {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Folded) : {};
 }
 
+function storedFolded(): Folded {
+  return readJson<Folded>(FOLDED_KEY, {}, readFolded);
+}
+
 function useGroupsOpen(projectId: string | null) {
-  const [folded, setFolded] = useState(() => readJson<Folded>(FOLDED_KEY, {}, readFolded));
+  const [folded, setFolded] = useState(storedFolded);
   const key = projectId ?? "";
   const mine = folded[key] ?? {};
   const isOpen = (group: Group) => !(mine[group] ?? group === "resolved");
   const setOpen = (group: Group, open: boolean) => {
-    const next = { ...folded, [key]: { ...mine, [group]: !open } };
+    const next = { ...storedFolded(), [key]: { ...mine, [group]: !open } };
     setFolded(next);
     writeJson(FOLDED_KEY, next);
   };

@@ -30,6 +30,7 @@ const mocks = vi.hoisted(() => ({
       return () => mocks.events.delete(name);
     },
   ),
+  listenHere: vi.fn((name: string, handler: (event: { payload: string }) => void) => mocks.listen(name, handler)),
   compileProject: vi.fn(),
   readCompiledPdf: vi.fn(),
   validateCompileFingerprint: vi.fn(),
@@ -93,6 +94,10 @@ vi.mock("@/lib/tauri", async (importOriginal) => ({
 }));
 vi.mock("@/features/pandoc", () => ({ ensurePandoc: mocks.ensurePandoc }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
+vi.mock("@/lib/window-events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/window-events")>()),
+  listenHere: mocks.listenHere,
+}));
 vi.mock("@/store/files", () => ({
   engineErrorMessage: (reason: string) => `engine error: ${reason}`,
   engineSwitchToastKey: (projectId: string) => `engine-switch:${projectId}`,
@@ -244,6 +249,7 @@ beforeEach(() => {
   mocks.fileListeners.clear();
   mocks.events.clear();
   mocks.listen.mockClear();
+  mocks.listenHere.mockClear();
   mocks.compileProject.mockReset();
   mocks.readCompiledPdf.mockReset();
   mocks.validateCompileFingerprint.mockReset().mockResolvedValue(null);
@@ -333,6 +339,7 @@ describe("compile output lifecycle", () => {
     try {
       const compiling = useCompileStore.getState().recompile();
       await vi.waitFor(() => expect(mocks.events.has("compile:log")).toBe(true));
+      expect(mocks.listenHere).toHaveBeenCalledWith("compile:log", expect.any(Function));
 
       mocks.events.get("compile:log")?.({ payload: "first\n" });
       mocks.events.get("compile:log")?.({ payload: "second\n" });
@@ -355,6 +362,7 @@ describe("compile output lifecycle", () => {
         compile_time_ms: 12,
       });
       await compiling;
+      expect(mocks.events.has("compile:log")).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -1799,9 +1807,10 @@ describe("compile options", () => {
     expect(state.log).toContain("Compile stopped.");
   });
 
-  it("asks the backend to end the running compile", async () => {
+  it("asks the backend to end this project's compile", async () => {
     await useCompileStore.getState().stopCompile();
     expect(mocks.cancelCompile).toHaveBeenCalledTimes(1);
+    expect(mocks.cancelCompile).toHaveBeenCalledWith("project");
   });
 
   it("stops the running compile when the project closes", async () => {
@@ -1810,8 +1819,10 @@ describe("compile options", () => {
     const compiling = useCompileStore.getState().recompile();
     await vi.waitFor(() => expect(mocks.compileProject).toHaveBeenCalled());
     expect(compileIsBusy()).toBe(true);
+    mocks.files.projectId = "next";
     useCompileStore.getState().reset();
     expect(mocks.cancelCompile).toHaveBeenCalledOnce();
+    expect(mocks.cancelCompile).toHaveBeenCalledWith("project");
     expect(compileIsBusy()).toBe(false);
     compile.resolve(failedResult);
     await compiling;

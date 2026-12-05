@@ -41,6 +41,7 @@ import { cloudProviderName } from "@/lib/cloud-providers";
 import { applyCloudSettings, gatherCloudSettings } from "@/lib/cloud-settings";
 import { applyFolderChange, closeVanishedBuffers } from "@/lib/external-file-changes";
 import { logError } from "@/lib/log";
+import { followStorage } from "@/lib/storage-sync";
 import { toast } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { open } from "@tauri-apps/plugin-shell";
@@ -1051,6 +1052,8 @@ export const useCloudStore = create<CloudStoreState>((set, get) => {
 });
 
 provideErrorParams("cloud", () => ({ provider: cloudProviderName(activeCloudProvider(useCloudStore.getState())) }));
+
+followStorage([AUTO_SYNC_KEY], () => useCloudStore.setState({ autoSync: readAutoSync() }));
 
 export function useCloudProviderName(): string {
   return cloudProviderName(useCloudStore(activeCloudProvider));

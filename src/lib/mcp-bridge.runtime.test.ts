@@ -44,8 +44,26 @@ const mocks = vi.hoisted(() => ({
     openProject: vi.fn(async (_id: string, _allowed: () => boolean) => {}),
   },
   compile: { status: "success" },
+  windowLabel: null as string | null,
+  leadListener: null as ((lead: boolean) => void) | null,
+  stopLead: vi.fn(),
+  logError: vi.fn(async (_scope: string, _error: unknown) => {}),
 }));
 
+vi.mock("@/lib/window-events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/window-events")>()),
+  currentWindowLabel: () => mocks.windowLabel,
+}));
+vi.mock("@/lib/lead-window", () => ({
+  onLeadWindowChange: (listener: (lead: boolean) => void) => {
+    mocks.leadListener = listener;
+    return mocks.stopLead;
+  },
+}));
+vi.mock("@/lib/log", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/log")>()),
+  logError: mocks.logError,
+}));
 vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn(async (name: string, handler: Handler) => {
     if (mocks.listenFailure === name) throw new Error(`cannot listen to ${name}`);
@@ -175,6 +193,11 @@ async function flush(): Promise<void> {
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
 }
 
+function leadChanged(lead: boolean): void {
+  if (!mocks.leadListener) throw new Error("not following the lead window");
+  mocks.leadListener(lead);
+}
+
 function registeredNames(index = -1): string[] {
   const calls = mocks.api.mcpRegisterTools.mock.calls;
   return calls.at(index)?.[0].map((tool) => tool.name) ?? [];
@@ -189,6 +212,10 @@ beforeEach(async () => {
   mocks.slow = [];
   mocks.toolOpts = null;
   mocks.figureEnabled = true;
+  mocks.windowLabel = null;
+  mocks.leadListener = null;
+  mocks.stopLead.mockClear();
+  mocks.logError.mockClear();
   mocks.files.projectId = "proj";
   mocks.files.mainDoc = "main.tex";
   mocks.files.loading = false;
@@ -532,6 +559,45 @@ describe("MCP bridge runtime", () => {
     await bridge.startMcpBridge();
     expect(mocks.api.mcpBeginRendererSession).toHaveBeenCalledOnce();
     expect(mocks.api.mcpRegisterTools).toHaveBeenCalledTimes(2);
+  });
+
+  it("serves MCP from a project window only while it is the lead window", async () => {
+    mocks.windowLabel = "project-2";
+    const stop = await bridge.startMcpBridge();
+    expect(stop).toBe(mocks.stopLead);
+
+    leadChanged(false);
+    await flush();
+    expect(mocks.api.mcpBeginRendererSession).not.toHaveBeenCalled();
+    expect(mocks.api.mcpEndRendererSession).not.toHaveBeenCalled();
+
+    leadChanged(true);
+    await until(() => expect(mocks.api.mcpRegisterTools).toHaveBeenCalledWith(expect.any(Array), 41));
+    expect(mocks.api.mcpSetActiveProject).toHaveBeenCalledWith("proj");
+
+    leadChanged(false);
+    await until(() => expect(mocks.api.mcpEndRendererSession).toHaveBeenCalledWith(41));
+    expect(mocks.clearInterval).toHaveBeenCalledWith(1);
+
+    mocks.api.mcpBeginRendererSession.mockResolvedValueOnce(43);
+    leadChanged(true);
+    await until(() => expect(mocks.api.mcpRegisterTools).toHaveBeenLastCalledWith(expect.any(Array), 43));
+    expect(mocks.logError).not.toHaveBeenCalled();
+  });
+
+  it("logs a lead hand-over it could not take and takes the next one", async () => {
+    mocks.windowLabel = "project-2";
+    await bridge.startMcpBridge();
+    const failure = new Error("backend busy");
+    mocks.api.mcpBeginRendererSession.mockRejectedValueOnce(failure);
+
+    leadChanged(true);
+    await until(() => expect(mocks.logError).toHaveBeenCalledWith("hand the MCP server to this window", failure));
+    expect(mocks.api.mcpRegisterTools).not.toHaveBeenCalled();
+
+    leadChanged(true);
+    await until(() => expect(mocks.api.mcpRegisterTools).toHaveBeenCalledWith(expect.any(Array), 41));
+    expect(mocks.api.mcpBeginRendererSession).toHaveBeenCalledTimes(2);
   });
 
   it("runs a tool call and replies with its result", async () => {

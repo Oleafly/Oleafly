@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ tauri: true }));
+const state = vi.hoisted(() => ({ tauri: true, label: "main" }));
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
-const { emit } = vi.hoisted(() => ({ emit: vi.fn(async () => {}) }));
+const { emitTo } = vi.hoisted(() => ({ emitTo: vi.fn(async (_target: string, _event: string, _payload?: unknown) => {}) }));
 const { availableMonitors } = vi.hoisted(() => ({ availableMonitors: vi.fn() }));
 const { WebviewWindow, getByLabel, once, setFocus } = vi.hoisted(() => {
   const once = vi.fn();
@@ -18,9 +18,9 @@ const { WebviewWindow, getByLabel, once, setFocus } = vi.hoisted(() => {
 });
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => state.tauri }));
-vi.mock("@tauri-apps/api/event", () => ({ emit }));
+vi.mock("@tauri-apps/api/event", () => ({ emitTo }));
 vi.mock("@tauri-apps/api/webviewWindow", () => ({ WebviewWindow }));
-vi.mock("@tauri-apps/api/window", () => ({ availableMonitors }));
+vi.mock("@tauri-apps/api/window", () => ({ availableMonitors, getCurrentWindow: () => ({ label: state.label }) }));
 vi.mock("@/lib/log", () => ({ logError }));
 vi.mock("@/lib/project-state-revision", () => ({
   currentProjectStateRevision: () => 7,
@@ -32,19 +32,19 @@ import {
   reattachPreviewWindow,
   refreshPreviewWindow,
   restorePreviewWindow,
-  retargetPreviewWindow,
 } from "./preview-window";
 import { createCompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { setPreviewDetached, usePreviewDetachedStore, wantsDetachedPreview } from "@/store/preview-detached";
 
 beforeEach(async () => {
   state.tauri = true;
+  state.label = "main";
   getByLabel.mockReset().mockResolvedValue(null);
   await restorePreviewWindow(null, "");
   localStorage.clear();
   availableMonitors.mockReset().mockResolvedValue([{ position: { x: 0, y: 0 }, size: { width: 3840, height: 2160 }, scaleFactor: 2 }]);
   logError.mockReset();
-  emit.mockClear();
+  emitTo.mockClear();
   WebviewWindow.mockClear();
   getByLabel.mockReset();
   once.mockReset();
@@ -62,7 +62,7 @@ describe("openPreviewWindow", () => {
   it("retargets and focuses an open window rather than making a second one", async () => {
     getByLabel.mockResolvedValue({ setFocus, once });
     await openPreviewWindow("p2", "Paper");
-    expect(emit).toHaveBeenCalledWith("preview:project", { projectId: "p2" });
+    expect(emitTo).toHaveBeenCalledWith("preview", "preview:project", { projectId: "p2" });
     expect(setFocus).toHaveBeenCalledTimes(1);
     expect(WebviewWindow).not.toHaveBeenCalled();
   });
@@ -76,6 +76,7 @@ describe("openPreviewWindow", () => {
     ];
     expect(label).toBe("preview");
     expect(options.url).toContain("project=p3");
+    expect(options.url).toContain("owner=main");
     expect(options.url).toContain("view=preview");
     expect(options.title).toBe("Preview: Thesis");
   });
@@ -243,29 +244,26 @@ const checkpoint = createCompileSuccessCheckpoint({
 });
 
 describe("preview window state", () => {
-  it("sends a stamped refresh and project switches to the detached window", () => {
+  it("sends a stamped refresh to the detached window", () => {
     refreshPreviewWindow({ identity, status: "compiling", checkpoint: null });
     refreshPreviewWindow();
-    retargetPreviewWindow("p2");
-    expect(emit.mock.calls).toEqual([
-      ["preview:refresh", { identity, status: "compiling", checkpoint: null, projectStateRevision: 7 }],
-      ["preview:refresh", undefined],
-      ["preview:project", { projectId: "p2" }],
+    expect(emitTo.mock.calls).toEqual([
+      ["preview", "preview:refresh", { identity, status: "compiling", checkpoint: null, projectStateRevision: 7 }],
+      ["preview", "preview:refresh", undefined],
     ]);
   });
 
   it("sends nothing outside the desktop shell", () => {
     state.tauri = false;
     refreshPreviewWindow({ identity, status: "not_run", checkpoint: null, projectStateRevision: 2 });
-    retargetPreviewWindow("p2");
-    expect(emit).not.toHaveBeenCalled();
+    expect(emitTo).not.toHaveBeenCalled();
   });
 
   it("hands an initial state to an open window and to a new window", async () => {
     getByLabel.mockResolvedValueOnce({ setFocus, once });
     const initial = { identity, status: "success" as const, checkpoint, projectStateRevision: 9 };
     await openPreviewWindow("p1", "Paper", initial);
-    expect(emit).toHaveBeenCalledWith("preview:refresh", initial);
+    expect(emitTo).toHaveBeenCalledWith("preview", "preview:refresh", initial);
 
     getByLabel.mockResolvedValueOnce(null);
     await restorePreviewWindow(null, "");
@@ -301,5 +299,45 @@ describe("preview window state", () => {
   it("accepts a success with its exact checkpoint and failures that keep it", () => {
     expect(isPreviewWindowState({ projectStateRevision: 1, identity, status: "success", checkpoint })).toBe(true);
     expect(isPreviewWindowState({ projectStateRevision: 1, identity, status: "error", checkpoint, message: "x" })).toBe(true);
+  });
+});
+
+describe("a second project window's preview", () => {
+  beforeEach(() => {
+    state.label = "project-2";
+  });
+
+  it("opens under its own label and names its owner", async () => {
+    getByLabel.mockResolvedValue(null);
+    await openPreviewWindow("p6", "Second");
+    expect(getByLabel).toHaveBeenCalledWith("preview-project-2");
+    const [label, options] = WebviewWindow.mock.calls[0] as unknown as [string, { url: string }];
+    expect(label).toBe("preview-project-2");
+    expect(new URLSearchParams(options.url.split("?")[1]).get("owner")).toBe("project-2");
+  });
+
+  it("retargets and refreshes only its own preview", async () => {
+    getByLabel.mockResolvedValue({ setFocus, once });
+    await openPreviewWindow("p6", "Second", { identity, status: "compiling", checkpoint: null });
+    refreshPreviewWindow();
+    expect(emitTo.mock.calls.map(([target]) => target)).toEqual([
+      "preview-project-2",
+      "preview-project-2",
+      "preview-project-2",
+    ]);
+  });
+
+  it("never looks up, closes or destroys the first window's preview", async () => {
+    const destroy = vi.fn(async () => {});
+    const close = vi.fn(async () => {});
+    getByLabel.mockImplementation(async (label: string) => (label === "preview" ? { destroy, close } : null));
+    setPreviewDetached("p7", true);
+    await restorePreviewWindow("p7", "Seventh");
+    await restorePreviewWindow(null, "");
+    await reattachPreviewWindow();
+    expect(getByLabel.mock.calls.every(([label]) => label === "preview-project-2")).toBe(true);
+    expect(destroy).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+    expect(WebviewWindow).toHaveBeenCalledWith("preview-project-2", expect.objectContaining({ title: "Preview: Seventh" }));
   });
 });

@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use crate::document_engine::{CompileOptions, CompileRequest, CompileTarget};
+use crate::document_engine::{CompileLog, CompileOptions, CompileRequest, CompileTarget};
 
 use super::{
     read_state, review_dir, write_state, ReviewRef, StoredBuild, StoredOrigin, StoredPdf,
@@ -233,6 +233,7 @@ fn keep_built(
 
 pub(super) async fn build(
     app: &tauri::AppHandle,
+    window: Option<String>,
     state: &crate::state::AppState,
     project_id: &str,
     review: &ReviewRef,
@@ -318,12 +319,11 @@ pub(super) async fn build(
         }
     }
     let result = crate::document_engine::compile(CompileRequest {
-        app,
+        log: CompileLog::new(app, "pdf-review:log", window),
         engine: main.engine,
         out_dir: &out,
         project_dir: &source,
         target,
-        log_event: "pdf-review:log",
         options,
         cancel: None,
         prepared_spec: Some(spec),

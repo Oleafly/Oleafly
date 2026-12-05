@@ -5,6 +5,7 @@ import {
   type LiteratureRecord,
 } from "@/lib/literature-search";
 import { readJson, writeJson } from "@/lib/local-storage";
+import { followStorage } from "@/lib/storage-sync";
 
 const STORAGE_KEY = "oleafly.literature-library.v1";
 const MAX_SAVED_CITATIONS = 500;
@@ -76,3 +77,5 @@ export const useLiteratureLibraryStore = create<LiteratureLibraryState>(
       ),
   }),
 );
+
+followStorage([STORAGE_KEY], () => useLiteratureLibraryStore.setState({ saved: load() }));

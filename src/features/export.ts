@@ -53,8 +53,8 @@ function exportStepReader(onStep: (step: string) => void): (chunk: string) => vo
   };
 }
 
-function stopExport(): void {
-  void cancelCompile().catch((error: unknown) => notifyError("stop export", error));
+function stopExport(projectId: string): void {
+  void cancelCompile(projectId).catch((error: unknown) => notifyError("stop export", error));
 }
 
 function exportFailed(error: unknown): void {
@@ -140,7 +140,7 @@ export async function exportCurrentDocument(
     const toastId = toast.infoUnique(
       EXPORT_TOAST_KEY,
       i18n.t(($) => $.shell.toolbar.exporting, { format: extension }),
-      stoppable ? { label: i18n.t(($) => $.shell.toolbar.stopExport), onClick: stopExport } : undefined,
+      stoppable ? { label: i18n.t(($) => $.shell.toolbar.stopExport), onClick: () => stopExport(projectId) } : undefined,
       true,
     );
     progress = toastId;
@@ -307,7 +307,7 @@ export async function exportCurrentPagePng(scale = 3, mainDoc = resolveEffective
     progress = toast.infoUnique(
       EXPORT_TOAST_KEY,
       i18n.t(($) => $.shell.toolbar.exporting, { format: "png" }),
-      { label: i18n.t(($) => $.shell.toolbar.stopExport), onClick: stopExport },
+      { label: i18n.t(($) => $.shell.toolbar.stopExport), onClick: () => stopExport(projectId) },
       true,
     );
     const pdf = new Uint8Array(await renderNotebookPdf(projectId, mainDoc));

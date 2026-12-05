@@ -10,6 +10,7 @@ import type {
 import { isWindowsReservedComponent } from "@/lib/project-notes";
 import { isRecord } from "@/lib/is-record";
 import { logError } from "@/lib/log";
+import { followStorage } from "@/lib/storage-sync";
 
 export const STATE_FILE = "_state.json";
 const USES_KEY = "oleafly.snippets.uses";
@@ -138,6 +139,8 @@ export const useSnippetStore = create<SnippetStore>((set, get) => ({
     set({ useCounts });
   },
 }));
+
+followStorage([USES_KEY], () => useSnippetStore.setState({ useCounts: readUseCounts() }));
 
 export function snippetSettingsFiles(): SnippetFileText[] {
   return useSnippetStore

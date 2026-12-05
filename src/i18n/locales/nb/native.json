@@ -20,7 +20,9 @@
     "view": "Vis",
     "toggleTerminal": "Vis eller skjul terminalen",
     "file": "Arkiv",
+    "newWindow": "Nytt vindu",
     "openFolder": "Åpne mappe…",
+    "openFolderNewWindow": "Åpne mappe i nytt vindu…",
     "openRecent": "Åpne nylig brukt",
     "noRecent": "Ingen nylige prosjekter",
     "window": "Vindu",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Vis-menyen er utilgjengelig",
     "menuItemUnavailable": "Menyvalget {{id}} er utilgjengelig",
     "fullAccessDeclined": "Full tilgang ble ikke slått på.",
-    "approvalDialogClosed": "Den native godkjenningsdialogen lukket seg uventet."
+    "approvalDialogClosed": "Den native godkjenningsdialogen lukket seg uventet.",
+    "windowOpenFailed": "Oleafly kunne ikke åpne et nytt vindu.",
+    "notProjectWindow": "Bare et prosjektvindu kan gjøre dette."
   },
   "systemIntegration": {
     "openInOleafly": "Åpne i Oleafly",

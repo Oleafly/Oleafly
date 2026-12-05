@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
@@ -115,6 +115,7 @@ export const NATIVE_MENU_SHORTCUTS: ReadonlySet<ShortcutId> = new Set([
   "toggleZenMode",
   "openFolder",
   "openSettings",
+  "newWindow",
 ]);
 
 export function nativeAccelerator(
@@ -171,6 +172,7 @@ function syncNativeAccelerators(): Promise<void> {
     openFolderAccelerator: nativeAcceleratorFor("openFolder"),
     zenModeAccelerator: nativeAcceleratorFor("toggleZenMode"),
     settingsAccelerator: nativeAcceleratorFor("openSettings"),
+    newWindowAccelerator: nativeAcceleratorFor("newWindow"),
   });
 }
 
@@ -189,10 +191,10 @@ export async function startNativeDockShortcutBridge(): Promise<() => void> {
     }
   });
   await sync();
-  const unlistenTerminal = await listen("menu://toggle-terminal", () => {
+  const unlistenTerminal = await listenHere("menu://toggle-terminal", () => {
     toggleTerminalDock();
   });
-  const unlistenZen = await listen("menu://toggle-zen-mode", () => {
+  const unlistenZen = await listenHere("menu://toggle-zen-mode", () => {
     if (!projectCovered()) toggleZenMode();
   });
   return () => {

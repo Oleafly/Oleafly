@@ -201,6 +201,7 @@ function adaptForPackagedRuntime<T>(target: T): T {
     evaluate?: (script: string, ...rest: unknown[]) => unknown;
     waitForFunction?: (script: string, ...rest: unknown[]) => unknown;
     waitForWindow?: (...args: unknown[]) => Promise<unknown>;
+    window?: (label: string) => unknown;
   };
   if (typeof patchable.evaluate === "function") {
     const original = patchable.evaluate.bind(patchable);
@@ -216,6 +217,10 @@ function adaptForPackagedRuntime<T>(target: T): T {
     const original = patchable.waitForWindow.bind(patchable);
     patchable.waitForWindow = async (...args: unknown[]) =>
       adaptForPackagedRuntime(await original(...args));
+  }
+  if (typeof patchable.window === "function") {
+    const original = patchable.window.bind(patchable);
+    patchable.window = (label: string) => adaptForPackagedRuntime(original(label));
   }
   return target;
 }
@@ -305,6 +310,7 @@ function createNativeTest(dismissTours: boolean) {
         const locale = localeForSpec(testInfo.file);
         await page.evaluate(`(function(){
           localStorage.removeItem("oleafly.shortcuts");
+          localStorage.removeItem("oleafly.appZoom");
           localStorage.setItem("oleafly.locale", "${locale}");
           localStorage.setItem("oleafly.latexTools", "1");
           localStorage.setItem("oleafly.openInTree", "0");

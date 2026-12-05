@@ -241,6 +241,14 @@
       "label": "Ouvrir un dossier…",
       "keywords": "ouvrir dossier répertoire existant local fichiers disque"
     },
+    "openFolderNewWindow": {
+      "label": "Ouvrir un dossier dans une nouvelle fenêtre…",
+      "keywords": "ouvrir dossier nouvelle fenêtre autre second projet côte à côte"
+    },
+    "newWindow": {
+      "label": "Nouvelle fenêtre",
+      "keywords": "nouvelle fenêtre autre second projet côte à côte"
+    },
     "underline": {
       "label": "Souligné"
     },
@@ -887,6 +895,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Fermer quand même",
+      "descriptionClose": "{{reason}} Vos modifications non enregistrées restent ouvertes. Restez pour régler le problème, ou fermez quand même la fenêtre et perdez-les.",
       "descriptionQuit": "{{reason}} Vos modifications non enregistrées restent ouvertes. Restez pour régler le problème, ou quittez quand même et perdez-les.",
       "descriptionReload": "{{reason}} Vos modifications non enregistrées restent ouvertes. Restez pour régler le problème, ou rechargez quand même et perdez-les.",
       "descriptionRestart": "{{reason}} Vos modifications non enregistrées restent ouvertes. Restez pour régler le problème, ou redémarrez quand même et perdez-les.",

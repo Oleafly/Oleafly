@@ -1,7 +1,8 @@
-import { emitTo, listen } from "@tauri-apps/api/event";
+import { emitTo } from "@tauri-apps/api/event";
 import { openNotes } from "@/features/open-tool";
 import { describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
+import { listenHere } from "@/lib/window-events";
 import { nativeAccelerator } from "@/lib/native-dock-shortcuts";
 import { quickCaptureConfigure } from "@/lib/tauri";
 import { useQuickCaptureStore } from "@/store/quick-capture";
@@ -61,14 +62,14 @@ export async function startQuickCaptureBridge(): Promise<() => void> {
       );
   };
   let saving = Promise.resolve();
-  const unlisten = await listen<unknown>(CAPTURE_EVENT, ({ payload }) => {
+  const unlisten = await listenHere<unknown>(CAPTURE_EVENT, ({ payload }) => {
     if (!isCaptureRequest(payload)) return;
     saving = saving
       .then(() => captureReply(payload))
       .then((reply) => emitTo(QUICK_CAPTURE_WINDOW, CAPTURED_EVENT, reply))
       .catch((error: unknown) => logError("answer the quick capture window", error));
   });
-  const stopOpening = await listen(CAPTURE_OPEN_NOTES_EVENT, () => {
+  const stopOpening = await listenHere(CAPTURE_OPEN_NOTES_EVENT, () => {
     if (!useSettingsStore.getState().notes) return;
     void openNotes().catch((error: unknown) => logError("open Notes from quick capture", error));
   });

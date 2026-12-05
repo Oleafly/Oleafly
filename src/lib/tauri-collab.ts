@@ -126,6 +126,7 @@ const COLLAB_ERROR_CODES = new Set<string>([
   "overleaf_linked",
   "collab_shared",
   "live_elsewhere",
+  "other_project_live",
   "access_ended",
   "failed",
   "overleaf_unsent",

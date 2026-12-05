@@ -904,6 +904,23 @@ describe("CollabPane", () => {
     expect(goLiveAgain).toHaveBeenCalledTimes(2);
   });
 
+  it("says another window has a project live when that kept this one from going live", async () => {
+    onTestFinished(() => useCollabLiveStore.setState({ refused: null }));
+    useCollabLiveStore.setState({
+      status: { state: "ended", reason: "failed" },
+      ended: "failed",
+      refused: "other_project_live",
+    });
+    const user = userEvent.setup();
+    render(<CollabPane />);
+    expect(screen.queryByRole("button", { name: enCollab.sync.failed })).toBeNull();
+    await user.click(screen.getByRole("button", { name: enCollab.sync.refused }));
+    const details = screen.getByRole("dialog", { name: pane.status });
+    expect(details).toHaveTextContent(enCollab.errors.other_project_live);
+    expect(details).not.toHaveTextContent(activity.failed);
+    expect(within(details).getByRole("button", { name: activity.goLiveAgain })).toBeInTheDocument();
+  });
+
   it("offers to restart Oleafly when too many shared documents broke in this run", async () => {
     useCollabLiveStore.setState({ status: { state: "ended", reason: "engine_spent" }, ended: "engine_spent" });
     feed([{ kind: "engineSpent", at: NOW, count: 1 }]);

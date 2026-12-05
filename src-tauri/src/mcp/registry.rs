@@ -58,8 +58,8 @@ pub async fn mcp_registry_search<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     request: McpRegistrySearchRequest,
 ) -> Result<McpRegistrySearchResult, String> {
-    if webview.label() != "main" || webview.window().label() != "main" {
-        return Err("MCP registry search is available only in the main window.".into());
+    if !crate::project_windows::is_project_webview(&webview) {
+        return Err("MCP registry search is available only in a project window.".into());
     }
     let request = normalize_request(request)?;
     let response = fetch_registry(&request).await?;
