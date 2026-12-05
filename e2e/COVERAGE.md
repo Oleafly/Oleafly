@@ -157,6 +157,7 @@ paths it expects to change. Trust prompts are answered through
 | SyncTeX forward (Cmd+Shift+J) | highlight appears on PDF | 10 |
 | SyncTeX inverse (Cmd-click PDF) | Cmd-click via text-layer coordinates lands the caret on the word | 24 |
 | Stale and exact-reversion SyncTeX | stale forward mapping and nearest unchanged-anchor inverse mapping remain productive without recompiling; restoring the exact compiled source clears the stale state without changing the output revision | 58 |
+| Typst sync in a shared project | 🔑 a click on a word from an included file opens that file with the word selected; after the preview server stops, a click lands within 20 s while the peer types; Show in PDF highlights the cursor's word | 109 |
 | Export menu | opens, all formats listed per doc type | 22, 30 |
 | Export artifacts | real production menu actions with DEV-only one-shot save destination: ZIP entries/assets/internal exclusions; PDF signature/text marker; DOCX OOXML marker; standalone embedded-resource HTML; Markdown/TXT semantics; Beamer PPTX slide marker; book EPUB stored mimetype/package/TOC/content; vector PDF and nonblank PNG; SVG explicitly absent | 55 |
 | Converter downloads | real `.tex`, `.zip`, and extracted-figure buttons; exact source/ZIP equality, ZIP assets, PNG signature/dimensions/byte equality | 40 |
