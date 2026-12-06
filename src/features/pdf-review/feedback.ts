@@ -63,7 +63,7 @@ export function feedbackSummary(session: ReviewSession, comments: number, notes:
       task
         ? "Leave these changes out, and don't propose them again unless my comments ask for it:"
         : "I undid these changes. Don't make them again unless my comments ask for it:",
-      undone.map(undoneLine).join("\n"),
+      undone.map((change, index) => undoneLine(change, index)).join("\n"),
     );
   }
   if (comments > 0) {
@@ -105,10 +105,10 @@ export function feedbackCounts(session: ReviewSession) {
   return { comments: comments.length, notes: notes.length, decided };
 }
 
-async function sendToAcp(projectId: string, sessionId: string, prompt: string, context: ComposerContextItem[]): Promise<boolean> {
+function sendToAcp(projectId: string, sessionId: string, prompt: string, context: ComposerContextItem[]): Promise<boolean> {
   const acp = useAcpSessionsStore.getState();
   const session = acp.sessions[sessionId];
-  if (!session) return false;
+  if (!session) return Promise.resolve(false);
   acp.setActive(projectId, sessionId);
   useAssistantRuntimeStore.getState().showCliForHandoff();
   revealAssistant();
@@ -123,9 +123,9 @@ async function sendToAcp(projectId: string, sessionId: string, prompt: string, c
   const busy = session.status === "connecting" || session.status === "running" || session.status === "cancelling";
   if (busy) {
     acp.enqueue(sessionId, draft);
-    return true;
+    return Promise.resolve(true);
   }
-  if (session.status !== "ready") return false;
+  if (session.status !== "ready") return Promise.resolve(false);
   return acp.sendPrompt(projectId, sessionId, draft);
 }
 

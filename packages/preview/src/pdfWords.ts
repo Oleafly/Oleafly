@@ -83,7 +83,7 @@ function offsetsIn(run: PdfTextRun): (index: number) => number {
   if (!context) return even;
   context.font = `${MEASURE_SIZE}px ${run.fontFamily}`;
   const total = context.measureText(run.str).width;
-  if (!(total > 0)) return even;
+  if (!Number.isFinite(total) || total <= 0) return even;
   const scale = run.width / total;
   return (index) => context.measureText(run.str.slice(0, index)).width * scale;
 }

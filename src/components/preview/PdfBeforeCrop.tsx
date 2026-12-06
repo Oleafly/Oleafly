@@ -65,7 +65,7 @@ export function PdfBeforeCrop({ change }: Readonly<{ change: ReviewChange }>) {
       ? change.beforeWords.filter((word) => word.page === area.page)
       : [];
   return (
-    <figure className="mt-1.5 space-y-1">
+    <figure className="mt-1.5 space-y-1" aria-label={t(($) => $.annotations.review.beforeLabel, { number: change.number })}>
       <figcaption className="text-[0.6875rem] font-medium text-muted-foreground">
         {t(($) => $.annotations.review.beforeTitle)}
       </figcaption>
@@ -73,12 +73,7 @@ export function PdfBeforeCrop({ change }: Readonly<{ change: ReviewChange }>) {
         <p className="text-xs text-muted-foreground">{t(($) => $.annotations.review.beforeUnavailable)}</p>
       ) : null}
       <div className={state === "missing" ? "hidden" : "relative inline-block overflow-hidden rounded-sm border bg-white"}>
-        <canvas
-          ref={canvasRef}
-          aria-label={t(($) => $.annotations.review.beforeLabel, { number: change.number })}
-          role="img"
-          className="block"
-        />
+        <canvas ref={canvasRef} className="block" />
         {area
           ? highlights.map((word) => (
               <span

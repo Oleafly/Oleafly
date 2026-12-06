@@ -19,7 +19,7 @@ interface Placed {
 
 function place(scroller: HTMLElement, markers: readonly ReviewMarker[]): Placed[] {
   const total = scroller.scrollHeight;
-  if (!(total > 0)) return [];
+  if (total <= 0) return [];
   const placed: Placed[] = [];
   for (const marker of markers) {
     const wrap = scroller.querySelector<HTMLElement>(`[data-page="${marker.page}"]`);

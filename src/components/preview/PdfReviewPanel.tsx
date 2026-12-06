@@ -65,35 +65,41 @@ function BuildLog({ log }: Readonly<{ log: string }>) {
   );
 }
 
-function Words({ change }: Readonly<{ change: ReviewChange }>) {
-  const { t } = useTranslation(["annotations"]);
-  const shown = change.state !== "undone";
-  if (shown && (change.removedText || change.addedText)) {
-    return (
-      <p className="flex flex-wrap items-center gap-1 text-[0.8125rem]">
-        {change.removedText ? <span className={REMOVED}>{change.removedText}</span> : null}
-        {change.removedText && change.addedText ? (
-          <ArrowRight aria-hidden className="size-3 shrink-0 text-muted-foreground" />
-        ) : null}
-        {change.addedText ? <span className={ADDED}>{change.addedText}</span> : null}
-      </p>
-    );
-  }
-  if (shown && change.noWordDifference) {
-    return <p className="text-xs text-muted-foreground">{t(($) => $.annotations.review.change.noWordDifference)}</p>;
-  }
-  const source = [change.beforeSource, change.afterSource].filter(Boolean).join("\n");
+function WordDiff({ removed, added }: Readonly<{ removed: string; added: string }>) {
+  return (
+    <p className="flex flex-wrap items-center gap-1 text-[0.8125rem]">
+      {removed ? <span className={REMOVED}>{removed}</span> : null}
+      {removed && added ? <ArrowRight aria-hidden className="size-3 shrink-0 text-muted-foreground" /> : null}
+      {added ? <span className={ADDED}>{added}</span> : null}
+    </p>
+  );
+}
+
+function SourceDiff({ before, after }: Readonly<{ before: string; after: string }>) {
+  const source = [before, after].filter(Boolean).join("\n");
   if (!source) return null;
   return (
     <CodeBlock
       code={source}
       preClassName="max-h-24 overflow-hidden whitespace-pre-wrap break-words rounded-sm px-1.5 py-1 text-muted-foreground"
     >
-      {change.beforeSource ? <span className={REMOVED}>{change.beforeSource}</span> : null}
-      {change.beforeSource && change.afterSource ? "\n" : null}
-      {change.afterSource ? <span className={ADDED}>{change.afterSource}</span> : null}
+      {before ? <span className={REMOVED}>{before}</span> : null}
+      {before && after ? "\n" : null}
+      {after ? <span className={ADDED}>{after}</span> : null}
     </CodeBlock>
   );
+}
+
+function Words({ change }: Readonly<{ change: ReviewChange }>) {
+  const { t } = useTranslation(["annotations"]);
+  const shown = change.state !== "undone";
+  if (shown && (change.removedText || change.addedText)) {
+    return <WordDiff removed={change.removedText} added={change.addedText} />;
+  }
+  if (shown && change.noWordDifference) {
+    return <p className="text-xs text-muted-foreground">{t(($) => $.annotations.review.change.noWordDifference)}</p>;
+  }
+  return <SourceDiff before={change.beforeSource} after={change.afterSource} />;
 }
 
 function Status({ session, change }: Readonly<{ session: ReviewSession; change: ReviewChange }>) {

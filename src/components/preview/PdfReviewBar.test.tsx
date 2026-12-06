@@ -84,7 +84,7 @@ describe("PdfBeforeCrop", () => {
     expect(page).toBe(1);
     expect(rect.x).toBe(92);
     await waitFor(() => expect(container.querySelectorAll("span[aria-hidden]")).toHaveLength(1));
-    expect(screen.getByRole("img", { name: "Change 2 before" })).toBeTruthy();
+    expect(screen.getByRole("figure", { name: "Change 2 before" })).toBeTruthy();
   });
 
   it("says when there is no earlier version", async () => {

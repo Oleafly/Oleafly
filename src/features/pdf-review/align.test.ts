@@ -57,6 +57,6 @@ describe("alignWords", () => {
   it("handles empty sides", () => {
     expect(changed(alignWords([], lines("new text")).afterChanged)).toEqual([0, 1]);
     expect(changed(alignWords(lines("old text"), []).beforeChanged)).toEqual([0, 1]);
-    expect(alignWords([], []).afterToBefore.length).toBe(0);
+    expect(alignWords([], []).afterToBefore).toHaveLength(0);
   });
 });

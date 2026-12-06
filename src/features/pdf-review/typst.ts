@@ -53,7 +53,8 @@ export function typstMapper(projectId: string, mainDoc: string, source: WordSour
         return point ? paragraphAt(await linesOn(point.page), point) : [];
       });
       if (failure !== null && boxes.every((found) => found.length === 0)) {
-        throw failure instanceof Error ? failure : new Error(String(failure));
+        if (failure instanceof Error) throw failure;
+        throw new Error(typeof failure === "string" ? failure : "Tinymist placed none of the lines");
       }
       return boxes;
     },
