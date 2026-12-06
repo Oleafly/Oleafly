@@ -656,6 +656,22 @@ pub fn forward_hit(
     Some(SynctexForwardHit { rect, lines })
 }
 
+pub fn forward_hit_exact(
+    doc: &Doc,
+    file: &str,
+    line: i32,
+    roots: &[String],
+) -> Option<SynctexForwardHit> {
+    let (rect, found) = forward(doc, file, line, roots)?;
+    if found == Found::Nearest {
+        return None;
+    }
+    let tag = tag_for_file(doc, file, roots)?;
+    let mut lines = forward_lines(doc, tag, line);
+    lines.sort_by(reading_order);
+    Some(SynctexForwardHit { rect, lines })
+}
+
 fn forward_lines(doc: &Doc, tag: i32, line: i32) -> Vec<SynctexLine> {
     let real = |n: &Node| n.height + n.depth >= 4.0 && n.width >= 5.0;
     let owners: Vec<(usize, &Mark)> = doc
@@ -1440,6 +1456,16 @@ g1,8:9867264,10525000\n\
         let hit = forward_hit(&doc, "main.tex", 7, &roots).unwrap();
         assert_eq!(hit.lines.len(), 3);
         assert_eq!(hit.rect.y.round() as i64, 110);
+    }
+
+    #[test]
+    fn an_exact_forward_search_answers_only_for_lines_tex_typeset() {
+        let roots = fixture_roots();
+        let doc = parse(PARAGRAPH_LINE);
+        let hit = forward_hit_exact(&doc, "main.tex", 5, &roots).unwrap();
+        assert_eq!(hit.lines.len(), 3);
+        assert!(forward_hit_exact(&parse(SILENT_LINE), "main.tex", 7, &roots).is_none());
+        assert!(forward_hit_exact(&doc, "missing.tex", 5, &roots).is_none());
     }
 
     #[test]

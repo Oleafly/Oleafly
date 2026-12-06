@@ -300,7 +300,8 @@
       },
       "startsAt": "Starter {{time}}",
       "olderActivity": "Tidligere aktivitet fra denne kørsel vises ikke.",
-      "tooLargeToDiff": "Filen er for stor til at sammenligne her, så kun størrelserne vises."
+      "tooLargeToDiff": "Filen er for stor til at sammenligne her, så kun størrelserne vises.",
+      "reviewOnPdf": "Gennemgå i PDF"
     },
     "confirm": {
       "stopTitle": "Vil du stoppe denne opgave?",

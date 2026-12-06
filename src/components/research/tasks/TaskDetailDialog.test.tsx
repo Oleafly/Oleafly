@@ -64,6 +64,9 @@ vi.mock("@/components/editor/diff/InlineDiffPreview", () => ({
   ),
 }));
 
+const openPdfReview = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/features/pdf-review/open", () => ({ openPdfReview }));
+
 const markdownDraws = vi.hoisted(() => ({ texts: [] as string[] }));
 
 vi.mock("@/components/ui/markdown", () => ({
@@ -112,7 +115,8 @@ beforeAll(async () => {
   });
   ({ act, cleanup, fireEvent, render, waitFor, within } = await import("@testing-library/react"));
   ({ TaskDetailDialog } = await import("./TaskDetailDialog"));
-});
+  await Promise.all([import("./progress/TaskProgressTab"), import("./evidence/EvidenceChecklist")]);
+}, 120_000);
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -199,6 +203,7 @@ function preview(after: string): TaskFilePreview {
     projectSha256: "before",
     baseIsCurrent: true,
     mergesWithShared: false,
+    units: [],
   };
 }
 
@@ -492,6 +497,24 @@ describe("TaskDetailDialog", () => {
 
     await waitFor(() => expect(onCancel).toHaveBeenCalledOnce());
     expect(page().queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("opens the task's review on the PDF and closes the dialog while PDF review is on", async () => {
+    const { useSettingsStore } = await import("@/store/settings");
+    const current = task("pdf");
+    const view = props(current);
+    render(<TaskDetailDialog {...view} />);
+    expect(page().queryByTestId("research-task-review-pdf")).toBeNull();
+    cleanup();
+    useSettingsStore.setState({ pdfReview: true });
+    try {
+      render(<TaskDetailDialog {...view} />);
+      fireEvent.click(page().getByRole("button", { name: enResearchTools.tasks.detail.reviewOnPdf }));
+      expect(view.onOpenChange).toHaveBeenCalledWith(false);
+      expect(openPdfReview).toHaveBeenCalledWith({ kind: "task", task: current });
+    } finally {
+      useSettingsStore.setState({ pdfReview: false });
+    }
   });
 
   it("names the tasks that fail and the runs that stop with a cancelled task, and keeps it on Keep", async () => {
@@ -902,6 +925,7 @@ describe("TaskDetailDialog", () => {
         projectSha256: "10",
         baseIsCurrent: true,
         mergesWithShared: false,
+        units: [],
       };
     }
 

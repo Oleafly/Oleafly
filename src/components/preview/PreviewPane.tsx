@@ -10,6 +10,7 @@ import { PdfOutlinePanel } from "./PdfOutlinePanel";
 import { PdfSearchBar } from "./PdfSearchBar";
 import { PdfViewerOverlay } from "./PdfViewerOverlay";
 import type { PdfAnnotationsView } from "./use-pdf-annotations";
+import type { PdfReviewView } from "./use-pdf-review";
 import { PdfStateMessage } from "./PdfStateMessage";
 import {
   INITIAL_PDF_LOAD_STATE,
@@ -18,7 +19,7 @@ import {
   useHtmlDarkMode,
   usePdfReader,
 } from "./use-pdf-reader";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, useMemo } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
 import { isTauri } from "@tauri-apps/api/core";
@@ -105,6 +106,10 @@ const HtmlOutputPanel = lazy(() =>
 );
 const PdfAnnotationsHost = lazy(
   () => import("./use-pdf-annotations").then((module) => ({ default: module.PdfAnnotationsHost })),
+  { warm: () => useSettingsStore.getState().pdfReview },
+);
+const PdfReviewHost = lazy(
+  () => import("./use-pdf-review").then((module) => ({ default: module.PdfReviewHost })),
   { warm: () => useSettingsStore.getState().pdfReview },
 );
 
@@ -900,6 +905,18 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
   const annotationLayerRef = useRef<HTMLDivElement>(null);
   const [annotationSlot, setAnnotationSlot] = useState<HTMLDivElement | null>(null);
   const [annotations, setAnnotations] = useState<PdfAnnotationsView | null>(null);
+  const [review, setReview] = useState<PdfReviewView | null>(null);
+  const [reviewLoad, setReviewLoad] = useState<PdfLoadState | null>(null);
+  const reviewDocument = pdfReview ? (review?.document ?? null) : null;
+  const viewerMarks = useMemo(() => {
+    const own = review?.marks ?? [];
+    if (reviewDocument) return own;
+    const notes = annotations?.viewerProps.marks ?? [];
+    return own.length === 0 ? notes : [...notes, ...own];
+  }, [annotations?.viewerProps.marks, review?.marks, reviewDocument]);
+  useEffect(() => {
+    if (review?.panelOpen) setOutlineOpen(false);
+  }, [review?.panelOpen, setOutlineOpen]);
   const shownBytes = showHtmlOutput ? null : displayedBytes;
   const targetUnbuilt =
     projectId !== null &&
@@ -1257,6 +1274,7 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
           downloadActionLabel={showHtmlOutput ? undefined : downloadActionLabel}
           pdfSync={pdfSync}
           annotations={annotations?.toolbar ?? null}
+          review={review?.toolbar ?? null}
           onSave={showHtmlOutput && !savablePage ? undefined : () => {
             const base = isImage
               ? trimEdgeCharacter((projectName || "figure").replace(UNSAFE_FILE_NAME_CHARACTERS, "-"), "-") || "figure"
@@ -1355,8 +1373,8 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
         <PdfViewer
           key={pdfReloadGeneration}
           ref={pdfRef}
-          data={displayedBytes}
-          documentIdentity={viewer.identity}
+          data={reviewDocument?.bytes ?? displayedBytes}
+          documentIdentity={reviewDocument?.identity ?? viewer.identity}
           password={pdfPassword || undefined}
           rotation={rotation}
           scale={scale}
@@ -1366,12 +1384,14 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
           pageColors={pdfPageColors}
           reportWarning={logWarning}
           searchQuery={searchOpen ? deferredSearch : ""}
-          onLoadStateChange={handlePdfLoadState}
+          onLoadStateChange={reviewDocument ? setReviewLoad : handlePdfLoadState}
           onSearchStateChange={setSearchState}
           onOutlineStateChange={setOutlineState}
           {...annotations?.viewerProps}
+          annotationLayer={annotations?.viewerProps.annotationLayer ?? review?.annotationLayer ?? undefined}
+          marks={viewerMarks}
           onInverse={
-            syncTexAvailable
+            syncTexAvailable && !reviewDocument
               ? (pageNumber, clickX, clickY, word, wordContext) =>
                   void inverseFromClick(
                     pageNumber,
@@ -1547,6 +1567,25 @@ export function PreviewPane({ active = true }: { active?: boolean } = {}) {
             containerRef={annotationLayerRef}
             slot={annotationSlot}
             onView={setAnnotations}
+          />
+        </Suspense>
+      ) : null}
+      {pdfReview && !isImage && projectId ? (
+        <Suspense fallback={null}>
+          <PdfReviewHost
+            projectId={projectId}
+            build={reviewDocument?.identity ?? viewerDocument?.identity ?? null}
+            documentReady={
+              reviewDocument
+                ? reviewLoad?.status === "ready" && reviewLoad.documentIdentity === reviewDocument.identity
+                : pdfLoadState.status === "ready" &&
+                  pdfLoadState.documentIdentity === (viewerDocument?.identity ?? null)
+            }
+            containerRef={annotationLayerRef}
+            rootRef={rootRef}
+            scrollerRef={scrollBoxRef}
+            slot={annotationSlot}
+            onView={setReview}
           />
         </Suspense>
       ) : null}

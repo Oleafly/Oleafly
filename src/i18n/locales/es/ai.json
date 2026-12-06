@@ -1096,7 +1096,8 @@
     "changeSkippedEdited": "Ese cambio se editó después de este turno, así que Oleafly no lo tocó.",
     "skippedFailed": "No se pudieron escribir algunos archivos.",
     "undoFailed": "No se pudieron deshacer los cambios. Guarda tu trabajo e inténtalo de nuevo.",
-    "redoFailed": "No se pudieron rehacer los cambios. Guarda tu trabajo e inténtalo de nuevo."
+    "redoFailed": "No se pudieron rehacer los cambios. Guarda tu trabajo e inténtalo de nuevo.",
+    "reviewOnPdf": "Revisar en el PDF"
   },
   "presets": {
     "literatureSweep": "Rastreo bibliográfico",

@@ -301,7 +301,8 @@
       },
       "startsAt": "Inizia il {{time}}",
       "olderActivity": "L'attività precedente di questa esecuzione non è mostrata.",
-      "tooLargeToDiff": "Questo file è troppo grande per essere confrontato qui, quindi ne vengono mostrate solo le dimensioni."
+      "tooLargeToDiff": "Questo file è troppo grande per essere confrontato qui, quindi ne vengono mostrate solo le dimensioni.",
+      "reviewOnPdf": "Rivedi nel PDF"
     },
     "confirm": {
       "stopTitle": "Fermare questa attività?",

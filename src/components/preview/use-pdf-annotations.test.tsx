@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import "@/i18n";
+import { loadNamespace } from "@/i18n";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PdfMark, PdfTextRun, PdfTextSelectionInfo } from "@oleafly/preview";
 import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
 import type { PdfViewerHandle } from "@/components/pdf/PdfViewer";
+import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { useCommentsRail } from "@/components/collab/comments-rail";
 import { useFilesStore } from "@/store/files";
@@ -31,7 +32,11 @@ const mocks = vi.hoisted(() => ({
   logWarning: vi.fn(async () => undefined),
   logError: vi.fn(async () => undefined),
   toastInfo: vi.fn(),
+  toastSuccess: vi.fn(),
   notifyError: vi.fn(),
+  reviewWithAi: vi.fn(),
+  pickSavePath: vi.fn(),
+  exportAnnotatedPdf: vi.fn(),
 }));
 
 vi.mock("@/lib/tauri", async (importOriginal) => ({
@@ -65,8 +70,18 @@ vi.mock("@/lib/log", async (importOriginal) => ({
 }));
 vi.mock("@/lib/toast", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/toast")>();
-  return { ...original, toast: { ...original.toast, info: mocks.toastInfo }, notifyError: mocks.notifyError };
+  return {
+    ...original,
+    toast: { ...original.toast, info: mocks.toastInfo, success: mocks.toastSuccess },
+    notifyError: mocks.notifyError,
+  };
 });
+vi.mock("@/features/pdf-review/ai-review", () => ({ reviewWithAi: mocks.reviewWithAi }));
+vi.mock("@/lib/native-file-dialog", () => ({ pickSavePath: mocks.pickSavePath }));
+vi.mock("@/features/pdf-review/export", () => ({
+  exportAnnotatedPdf: mocks.exportAnnotatedPdf,
+  exportFileName: () => "paper-annotated.pdf",
+}));
 
 const PLACING = { timeout: 5_000 };
 const strings = enAnnotations;
@@ -111,14 +126,15 @@ function Harness({
   ready = true,
   annotate = true,
   comment = false,
-}: Readonly<{ build?: string; ready?: boolean; annotate?: boolean; comment?: boolean }>) {
+  checkpoint = null,
+}: Readonly<{ build?: string; ready?: boolean; annotate?: boolean; comment?: boolean; checkpoint?: CompileSuccessCheckpoint | null }>) {
   const annotations = usePdfAnnotations({
     projectId: "project",
     annotate,
     comment,
     build,
     documentReady: ready,
-    checkpoint: null,
+    checkpoint,
     syncAvailable: true,
     pdfRef: { current: { gotoPage: vi.fn() } as unknown as PdfViewerHandle },
     containerRef: { current: document.body },
@@ -138,6 +154,16 @@ async function mount(items: PdfAnnotation[] = []) {
 function select() {
   act(() => latest?.viewerProps.onSelectText?.(selection));
 }
+
+beforeAll(async () => {
+  await Promise.all([
+    import("./PdfAnnotationComposer"),
+    import("./PdfAnnotationsPanel"),
+    import("@oleafly/preview/pdfMarks"),
+    import("@oleafly/preview/pdfQuote"),
+    loadNamespace("annotations"),
+  ]);
+}, 120_000);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -170,7 +196,7 @@ describe("usePdfAnnotations", () => {
     await mount();
     select();
     mocks.add.mockResolvedValue(note({ source: null }));
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
     await userEvent.type(screen.getByRole("textbox"), "Cite it");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     expect(mocks.add).toHaveBeenCalledWith("project", {
@@ -203,7 +229,7 @@ describe("usePdfAnnotations", () => {
         clientRect: { left: 75, top: 125, width: 200, height: 20 },
       }),
     );
-    await userEvent.type(await screen.findByRole("textbox"), "What is this?");
+    await userEvent.type(await screen.findByRole("textbox", {}, PLACING), "What is this?");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     await waitFor(() =>
       expect(mocks.add).toHaveBeenCalledWith(
@@ -226,7 +252,7 @@ describe("usePdfAnnotations", () => {
     await mount();
     select();
     mocks.add.mockResolvedValue(note({ kind: "delete", comment: "" }));
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.delete }));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.delete }, PLACING));
     expect(mocks.add).toHaveBeenCalledWith("project", expect.objectContaining({ kind: "delete", comment: "" }));
   });
 
@@ -298,7 +324,7 @@ describe("usePdfAnnotations", () => {
   it("keeps a comment you are writing when a new PDF arrives", async () => {
     const view = await mount();
     select();
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
     await userEvent.type(screen.getByRole("textbox"), "Half a thought");
     view.rerender(<Harness build="build-2" />);
     expect(screen.getByRole("textbox")).toHaveValue("Half a thought");
@@ -308,7 +334,7 @@ describe("usePdfAnnotations", () => {
     await mount();
     select();
     mocks.add.mockRejectedValue(new Error("disk full"));
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
     await userEvent.type(screen.getByRole("textbox"), "Cite it");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     await waitFor(() => expect(screen.getAllByText(/disk full/).length).toBeGreaterThan(0));
@@ -323,6 +349,77 @@ describe("usePdfAnnotations", () => {
       autoSend: false,
       context: [{ id: "pdfAnnotation:n1", kind: "pdfAnnotation", refId: "n1", label: "1 · main.tex:4" }],
     });
+  });
+});
+
+describe("AI review and export from the annotations list", () => {
+  const checkpoint = { mainDocument: "main.tex" } as CompileSuccessCheckpoint;
+
+  async function openPanel(items: PdfAnnotation[], withCheckpoint = false) {
+    mocks.list.mockResolvedValue({ items, readOnly: false, setAside: false });
+    render(<Harness checkpoint={withCheckpoint ? checkpoint : null} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+  }
+
+  it("adds the AI review's findings and says how many it added and left out", async () => {
+    mocks.reviewWithAi.mockResolvedValueOnce({ added: 2, dropped: 1 }).mockResolvedValueOnce({ added: 0, dropped: 0 });
+    await openPanel([note()]);
+    const button = await screen.findByRole("button", { name: strings.panel.aiReview });
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith(
+        "Added 2 findings. 1 finding didn't match the source, so it was left out.",
+      ),
+    );
+    expect(mocks.reviewWithAi).toHaveBeenCalledWith("project");
+    await userEvent.click(button);
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.panel.aiNone));
+  });
+
+  it("asks for an AI provider first and reports a review that fails", async () => {
+    await openPanel([note()]);
+    const button = await screen.findByRole("button", { name: strings.panel.aiReview });
+    mocks.ensureAiProviderOrOpenSettings.mockResolvedValueOnce(false);
+    await userEvent.click(button);
+    expect(mocks.reviewWithAi).not.toHaveBeenCalled();
+    const error = new Error("rate limited");
+    mocks.reviewWithAi.mockRejectedValueOnce(error);
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(mocks.notifyError).toHaveBeenCalledWith("review the document with AI", error, strings.panel.aiFailed),
+    );
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
+  it("exports the shown PDF with its notes to the file the user picks", async () => {
+    const items = [note()];
+    await openPanel(items, true);
+    const button = await screen.findByRole("button", { name: strings.panel.export });
+    mocks.pickSavePath.mockResolvedValueOnce(null).mockResolvedValueOnce("/papers/paper-annotated.pdf");
+    await userEvent.click(button);
+    await waitFor(() => expect(mocks.pickSavePath).toHaveBeenCalledTimes(1));
+    expect(mocks.exportAnnotatedPdf).not.toHaveBeenCalled();
+    await userEvent.click(button);
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith(strings.panel.exported));
+    expect(mocks.pickSavePath).toHaveBeenLastCalledWith({
+      defaultPath: "paper-annotated.pdf",
+      filters: [{ name: "PDF", extensions: ["pdf"] }],
+    });
+    expect(mocks.exportAnnotatedPdf).toHaveBeenCalledWith("project", "main.tex", "/papers/paper-annotated.pdf", items, "build-1");
+    const error = new Error("disk full");
+    mocks.pickSavePath.mockResolvedValueOnce("/papers/again.pdf");
+    mocks.exportAnnotatedPdf.mockRejectedValueOnce(error);
+    await userEvent.click(button);
+    await waitFor(() =>
+      expect(mocks.notifyError).toHaveBeenCalledWith("export the PDF with annotations", error, strings.panel.exportFailed),
+    );
+  });
+
+  it("does nothing on export before a PDF has compiled", async () => {
+    await openPanel([note()]);
+    await userEvent.click(await screen.findByRole("button", { name: strings.panel.export }));
+    expect(mocks.pickSavePath).not.toHaveBeenCalled();
   });
 });
 
@@ -365,7 +462,7 @@ describe("commenting for coauthors from a PDF selection", () => {
   it("offers both while annotations are on, and no coauthor comment when comments aren't open", async () => {
     await mount();
     select();
-    expect(await screen.findByRole("button", { name: strings.composer.action.comment })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: coauthors })).toBeNull();
     cleanup();
     await mountOnly({ annotate: true, comment: true });

@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Deze wijziging is na deze beurt bewerkt, dus Oleafly heeft hem niet aangeraakt.",
     "skippedFailed": "Sommige bestanden konden niet worden geschreven.",
     "undoFailed": "Kon de wijzigingen niet ongedaan maken. Sla je werk op en probeer het opnieuw.",
-    "redoFailed": "Kon de wijzigingen niet opnieuw toepassen. Sla je werk op en probeer het opnieuw."
+    "redoFailed": "Kon de wijzigingen niet opnieuw toepassen. Sla je werk op en probeer het opnieuw.",
+    "reviewOnPdf": "Controleren in PDF"
   },
   "presets": {
     "literatureSweep": "Literatuurverkenning",

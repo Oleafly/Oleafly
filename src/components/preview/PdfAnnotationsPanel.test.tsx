@@ -230,6 +230,26 @@ describe("PdfAnnotationsPanel", () => {
     expect(screen.getByRole("alert").textContent).toBe(label(strings.panel.failed, { error: "disk full" }));
   });
 
+  it("runs an AI review and exports from the header, and holds the review while it runs", async () => {
+    const onAiReview = vi.fn();
+    const onExport = vi.fn();
+    renderPanel({ onAiReview, onExport });
+    expect(screen.queryByRole("button", { name: strings.panel.export })).toBeNull();
+    cleanup();
+    seed([note()]);
+    renderPanel({ onAiReview, onExport });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: strings.panel.aiReview }));
+    await user.click(screen.getByRole("button", { name: strings.panel.export }));
+    expect(onAiReview).toHaveBeenCalledOnce();
+    expect(onExport).toHaveBeenCalledOnce();
+    cleanup();
+    renderPanel({ onAiReview, onExport, aiReviewing: true });
+    const busy = screen.getByRole("button", { name: strings.panel.aiReview });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+  });
+
   it("asks before deleting all notes", async () => {
     seed([note(), note({ id: "b", number: 2 })]);
     mocks.remove.mockResolvedValue([]);

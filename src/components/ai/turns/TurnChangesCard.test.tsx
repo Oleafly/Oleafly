@@ -13,6 +13,8 @@ vi.mock("@/lib/agent-turns", async (original) => ({
   agentTurnRedoUnits: vi.fn(),
 }));
 vi.mock("@/components/editor/cm/theme", () => ({ editorTheme: () => [] }));
+const openPdfReview = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/features/pdf-review/open", () => ({ openPdfReview }));
 vi.mock("@/components/editor/diff/InlineDiffPreview", async (original) => {
   const actual = await original<typeof import("@/components/editor/diff/InlineDiffPreview")>();
   return {
@@ -517,9 +519,9 @@ describe("Changes inside a file", () => {
   const BEFORE = "alpha beta gamma delta\n";
   const AFTER = "ALPHA beta GAMMA DELTA\n";
   const UNITS: TurnUnit[] = [
-    { id: "u1", kind: "text", fromA: 0, toA: 5, fromB: 0, toB: 5, line: 1, state: "applied" },
-    { id: "u2", kind: "text", fromA: 11, toA: 16, fromB: 11, toB: 16, line: 1, state: "undone" },
-    { id: "u3", kind: "text", fromA: 17, toA: 22, fromB: 17, toB: 22, line: 1, state: "edited" },
+    { id: "u1", kind: "text", fromA: 0, toA: 5, fromB: 0, toB: 5, line: 1, beforeLines: [1, 1], afterLines: [1, 1], currentLines: [1, 1], state: "applied" },
+    { id: "u2", kind: "text", fromA: 11, toA: 16, fromB: 11, toB: 16, line: 1, beforeLines: [1, 1], afterLines: [1, 1], currentLines: [1, 1], state: "undone" },
+    { id: "u3", kind: "text", fromA: 17, toA: 22, fromB: 17, toB: 22, line: 1, beforeLines: [1, 1], afterLines: [1, 1], currentLines: null, state: "edited" },
   ];
   const withUnits = (overrides: Partial<TurnFilePreview> = {}) =>
     preview(0, "main.tex", { before: BEFORE, after: AFTER, units: UNITS, ...overrides });
@@ -564,7 +566,7 @@ describe("Changes inside a file", () => {
       withUnits({
         before: "alpha\r\nbeta gamma\r\n",
         after: "alpha\r\nbeta GAMMA\r\n",
-        units: [{ id: "u1", kind: "text", fromA: 12, toA: 17, fromB: 12, toB: 17, line: 2, state: "undone" }],
+        units: [{ id: "u1", kind: "text", fromA: 12, toA: 17, fromB: 12, toB: 17, line: 2, beforeLines: [2, 2], afterLines: [2, 2], currentLines: [2, 2], state: "undone" }],
       }),
     );
     render(<TurnChangesCard projectId="paper" changes={changes()} />);
@@ -668,6 +670,33 @@ describe("Changes inside a file", () => {
 
     fireEvent.click(within(card()).getByRole("button", { name: "Undo all" }));
     await waitFor(() => expect(agentTurnRevert).toHaveBeenCalledWith("paper", "snap-1", null, 7));
+  });
+});
+
+describe("Review on PDF", () => {
+  it("opens the turn's review on the compiled PDF while PDF review is on", () => {
+    useSettingsStore.setState({ pdfReview: true });
+    const conversation = { kind: "chat", chatId: "c1" } as const;
+    const turn = changes();
+    render(<TurnChangesCard projectId="paper" changes={turn} conversation={conversation} />);
+    const button = within(card()).getByRole("button", { name: "Review on PDF" });
+    fireEvent.click(button);
+    expect(openPdfReview).toHaveBeenCalledWith({ kind: "turn", projectId: "paper", snapshotId: "snap-1", files: turn.files, conversation });
+  });
+
+  it("leaves the button out while PDF review is off, when nothing typeset changed, or once the copy expired", async () => {
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    expect(within(card()).queryByRole("button", { name: "Review on PDF" })).toBeNull();
+    cleanup();
+    useSettingsStore.setState({ pdfReview: true });
+    render(<TurnChangesCard projectId="paper" changes={changes({ files: [file(0, "data.csv")] })} />);
+    expect(within(card()).queryByRole("button", { name: "Review on PDF" })).toBeNull();
+    cleanup();
+    useTurnReviewStore.getState().reset();
+    vi.mocked(agentTurnStatus).mockResolvedValue({ expired: true, files: [] });
+    render(<TurnChangesCard projectId="paper" changes={changes()} />);
+    expect(await within(card()).findByText("Undo is no longer available for this turn.")).toBeInTheDocument();
+    expect(within(card()).queryByRole("button", { name: "Review on PDF" })).toBeNull();
   });
 });
 

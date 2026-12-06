@@ -1118,7 +1118,8 @@
     "changeSkippedEdited": "Tato změna byla po tomto tahu upravena, proto ji Oleafly nechal beze změny.",
     "skippedFailed": "Některé soubory se nepodařilo zapsat.",
     "undoFailed": "Změny se nepodařilo vrátit zpět. Uložte svou práci a zkuste to znovu.",
-    "redoFailed": "Změny se nepodařilo znovu provést. Uložte svou práci a zkuste to znovu."
+    "redoFailed": "Změny se nepodařilo znovu provést. Uložte svou práci a zkuste to znovu.",
+    "reviewOnPdf": "Zkontrolovat v PDF"
   },
   "presets": {
     "literatureSweep": "Průzkum literatury",

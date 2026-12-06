@@ -1052,7 +1052,8 @@
     "changeSkippedEdited": "Thay đổi này đã được sửa sau lượt này, nên Oleafly không đụng tới.",
     "skippedFailed": "Không thể ghi một số tệp.",
     "undoFailed": "Không thể hoàn tác thay đổi. Hãy lưu việc đang làm và thử lại.",
-    "redoFailed": "Không thể làm lại thay đổi. Hãy lưu việc đang làm và thử lại."
+    "redoFailed": "Không thể làm lại thay đổi. Hãy lưu việc đang làm và thử lại.",
+    "reviewOnPdf": "Xem xét trên PDF"
   },
   "presets": {
     "literatureSweep": "Quét tài liệu",

@@ -98,6 +98,10 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
   that was edited after the turn is marked Edited and left alone, and the
   others still undo. A file with some changes undone shows Partly undone, and
   its Undo, or Undo all, puts back the rest.
+- With PDF review on, **Review on PDF** on the same line shows the turn's
+  changes on the compiled PDF. You can keep, undo or comment on each one
+  there, then send the assistant your feedback. See
+  [PDF preview](PDFPreview.md#review-changes-on-the-pdf-experimental).
 - Deletes remain separately visible and can require an explicit confirmation.
 - Tool results are scoped to the project and are not an authorization to read
   unrelated local files.

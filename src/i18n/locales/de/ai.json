@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Die Änderung wurde nach diesem Beitrag bearbeitet, daher hat Oleafly sie unverändert gelassen.",
     "skippedFailed": "Einige Dateien konnten nicht geschrieben werden.",
     "undoFailed": "Die Änderungen konnten nicht rückgängig gemacht werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
-    "redoFailed": "Die Änderungen konnten nicht wiederholt werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut."
+    "redoFailed": "Die Änderungen konnten nicht wiederholt werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
+    "reviewOnPdf": "Im PDF prüfen"
   },
   "presets": {
     "literatureSweep": "Literatursichtung",

@@ -300,7 +300,8 @@
       },
       "startsAt": "Alkaa {{time}}",
       "olderActivity": "Tämän ajon aiempia tapahtumia ei näytetä.",
-      "tooLargeToDiff": "Tiedosto on liian suuri vertailtavaksi tässä, joten vain sen koot näytetään."
+      "tooLargeToDiff": "Tiedosto on liian suuri vertailtavaksi tässä, joten vain sen koot näytetään.",
+      "reviewOnPdf": "Tarkista PDF:ssä"
     },
     "confirm": {
       "stopTitle": "Pysäytetäänkö tämä tehtävä?",

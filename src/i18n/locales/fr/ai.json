@@ -1096,7 +1096,8 @@
     "changeSkippedEdited": "Cette modification a été retouchée après ce tour, Oleafly n'y a donc pas touché.",
     "skippedFailed": "Certains fichiers n'ont pas pu être écrits.",
     "undoFailed": "Impossible d'annuler les modifications. Enregistrez votre travail et réessayez.",
-    "redoFailed": "Impossible de rétablir les modifications. Enregistrez votre travail et réessayez."
+    "redoFailed": "Impossible de rétablir les modifications. Enregistrez votre travail et réessayez.",
+    "reviewOnPdf": "Relire dans le PDF"
   },
   "presets": {
     "literatureSweep": "Exploration de la littérature",

@@ -72,6 +72,105 @@
     "addComment": "コメントを追加",
     "clear": "すべて削除",
     "clearConfirm": "このプロジェクトの注釈をすべて削除しますか？この操作は元に戻せません。",
-    "send": "アシスタントに送信 ({{n}})"
+    "send": "アシスタントに送信 ({{n}})",
+    "aiReview": "AI でレビュー",
+    "aiNone": "AI のレビューでは指摘事項は見つかりませんでした。",
+    "aiAdded_other": "{{count}} 件の指摘を追加しました。",
+    "aiDropped_other": "{{count}} 件の指摘はソースと一致しなかったため除外しました。",
+    "aiFailed": "AI のレビューを実行できませんでした。",
+    "export": "注釈付きで PDF を書き出す",
+    "exported": "注釈付きの PDF を書き出しました。",
+    "exportFailed": "PDF を書き出せませんでした。"
+  },
+  "export": {
+    "delete": "「{{quote}}」を削除。{{comment}}",
+    "replace": "「{{quote}}」を次に置換: {{comment}}",
+    "insert": "「{{quote}}」の後に挿入: {{comment}}"
+  },
+  "review": {
+    "title": "変更",
+    "titleCount": "変更 ({{n}})",
+    "toolbar": "変更 ({{n}})",
+    "hidePanel": "変更を隠す",
+    "end": "レビューを終了",
+    "phase": {
+      "loading": "変更を読み込んでいます…",
+      "compiling": "現在の版をコンパイルしています…",
+      "building": "変更前の版をコンパイルしています…",
+      "buildingAfter": "タスクの変更を含む版をコンパイルしています…",
+      "mapping": "PDF 上の変更を探しています…"
+    },
+    "failure": {
+      "error": "レビューを開けませんでした。",
+      "noChanges": "ソースファイルは変更されていないため、レビューするものはありません。",
+      "expired": "このやり取りは古すぎるためレビューできません。",
+      "afterFailed": "文書をコンパイルできなかったため、変更を PDF 上に表示できません。エラーを修正してから、もう一度レビューを開いてください。",
+      "taskFailed": "タスクによる版の文書をコンパイルできなかったため、変更を PDF 上に表示できません。"
+    },
+    "buildLog": "コンパイルのログ",
+    "beforeMissing": "変更前の版をコンパイルできなかったため、変更は単語ではなく行単位で示しています。",
+    "beforeMissingTask": "文書の現在の版を利用できないため、変更は単語ではなく行単位で示しています。",
+    "sourceOnly": "この種類の文書は PDF と対応付けられないため、変更はファイルごとに一覧表示しています。",
+    "empty": "レビューするものはありません。",
+    "groups": {
+      "page": "PDF 上",
+      "source": "PDF 以外",
+      "elsewhere": "ほかの箇所の変更"
+    },
+    "elsewhereRunning": "文書の残りを比較しています…",
+    "elsewhereNone": "ほかに変更はありません。",
+    "page": "{{page}} ページ",
+    "change": {
+      "noWordDifference": "単語は同じで書式のみ異なります",
+      "added": "新しいファイル",
+      "deleted": "削除されたファイル"
+    },
+    "state": {
+      "undone": "元に戻しました",
+      "edited": "このやり取りのあとに編集されました"
+    },
+    "decision": {
+      "keep": "残す",
+      "kept": "残しました",
+      "undo": "元に戻す",
+      "undone": "元に戻しました",
+      "comment": "コメント"
+    },
+    "action": {
+      "keep": "変更 {{number}} を残す",
+      "undo": "変更 {{number}} を元に戻す",
+      "comment": "変更 {{number}} にコメント"
+    },
+    "keys": {
+      "keep": "残す (A)",
+      "undo": "元に戻す (R)",
+      "comment": "コメント (C)",
+      "hint": "J と K で変更を移動します。A で残し、R で元に戻し、C でコメントし、N で次の未決定の変更へ移り、U で直前の判断を取り消します。"
+    },
+    "note": "注釈 {{number}}",
+    "decided": "{{total}} 件中 {{decided}} 件を決定",
+    "apply": "適用",
+    "applied": "残した変更を適用しました。",
+    "applyFailed": "変更を適用できませんでした。",
+    "feedback": "フィードバックを送信",
+    "feedbackChip": "PDF レビュー",
+    "feedbackPrompt": "変更についてのレビューです。",
+    "feedbackSent": "フィードバックを送信しました。",
+    "feedbackTaskSent": "フィードバックを送信しました。タスクが再び実行されています。",
+    "feedbackFailed": "フィードバックを送信できませんでした。",
+    "previous": "前の変更 (K)",
+    "next": "次の変更 (J)",
+    "position": "{{current}} / {{total}}",
+    "barLabel": "変更 {{number}}",
+    "showBefore": "変更前を表示",
+    "hideBefore": "変更前を隠す",
+    "beforeTitle": "変更前",
+    "beforeLabel": "変更 {{number}} の変更前",
+    "beforeUnavailable": "この箇所の以前の版は利用できません。",
+    "commentLabel": "変更 {{number}} へのコメント",
+    "commentPlaceholder": "ここで何を変えるべきですか？",
+    "editedSince": "この変更はこのやり取りのあとに編集されていたため、Oleafly はそのままにしました。",
+    "writeFailed": "ファイルを変更できませんでした。作業内容を保存してから、もう一度お試しください。",
+    "saveFailed": "判断を保存できませんでした。"
   }
 }

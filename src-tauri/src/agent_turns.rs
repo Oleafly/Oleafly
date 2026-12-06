@@ -5,7 +5,7 @@ mod walk;
 #[cfg(test)]
 mod tests;
 
-use oleafly_core::changes::{self, UnitKind, UnitState};
+use oleafly_core::changes::{self, UnitState};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -106,18 +106,7 @@ pub struct TurnStatus {
     pub files: Vec<TurnFileStatus>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TurnUnit {
-    pub id: String,
-    pub kind: UnitKind,
-    pub from_a: u32,
-    pub to_a: u32,
-    pub from_b: u32,
-    pub to_b: u32,
-    pub line: u32,
-    pub state: UnitState,
-}
+pub type TurnUnit = changes::ReviewUnit;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -633,7 +622,81 @@ fn take_before(
         store.remove_snapshot(&snapshot.id);
         return Err(TurnUnavailable::Timeout);
     }
+    if crate::pdf_review::enabled() {
+        let newest = snapshot
+            .before
+            .values()
+            .filter(|entry| !entry.build)
+            .try_fold(i64::MIN, |newest, entry| {
+                entry.mtime.map(|mtime| newest.max(mtime))
+            });
+        crate::pdf_review::pin_turn(project_id, &store.review_dir(&snapshot.id), newest);
+    }
     Ok(snapshot.id)
+}
+
+pub(crate) fn review_dir(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<std::path::PathBuf, String> {
+    if !valid_snapshot_id(snapshot_id) {
+        return Err(EXPIRED.into());
+    }
+    Ok(store::store_dir(project_id)?
+        .join(store::REVIEWS)
+        .join(snapshot_id))
+}
+
+pub(crate) fn before_overrides(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<BTreeMap<String, crate::pdf_review::Override>, String> {
+    use crate::pdf_review::Override;
+    if !valid_snapshot_id(snapshot_id) {
+        return Err(EXPIRED.into());
+    }
+    let root = crate::paths::project_dir(project_id)?;
+    let store = lock_store(project_id)?.ok_or(EXPIRED)?;
+    let record = finished_record(&store, snapshot_id).ok_or(EXPIRED)?;
+    let before_bytes = |change: &StoredChange| {
+        let side = change.before.as_ref()?;
+        store.read_blob(side.sha256.as_deref()?, side.size)
+    };
+    let mut overrides = BTreeMap::new();
+    for change in &record.changes {
+        if change.build {
+            continue;
+        }
+        let value = match change.change {
+            TurnChangeKind::Added => Some(Override::Remove),
+            TurnChangeKind::Deleted => before_bytes(change).map(Override::Bytes),
+            TurnChangeKind::Modified => match turn_texts(&store, change) {
+                Some(texts) => Some(Override::Text(
+                    match current_file(&root, change).map(|(_, text)| text) {
+                        Some(current) => {
+                            let split = changes::split(&change.path, &texts.before, &texts.after);
+                            let every: Vec<usize> = (0..split.units.len()).collect();
+                            changes::rewrite(
+                                &texts.before,
+                                &texts.after,
+                                &split.units,
+                                &current,
+                                &every,
+                                UnitState::Undone,
+                            )
+                            .text
+                        }
+                        None => texts.before,
+                    },
+                )),
+                None => before_bytes(change).map(Override::Bytes),
+            },
+        };
+        if let Some(value) = value {
+            overrides.insert(change.path.clone(), value);
+        }
+    }
+    Ok(overrides)
 }
 
 fn keep_file(
@@ -1372,57 +1435,6 @@ fn partly_undone(root: &Path, change: &StoredChange, texts: &TurnTexts) -> bool 
     })
 }
 
-fn utf16_offsets(text: &str, offsets: &[usize]) -> Vec<u32> {
-    let mut out = Vec::with_capacity(offsets.len());
-    let (mut at, mut count) = (0, 0_usize);
-    for &offset in offsets {
-        count += text[at..offset].encode_utf16().count();
-        at = offset;
-        out.push(u32::try_from(count).unwrap_or(u32::MAX));
-    }
-    out
-}
-
-fn turn_units(
-    path: &str,
-    before: &str,
-    after: &str,
-    current: Option<&str>,
-) -> (Vec<TurnUnit>, bool) {
-    let split = changes::split(path, before, after);
-    let located = current.map(|current| changes::locate(before, after, &split.units, current));
-    let mixed = located.as_ref().is_some_and(changes::Located::mixed);
-    let bounds = |side: fn(&changes::Unit) -> &std::ops::Range<usize>| -> Vec<usize> {
-        split
-            .units
-            .iter()
-            .flat_map(|unit| [side(unit).start, side(unit).end])
-            .collect()
-    };
-    let lines = changes::LineIndex::new(after);
-    let before = utf16_offsets(before, &bounds(|unit| &unit.before));
-    let after = utf16_offsets(after, &bounds(|unit| &unit.after));
-    let units = split
-        .units
-        .iter()
-        .enumerate()
-        .map(|(position, unit)| TurnUnit {
-            id: unit.id.clone(),
-            kind: unit.kind,
-            from_a: before[2 * position],
-            to_a: before[2 * position + 1],
-            from_b: after[2 * position],
-            to_b: after[2 * position + 1],
-            line: lines.line(unit.after.start),
-            state: located
-                .as_ref()
-                .and_then(|located| located.placements.get(position))
-                .map_or(UnitState::Edited, |placement| placement.state),
-        })
-        .collect();
-    (units, mixed)
-}
-
 fn preview_text(bytes: Option<Vec<u8>>) -> Result<Option<String>, ()> {
     match bytes {
         None => Ok(None),
@@ -1505,7 +1517,8 @@ pub(crate) fn preview(
         (change.change, &preview.before, &preview.after)
     {
         let current = current_file(&root, &change).map(|(_, text)| text);
-        let (units, mixed) = turn_units(&change.path, before, after, current.as_deref());
+        let changes::ReviewUnits { units, mixed } =
+            changes::review_units(&change.path, before, after, current.as_deref());
         preview.units = units;
         if mixed && preview.state == TurnFileState::Edited {
             preview.state = TurnFileState::Partial;

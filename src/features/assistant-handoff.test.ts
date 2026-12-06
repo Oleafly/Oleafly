@@ -58,7 +58,7 @@ describe("assistant handoff", () => {
 
     expect(useAgentHandoffStore.getState()).toMatchObject({ pendingPrompt: "", autoSend: false, pendingContext: context });
     expect(useSettingsStore.getState().assistantOpen).toBe(true);
-    expect(useAgentHandoffStore.getState().consume()).toEqual({ prompt: "", autoSend: false, images: [], context });
+    expect(useAgentHandoffStore.getState().consume()).toEqual({ prompt: "", autoSend: false, images: [], context, chatId: null });
     expect(useAgentHandoffStore.getState()).toMatchObject({ pendingPrompt: null, pendingContext: [] });
     expect(useAgentHandoffStore.getState().consume()).toBeNull();
   });

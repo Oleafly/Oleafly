@@ -15,6 +15,7 @@ export interface PdfTextRun {
   width: number;
   height: number;
   hasEOL?: boolean;
+  fontFamily?: string;
 }
 
 export interface PdfPageGeometry {
@@ -93,6 +94,16 @@ export function clearPdfView() {
 
 export function pdfPageText(pageNo: number): Promise<PdfTextRun[] | null> {
   return pageText?.(pageNo) ?? Promise.resolve(null);
+}
+
+export function pdfPageCount(): number {
+  return pages.length;
+}
+
+export function pdfPageBox(pageNo: number): { width: number; height: number } | null {
+  const box = pageGeometry?.(pageNo)?.viewBox;
+  if (!box || box.length < 4) return null;
+  return { width: Math.abs(box[2] - box[0]), height: Math.abs(box[3] - box[1]) };
 }
 
 /**

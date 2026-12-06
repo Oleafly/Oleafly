@@ -301,7 +301,8 @@
       },
       "startsAt": "Commence le {{time}}",
       "olderActivity": "L'activité antérieure de cette exécution n'est pas affichée.",
-      "tooLargeToDiff": "Ce fichier est trop volumineux pour être comparé ici, seules ses tailles sont donc affichées."
+      "tooLargeToDiff": "Ce fichier est trop volumineux pour être comparé ici, seules ses tailles sont donc affichées.",
+      "reviewOnPdf": "Relire dans le PDF"
     },
     "confirm": {
       "stopTitle": "Arrêter cette tâche ?",

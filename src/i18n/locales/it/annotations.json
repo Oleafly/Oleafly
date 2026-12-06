@@ -72,6 +72,109 @@
     "addComment": "Aggiungi un commento",
     "clear": "Elimina tutte",
     "clearConfirm": "Eliminare tutte le annotazioni di questo progetto? L'operazione non si può annullare.",
-    "send": "Invia all'assistente ({{n}})"
+    "send": "Invia all'assistente ({{n}})",
+    "aiReview": "Rivedi con l'IA",
+    "aiNone": "La revisione con l'IA non ha trovato nulla da segnalare.",
+    "aiAdded_one": "Aggiunta {{count}} osservazione.",
+    "aiAdded_many": "Aggiunte {{count}} osservazioni.",
+    "aiAdded_other": "Aggiunte {{count}} osservazioni.",
+    "aiDropped_one": "{{count}} osservazione non corrispondeva al sorgente ed è stata esclusa.",
+    "aiDropped_many": "{{count}} osservazioni non corrispondevano al sorgente e sono state escluse.",
+    "aiDropped_other": "{{count}} osservazioni non corrispondevano al sorgente e sono state escluse.",
+    "aiFailed": "Non è stato possibile eseguire la revisione con l'IA.",
+    "export": "Esporta il PDF con le annotazioni",
+    "exported": "PDF con annotazioni esportato.",
+    "exportFailed": "Non è stato possibile esportare il PDF."
+  },
+  "export": {
+    "delete": "Elimina “{{quote}}”. {{comment}}",
+    "replace": "Sostituisci “{{quote}}” con: {{comment}}",
+    "insert": "Dopo “{{quote}}”, inserisci: {{comment}}"
+  },
+  "review": {
+    "title": "Modifiche",
+    "titleCount": "Modifiche ({{n}})",
+    "toolbar": "Modifiche ({{n}})",
+    "hidePanel": "Nascondi le modifiche",
+    "end": "Termina la revisione",
+    "phase": {
+      "loading": "Caricamento delle modifiche…",
+      "compiling": "Compilazione della versione attuale…",
+      "building": "Compilazione della versione precedente alle modifiche…",
+      "buildingAfter": "Compilazione della versione con le modifiche dell'attività…",
+      "mapping": "Ricerca delle modifiche nel PDF…"
+    },
+    "failure": {
+      "error": "Non è stato possibile aprire la revisione.",
+      "noChanges": "Nessun file sorgente è cambiato, quindi non c'è nulla da rivedere.",
+      "expired": "Questo turno è troppo vecchio per essere rivisto.",
+      "afterFailed": "Non è stato possibile compilare il documento, quindi le modifiche non possono essere mostrate nel PDF. Correggi gli errori e riapri la revisione.",
+      "taskFailed": "Non è stato possibile compilare la versione del documento prodotta dall'attività, quindi le sue modifiche non possono essere mostrate nel PDF."
+    },
+    "buildLog": "Log di compilazione",
+    "beforeMissing": "Non è stato possibile compilare la versione precedente alle modifiche, quindi le modifiche sono segnate per righe intere, non per parole.",
+    "beforeMissingTask": "La versione attuale del documento non è disponibile, quindi le modifiche sono segnate per righe intere, non per parole.",
+    "sourceOnly": "Questo tipo di documento non può essere collegato al PDF, quindi le modifiche sono elencate per file.",
+    "empty": "Niente da rivedere.",
+    "groups": {
+      "page": "Nel PDF",
+      "source": "Fuori dal PDF",
+      "elsewhere": "Cambiato anche altrove"
+    },
+    "elsewhereRunning": "Confronto del resto del documento…",
+    "elsewhereNone": "Nient'altro è cambiato.",
+    "page": "p. {{page}}",
+    "change": {
+      "noWordDifference": "Stesse parole, formattazione diversa",
+      "added": "Nuovo file",
+      "deleted": "File eliminato"
+    },
+    "state": {
+      "undone": "Annullata",
+      "edited": "Modificata dopo questo turno"
+    },
+    "decision": {
+      "keep": "Mantieni",
+      "kept": "Mantenuta",
+      "undo": "Annulla",
+      "undone": "Annullata",
+      "comment": "Commenta"
+    },
+    "action": {
+      "keep": "Mantieni la modifica {{number}}",
+      "undo": "Annulla la modifica {{number}}",
+      "comment": "Commenta la modifica {{number}}"
+    },
+    "keys": {
+      "keep": "Mantieni (A)",
+      "undo": "Annulla (R)",
+      "comment": "Commenta (C)",
+      "hint": "J e K passano da una modifica all'altra. A mantiene, R annulla, C commenta, N va alla prossima modifica da decidere, U ritira la tua ultima decisione."
+    },
+    "note": "Annotazione {{number}}",
+    "decided": "{{decided}} di {{total}} decise",
+    "apply": "Applica",
+    "applied": "Le modifiche mantenute sono state applicate.",
+    "applyFailed": "Non è stato possibile applicare le modifiche.",
+    "feedback": "Invia un riscontro",
+    "feedbackChip": "Revisione del PDF",
+    "feedbackPrompt": "Ecco la mia revisione delle modifiche.",
+    "feedbackSent": "Riscontro inviato.",
+    "feedbackTaskSent": "Riscontro inviato. L'attività è di nuovo in esecuzione.",
+    "feedbackFailed": "Non è stato possibile inviare il riscontro.",
+    "previous": "Modifica precedente (K)",
+    "next": "Modifica successiva (J)",
+    "position": "{{current}} di {{total}}",
+    "barLabel": "Modifica {{number}}",
+    "showBefore": "Mostra prima",
+    "hideBefore": "Nascondi prima",
+    "beforeTitle": "Prima",
+    "beforeLabel": "Modifica {{number}}, prima",
+    "beforeUnavailable": "La versione precedente di questo passaggio non è disponibile.",
+    "commentLabel": "Commento sulla modifica {{number}}",
+    "commentPlaceholder": "Cosa dovrebbe cambiare qui?",
+    "editedSince": "Quella modifica è stata ritoccata dopo questo turno, quindi Oleafly l'ha lasciata com'era.",
+    "writeFailed": "Non è stato possibile modificare il file. Salva il tuo lavoro e riprova.",
+    "saveFailed": "Non è stato possibile salvare la decisione."
   }
 }

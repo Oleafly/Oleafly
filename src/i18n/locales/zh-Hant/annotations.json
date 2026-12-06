@@ -72,6 +72,105 @@
     "addComment": "新增意見",
     "clear": "全部刪除",
     "clearConfirm": "要刪除這個專案中的所有註解嗎？此動作無法復原。",
-    "send": "傳送給助理（{{n}}）"
+    "send": "傳送給助理（{{n}}）",
+    "aiReview": "用 AI 審閱",
+    "aiNone": "AI 審閱沒有發現需要指出的問題。",
+    "aiAdded_other": "已新增 {{count}} 則意見。",
+    "aiDropped_other": "{{count}} 則意見與原始檔對不上，已略過。",
+    "aiFailed": "AI 審閱無法執行。",
+    "export": "匯出含註解的 PDF",
+    "exported": "已匯出含註解的 PDF。",
+    "exportFailed": "無法匯出 PDF。"
+  },
+  "export": {
+    "delete": "刪除「{{quote}}」。{{comment}}",
+    "replace": "將「{{quote}}」取代為：{{comment}}",
+    "insert": "在「{{quote}}」之後插入：{{comment}}"
+  },
+  "review": {
+    "title": "變更",
+    "titleCount": "變更（{{n}}）",
+    "toolbar": "變更（{{n}}）",
+    "hidePanel": "隱藏變更",
+    "end": "結束審閱",
+    "phase": {
+      "loading": "正在載入變更…",
+      "compiling": "正在編譯目前的版本…",
+      "building": "正在編譯變更前的版本…",
+      "buildingAfter": "正在編譯包含任務變更的版本…",
+      "mapping": "正在 PDF 中尋找變更…"
+    },
+    "failure": {
+      "error": "無法開啟審閱。",
+      "noChanges": "沒有原始檔發生變更，因此沒有需要審閱的內容。",
+      "expired": "這一輪太久了，無法審閱。",
+      "afterFailed": "文件無法編譯，因此無法在 PDF 中顯示這些變更。請修正錯誤後重新開啟審閱。",
+      "taskFailed": "任務產生的文件版本無法編譯，因此無法在 PDF 中顯示其變更。"
+    },
+    "buildLog": "編譯記錄",
+    "beforeMissing": "變更前的版本無法編譯，因此變更以整行標示，而不是以單字標示。",
+    "beforeMissingTask": "文件目前的版本無法使用，因此變更以整行標示，而不是以單字標示。",
+    "sourceOnly": "這種文件類型無法與 PDF 對應，因此變更依檔案列出。",
+    "empty": "沒有需要審閱的內容。",
+    "groups": {
+      "page": "在 PDF 中",
+      "source": "不在 PDF 中",
+      "elsewhere": "其他位置也有變更"
+    },
+    "elsewhereRunning": "正在比較文件的其餘部分…",
+    "elsewhereNone": "沒有其他變更。",
+    "page": "第 {{page}} 頁",
+    "change": {
+      "noWordDifference": "文字相同，格式不同",
+      "added": "新檔案",
+      "deleted": "已刪除的檔案"
+    },
+    "state": {
+      "undone": "已復原",
+      "edited": "這一輪之後被編輯過"
+    },
+    "decision": {
+      "keep": "保留",
+      "kept": "已保留",
+      "undo": "復原",
+      "undone": "已復原",
+      "comment": "留言"
+    },
+    "action": {
+      "keep": "保留變更 {{number}}",
+      "undo": "復原變更 {{number}}",
+      "comment": "對變更 {{number}} 留言"
+    },
+    "keys": {
+      "keep": "保留 (A)",
+      "undo": "復原 (R)",
+      "comment": "留言 (C)",
+      "hint": "J 和 K 在變更之間切換。A 保留，R 復原，C 留言，N 跳到下一處尚未決定的變更，U 收回你上一個決定。"
+    },
+    "note": "註解 {{number}}",
+    "decided": "已決定 {{decided}}/{{total}}",
+    "apply": "套用",
+    "applied": "已套用你保留的變更。",
+    "applyFailed": "無法套用這些變更。",
+    "feedback": "傳送意見",
+    "feedbackChip": "PDF 審閱",
+    "feedbackPrompt": "這是我對這些變更的審閱。",
+    "feedbackSent": "意見已傳送。",
+    "feedbackTaskSent": "意見已傳送，任務已重新執行。",
+    "feedbackFailed": "無法傳送意見。",
+    "previous": "上一處變更 (K)",
+    "next": "下一處變更 (J)",
+    "position": "{{current}}/{{total}}",
+    "barLabel": "變更 {{number}}",
+    "showBefore": "顯示變更前",
+    "hideBefore": "隱藏變更前",
+    "beforeTitle": "變更前",
+    "beforeLabel": "變更 {{number}} 的變更前",
+    "beforeUnavailable": "這段文字的較早版本無法使用。",
+    "commentLabel": "對變更 {{number}} 的留言",
+    "commentPlaceholder": "這裡應該怎麼改？",
+    "editedSince": "這處變更在這一輪之後被編輯過，因此 Oleafly 沒有更動它。",
+    "writeFailed": "無法變更檔案。請儲存你的工作，然後再試一次。",
+    "saveFailed": "無法儲存這個決定。"
   }
 }

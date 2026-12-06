@@ -1096,7 +1096,8 @@
     "changeSkippedEdited": "Essa alteração foi editada depois deste turno, então o Oleafly não mexeu nela.",
     "skippedFailed": "Não foi possível gravar alguns arquivos.",
     "undoFailed": "Não foi possível desfazer as alterações. Salve seu trabalho e tente de novo.",
-    "redoFailed": "Não foi possível refazer as alterações. Salve seu trabalho e tente de novo."
+    "redoFailed": "Não foi possível refazer as alterações. Salve seu trabalho e tente de novo.",
+    "reviewOnPdf": "Revisar no PDF"
   },
   "presets": {
     "literatureSweep": "Varredura da literatura",

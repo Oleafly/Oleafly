@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Ändringen redigerades efter den här turen, så Oleafly lät den vara.",
     "skippedFailed": "Vissa filer kunde inte skrivas.",
     "undoFailed": "Det gick inte att ångra ändringarna. Spara ditt arbete och försök igen.",
-    "redoFailed": "Det gick inte att göra om ändringarna. Spara ditt arbete och försök igen."
+    "redoFailed": "Det gick inte att göra om ändringarna. Spara ditt arbete och försök igen.",
+    "reviewOnPdf": "Granska i PDF"
   },
   "presets": {
     "literatureSweep": "Litteratursökning",

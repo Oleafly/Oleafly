@@ -72,6 +72,107 @@
     "addComment": "Legg til en kommentar",
     "clear": "Slett alle",
     "clearConfirm": "Vil du slette alle kommentarene i dette prosjektet? Dette kan ikke angres.",
-    "send": "Send til assistenten ({{n}})"
+    "send": "Send til assistenten ({{n}})",
+    "aiReview": "Gå gjennom med KI",
+    "aiNone": "KI-gjennomgangen fant ingenting å påpeke.",
+    "aiAdded_one": "La til {{count}} funn.",
+    "aiAdded_other": "La til {{count}} funn.",
+    "aiDropped_one": "{{count}} funn passet ikke med kilden, så det ble utelatt.",
+    "aiDropped_other": "{{count}} funn passet ikke med kilden, så de ble utelatt.",
+    "aiFailed": "KI-gjennomgangen kunne ikke kjøres.",
+    "export": "Eksporter PDF-en med kommentarer",
+    "exported": "PDF-en med kommentarer ble eksportert.",
+    "exportFailed": "PDF-en kunne ikke eksporteres."
+  },
+  "export": {
+    "delete": "Slett «{{quote}}». {{comment}}",
+    "replace": "Erstatt «{{quote}}» med: {{comment}}",
+    "insert": "Sett inn etter «{{quote}}»: {{comment}}"
+  },
+  "review": {
+    "title": "Endringer",
+    "titleCount": "Endringer ({{n}})",
+    "toolbar": "Endringer ({{n}})",
+    "hidePanel": "Skjul endringene",
+    "end": "Avslutt gjennomgangen",
+    "phase": {
+      "loading": "Laster inn endringene…",
+      "compiling": "Kompilerer gjeldende versjon…",
+      "building": "Kompilerer versjonen fra før endringene…",
+      "buildingAfter": "Kompilerer versjonen med oppgavens endringer…",
+      "mapping": "Finner endringene i PDF-en…"
+    },
+    "failure": {
+      "error": "Gjennomgangen kunne ikke åpnes.",
+      "noChanges": "Ingen kildefiler ble endret, så det er ingenting å gå gjennom.",
+      "expired": "Dette innlegget er for gammelt til å gås gjennom.",
+      "afterFailed": "Dokumentet kunne ikke kompileres, så endringene kan ikke vises i PDF-en. Rett feilene og åpne gjennomgangen igjen.",
+      "taskFailed": "Oppgavens versjon av dokumentet kunne ikke kompileres, så endringene kan ikke vises i PDF-en."
+    },
+    "buildLog": "Kompileringslogg",
+    "beforeMissing": "Versjonen fra før endringene kunne ikke kompileres, så endringer markeres med hele linjer, ikke enkeltord.",
+    "beforeMissingTask": "Gjeldende versjon av dokumentet er ikke tilgjengelig, så endringer markeres med hele linjer, ikke enkeltord.",
+    "sourceOnly": "Denne dokumenttypen kan ikke kobles til PDF-en, så endringene vises per fil.",
+    "empty": "Ingenting å gå gjennom.",
+    "groups": {
+      "page": "I PDF-en",
+      "source": "Ikke i PDF-en",
+      "elsewhere": "Også endret andre steder"
+    },
+    "elsewhereRunning": "Sammenligner resten av dokumentet…",
+    "elsewhereNone": "Ingenting annet ble endret.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Samme ord, annen formatering",
+      "added": "Ny fil",
+      "deleted": "Slettet fil"
+    },
+    "state": {
+      "undone": "Angret",
+      "edited": "Redigert etter dette innlegget"
+    },
+    "decision": {
+      "keep": "Behold",
+      "kept": "Beholdt",
+      "undo": "Angre",
+      "undone": "Angret",
+      "comment": "Kommenter"
+    },
+    "action": {
+      "keep": "Behold endring {{number}}",
+      "undo": "Angre endring {{number}}",
+      "comment": "Kommenter endring {{number}}"
+    },
+    "keys": {
+      "keep": "Behold (A)",
+      "undo": "Angre (R)",
+      "comment": "Kommenter (C)",
+      "hint": "J og K flytter mellom endringene. A beholder, R angrer, C kommenterer, N går til neste endring du ikke har bestemt deg for, U trekker tilbake den siste avgjørelsen din."
+    },
+    "note": "Kommentar {{number}}",
+    "decided": "{{decided}} av {{total}} avgjort",
+    "apply": "Bruk",
+    "applied": "Endringene du beholdt, ble tatt i bruk.",
+    "applyFailed": "Endringene kunne ikke tas i bruk.",
+    "feedback": "Send tilbakemelding",
+    "feedbackChip": "PDF-gjennomgang",
+    "feedbackPrompt": "Her er gjennomgangen min av endringene.",
+    "feedbackSent": "Tilbakemeldingen er sendt.",
+    "feedbackTaskSent": "Tilbakemeldingen er sendt. Oppgaven kjører igjen.",
+    "feedbackFailed": "Tilbakemeldingen kunne ikke sendes.",
+    "previous": "Forrige endring (K)",
+    "next": "Neste endring (J)",
+    "position": "{{current}} av {{total}}",
+    "barLabel": "Endring {{number}}",
+    "showBefore": "Vis før",
+    "hideBefore": "Skjul før",
+    "beforeTitle": "Før",
+    "beforeLabel": "Endring {{number}} før",
+    "beforeUnavailable": "Den tidligere versjonen av dette avsnittet er ikke tilgjengelig.",
+    "commentLabel": "Kommentar til endring {{number}}",
+    "commentPlaceholder": "Hva bør endres her?",
+    "editedSince": "Endringen ble redigert etter dette innlegget, så Oleafly lot den være.",
+    "writeFailed": "Filen kunne ikke endres. Lagre arbeidet ditt og prøv igjen.",
+    "saveFailed": "Avgjørelsen kunne ikke lagres."
   }
 }

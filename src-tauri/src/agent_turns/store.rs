@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 const STORE_DIR: &str = "agent-turns";
 const BLOBS: &str = "blobs";
 const SNAPSHOTS: &str = "snapshots";
+pub(super) const REVIEWS: &str = "review";
 const INDEX: &str = "index.json";
 const LOCK: &str = "lock";
 const TEMP_PREFIX: &str = ".tmp-";
@@ -387,6 +388,13 @@ impl Store {
 
     pub(super) fn remove_snapshot(&self, id: &str) {
         let _ = std::fs::remove_file(self.snapshot_path(id));
+        if super::valid_snapshot_id(id) {
+            crate::pdf_review::remove_review(&self.review_dir(id));
+        }
+    }
+
+    pub(super) fn review_dir(&self, id: &str) -> PathBuf {
+        self.dir.join(REVIEWS).join(id)
     }
 
     pub(super) fn save_snapshot(&self, snapshot: &Snapshot) -> Result<(), String> {

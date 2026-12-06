@@ -97,7 +97,9 @@ mod overleaf;
 mod pandoc_citations;
 mod path_grants;
 mod paths;
+mod pdf_annotated;
 mod pdf_annotations;
+mod pdf_review;
 mod pdf_sync;
 mod proc;
 mod process_identity;
@@ -1110,6 +1112,7 @@ pub fn run() {
             ollama::ollama_installed,
             ollama::ollama_start,
             synctex::synctex_forward,
+            synctex::synctex_forward_lines,
             synctex::synctex_inverse,
             synctex::synctex_map_line,
             typst_sync::typst_sync_forward,
@@ -1354,6 +1357,14 @@ pub fn run() {
             pdf_annotations::pdf_annotations_add,
             pdf_annotations::pdf_annotations_update,
             pdf_annotations::pdf_annotations_delete,
+            pdf_annotated::pdf_annotations_export,
+            pdf_review::pdf_review_enable,
+            pdf_review::pdf_review_stored,
+            pdf_review::pdf_review_read_stored,
+            pdf_review::pdf_review_forward,
+            pdf_review::pdf_review_build,
+            pdf_review::pdf_review_decisions,
+            pdf_review::pdf_review_decide,
             pdf_sync::pdf_sync_status,
             pdf_sync::pdf_sync_set,
             pdf_sync::pdf_sync_note_saved,
@@ -1453,6 +1464,7 @@ pub fn run() {
             literature::literature_search_all,
             research_tasks::research_task_plan,
             research_tasks::research_task_approve_plan,
+            research_tasks::research_task_send_feedback,
             research_tasks::research_task_run_cancel,
             research_tasks::research_task_run_log,
             research_tasks::research_task_attention,

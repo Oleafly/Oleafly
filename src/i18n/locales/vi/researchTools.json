@@ -299,7 +299,8 @@
       },
       "startsAt": "Bắt đầu lúc {{time}}",
       "olderActivity": "Hoạt động trước đó của lượt chạy này không được hiển thị.",
-      "tooLargeToDiff": "Tệp này quá lớn để so sánh ở đây nên chỉ hiển thị kích thước."
+      "tooLargeToDiff": "Tệp này quá lớn để so sánh ở đây nên chỉ hiển thị kích thước.",
+      "reviewOnPdf": "Xem xét trên PDF"
     },
     "confirm": {
       "stopTitle": "Dừng tác vụ này?",

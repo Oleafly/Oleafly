@@ -55,6 +55,18 @@ describe("agent handoff runtime switch", () => {
     ]);
   });
 
+  it("sends a hand-off for one chat to Oleafly's assistant and hands that chat back once", () => {
+    useAssistantRuntimeStore.getState().setRuntime("acp");
+
+    useAgentHandoffStore.getState().handoff("Here's my review", { autoSend: true, chatId: "chat-7" });
+
+    expect(selectActiveRuntime(useAssistantRuntimeStore.getState())).toBe("built-in");
+    expect(useAgentHandoffStore.getState()).toMatchObject({ target: "built-in", pendingChatId: "chat-7" });
+    expect(useAgentHandoffStore.getState().consume()).toMatchObject({ prompt: "Here's my review", chatId: "chat-7" });
+    expect(useAgentHandoffStore.getState().pendingChatId).toBeNull();
+    expect(useAgentHandoffStore.getState().consume()).toBeNull();
+  });
+
   it("leaves the runtime alone and stays quiet when built-in is already active", () => {
     useAgentHandoffStore.getState().handoff("Draw a figure of a pendulum");
 

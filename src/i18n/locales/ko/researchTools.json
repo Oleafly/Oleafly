@@ -299,7 +299,8 @@
       },
       "startsAt": "시작: {{time}}",
       "olderActivity": "이 실행의 이전 활동은 표시되지 않습니다.",
-      "tooLargeToDiff": "이 파일은 너무 커서 여기서 비교할 수 없으므로 크기만 표시합니다."
+      "tooLargeToDiff": "이 파일은 너무 커서 여기서 비교할 수 없으므로 크기만 표시합니다.",
+      "reviewOnPdf": "PDF에서 검토"
     },
     "confirm": {
       "stopTitle": "이 작업을 중지할까요?",

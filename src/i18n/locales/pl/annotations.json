@@ -72,6 +72,111 @@
     "addComment": "Dodaj komentarz",
     "clear": "Usuń wszystkie",
     "clearConfirm": "Usunąć wszystkie adnotacje w tym projekcie? Tej operacji nie można cofnąć.",
-    "send": "Wyślij do asystenta ({{n}})"
+    "send": "Wyślij do asystenta ({{n}})",
+    "aiReview": "Sprawdź z AI",
+    "aiNone": "Sprawdzenie przez AI nie wykazało niczego do zgłoszenia.",
+    "aiAdded_one": "Dodano {{count}} uwagę.",
+    "aiAdded_few": "Dodano {{count}} uwagi.",
+    "aiAdded_many": "Dodano {{count}} uwag.",
+    "aiAdded_other": "Dodano {{count}} uwagi.",
+    "aiDropped_one": "{{count}} uwaga nie pasowała do źródła, więc ją pominięto.",
+    "aiDropped_few": "{{count}} uwagi nie pasowały do źródła, więc je pominięto.",
+    "aiDropped_many": "{{count}} uwag nie pasowało do źródła, więc je pominięto.",
+    "aiDropped_other": "{{count}} uwagi nie pasowały do źródła, więc je pominięto.",
+    "aiFailed": "Nie udało się uruchomić sprawdzenia przez AI.",
+    "export": "Eksportuj PDF z adnotacjami",
+    "exported": "Wyeksportowano PDF z adnotacjami.",
+    "exportFailed": "Nie udało się wyeksportować PDF."
+  },
+  "export": {
+    "delete": "Usuń „{{quote}}”. {{comment}}",
+    "replace": "Zastąp „{{quote}}” tekstem: {{comment}}",
+    "insert": "Po „{{quote}}” wstaw: {{comment}}"
+  },
+  "review": {
+    "title": "Zmiany",
+    "titleCount": "Zmiany ({{n}})",
+    "toolbar": "Zmiany ({{n}})",
+    "hidePanel": "Ukryj zmiany",
+    "end": "Zakończ przegląd",
+    "phase": {
+      "loading": "Wczytywanie zmian…",
+      "compiling": "Kompilowanie bieżącej wersji…",
+      "building": "Kompilowanie wersji sprzed zmian…",
+      "buildingAfter": "Kompilowanie wersji ze zmianami zadania…",
+      "mapping": "Wyszukiwanie zmian w PDF…"
+    },
+    "failure": {
+      "error": "Nie udało się otworzyć przeglądu.",
+      "noChanges": "Żaden plik źródłowy się nie zmienił, więc nie ma czego przeglądać.",
+      "expired": "Ta tura jest zbyt stara, by ją przejrzeć.",
+      "afterFailed": "Nie udało się skompilować dokumentu, więc jego zmian nie można pokazać w PDF. Popraw błędy i otwórz przegląd ponownie.",
+      "taskFailed": "Nie udało się skompilować wersji dokumentu z zadania, więc jej zmian nie można pokazać w PDF."
+    },
+    "buildLog": "Dziennik kompilacji",
+    "beforeMissing": "Nie udało się skompilować wersji sprzed zmian, więc zmiany są oznaczone całymi wierszami, a nie pojedynczymi słowami.",
+    "beforeMissingTask": "Bieżąca wersja dokumentu jest niedostępna, więc zmiany są oznaczone całymi wierszami, a nie pojedynczymi słowami.",
+    "sourceOnly": "Tego typu dokumentu nie da się powiązać z PDF, więc zmiany są wymienione według plików.",
+    "empty": "Nie ma czego przeglądać.",
+    "groups": {
+      "page": "W PDF",
+      "source": "Poza PDF",
+      "elsewhere": "Zmieniono też gdzie indziej"
+    },
+    "elsewhereRunning": "Porównywanie reszty dokumentu…",
+    "elsewhereNone": "Nic więcej się nie zmieniło.",
+    "page": "s. {{page}}",
+    "change": {
+      "noWordDifference": "Te same słowa, inne formatowanie",
+      "added": "Nowy plik",
+      "deleted": "Usunięty plik"
+    },
+    "state": {
+      "undone": "Cofnięto",
+      "edited": "Edytowano po tej turze"
+    },
+    "decision": {
+      "keep": "Zachowaj",
+      "kept": "Zachowano",
+      "undo": "Cofnij",
+      "undone": "Cofnięto",
+      "comment": "Skomentuj"
+    },
+    "action": {
+      "keep": "Zachowaj zmianę {{number}}",
+      "undo": "Cofnij zmianę {{number}}",
+      "comment": "Skomentuj zmianę {{number}}"
+    },
+    "keys": {
+      "keep": "Zachowaj (A)",
+      "undo": "Cofnij (R)",
+      "comment": "Skomentuj (C)",
+      "hint": "J i K przechodzą między zmianami. A zachowuje, R cofa, C dodaje komentarz, N przechodzi do następnej nierozstrzygniętej zmiany, U wycofuje twoją ostatnią decyzję."
+    },
+    "note": "Adnotacja {{number}}",
+    "decided": "Rozstrzygnięto {{decided}} z {{total}}",
+    "apply": "Zastosuj",
+    "applied": "Zastosowano zachowane zmiany.",
+    "applyFailed": "Nie udało się zastosować zmian.",
+    "feedback": "Wyślij uwagi",
+    "feedbackChip": "Przegląd PDF",
+    "feedbackPrompt": "Oto mój przegląd zmian.",
+    "feedbackSent": "Wysłano uwagi.",
+    "feedbackTaskSent": "Wysłano uwagi. Zadanie znów działa.",
+    "feedbackFailed": "Nie udało się wysłać uwag.",
+    "previous": "Poprzednia zmiana (K)",
+    "next": "Następna zmiana (J)",
+    "position": "{{current}} z {{total}}",
+    "barLabel": "Zmiana {{number}}",
+    "showBefore": "Pokaż wersję wcześniejszą",
+    "hideBefore": "Ukryj wersję wcześniejszą",
+    "beforeTitle": "Wcześniej",
+    "beforeLabel": "Zmiana {{number}}, wcześniej",
+    "beforeUnavailable": "Wcześniejsza wersja tego fragmentu jest niedostępna.",
+    "commentLabel": "Komentarz do zmiany {{number}}",
+    "commentPlaceholder": "Co należy tu zmienić?",
+    "editedSince": "Ta zmiana została zmieniona po tej turze, więc Oleafly zostawił ją bez zmian.",
+    "writeFailed": "Nie udało się zmienić pliku. Zapisz swoją pracę i spróbuj ponownie.",
+    "saveFailed": "Nie udało się zapisać decyzji."
   }
 }

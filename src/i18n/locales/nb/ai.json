@@ -1074,7 +1074,8 @@
     "changeSkippedEdited": "Endringen ble redigert etter dette innlegget, så Oleafly lot den være.",
     "skippedFailed": "Noen filer kunne ikke skrives.",
     "undoFailed": "Kunne ikke angre endringene. Lagre arbeidet ditt og prøv igjen.",
-    "redoFailed": "Kunne ikke gjøre om endringene. Lagre arbeidet ditt og prøv igjen."
+    "redoFailed": "Kunne ikke gjøre om endringene. Lagre arbeidet ditt og prøv igjen.",
+    "reviewOnPdf": "Gå gjennom i PDF"
   },
   "presets": {
     "literatureSweep": "Litteraturgjennomgang",

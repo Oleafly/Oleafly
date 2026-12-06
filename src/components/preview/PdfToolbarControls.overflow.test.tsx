@@ -12,6 +12,7 @@ vi.mock("@/components/ui/toolbar-overflow", async (original) => ({
 }));
 
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
+import { loadNamespace } from "@/i18n";
 import { PdfToolbarControls, type PdfToolbarControlsProps } from "./PdfToolbarControls";
 
 const copy = enPreview;
@@ -209,5 +210,41 @@ describe("PdfToolbarControls search toggle", () => {
 
     expect(open).toBe(false);
     expect(setSearchInput).toHaveBeenCalledWith("");
+  });
+});
+
+describe("PDF review controls", () => {
+  beforeAll(async () => {
+    await loadNamespace("annotations");
+  });
+
+  it("puts the changes list before the annotation tools and toggles each one", async () => {
+    width.value = 10_000;
+    const annotations = {
+      count: 2,
+      panelOpen: false,
+      togglePanel: vi.fn(),
+      regionMode: true,
+      toggleRegionMode: vi.fn(),
+      marksShown: false,
+      toggleMarks: vi.fn(),
+    };
+    const review = { count: 3, panelOpen: true, togglePanel: vi.fn() };
+    render(<PdfToolbarControls {...props({ annotations, review })} />);
+    const user = userEvent.setup();
+    const changes = screen.getByRole("button", { name: "Changes (3)" });
+    const list = screen.getByRole("button", { name: "Annotations (2)" });
+    expect(changes.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(changes).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Annotate a region" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Hide annotations" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(changes);
+    await user.click(list);
+    await user.click(screen.getByRole("button", { name: "Annotate a region" }));
+    await user.click(screen.getByRole("button", { name: "Hide annotations" }));
+    expect(review.togglePanel).toHaveBeenCalledOnce();
+    expect(annotations.togglePanel).toHaveBeenCalledOnce();
+    expect(annotations.toggleRegionMode).toHaveBeenCalledOnce();
+    expect(annotations.toggleMarks).toHaveBeenCalledOnce();
   });
 });
