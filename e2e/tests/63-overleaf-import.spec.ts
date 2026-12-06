@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { strToU8, zipSync } from "fflate";
 import { test, expect } from "../fixtures";
 import {
-  openGallery,
   openProject,
   setNextImportPaths,
   waitLong,
@@ -103,6 +102,31 @@ async function projectState(page: Page) {
   );
 }
 
+function rethrowWithCompileState(page: Page) {
+  return async (error: unknown): Promise<never> => {
+    const state = await page.evaluate<string>(
+      `import("/src/store/compile.ts").then(({ useCompileStore }) => {
+        const s = useCompileStore.getState();
+        return JSON.stringify({
+          status: s.status,
+          offer: s.offer,
+          failureReason: s.failureReason,
+          errors: (s.errors ?? []).slice(0, 8),
+        });
+      })`,
+    );
+    throw new Error(`${String(error)}\ncompile state: ${state}`);
+  };
+}
+
+function engineChoiceButtons(page: Page): Promise<string[]> {
+  return page.evaluate<string[]>(
+    `[...document.querySelectorAll("button")]
+      .filter((b) => (b.textContent ?? "").includes("Choose engine"))
+      .map((b) => b.getAttribute("data-testid") ?? "")`,
+  );
+}
+
 test("wrapped Overleaf ZIP unwraps and follows the TeX root magic comment", async ({
   tauriPage,
 }) => {
@@ -166,26 +190,11 @@ test("a Tectonic project with an engine gap opens the engine picker on open", as
     tauriPage,
     `!!document.querySelector('[data-testid="engine-picker-modal"]')`,
     60_000,
-  ).catch(async (error: unknown) => {
-    const state = await tauriPage.evaluate<string>(
-      `import("/src/store/compile.ts").then(({ useCompileStore }) => {
-        const s = useCompileStore.getState();
-        return JSON.stringify({
-          status: s.status,
-          offer: s.offer,
-          failureReason: s.failureReason,
-          errors: (s.errors ?? []).slice(0, 8),
-        });
-      })`,
-    );
-    throw new Error(`${String(error)}\ncompile state: ${state}`);
-  });
-  const reopeners = await tauriPage.evaluate<string[]>(
-    `[...document.querySelectorAll("button")]
-      .filter((b) => (b.textContent ?? "").includes("Choose engine"))
-      .map((b) => b.getAttribute("data-testid") ?? "")`,
-  );
-  expect(reopeners).toEqual(["toolbar-compile-offer"]);
+  ).catch(rethrowWithCompileState(tauriPage));
+  await expect
+    .poll(() => engineChoiceButtons(tauriPage), { timeout: 30_000 })
+    .toEqual(["toolbar-compile-offer"])
+    .catch(rethrowWithCompileState(tauriPage));
   const modalText = await tauriPage.evaluate<string>(
     `document.querySelector('[data-testid="engine-picker-modal"]')?.textContent ?? ""`,
   );

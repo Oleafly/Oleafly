@@ -169,6 +169,21 @@ async function projectSyntaxSpans(page: Page): Promise<string[]> {
   return spans ?? [];
 }
 
+function compileIsIdle(page: Page): Promise<boolean> {
+  return page.evaluate<boolean>(
+    `import("/src/store/compile.ts").then((m) => !m.compileIsBusy())`,
+  );
+}
+
+async function compileCurrentText(page: Page) {
+  await expect.poll(() => compileIsIdle(page), { timeout: 60_000 }).toBe(true);
+  await page.evaluate(
+    `import("/src/store/compile.ts").then((m) =>
+      m.useCompileStore.getState().recompile().then(() => 1))`,
+  );
+  await expect.poll(() => compileIsIdle(page), { timeout: 60_000 }).toBe(true);
+}
+
 async function expectLintMark(page: Page, needle: string) {
   await expect
     .poll(
@@ -293,6 +308,7 @@ test("a novalidate region hides only the errors inside it", async ({
       "",
     ].join("\n"),
   );
+  await compileCurrentText(tauriPage);
 
   await expectLintMark(tauriPage, "\\begin{enumerate}");
   const spans = await projectSyntaxSpans(tauriPage);
