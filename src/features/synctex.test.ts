@@ -593,6 +593,76 @@ describe("Typst sync through the Tinymist preview server", () => {
     expect(mocks.gotoRect).not.toHaveBeenCalled();
   });
 
+  describe("while a co-author edits the same file", () => {
+    const compiled = { "main.typ": "= Title\nHello world\nMore", "chapters/intro.typ": "Intro one\nIntro two\nIntro three" };
+
+    function coauthorTypes(content: string) {
+      mocks.isCompileCheckpointCurrent.mockReturnValue(false);
+      mocks.state.files["main.typ"].content = content;
+    }
+
+    beforeEach(() => {
+      mocks.compiledSnapshot = { projectId: "proj", filesystemEpoch: 0, texts: compiled };
+      mocks.selectWordNearLine.mockReturnValue(true);
+    });
+
+    it("still lands on the clicked word when their edit arrives during the lookup", async () => {
+      mocks.typstInverse.mockImplementation(async () => {
+        coauthorTypes("= Title\nTheir new line\nHello world\nMore");
+        return { file: "main.typ", line: 2, column: 1 };
+      });
+      mocks.synctexMapLine.mockResolvedValue(3);
+
+      expect(await inverseFromClick(1, 10, 10, "world", mocks.compileCheckpoint)).toBe(true);
+
+      expect(mocks.synctexMapLine).toHaveBeenCalledWith(compiled["main.typ"], "= Title\nTheir new line\nHello world\nMore", 2, false);
+      expect(mocks.selectWordNearLine).toHaveBeenLastCalledWith(3, "world", undefined);
+    });
+
+    it("maps the line again when another edit arrives while it is being mapped", async () => {
+      mocks.isCompileCheckpointCurrent.mockReturnValue(false);
+      mocks.typstInverse.mockResolvedValue({ file: "main.typ", line: 2, column: 1 });
+      mocks.synctexMapLine
+        .mockImplementationOnce(async () => {
+          coauthorTypes("= Title\nOne\nTwo\nHello world\nMore");
+          return 3;
+        })
+        .mockResolvedValueOnce(4);
+
+      expect(await inverseFromClick(1, 10, 10, "world", mocks.compileCheckpoint)).toBe(true);
+
+      expect(mocks.synctexMapLine).toHaveBeenCalledTimes(2);
+      expect(mocks.selectWordNearLine).toHaveBeenLastCalledWith(4, "world", undefined);
+    });
+
+    it("still shows the cursor's place in the PDF when their edit arrives during the lookup", async () => {
+      mocks.typstForward.mockImplementation(async () => {
+        coauthorTypes("= Title\nTheir new line\nHello world\nMore");
+        return rect;
+      });
+
+      await forwardFromCursor();
+
+      expect(mocks.gotoRect).toHaveBeenCalledWith(rect);
+    });
+
+    it("drops the click once a new PDF replaced the one that was clicked", async () => {
+      const clicked = mocks.compileCheckpoint;
+      mocks.typstInverse.mockImplementation(async () => {
+        mocks.compileCheckpoint = { ...clicked, outputRevision: clicked.outputRevision + 1 };
+        return { file: "main.typ", line: 2, column: 1 };
+      });
+      try {
+        expect(await inverseFromClick(1, 10, 10, "world", clicked)).toBe(false);
+      } finally {
+        mocks.compileCheckpoint = clicked;
+      }
+      expect(mocks.selectWordNearLine).toHaveBeenCalledTimes(1);
+      expect(mocks.selectWordAt).not.toHaveBeenCalled();
+      expect(mocks.gotoLine).not.toHaveBeenCalled();
+    });
+  });
+
   it("stays out of the way for a Typst project whose Tinymist cannot sync", async () => {
     mocks.state.engine.capabilities.supports_synctex = false;
 

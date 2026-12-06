@@ -65,6 +65,10 @@ function textExpansion(source: string, allProjects: boolean): QueryExpansion<Lit
   );
 }
 
+export function matchColumns({ columns }: { readonly line: number; readonly columns?: readonly [number, number] }): [] | [number, number] {
+  return columns ? [columns[0] + 1, columns[1] + 1] : [];
+}
+
 export function textSearchTruncated(source: string, allProjects: boolean): boolean {
   return textExpansion(source, allProjects)?.truncated ?? false;
 }

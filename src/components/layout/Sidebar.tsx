@@ -9,7 +9,7 @@ import { useSearchModeStore } from "@/store/search-modes";
 import { Highlighted } from "@/components/ui/highlighted";
 import { SearchModeMenu } from "@/components/ui/search-mode-menu";
 import { useDocSearch } from "@/hooks/use-doc-search";
-import { invalidPattern, textSearchTruncated } from "@/lib/text-search-query";
+import { invalidPattern, matchColumns, textSearchTruncated } from "@/lib/text-search-query";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useSidebarViewMemory } from "@/hooks/use-sidebar-view-memory";
@@ -80,7 +80,7 @@ export function ProjectSearch() {
   const open = async (hit: SearchHit) => {
     useSettingsStore.getState().revealEditor();
     await openFile(hit.path);
-    if (hit.line > 0) window.setTimeout(() => gotoLine(hit.line), 80);
+    if (hit.line > 0) window.setTimeout(() => gotoLine(hit.line, ...matchColumns(hit)), 80);
   };
 
   return (

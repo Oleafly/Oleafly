@@ -3,10 +3,12 @@ import { test, expect } from "../fixtures";
 import { activatePreviewControl, openVisibleMenu, pressVisibleMenuItem, openZoomMenu } from "../preview-menu";
 import {
   caretIn,
+  compileAndWait,
   createBlankProject,
   expectDesktopShellAnchored,
   openProject,
   pressGlobal,
+  replaceEditorSource,
   revealLibraryProject,
 } from "../helpers";
 
@@ -371,6 +373,150 @@ test("clicking the PDF jumps to the word in the source", async ({ tauriPage }) =
       { timeout: 15_000 },
     )
     .toBe("Introduction");
+  await expectDesktopShellAnchored(tauriPage);
+});
+
+const LONG_PARAGRAPH = [
+  "\\documentclass{article}",
+  "\\begin{document}",
+  "\\tiny",
+  "\\section{Long paragraph}",
+  Array.from({ length: 1000 }, (_, index) => (index === 860 ? "Zebu" : `word${index}`)).join(" "),
+  "",
+  ...Array.from({ length: 40 }, (_, index) => `Closing line ${index}.`),
+  "\\end{document}",
+  "",
+].join("\n");
+
+const REVEALED_SELECTION = `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
+  const view = getEditorView();
+  if (!view) return "{}";
+  const { from, to } = view.state.selection.main;
+  const start = view.coordsAtPos(from, 1);
+  const end = view.coordsAtPos(to, -1);
+  const box = view.scrollDOM.getBoundingClientRect();
+  const covered = Math.max(
+    box.top,
+    ...[".cm-stickyScroll", ".cm-panels-top"].map(
+      (selector) => view.dom.querySelector(selector)?.getBoundingClientRect().bottom ?? box.top,
+    ),
+  );
+  const bottom = box.top + view.scrollDOM.clientHeight;
+  return JSON.stringify({
+    text: view.state.sliceDoc(from, to),
+    visible: !!start && !!end && start.top >= covered && end.bottom <= bottom,
+    offset: start && end ? (start.top + end.bottom) / 2 - (covered + bottom) / 2 : null,
+    row: view.defaultLineHeight,
+    paragraph: view.lineBlockAt(from).height,
+    editor: view.scrollDOM.clientHeight,
+  });
+})`;
+
+const ZEBU_TEXT = `(() => {
+  for (const layer of document.querySelectorAll(".textLayer")) {
+    const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if ((node.textContent || "").includes("Zebu")) return node;
+    }
+  }
+  return null;
+})`;
+
+interface RevealedSelection {
+  text?: string;
+  visible?: boolean;
+  offset?: number | null;
+  row?: number;
+  paragraph?: number;
+  editor?: number;
+}
+
+async function revealedSelection(page: Parameters<typeof openProject>[0]): Promise<RevealedSelection> {
+  return JSON.parse(await page.evaluate<string>(REVEALED_SELECTION)) as RevealedSelection;
+}
+
+async function scrollSourceToTop(page: Parameters<typeof openProject>[0]): Promise<void> {
+  await page.evaluate(
+    `import("/src/components/editor/cm/controller.ts").then(({ getEditorView }) => {
+      const view = getEditorView();
+      view?.dispatch({ selection: { anchor: 0 } });
+      if (view) view.scrollDOM.scrollTop = 0;
+    })`,
+  );
+}
+
+test("a word deep in a paragraph taller than the source pane is shown in the middle", async ({ tauriPage }) => {
+  test.setTimeout(240_000);
+  await expect(
+    tauriPage.locator('[data-testid="library"][data-projects-loaded="true"]'),
+  ).toBeVisible({ timeout: 30_000 });
+  await createBlankProject(tauriPage, `Long paragraph ${Date.now().toString(36)}`);
+  await tauriPage.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
+  await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await replaceEditorSource(tauriPage, LONG_PARAGRAPH);
+  await compileAndWait(tauriPage);
+  await tauriPage.waitForFunction(`${ZEBU_TEXT}() !== null`, 30_000);
+  await scrollSourceToTop(tauriPage);
+
+  await tauriPage.evaluate(
+    `(() => {
+      const text = ${ZEBU_TEXT}();
+      let scroller = text && text.parentElement;
+      while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /(auto|scroll)/.test(getComputedStyle(scroller).overflowY))) {
+        scroller = scroller.parentElement;
+      }
+      if (!scroller) return;
+      const box = scroller.getBoundingClientRect();
+      const span = text.parentElement.getBoundingClientRect();
+      scroller.scrollTop += span.top + span.height / 2 - (box.top + box.height / 2);
+    })()`,
+  );
+  await tauriPage.waitForFunction(
+    `(() => {
+      const text = ${ZEBU_TEXT}();
+      if (!text) return false;
+      const word = text.parentElement.getBoundingClientRect();
+      return word.height > 0 && word.top >= 0 && word.bottom <= window.innerHeight;
+    })()`,
+    15_000,
+  );
+
+  const clicked = await tauriPage.evaluate<boolean>(
+    `(() => {
+      const text = ${ZEBU_TEXT}();
+      if (!text) return false;
+      const at = (text.textContent || "").indexOf("Zebu");
+      const range = document.createRange();
+      range.setStart(text, at);
+      range.setEnd(text, at + 4);
+      const word = range.getBoundingClientRect();
+      text.parentElement.dispatchEvent(
+        new MouseEvent("click", {
+          bubbles: true,
+          clientX: word.left + word.width / 2,
+          clientY: word.top + word.height / 2,
+        }),
+      );
+      return true;
+    })()`,
+  );
+  expect(clicked).toBe(true);
+  await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 15_000 }).toBe("Zebu");
+  await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
+  const fromPdf = await revealedSelection(tauriPage);
+  expect(fromPdf.paragraph ?? 0).toBeGreaterThan(fromPdf.editor ?? 0);
+  expect(Math.abs(fromPdf.offset ?? Number.POSITIVE_INFINITY)).toBeLessThanOrEqual((fromPdf.row ?? 0) * 2);
+  await expectDesktopShellAnchored(tauriPage);
+
+  await scrollSourceToTop(tauriPage);
+  await tauriPage.click('[aria-label="Find"][aria-keyshortcuts]');
+  await expect(tauriPage.locator(".cm-vs-search")).toBeVisible({ timeout: 5_000 });
+  await tauriPage.fill('.cm-vs-search [aria-label="Find"]', "Zebu");
+  await tauriPage.click('[aria-label="Next match (Enter)"]');
+  await expect.poll(async () => (await revealedSelection(tauriPage)).text, { timeout: 5_000 }).toBe("Zebu");
+  await expect.poll(async () => (await revealedSelection(tauriPage)).visible, { timeout: 5_000 }).toBe(true);
+  const fromSearch = await revealedSelection(tauriPage);
+  expect(Math.abs(fromSearch.offset ?? Number.POSITIVE_INFINITY)).toBeLessThanOrEqual((fromSearch.row ?? 0) * 2);
   await expectDesktopShellAnchored(tauriPage);
 });
 

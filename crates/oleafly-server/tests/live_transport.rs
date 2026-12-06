@@ -74,6 +74,11 @@ async fn acknowledged_seq(socket: &mut Socket) -> u64 {
     }
 }
 
+async fn caught_up(socket: &mut Socket) {
+    send_frame(socket, &ClientFrame::Ping { id: 1 }).await;
+    assert_eq!(next_frame(socket).await, Some(ServerFrame::Pong { id: 1 }));
+}
+
 #[tokio::test]
 async fn changes_that_arrive_together_share_one_commit_and_both_are_acknowledged() {
     let stage = stage().await;
@@ -81,8 +86,10 @@ async fn changes_that_arrive_together_share_one_commit_and_both_are_acknowledged
     let db = stage.server.state().db.clone();
     let mut laptop = connect(&stage.server, &stage.bob).await;
     subscribe(&mut laptop, project, 0).await;
+    caught_up(&mut laptop).await;
     let mut bob = connect(&stage.server, &stage.bob).await;
     subscribe(&mut bob, project, 0).await;
+    caught_up(&mut bob).await;
     let (held, holding) = std::sync::mpsc::channel::<()>();
     let (release, released) = std::sync::mpsc::channel::<()>();
     let writer = tokio::spawn({

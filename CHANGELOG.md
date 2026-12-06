@@ -37,6 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In a Typst project, the first click in the PDF, and the first Show in PDF, could wait 30 seconds before anything moved (#573). It happened after you opened the project, and again after 10 minutes without a sync. The first one now takes about a second, and the rest answer at once.
+- In a shared project, clicking a word in the PDF while a co-author typed often left the cursor where it was, with only the Add comment button showing (#573). The cursor now goes to the word you clicked. Show in PDF gave up the same way while they typed, and now marks the line.
+- If Oleafly crashed or was force-quit on macOS or Linux, the Tinymist preview server behind Typst sync kept running in the background. Oleafly now stops those servers the next time it starts.
+- Clicking text in the PDF centres the word you clicked in the source, even inside a paragraph taller than the editor (#584). The editor used to centre the middle of the paragraph, which could leave the word above or below the part you could see. Jumping to a comment, a suggestion or a collaborator now lands on the exact spot too.
+- Find next and Find previous centre a match inside a long paragraph (#270). Before, the match could stay off screen, and two matches in one paragraph scrolled to the same place. A match under the find box or the pinned section headings no longer counts as visible.
+- Picking a project search result in the sidebar or the search bar selects the words that matched. It used to put the cursor at the start of the line, which in a long paragraph could be a few screens away from the match.
+- With sticky scroll on, the cursor no longer slips under the pinned section headings as you move up. With line wrap off, a jump to text past the right edge scrolls the editor sideways to it.
 - Selecting text, typing a snippet's trigger over it and pressing Tab now wraps the selection, as in VS Code. `${TM_SELECTED_TEXT}` used to come out empty, so `\hl{${1:${TM_SELECTED_TEXT}}}` gave `\hl{}` (#575).
 - Text expanders such as Raycast, Alfred and TextExpander turned "msas" into "msasM" instead of "MS-AS" (#575). They delete the abbreviation with Backspace and then paste. On macOS the paste could arrive before those Backspaces, which then deleted the end of the pasted text. The editor, Visual mode and notes now apply the keys in the order you pressed them.
 - After you replaced all the text, or a selection that held a snippet's field, Tab kept walking the old snippet's fields instead of expanding the next trigger. An edit like that now ends the snippet.

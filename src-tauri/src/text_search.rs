@@ -20,6 +20,8 @@ const MAX_FILES: usize = 20_000;
 const MAX_SCANNED_BYTES: usize = 256 << 20;
 const MAX_LINES_PER_FILE: usize = 50;
 const PREVIEW_CHARS: usize = 200;
+const PREVIEW_CONTEXT_CHARS: usize = 24;
+const CUT_MARK: &str = "…";
 pub(crate) const BINARY_PROBE: usize = 8192;
 const DEADLINE: Duration = Duration::from_secs(8);
 const PATH_WEIGHT: f64 = 10.0;
@@ -79,7 +81,11 @@ pub struct TextSearchHit {
     pub line: u32,
     pub preview: String,
     pub ranges: Vec<[u32; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub columns: Option<[u32; 2]>,
 }
+
+type MatchingLine = (u32, String, Vec<[u32; 2]>, Option<[u32; 2]>);
 
 struct Term {
     kind: TermKind,
@@ -280,21 +286,50 @@ pub(crate) fn looks_binary(bytes: &[u8]) -> bool {
 fn preview(line: &str, ranges: &[(usize, usize)]) -> (String, Vec<[u32; 2]>) {
     let body = line.trim_end_matches(['\n', '\r']);
     let lead = body.len() - body.trim_start().len();
-    let trimmed = &body[lead..];
-    let cut = trimmed
+    let from = ranges
+        .first()
+        .filter(|(start, _)| *start >= lead && body.is_char_boundary(*start))
+        .map_or(lead, |(start, _)| context_start(&body[..*start], lead));
+    let mark = if from > lead { CUT_MARK } else { "" };
+    let rest = &body[from..];
+    let cut = rest
         .char_indices()
         .nth(PREVIEW_CHARS)
-        .map_or(trimmed.len(), |(at, _)| at);
-    let shown = &trimmed[..cut];
+        .map_or(rest.len(), |(at, _)| at);
+    let shown = format!("{mark}{}", &rest[..cut]);
     let shifted: Vec<(usize, usize)> = ranges
         .iter()
-        .filter(|(start, _)| *start >= lead && start - lead < cut)
-        .map(|(start, end)| (start - lead, (end - lead).min(cut)))
+        .filter(|(start, _)| *start >= from && start - from < cut)
+        .map(|(start, end)| {
+            (
+                start - from + mark.len(),
+                (end - from).min(cut) + mark.len(),
+            )
+        })
         .collect();
-    (shown.to_string(), utf16_ranges(shown, &shifted))
+    let units = utf16_ranges(&shown, &shifted);
+    (shown, units)
 }
 
-fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<(u32, String, Vec<[u32; 2]>)> {
+fn context_start(text: &str, from: usize) -> usize {
+    let before = &text[from..];
+    let mut chars = before.char_indices().rev();
+    let Some((kept, _)) = chars.nth(PREVIEW_CONTEXT_CHARS - 1) else {
+        return from;
+    };
+    let Some((_, dropped)) = chars.next() else {
+        return from;
+    };
+    let window = &before[kept..];
+    let word = if dropped.is_whitespace() {
+        0
+    } else {
+        window.find(char::is_whitespace).unwrap_or(0)
+    };
+    from + before.len() - window[word..].trim_start().len()
+}
+
+fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<MatchingLine> {
     let mut lines: BTreeMap<u64, (String, Vec<(usize, usize)>)> = BTreeMap::new();
     let mut searcher = SearcherBuilder::new()
         .binary_detection(BinaryDetection::quit(0))
@@ -317,8 +352,16 @@ fn matching_lines(patterns: &[&TextPattern], text: &str) -> Vec<(u32, String, Ve
         .into_iter()
         .map(|(number, (line, mut ranges))| {
             ranges.sort_unstable();
+            let columns = ranges
+                .first()
+                .and_then(|first| utf16_ranges(&line, &[*first]).first().copied());
             let (shown, units) = preview(&line, &ranges);
-            (u32::try_from(number).unwrap_or(u32::MAX), shown, units)
+            (
+                u32::try_from(number).unwrap_or(u32::MAX),
+                shown,
+                units,
+                columns,
+            )
         })
         .collect()
 }
@@ -439,6 +482,7 @@ impl<'a> Walk<'a> {
                     0,
                     rel.clone(),
                     path_ranges(self.compiled, &file, &mut self.fuzzy),
+                    None,
                 )],
             };
             let room = if self.compiled.mode.greps() {
@@ -449,13 +493,14 @@ impl<'a> Walk<'a> {
             let hits: Vec<TextSearchHit> = lines
                 .into_iter()
                 .take(room)
-                .map(|(line, preview, ranges)| TextSearchHit {
+                .map(|(line, preview, ranges, columns)| TextSearchHit {
                     project_id: id.to_string(),
                     project_name: name.to_string(),
                     path: rel.clone(),
                     line,
                     preview,
                     ranges,
+                    columns,
                 })
                 .collect();
             self.keep(Scored { score, hits });
@@ -851,10 +896,67 @@ mod tests {
     }
 
     #[test]
+    fn hits_say_where_the_match_sits_on_a_line_longer_than_the_preview() {
+        let words = "word ".repeat(80);
+        let line = format!("  \u{1F600} {words}needle and more");
+        let dir = folder(&[("main.tex", &format!("\\section{{A}}\n{line}\n"))]);
+        let found = |asked: TextQuery| {
+            let compiled = compile(&asked).unwrap();
+            let mut walk = Walk::new(&compiled);
+            walk.root("p", "Paper", dir.path());
+            walk.hits()
+        };
+        let hits = found(query(
+            SearchMode::Exact,
+            vec![branch(vec![text("needle")], vec![])],
+        ));
+        let start = line[..line.find("needle").unwrap()].encode_utf16().count() as u32;
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].line, 2);
+        assert_eq!(hits[0].preview, "…word word word word needle and more");
+        assert_eq!(hits[0].ranges, vec![[21, 27]]);
+        assert_eq!(hits[0].columns, Some([start, start + 6]));
+        let named = found(query(
+            SearchMode::Exact,
+            vec![branch(vec![of(TermKind::Path, "main")], vec![])],
+        ));
+        assert_eq!(named.len(), 1);
+        assert_eq!(named[0].columns, None);
+    }
+
+    #[test]
     fn previews_trim_and_keep_utf16_ranges() {
         let (shown, ranges) = preview("    😀 mask here\n", &[(9, 13)]);
         assert_eq!(shown, "😀 mask here");
         assert_eq!(ranges, vec![[3, 7]]);
+    }
+
+    #[test]
+    fn previews_start_a_few_words_before_a_match_deep_in_a_line() {
+        let line = format!(
+            "{}reached the waters around the Kerguelen plateau.\n",
+            "Birds ".repeat(60)
+        );
+        let start = line.find("Kerguelen").unwrap();
+        let (shown, ranges) = preview(&line, &[(start, start + 9)]);
+        assert_eq!(shown, "…the waters around the Kerguelen plateau.");
+        assert_eq!(ranges, vec![[23, 32]]);
+        let near = format!("{}Kerguelen", "x".repeat(PREVIEW_CONTEXT_CHARS));
+        let (whole, _) = preview(&near, &[(PREVIEW_CONTEXT_CHARS, near.len())]);
+        assert_eq!(whole, near);
+    }
+
+    #[test]
+    fn previews_cut_unspaced_text_by_characters_and_keep_later_matches() {
+        let line = format!("{}鳥の群れ😀needle then needle", "海".repeat(40));
+        let first = line.find("needle").unwrap();
+        let second = line.rfind("needle").unwrap();
+        let (shown, ranges) = preview(&line, &[(first, first + 6), (second, second + 6)]);
+        assert_eq!(
+            shown,
+            format!("…{}鳥の群れ😀needle then needle", "海".repeat(19))
+        );
+        assert_eq!(ranges, vec![[26, 32], [38, 44]]);
     }
     #[test]
     #[ignore = "timing run, prints how long each mode takes over a generated project of 2,000 files"]

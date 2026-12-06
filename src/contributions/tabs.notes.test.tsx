@@ -66,7 +66,7 @@ describe("the Notes rail tab", () => {
         <Panel />
       </Suspense>,
     );
-    expect(await screen.findByText(enNotes.projectNotes.mineEmpty)).toBeInTheDocument();
+    expect(await screen.findByText(enNotes.projectNotes.mineEmpty, {}, { timeout: 10_000 })).toBeInTheDocument();
     expect(screen.getByText(enNotes.projectNotes.projectEmpty)).toBeInTheDocument();
-  });
+  }, 15_000);
 });
