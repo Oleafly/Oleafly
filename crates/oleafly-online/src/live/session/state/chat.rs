@@ -81,6 +81,7 @@ pub(in crate::live::session) struct ChatBook {
     pending: Vec<Pending>,
     sent: Vec<(u64, ThreadMessage)>,
     claimed: Vec<String>,
+    told: Vec<String>,
     next_key: u64,
     dirty: bool,
     others: bool,
@@ -103,6 +104,7 @@ impl Default for ChatBook {
             pending: Vec::new(),
             sent: Vec::new(),
             claimed: Vec::new(),
+            told: Vec::new(),
             next_key: 0,
             dirty: false,
             others: false,
@@ -131,6 +133,17 @@ impl ChatBook {
             .messages
             .partition_point(|entry| order(entry) <= order(&fresh));
         self.messages.insert(at, fresh);
+        true
+    }
+
+    fn tell(&mut self, id: &str) -> bool {
+        if self.told.iter().any(|told| told == id) {
+            return false;
+        }
+        self.told.push(id.to_string());
+        if self.told.len() > PENDING_KEPT {
+            self.told.remove(0);
+        }
         true
     }
 
@@ -255,6 +268,7 @@ impl State {
         book.pending.clear();
         book.sent.clear();
         book.claimed.clear();
+        book.told.clear();
     }
 
     pub(in crate::live::session) fn forget_chat(&mut self) {
@@ -327,20 +341,20 @@ impl State {
         page: Vec<ThreadMessage>,
         limit: usize,
     ) {
-        let newest_before = self
-            .chat
-            .messages
-            .last()
-            .map(|entry| stamp(&entry.message))
-            .filter(|_| self.chat.loaded);
+        let first = !self.chat.loaded;
+        let newest_before = self.chat.messages.last().map(|entry| stamp(&entry.message));
         self.saw_messages(&page);
         let full = page.len() >= limit;
         let from = full.then(|| page.iter().map(stamp).min()).flatten();
-        let arrived = page.iter().any(|message| {
-            newest_before.is_some_and(|newest| stamp(message) > newest)
-                && !self.chat_mine(message.user_id.as_deref())
-        });
         let me = self.me.clone();
+        let mut arrived = false;
+        for message in page.iter().filter(|message| {
+            !first
+                && message.user_id.as_deref() != Some(me.as_str())
+                && newest_before.is_none_or(|newest| stamp(message) > newest)
+        }) {
+            arrived |= self.chat.tell(&message.id);
+        }
         for message in page
             .iter()
             .filter(|message| message.user_id.as_deref() == Some(me.as_str()))
@@ -354,7 +368,7 @@ impl State {
         changed |= self.replay_chat(ticket);
         self.chat.loaded = true;
         self.chat.others |= arrived;
-        self.chat.dirty |= changed || self.chat.trouble.is_some() || newest_before.is_none();
+        self.chat.dirty |= changed || self.chat.trouble.is_some() || first;
         self.chat.trouble = None;
     }
 
@@ -408,14 +422,15 @@ impl State {
                 if echo {
                     self.chat.confirm(&message);
                 }
+                let news = !mine && self.chat.tell(&message.id);
+                self.chat.others |= news;
                 let known = self
                     .chat
                     .position(&message.id)
                     .is_some_and(|index| !self.chat.messages[index].deleted);
                 if known {
-                    return false;
+                    return news;
                 }
-                self.chat.others |= !mine;
                 self.chat.upsert(message)
             }
             ChatEvent::Edited {

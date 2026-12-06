@@ -5,12 +5,12 @@ use serde_json::json;
 
 use serde_json::Value;
 
-use super::super::state::State;
+use super::super::state::{Notice, State};
 use super::super::{Account, LivePort, OverleafSession, ReviewWriteError, SessionTuning, Standing};
 use super::{eventually, tuning, Port, Rig, Tab, MAIN, NOTES, WAIT};
 use crate::live::journal::Journal;
 use crate::live::rest::{RestError, ReviewError};
-use crate::realtime::events::{AccessEvent, ChatEvent, ReviewUser, ServerEvent};
+use crate::realtime::events::{AccessEvent, ChatEvent, ReviewUser, ServerEvent, ThreadMessage};
 use crate::realtime::project::{ProjectState, Role};
 use crate::test_support::mock_overleaf::{Fault, MockProject, MockUser, Privilege};
 use crate::test_support::overleaf_rt::{probe, recordings};
@@ -695,6 +695,93 @@ fn query_number(route: &str, key: &str) -> Option<Option<i64>> {
     }
 }
 
+fn chatting_owner() -> Held {
+    let mut held = held_state(
+        bare_project(
+            json!({ "_id": "u0", "email": "o@example.test", "privileges": "owner" }),
+            json!([]),
+            json!([]),
+        ),
+        "owner",
+        "alice",
+    );
+    held.state.set_chat_support(true);
+    news(&mut held.state);
+    held
+}
+
+fn from_bob(id: &str, content: &str, at: i64) -> ThreadMessage {
+    ThreadMessage {
+        id: id.into(),
+        user_id: Some("bob".into()),
+        content: content.into(),
+        timestamp: Some(at),
+        edited_at: None,
+        user: None,
+    }
+}
+
+fn pushed(message: &ThreadMessage) -> ChatEvent {
+    ChatEvent::New {
+        message: Box::new(message.clone()),
+        client_id: None,
+    }
+}
+
+fn read(state: &mut State, page: &[ThreadMessage]) {
+    let ticket = state.begin_chat_fetch();
+    state.chat_fetched(ticket, page.to_vec(), 50);
+}
+
+fn news(state: &mut State) -> Vec<bool> {
+    state.report_chat();
+    state
+        .notices
+        .drain(..)
+        .filter_map(|notice| match notice {
+            Notice::Chat(change) => Some(!change.local),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_message_read_before_its_push_arrives_is_news_once_the_push_comes() {
+    let mut held = chatting_owner();
+    let state = &mut held.state;
+    let hello = from_bob("64f0c0ffee0123456789ab01", "Hello", 1_000);
+    read(state, std::slice::from_ref(&hello));
+    assert_eq!(
+        news(state),
+        [false],
+        "a first read cannot tell history from news"
+    );
+    state.chat_event(pushed(&hello));
+    assert_eq!(news(state), [true]);
+    let again = from_bob("64f0c0ffee0123456789ab02", "Again", 2_000);
+    state.chat_event(pushed(&again));
+    assert_eq!(news(state), [true]);
+    read(state, &[hello, again]);
+    assert_eq!(
+        news(state),
+        Vec::<bool>::new(),
+        "a read of a message already told is not news"
+    );
+}
+
+#[test]
+fn the_first_message_in_an_empty_chat_is_news_and_its_push_is_not_told_again() {
+    let mut held = chatting_owner();
+    let state = &mut held.state;
+    read(state, &[]);
+    assert_eq!(news(state), [false]);
+    let hello = from_bob("64f0c0ffee0123456789ab01", "Hello", 1_000);
+    read(state, std::slice::from_ref(&hello));
+    assert_eq!(news(state), [true]);
+    state.chat_event(pushed(&hello));
+    assert_eq!(news(state), Vec::<bool>::new());
+}
+
 #[test]
 fn recorded_ce_chat_replays_into_the_cache_like_every_page_it_read() {
     let recording = recordings()
@@ -743,11 +830,11 @@ fn recorded_ce_chat_replays_into_the_cache_like_every_page_it_read() {
             if limit == 0 {
                 continue;
             }
-            let page: Vec<crate::realtime::events::ThreadMessage> = step["body"]
+            let page: Vec<ThreadMessage> = step["body"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .filter_map(crate::realtime::events::ThreadMessage::from_value)
+                .filter_map(ThreadMessage::from_value)
                 .collect();
             if !loaded {
                 let ticket = state.begin_chat_fetch();

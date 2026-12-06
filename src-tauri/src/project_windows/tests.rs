@@ -726,6 +726,31 @@ mod running_app {
     }
 
     #[test]
+    fn the_other_windows_hear_when_a_project_window_closes() {
+        use tauri::Listener as _;
+        let scene = Scene::new();
+        let main = scene.window(MAIN_WINDOW);
+        let second = scene.window("project-2");
+        let heard = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let sink = heard.clone();
+        main.listen_any(CLOSED_EVENT, move |event| {
+            sink.lock().unwrap().push(event.payload().to_owned());
+        });
+
+        on_window_event(&second.as_ref().window(), &WindowEvent::Destroyed);
+        on_window_event(
+            &scene.stray("preview").as_ref().window(),
+            &WindowEvent::Destroyed,
+        );
+
+        wait_until("the closed window is announced", || {
+            !heard.lock().unwrap().is_empty()
+        });
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(*heard.lock().unwrap(), vec!["\"project-2\"".to_owned()]);
+    }
+
+    #[test]
     fn a_file_is_handed_to_the_window_that_shows_its_project() {
         use tauri::Listener as _;
         let scene = Scene::new();
