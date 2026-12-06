@@ -388,9 +388,13 @@ describe("Tinymist diagnostics across project revisions", () => {
     });
   }
 
-  function publish(transport: FakeTinymistTransport, messages: string[]): void {
+  function publish(
+    transport: FakeTinymistTransport,
+    messages: string[],
+    uri = MAIN_URI,
+  ): void {
     transport.notify("textDocument/publishDiagnostics", {
-      uri: MAIN_URI,
+      uri,
       diagnostics: messages.map((message) => ({
         range: {
           start: { line: 1, character: 6 },
@@ -404,9 +408,10 @@ describe("Tinymist diagnostics across project revisions", () => {
 
   function visibleDiagnostics(
     store: ReturnType<typeof createProjectAnalysisStore>,
+    uri = MAIN_URI,
   ): string[] | null {
     const snapshot = store.getState().snapshot;
-    const entry = snapshot.diagnosticsByUri[MAIN_URI];
+    const entry = snapshot.diagnosticsByUri[uri];
     const session = currentInteractiveLanguageService();
     if (
       entry?.status !== "acknowledged" ||
@@ -449,6 +454,95 @@ describe("Tinymist diagnostics across project revisions", () => {
     await new Promise((resolve) => setTimeout(resolve, 150));
 
     expect(visibleDiagnostics(store)).toEqual([]);
+  });
+
+  it("clears a missing include once the included file is created", async () => {
+    const { controller, transport, store } = harness();
+    const missing = "file not found (searched at /project/chapter.typ)";
+    controller.update(
+      typstSnapshot({
+        tree: [{ path: "main.typ", is_dir: false }],
+        files: { "main.typ": { content: "#include \"chapter.typ\"\n" } },
+      }),
+    );
+    await controller.whenIdle();
+    publish(transport, [missing]);
+    await vi.waitFor(() => expect(visibleDiagnostics(store)).toEqual([missing]));
+
+    const send = transport.send.bind(transport);
+    transport.send = (session, message) => {
+      const sent = send(session, message);
+      const opened =
+        "method" in message &&
+        message.method === "textDocument/didOpen" &&
+        JSON.stringify(message.params).includes("/project/chapter.typ");
+      if (opened) queueMicrotask(() => publish(transport, []));
+      return sent;
+    };
+    controller.update(typstSnapshot());
+    await controller.whenIdle();
+
+    await vi.waitFor(() => expect(visibleDiagnostics(store)).toEqual([]));
+  });
+
+  it("opens a file with the server when the editor loads it unchanged", async () => {
+    const { controller, transport } = harness();
+    const tree = [
+      { path: "main.typ", is_dir: false },
+      { path: "chapter.typ", is_dir: false },
+    ];
+    const indexTexts = { "chapter.typ": "#undefinedthing\n" };
+    const main = { content: "#include \"chapter.typ\"\n" };
+    controller.update(
+      typstSnapshot({ tree, files: { "main.typ": main }, indexTexts }),
+    );
+    await controller.whenIdle();
+
+    controller.update(
+      typstSnapshot({
+        tree,
+        files: { "main.typ": main, "chapter.typ": { content: "#undefinedthing\n" } },
+        indexTexts,
+      }),
+    );
+    await controller.whenIdle();
+
+    expect(
+      transport
+        .methods("textDocument/didOpen")
+        .map((message) => JSON.stringify(message.params)),
+    ).toEqual([
+      expect.stringContaining("/project/main.typ"),
+      expect.stringContaining("/project/chapter.typ"),
+    ]);
+  });
+
+  it("shows the errors the server found in a new file before it was opened", async () => {
+    const { controller, transport, store } = harness();
+    const CHAPTER_URI = "file:///project/chapter.typ";
+    const unknown = "unknown variable: undefinedthing";
+    controller.update(
+      typstSnapshot({
+        tree: [{ path: "main.typ", is_dir: false }],
+        files: { "main.typ": { content: "#include \"chapter.typ\"\n" } },
+      }),
+    );
+    await controller.whenIdle();
+
+    publish(transport, [unknown], CHAPTER_URI);
+    controller.update(
+      typstSnapshot({
+        files: {
+          "main.typ": { content: "#include \"chapter.typ\"\n" },
+          "chapter.typ": { content: "#undefinedthing\n" },
+        },
+      }),
+    );
+    await controller.whenIdle();
+
+    await vi.waitFor(() =>
+      expect(visibleDiagnostics(store, CHAPTER_URI)).toEqual([unknown]),
+    );
   });
 
   it("shows the first diagnostics when the project changes while the server starts", async () => {

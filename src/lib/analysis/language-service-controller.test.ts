@@ -1687,6 +1687,28 @@ describe("LanguageServiceController inputs", () => {
     );
   });
 
+  it("opens a buffer the editor loads later with the text the index already had", async () => {
+    const { controller, clients } = harness();
+    const base = snapshot();
+    const tree = base.tree;
+    const indexTexts = { "chapter.tex": "First" };
+    const { "chapter.tex": chapter, ...withoutChapter } = base.files;
+    controller.update(snapshot({ tree, files: withoutChapter, indexTexts }));
+    await controller.whenIdle();
+    expect(clients[0].opens.map((document) => document.uri)).not.toContain(
+      CHAPTER_URI,
+    );
+
+    controller.update(
+      snapshot({ tree, files: { ...withoutChapter, "chapter.tex": chapter }, indexTexts }),
+    );
+    await controller.whenIdle();
+
+    expect(clients[0].opens.map((document) => document.uri)).toContain(
+      CHAPTER_URI,
+    );
+  });
+
   it("ignores directories and index texts outside the tree and prefers open buffers", async () => {
     const { controller, clients } = harness();
     const base = snapshot();

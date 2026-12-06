@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In a Typst project, an error caused by another file could stay after the cause was gone. `#include "chapter.typ"` often kept its red "file not found" mark after you created chapter.typ, until you reopened the project, and deleting the file sometimes showed no error at all. The editor now always shows Tinymist's latest check.
+- A Typst or LaTeX file you opened from the explorer stayed unchecked until you typed in it, with no error marks and no hover. A Typst file that something else wrote, such as the assistant or a git checkout, also never showed the errors Tinymist had already found in it.
 - In a Typst project, the first click in the PDF, and the first Show in PDF, could wait 30 seconds before anything moved (#573). It happened after you opened the project, and again after 10 minutes without a sync. The first one now takes about a second, and the rest answer at once.
 - In a shared project, clicking a word in the PDF while a co-author typed often left the cursor where it was, with only the Add comment button showing (#573). The cursor now goes to the word you clicked. Show in PDF gave up the same way while they typed, and now marks the line.
 - If Oleafly crashed or was force-quit on macOS or Linux, the Tinymist preview server behind Typst sync kept running in the background. Oleafly now stops those servers the next time it starts.

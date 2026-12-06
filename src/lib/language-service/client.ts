@@ -370,6 +370,10 @@ export class LanguageServiceClient {
   private readonly latestRequestByKey = new Map<string, JsonRpcId>();
   private readonly documents = new Map<string, TrackedDocument>();
   private readonly diagnosticEpochs = new Map<string, DiagnosticEpoch>();
+  private readonly unopenedDiagnostics = new Map<
+    string,
+    PublishDiagnosticsParams
+  >();
   private readonly listeners = new Set<LanguageServiceClientListener>();
 
   private clientState: LanguageServiceClientState = "stopped";
@@ -1515,6 +1519,13 @@ export class LanguageServiceClient {
       return;
     }
     const document = this.documents.get(notification.params.uri);
+    if (!document && notification.params.version === undefined) {
+      this.unopenedDiagnostics.set(
+        notification.params.uri,
+        notification.params,
+      );
+      return;
+    }
     if (!document) {
       this.emit({
         type: "discarded",
@@ -1527,7 +1538,7 @@ export class LanguageServiceClient {
     const epoch = this.diagnosticEpochs.get(notification.params.uri);
     if (
       !epoch ||
-      !this.diagnosticEpochIsCurrent(notification.params.uri, epoch)
+      !this.diagnosticEpochMatchesDocument(notification.params.uri, epoch)
     ) {
       this.emit({
         type: "discarded",
@@ -1537,20 +1548,29 @@ export class LanguageServiceClient {
       });
       return;
     }
-    if (notification.params.version === undefined) {
-      epoch.candidate = { params: notification.params };
-      if (epoch.barrierAcknowledged) {
-        this.scheduleDiagnosticCandidate(notification.params.uri, epoch);
-      }
-      return;
-    }
-    if (notification.params.version !== document.version) {
+    if (
+      notification.params.version !== undefined &&
+      notification.params.version !== document.version
+    ) {
       this.emit({
         type: "discarded",
         reason: "diagnostics document version is stale",
         method: notification.method,
         generation: this.generationValue,
       });
+      return;
+    }
+    if (
+      notification.params.version === undefined ||
+      epoch.projectRevision !== this.projectRevisionValue
+    ) {
+      epoch.candidate = { params: notification.params };
+      if (
+        epoch.barrierAcknowledged &&
+        epoch.projectRevision === this.projectRevisionValue
+      ) {
+        this.scheduleDiagnosticCandidate(notification.params.uri, epoch);
+      }
       return;
     }
     epoch.candidate = null;
@@ -1605,6 +1625,12 @@ export class LanguageServiceClient {
       previous?.session === session.session &&
       previous.generation === session.generation &&
       previous.documentVersion === document.version;
+    const unopened = this.unopenedDiagnostics.get(uri);
+    this.unopenedDiagnostics.delete(uri);
+    const carried =
+      unchanged && previous.candidate?.params !== previous.latest
+        ? previous.candidate
+        : null;
     const epoch: DiagnosticEpoch = {
       epoch: (previous?.epoch ?? 0) + 1,
       session: session.session,
@@ -1612,7 +1638,7 @@ export class LanguageServiceClient {
       projectRevision: this.projectRevisionValue,
       documentVersion: document.version,
       barrierAcknowledged: false,
-      candidate: null,
+      candidate: carried ?? (unopened ? { params: unopened } : null),
       quietTimer: null,
       latest: unchanged ? previous.latest : null,
     };
@@ -1725,12 +1751,21 @@ export class LanguageServiceClient {
     uri: string,
     epoch: DiagnosticEpoch,
   ): boolean {
+    return (
+      this.diagnosticEpochMatchesDocument(uri, epoch) &&
+      epoch.projectRevision === this.projectRevisionValue
+    );
+  }
+
+  private diagnosticEpochMatchesDocument(
+    uri: string,
+    epoch: DiagnosticEpoch,
+  ): boolean {
     const document = this.documents.get(uri);
     return (
       this.diagnosticEpochs.get(uri) === epoch &&
       epoch.session === this.activeSession?.session &&
       epoch.generation === this.generationValue &&
-      epoch.projectRevision === this.projectRevisionValue &&
       document?.version === epoch.documentVersion
     );
   }
@@ -1745,6 +1780,7 @@ export class LanguageServiceClient {
     for (const uri of this.diagnosticEpochs.keys()) {
       this.clearDiagnosticEpoch(uri);
     }
+    this.unopenedDiagnostics.clear();
   }
 
   private applyContentChanges(
