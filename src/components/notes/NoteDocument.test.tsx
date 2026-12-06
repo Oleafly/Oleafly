@@ -1481,6 +1481,29 @@ describe("the same note in two windows", () => {
     await waitFor(() => expect(secondTitle.value).toBe("Mask ratio study"), { timeout: 3000 });
   });
 
+  it("takes a new title into a title field that is focused but unchanged, and keeps one you are typing", async () => {
+    const { fake, settle } = await openInTwoWindows();
+    const [firstTitle, secondTitle] = screen.getAllByLabelText<HTMLInputElement>(enNotes.document.titleLabel);
+    fireEvent.focus(secondTitle);
+    fireEvent.focus(firstTitle);
+    fireEvent.change(firstTitle, { target: { value: "Mask ratio study" } });
+    fireEvent.blur(firstTitle);
+    await settle();
+    await waitFor(() => expect(secondTitle.value).toBe("Mask ratio study"), { timeout: 3000 });
+    fireEvent.blur(secondTitle);
+    await settle();
+    expect(fake.renameNote.mock.calls).toEqual([["note-1", "Mask ratio study"]]);
+
+    fireEvent.focus(secondTitle);
+    fireEvent.change(secondTitle, { target: { value: "Draft title" } });
+    fireEvent.focus(firstTitle);
+    fireEvent.change(firstTitle, { target: { value: "Mask ratio notes" } });
+    fireEvent.blur(firstTitle);
+    await settle();
+    await waitFor(() => expect(firstTitle.value).toBe("Mask ratio notes"), { timeout: 3000 });
+    expect(secondTitle.value).toBe("Draft title");
+  }, 15_000);
+
   it("gives a window that opens the note later the text the other window hasn't saved yet", async () => {
     const { fake, editors, settle, openSecond } = await openInTwoWindows({ later: true });
     const [first] = editors();

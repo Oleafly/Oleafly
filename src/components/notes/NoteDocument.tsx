@@ -686,7 +686,7 @@ function NoteEditor({
       snapshotRef.current = sharedNoteSnapshot(next);
       const shownFacts = readNoteFacts(frontMatter);
       setFacts(shownFacts);
-      if (!editingTitle.current) setTitle(shownFacts.title ?? note.title);
+      if (!editingTitle.current || title === (facts.title ?? note.title)) setTitle(shownFacts.title ?? note.title);
       const tr = sharedNoteTransaction(editor.state, from, next);
       if (tr) editor.view.dispatch(tr);
     },
