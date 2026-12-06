@@ -199,6 +199,7 @@ pub(crate) struct FirstStart<'a> {
     pub(crate) stalled: bool,
     pub(crate) review: bool,
     pub(crate) chat_off: bool,
+    pub(crate) chat: &'a [(&'a str, &'a str)],
 }
 
 fn git(repo: &std::path::Path, args: &[&str]) {
@@ -333,6 +334,9 @@ impl OverleafRig {
             config.review = first.review;
             config.chat = !first.chat_off;
         });
+        for (author, content) in first.chat {
+            assert_eq!(mock.peer(author).post_chat(content, None).status, 204);
+        }
         if first.stalled {
             mock.stall();
         }

@@ -76,7 +76,16 @@ import { NoteToolbar } from "./NoteToolbar";
 import { NoteFind } from "./note-find";
 import { NoteFindBar } from "./NoteFindBar";
 import { NoteOutlineRail } from "./NoteOutlineRail";
-import { isRemoteTransaction, noteSourceOf, parseSharedNote, type SharedNote, sharedNoteSnapshot, showNoteDoc } from "./note-live-doc";
+import {
+  isRemoteTransaction,
+  noteSourceOf,
+  parseSharedNote,
+  type SharedNote,
+  sharedNoteSnapshot,
+  sharedNoteTransaction,
+  showNoteDoc,
+} from "./note-live-doc";
+import { createNoteFollow, followTransport, type NoteFollow, type NoteFollowHost, PEER_WRITE_GRACE_MS } from "./note-window-follow";
 import { NoteCommentMarks } from "./note-comment-marks";
 import { NotePeerMarks } from "./note-presence-decorations";
 import { noteClipboardText, NoteSelection, type WholeNoteText } from "./note-selection";
@@ -403,6 +412,8 @@ function NoteEditor({
   const deferredRef = useRef(false);
   const handBackRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
+  const followRef = useRef<NoteFollow | null>(null);
+  const followNoteRef = useRef<SharedNote | null>(null);
   const wholeNote = useCallback<WholeNoteText>((doc) => serializeNoteMarkdown(doc.toJSON(), snapshotRef.current), []);
 
   const sourceOf = useCallback(
@@ -442,6 +453,7 @@ function NoteEditor({
         versionRef.current = disk.version;
         return false;
       }
+      if (followRef.current?.peerWrite(disk.text, disk.version)) return false;
       const base = diskNote(savedTextRef.current);
       const next = diskNote(disk.text);
       const ownWrite =
@@ -491,6 +503,7 @@ function NoteEditor({
         return;
       }
       report("saving");
+      followRef.current?.writing(text);
       const base = baseRef.current;
       baseRef.current = null;
       const version = versionRef.current;
@@ -541,6 +554,7 @@ function NoteEditor({
     }
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     report("saving");
+    followRef.current?.changed();
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       void save();
@@ -653,6 +667,39 @@ function NoteEditor({
       handBackRef.current !== null,
     [],
   );
+
+  const followHost = (): NoteFollowHost => ({
+    text: () => {
+      if (editor.isDestroyed || note.shared || collabRef.current?.holds() || readOnlyRef.current) return null;
+      if (reviewSummary(editor).count > 0) return null;
+      frontMatterRef.current = frontMatterBlock(withNoteIdentity(frontMatterRef.current));
+      return sourceOf(editor.state.doc);
+    },
+    saved: () => savedTextRef.current,
+    show: (text, base) => {
+      const next = parseSharedNote(editor.schema, text, followNoteRef.current);
+      followNoteRef.current = next;
+      const from = base === null ? null : parseSharedNote(editor.schema, base);
+      const frontMatter = from ? mergeFrontMatter(from.frontmatter, frontMatterRef.current, next.frontmatter) : next.frontmatter;
+      frontMatterRef.current = frontMatter;
+      separatorRef.current = splitMarkdownFrontMatter(text).separator;
+      snapshotRef.current = sharedNoteSnapshot(next);
+      const shownFacts = readNoteFacts(frontMatter);
+      setFacts(shownFacts);
+      if (!editingTitle.current || title === (facts.title ?? note.title)) setTitle(shownFacts.title ?? note.title);
+      const tr = sharedNoteTransaction(editor.state, from, next);
+      if (tr) editor.view.dispatch(tr);
+    },
+    adoptSaved: (text, version) => {
+      savedTextRef.current = text;
+      versionRef.current = version;
+      savedFrontMatterRef.current = parseSharedNote(editor.schema, text, followNoteRef.current).frontmatter;
+      savedDocRef.current = sameText(sourceOf(editor.state.doc), text) ? editor.state.doc : null;
+    },
+    changed: scheduleSave,
+  });
+  const followHostRef = useRef(followHost);
+  followHostRef.current = followHost;
 
   useEffect(() => {
     if (collab.state.live || collab.state.readOnly || !deferredRef.current) return;
@@ -797,11 +844,18 @@ function NoteEditor({
     if (collabRef.current?.holds()) return;
     loadNote(note.id).then(
       (disk) => {
+        const unknown = !sameText(disk.text, savedTextRef.current) && !noteWrittenHere(note.id, disk.text);
+        if (unknown && followRef.current?.awaitsPeer(disk.text)) {
+          window.setTimeout(() => checkDiskRef.current(), PEER_WRITE_GRACE_MS);
+          return;
+        }
         if (handleDisk(disk)) scheduleSave();
       },
       () => {},
     );
   }, [handleDisk, loadNote, note.id, scheduleSave]);
+  const checkDiskRef = useRef(checkDisk);
+  checkDiskRef.current = checkDisk;
 
   useEffect(() => watchNote?.(note.id, checkDisk), [checkDisk, note.id, watchNote]);
 
@@ -858,6 +912,7 @@ function NoteEditor({
       const base = baseRef.current;
       return base === null ? saveNote(note.id, body, version) : saveNote(note.id, body, version, base);
     };
+    if (!sameText(text, savedTextRef.current)) followRef.current?.writing(text);
     const attempt = async (): Promise<string | null> => {
       if (collabRef.current?.holds()) return notSaved;
       if (sameText(text, savedTextRef.current)) return null;
@@ -875,6 +930,22 @@ function NoteEditor({
     mountedRef.current = true;
     return () => closeRef.current();
   }, []);
+
+  const followShownRef = useRef(shown);
+  followShownRef.current = shown;
+  useEffect(() => {
+    const follow = createNoteFollow(note.id, () => followHostRef.current(), followTransport());
+    followRef.current = follow;
+    follow.shown(followShownRef.current);
+    return () => {
+      followRef.current = null;
+      follow.close();
+    };
+  }, [note.id]);
+
+  useEffect(() => {
+    followRef.current?.shown(shown);
+  }, [shown]);
 
   useEffect(() => {
     const snippet = insertRequest?.snippet;

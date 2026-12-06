@@ -22,10 +22,16 @@ fn project() -> MockProject {
         .doc(MAIN, TEXT)
 }
 
-async fn rig_with(project: MockProject, name: &str, chat_off: bool) -> OverleafRig {
+async fn rig_with(
+    project: MockProject,
+    name: &str,
+    chat_off: bool,
+    chat: &[(&str, &str)],
+) -> OverleafRig {
     let first = FirstStart {
         imported: DISK,
         chat_off,
+        chat,
         ..FirstStart::default()
     };
     let rig = OverleafRig::start_full(project, DISK, Place::Scratch, first, name).await;
@@ -37,7 +43,7 @@ async fn rig_with(project: MockProject, name: &str, chat_off: bool) -> OverleafR
 }
 
 async fn rig_as(project: MockProject, name: &str) -> OverleafRig {
-    rig_with(project, name, false).await
+    rig_with(project, name, false, &[]).await
 }
 
 fn code<T: std::fmt::Debug>(result: Result<T, CollabCommandError>) -> &'static str {
@@ -102,7 +108,7 @@ fn standing(rig: &OverleafRig, name: &str) -> Option<MemberStanding> {
 #[test]
 fn overleaf_chat_pages_by_message_and_a_send_shows_once_with_its_real_id() {
     run(async {
-        let rig = rig_as(project(), "alice").await;
+        let rig = rig_with(project(), "alice", false, &[("bob", "one"), ("bob", "two")]).await;
         let status = rig.live.chat_status();
         assert_eq!(
             status,
@@ -122,13 +128,22 @@ fn overleaf_chat_pages_by_message_and_a_send_shows_once_with_its_real_id() {
             (wire["maxLength"].clone(), wire["markdown"].clone()),
             (10_240.into(), false.into())
         );
-        let bob = rig.mock.peer("bob");
-        for text in ["one", "two", "three"] {
-            assert_eq!(bob.post_chat(text, None).status, 204);
-        }
-        listed_until(&rig, "bob's messages arrive", |listed| listed.len() == 3).await;
-        eventually("others' messages are told as news", || {
-            told(&rig, false) > 0
+        listed_until(&rig, "the messages from before are read", |listed| {
+            listed.len() == 2
+        })
+        .await;
+        assert_eq!(
+            told(&rig, false),
+            0,
+            "messages from before joining are not news"
+        );
+        assert_eq!(rig.mock.peer("bob").post_chat("three", None).status, 204);
+        listed_until(&rig, "bob's new message arrives", |listed| {
+            listed.len() == 3
+        })
+        .await;
+        eventually("bob's new message is told as news once", || {
+            told(&rig, false) == 1
         })
         .await;
         let newest = rig.live.chat_list(None, 2).await.unwrap();
@@ -143,7 +158,6 @@ fn overleaf_chat_pages_by_message_and_a_send_shows_once_with_its_real_id() {
             code(rig.live.chat_list(Some(UNKNOWN), 2).await),
             "not_found"
         );
-        let news = told(&rig, false);
         let mine = told(&rig, true);
         let sent = rig.live.chat_send("  Hello $x$  ").await.unwrap();
         assert_eq!(sent.body, "Hello $x$");
@@ -153,7 +167,7 @@ fn overleaf_chat_pages_by_message_and_a_send_shows_once_with_its_real_id() {
         let listed = rig.live.chat_list(None, 50).await.unwrap();
         assert_eq!(bodies(&listed), ["one", "two", "three", "Hello $x$"]);
         eventually("the send is told as local", || told(&rig, true) > mine).await;
-        assert_eq!(told(&rig, false), news, "an own echo is not news");
+        assert_eq!(told(&rig, false), 1, "an own echo is not news");
         rig.finish().await;
     });
 }
@@ -229,7 +243,7 @@ fn a_viewer_chats_on_overleaf_and_a_link_viewer_has_no_chat() {
 #[test]
 fn without_chat_on_the_server_the_chat_is_off_and_lists_nothing() {
     run(async {
-        let rig = rig_with(project(), "alice", true).await;
+        let rig = rig_with(project(), "alice", true, &[]).await;
         let status = rig.live.chat_status();
         assert!(!status.available && !status.post, "{status:?}");
         assert_eq!(code(rig.live.chat_list(None, 50).await), "not_found");
