@@ -1776,7 +1776,7 @@ describe("LanguageServiceClient pushed diagnostics", () => {
       change: 1,
     });
     publish({ uri: 5 } as unknown as Record<string, JsonValue>);
-    publish({ uri: OTHER_URI, diagnostics: [] });
+    publish({ uri: OTHER_URI, version: 1, diagnostics: [] });
     publish({ uri: MAIN_URI, diagnostics: [diagnostic("no epoch")] });
     await vi.advanceTimersByTimeAsync(100);
     expect(discarded()).toEqual([
@@ -1862,7 +1862,117 @@ describe("LanguageServiceClient pushed diagnostics", () => {
     ]);
   });
 
-  it("carries nothing past a text change or from before the barrier", async () => {
+  it("keeps a publication that lands after another document moves the project revision on", async () => {
+    const { transport, client, events, publish } = await readyWithMain();
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol"),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    publish({ uri: MAIN_URI, diagnostics: [diagnostic("file not found")] });
+    await vi.advanceTimersByTimeAsync(76);
+
+    await client.openDocument(
+      { uri: OTHER_URI, languageId: "latex", version: 1, text: "Chapter" },
+      1,
+    );
+    publish({ uri: MAIN_URI, diagnostics: [] });
+    client.acknowledgeDocumentRevision(MAIN_URI, 1);
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol", 2),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(emittedByEpoch(events).at(-1)).toEqual({
+      epoch: 2,
+      revision: 1,
+      messages: [],
+    });
+  });
+
+  it("keeps a publication still waiting for its barrier when the project revision moves on again", async () => {
+    const { transport, client, events, publish } = await readyWithMain();
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol"),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    publish({ uri: MAIN_URI, diagnostics: [diagnostic("file not found")] });
+    await vi.advanceTimersByTimeAsync(76);
+
+    client.acknowledgeDocumentRevision(MAIN_URI, 1);
+    publish({ uri: MAIN_URI, diagnostics: [] });
+    client.acknowledgeDocumentRevision(MAIN_URI, 2);
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol", 2),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(emittedByEpoch(events)).toEqual([
+      { epoch: 1, revision: 0, messages: ["file not found"] },
+      { epoch: 2, revision: 1, messages: ["file not found"] },
+      { epoch: 3, revision: 2, messages: ["file not found"] },
+      { epoch: 3, revision: 2, messages: [] },
+    ]);
+  });
+
+  it("shows a publication that arrived before its document opened", async () => {
+    const { transport, client, events, publish } = await readyWithMain();
+    publish({ uri: OTHER_URI, diagnostics: [diagnostic("unknown variable")] });
+    publish({ uri: OTHER_URI, diagnostics: [diagnostic("unknown variable: x")] });
+
+    await client.openDocument({
+      uri: OTHER_URI,
+      languageId: "latex",
+      version: 1,
+      text: "#x",
+    });
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol", 1),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(
+      events.flatMap((event) =>
+        event.type === "diagnostics" && event.params.uri === OTHER_URI
+          ? [event.diagnostics.map((item) => item.message)]
+          : [],
+      ),
+    ).toEqual([["unknown variable: x"]]);
+  });
+
+  it("forgets publications for unopened documents when the server stops", async () => {
+    const { transport, client, events, publish } = await readyWithMain();
+    publish({ uri: OTHER_URI, diagnostics: [diagnostic("old session")] });
+    const stopping = client.stop();
+    transport.respond(await requestAt(transport, "shutdown"), null);
+    await stopping;
+    await startClient(client, transport, {});
+
+    await client.openDocument({
+      uri: OTHER_URI,
+      languageId: "latex",
+      version: 1,
+      text: "#x",
+    });
+    transport.respond(
+      await requestAt(transport, "textDocument/documentSymbol", 1),
+      [],
+    );
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(
+      events.filter(
+        (event) =>
+          event.type === "diagnostics" && event.params.uri === OTHER_URI,
+      ),
+    ).toEqual([]);
+  });
+
+  it("carries nothing past a text change", async () => {
     const { transport, client, events, publish } = await readyWithMain();
     transport.respond(
       await requestAt(transport, "textDocument/documentSymbol"),

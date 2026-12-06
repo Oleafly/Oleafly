@@ -448,6 +448,17 @@ function languageServiceOpenPaths(
   return new Set([snapshot.mainDoc, ...Object.keys(snapshot.files)]);
 }
 
+function sameFilePaths(
+  left: LanguageServiceSnapshotFiles,
+  right: LanguageServiceSnapshotFiles,
+): boolean {
+  const paths = Object.keys(left);
+  return (
+    paths.length === Object.keys(right).length &&
+    paths.every((path) => Object.hasOwn(right, path))
+  );
+}
+
 function sameTexts(
   left: ReadonlyMap<string, string>,
   right: ReadonlyMap<string, string>,
@@ -509,12 +520,17 @@ function snapshotDelta(
     previous && !contentsChanged
       ? previous.effectiveTexts
       : computedEffectiveTexts;
+  const openFilesChanged =
+    previous !== null &&
+    previous.files !== snapshot.files &&
+    !sameFilePaths(previous.files, snapshot.files);
   const revisionChanged =
     projectChanged ||
     previous?.engineId !== snapshot.engineId ||
     previous?.mainDoc !== snapshot.mainDoc ||
     treeChanged ||
-    contentsChanged;
+    contentsChanged ||
+    openFilesChanged;
   return {
     projectChanged,
     revisionChanged,
