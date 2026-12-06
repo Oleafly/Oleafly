@@ -159,6 +159,7 @@ mod tests {
         let _main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
             .unwrap();
+        crate::quit_gate::mark_listening("main");
         let (sender, heard) = std::sync::mpsc::channel();
         app.listen_any("quit-flush-requested", move |event| {
             let _ = sender.send(event.payload().to_owned());
@@ -171,6 +172,7 @@ mod tests {
             heard.recv_timeout(std::time::Duration::from_secs(5)),
             Ok("false".to_owned())
         );
+        crate::quit_gate::forget_listening("main");
     }
 
     #[test]
