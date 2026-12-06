@@ -11,7 +11,7 @@ use crate::model::{
 use crate::runs::{LogQuery, RunError, RunExecutor, RunHandle, RunOutcomeKind, RunSpec, RunStatus};
 use crate::scheduler::ResearchTaskState;
 use crate::store::TaskStore;
-use crate::test_support::{FakeEnv, FakeHost, CHILD_PATIENCE};
+use crate::test_support::{block_on_and_shut_down, FakeEnv, FakeHost, CHILD_PATIENCE};
 
 fn context(root: &Path) -> TaskRunContext {
     TaskRunContext {
@@ -1354,90 +1354,92 @@ fn budgeted_task(data: &Path, executor: &str) -> BudgetedTask {
     }
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_time_budget_stop_wraps_up_and_goes_to_review() {
+#[test]
+fn a_time_budget_stop_wraps_up_and_goes_to_review() {
     const WRAP_UP: &str = "The time budget ended";
     let data = tempfile::tempdir().unwrap();
-    let BudgetedTask {
-        state,
-        store,
-        task,
-        tasks,
-        limit_ms,
-    } = budgeted_task(data.path(), "local");
+    block_on_and_shut_down(async {
+        let BudgetedTask {
+            state,
+            store,
+            task,
+            tasks,
+            limit_ms,
+        } = budgeted_task(data.path(), "local");
 
-    let (watched_root, watched_task) = (tasks.clone(), task.id.clone());
-    let provider = Scripted::start(script_async(move |request, _index| {
-        let (root, id) = (watched_root.clone(), watched_task.clone());
-        async move {
-            if !request["messages"].to_string().contains(WRAP_UP) {
-                tokio::time::sleep(Duration::from_millis(25)).await;
-                return tool_delta(vec![("list_files", json!({}))]);
+        let (watched_root, watched_task) = (tasks.clone(), task.id.clone());
+        let provider = Scripted::start(script_async(move |request, _index| {
+            let (root, id) = (watched_root.clone(), watched_task.clone());
+            async move {
+                if !request["messages"].to_string().contains(WRAP_UP) {
+                    tokio::time::sleep(Duration::from_millis(25)).await;
+                    return tool_delta(vec![("list_files", json!({}))]);
+                }
+                let store = TaskStore::new(root).unwrap();
+                let deadline = Instant::now() + CHILD_PATIENCE;
+                while store.require(&id).map_or(0, |task| task.active_ms) < limit_ms
+                    && Instant::now() < deadline
+                {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                text_reply("Updated the handoff and wrote the report.")
             }
-            let store = TaskStore::new(root).unwrap();
-            let deadline = Instant::now() + CHILD_PATIENCE;
-            while store.require(&id).map_or(0, |task| task.active_ms) < limit_ms
-                && Instant::now() < deadline
-            {
-                tokio::time::sleep(Duration::from_millis(10)).await;
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-            text_reply("Updated the handoff and wrote the report.")
-        }
-    }))
-    .await;
-    let host = fixture_host(data.path(), provider.url.clone()).await;
-    state
-        .register_runtime(
-            "builtin",
-            Arc::new(BuiltinTaskAdapter::new(host, state.services().unwrap())),
-        )
-        .unwrap();
-    state.request_start(&task.id).unwrap();
-    state.launch_ready().await.unwrap();
+        }))
+        .await;
+        let host = fixture_host(data.path(), provider.url.clone()).await;
+        state
+            .register_runtime(
+                "builtin",
+                Arc::new(BuiltinTaskAdapter::new(host, state.services().unwrap())),
+            )
+            .unwrap();
+        state.request_start(&task.id).unwrap();
+        state.launch_ready().await.unwrap();
 
-    let finished = within(async {
-        loop {
-            let current = store.require(&task.id).unwrap();
-            if !matches!(
-                current.status,
-                ResearchTaskStatus::Queued | ResearchTaskStatus::Running
-            ) {
-                return current;
+        let finished = within(async {
+            loop {
+                let current = store.require(&task.id).unwrap();
+                if !matches!(
+                    current.status,
+                    ResearchTaskStatus::Queued | ResearchTaskStatus::Running
+                ) {
+                    return current;
+                }
+                tokio::time::sleep(Duration::from_millis(20)).await;
             }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
-    })
-    .await;
-    assert_eq!(
-        finished.status,
-        ResearchTaskStatus::AwaitingReview,
-        "{:?}",
-        finished.error
-    );
-    assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
-    assert_eq!(
-        finished.result.as_ref().unwrap().summary,
-        "Updated the handoff and wrote the report."
-    );
-    let requests = provider.requests();
-    let (wrap_ups, working): (Vec<&Value>, Vec<&Value>) = requests
-        .iter()
-        .partition(|request| request["messages"].to_string().contains(WRAP_UP));
-    assert!(
-        !working.is_empty(),
-        "the agent never worked before the budget ended"
-    );
-    assert_eq!(wrap_ups.len(), 1);
-    assert_eq!(
-        last_message(wrap_ups[0]),
-        crate::prompt::wrap_up_message(&finished.record_dir())
-    );
-    let events = all_events(&state, &task.id, finished.execution_generation);
-    assert!(events.contains(&TaskRuntimeEvent::Phase {
-        phase: TaskPhase::WrappingUp
-    }));
-    state.shutdown().await;
+        })
+        .await;
+        assert_eq!(
+            finished.status,
+            ResearchTaskStatus::AwaitingReview,
+            "{:?}",
+            finished.error
+        );
+        assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
+        assert_eq!(
+            finished.result.as_ref().unwrap().summary,
+            "Updated the handoff and wrote the report."
+        );
+        let requests = provider.requests();
+        let (wrap_ups, working): (Vec<&Value>, Vec<&Value>) = requests
+            .iter()
+            .partition(|request| request["messages"].to_string().contains(WRAP_UP));
+        assert!(
+            !working.is_empty(),
+            "the agent never worked before the budget ended"
+        );
+        assert_eq!(wrap_ups.len(), 1);
+        assert_eq!(
+            last_message(wrap_ups[0]),
+            crate::prompt::wrap_up_message(&finished.record_dir())
+        );
+        let events = all_events(&state, &task.id, finished.execution_generation);
+        assert!(events.contains(&TaskRuntimeEvent::Phase {
+            phase: TaskPhase::WrappingUp
+        }));
+        state.shutdown().await;
+    });
 }
 
 async fn finish_budgeted(
@@ -1526,78 +1528,82 @@ fn assert_handoff_written(finished: &ResearchTask, requests: &[Value]) {
     );
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn the_wrap_up_turn_can_use_its_tools() {
+#[test]
+fn the_wrap_up_turn_can_use_its_tools() {
     const WRAP_UP: &str = "The time budget ended";
     let data = tempfile::tempdir().unwrap();
-    let budgeted = budgeted_task(data.path(), "local");
-    let provider = Scripted::start(wrap_up_script(&budgeted, WRAP_UP)).await;
-    let finished = finish_budgeted(data.path(), &budgeted, provider.url.clone()).await;
+    block_on_and_shut_down(async {
+        let budgeted = budgeted_task(data.path(), "local");
+        let provider = Scripted::start(wrap_up_script(&budgeted, WRAP_UP)).await;
+        let finished = finish_budgeted(data.path(), &budgeted, provider.url.clone()).await;
 
-    assert_eq!(
-        finished.status,
-        ResearchTaskStatus::AwaitingReview,
-        "{:?}",
-        finished.error
-    );
-    assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
-    assert_eq!(
-        finished.result.as_ref().unwrap().summary,
-        "Wrote the handoff."
-    );
-    assert_handoff_written(&finished, &provider.requests());
-    budgeted.state.shutdown().await;
+        assert_eq!(
+            finished.status,
+            ResearchTaskStatus::AwaitingReview,
+            "{:?}",
+            finished.error
+        );
+        assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
+        assert_eq!(
+            finished.result.as_ref().unwrap().summary,
+            "Wrote the handoff."
+        );
+        assert_handoff_written(&finished, &provider.requests());
+        budgeted.state.shutdown().await;
+    });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_task_that_waits_for_runs_when_its_time_ends_still_wraps_up() {
+#[test]
+fn a_task_that_waits_for_runs_when_its_time_ends_still_wraps_up() {
     const WRAP_UP: &str = "The time budget ended";
     let data = tempfile::tempdir().unwrap();
-    let budgeted = budgeted_task(data.path(), "held");
-    budgeted
-        .state
-        .services()
-        .unwrap()
-        .runs
-        .register_executor(Arc::new(HeldRuns {
-            release: Arc::new(AtomicBool::new(false)),
-        }));
-    let wrap_up = wrap_up_script(&budgeted, WRAP_UP);
-    let provider = Scripted::start(script_async(move |request, index| {
-        let messages = request["messages"].to_string();
-        let answer = (!messages.contains(WRAP_UP)).then(|| match index {
-            0 => tool_delta(vec![(
-                "start_run",
-                json!({"name": "baseline", "command": "python train.py"}),
-            )]),
-            _ => text_reply("The baseline is running."),
-        });
-        let wrap_up = wrap_up.clone();
-        async move {
-            match answer {
-                Some(answer) => answer,
-                None => wrap_up(request, index).await,
+    block_on_and_shut_down(async {
+        let budgeted = budgeted_task(data.path(), "held");
+        budgeted
+            .state
+            .services()
+            .unwrap()
+            .runs
+            .register_executor(Arc::new(HeldRuns {
+                release: Arc::new(AtomicBool::new(false)),
+            }));
+        let wrap_up = wrap_up_script(&budgeted, WRAP_UP);
+        let provider = Scripted::start(script_async(move |request, index| {
+            let messages = request["messages"].to_string();
+            let answer = (!messages.contains(WRAP_UP)).then(|| match index {
+                0 => tool_delta(vec![(
+                    "start_run",
+                    json!({"name": "baseline", "command": "python train.py"}),
+                )]),
+                _ => text_reply("The baseline is running."),
+            });
+            let wrap_up = wrap_up.clone();
+            async move {
+                match answer {
+                    Some(answer) => answer,
+                    None => wrap_up(request, index).await,
+                }
             }
-        }
-    }))
-    .await;
-    let finished = finish_budgeted(data.path(), &budgeted, provider.url.clone()).await;
+        }))
+        .await;
+        let finished = finish_budgeted(data.path(), &budgeted, provider.url.clone()).await;
 
-    assert_eq!(
-        finished.status,
-        ResearchTaskStatus::AwaitingReview,
-        "{:?}",
-        finished.error
-    );
-    assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
-    assert_eq!(
-        finished.result.as_ref().unwrap().summary,
-        "Wrote the handoff."
-    );
-    assert_handoff_written(&finished, &provider.requests());
-    let events = all_events(&budgeted.state, &finished.id, finished.execution_generation);
-    assert!(events.contains(&TaskRuntimeEvent::Phase {
-        phase: TaskPhase::WrappingUp
-    }));
-    budgeted.state.shutdown().await;
+        assert_eq!(
+            finished.status,
+            ResearchTaskStatus::AwaitingReview,
+            "{:?}",
+            finished.error
+        );
+        assert_eq!(finished.stop_reason, Some(StopReason::BudgetTime));
+        assert_eq!(
+            finished.result.as_ref().unwrap().summary,
+            "Wrote the handoff."
+        );
+        assert_handoff_written(&finished, &provider.requests());
+        let events = all_events(&budgeted.state, &finished.id, finished.execution_generation);
+        assert!(events.contains(&TaskRuntimeEvent::Phase {
+            phase: TaskPhase::WrappingUp
+        }));
+        budgeted.state.shutdown().await;
+    });
 }

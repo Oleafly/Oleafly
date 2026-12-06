@@ -367,3 +367,12 @@ impl ResearchHost for FakeHost {
 pub fn pid(text: &str) -> Option<i32> {
     text.trim().parse().ok().filter(|pid| *pid > 0)
 }
+
+pub fn block_on_and_shut_down(test: impl std::future::Future<Output = ()>) {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("build a test runtime");
+    runtime.block_on(test);
+    drop(runtime);
+}
