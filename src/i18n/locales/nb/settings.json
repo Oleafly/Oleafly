@@ -2487,6 +2487,7 @@
       "removed": "{{path}} ble fjernet."
     },
     "state": {
+      "flatpak": "Installert med Flatpak. Kjør {{command}} i en terminal",
       "installed": "Installert i {{path}}.",
       "moveApp": "Flytt Oleafly til Programmer-mappen først, og installer deretter kommandoen her.",
       "notInstalled": "Legger oleafly til i {{directory}}.",

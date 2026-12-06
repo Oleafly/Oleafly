@@ -40,8 +40,18 @@ perl -0pi -e 's/(name = "oleafly"\nversion = ")[^"]*(")/${1}'"$VERSION"'${2}/' "
 if ! grep -q "<release version=\"$VERSION\"" "$metainfo"; then
   TODAY="$(date -u +%Y-%m-%d)"
   RELEASE_URL="https://github.com/Oleafly/Oleafly/releases/tag/v$VERSION"
-  VERSION="$VERSION" TODAY="$TODAY" RELEASE_URL="$RELEASE_URL" perl -0pi -e \
-    's|(  <releases>\n)|$1    <release version="$ENV{VERSION}" date="$ENV{TODAY}">\n      <url type="details">$ENV{RELEASE_URL}</url>\n    </release>\n|' \
+  RELEASE_TYPE=""
+  [[ "$VERSION" == *-* ]] && RELEASE_TYPE=' type="development"'
+  VERSION="$VERSION" TODAY="$TODAY" RELEASE_URL="$RELEASE_URL" RELEASE_TYPE="$RELEASE_TYPE" perl -0pi -e \
+    's|(  <releases>\n)|$1    <release version="$ENV{VERSION}" date="$ENV{TODAY}"$ENV{RELEASE_TYPE}>\n      <url type="details">$ENV{RELEASE_URL}</url>\n    </release>\n|' \
+    "$metainfo"
+fi
+
+# AppStream sorts 1.2.3-rc above 1.2.3, so a final release replaces its
+# release candidates or validation (and Flathub's linter) fails.
+if [[ "$VERSION" != *-* ]]; then
+  VERSION="$VERSION" perl -0pi -e \
+    's|    <release version="\Q$ENV{VERSION}\E-[^"]*"[^>]*>\n(?:      [^\n]*\n)*?    </release>\n||g' \
     "$metainfo"
 fi
 

@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { useTranslation } from "react-i18next";
-import { AlertTriangle, CheckCircle2, Download, ExternalLink, RotateCcw, X } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
+import { AlertTriangle, CheckCircle2, Download, ExternalLink, PackageCheck, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { INLINE_CODE } from "@/components/ui/inline-token";
 import { Progress } from "@/components/ui/progress";
 import { LeafLogo } from "@/components/layout/LeafLogo";
 import { PRIMARY_TEXT } from "@/components/layout/ReleaseNotes";
@@ -19,7 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 export type UpdateHistoryView = ReleaseHistoryView;
 
-export type UpdatePhase = "checking" | "available" | "upToDate" | "downloading" | "error";
+export type UpdatePhase = "checking" | "available" | "upToDate" | "downloading" | "error" | "flatpak";
 
 export interface UpdateDialogProps {
   phase: UpdatePhase;
@@ -35,6 +36,7 @@ export interface UpdateDialogProps {
   onInstall: () => void;
   onRetry: () => void;
   onOpenRelease: () => void;
+  onOpenSoftwareCenter: () => void;
   onOpenLink: (url: string) => void;
   history?: UpdateHistoryView;
   now?: () => number;
@@ -54,13 +56,14 @@ export function UpdateDialog({
   onInstall,
   onRetry,
   onOpenRelease,
+  onOpenSoftwareCenter,
   onOpenLink,
   history,
   now = Date.now,
 }: Readonly<UpdateDialogProps>) {
   const { t, i18n } = useTranslation(["common", "shell"]);
   const locale = i18n.resolvedLanguage ?? "en";
-  const hasUpdate = Boolean(nextVersion);
+  const hasUpdate = Boolean(nextVersion) && phase !== "flatpak";
   const showsTimeline = hasUpdate && (phase === "available" || phase === "downloading" || phase === "error");
   const { body: notesBody } = splitNotesTitle(notes);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -68,6 +71,7 @@ export function UpdateDialog({
   const heading = (() => {
     if (phase === "checking") return t(($) => $.shell.updateWindow.checking);
     if (phase === "upToDate") return t(($) => $.shell.updateWindow.upToDate);
+    if (phase === "flatpak") return t(($) => $.shell.updateWindow.flatpakTitle);
     if (hasUpdate) return t(($) => $.shell.updateWindow.available);
     return t(($) => $.shell.updateChecker.checkFailed);
   })();
@@ -77,6 +81,9 @@ export function UpdateDialog({
       return installedVersion
         ? t(($) => $.shell.updateWindow.upToDateVersion, { version: installedVersion })
         : t(($) => $.shell.updateWindow.upToDateGeneric);
+    }
+    if (phase === "flatpak") {
+      return installedVersion ? t(($) => $.shell.updateWindow.currentVersion, { version: installedVersion }) : null;
     }
     if (!hasUpdate) return null;
     return (
@@ -160,6 +167,19 @@ export function UpdateDialog({
         <div className="flex items-center justify-end">
           <Button variant="secondary" size="sm" onClick={onClose}>
             {t(($) => $.common.actions.close)}
+          </Button>
+        </div>
+      );
+    }
+    if (phase === "flatpak") {
+      return (
+        <div className="flex items-center justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            {t(($) => $.common.actions.close)}
+          </Button>
+          <Button size="sm" onClick={onOpenSoftwareCenter}>
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            {t(($) => $.shell.updateWindow.openSoftwareCenter)}
           </Button>
         </div>
       );
@@ -262,6 +282,18 @@ export function UpdateDialog({
             )}
             {phase === "upToDate" && (
               <CheckCircle2 aria-hidden="true" className={cn("size-12", PRIMARY_TEXT)} strokeWidth={1.5} />
+            )}
+            {phase === "flatpak" && (
+              <>
+                <PackageCheck aria-hidden="true" className={cn("size-12", PRIMARY_TEXT)} strokeWidth={1.5} />
+                <p data-testid="update-flatpak" className="max-w-sm text-[0.8125rem] leading-relaxed text-muted-foreground">
+                  <Trans
+                    ns="shell"
+                    i18nKey={($) => $.shell.updateWindow.flatpakBody}
+                    components={{ code: <code className={INLINE_CODE} /> }}
+                  />
+                </p>
+              </>
             )}
             {phase === "error" && <div className="w-full max-w-md text-left">{errorBlock}</div>}
           </div>

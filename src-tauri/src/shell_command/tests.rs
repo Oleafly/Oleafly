@@ -30,6 +30,7 @@ fn fixture(platform: Platform) -> Fixture {
         system_directory: system.path().to_path_buf(),
         search_path: Vec::new(),
         shell: None,
+        flatpak: None,
     };
     Fixture {
         _home: home,
@@ -89,6 +90,41 @@ fn linux_uses_the_per_user_bin_folder() {
     )
     .unwrap();
     assert_eq!(choose_directory(&environment), local_bin(&environment));
+}
+
+#[test]
+fn a_flatpak_names_its_own_command_and_puts_nothing_on_the_host() {
+    let fixture = fixture(Platform::Linux);
+    let mut environment = fixture.environment.clone();
+    environment.flatpak = Some("com.oleafly.Oleafly".into());
+    let current = status(&environment, &no_shell_path);
+    assert_eq!(current.state, State::Flatpak);
+    assert_eq!(
+        current.path.as_deref(),
+        Some("flatpak run --command=oleafly-cli com.oleafly.Oleafly")
+    );
+    assert_eq!(current.method, None);
+    assert_eq!(current.hint, None);
+    for error in [
+        install(&environment, &no_shell_path).unwrap_err(),
+        replace(&environment, &no_shell_path).unwrap_err(),
+    ] {
+        assert_eq!(error.code, "shell_command.unavailable");
+    }
+    assert!(!local_bin(&environment).exists());
+    assert!(!environment.data_root.join(RECORD_FILE).exists());
+}
+
+#[test]
+fn a_flatpak_without_the_bundled_cli_has_no_command() {
+    let fixture = fixture(Platform::Linux);
+    let mut environment = fixture.environment.clone();
+    environment.flatpak = Some("com.oleafly.Oleafly".into());
+    environment.bundled = None;
+    assert_eq!(
+        status(&environment, &no_shell_path).state,
+        State::Unavailable
+    );
 }
 
 #[test]
