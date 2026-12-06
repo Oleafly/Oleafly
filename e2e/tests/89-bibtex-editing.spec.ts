@@ -8,6 +8,7 @@ import {
   settledCompletionLabels,
   typeAtCaret,
   waitEditorShowsFile,
+  waitForCompileIdle,
   waitForCompletion,
   waitLong,
   writeProjectText,
@@ -169,19 +170,13 @@ async function projectSyntaxSpans(page: Page): Promise<string[]> {
   return spans ?? [];
 }
 
-function compileIsIdle(page: Page): Promise<boolean> {
-  return page.evaluate<boolean>(
-    `import("/src/store/compile.ts").then((m) => !m.compileIsBusy())`,
-  );
-}
-
 async function compileCurrentText(page: Page) {
-  await expect.poll(() => compileIsIdle(page), { timeout: 60_000 }).toBe(true);
+  await waitForCompileIdle(page);
   await page.evaluate(
     `import("/src/store/compile.ts").then((m) =>
       m.useCompileStore.getState().recompile().then(() => 1))`,
   );
-  await expect.poll(() => compileIsIdle(page), { timeout: 60_000 }).toBe(true);
+  await waitForCompileIdle(page);
 }
 
 async function expectLintMark(page: Page, needle: string) {
