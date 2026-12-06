@@ -203,6 +203,13 @@ test("one note open in two windows shows what you type in either window, with no
   const opened: string[] = [];
   let noteId = "";
   const bodyIn = (window: Page) => window.evaluate<string>(inNote(noteId, `return editor ? editor.getText() : "";`));
+  const typeAtEnd = async (window: Page, text: string) => {
+    await window.evaluate(
+      `window.__TAURI_INTERNALS__.invoke("plugin:window|set_focus", { label: window.__TAURI_INTERNALS__.metadata.currentWindow.label }).then(() => true)`,
+    );
+    await caretAtEnd(window, noteId);
+    await window.keyboard.insertText(text);
+  };
   const libraryWindow = async (): Promise<WindowPage> => {
     const created = await invoke<{ window: string; focused: boolean }>(page, "window_open_new", {
       projectId: null,
@@ -228,8 +235,7 @@ test("one note open in two windows shows what you type in either window, with no
     const file = await noteFile(first, noteId);
 
     await test.step("typing in one window shows in the other", async () => {
-      await caretAtEnd(first, noteId);
-      await first.keyboard.insertText("Typed in the first window.");
+      await typeAtEnd(first, "Typed in the first window.");
       await expect.poll(() => bodyIn(second), { timeout: 10_000 }).toContain("Typed in the first window.");
     });
 
@@ -241,8 +247,7 @@ test("one note open in two windows shows what you type in either window, with no
     });
 
     await test.step("typing in the other window comes back, and both edits are saved", async () => {
-      await caretAtEnd(second, noteId);
-      await second.keyboard.insertText(" Then the second.");
+      await typeAtEnd(second, " Then the second.");
       await expect.poll(() => bodyIn(first), { timeout: 10_000 }).toContain("Typed in the first window. Then the second.");
       await expect.poll(() => readFileSync(file, "utf8"), { timeout: 15_000 }).toContain("Typed in the first window. Then the second.");
       await new Promise((resolve) => setTimeout(resolve, 2_000));
