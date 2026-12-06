@@ -11,6 +11,7 @@ use crate::model::ResearchTask;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use crate::model::RunState;
 use crate::store::TaskStore;
+use crate::test_support::block_on_and_shut_down;
 
 #[test]
 fn run_cwd_must_be_a_portable_relative_path() {
@@ -215,52 +216,56 @@ async fn finished(manager: &RunManager, task: &str, run: &str) -> crate::model::
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-#[tokio::test(flavor = "multi_thread")]
-async fn a_local_run_records_logs_metrics_and_exit_code() {
+#[test]
+fn a_local_run_records_logs_metrics_and_exit_code() {
     if !sandbox_ready() {
         return;
     }
     let fixture = fixture();
-    let manager = manager(&fixture);
-    let record = manager
-        .start(request(&fixture, "printf 'loss=0.5\\n'; echo done; exit 3"))
-        .await
-        .unwrap();
-    assert_eq!(record.state, RunState::Starting);
-    let done = finished(&manager, &fixture.task.id, &record.run_id).await;
-    assert_eq!(done.state, RunState::Failed);
-    assert_eq!(done.exit_code, Some(3));
-    assert_eq!(done.metrics, BTreeMap::from([("loss".to_owned(), 0.5)]));
-    let log = std::fs::read_to_string(Path::new(&done.run_dir).join("stdout.log")).unwrap();
-    assert!(log.contains("done"));
+    block_on_and_shut_down(async {
+        let manager = manager(&fixture);
+        let record = manager
+            .start(request(&fixture, "printf 'loss=0.5\\n'; echo done; exit 3"))
+            .await
+            .unwrap();
+        assert_eq!(record.state, RunState::Starting);
+        let done = finished(&manager, &fixture.task.id, &record.run_id).await;
+        assert_eq!(done.state, RunState::Failed);
+        assert_eq!(done.exit_code, Some(3));
+        assert_eq!(done.metrics, BTreeMap::from([("loss".to_owned(), 0.5)]));
+        let log = std::fs::read_to_string(Path::new(&done.run_dir).join("stdout.log")).unwrap();
+        assert!(log.contains("done"));
+    });
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-#[tokio::test(flavor = "multi_thread")]
-async fn cancelling_a_run_stops_its_process_group() {
+#[test]
+fn cancelling_a_run_stops_its_process_group() {
     if !sandbox_ready() {
         return;
     }
     let fixture = fixture();
-    let manager = manager(&fixture);
-    let record = manager
-        .start(request(&fixture, "sleep 60 & wait"))
-        .await
-        .unwrap();
-    for _ in 0..100 {
-        if manager
-            .cancel(&fixture.task.id, &record.run_id)
+    block_on_and_shut_down(async {
+        let manager = manager(&fixture);
+        let record = manager
+            .start(request(&fixture, "sleep 60 & wait"))
             .await
-            .is_ok()
-        {
-            break;
+            .unwrap();
+        for _ in 0..100 {
+            if manager
+                .cancel(&fixture.task.id, &record.run_id)
+                .await
+                .is_ok()
+            {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    let started = std::time::Instant::now();
-    let done = finished(&manager, &fixture.task.id, &record.run_id).await;
-    assert_eq!(done.state, RunState::Cancelled);
-    assert!(started.elapsed() < Duration::from_secs(7));
+        let started = std::time::Instant::now();
+        let done = finished(&manager, &fixture.task.id, &record.run_id).await;
+        assert_eq!(done.state, RunState::Cancelled);
+        assert!(started.elapsed() < Duration::from_secs(7));
+    });
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -331,69 +336,73 @@ async fn a_dead_supervisor_without_an_exit_code_is_lost() {
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-#[tokio::test(flavor = "multi_thread")]
-async fn runs_outlive_the_manager_and_reattach() {
+#[test]
+fn runs_outlive_the_manager_and_reattach() {
     if !sandbox_ready() {
         return;
     }
     let fixture = fixture();
-    let first = manager(&fixture);
-    let record = first
-        .start(request(&fixture, "sleep 1; echo late"))
-        .await
-        .unwrap();
-    tokio::time::sleep(Duration::from_millis(200)).await;
-    drop(first);
-    let second = manager(&fixture);
-    let mut completions = second.subscribe();
-    second.reattach();
-    let completion = tokio::time::timeout(Duration::from_secs(10), completions.recv())
-        .await
-        .unwrap()
-        .unwrap();
-    assert_eq!(completion.run_id, record.run_id);
-    assert_eq!(
-        finished(&second, &fixture.task.id, &record.run_id)
+    block_on_and_shut_down(async {
+        let first = manager(&fixture);
+        let record = first
+            .start(request(&fixture, "sleep 1; echo late"))
             .await
-            .state,
-        RunState::Succeeded
-    );
+            .unwrap();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        drop(first);
+        let second = manager(&fixture);
+        let mut completions = second.subscribe();
+        second.reattach();
+        let completion = tokio::time::timeout(Duration::from_secs(10), completions.recv())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(completion.run_id, record.run_id);
+        assert_eq!(
+            finished(&second, &fixture.task.id, &record.run_id)
+                .await
+                .state,
+            RunState::Succeeded
+        );
+    });
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-#[tokio::test(flavor = "multi_thread")]
-async fn wait_returns_at_the_first_completion_and_reports_each_run_once() {
+#[test]
+fn wait_returns_at_the_first_completion_and_reports_each_run_once() {
     if !sandbox_ready() {
         return;
     }
     let fixture = fixture();
-    let manager = manager(&fixture);
-    let quick = manager
-        .start(request(&fixture, "echo quick"))
-        .await
-        .unwrap();
-    let mut slow_request = request(&fixture, "sleep 1; echo slow");
-    slow_request.name = "slow".into();
-    let slow = manager.start(slow_request).await.unwrap();
-    let cancel = oleafly_agent::CancellationToken::new();
-    let first = manager
-        .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
-        .await
-        .unwrap();
-    assert_eq!(first.finished.len(), 1);
-    assert_eq!(first.finished[0].run_id, quick.run_id);
-    assert!(first.finished[0].log_tail.contains("quick"));
-    let second = manager
-        .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
-        .await
-        .unwrap();
-    assert_eq!(second.finished[0].run_id, slow.run_id);
-    let third = manager
-        .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
-        .await
-        .unwrap();
-    assert!(third.finished.is_empty());
-    assert_eq!(third.note.as_deref(), Some("No runs are in flight."));
+    block_on_and_shut_down(async {
+        let manager = manager(&fixture);
+        let quick = manager
+            .start(request(&fixture, "echo quick"))
+            .await
+            .unwrap();
+        let mut slow_request = request(&fixture, "sleep 1; echo slow");
+        slow_request.name = "slow".into();
+        let slow = manager.start(slow_request).await.unwrap();
+        let cancel = oleafly_agent::CancellationToken::new();
+        let first = manager
+            .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
+            .await
+            .unwrap();
+        assert_eq!(first.finished.len(), 1);
+        assert_eq!(first.finished[0].run_id, quick.run_id);
+        assert!(first.finished[0].log_tail.contains("quick"));
+        let second = manager
+            .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
+            .await
+            .unwrap();
+        assert_eq!(second.finished[0].run_id, slow.run_id);
+        let third = manager
+            .wait(&fixture.task.id, None, WAIT_DEFAULT, &cancel)
+            .await
+            .unwrap();
+        assert!(third.finished.is_empty());
+        assert_eq!(third.note.as_deref(), Some("No runs are in flight."));
+    });
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -603,150 +612,160 @@ async fn run_becomes(manager: &RunManager, task: &str, run: &str, state: crate::
     });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn cancelling_a_run_that_is_still_starting_stops_it_once_it_has_a_handle() {
+#[test]
+fn cancelling_a_run_that_is_still_starting_stops_it_once_it_has_a_handle() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, Vec::new());
-    manager.register_executor(Arc::new(executor.clone()));
-    let record = manager
-        .start(controlled_request(&fixture, "baseline"))
-        .await
-        .unwrap();
-    executor.entered.notified().await;
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, Vec::new());
+        manager.register_executor(Arc::new(executor.clone()));
+        let record = manager
+            .start(controlled_request(&fixture, "baseline"))
+            .await
+            .unwrap();
+        executor.entered.notified().await;
 
-    manager
-        .cancel(&fixture.task.id, &record.run_id)
-        .await
-        .unwrap();
-    assert_eq!(
-        run_state(&manager, &fixture.task.id, &record.run_id),
-        crate::model::RunState::Cancelled
-    );
-    assert!(executor.calls().is_empty());
+        manager
+            .cancel(&fixture.task.id, &record.run_id)
+            .await
+            .unwrap();
+        assert_eq!(
+            run_state(&manager, &fixture.task.id, &record.run_id),
+            crate::model::RunState::Cancelled
+        );
+        assert!(executor.calls().is_empty());
 
-    executor.release.add_permits(1);
-    executor.calls_become(&["cancel"]).await;
-    assert_eq!(
-        run_state(&manager, &fixture.task.id, &record.run_id),
-        crate::model::RunState::Cancelled
-    );
+        executor.release.add_permits(1);
+        executor.calls_become(&["cancel"]).await;
+        assert_eq!(
+            run_state(&manager, &fixture.task.id, &record.run_id),
+            crate::model::RunState::Cancelled
+        );
+    });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn ending_a_task_cancels_its_runs_that_are_still_starting() {
+#[test]
+fn ending_a_task_cancels_its_runs_that_are_still_starting() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, Vec::new());
-    manager.register_executor(Arc::new(executor.clone()));
-    let record = manager
-        .start(controlled_request(&fixture, "baseline"))
-        .await
-        .unwrap();
-    executor.entered.notified().await;
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, Vec::new());
+        manager.register_executor(Arc::new(executor.clone()));
+        let record = manager
+            .start(controlled_request(&fixture, "baseline"))
+            .await
+            .unwrap();
+        executor.entered.notified().await;
 
-    manager.cancel_all(&fixture.task.id).await;
-    assert!(manager.in_flight(&fixture.task.id).unwrap().is_empty());
-    executor.release.add_permits(1);
-    executor.calls_become(&["cancel"]).await;
-    assert_eq!(
-        run_state(&manager, &fixture.task.id, &record.run_id),
-        crate::model::RunState::Cancelled
-    );
+        manager.cancel_all(&fixture.task.id).await;
+        assert!(manager.in_flight(&fixture.task.id).unwrap().is_empty());
+        executor.release.add_permits(1);
+        executor.calls_become(&["cancel"]).await;
+        assert_eq!(
+            run_state(&manager, &fixture.task.id, &record.run_id),
+            crate::model::RunState::Cancelled
+        );
+    });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_failed_start_stops_and_clears_what_it_left_remotely() {
+#[test]
+fn a_failed_start_stops_and_clears_what_it_left_remotely() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(true, Vec::new());
-    manager.register_executor(Arc::new(executor.clone()));
-    let record = manager
-        .start(controlled_request(&fixture, "baseline"))
-        .await
-        .unwrap();
-    executor.entered.notified().await;
-    executor.release.add_permits(1);
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(true, Vec::new());
+        manager.register_executor(Arc::new(executor.clone()));
+        let record = manager
+            .start(controlled_request(&fixture, "baseline"))
+            .await
+            .unwrap();
+        executor.entered.notified().await;
+        executor.release.add_permits(1);
 
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &record.run_id,
-        crate::model::RunState::Failed,
-    )
-    .await;
-    executor.calls_become(&["cancel", "discard"]).await;
-}
-
-#[tokio::test(flavor = "multi_thread")]
-async fn a_run_that_never_answers_holds_up_only_itself() {
-    let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, vec!["r001"]);
-    executor.release.add_permits(2);
-    manager.register_executor(Arc::new(executor.clone()));
-    let stuck = manager
-        .start(controlled_request(&fixture, "stuck"))
-        .await
-        .unwrap();
-    let quick = manager
-        .start(controlled_request(&fixture, "quick"))
-        .await
-        .unwrap();
-    assert_eq!(
-        (stuck.run_id.as_str(), quick.run_id.as_str()),
-        ("r001", "r002")
-    );
-
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &quick.run_id,
-        crate::model::RunState::Succeeded,
-    )
-    .await;
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &stuck.run_id,
-        crate::model::RunState::Running,
-    )
-    .await;
-}
-
-#[tokio::test(flavor = "multi_thread")]
-async fn deleting_a_task_cleans_what_its_runs_left_elsewhere() {
-    let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, vec!["r001"]);
-    executor.release.add_permits(1);
-    manager.register_executor(Arc::new(executor.clone()));
-    manager
-        .start(controlled_request(&fixture, "baseline"))
-        .await
-        .unwrap();
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        "r001",
-        crate::model::RunState::Running,
-    )
-    .await;
-
-    let leftovers = manager.cleanup_handles(&fixture.task.id);
-    assert_eq!(leftovers.len(), 1);
-    let store = TaskStore::new(fixture.root.clone()).unwrap();
-    store
-        .finish_failure(
+        run_becomes(
+            &manager,
             &fixture.task.id,
-            fixture.task.execution_generation,
-            "Stopped.",
+            &record.run_id,
+            crate::model::RunState::Failed,
         )
-        .unwrap();
-    store.delete(&fixture.task.id).unwrap();
-    assert!(manager.cleanup_handles(&fixture.task.id).is_empty());
-    manager.cleanup_task(&fixture.task.id, leftovers).await;
-    assert_eq!(executor.calls(), vec!["cancel", "cleanup"]);
+        .await;
+        executor.calls_become(&["cancel", "discard"]).await;
+    });
+}
+
+#[test]
+fn a_run_that_never_answers_holds_up_only_itself() {
+    let fixture = fixture();
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, vec!["r001"]);
+        executor.release.add_permits(2);
+        manager.register_executor(Arc::new(executor.clone()));
+        let stuck = manager
+            .start(controlled_request(&fixture, "stuck"))
+            .await
+            .unwrap();
+        let quick = manager
+            .start(controlled_request(&fixture, "quick"))
+            .await
+            .unwrap();
+        assert_eq!(
+            (stuck.run_id.as_str(), quick.run_id.as_str()),
+            ("r001", "r002")
+        );
+
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            &quick.run_id,
+            crate::model::RunState::Succeeded,
+        )
+        .await;
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            &stuck.run_id,
+            crate::model::RunState::Running,
+        )
+        .await;
+    });
+}
+
+#[test]
+fn deleting_a_task_cleans_what_its_runs_left_elsewhere() {
+    let fixture = fixture();
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, vec!["r001"]);
+        executor.release.add_permits(1);
+        manager.register_executor(Arc::new(executor.clone()));
+        manager
+            .start(controlled_request(&fixture, "baseline"))
+            .await
+            .unwrap();
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            "r001",
+            crate::model::RunState::Running,
+        )
+        .await;
+
+        let leftovers = manager.cleanup_handles(&fixture.task.id);
+        assert_eq!(leftovers.len(), 1);
+        let store = TaskStore::new(fixture.root.clone()).unwrap();
+        store
+            .finish_failure(
+                &fixture.task.id,
+                fixture.task.execution_generation,
+                "Stopped.",
+            )
+            .unwrap();
+        store.delete(&fixture.task.id).unwrap();
+        assert!(manager.cleanup_handles(&fixture.task.id).is_empty());
+        manager.cleanup_task(&fixture.task.id, leftovers).await;
+        assert_eq!(executor.calls(), vec!["cancel", "cleanup"]);
+    });
 }
 
 fn started_minutes_ago(fixture: &Fixture, run_id: &str, minutes: i64) {
@@ -763,33 +782,35 @@ fn started_minutes_ago(fixture: &Fixture, run_id: &str, minutes: i64) {
         .unwrap();
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_long_start_under_way_is_never_lost_for_taking_long() {
+#[test]
+fn a_long_start_under_way_is_never_lost_for_taking_long() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, vec!["r001"]);
-    manager.register_executor(Arc::new(executor.clone()));
-    let record = manager
-        .start(controlled_request(&fixture, "big upload"))
-        .await
-        .unwrap();
-    executor.entered.notified().await;
-    started_minutes_ago(&fixture, &record.run_id, 30);
-    manager.reattach();
-    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-    assert_eq!(
-        run_state(&manager, &fixture.task.id, &record.run_id),
-        crate::model::RunState::Starting
-    );
-    executor.release.add_permits(1);
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &record.run_id,
-        crate::model::RunState::Running,
-    )
-    .await;
-    assert!(executor.calls().is_empty(), "{:?}", executor.calls());
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, vec!["r001"]);
+        manager.register_executor(Arc::new(executor.clone()));
+        let record = manager
+            .start(controlled_request(&fixture, "big upload"))
+            .await
+            .unwrap();
+        executor.entered.notified().await;
+        started_minutes_ago(&fixture, &record.run_id, 30);
+        manager.reattach();
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        assert_eq!(
+            run_state(&manager, &fixture.task.id, &record.run_id),
+            crate::model::RunState::Starting
+        );
+        executor.release.add_permits(1);
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            &record.run_id,
+            crate::model::RunState::Running,
+        )
+        .await;
+        assert!(executor.calls().is_empty(), "{:?}", executor.calls());
+    });
 }
 
 fn cut_off_start(fixture: &Fixture, run_id: &str) -> PathBuf {
@@ -835,36 +856,40 @@ fn cut_off_start(fixture: &Fixture, run_id: &str) -> PathBuf {
     run_dir
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_start_cut_off_by_a_quit_is_lost_and_what_it_left_is_cleared() {
+#[test]
+fn a_start_cut_off_by_a_quit_is_lost_and_what_it_left_is_cleared() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, Vec::new());
-    manager.register_executor(Arc::new(executor.clone()));
-    cut_off_start(&fixture, "r001");
-    started_minutes_ago(&fixture, "r001", 11);
-    manager.reattach();
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        "r001",
-        crate::model::RunState::Lost,
-    )
-    .await;
-    executor.calls_become(&["cancel", "discard"]).await;
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, Vec::new());
+        manager.register_executor(Arc::new(executor.clone()));
+        cut_off_start(&fixture, "r001");
+        started_minutes_ago(&fixture, "r001", 11);
+        manager.reattach();
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            "r001",
+            crate::model::RunState::Lost,
+        )
+        .await;
+        executor.calls_become(&["cancel", "discard"]).await;
+    });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn deleting_a_task_clears_what_a_cut_off_start_left() {
+#[test]
+fn deleting_a_task_clears_what_a_cut_off_start_left() {
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, Vec::new());
-    manager.register_executor(Arc::new(executor.clone()));
-    cut_off_start(&fixture, "r001");
-    let leftovers = manager.cleanup_handles(&fixture.task.id);
-    assert_eq!(leftovers.len(), 1);
-    manager.cleanup_task(&fixture.task.id, leftovers).await;
-    assert_eq!(executor.calls(), vec!["cancel", "cleanup"]);
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, Vec::new());
+        manager.register_executor(Arc::new(executor.clone()));
+        cut_off_start(&fixture, "r001");
+        let leftovers = manager.cleanup_handles(&fixture.task.id);
+        assert_eq!(leftovers.len(), 1);
+        manager.cleanup_task(&fixture.task.id, leftovers).await;
+        assert_eq!(executor.calls(), vec!["cancel", "cleanup"]);
+    });
 }
 
 #[derive(Clone, Default)]
@@ -930,73 +955,77 @@ impl RunExecutor for Unreachable {
     }
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_cancel_that_did_not_reach_the_host_is_sent_again() {
+#[test]
+fn a_cancel_that_did_not_reach_the_host_is_sent_again() {
     use std::sync::atomic::Ordering;
     let fixture = fixture();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Unreachable::default();
-    executor.failures.store(2, Ordering::SeqCst);
-    manager.register_executor(Arc::new(executor.clone()));
-    let record = manager
-        .start(controlled_request(&fixture, "sweep"))
-        .await
-        .unwrap();
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &record.run_id,
-        crate::model::RunState::Running,
-    )
-    .await;
-    assert!(manager
-        .cancel(&fixture.task.id, &record.run_id)
-        .await
-        .is_err());
-    run_becomes(
-        &manager,
-        &fixture.task.id,
-        &record.run_id,
-        crate::model::RunState::Cancelled,
-    )
-    .await;
-    assert_eq!(executor.cancels.load(Ordering::SeqCst), 3);
+    block_on_and_shut_down(async {
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Unreachable::default();
+        executor.failures.store(2, Ordering::SeqCst);
+        manager.register_executor(Arc::new(executor.clone()));
+        let record = manager
+            .start(controlled_request(&fixture, "sweep"))
+            .await
+            .unwrap();
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            &record.run_id,
+            crate::model::RunState::Running,
+        )
+        .await;
+        assert!(manager
+            .cancel(&fixture.task.id, &record.run_id)
+            .await
+            .is_err());
+        run_becomes(
+            &manager,
+            &fixture.task.id,
+            &record.run_id,
+            crate::model::RunState::Cancelled,
+        )
+        .await;
+        assert_eq!(executor.cancels.load(Ordering::SeqCst), 3);
+    });
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn a_fresh_start_does_not_count_the_runs_before_it() {
+#[test]
+fn a_fresh_start_does_not_count_the_runs_before_it() {
     let fixture = fixture();
-    let store = TaskStore::new(fixture.root.clone()).unwrap();
-    let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
-    let executor = Controlled::new(false, vec!["r001", "r002"]);
-    executor.release.add_permits(2);
-    manager.register_executor(Arc::new(executor.clone()));
-    let mut first = controlled_request(&fixture, "first");
-    first.task.brief.budget.max_runs = Some(1);
-    manager.start(first).await.unwrap();
-    let mut again = controlled_request(&fixture, "again");
-    again.task.brief.budget.max_runs = Some(1);
-    assert_eq!(
-        manager.start(again).await.unwrap_err(),
-        "The task reached its run limit of 1."
-    );
+    block_on_and_shut_down(async {
+        let store = TaskStore::new(fixture.root.clone()).unwrap();
+        let manager = RunManager::new(fixture.root.clone(), tokio::runtime::Handle::current());
+        let executor = Controlled::new(false, vec!["r001", "r002"]);
+        executor.release.add_permits(2);
+        manager.register_executor(Arc::new(executor.clone()));
+        let mut first = controlled_request(&fixture, "first");
+        first.task.brief.budget.max_runs = Some(1);
+        manager.start(first).await.unwrap();
+        let mut again = controlled_request(&fixture, "again");
+        again.task.brief.budget.max_runs = Some(1);
+        assert_eq!(
+            manager.start(again).await.unwrap_err(),
+            "The task reached its run limit of 1."
+        );
 
-    store
-        .finish_failure(
-            &fixture.task.id,
-            fixture.task.execution_generation,
-            "Stopped.",
-        )
-        .unwrap();
-    store
-        .retry_with(&fixture.task.id, crate::model::RetryMode::Fresh)
-        .unwrap();
-    store.request_start(&fixture.task.id).unwrap();
-    let fresh = store.claim_next().unwrap().unwrap();
-    let mut after = controlled_request(&fixture, "after");
-    after.task = fresh;
-    after.task.brief.compute.executor = "controlled".into();
-    after.task.brief.budget.max_runs = Some(1);
-    let record = manager.start(after).await.unwrap();
-    assert_eq!(record.run_id, "r002");
+        store
+            .finish_failure(
+                &fixture.task.id,
+                fixture.task.execution_generation,
+                "Stopped.",
+            )
+            .unwrap();
+        store
+            .retry_with(&fixture.task.id, crate::model::RetryMode::Fresh)
+            .unwrap();
+        store.request_start(&fixture.task.id).unwrap();
+        let fresh = store.claim_next().unwrap().unwrap();
+        let mut after = controlled_request(&fixture, "after");
+        after.task = fresh;
+        after.task.brief.compute.executor = "controlled".into();
+        after.task.brief.budget.max_runs = Some(1);
+        let record = manager.start(after).await.unwrap();
+        assert_eq!(record.run_id, "r002");
+    });
 }
