@@ -33,7 +33,7 @@ import type { NoteBlockHit, NoteSearchHit, ProjectInfo, SearchHit } from "@/lib/
 import { useDocSearch, useSearchResults } from "@/hooks/use-doc-search";
 import { useNotesAppearanceRef } from "@/hooks/use-notes-appearance";
 import type { OmnibarNoteResults, OmnibarNoteSearch } from "@/components/notes/omnibar-note-search";
-import { textSearchTruncated } from "@/lib/text-search-query";
+import { matchColumns, textSearchTruncated } from "@/lib/text-search-query";
 import { openNotes } from "@/features/open-tool";
 import { blockFragment, textFragment } from "@/components/notes/note-block-ids";
 import { Highlighted } from "@/components/ui/highlighted";
@@ -482,7 +482,7 @@ export function SearchOmnibar() {
       return;
     }
     await openFile(hit.path);
-    if (hit.line > 0) window.setTimeout(() => gotoLine(hit.line), 120);
+    if (hit.line > 0) window.setTimeout(() => gotoLine(hit.line, ...matchColumns(hit)), 120);
   };
   const openNote = (hit: NoteSearchHit, block?: NoteBlockHit) => {
     close();

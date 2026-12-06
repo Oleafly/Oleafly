@@ -13,6 +13,7 @@ import {
   openSearchPanel,
   selectMatches,
 } from "@codemirror/search";
+import { rangeIsInView } from "./controller";
 import type { EditorTranslator } from "./messages";
 import { preserveCase } from "./preserve-case";
 
@@ -507,18 +508,6 @@ const panelBorderOverride = EditorView.baseTheme({
   "&dark .cm-panels-top": { borderBottom: "none" },
 });
 
-function matchIsInView(view: EditorView, range: SelectionRange): boolean {
-  if (range.to > view.state.doc.length) return false;
-  const box = view.scrollDOM.getBoundingClientRect();
-  const top = view.documentTop + view.lineBlockAt(range.from).top;
-  const bottom = view.documentTop + view.lineBlockAt(range.to).bottom;
-  if (top >= box.top && bottom <= box.bottom) return true;
-  if (bottom <= box.top || top >= box.bottom) return false;
-  const start = view.coordsAtPos(range.from, 1);
-  const end = view.coordsAtPos(range.to, -1);
-  return start !== null && end !== null && start.top >= box.top && end.bottom <= box.bottom;
-}
-
 type PanelKeyAction = "case" | "word" | "regex" | "preserve" | "selectAll" | "replaceOne" | "replaceAll";
 
 const TOGGLE_CODES: Readonly<Record<string, PanelKeyAction>> = {
@@ -553,7 +542,7 @@ export const openReplacePanel: Command = (view) => {
 };
 
 export function scrollToMatch(range: SelectionRange, view: EditorView) {
-  return EditorView.scrollIntoView(range, { y: matchIsInView(view, range) ? "nearest" : "center" });
+  return EditorView.scrollIntoView(range, { y: rangeIsInView(view, range) ? "nearest" : "center" });
 }
 
 export function vscodeSearch(t: EditorTranslator) {

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { fileSearchSchema, invalidPattern, textSearchQuery, textSearchTruncated } from "./text-search-query";
+import { fileSearchSchema, invalidPattern, matchColumns, textSearchQuery, textSearchTruncated } from "./text-search-query";
+
+describe("matchColumns", () => {
+  it("turns the match's place on its line into the editor's 1-based columns", () => {
+    expect(matchColumns({ line: 4, columns: [405, 411] })).toEqual([406, 412]);
+  });
+
+  it("gives nothing for a hit that only knows its line", () => {
+    expect(matchColumns({ line: 4 })).toEqual([]);
+  });
+});
 
 describe("textSearchQuery", () => {
   it("turns words, phrases, filters and NOT into one branch", () => {
