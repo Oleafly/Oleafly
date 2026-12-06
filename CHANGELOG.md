@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In a Typst project, the first click in the PDF, and the first Show in PDF, could wait 30 seconds before anything moved (#573). It happened after you opened the project, and again after 10 minutes without a sync. The first one now takes about a second, and the rest answer at once.
+- In a shared project, clicking a word in the PDF while a co-author typed often left the cursor where it was, with only the Add comment button showing (#573). The cursor now goes to the word you clicked. Show in PDF gave up the same way while they typed, and now marks the line.
+- If Oleafly crashed or was force-quit on macOS or Linux, the Tinymist preview server behind Typst sync kept running in the background. Oleafly now stops those servers the next time it starts.
 - Clicking text in the PDF centres the word you clicked in the source, even inside a paragraph taller than the editor (#584). The editor used to centre the middle of the paragraph, which could leave the word above or below the part you could see. Jumping to a comment, a suggestion or a collaborator now lands on the exact spot too.
 - Find next and Find previous centre a match inside a long paragraph (#270). Before, the match could stay off screen, and two matches in one paragraph scrolled to the same place. A match under the find box or the pinned section headings no longer counts as visible.
 - Picking a project search result in the sidebar or the search bar selects the words that matched. It used to put the cursor at the start of the line, which in a long paragraph could be a few screens away from the match.

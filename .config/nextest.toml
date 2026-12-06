@@ -18,3 +18,9 @@ test-group = "timing"
 [[profile.default.overrides]]
 filter = "binary_id(oleafly) & test(/^document_engine::quarto::tests::a_real_/)"
 test-group = "real-quarto"
+
+# A wall-clock ceiling: it takes about 0.4 s alone but went past 2 s with
+# eleven other tests on a busy machine, so it runs with nothing beside it.
+[[profile.default.overrides]]
+filter = "binary_id(oleafly-core::compile_log) & test(=parses_a_megabyte_log_quickly)"
+threads-required = "num-test-threads"

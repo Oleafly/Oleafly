@@ -45,7 +45,7 @@ export function watchTypstSyncProject(projectId: string) {
   subscribed = true;
   useFilesStore.subscribe((state) => {
     if (!watchedProject) return;
-    if (state.projectId === watchedProject && state.engine.id === "typst") return;
+    if (state.projectId === watchedProject && (state.engine.id === "typst" || !state.engineLoaded)) return;
     const closed = watchedProject;
     watchedProject = null;
     invoke("typst_sync_stop", { projectId: closed }).catch((error: unknown) => {
