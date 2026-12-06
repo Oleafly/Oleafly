@@ -6,13 +6,80 @@ use serde::Serialize;
 
 use crate::skills::{SkillRecord, SkillValidation};
 
-const AGENTS: [(&str, &str, &str); 5] = [
+const HOME_FOLDER_AGENTS: [(&str, &str, &str); 5] = [
     ("claude", "Claude Code", ".claude"),
     ("codex", "Codex", ".codex"),
     ("agents", "Agents", ".agents"),
     ("cursor", "Cursor", ".cursor"),
     ("gemini", "Gemini", ".gemini"),
 ];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct ShareHome {
+    home: PathBuf,
+    config: PathBuf,
+    data: PathBuf,
+}
+
+struct Agent {
+    agent: &'static str,
+    label: &'static str,
+    root: PathBuf,
+    marker: PathBuf,
+}
+
+impl Agent {
+    fn detected(&self) -> bool {
+        is_real_dir(&self.root) || is_real_dir(&self.marker)
+    }
+}
+
+impl ShareHome {
+    fn under(home: &Path) -> Self {
+        Self::resolve(home, |_| None)
+    }
+
+    fn resolve(home: &Path, env: impl Fn(&'static str) -> Option<std::ffi::OsString>) -> Self {
+        let absolute = |key: &'static str| {
+            env(key)
+                .map(PathBuf::from)
+                .filter(|path| path.is_absolute())
+        };
+        if cfg!(windows) {
+            let local =
+                absolute("LOCALAPPDATA").unwrap_or_else(|| home.join("AppData").join("Local"));
+            return Self {
+                home: home.to_path_buf(),
+                config: local.clone(),
+                data: local,
+            };
+        }
+        Self {
+            home: home.to_path_buf(),
+            config: absolute("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config")),
+            data: absolute("XDG_DATA_HOME").unwrap_or_else(|| home.join(".local").join("share")),
+        }
+    }
+
+    fn agents(&self) -> Vec<Agent> {
+        let mut agents: Vec<Agent> = HOME_FOLDER_AGENTS
+            .iter()
+            .map(|(agent, label, folder)| Agent {
+                agent,
+                label,
+                root: self.home.join(folder),
+                marker: self.home.join(folder),
+            })
+            .collect();
+        agents.push(Agent {
+            agent: "crush",
+            label: "Crush",
+            root: self.config.join("crush"),
+            marker: self.data.join("crush"),
+        });
+        agents
+    }
+}
 
 static LAST_SYNCED: Mutex<Option<BTreeSet<String>>> = Mutex::new(None);
 static LAST_SUPPORTED: Mutex<BTreeMap<String, bool>> = Mutex::new(BTreeMap::new());
@@ -203,24 +270,23 @@ fn count_links(root: &Path, skills: &Path, ids: &BTreeSet<String>) -> u32 {
 }
 
 pub(crate) fn targets_in(
-    home: &Path,
+    home: &ShareHome,
     skills: &Path,
     ids: &BTreeSet<String>,
     enabled: bool,
 ) -> Vec<ShareTarget> {
     let total = ids.len() as u32;
-    AGENTS
-        .iter()
-        .map(|(agent, label, folder)| {
-            let root = home.join(folder);
-            let detected = is_real_dir(&root);
+    home.agents()
+        .into_iter()
+        .map(|agent| {
+            let detected = agent.detected();
             ShareTarget {
-                agent: (*agent).to_string(),
-                label: (*label).to_string(),
-                root: root.to_string_lossy().to_string(),
+                agent: agent.agent.to_string(),
+                label: agent.label.to_string(),
+                root: agent.root.to_string_lossy().to_string(),
                 detected,
                 linked: if detected {
-                    count_links(&root, skills, ids)
+                    count_links(&agent.root, skills, ids)
                 } else {
                     0
                 },
@@ -254,31 +320,30 @@ fn apply_remembered_supported(targets: &mut [ShareTarget]) {
 }
 
 pub(crate) fn sync_in(
-    home: &Path,
+    home: &ShareHome,
     skills: &Path,
     ids: &BTreeSet<String>,
     enabled: bool,
 ) -> Vec<ShareTarget> {
     let total = ids.len() as u32;
-    AGENTS
-        .iter()
-        .map(|(agent, label, folder)| {
-            let root = home.join(folder);
-            let detected = is_real_dir(&root);
+    home.agents()
+        .into_iter()
+        .map(|agent| {
+            let detected = agent.detected();
             let outcome = if !detected {
                 TargetOutcome {
                     linked: 0,
                     supported: true,
                 }
             } else if enabled {
-                link_target(&root, skills, ids)
+                link_target(&agent.root, skills, ids)
             } else {
-                unlink_target(&root, skills)
+                unlink_target(&agent.root, skills)
             };
             ShareTarget {
-                agent: (*agent).to_string(),
-                label: (*label).to_string(),
-                root: root.to_string_lossy().to_string(),
+                agent: agent.agent.to_string(),
+                label: agent.label.to_string(),
+                root: agent.root.to_string_lossy().to_string(),
                 detected,
                 linked: outcome.linked,
                 total,
@@ -295,19 +360,20 @@ fn share_enabled() -> bool {
         .unwrap_or(true)
 }
 
-fn share_home() -> Result<PathBuf, String> {
+fn share_home() -> Result<ShareHome, String> {
     if let Some(dir) = std::env::var_os("OLEAFLY_SHARE_HOME") {
         if !dir.is_empty() {
-            return Ok(PathBuf::from(dir));
+            return Ok(ShareHome::under(Path::new(&dir)));
         }
     }
     if throwaway_data_dir() {
-        return crate::paths::oleafly_root();
+        return crate::paths::oleafly_root().map(|root| ShareHome::under(&root));
     }
-    crate::paths::home_dir()
+    let home = crate::paths::home_dir()?;
+    Ok(ShareHome::resolve(&home, std::env::var_os))
 }
 
-fn resolved_roots() -> Result<(PathBuf, PathBuf), String> {
+fn resolved_roots() -> Result<(ShareHome, PathBuf), String> {
     let home = share_home()?;
     let skills = crate::skills::managed_skills_root(&crate::paths::oleafly_root()?)?;
     Ok((home, skills))
@@ -445,13 +511,19 @@ mod tests {
         let store = tempfile::tempdir().unwrap();
         managed(store.path(), "paper-lookup");
 
-        let targets = sync_in(home.path(), store.path(), &ids(&["paper-lookup"]), true);
+        let targets = sync_in(
+            &ShareHome::under(home.path()),
+            store.path(),
+            &ids(&["paper-lookup"]),
+            true,
+        );
 
-        assert_eq!(targets.len(), 5);
+        assert_eq!(targets.len(), 6);
         assert!(targets.iter().all(|target| !target.detected));
         assert!(targets.iter().all(|target| target.linked == 0));
         assert!(targets.iter().all(|target| target.total == 1));
         assert!(!home.path().join(".claude").exists());
+        assert!(!ShareHome::under(home.path()).config.join("crush").exists());
     }
 
     #[test]
@@ -469,7 +541,7 @@ mod tests {
         std::fs::create_dir_all(folder.join("mine")).unwrap();
 
         let wanted = ids(&["paper-lookup", "peer-review"]);
-        let targets = sync_in(home.path(), store.path(), &wanted, true);
+        let targets = sync_in(&ShareHome::under(home.path()), store.path(), &wanted, true);
         let claude = targets
             .iter()
             .find(|target| target.agent == "claude")
@@ -481,7 +553,7 @@ mod tests {
         assert!(folder.join("paper-lookup").is_dir());
         assert!(folder.join("paper-lookup").join("SKILL.md").is_file());
 
-        let counted = targets_in(home.path(), store.path(), &wanted, true);
+        let counted = targets_in(&ShareHome::under(home.path()), store.path(), &wanted, true);
         assert_eq!(
             counted
                 .iter()
@@ -491,7 +563,7 @@ mod tests {
             2
         );
 
-        let removed = sync_in(home.path(), store.path(), &wanted, false);
+        let removed = sync_in(&ShareHome::under(home.path()), store.path(), &wanted, false);
         assert_eq!(
             removed
                 .iter()
@@ -516,7 +588,12 @@ mod tests {
         std::fs::create_dir_all(folder.join("paper-lookup")).unwrap();
         std::fs::write(folder.join("paper-lookup").join("SKILL.md"), "mine").unwrap();
 
-        let targets = sync_in(home.path(), store.path(), &ids(&["paper-lookup"]), true);
+        let targets = sync_in(
+            &ShareHome::under(home.path()),
+            store.path(),
+            &ids(&["paper-lookup"]),
+            true,
+        );
         let codex = targets
             .iter()
             .find(|target| target.agent == "codex")
@@ -529,7 +606,12 @@ mod tests {
             "mine"
         );
 
-        sync_in(home.path(), store.path(), &ids(&["paper-lookup"]), false);
+        sync_in(
+            &ShareHome::under(home.path()),
+            store.path(),
+            &ids(&["paper-lookup"]),
+            false,
+        );
         assert!(folder.join("paper-lookup").join("SKILL.md").is_file());
     }
 
@@ -568,7 +650,7 @@ mod tests {
         std::fs::create_dir_all(home.path().join(".claude")).unwrap();
 
         sync_in(
-            home.path(),
+            &ShareHome::under(home.path()),
             store.path(),
             &ids(&["paper-lookup", "dask"]),
             true,
@@ -578,7 +660,12 @@ mod tests {
         std::fs::create_dir_all(folder.join("mine")).unwrap();
         std::fs::remove_dir_all(store.path().join("dask")).unwrap();
 
-        let targets = sync_in(home.path(), store.path(), &ids(&["paper-lookup"]), true);
+        let targets = sync_in(
+            &ShareHome::under(home.path()),
+            store.path(),
+            &ids(&["paper-lookup"]),
+            true,
+        );
         let claude = targets
             .iter()
             .find(|target| target.agent == "claude")
@@ -617,9 +704,72 @@ mod tests {
         std::env::remove_var("OLEAFLY_SHARE_HOME");
         std::env::remove_var("OLEAFLY_DATA_DIR");
 
-        assert_eq!(redirected, directory.path());
-        assert_eq!(overridden, directory.path().join("share-home"));
-        assert_ne!(share_home().unwrap(), directory.path());
+        assert_eq!(redirected, ShareHome::under(directory.path()));
+        assert_eq!(
+            overridden,
+            ShareHome::under(&directory.path().join("share-home"))
+        );
+        assert_ne!(share_home().unwrap().home, directory.path());
+    }
+
+    #[test]
+    fn crush_found_by_its_data_folder_gets_links_in_its_config_folder() {
+        if !crate::paths::symlink_creation_is_permitted() {
+            return;
+        }
+        let home = tempfile::tempdir().unwrap();
+        let store = tempfile::tempdir().unwrap();
+        managed(store.path(), "paper-lookup");
+        let share = ShareHome::under(home.path());
+        std::fs::create_dir_all(share.data.join("crush")).unwrap();
+
+        let targets = sync_in(&share, store.path(), &ids(&["paper-lookup"]), true);
+        let crush = targets
+            .iter()
+            .find(|target| target.agent == "crush")
+            .unwrap();
+        let folder = share.config.join("crush").join("skills");
+
+        assert_eq!(crush.label, "Crush");
+        assert!(crush.detected);
+        assert!(crush.supported);
+        assert_eq!(crush.linked, 1);
+        assert_eq!(crush.root, share.config.join("crush").to_string_lossy());
+        assert!(folder.join("paper-lookup").join("SKILL.md").is_file());
+
+        sync_in(&share, store.path(), &ids(&["paper-lookup"]), false);
+        assert!(std::fs::symlink_metadata(folder.join("paper-lookup")).is_err());
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn crush_folders_follow_absolute_xdg_variables_only() {
+        let home = Path::new("/home/someone");
+        let set = ShareHome::resolve(home, |key| match key {
+            "XDG_CONFIG_HOME" => Some("/srv/config".into()),
+            "XDG_DATA_HOME" => Some("relative/data".into()),
+            _ => None,
+        });
+
+        assert_eq!(set.config, PathBuf::from("/srv/config"));
+        assert_eq!(set.data, home.join(".local").join("share"));
+        assert_eq!(ShareHome::under(home).config, home.join(".config"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn crush_folders_are_in_local_app_data_on_windows() {
+        let home = Path::new(r"C:\Users\someone");
+        let set = ShareHome::resolve(home, |key| {
+            (key == "LOCALAPPDATA").then(|| r"D:\Local".into())
+        });
+
+        assert_eq!(set.config, PathBuf::from(r"D:\Local"));
+        assert_eq!(set.data, PathBuf::from(r"D:\Local"));
+        assert_eq!(
+            ShareHome::under(home).config,
+            home.join("AppData").join("Local")
+        );
     }
 
     #[test]
@@ -628,7 +778,12 @@ mod tests {
         let store = tempfile::tempdir().unwrap();
         managed(store.path(), "paper-lookup");
 
-        let targets = sync_in(home.path(), store.path(), &BTreeSet::new(), true);
+        let targets = sync_in(
+            &ShareHome::under(home.path()),
+            store.path(),
+            &BTreeSet::new(),
+            true,
+        );
 
         assert!(targets.iter().all(|target| target.total == 0));
         let _ = home;

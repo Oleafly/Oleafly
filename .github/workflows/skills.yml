@@ -1,0 +1,51 @@
+name: Skills
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/resources/skills/**"
+      - "scripts/skills/**"
+      - ".github/workflows/skills.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src-tauri/resources/skills/**"
+      - "scripts/skills/**"
+      - ".github/workflows/skills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-skills:
+    name: Bundled skills load in other agents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CRUSH_VERSION: v0.105.0
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Test the skill frontmatter tools
+        run: node --test scripts/skills/frontmatter.test.mjs scripts/skills/timestamps.test.mjs scripts/skills/build-pack.test.mjs
+
+      - name: Check every bundled skill against the Agent Skills format
+        run: node scripts/skills/check-frontmatter.mjs
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: false
+
+      - name: Load every bundled skill with Crush ${{ env.CRUSH_VERSION }}
+        run: bash scripts/skills/check-crush.sh "$CRUSH_VERSION"

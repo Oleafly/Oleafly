@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shift+F10 or the Menu key opens the context menu of whatever has focus. In an editor it opens at the text cursor.
 - Screen readers now hear compile results, the problem F8 lands on and each shortcut you record. The editor has a name and tells you how to leave it with Tab.
 - Key names follow the interface language, for example Strg in German and Maj in French.
+- Oleafly shares your skills with Crush too. Once Crush has run on your computer, Oleafly links your skills into `~/.config/crush/skills` (`%LOCALAPPDATA%\crush\skills` on Windows), and the sharing card in Settings > AI > Skills lists Crush next to Claude Code, Codex, Cursor and Gemini. Whenever a built-in skill changes, CI now loads every built-in skill with Crush's own parser and fails if Crush rejects one.
 
 ### Changed
 

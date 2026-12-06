@@ -224,7 +224,23 @@ Settings links every valid Oleafly skill into that agent's `skills/`
 subfolder as a symlink pointing back at `~/.oleafly/skills/<id>`, so a skill
 you write once in Oleafly shows up for that other agent too, without a copy
 to keep in sync. The card lists each detected agent with how many of your
-skills are currently linked into it. Turn the switch off and the links are
+skills are currently linked into it.
+
+Crush counts as set up when its config folder or its data folder exists. On
+macOS and Linux those are `~/.config/crush` and `~/.local/share/crush`, or the
+`crush` folders under `$XDG_CONFIG_HOME` and `$XDG_DATA_HOME` when those are
+set. On Windows both are `%LOCALAPPDATA%\crush`. The links go in the config
+folder's `skills/` subfolder, where Crush looks for skills. Crush also reads
+`~/.claude/skills` and `~/.agents/skills`, and it keeps one copy of a skill it
+finds in more than one of these folders.
+
+Crush rejects a skill whose frontmatter breaks the Agent Skills format, for
+example a `metadata` value that is not plain text. The Skills workflow in CI
+loads every bundled skill with the parser from a pinned Crush release
+(`scripts/skills/check-crush.sh`) and checks the format rules with
+`pnpm skills:check`. It runs on every change to a bundled skill or to
+`scripts/skills`. The pre-commit hook runs `pnpm skills:test` and
+`pnpm skills:check` for the same files. Turn the switch off and the links are
 removed. On Windows, creating a symlink can require Developer Mode or an
 administrator session; when it is not permitted the card marks that agent
 "Not supported on this system" rather than falling back to copying files.
@@ -432,6 +448,9 @@ telling you to go find it.
 - With Claude Code, Codex, Cursor, or Gemini's folder present on this
   machine, turn on skill sharing and check `~/.claude/skills` (or the
   matching folder) for a symlink per skill.
+- With Crush installed and run once, turn on skill sharing, confirm Crush is
+  listed with every skill linked, and start Crush to confirm none of
+  Oleafly's skills show up as failed.
 - Edit a bundled skill's `SKILL.md` on disk, reopen Settings, and confirm it
   now shows an **Update** button instead of updating silently.
 - Start a run, use **Steer now** on a queued follow-up, and confirm the chip
