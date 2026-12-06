@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   startOpenRequestIntake: vi.fn(),
   startRecentProjectsMenuSync: vi.fn(),
   openFolderWithPicker: vi.fn(),
+  openNewWindow: vi.fn(),
   stopIntake: vi.fn(),
   stopRecent: vi.fn(),
   releaseBootSplash: vi.fn(),
@@ -25,6 +26,7 @@ vi.mock("@/features/open-folder", () => ({
   startOpenRequestIntake: mocks.startOpenRequestIntake,
   startRecentProjectsMenuSync: mocks.startRecentProjectsMenuSync,
   openFolderWithPicker: mocks.openFolderWithPicker,
+  openNewWindow: mocks.openNewWindow,
 }));
 vi.mock("@/lib/boot-telemetry", () => ({ releaseBootSplash: mocks.releaseBootSplash }));
 vi.mock("@/lib/native-dock-shortcuts", () => ({ usesNativeDockMenu: mocks.usesNativeDockMenu }));
@@ -33,17 +35,21 @@ import { OpenFolderStopDialog, useOpenFolderIntake } from "./OpenFolderGuards";
 
 const apple = /Mac|iPhone|iPad/.test(navigator.platform);
 
+function pressShortcut(key: string): KeyboardEvent {
+  const event = new KeyboardEvent("keydown", {
+    key,
+    shiftKey: true,
+    metaKey: apple,
+    ctrlKey: !apple,
+    bubbles: true,
+    cancelable: true,
+  });
+  window.dispatchEvent(event);
+  return event;
+}
+
 function pressOpenFolder() {
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "O",
-      shiftKey: true,
-      metaKey: apple,
-      ctrlKey: !apple,
-      bubbles: true,
-      cancelable: true,
-    }),
-  );
+  pressShortcut("O");
 }
 
 beforeEach(() => {
@@ -137,6 +143,17 @@ describe("useOpenFolderIntake", () => {
     useTourStore.setState({ activeTourId: "home" });
     pressOpenFolder();
     expect(mocks.openFolderWithPicker).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a new window from its keyboard shortcut unless a tour is running", async () => {
+    renderHook(() => useOpenFolderIntake());
+    await act(async () => {});
+    expect(pressShortcut("N").defaultPrevented).toBe(true);
+    expect(mocks.openNewWindow).toHaveBeenCalledTimes(1);
+    expect(mocks.openFolderWithPicker).not.toHaveBeenCalled();
+    useTourStore.setState({ activeTourId: "home" });
+    expect(pressShortcut("N").defaultPrevented).toBe(false);
+    expect(mocks.openNewWindow).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the shortcut to the File menu where the app has a native menu", async () => {

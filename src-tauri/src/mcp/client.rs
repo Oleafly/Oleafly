@@ -2598,7 +2598,7 @@ pub(super) fn validate_command_webview(
     webview_label: &str,
     window_label: &str,
 ) -> Result<(), String> {
-    if webview_label == "main" && window_label == "main" {
+    if webview_label == window_label && crate::project_windows::is_project_window(window_label) {
         Ok(())
     } else {
         Err("MCP server settings are unavailable from this window.".into())
@@ -7528,16 +7528,23 @@ mod tests {
     }
 
     #[test]
-    fn management_commands_are_limited_to_the_main_webview() {
+    fn management_commands_are_limited_to_a_project_window_own_webview() {
         assert!(validate_command_webview("main", "main").is_ok());
-        assert_eq!(
-            validate_command_webview("oleafly-browser-pane-1", "main").unwrap_err(),
-            "MCP server settings are unavailable from this window."
-        );
-        assert_eq!(
-            validate_command_webview("main", "preview").unwrap_err(),
-            "MCP server settings are unavailable from this window."
-        );
+        assert!(validate_command_webview("project-2", "project-2").is_ok());
+        for (webview, window) in [
+            ("oleafly-browser-pane-1", "main"),
+            ("oleafly-browser-pane-2", "project-2"),
+            ("main", "project-2"),
+            ("main", "preview"),
+            ("preview", "preview"),
+            ("project-x", "project-x"),
+        ] {
+            assert_eq!(
+                validate_command_webview(webview, window).unwrap_err(),
+                "MCP server settings are unavailable from this window.",
+                "{webview} in {window}"
+            );
+        }
     }
 
     #[tokio::test]

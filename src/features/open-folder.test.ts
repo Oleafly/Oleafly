@@ -25,6 +25,14 @@ const mocks = vi.hoisted(() => ({
   toastErrorUnique: vi.fn(),
   logError: vi.fn(),
   offerQuickActionOnce: vi.fn(async () => {}),
+  windowOpenNew: vi.fn(),
+  windowTakeLaunch: vi.fn(),
+}));
+
+vi.mock("@/lib/tauri-windows", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/tauri-windows")>()),
+  windowOpenNew: mocks.windowOpenNew,
+  windowTakeLaunch: mocks.windowTakeLaunch,
 }));
 
 vi.mock("@/lib/tauri", async (importOriginal) => ({
@@ -56,8 +64,11 @@ vi.mock("@/lib/toast", () => ({
 
 import {
   drainOpenRequests,
+  openFolderInNewWindow,
   openFolderWithPicker,
+  openNewWindow,
   openPendingRequest,
+  openProjectInNewWindow,
   openRecentProject,
   prepareColdOpen,
   startOpenRequestIntake,
@@ -114,6 +125,8 @@ beforeEach(() => {
   mocks.pendingOpenRequests.mockResolvedValue([]);
   mocks.beginOpenSession.mockResolvedValue(SESSION);
   mocks.discardOpenRequest.mockResolvedValue(undefined);
+  mocks.windowOpenNew.mockResolvedValue({ window: "project-2", focused: false });
+  mocks.windowTakeLaunch.mockResolvedValue(null);
   useFilesStore.setState({
     projectId: null,
     projectName: "",
@@ -817,6 +830,234 @@ describe("Open Recent", () => {
     expect(mocks.setRecentProjects).toHaveBeenLastCalledWith([{ id: "b", name: "B" }]);
     expect(mocks.setRecentProjects).toHaveBeenCalledTimes(2);
     expect(mocks.logError).toHaveBeenCalledWith("update the Open Recent menu", expect.any(Error));
+    stop();
+  });
+});
+
+describe("new windows", () => {
+  const WINDOW_FAILED = "Oleafly couldn't open a new window.";
+  const NOT_FOUND = '@oleafly/error:{"code":"open_folder.not_found","params":{},"detail":null}';
+
+  it("opens an empty window on the Library", async () => {
+    await openNewWindow();
+    expect(mocks.windowOpenNew).toHaveBeenCalledWith();
+    expect(useOpenFolderFlowStore.getState().refusal).toBeNull();
+  });
+
+  it("explains a window that could not open", async () => {
+    mocks.windowOpenNew.mockRejectedValueOnce(WINDOW_FAILED);
+    await openNewWindow();
+    expect(useOpenFolderFlowStore.getState().refusal).toEqual({
+      title: null,
+      message: WINDOW_FAILED,
+      hint: null,
+      browse: null,
+    });
+    expect(mocks.logError).toHaveBeenCalledWith("open folder", WINDOW_FAILED);
+  });
+
+  it("opens another project in a new window and leaves the one on screen alone", async () => {
+    useFilesStore.setState({
+      projectId: "thesis-1",
+      projectName: "Thesis",
+      projects: [{ id: NOTES_ID, name: "Notes" }] as never[],
+    });
+    await openProjectInNewWindow("thesis-1");
+    expect(mocks.windowOpenNew).not.toHaveBeenCalled();
+
+    await openProjectInNewWindow(NOTES_ID);
+    expect(mocks.windowOpenNew).toHaveBeenCalledWith({ projectId: NOTES_ID });
+    expect(openProject).not.toHaveBeenCalled();
+    expect(useFilesStore.getState().projectId).toBe("thesis-1");
+  });
+
+  it("names the project a new window could not open when the list knows it", async () => {
+    useFilesStore.setState({
+      projectId: "thesis-1",
+      projectName: "Thesis",
+      projects: [{ id: NOTES_ID, name: "Notes" }] as never[],
+    });
+    mocks.windowOpenNew.mockRejectedValue(WINDOW_FAILED);
+
+    await openProjectInNewWindow(NOTES_ID);
+    expect(mocks.toastErrorUnique).toHaveBeenLastCalledWith(
+      "open-folder:failed",
+      `Couldn't open Notes. ${WINDOW_FAILED}`,
+      undefined,
+      false,
+    );
+
+    await openProjectInNewWindow("linked-gone");
+    expect(mocks.toastErrorUnique).toHaveBeenLastCalledWith("open-folder:failed", WINDOW_FAILED, undefined, false);
+  });
+
+  it("opens a picked folder in a new window with the session that picked it", async () => {
+    (await startOpenRequestIntake())();
+    await settled();
+    mocks.pickOpenFolder.mockResolvedValue(request("nw1", "paper"));
+
+    await expect(openFolderInNewWindow()).resolves.toBe("opened");
+    expect(mocks.pickOpenFolder).toHaveBeenCalledWith(null);
+    expect(mocks.windowOpenNew).toHaveBeenCalledWith({ request: "nw1", session: SESSION });
+
+    mocks.windowOpenNew.mockResolvedValueOnce({ window: "project-3", focused: true });
+    await expect(openFolderInNewWindow()).resolves.toBe("focused");
+
+    expect(mocks.openFolderRequest).not.toHaveBeenCalled();
+    expect(openProject).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the picker is cancelled or a folder is already opening", async () => {
+    mocks.pickOpenFolder.mockResolvedValue(null);
+    await expect(openFolderInNewWindow()).resolves.toBe("cancelled");
+
+    useOpenFolderFlowStore.setState({ opening: true });
+    await expect(openFolderInNewWindow()).resolves.toBe("cancelled");
+
+    expect(mocks.pickOpenFolder).toHaveBeenCalledTimes(1);
+    expect(mocks.windowOpenNew).not.toHaveBeenCalled();
+  });
+
+  it("explains a picker or a new window that failed", async () => {
+    mocks.pickOpenFolder.mockRejectedValueOnce(NOT_FOUND);
+    await expect(openFolderInNewWindow()).resolves.toBe("refused");
+    expect(useOpenFolderFlowStore.getState().refusal?.message).toBe("Oleafly can't find this folder.");
+    expect(mocks.windowOpenNew).not.toHaveBeenCalled();
+
+    mocks.pickOpenFolder.mockResolvedValueOnce(request("nw2", "paper"));
+    mocks.windowOpenNew.mockRejectedValueOnce(WINDOW_FAILED);
+    await expect(openFolderInNewWindow()).resolves.toBe("refused");
+    expect(useOpenFolderFlowStore.getState().refusal).toEqual({
+      title: "Couldn't open paper",
+      message: WINDOW_FAILED,
+      hint: null,
+      browse: null,
+    });
+  });
+
+  it("picks a folder for a new window from the File menu unless a tour is running", async () => {
+    const stop = await startOpenRequestIntake();
+    await settled();
+    mocks.pickOpenFolder.mockResolvedValue(null);
+    useTourStore.setState({ activeTourId: "welcome" } as never);
+    try {
+      mocks.listeners.get("menu://open-folder-new-window")?.({ payload: null });
+      await settled();
+      expect(mocks.pickOpenFolder).not.toHaveBeenCalled();
+    } finally {
+      useTourStore.setState({ activeTourId: null } as never);
+    }
+
+    mocks.listeners.get("menu://open-folder-new-window")?.({ payload: null });
+    await settled();
+    expect(mocks.pickOpenFolder).toHaveBeenCalledWith(null);
+    stop();
+  });
+});
+
+describe("what a new window opens at start", () => {
+  async function freshWindow() {
+    vi.resetModules();
+    const feature = await import("./open-folder");
+    const files = (await import("@/store/files")).useFilesStore;
+    const folders = (await import("@/store/open-folder")).useOpenFolderStore;
+    const boot = await import("@/lib/boot-telemetry");
+    const open = vi.fn(async (id: string) => {
+      files.setState({ projectId: id, projectName: id, loading: false });
+    });
+    files.setState({
+      projectId: null,
+      projectName: "",
+      saveBlocked: null,
+      loading: false,
+      projects: [{ id: NOTES_ID, name: "Notes" }] as never[],
+      openProject: open,
+      refreshProjects,
+      openFile,
+    });
+    return { feature, folders, boot, open };
+  }
+
+  function splashText() {
+    return document.getElementById("oleafly-splash-stage")?.textContent;
+  }
+
+  it("opens the folder it was opened for behind the splash, before any waiting request", async () => {
+    mountSplash();
+    mocks.windowTakeLaunch.mockResolvedValue({ kind: "request", request: request("l1", "thesis") });
+    mocks.openFolderRequest.mockResolvedValue(opened(THESIS_ID));
+    const { feature, folders, boot, open } = await freshWindow();
+
+    await feature.prepareWindowLaunch();
+    await feature.prepareWindowLaunch();
+    expect(mocks.windowTakeLaunch).toHaveBeenCalledTimes(1);
+    expect(boot.bootSplashHeld()).toBe(true);
+    expect(splashText()).toBe("Opening thesis…");
+
+    const stop = await feature.startOpenRequestIntake();
+    await settled();
+
+    expect(mocks.openFolderRequest).toHaveBeenCalledWith("l1", SESSION);
+    expect(open).toHaveBeenCalledWith(THESIS_ID);
+    expect(folders.getState().opened?.project_id).toBe(THESIS_ID);
+    expect(mocks.openFolderRequest.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.pendingOpenRequests.mock.invocationCallOrder[0] ?? 0,
+    );
+    expect(boot.bootSplashHeld()).toBe(false);
+    stop();
+  });
+
+  it("opens the project it was opened for, named on the splash", async () => {
+    mountSplash();
+    mocks.windowTakeLaunch.mockResolvedValue({ kind: "project", projectId: NOTES_ID });
+    const { feature, boot, open } = await freshWindow();
+
+    await feature.prepareWindowLaunch();
+    expect(splashText()).toBe("Opening Notes…");
+
+    const stop = await feature.startOpenRequestIntake();
+    await settled();
+
+    expect(open).toHaveBeenCalledWith(NOTES_ID);
+    expect(mocks.openFolderRequest).not.toHaveBeenCalled();
+    expect(boot.bootSplashHeld()).toBe(false);
+    stop();
+  });
+
+  it("names a project the list does not know by its id and logs one that would not open", async () => {
+    mountSplash();
+    const failure = new Error("project locked");
+    mocks.windowTakeLaunch.mockResolvedValue({ kind: "project", projectId: "linked-gone" });
+    const { feature, boot, open } = await freshWindow();
+    open.mockRejectedValueOnce(failure);
+
+    await feature.prepareWindowLaunch();
+    expect(splashText()).toBe("Opening linked-gone…");
+
+    const stop = await feature.startOpenRequestIntake();
+    await settled();
+
+    expect(open).toHaveBeenCalledWith("linked-gone");
+    expect(mocks.logError).toHaveBeenCalledWith("open what this window was opened for", failure);
+    expect(boot.bootSplashHeld()).toBe(false);
+    stop();
+  });
+
+  it("logs a launch it could not read and opens nothing", async () => {
+    mountSplash();
+    const failure = new Error("ipc closed");
+    mocks.windowTakeLaunch.mockRejectedValue(failure);
+    const { feature, boot, open } = await freshWindow();
+
+    await feature.prepareWindowLaunch();
+    expect(mocks.logError).toHaveBeenCalledWith("read what this window should open", failure);
+    expect(boot.bootSplashHeld()).toBe(false);
+
+    const stop = await feature.startOpenRequestIntake();
+    await settled();
+
+    expect(open).not.toHaveBeenCalled();
+    expect(mocks.openFolderRequest).not.toHaveBeenCalled();
     stop();
   });
 });

@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { history } from "@codemirror/commands";
-import { EditorSelection, EditorState, StateEffect, Text } from "@codemirror/state";
+import { EditorSelection, EditorState, type Extension, type SelectionRange, StateEffect, Text } from "@codemirror/state";
 import { type BlockInfo, EditorView } from "@codemirror/view";
 import { CodeMirror, getCM, vim } from "@replit/codemirror-vim";
 import {
@@ -16,6 +16,7 @@ import {
   insertTemplate,
   quoteRange,
   revealEditorRange,
+  scrollEditorPositionLocally,
   selectWordNearLine,
   setEditorView,
   wordRangeNearLine,
@@ -208,6 +209,13 @@ describe("going to a line and column", () => {
     expect(head).toBe(editor.state.doc.line(3).to);
   });
 
+  it("selects from a column to an end column", () => {
+    const editor = mount("one\ntwo\na needle here\nfour");
+    gotoLine(3, 3, 9);
+    const { from, to } = editor.state.selection.main;
+    expect(editor.state.sliceDoc(from, to)).toBe("needle");
+  });
+
   it("starts at the beginning of the line without a column", () => {
     const editor = mount("one\ntwo\nthird");
     gotoLine(2);
@@ -218,15 +226,49 @@ describe("going to a line and column", () => {
 describe("centering inside the source editor", () => {
   const LINES = Array.from({ length: 120 }, (_, index) => `line ${index + 1}`).join("\n");
 
-  function mountCentered(): EditorView {
+  const rangeRects = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+
+  afterEach(() => {
+    if (rangeRects) Object.defineProperty(Range.prototype, "getClientRects", rangeRects);
+    else Reflect.deleteProperty(Range.prototype, "getClientRects");
+  });
+
+  function mountCentered(extensions: Extension[] = []): EditorView {
     const parent = document.createElement("div");
     document.body.append(parent);
     view = new EditorView({
       parent,
-      state: EditorState.create({ doc: LINES, extensions: [centerWithinEditor] }),
+      state: EditorState.create({ doc: LINES, extensions: [centerWithinEditor, ...extensions] }),
     });
     setEditorView(view);
     return view;
+  }
+
+  function editorBox(current: EditorView, width: number, height: number) {
+    Object.defineProperty(current.scrollDOM, "clientHeight", { configurable: true, value: height });
+    Object.defineProperty(current.scrollDOM, "clientWidth", { configurable: true, value: width });
+    vi.spyOn(current.scrollDOM, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, width, height));
+    Object.defineProperty(current, "documentTop", { configurable: true, get: () => 0 });
+    Object.defineProperty(current, "scaleY", { configurable: true, get: () => 1 });
+    Object.defineProperty(current, "scaleX", { configurable: true, get: () => 1 });
+  }
+
+  function paragraphOf(current: EditorView, top: number, height: number) {
+    vi.spyOn(current, "lineBlockAt").mockReturnValue({ top, height } as BlockInfo);
+  }
+
+  function caretsAt(current: EditorView, place: (pos: number) => { top: number; left: number }) {
+    Object.defineProperty(Range.prototype, "getClientRects", {
+      configurable: true,
+      value(this: Range) {
+        const { top, left } = place(current.posAtDOM(this.startContainer, this.startOffset));
+        return [new DOMRect(left, top, 8, 20)];
+      },
+    });
+  }
+
+  function centre(current: EditorView, range: SelectionRange) {
+    return scrollHandler(current)(current, range, { x: "nearest", y: "center", xMargin: 5, yMargin: 5 });
   }
 
   function scrollHandler(current: EditorView) {
@@ -288,6 +330,85 @@ describe("centering inside the source editor", () => {
 
     expect(handled).toBe(false);
     expect(current.scrollDOM.scrollTop).toBe(0);
+  });
+
+  it("centers the word itself when its paragraph is taller than the editor", () => {
+    const current = mountCentered();
+    editorBox(current, 600, 400);
+    paragraphOf(current, 0, 2000);
+    caretsAt(current, () => ({ top: 1500, left: 40 }));
+
+    expect(centre(current, EditorSelection.cursor(5))).toBe(true);
+
+    expect(current.scrollDOM.scrollTop).toBe(1310);
+    expect(current.scrollDOM.scrollLeft).toBe(0);
+  });
+
+  it("centers below a panel that covers the top of the editor", () => {
+    const current = mountCentered([EditorView.scrollMargins.of(() => ({ top: 40 }))]);
+    editorBox(current, 600, 400);
+    paragraphOf(current, 0, 2000);
+    caretsAt(current, () => ({ top: 1500, left: 40 }));
+
+    centre(current, EditorSelection.cursor(5));
+
+    expect(current.scrollDOM.scrollTop).toBe(1290);
+  });
+
+  it("scrolls sideways to a target past the right edge of an unwrapped line", () => {
+    const current = mountCentered();
+    editorBox(current, 600, 400);
+    paragraphOf(current, 190, 20);
+    caretsAt(current, () => ({ top: 190, left: 900 }));
+
+    centre(current, EditorSelection.cursor(5));
+
+    expect(current.scrollDOM.scrollTop).toBe(0);
+    expect(current.scrollDOM.scrollLeft).toBe(313);
+  });
+
+  it("shows the start of a range taller than the editor", () => {
+    const current = mountCentered();
+    editorBox(current, 600, 400);
+    paragraphOf(current, 0, 4000);
+    caretsAt(current, (pos) => ({ top: pos < 10 ? 1500 : 2600, left: 40 }));
+
+    centre(current, EditorSelection.range(20, 2));
+
+    expect(current.scrollDOM.scrollTop).toBe(1495);
+  });
+
+  it("falls back to the line when the caret can't be measured", () => {
+    const current = mountCentered();
+    editorBox(current, 600, 400);
+    paragraphOf(current, 1000, 20);
+    caretsAt(current, () => ({ top: 0, left: 0 }));
+
+    centre(current, EditorSelection.cursor(5));
+
+    expect(current.scrollDOM.scrollTop).toBe(810);
+  });
+
+  it("reveals comments and collaborators through the same centering", () => {
+    const current = mountCentered();
+    const effects: StateEffect<unknown>[] = [];
+    current.dispatch({
+      effects: StateEffect.appendConfig.of(
+        EditorView.updateListener.of((update) => {
+          for (const transaction of update.transactions) effects.push(...transaction.effects);
+        }),
+      ),
+    });
+    const measure = vi.spyOn(current, "requestMeasure");
+
+    scrollEditorPositionLocally(current, 40);
+
+    const scroll = effects
+      .map((effect) => effect.value as { range?: { head: number }; y?: string })
+      .find((value) => value?.range?.head === 40);
+    expect(scroll?.y).toBe("center");
+    expect(measure.mock.calls.some(([request]) => request !== undefined)).toBe(false);
+    expect(current.state.selection.main.head).toBe(0);
   });
 });
 

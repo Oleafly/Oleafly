@@ -8,6 +8,7 @@
     "folder_unavailable": "Không thể dành riêng thư mục dự án mới.",
     "not_found": "Dự án này không còn trong thư viện của bạn.",
     "not_recyclable": "Không thể chuyển dự án này vào Thùng rác.",
+    "open_in_another_window": "Dự án này đang mở trong một cửa sổ Oleafly khác. Hãy đóng nó ở đó trước rồi thử lại.",
     "linked_missing": "Oleafly không tìm thấy thư mục {{folder}}. Có thể nó đã bị di chuyển hoặc xoá, hoặc nằm trên ổ đĩa chưa kết nối.",
     "linked_replaced": "Thư mục {{folder}} không phải thư mục Oleafly đã mở trước đó. Hãy mở lại để tiếp tục.",
     "linked_permission_denied": "Oleafly không có quyền mở thư mục {{folder}}.",
@@ -346,7 +347,7 @@
       "unknown_agent": "Oleafly không biết agent này.",
       "declined": "Chương trình không bị thay đổi.",
       "check_running": "Một bài kiểm tra cho agent này đang chạy.",
-      "main_window": "Hãy thay đổi chương trình agent từ cửa sổ chính."
+      "main_window": "Hãy thay đổi chương trình agent từ một cửa sổ dự án."
     },
     "start": {
       "cancelled": "Lần khởi động đã bị huỷ.",
@@ -601,7 +602,7 @@
     "pdf_too_large": "PDF này lớn hơn giới hạn 256 MB cho Mathpix.",
     "timed_out": "Mathpix không xử lý xong PDF này trong 30 phút. Hãy thử ít trang hơn.",
     "cancelled": "Chuyển đổi Mathpix đã bị dừng.",
-    "wrong_window": "Chỉ dùng được Mathpix từ cửa sổ chính của Oleafly.",
+    "wrong_window": "Chỉ dùng được Mathpix từ một cửa sổ dự án.",
     "pdf_too_large_ipc": "Máy tính này chỉ gửi được PDF Mathpix tối đa 16 MB. Hãy tách PDF và thử lại."
   },
   "mcp": {
@@ -621,7 +622,7 @@
     "not_bounded": "Cua Driver không khởi động với giới hạn của Oleafly, nên Oleafly đã dừng nó.",
     "needs_permissions": "Cua Driver đang chờ quyền trên macOS. Hãy bật Trợ năng và Ghi màn hình cho CuaDriver trong Cài đặt hệ thống rồi thử lại.",
     "task_unattended": "Tác vụ chạy theo lịch hoặc sau khi Oleafly đóng không thể dùng ứng dụng máy tính.",
-    "main_window": "Hãy thay đổi Computer Use từ cửa sổ chính."
+    "main_window": "Hãy thay đổi Computer Use từ một cửa sổ dự án."
   },
   "notes": {
     "typst_empty": "Khối Typst này đang trống.",

@@ -224,6 +224,7 @@
     "overleaf_linked": "Este proyecto está vinculado con Overleaf. Desvincúlalo para compartirlo en un Oleafly Server.",
     "collab_shared": "Este proyecto se comparte en un Oleafly Server. Deja de compartirlo allí para editarlo en directo con Overleaf.",
     "live_elsewhere": "Este proyecto está en directo en otra ventana de Oleafly. Detén allí la edición en directo y vuelve a intentarlo.",
+    "other_project_live": "Otra ventana de Oleafly ya tiene otro proyecto en directo. Cierra ese proyecto allí y luego elige Volver a sincronizar.",
     "access_ended": "Ya no tienes acceso a este proyecto, así que no se puede editar en directo. Tu copia sigue en este equipo. Pide al propietario que lo comparta contigo de nuevo.",
     "failed": "La edición en directo no pudo iniciarse por un error. Tus cambios siguen en este equipo. Espera un momento y elige Volver a sincronizar.",
     "overleaf_unsent": "Algunos cambios aún no han llegado a Overleaf. Reanuda la edición en directo para enviarlos y luego desvincula el proyecto.",
@@ -647,6 +648,7 @@
     "serverTooOld": "El servidor necesita actualizarse",
     "serverChanged": "Nuevo servidor en esta dirección",
     "failed": "Detenido por un error",
+    "refused": "No se pudo iniciar la sincronización",
     "engineSpent": "Hay que reiniciar"
   },
   "toolbar": {

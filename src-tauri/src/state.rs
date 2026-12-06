@@ -28,26 +28,56 @@ struct CompileCancelState {
     requested: bool,
     pid: Option<u32>,
     publication_cutoff_crossed: bool,
+    owner: Option<String>,
+}
+
+pub struct CompileClaim<'a> {
+    cancel: &'a CompileCancel,
+}
+
+impl Drop for CompileClaim<'_> {
+    fn drop(&mut self) {
+        let _ = self.cancel.detach();
+    }
 }
 
 impl CompileCancel {
-    pub fn begin(&self) {
-        let mut state = self
-            .state
+    fn state(&self) -> std::sync::MutexGuard<'_, CompileCancelState> {
+        self.state
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    pub fn begin(&self) {
+        self.enter(None);
+    }
+
+    pub fn claim(&self, project_id: &str) -> CompileClaim<'_> {
+        self.enter(Some(project_id));
+        CompileClaim { cancel: self }
+    }
+
+    fn enter(&self, owner: Option<&str>) {
+        let mut state = self.state();
         if state.active_scopes == 0 {
             *state = CompileCancelState::default();
+        }
+        if let Some(owner) = owner {
+            state.owner = Some(owner.to_owned());
         }
         state.active_scopes = state.active_scopes.saturating_add(1);
     }
 
     pub fn request(&self) -> Option<u32> {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        self.request_for(None)
+    }
+
+    pub fn request_for(&self, project_id: Option<&str>) -> Option<u32> {
+        let mut state = self.state();
         if state.active_scopes == 0 || state.publication_cutoff_crossed {
+            return None;
+        }
+        if project_id.is_some_and(|project_id| state.owner.as_deref() != Some(project_id)) {
             return None;
         }
         state.requested = true;
@@ -55,10 +85,7 @@ impl CompileCancel {
     }
 
     pub fn attach(&self, pid: u32) -> bool {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut state = self.state();
         if state.active_scopes == 0 || state.publication_cutoff_crossed {
             return false;
         }
@@ -67,28 +94,19 @@ impl CompileCancel {
     }
 
     pub fn unregister(&self, pid: u32) {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut state = self.state();
         if state.pid == Some(pid) {
             state.pid = None;
         }
     }
 
     pub fn is_requested(&self) -> bool {
-        let state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let state = self.state();
         state.active_scopes > 0 && state.requested && !state.publication_cutoff_crossed
     }
 
     pub fn detach(&self) -> bool {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut state = self.state();
         if state.active_scopes == 0 {
             return false;
         }
@@ -111,10 +129,7 @@ impl oleafly_history::PublicationGate for CompileCancel {
         &self,
         commit: &mut dyn FnMut() -> oleafly_history::Result<()>,
     ) -> oleafly_history::Result<bool> {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut state = self.state();
         if state.active_scopes > 0 && state.requested {
             return Ok(false);
         }
@@ -148,6 +163,50 @@ mod tests {
     use oleafly_history::{HistoryError, PublicationGate};
 
     use super::CompileCancel;
+
+    #[test]
+    fn only_the_project_that_owns_a_compile_can_stop_it() {
+        let cancel = CompileCancel::default();
+        let claim = cancel.claim("a");
+        cancel.begin();
+        assert!(cancel.attach(42));
+
+        assert_eq!(cancel.request_for(Some("b")), None);
+        assert!(!cancel.is_requested());
+        assert_eq!(cancel.request_for(Some("a")), Some(42));
+        assert!(cancel.is_requested());
+
+        assert!(cancel.detach());
+        drop(claim);
+        assert_eq!(cancel.request_for(Some("a")), None);
+    }
+
+    #[test]
+    fn a_stop_for_another_project_before_the_process_starts_is_not_kept() {
+        let cancel = CompileCancel::default();
+        let _claim = cancel.claim("a");
+        assert_eq!(cancel.request_for(Some("b")), None);
+        assert!(cancel.attach(7), "a stop meant for b must not stop a");
+    }
+
+    #[test]
+    fn a_new_compile_does_not_inherit_the_previous_owner() {
+        let cancel = CompileCancel::default();
+        drop(cancel.claim("a"));
+        let _claim = cancel.claim("b");
+        assert_eq!(cancel.request_for(Some("a")), None);
+        assert!(!cancel.is_requested());
+        assert_eq!(cancel.request_for(Some("b")), None);
+        assert!(cancel.is_requested());
+    }
+
+    #[test]
+    fn a_stop_without_a_project_reaches_any_compile() {
+        let cancel = CompileCancel::default();
+        let _claim = cancel.claim("a");
+        assert!(cancel.attach(9));
+        assert_eq!(cancel.request(), Some(9));
+    }
 
     #[test]
     fn failed_visibility_callback_keeps_the_stop_lane_open() {

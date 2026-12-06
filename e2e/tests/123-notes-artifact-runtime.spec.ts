@@ -192,6 +192,14 @@ async function runBlock(page: Page, noteId: string, probe: Probe) {
   expect(clicked, `clicking Run on the ${probe.block} block`).toBe(true);
 }
 
+async function windowScale(page: Page): Promise<string> {
+  return page
+    .evaluate<string>(
+      `JSON.stringify({ zoom: localStorage.getItem("oleafly.appZoom"), dpr: window.devicePixelRatio, inner: window.innerWidth, outer: window.outerWidth })`,
+    )
+    .catch((error: unknown) => `unreadable: ${String(error)}`);
+}
+
 async function expectLoaded(page: Page, noteId: string, probe: Probe, timeout = LOAD_TIMEOUT_MS) {
   await expect
     .poll(() => blockState(page, noteId, probe), {
@@ -207,6 +215,9 @@ async function expectLoaded(page: Page, noteId: string, probe: Probe, timeout = 
       stalled: false,
       alert: "",
       failed: false,
+    })
+    .catch(async (error: unknown) => {
+      throw new Error(`${error instanceof Error ? error.message : String(error)}\nwindow scale: ${await windowScale(page)}`);
     });
   const state = await blockState(page, noteId, probe);
   expect(state?.src.startsWith(`${FRAME_ORIGIN}/`), `frame address ${state?.src}`).toBe(true);

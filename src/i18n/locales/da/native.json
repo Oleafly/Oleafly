@@ -20,7 +20,9 @@
     "view": "Vis",
     "toggleTerminal": "Vis eller skjul terminalen",
     "file": "Arkiv",
+    "newWindow": "Nyt vindue",
     "openFolder": "Åbn mappe…",
+    "openFolderNewWindow": "Åbn mappe i nyt vindue…",
     "openRecent": "Åbn seneste",
     "noRecent": "Ingen seneste projekter",
     "window": "Vindue",
@@ -165,7 +167,9 @@
     "viewMenuUnavailable": "Vis-menuen er ikke tilgængelig",
     "menuItemUnavailable": "Menupunktet {{id}} er ikke tilgængeligt",
     "fullAccessDeclined": "Fuld adgang blev ikke aktiveret.",
-    "approvalDialogClosed": "Systemets godkendelsesdialog blev lukket uventet."
+    "approvalDialogClosed": "Systemets godkendelsesdialog blev lukket uventet.",
+    "windowOpenFailed": "Oleafly kunne ikke åbne et nyt vindue.",
+    "notProjectWindow": "Det kan kun et projektvindue."
   },
   "systemIntegration": {
     "openInOleafly": "Åbn i Oleafly",

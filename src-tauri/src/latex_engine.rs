@@ -2528,34 +2528,6 @@ fn tagged_output_dir(build_dir: &Path) -> String {
         .into_owned()
 }
 
-struct TaggedCancelGuard<'a> {
-    cancel: &'a crate::state::CompileCancel,
-    active: bool,
-}
-
-impl<'a> TaggedCancelGuard<'a> {
-    fn new(cancel: &'a crate::state::CompileCancel) -> Self {
-        cancel.begin();
-        Self {
-            cancel,
-            active: true,
-        }
-    }
-
-    fn finish(mut self) -> bool {
-        self.active = false;
-        self.cancel.detach()
-    }
-}
-
-impl Drop for TaggedCancelGuard<'_> {
-    fn drop(&mut self) {
-        if self.active {
-            let _ = self.cancel.detach();
-        }
-    }
-}
-
 struct TaggedCompilePlan {
     project_id: String,
     main_doc: String,
@@ -2646,7 +2618,7 @@ fn lualatex_run_failure(error: String) -> String {
 async fn run_tagged_compile(
     plan: &TaggedCompilePlan,
     cancel: &crate::state::CompileCancel,
-    cancel_guard: TaggedCancelGuard<'_>,
+    cancel_guard: crate::document_engine::CompileCancelScope<'_>,
 ) -> Result<TaggedCompileExecution, String> {
     let mut log = String::new();
     let mut success = false;
@@ -2728,7 +2700,8 @@ pub async fn compile_tagged(
     let _guard = state.compile_lock.lock().await;
     let _build = crate::build_hygiene::BuildInUse::claim(&project_id);
     let worktree = crate::worktree_lock::ProjectWorktreeLock::shared(&project_id)?;
-    let cancel_guard = TaggedCancelGuard::new(&state.compile_cancel);
+    let _owner = state.compile_cancel.claim(&project_id);
+    let cancel_guard = crate::document_engine::CompileCancelScope::new(Some(&state.compile_cancel));
     let plan = prepare_tagged_compile(project_id, main_doc).await?;
     drop(worktree);
     let _runtime = acquire_tex_runtime_read()?;

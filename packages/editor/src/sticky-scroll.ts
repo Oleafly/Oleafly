@@ -154,6 +154,10 @@ class StickyScrollPlugin {
     });
   }
 
+  coveredHeight(): number {
+    return this.container.offsetHeight * this.view.scaleY;
+  }
+
   destroy() {
     this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
     if (this.rescanTimer !== null) clearTimeout(this.rescanTimer);
@@ -320,5 +324,12 @@ export function stickyScrollFor(kind: "latex" | "typst"): Extension {
 }
 
 export function stickyScroll(source: StickySource = latexStickySource): Extension {
-  return [stickyTheme, ViewPlugin.define((view) => new StickyScrollPlugin(view, source))];
+  const plugin = ViewPlugin.define((view) => new StickyScrollPlugin(view, source), {
+    provide: (self) =>
+      EditorView.scrollMargins.of((view) => {
+        const sticky = view.plugin(self);
+        return sticky ? { top: sticky.coveredHeight() } : null;
+      }),
+  });
+  return [stickyTheme, plugin];
 }

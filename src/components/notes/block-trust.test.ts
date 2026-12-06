@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Trust = typeof import("./block-trust");
 
-async function launch(): Promise<Trust> {
+async function launch(run?: string): Promise<Trust> {
   vi.resetModules();
+  if (run !== undefined) (await import("@/lib/window-events")).rememberAppRun(run);
   return import("./block-trust");
 }
 
@@ -102,6 +103,44 @@ describe("a block that never got going", () => {
     const after = await launch();
     expect(after.notePaused("note-1")).toBe(false);
     expect(after.blockTrusted(hung)).toBe(false);
+  });
+
+  it("leaves a block another window is still starting alone", async () => {
+    const running = { note: "note-1", hash: "running", id: "elsewhere", window: "project-2" };
+    localStorage.setItem("oleafly.notes.startingBlocks", JSON.stringify([running]));
+    const here = await launch();
+    here.setBlockTrusted(running, true);
+    here.markBlockStarting({ note: "note-2", hash: "mine" });
+
+    const reloaded = await launch();
+    expect(reloaded.notePaused("note-1")).toBe(false);
+    expect(reloaded.notePaused("note-2")).toBe(true);
+    expect(reloaded.blockTrusted(running)).toBe(true);
+    expect(JSON.parse(localStorage.getItem("oleafly.notes.startingBlocks") ?? "[]")).toEqual([running]);
+  });
+
+  it("treats a block any window left starting in an earlier run as a crash", async () => {
+    const crashed = { note: "note-1", hash: "crashed", id: "before", window: "project-2", run: "earlier" };
+    const running = { note: "note-2", hash: "running", id: "now", window: "project-3", run: "this" };
+    localStorage.setItem("oleafly.notes.startingBlocks", JSON.stringify([crashed, running]));
+    localStorage.setItem(
+      "oleafly.notes.runBlocks",
+      JSON.stringify([crashed, running].map(({ note, hash }) => ({ note, hash }))),
+    );
+    const here = await launch("this");
+    expect(here.notePaused("note-1")).toBe(true);
+    expect(here.notePaused("note-2")).toBe(false);
+    expect(here.blockTrusted(crashed)).toBe(false);
+    expect(here.blockTrusted(running)).toBe(true);
+    expect(JSON.parse(localStorage.getItem("oleafly.notes.startingBlocks") ?? "[]")).toEqual([running]);
+  });
+
+  it("records the window and the run with each start", async () => {
+    const here = await launch("this");
+    here.markBlockStarting({ note: "n", hash: "h" });
+    expect(JSON.parse(localStorage.getItem("oleafly.notes.startingBlocks") ?? "[]")).toEqual([
+      expect.objectContaining({ note: "n", hash: "h", window: "main", run: "this" }),
+    ]);
   });
 
   it("keeps each start apart, so one block settling does not clear another", async () => {

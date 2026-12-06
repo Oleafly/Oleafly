@@ -40,6 +40,7 @@ import {
   editorVimUndo,
   editorVimRedo,
   getEditorView,
+  gotoLine,
 } from "@/components/editor/cm/controller";
 import { getWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import type { Editor as RichTextEditor } from "@tiptap/react";
@@ -101,7 +102,10 @@ import { startEditorFollowsPdf } from "@/lib/editor-follows-pdf";
 import { checkForUpdatesOnStartup, openUpdateWindow } from "@/lib/updater";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useTauriEvent, useTauriSubscription } from "@/hooks/use-tauri-event";
+import { useTauriEvent, useTauriSubscription, useWindowEvent } from "@/hooks/use-tauri-event";
+import { openForwardedFile, showProjectInTitle } from "@/lib/project-window";
+import { type ForwardedFile, OPEN_FILE_EVENT } from "@/lib/tauri-windows";
+import { followLeadWindow, isLeadWindow } from "@/lib/lead-window";
 import { useSeparatorHitArea } from "@/lib/panel-layout";
 import { AssistantOutputsBridge } from "@/components/ai/AssistantOutputsBridge";
 import { ExternalToolApprovals } from "@/components/ai/ExternalToolApprovals";
@@ -622,8 +626,12 @@ function AppContent() {
   }, [projectId]);
 
   useEffect(() => {
-    const id = window.setTimeout(() => checkForUpdatesOnStartup(), 3000);
+    void followLeadWindow();
+    const id = window.setTimeout(() => {
+      if (isLeadWindow()) checkForUpdatesOnStartup();
+    }, 3000);
     const offer = window.setTimeout(() => {
+      if (!isLeadWindow()) return;
       void import("@/features/default-apps-offer").then((module) => module.offerDefaultAppsOnce());
     }, 4000);
     return () => {
@@ -634,8 +642,8 @@ function AppContent() {
 
   const native = isTauri();
 
-  useTauriEvent("menu://check-updates", () => void openUpdateWindow({ manual: true }), native);
-  useTauriEvent("menu://about", () => setAboutOpen(true), native);
+  useWindowEvent("menu://check-updates", () => void openUpdateWindow({ manual: true }), native);
+  useWindowEvent("menu://about", () => setAboutOpen(true), native);
   useTauriSubscription(startNativeDockShortcutBridge, "start the dock shortcut bridge");
   useTauriSubscription(startKeptUndoTidy, "tidy the kept note undo");
 
@@ -807,7 +815,18 @@ function AppContent() {
     },
     native,
   );
-  useTauriEvent<{ section?: string }>(
+  useWindowEvent<ForwardedFile>(
+    OPEN_FILE_EVENT,
+    (request) => {
+      if (!request) return;
+      const files = useFilesStore.getState();
+      void openForwardedFile(request, () => useFilesStore.getState().projectId, files.openFile, (line) =>
+        window.setTimeout(() => gotoLine(line), 120),
+      );
+    },
+    native,
+  );
+  useWindowEvent<{ section?: string }>(
     "settings:open",
     (payload) => {
       if (useTourStore.getState().activeTourId) return;
@@ -925,8 +944,8 @@ function AppContent() {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
-  useTauriEvent("menu://undo", () => runMenuHistory(false), native);
-  useTauriEvent("menu://redo", () => runMenuHistory(true), native);
+  useWindowEvent("menu://undo", () => runMenuHistory(false), native);
+  useWindowEvent("menu://redo", () => runMenuHistory(true), native);
 
   useEffect(() => {
     if (!projectId) return;
@@ -1380,6 +1399,8 @@ function leaveNotes(): void {
 
 export default function App() {
   const projectId = useFilesStore((state) => state.projectId);
+  const projectName = useFilesStore((state) => (state.projectId ? state.projectName : ""));
+  useEffect(() => showProjectInTitle(projectName), [projectName]);
   useEffect(() => startWarming((error) => void logWarning("load a view ahead of time", error)), []);
   useEffect(() => {
     const stopSettings = useSettingsStore.subscribe((state, previous) => {

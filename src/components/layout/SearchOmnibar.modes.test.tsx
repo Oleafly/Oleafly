@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
     return element;
   }),
   snippetLoad: vi.fn(async () => undefined),
+  openFileInOwnerWindow: vi.fn(async () => true),
 }));
 
 vi.mock("@/lib/theme", () => ({
@@ -36,6 +37,7 @@ vi.mock("@/components/editor/cm/controller", () => ({ gotoLine: mocks.gotoLine, 
 vi.mock("@/features/snippets/insert-at-cursor", () => ({ insertSnippetAtCursor: mocks.insertSnippetAtCursor }));
 vi.mock("@/features/snippets/math-preview", () => ({ renderSnippetMath: mocks.renderSnippetMath }));
 vi.mock("@/components/notes/app-notes", () => ({ vaultSnapshot: mocks.vaultSnapshot }));
+vi.mock("@/lib/project-window", () => ({ openFileInOwnerWindow: mocks.openFileInOwnerWindow }));
 
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
@@ -361,7 +363,21 @@ describe("SearchOmnibar modes", () => {
     vi.useRealTimers();
   });
 
-  it("opens nothing in the current project when the switch to the hit's project is declined", async () => {
+  it("selects the matched words of a document hit", async () => {
+    mocks.textSearch.mockResolvedValue([{ ...HIT, columns: [2, 13] }]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<SearchOmnibar />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.type(screen.getByPlaceholderText(omnibar.placeholder), "/docs transformer");
+    await vi.advanceTimersByTimeAsync(250);
+    await user.click(await screen.findByText("intro.tex"));
+    await waitFor(() => expect(mocks.openFile).toHaveBeenCalledWith("chapters/intro.tex"));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(mocks.gotoLine).toHaveBeenCalledWith(12, 3, 14);
+    vi.useRealTimers();
+  });
+
+  it("hands the file to the window that shows the hit's project when this window can't switch", async () => {
     mocks.textSearch.mockResolvedValue([{ ...HIT, project_id: "beta", project_name: "Beta survey" }]);
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<SearchOmnibar />);
@@ -372,6 +388,7 @@ describe("SearchOmnibar modes", () => {
 
     await waitFor(() => expect(mocks.openProject).toHaveBeenCalledWith("beta"));
     await vi.advanceTimersByTimeAsync(200);
+    expect(mocks.openFileInOwnerWindow).toHaveBeenCalledExactlyOnceWith("beta", HIT.path, HIT.line);
     expect(mocks.openFile).not.toHaveBeenCalled();
     expect(mocks.gotoLine).not.toHaveBeenCalled();
     vi.useRealTimers();

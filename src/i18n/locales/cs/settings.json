@@ -2599,6 +2599,10 @@
         "label": "Otevřít složku",
         "description": "Otevřít složku z počítače jako projekt."
       },
+      "newWindow": {
+        "label": "Nové okno",
+        "description": "Otevře další okno s knihovnou."
+      },
       "toggleZenMode": {
         "description": "Skryje vše kromě textu, nebo vše vrátí zpět.",
         "label": "Přepnout režim Zen"

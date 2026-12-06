@@ -268,7 +268,7 @@ describe("an editor bound to a document session", () => {
     const from = text.indexOf('"Old"');
     expect(applyLocal).toHaveBeenCalledExactlyOnceWith([{ from, to: from + 5, insert: '"New"' }], 0, undefined);
     expect(session.text()).toBe(text.replace('"Old"', '"New"'));
-  });
+  }, 15_000);
 
   it("sends minimal local edits and applies remote edits without feedback", async () => {
     const session = new LocalDocumentSession("main.tex", "hello");

@@ -2578,6 +2578,10 @@
         "label": "Abrir pasta",
         "description": "Abra uma pasta do seu computador como projeto."
       },
+      "newWindow": {
+        "label": "Nova janela",
+        "description": "Abre outra janela na biblioteca."
+      },
       "toggleZenMode": {
         "description": "Oculte tudo, menos o seu texto, ou traga tudo de volta.",
         "label": "Alternar o modo Zen"

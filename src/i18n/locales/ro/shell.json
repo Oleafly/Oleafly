@@ -241,6 +241,14 @@
       "label": "Deschide un folder…",
       "keywords": "deschide folder director existent local fișiere disc"
     },
+    "openFolderNewWindow": {
+      "label": "Deschide un folder într-o fereastră nouă…",
+      "keywords": "deschide folder fereastră nouă alt al doilea proiect alăturat"
+    },
+    "newWindow": {
+      "label": "Fereastră nouă",
+      "keywords": "fereastră nouă alt al doilea proiect alăturat"
+    },
     "underline": {
       "label": "Subliniat"
     },
@@ -887,6 +895,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Închide oricum",
+      "descriptionClose": "{{reason}} Modificările tale nesalvate rămân deschise. Rămâi ca să rezolvi problema sau închide oricum fereastra și pierde-le.",
       "descriptionQuit": "{{reason}} Modificările tale nesalvate rămân deschise. Rămâi ca să rezolvi problema sau ieși oricum și le pierzi.",
       "descriptionReload": "{{reason}} Modificările tale nesalvate rămân deschise. Rămâi ca să rezolvi problema sau reîncarcă oricum și le pierzi.",
       "descriptionRestart": "{{reason}} Modificările tale nesalvate rămân deschise. Rămâi ca să rezolvi problema sau repornește oricum și le pierzi.",

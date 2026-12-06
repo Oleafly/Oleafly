@@ -110,11 +110,12 @@ fn pdf_ids_and_page_ranges_are_validated_before_any_url_is_built() {
 }
 
 #[test]
-fn only_the_main_window_may_use_mathpix() {
-    assert!(require_main_window(Some("main")).is_ok());
-    for label in [Some("preview"), Some("presenter"), None] {
+fn only_project_windows_may_use_mathpix() {
+    assert!(require_project_window(Some("main")).is_ok());
+    assert!(require_project_window(Some("project-2")).is_ok());
+    for label in [Some("preview"), Some("presenter"), Some("project-x"), None] {
         assert_eq!(
-            error_code(&require_main_window(label).unwrap_err()),
+            error_code(&require_project_window(label).unwrap_err()),
             "mathpix.wrong_window"
         );
     }

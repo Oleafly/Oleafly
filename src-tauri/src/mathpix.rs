@@ -48,7 +48,6 @@ const MAX_CANCEL_ENTRIES: usize = 64;
 const MAX_BOUNDARY_TRIES: usize = 8;
 const PAGE_RANGES_HEADER: &str = "x-oleafly-page-ranges";
 const REQUEST_ID_HEADER: &str = "x-oleafly-request-id";
-const MAIN_WINDOW: &str = "main";
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const TEXT_TIMEOUT: Duration = Duration::from_secs(60);
@@ -177,18 +176,18 @@ fn valid_request_id(id: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
-/// Mathpix bills the user's account, so only the main window may use it:
+/// Mathpix bills the user's account, so only project windows may use it:
 /// not the preview, presentation or console windows.
-fn require_main_window(label: Option<&str>) -> Result<(), String> {
-    if label == Some(MAIN_WINDOW) {
+fn require_project_window(label: Option<&str>) -> Result<(), String> {
+    if label.is_some_and(crate::project_windows::is_project_window) {
         Ok(())
     } else {
         Err(code("mathpix.wrong_window"))
     }
 }
 
-fn require_main(webview: &tauri::Webview) -> Result<(), String> {
-    require_main_window(crate::caller::own_window_label(webview).as_deref())
+fn require_project_webview(webview: &tauri::Webview) -> Result<(), String> {
+    require_project_window(crate::caller::own_window_label(webview).as_deref())
 }
 
 fn sanitize_reason(reason: &str, keys: &MathpixKeys) -> String {
@@ -918,7 +917,7 @@ fn request_id_header(headers: &tauri::http::HeaderMap) -> Result<Option<String>,
 
 #[tauri::command]
 pub async fn mathpix_key_status(webview: tauri::Webview) -> Result<MathpixKeyStatus, String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     tauri::async_runtime::spawn_blocking(key_status)
         .await
         .map_err(|_| code("mathpix.keys_missing"))
@@ -930,13 +929,13 @@ pub async fn mathpix_save_keys(
     app_id: String,
     app_key: String,
 ) -> Result<MathpixKeyStatus, String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     save_keys_with(&Api::new()?, &app_id, &app_key).await
 }
 
 #[tauri::command]
 pub async fn mathpix_clear_keys(webview: tauri::Webview) -> Result<(), String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     tauri::async_runtime::spawn_blocking(clear_keys)
         .await
         .map_err(|error| format!("failed to remove the Mathpix keys: {error}"))?
@@ -949,7 +948,7 @@ pub async fn mathpix_text(
     mime: String,
     request_id: Option<String>,
 ) -> Result<MathpixTextResult, String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     if image_base64.len() > MAX_IMAGE_BASE64_CHARS {
         return Err(code("mathpix.image_too_large"));
     }
@@ -981,7 +980,7 @@ pub async fn mathpix_pdf_upload(
     webview: tauri::Webview,
     request: tauri::ipc::Request<'_>,
 ) -> Result<String, String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     let page_ranges = page_ranges_header(request.headers())?;
     let request_id = request_id_header(request.headers())?;
     let pdf = upload_bytes(request.body())?;
@@ -1003,7 +1002,7 @@ pub async fn mathpix_pdf_wait(
     pdf_id: String,
     on_progress: tauri::ipc::Channel<MathpixPdfProgress>,
 ) -> Result<String, String> {
-    require_main(&webview)?;
+    require_project_webview(&webview)?;
     if !valid_request_id(&request_id) {
         return Err(code("mathpix.invalid_response"));
     }

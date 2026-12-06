@@ -264,3 +264,73 @@ describe("project kind label", () => {
     }
   });
 });
+
+describe("open in new window", () => {
+  function Collection({
+    layout,
+    projects,
+    extra,
+  }: Readonly<{ layout: "grid" | "list"; projects: ProjectInfo[]; extra: Partial<ProjectCardActions> }>) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const withActions = { ...data, actions: { ...actions, ...extra } };
+    return (
+      <div ref={scrollRef}>
+        {layout === "grid" ? (
+          <ProjectGrid projects={projects} data={withActions} scrollRef={scrollRef} />
+        ) : (
+          <ProjectList projects={projects} data={withActions} scrollRef={scrollRef} />
+        )}
+      </div>
+    );
+  }
+
+  function openMenu(name: string) {
+    fireEvent.pointerDown(screen.getByRole("button", { name: enLibrary.projects.actions.replace("{{name}}", name) }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    });
+  }
+
+  function auxClick(label: string, button: number): MouseEvent {
+    const event = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button });
+    fireEvent(screen.getByRole("button", { name: label }), event);
+    return event;
+  }
+
+  it("is a card menu item that opens the project in a new window", async () => {
+    const openInNewWindow = vi.fn();
+    const projects = [project(1)];
+    render(<Collection layout="grid" projects={projects} extra={{ openInNewWindow }} />);
+    openMenu("Project 1");
+    fireEvent.click(await screen.findByRole("menuitem", { name: enLibrary.projects.openInNewWindow }));
+    expect(openInNewWindow).toHaveBeenCalledWith(projects[0]);
+  });
+
+  it("is left out of the menu where new windows cannot be opened", async () => {
+    render(<Collection layout="grid" projects={[project(1)]} extra={{}} />);
+    openMenu("Project 1");
+    await screen.findAllByRole("menuitem");
+    expect(screen.queryByRole("menuitem", { name: enLibrary.projects.openInNewWindow })).toBeNull();
+  });
+
+  it.each(["grid", "list"] as const)("opens a %s card in a new window on a middle click only", (layout) => {
+    const openInNewWindow = vi.fn();
+    const open = vi.fn();
+    const projects = [project(1), { ...project(2), recovery_pending: true }];
+    render(<Collection layout={layout} projects={projects} extra={{ open, openInNewWindow }} />);
+
+    expect(auxClick("Open Project 1", 2).defaultPrevented).toBe(false);
+    expect(openInNewWindow).not.toHaveBeenCalled();
+    expect(auxClick("Open Project 1", 1).defaultPrevented).toBe(true);
+    expect(openInNewWindow).toHaveBeenCalledWith(projects[0]);
+    expect(auxClick("Open to recover Project 2", 1).defaultPrevented).toBe(false);
+    expect(openInNewWindow).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("leaves a middle click alone where new windows cannot be opened", () => {
+    render(<Collection layout="list" projects={[project(1)]} extra={{}} />);
+    expect(auxClick("Open Project 1", 1).defaultPrevented).toBe(false);
+  });
+});

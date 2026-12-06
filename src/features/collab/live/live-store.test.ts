@@ -75,7 +75,7 @@ vi.mock("@/lib/tauri-collab", () => ({
   onCollabLiveProjectFull: listener("projectFull"),
 }));
 
-vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
+vi.mock("@/lib/log", () => ({ logError: mocks.logError, logWarning: mocks.logError }));
 
 vi.mock("@/store/files", async () => {
   const { create } = await import("zustand");
@@ -333,6 +333,24 @@ describe("collab live store", () => {
       expect(mocks.collabLiveStart).toHaveBeenCalledTimes(1);
     },
   );
+
+  it("lets the person edit, says why, and waits for Go live again while another window has a project live", async () => {
+    vi.useFakeTimers();
+    mocks.collabLiveStart.mockRejectedValueOnce({ code: "other_project_live", message: "" });
+    openProject(PROJECT);
+    stop = startCollabLive();
+    await settle();
+    expect(collabProjectReadOnly(PROJECT)).toBe(false);
+    const state = useCollabLiveStore.getState();
+    expect(state).toMatchObject({ ended: "failed", refused: "other_project_live" });
+    expect(syncState(state.status, state.pending)).toBe("failed");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(mocks.collabLiveStart).toHaveBeenCalledTimes(1);
+    state.goLiveAgain();
+    await settle();
+    expect(mocks.collabLiveStart).toHaveBeenCalledTimes(2);
+    expect(useCollabLiveStore.getState()).toMatchObject({ ended: null, refused: null, selfId: ALICE });
+  });
 
   it("keeps the reason the start's own status event gave and releases the editors", async () => {
     let refuse: (reason: unknown) => void = () => {};

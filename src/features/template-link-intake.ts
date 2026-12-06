@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { logError } from "@/lib/log";
+import { listenHere } from "@/lib/window-events";
 import { TEMPLATE_LINK_EVENT, templateLinkReady } from "@/lib/tauri";
 
 export function openTemplateLinkLater(link: unknown): Promise<void> {
@@ -16,7 +16,7 @@ export function useTemplateLinkIntake(): void {
     if (!isTauri()) return;
     let disposed = false;
     let stop: (() => void) | undefined;
-    listen<unknown>(TEMPLATE_LINK_EVENT, (event) => void openTemplateLinkLater(event.payload))
+    listenHere<unknown>(TEMPLATE_LINK_EVENT, (event) => void openTemplateLinkLater(event.payload))
       .then(async (unlisten) => {
         if (disposed) {
           unlisten();

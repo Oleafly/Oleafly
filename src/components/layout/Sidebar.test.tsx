@@ -153,6 +153,19 @@ describe("ProjectSearch", () => {
     expect(mocks.revealEditor).toHaveBeenCalled();
   });
 
+  it("selects the match itself when the hit says where it sits on the line", async () => {
+    mocks.textSearch.mockResolvedValue([{ ...HIT, columns: [405, 411] }]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<ProjectSearch />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.type(screen.getByPlaceholderText(copy.placeholder), "matching");
+    await vi.advanceTimersByTimeAsync(250);
+    await user.click(await screen.findByText("intro.tex"));
+    await vi.advanceTimersByTimeAsync(150);
+    vi.useRealTimers();
+    await waitFor(() => expect(mocks.gotoLine).toHaveBeenCalledWith(9, 406, 412));
+  });
+
   it("says when a query matched nothing", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<ProjectSearch />);

@@ -37,6 +37,8 @@ const mocks = vi.hoisted(() => ({
   setSettingsOpen: vi.fn(),
   activeTourId: null as string | null,
   tauri: true,
+  label: "main",
+  listen: vi.fn(),
 }));
 vi.mock("@/features/synctex", () => ({ openFileAndGotoLine: mocks.openFileAndGotoLine, inverseFromClick: mocks.inverseFromClick }));
 vi.mock("@/features/export", () => ({ exportCurrentDocument: mocks.exportCurrentDocument }));
@@ -46,7 +48,7 @@ vi.mock("@/store/tours", () => ({ useTourStore: { getState: () => ({ activeTourI
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 vi.mock("@/lib/toast", () => ({ toast: { errorUnique: mocks.errorUnique }, notifyError: mocks.notifyError }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => mocks.tauri }));
-vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ setFocus: mocks.setFocus }) }));
+vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: mocks.label, setFocus: mocks.setFocus }) }));
 vi.mock("@/lib/typst-compile-actions", () => ({
   applyTypstCompileOptions: mocks.applyTypstCompileOptions,
   chooseTypstVariant: mocks.chooseTypstVariant,
@@ -57,7 +59,7 @@ vi.mock("@/lib/latex-compile-actions", () => ({
 }));
 vi.mock("@tauri-apps/api/event", () => ({
   emitTo: mocks.emitTo,
-  listen: vi.fn(async (name, handler) => { mocks.handlers.set(name, handler); return mocks.off; }),
+  listen: mocks.listen,
 }));
 vi.mock("@/store/files", () => ({ engineSwitchToastKey: (projectId: string) => `engine-switch:${projectId}`, useFilesStore: {
   getState: () => ({ projectId: "current", engine: { id: "latex", label: "LaTeX" }, engineLoaded: true, mainDoc: "main.tex", setEngine: mocks.setEngine, setTypstVersion: mocks.setTypstVersion, refreshTree: mocks.refreshTree, ...mocks.files }),
@@ -83,7 +85,8 @@ const trusted = { trusted: true, source: "folder", parent: null, repository: nul
 
 beforeEach(() => {
   vi.clearAllMocks(); mocks.handlers.clear(); mocks.detachedProject = "current"; mocks.checkpoint = null; mocks.htmlOutput = null; mocks.detachedChanged = () => {};
-  mocks.files = {}; mocks.filesChanged = () => {}; mocks.tauri = true; mocks.activeTourId = null; mocks.logCleared = false;
+  mocks.files = {}; mocks.filesChanged = () => {}; mocks.tauri = true; mocks.activeTourId = null; mocks.logCleared = false; mocks.label = "main";
+  mocks.listen.mockImplementation(async (name: string, handler: (event: { payload: unknown }) => void) => { mocks.handlers.set(name, handler); return mocks.off; });
   useFolderAccessStore.getState().reset(null);
   usePdfViewStore.setState({ page: 1 });
 });
@@ -127,6 +130,16 @@ describe("detached compile commands", () => {
     command?.({ payload: { projectId: "current", action: "preview-page", page: "3" } });
     await Promise.resolve();
     expect(usePdfViewStore.getState().page).toBe(7);
+    cleanup();
+  });
+
+  it("answers only its own window's preview", async () => {
+    mocks.label = "project-3";
+    const cleanup = await startPreviewWorkspaceBridge();
+    expect(mocks.listen).toHaveBeenCalledWith("preview:command", expect.any(Function), { target: { kind: "WebviewWindow", label: "project-3" } });
+    mocks.handlers.get("preview:command")?.({ payload: { projectId: "current", action: "ready" } });
+    expect(mocks.emitTo).toHaveBeenCalledWith("preview-project-3", "preview:workspace", expect.objectContaining({ projectId: "current" }));
+    expect(mocks.emitTo).not.toHaveBeenCalledWith("preview", expect.anything(), expect.anything());
     cleanup();
   });
 

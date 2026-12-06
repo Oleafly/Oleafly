@@ -240,6 +240,14 @@
       "label": "Klasör aç…",
       "keywords": "aç klasör dizin mevcut yerel dosyalar disk"
     },
+    "openFolderNewWindow": {
+      "label": "Klasörü yeni pencerede aç…",
+      "keywords": "klasör aç yeni pencere başka ikinci proje yan yana"
+    },
+    "newWindow": {
+      "label": "Yeni pencere",
+      "keywords": "yeni pencere başka ikinci proje yan yana"
+    },
     "underline": {
       "label": "Altı çizili"
     },
@@ -885,6 +893,8 @@
   },
   "quitGuard": {
     "failure": {
+      "closeAnyway": "Yine de kapat",
+      "descriptionClose": "{{reason}} Kaydedilmemiş değişiklikleriniz açık tutuldu. Sorunu çözmek için kalın ya da pencereyi yine de kapatıp onları kaybedin.",
       "descriptionQuit": "{{reason}} Kaydedilmemiş değişiklikleriniz açık tutuldu. Sorunu çözmek için kalın ya da yine de çıkıp onları kaybedin.",
       "descriptionReload": "{{reason}} Kaydedilmemiş değişiklikleriniz açık tutuldu. Sorunu çözmek için kalın ya da yine de yeniden yükleyip onları kaybedin.",
       "descriptionRestart": "{{reason}} Kaydedilmemiş değişiklikleriniz açık tutuldu. Sorunu çözmek için kalın ya da yine de yeniden başlatıp onları kaybedin.",

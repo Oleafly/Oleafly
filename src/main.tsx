@@ -9,7 +9,7 @@ import { installErrorLogging, logError } from "@/lib/log";
 import { installQuitFallback } from "@/lib/quit-flush";
 import { reapOrphanAgentRuns } from "@/lib/agent-backend";
 import { getSnapshotConfig, getSnapshotPendingOpen, hydrateFromSnapshot } from "@/lib/initial-state";
-import { prepareColdOpen } from "@/features/open-folder";
+import { prepareColdOpen, prepareWindowLaunch } from "@/features/open-folder";
 import { initializeDesktopI18n, syncLocaleFromConfig } from "@/i18n/desktop";
 import { readCachedPreference } from "@/i18n";
 import { useSettingsStore } from "@/store/settings";
@@ -19,6 +19,7 @@ import { installSelectAllRouting } from "@/lib/select-all";
 import { installPlainFieldHistory } from "@/lib/field-history";
 import { installFunctionKeyTextGuard } from "@/lib/function-key-text";
 import { installExternalDropGuard } from "@/lib/external-drop-guard";
+import { installStorageSync } from "@/lib/storage-sync";
 import { installContextMenuKey } from "@/lib/context-menu-key";
 import "@/styles/globals.css";
 import { isTauri } from "@tauri-apps/api/core";
@@ -86,6 +87,7 @@ async function bootstrap(): Promise<void> {
     await syncLocaleFromConfig(getSnapshotConfig()?.ui_locale);
     useSettingsStore.setState({ uiLocalePreference: readCachedPreference() });
     prepareColdOpen(getSnapshotPendingOpen());
+    await prepareWindowLaunch();
   } else {
     await initializeDesktopI18n();
   }
@@ -97,6 +99,7 @@ async function bootstrap(): Promise<void> {
   installPlainFieldHistory();
   installFunctionKeyTextGuard();
   installExternalDropGuard();
+  installStorageSync();
   installContextMenuKey();
   prepareWindow(view);
   const root = document.getElementById("root");

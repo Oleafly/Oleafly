@@ -911,13 +911,12 @@ fn import_project_root(
 #[tauri::command]
 pub async fn mcp_import_source<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
-    state: tauri::State<'_, super::server::McpState>,
     source_tool: String,
 ) -> Result<Vec<ImportedMcpServer>, String> {
     super::client::validate_command_webview(webview.label(), webview.window().label())?;
     let source = SourceTool::parse(&source_tool)?;
     let home = crate::paths::home_dir()?;
-    let active = state.active_project.lock().await.clone();
+    let active = crate::project_windows::project_of(webview.label());
     let project_root = import_project_root(&source, active.as_deref())?;
     tauri::async_runtime::spawn_blocking(move || {
         import_source_at(&source_tool, &home, project_root.as_deref(), &|name| {

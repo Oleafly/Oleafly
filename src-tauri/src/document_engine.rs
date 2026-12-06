@@ -1444,6 +1444,7 @@ pub(crate) struct NotebookExport<'a> {
     pub(crate) allow_code: bool,
     pub(crate) cancel: Option<&'a crate::state::CompileCancel>,
     pub(crate) log: Option<&'a tauri::AppHandle>,
+    pub(crate) log_window: Option<String>,
 }
 
 pub(crate) const EXPORT_LOG_EVENT: &str = "export:log";
@@ -1555,7 +1556,7 @@ async fn run_notebook_export(
         &spec.working_dir,
         export
             .log
-            .map(|app| (app.clone(), EXPORT_LOG_EVENT.to_owned())),
+            .map(|app| CompileLog::new(app, EXPORT_LOG_EVENT, export.log_window.clone())),
         spec.environment.time_limit(),
         export.cancel,
         &spec.environment,
@@ -1709,13 +1710,45 @@ pub struct CompileOptions {
     pub whole_project: bool,
 }
 
+pub struct CompileLog<R: tauri::Runtime = tauri::Wry> {
+    app: tauri::AppHandle<R>,
+    event: &'static str,
+    window: Option<String>,
+}
+
+impl<R: tauri::Runtime> Clone for CompileLog<R> {
+    fn clone(&self) -> Self {
+        Self {
+            app: self.app.clone(),
+            event: self.event,
+            window: self.window.clone(),
+        }
+    }
+}
+
+impl<R: tauri::Runtime> CompileLog<R> {
+    pub fn new(app: &tauri::AppHandle<R>, event: &'static str, window: Option<String>) -> Self {
+        Self {
+            app: app.clone(),
+            event,
+            window,
+        }
+    }
+
+    pub fn emit(&self, text: &str) {
+        let _ = match &self.window {
+            Some(label) => self.app.emit_to(label.as_str(), self.event, text),
+            None => self.app.emit(self.event, text),
+        };
+    }
+}
+
 pub struct CompileRequest<'a> {
-    pub app: &'a tauri::AppHandle,
+    pub log: CompileLog,
     pub engine: &'a dyn DocumentEngine,
     pub out_dir: &'a Path,
     pub project_dir: &'a Path,
     pub target: CompileTarget<'a>,
-    pub log_event: &'a str,
     pub options: CompileOptions,
     pub cancel: Option<&'a crate::state::CompileCancel>,
     pub prepared_spec: Option<EngineCompileSpec>,
@@ -1873,7 +1906,7 @@ async fn run_pythontex_recovery(
         pythontex,
         &helper_args,
         &spec.working_dir,
-        Some((request.app.clone(), request.log_event.to_owned())),
+        Some(request.log.clone()),
         COMPILE_TIMEOUT,
         request.cancel,
     )
@@ -1912,11 +1945,10 @@ async fn rerun_after_pythontex(
         b"\n[Oleafly] Re-running latexmk after PythonTeX...\n",
     );
     match run_external_with_environment(
-        request.app,
+        &request.log,
         latexmk,
         &spec.args,
         &spec.working_dir,
-        request.log_event,
         request.cancel,
         &spec.environment,
     )
@@ -2080,7 +2112,7 @@ async fn run_biber_recovery(
         biber,
         &biber_args,
         &spec.working_dir,
-        Some((request.app.clone(), request.log_event.to_owned())),
+        Some(request.log.clone()),
         COMPILE_TIMEOUT,
         request.cancel,
         &EngineEnvironment::default()
@@ -2129,11 +2161,10 @@ async fn rerun_after_biber(
     let (retry_out, retry_code) = match &spec.executable {
         EngineExecutable::BundledSidecar(name) => {
             run_bundled_with_environment(
-                request.app,
+                &request.log,
                 name,
                 &spec.args,
                 spec.launch_dir(),
-                request.log_event,
                 request.cancel,
                 &spec.environment,
             )
@@ -2141,11 +2172,10 @@ async fn rerun_after_biber(
         }
         EngineExecutable::ExternalPath(path) => {
             run_external_with_environment(
-                request.app,
+                &request.log,
                 path,
                 &spec.args,
                 spec.launch_dir(),
-                request.log_event,
                 request.cancel,
                 &spec.environment,
             )
@@ -3153,11 +3183,10 @@ async fn execute_compile_spec(
                 seed_tectonic_prefetch(&spec.args).await;
             }
             let (output, exit_code) = run_bundled_with_environment(
-                request.app,
+                &request.log,
                 name,
                 &spec.args,
                 spec.launch_dir(),
-                request.log_event,
                 request.cancel,
                 &spec.environment,
             )
@@ -3169,11 +3198,10 @@ async fn execute_compile_spec(
                 let fallback_args = args_without_bundle(&spec.args);
                 let first_log = first_run_log(spec).await;
                 let retry = run_bundled_with_environment(
-                    request.app,
+                    &request.log,
                     name,
                     &fallback_args,
                     spec.launch_dir(),
-                    request.log_event,
                     request.cancel,
                     &spec.environment,
                 )
@@ -3209,11 +3237,10 @@ async fn execute_compile_spec(
                 seed_tectonic_prefetch(&spec.args).await;
             }
             let (output, exit_code) = run_external_with_environment(
-                request.app,
+                &request.log,
                 path,
                 &spec.args,
                 spec.launch_dir(),
-                request.log_event,
                 request.cancel,
                 &spec.environment,
             )
@@ -3228,11 +3255,10 @@ async fn execute_compile_spec(
             {
                 let fallback_args = args_without_bundle(&spec.args);
                 let (retry_output, retry_code) = run_external_with_environment(
-                    request.app,
+                    &request.log,
                     path,
                     &fallback_args,
                     spec.launch_dir(),
-                    request.log_event,
                     request.cancel,
                     &spec.environment,
                 )
@@ -3357,10 +3383,9 @@ async fn acquire_build_lock(
                 .is_some_and(crate::state::CompileCancel::is_requested)
         },
         || {
-            let _ = request.app.emit(
-                request.log_event,
-                "[Oleafly] Waiting for another build of this project to finish…\n",
-            );
+            request
+                .log
+                .emit("[Oleafly] Waiting for another build of this project to finish…\n");
         },
     )
     .await
@@ -3594,11 +3619,10 @@ fn read_log_bounded(path: &Path) -> std::io::Result<String> {
 }
 
 async fn run_bundled_with_environment(
-    app: &tauri::AppHandle,
+    log: &CompileLog,
     name: &str,
     args: &[String],
     working_dir: &Path,
-    log_event: &str,
     cancel: Option<&crate::state::CompileCancel>,
     environment: &EngineEnvironment,
 ) -> Result<(String, Option<i32>), String> {
@@ -3607,7 +3631,7 @@ async fn run_bundled_with_environment(
         &path,
         args,
         working_dir,
-        Some((app.clone(), log_event.to_owned())),
+        Some(log.clone()),
         environment.time_limit(),
         cancel,
         environment,
@@ -3630,19 +3654,18 @@ pub(crate) fn resolve_bundled_sidecar(name: &str) -> Result<PathBuf, String> {
 
 fn emit_and_collect_compiler_text(
     text: &str,
-    app: Option<&tauri::AppHandle>,
-    event: &str,
+    log: Option<&CompileLog>,
     emitted: &std::sync::atomic::AtomicUsize,
     collected: &mut String,
 ) {
-    if let Some(app) = app {
+    if let Some(log) = log {
         let claimed = claim_emit_budget(emitted, text.len());
         let boundary = (0..=claimed.min(text.len()))
             .rev()
             .find(|index| text.is_char_boundary(*index))
             .unwrap_or(0);
         if boundary > 0 {
-            let _ = app.emit(event, &text[..boundary]);
+            log.emit(&text[..boundary]);
         }
     }
     append_bounded(collected, text.as_bytes());
@@ -3650,8 +3673,7 @@ fn emit_and_collect_compiler_text(
 
 async fn pump_external_output<R>(
     mut reader: R,
-    app: Option<tauri::AppHandle>,
-    log_event: String,
+    log: Option<CompileLog>,
     emitted: std::sync::Arc<std::sync::atomic::AtomicUsize>,
     clock: std::sync::Arc<oleafly_core::compile_limit::CompileClock>,
 ) -> String
@@ -3666,25 +3688,13 @@ where
         match reader.read(&mut chunk).await {
             Ok(0) | Err(_) => {
                 let tail = decoder.push(&[], true);
-                emit_and_collect_compiler_text(
-                    &tail,
-                    app.as_ref(),
-                    &log_event,
-                    &emitted,
-                    &mut collected,
-                );
+                emit_and_collect_compiler_text(&tail, log.as_ref(), &emitted, &mut collected);
                 break;
             }
             Ok(read) => {
                 let text = decoder.push(&chunk[..read], false);
                 clock.observe(&text);
-                emit_and_collect_compiler_text(
-                    &text,
-                    app.as_ref(),
-                    &log_event,
-                    &emitted,
-                    &mut collected,
-                );
+                emit_and_collect_compiler_text(&text, log.as_ref(), &emitted, &mut collected);
             }
         }
     }
@@ -3692,11 +3702,10 @@ where
 }
 
 async fn run_external_with_environment(
-    app: &tauri::AppHandle,
+    log: &CompileLog,
     path: &Path,
     args: &[String],
     working_dir: &Path,
-    log_event: &str,
     cancel: Option<&crate::state::CompileCancel>,
     environment: &EngineEnvironment,
 ) -> Result<(String, Option<i32>), String> {
@@ -3704,7 +3713,7 @@ async fn run_external_with_environment(
         path,
         args,
         working_dir,
-        Some((app.clone(), log_event.to_owned())),
+        Some(log.clone()),
         environment.time_limit(),
         cancel,
         environment,
@@ -3838,7 +3847,7 @@ async fn run_supervised_process(
     path: &Path,
     args: &[String],
     working_dir: &Path,
-    emitter: Option<(tauri::AppHandle, String)>,
+    compile_log: Option<CompileLog>,
     timeout: std::time::Duration,
     cancel: Option<&crate::state::CompileCancel>,
 ) -> Result<(String, Option<i32>), String> {
@@ -3846,7 +3855,7 @@ async fn run_supervised_process(
         path,
         args,
         working_dir,
-        emitter,
+        compile_log,
         timeout,
         cancel,
         &EngineEnvironment::default(),
@@ -3931,7 +3940,7 @@ async fn run_supervised_process_with_environment(
     path: &Path,
     args: &[String],
     working_dir: &Path,
-    emitter: Option<(tauri::AppHandle, String)>,
+    compile_log: Option<CompileLog>,
     timeout: std::time::Duration,
     cancel: Option<&crate::state::CompileCancel>,
     environment: &EngineEnvironment,
@@ -4010,18 +4019,15 @@ async fn run_supervised_process_with_environment(
     let stderr = child.stderr.take().ok_or("stderr was not captured")?;
     let emitted = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let clock = std::sync::Arc::new(oleafly_core::compile_limit::CompileClock::start(timeout));
-    let (app, event) = emitter.map_or((None, String::new()), |(app, event)| (Some(app), event));
     let out = tokio::spawn(pump_external_output(
         stdout,
-        app.clone(),
-        event.clone(),
+        compile_log.clone(),
         emitted.clone(),
         clock.clone(),
     ));
     let err = tokio::spawn(pump_external_output(
         stderr,
-        app.clone(),
-        event.clone(),
+        compile_log.clone(),
         emitted.clone(),
         clock.clone(),
     ));
@@ -4046,11 +4052,11 @@ async fn run_supervised_process_with_environment(
             } else {
                 format!("\n{line}")
             };
-            if let Some(app) = app {
+            if let Some(sink) = &compile_log {
                 let emit_len = claim_emit_budget(&emitted, message.len());
                 if emit_len > 0 {
                     let text = String::from_utf8_lossy(&message.as_bytes()[..emit_len]);
-                    let _ = app.emit(&event, text.as_ref());
+                    sink.emit(text.as_ref());
                 }
             }
             append_bounded(&mut log, message.as_bytes());
@@ -4072,11 +4078,11 @@ async fn run_supervised_process_with_environment(
         return Ok((log, Some(-1)));
     }
     if let Some(note) = compiler_crash_note(&status) {
-        if let Some(app) = app {
+        if let Some(sink) = &compile_log {
             let emit_len = claim_emit_budget(&emitted, note.len());
             if emit_len > 0 {
                 let text = String::from_utf8_lossy(&note.as_bytes()[..emit_len]);
-                let _ = app.emit(&event, text.as_ref());
+                sink.emit(text.as_ref());
             }
         }
         append_bounded(&mut log, note.as_bytes());

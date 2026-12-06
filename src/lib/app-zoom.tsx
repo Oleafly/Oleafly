@@ -3,7 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { Contained } from "@/components/Contained";
 import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
-import { APP_ZOOM_LEVELS, APP_ZOOM_STORAGE_KEY, appZoomLevel, storedAppZoom, useSettingsStore } from "@/store/settings";
+import { APP_ZOOM_LEVELS, appZoomLevel, useSettingsStore } from "@/store/settings";
 import { logError } from "@/lib/log";
 import { lazy } from "@/lib/preloadable";
 
@@ -58,10 +58,6 @@ export function useAppZoom(): void {
   }, [level]);
 
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== APP_ZOOM_STORAGE_KEY) return;
-      useSettingsStore.setState({ appZoom: storedAppZoom() });
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       const direction = zoomDirection(event);
@@ -69,12 +65,8 @@ export function useAppZoom(): void {
       event.preventDefault();
       zoomApp(direction);
     };
-    window.addEventListener("storage", onStorage);
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 }
 

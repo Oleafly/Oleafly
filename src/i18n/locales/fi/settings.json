@@ -2557,6 +2557,10 @@
         "label": "Avaa kansio",
         "description": "Avaa tietokoneen kansio projektina."
       },
+      "newWindow": {
+        "label": "Uusi ikkuna",
+        "description": "Avaa toinen ikkuna, jossa on kirjasto."
+      },
       "toggleZenMode": {
         "description": "Piilota kaikki tekstiä lukuun ottamatta tai tuo kaikki takaisin.",
         "label": "Vaihda Zen-tilaa"

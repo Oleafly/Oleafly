@@ -8,6 +8,7 @@
     "folder_unavailable": "Could not reserve a new project folder.",
     "not_found": "This project is no longer in your library.",
     "not_recyclable": "This project can't be moved to the Recycle Bin.",
+    "open_in_another_window": "This project is open in another Oleafly window. Close it there first, then try again.",
     "linked_missing": "Oleafly can't find the folder {{folder}}. It might have been moved or deleted, or it's on a drive that isn't connected.",
     "linked_replaced": "The folder {{folder}} isn't the one Oleafly opened before. Open it again to continue.",
     "linked_permission_denied": "Oleafly doesn't have permission to open the folder {{folder}}.",
@@ -348,7 +349,7 @@
       "unknown_agent": "Oleafly doesn't know this agent.",
       "declined": "The program wasn't changed.",
       "check_running": "A test for this agent is already running.",
-      "main_window": "Change agent programs from the main window."
+      "main_window": "Change agent programs from a project window."
     },
     "start": {
       "cancelled": "The start was cancelled.",
@@ -605,7 +606,7 @@
     "pdf_too_large": "This PDF is larger than the 256 MB limit for Mathpix.",
     "timed_out": "Mathpix didn't finish this PDF within 30 minutes. Try fewer pages.",
     "cancelled": "The Mathpix conversion was stopped.",
-    "wrong_window": "Mathpix can only be used from the main Oleafly window.",
+    "wrong_window": "Mathpix can only be used from a project window.",
     "pdf_too_large_ipc": "This computer can send Mathpix PDFs up to 16 MB. Split the PDF and try again."
   },
   "mcp": {
@@ -625,7 +626,7 @@
     "not_bounded": "Cua Driver didn't start with Oleafly's limits, so Oleafly stopped it.",
     "needs_permissions": "Cua Driver is waiting for its macOS permissions. Turn on Accessibility and Screen Recording for CuaDriver in System Settings, then try again.",
     "task_unattended": "Tasks that run on a schedule or after Oleafly closes can't use desktop apps.",
-    "main_window": "Change Computer Use from the main window."
+    "main_window": "Change Computer Use from a project window."
   },
   "notes": {
     "typst_empty": "This Typst block is empty.",

@@ -74,10 +74,10 @@ pub fn sandbox_config() -> Option<SandboxConfig> {
 }
 
 fn caller_allowed(webview_label: &str, window_label: &str) -> bool {
-    webview_label == "main" && window_label == "main"
+    webview_label == window_label && crate::project_windows::is_project_window(window_label)
 }
 
-fn require_main<R: tauri::Runtime>(webview: &tauri::Webview<R>) -> Result<(), String> {
+fn require_project_window<R: tauri::Runtime>(webview: &tauri::Webview<R>) -> Result<(), String> {
     if caller_allowed(webview.label(), webview.window().label()) {
         Ok(())
     } else {
@@ -135,7 +135,7 @@ async fn blocking<T: Send + 'static>(
 pub async fn research_compute_settings<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<ComputeView, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || Ok(view(&root))).await
 }
@@ -171,7 +171,7 @@ pub async fn research_compute_target_save<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     target: ComputeTarget,
 ) -> Result<ComputeView, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || save_target(&root, target)).await
 }
@@ -190,7 +190,7 @@ pub async fn research_compute_target_remove<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     target_id: String,
 ) -> Result<ComputeView, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || remove_target(&root, &target_id)).await
 }
@@ -199,7 +199,7 @@ pub async fn research_compute_target_remove<R: tauri::Runtime>(
 pub async fn research_compute_ssh_hosts<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<Vec<SshConfigHost>, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     blocking(|| {
         Ok(oleafly_sandbox::home_dir()
             .map(|home| settings::ssh_config_hosts(&home.join(".ssh")))
@@ -242,7 +242,7 @@ pub async fn research_compute_target_test<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     target_id: String,
 ) -> Result<ComputeTestReport, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     let target = find_target(&root, &target_id)?;
     Ok(run_test(root, target).await)
@@ -270,7 +270,7 @@ pub async fn research_compute_trust_host_key<R: tauri::Runtime>(
     target_id: String,
     fingerprints: Vec<String>,
 ) -> Result<ComputeTestReport, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     if fingerprints.is_empty() || fingerprints.len() > 16 {
         return Err("Confirm the host's key fingerprints first.".into());
     }
@@ -294,7 +294,7 @@ pub async fn research_compute_forget_host_key<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     target_id: String,
 ) -> Result<ComputeView, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || {
         let target = find_target(&root, &target_id)?;
@@ -361,7 +361,7 @@ pub async fn research_sandbox_status<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     refresh: bool,
 ) -> Result<SandboxStatus, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || Ok(sandbox_status(&root, refresh))).await
 }
@@ -371,7 +371,7 @@ pub async fn research_sandbox_set_windows<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
     enabled: bool,
 ) -> Result<SandboxStatus, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     if !cfg!(windows) {
         return Err("The sandbox switch only applies on Windows.".into());
     }
@@ -391,7 +391,7 @@ pub async fn research_sandbox_set_windows<R: tauri::Runtime>(
 pub async fn research_sandbox_remove_access<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<SandboxStatus, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     let root = data_root()?;
     blocking(move || {
         oleafly_sandbox::remove_shared_access(SharedScope::All)
@@ -405,7 +405,7 @@ pub async fn research_sandbox_remove_access<R: tauri::Runtime>(
 pub async fn research_sandbox_check<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
 ) -> Result<oleafly_sandbox::selftest::SelfTestReport, String> {
-    require_main(&webview)?;
+    require_project_window(&webview)?;
     blocking(|| {
         let python =
             crate::program_locator::locate_native(if cfg!(windows) { "python" } else { "python3" })
@@ -438,10 +438,14 @@ mod tests {
     }
 
     #[test]
-    fn caller_must_be_the_main_window() {
+    fn caller_must_be_a_project_window_own_webview() {
         assert!(!caller_allowed("browser-pane", "main"));
+        assert!(!caller_allowed("browser-pane", "project-2"));
+        assert!(!caller_allowed("main", "project-2"));
         assert!(!caller_allowed("main", "settings"));
+        assert!(!caller_allowed("settings", "settings"));
         assert!(caller_allowed("main", "main"));
+        assert!(caller_allowed("project-2", "project-2"));
     }
 
     #[test]

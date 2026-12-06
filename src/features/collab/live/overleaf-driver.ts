@@ -26,6 +26,7 @@ const REFUSALS: Readonly<Partial<Record<CollabErrorCode, StartRefusal>>> = {
   access_ended: "access_ended",
   failed: "failed",
   live_elsewhere: "failed",
+  other_project_live: "failed",
   collab_shared: "failed",
   conflict: "failed",
   forbidden: "access_ended",

@@ -224,6 +224,7 @@
     "overleaf_linked": "Dự án này đã liên kết với Overleaf. Hãy hủy liên kết để chia sẻ dự án trên Oleafly Server.",
     "collab_shared": "Dự án này đang được chia sẻ trên Oleafly Server. Hãy ngừng chia sẻ ở đó để chỉnh sửa trực tiếp với Overleaf.",
     "live_elsewhere": "Dự án này đang được chỉnh sửa trực tiếp trong một cửa sổ Oleafly khác. Hãy dừng chỉnh sửa trực tiếp ở đó rồi thử lại.",
+    "other_project_live": "Một cửa sổ Oleafly khác đã bật trực tiếp một dự án khác. Hãy đóng dự án đó ở cửa sổ kia rồi chọn Bật trực tiếp lại.",
     "access_ended": "Bạn không còn quyền truy cập dự án này nên không thể chỉnh sửa trực tiếp. Bản sao của bạn vẫn ở trên máy tính này. Hãy đề nghị chủ sở hữu chia sẻ lại cho bạn.",
     "failed": "Không thể bắt đầu chỉnh sửa trực tiếp vì có lỗi. Các thay đổi của bạn vẫn ở trên máy tính này. Hãy đợi một lát rồi chọn Bật trực tiếp lại.",
     "overleaf_unsent": "Một số thay đổi chưa đến được Overleaf. Hãy tiếp tục chỉnh sửa trực tiếp để gửi chúng, rồi bỏ liên kết.",
@@ -647,6 +648,7 @@
     "serverTooOld": "Máy chủ cần được cập nhật",
     "serverChanged": "Máy chủ mới tại địa chỉ này",
     "failed": "Đã dừng sau một lỗi",
+    "refused": "Không thể bật trực tiếp",
     "engineSpent": "Cần khởi động lại"
   },
   "toolbar": {

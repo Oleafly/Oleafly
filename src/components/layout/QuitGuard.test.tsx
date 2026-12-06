@@ -51,6 +51,11 @@ async function fireQuitRequest(restart = false) {
   mocks.events.get("quit-flush-requested")?.({ payload: restart });
 }
 
+async function fireCloseRequest() {
+  await waitFor(() => expect(mocks.events.has("window-close-requested")).toBe(true));
+  mocks.events.get("window-close-requested")?.({ payload: null });
+}
+
 beforeEach(() => {
   mocks.events.clear();
   mocks.listen.mockClear();
@@ -58,6 +63,7 @@ beforeEach(() => {
     mocks.events.set(name, handler);
     return () => mocks.events.delete(name);
   });
+  mocks.invoke.mockClear();
   mocks.confirmQuitFlush.mockClear().mockResolvedValue(undefined);
   mocks.cancelQuitFlush.mockClear().mockResolvedValue(undefined);
   mocks.reloadViews.mockClear().mockResolvedValue(undefined);
@@ -302,6 +308,44 @@ describe("QuitGuard", () => {
       flush.resolve();
       vi.useRealTimers();
     }
+  });
+});
+
+describe("QuitGuard window close", () => {
+  it("saves and asks about running terminals before the window closes", async () => {
+    render(<QuitGuard />);
+    await fireCloseRequest();
+
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("confirm_window_close"));
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "close-project" });
+    expect(mocks.flushForQuit.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.confirmStopTerminals.mock.invocationCallOrder[0],
+    );
+    expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
+    expect(mocks.cancelQuitFlush).not.toHaveBeenCalled();
+  });
+
+  it("keeps the window open when the user keeps the running programs", async () => {
+    mocks.confirmStopTerminals.mockResolvedValue(false);
+    render(<QuitGuard />);
+    await fireCloseRequest();
+
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("cancel_window_close"));
+    expect(mocks.invoke).not.toHaveBeenCalledWith("confirm_window_close");
+    expect(mocks.cancelQuitFlush).not.toHaveBeenCalled();
+  });
+
+  it("offers to close anyway after a failed save", async () => {
+    mocks.flushForQuit.mockRejectedValue(new Error("disk full"));
+    render(<QuitGuard />);
+    await fireCloseRequest();
+
+    expect(await screen.findByText(/close the window anyway and lose them/)).toHaveTextContent("disk full");
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("cancel_window_close"));
+    fireEvent.click(screen.getByRole("button", { name: /Close anyway/ }));
+
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("confirm_window_close"));
+    expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
   });
 });
 

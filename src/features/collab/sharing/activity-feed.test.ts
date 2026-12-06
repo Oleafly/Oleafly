@@ -385,6 +385,17 @@ describe("startCollabActivity", () => {
     expect(useCollabActivity.getState().entries[0]).toMatchObject({ kind: "failed" });
   });
 
+  it("logs no error when another window already has a project live", () => {
+    joined("owner");
+    stop = startCollabActivity();
+    useCollabLiveStore.setState({
+      status: { state: "ended", reason: "failed" },
+      ended: "failed",
+      refused: "other_project_live",
+    });
+    expect(useCollabActivity.getState().entries).toEqual([]);
+  });
+
   it("says an admin paused the account, naming the server", () => {
     joined("owner");
     stop = startCollabActivity();
