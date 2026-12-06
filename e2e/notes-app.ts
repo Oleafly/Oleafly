@@ -115,6 +115,7 @@ export async function caretAtEnd(page: Page, noteId: string): Promise<void> {
             noteId,
             `if (!editor) return false;
             editor.commands.focus("end");
+            editor.view.focus();
             return editor.isFocused;`,
           ),
         ),

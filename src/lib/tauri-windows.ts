@@ -3,6 +3,7 @@ import type { PendingOpenRequest } from "@oleafly/backend-port";
 
 export const LEAD_WINDOW_EVENT = "window:lead";
 export const OPEN_FILE_EVENT = "window:open-file";
+export const WINDOW_CLOSED_EVENT = "window:closed";
 
 export type WindowLaunch =
   | { kind: "project"; projectId: string }
