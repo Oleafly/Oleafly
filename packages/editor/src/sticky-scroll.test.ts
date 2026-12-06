@@ -132,6 +132,19 @@ describe("stickyScroll", () => {
     expect(mounted.scrollDOM.scrollTop).toBe(42);
   });
 
+  it("tells scrolling how much of the editor the pinned rows cover", async () => {
+    const mounted = mount(3);
+    await new Promise(requestAnimationFrame);
+    const container = mounted.dom.querySelector(".cm-stickyScroll");
+    if (!(container instanceof HTMLElement)) throw new Error("the overlay is missing");
+    const covered = () => Math.max(0, ...mounted.state.facet(EditorView.scrollMargins).map((margin) => margin(mounted)?.top ?? 0));
+    expect(covered()).toBe(0);
+
+    Object.defineProperty(container, "offsetHeight", { configurable: true, value: 44 });
+
+    expect(covered()).toBe(44);
+  });
+
   it("keeps the pinned rows when an edit leaves the scopes unchanged", async () => {
     const mounted = mount(3);
     await new Promise(requestAnimationFrame);

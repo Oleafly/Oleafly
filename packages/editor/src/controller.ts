@@ -1,5 +1,5 @@
 import { EditorView } from "@codemirror/view";
-import { EditorSelection, type Extension, type SelectionRange, type Text } from "@codemirror/state";
+import { EditorSelection, type Extension, findClusterBreak, type SelectionRange, type Text } from "@codemirror/state";
 import { isolateHistory, undo, redo } from "@codemirror/commands";
 import { openSearchPanel } from "@codemirror/search";
 import { CodeMirror, getCM } from "@replit/codemirror-vim";
@@ -122,45 +122,152 @@ export function getCurrentLine(): number | null {
   return v.state.doc.lineAt(v.state.selection.main.head).number;
 }
 
-export function scrollEditorPositionLocally(
-  v: EditorView,
-  position: number,
-) {
-  const target = Math.min(
-    Math.max(0, position),
-    v.state.doc.length,
-  );
-  v.requestMeasure({
-    read(currentView) {
-      const block = currentView.lineBlockAt(target);
-      return Math.max(
-        0,
-        block.top -
-          (currentView.scrollDOM.clientHeight - block.height) / 2,
-      );
-    },
-    write(scrollTop, currentView) {
-      currentView.scrollDOM.scrollTop = scrollTop;
-    },
-  });
+interface ScreenBox {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number | null;
+  readonly right: number | null;
+}
+
+interface ScrollSpot {
+  readonly top: number;
+  readonly left: number;
+}
+
+const SCROLL_MARGIN = 5;
+
+function visibleBox(v: EditorView) {
+  const scroller = v.scrollDOM;
+  const box = scroller.getBoundingClientRect();
+  const margins = { top: 0, bottom: 0, left: 0, right: 0 };
+  for (const source of v.state.facet(EditorView.scrollMargins)) {
+    const margin = source(v);
+    margins.top = Math.max(margins.top, margin?.top ?? 0);
+    margins.bottom = Math.max(margins.bottom, margin?.bottom ?? 0);
+    margins.left = Math.max(margins.left, margin?.left ?? 0);
+    margins.right = Math.max(margins.right, margin?.right ?? 0);
+  }
+  return {
+    top: box.top + margins.top,
+    bottom: box.top + scroller.clientHeight * v.scaleY - margins.bottom,
+    left: box.left + margins.left,
+    right: box.left + scroller.clientWidth * v.scaleX - margins.right,
+  };
+}
+
+function edgeRect(rects: ArrayLike<DOMRect>, atEnd: boolean): DOMRect | undefined {
+  const list = Array.from(rects);
+  return atEnd ? list.at(-1) : list[0];
+}
+
+function characterRect(node: Node, offset: number, side: -1 | 1): DOMRect | undefined {
+  const text = node.nodeValue ?? "";
+  const before = side < 0 ? offset > 0 : offset >= text.length;
+  const from = before ? findClusterBreak(text, offset, false) : offset;
+  const to = before ? offset : findClusterBreak(text, offset);
+  const range = node.ownerDocument?.createRange();
+  if (from >= to || typeof range?.getClientRects !== "function") return undefined;
+  range.setStart(node, from);
+  range.setEnd(node, to);
+  return edgeRect(range.getClientRects(), before);
+}
+
+function caretRect(v: EditorView, pos: number, side: -1 | 1): DOMRect | undefined {
+  const { node, offset } = v.domAtPos(pos, side);
+  if (node.nodeType === Node.TEXT_NODE) return characterRect(node, offset, side);
+  const after = node.childNodes[offset];
+  const before = node.childNodes[offset - 1];
+  const child = (side < 0 ? before : after) ?? (side < 0 ? after : before);
+  if (!child) return undefined;
+  const atEnd = child === before;
+  if (child.nodeType === Node.TEXT_NODE) return characterRect(child, atEnd ? (child.nodeValue?.length ?? 0) : 0, atEnd ? -1 : 1);
+  if (child.nodeType !== Node.ELEMENT_NODE) return undefined;
+  return edgeRect((child as Element).getClientRects(), atEnd);
+}
+
+function endBox(v: EditorView, pos: number, side: -1 | 1): ScreenBox {
+  const block = v.lineBlockAt(pos);
+  const top = v.documentTop + block.top;
+  const bottom = top + block.height;
+  const rect = caretRect(v, pos, side);
+  const slack = v.defaultLineHeight;
+  if (rect && rect.height > 0 && rect.top >= top - slack && rect.bottom <= bottom + slack) return rect;
+  return { top, bottom, left: null, right: null };
+}
+
+function headSide(range: SelectionRange): -1 | 1 {
+  if (range.assoc) return range.assoc < 0 ? -1 : 1;
+  return range.head > range.anchor ? -1 : 1;
+}
+
+function targetBox(v: EditorView, range: SelectionRange): ScreenBox {
+  const head = endBox(v, range.head, headSide(range));
+  if (range.empty) return head;
+  const anchor = endBox(v, range.anchor, range.anchor > range.head ? -1 : 1);
+  const known = head.left !== null && head.right !== null && anchor.left !== null && anchor.right !== null;
+  return {
+    top: Math.min(head.top, anchor.top),
+    bottom: Math.max(head.bottom, anchor.bottom),
+    left: known ? Math.min(head.left as number, anchor.left as number) : null,
+    right: known ? Math.max(head.right as number, anchor.right as number) : null,
+  };
+}
+
+function horizontalMove(target: ScreenBox, visible: ReturnType<typeof visibleBox>, margin: number): number {
+  if (target.left === null || target.right === null) return 0;
+  if (target.left < visible.left + margin) return target.left - visible.left - margin;
+  if (target.right <= visible.right - margin) return 0;
+  return Math.min(target.right - visible.right + margin, target.left - visible.left - margin);
+}
+
+function centredSpot(v: EditorView, range: SelectionRange, xMargin: number, yMargin: number): ScrollSpot {
+  const visible = visibleBox(v);
+  const target = targetBox(v, range);
+  const fits = target.bottom - target.top <= visible.bottom - visible.top;
+  const down = fits ? (target.top + target.bottom - visible.top - visible.bottom) / 2 : target.top - yMargin - visible.top;
+  const across = horizontalMove(target, visible, xMargin);
+  return { top: v.scrollDOM.scrollTop + down / v.scaleY, left: v.scrollDOM.scrollLeft + across / v.scaleX };
+}
+
+function scrollEditorTo(v: EditorView, spot: ScrollSpot) {
+  if (spot.top !== v.scrollDOM.scrollTop) v.scrollDOM.scrollTop = spot.top;
+  if (spot.left !== v.scrollDOM.scrollLeft) v.scrollDOM.scrollLeft = spot.left;
+}
+
+export function rangeIsInView(v: EditorView, range: SelectionRange): boolean {
+  if (range.to > v.state.doc.length) return false;
+  const visible = visibleBox(v);
+  const target = targetBox(v, range);
+  return target.top >= visible.top && target.bottom <= visible.bottom;
 }
 
 function centerInEditorScroller(
   v: EditorView,
   range: SelectionRange,
-  options: { readonly y: string },
+  options: { readonly y: string; readonly xMargin: number; readonly yMargin: number },
 ): boolean {
   if (options.y !== "center") return false;
-  const block = v.lineBlockAt(range.head);
-  const scroller = v.scrollDOM;
-  const box = scroller.getBoundingClientRect();
-  const middle = v.documentTop + block.top + block.height / 2;
-  const target = box.top + scroller.clientTop + scroller.clientHeight / 2;
-  scroller.scrollTop += (middle - target) / v.scaleY;
+  scrollEditorTo(v, centredSpot(v, range, options.xMargin, options.yMargin));
   return true;
 }
 
 export const centerWithinEditor: Extension = EditorView.scrollHandler.of(centerInEditorScroller);
+
+function centersWithinEditor(v: EditorView): boolean {
+  return v.state.facet(EditorView.scrollHandler).includes(centerInEditorScroller);
+}
+
+export function scrollEditorPositionLocally(v: EditorView, position: number) {
+  const target = EditorSelection.cursor(Math.min(Math.max(0, position), v.state.doc.length));
+  if (centersWithinEditor(v)) {
+    v.dispatch({ effects: EditorView.scrollIntoView(target, { y: "center" }) });
+    return;
+  }
+  v.requestMeasure({
+    read: (current) => centredSpot(current, target, SCROLL_MARGIN, SCROLL_MARGIN),
+    write: (spot, current) => scrollEditorTo(current, spot),
+  });
+}
 
 /**
  * Reveal a source range without invoking the browser's ancestor-scrolling
@@ -181,16 +288,12 @@ export function revealEditorRange(
   const max = v.state.doc.length;
   const a = Math.min(Math.max(0, from), max);
   const b = Math.min(Math.max(a, to), max);
+  const selection = EditorSelection.single(a, b);
 
-  if (v.state.facet(EditorView.scrollHandler).includes(centerInEditorScroller)) {
-    v.dispatch({
-      selection: EditorSelection.single(a, b),
-      effects: EditorView.scrollIntoView(a, { y: "center" }),
-    });
+  if (centersWithinEditor(v)) {
+    v.dispatch({ selection, effects: EditorView.scrollIntoView(EditorSelection.range(b, a), { y: "center" }) });
   } else {
-    v.dispatch({
-      selection: EditorSelection.single(a, b),
-    });
+    v.dispatch({ selection });
     scrollEditorPositionLocally(v, a);
   }
 
@@ -201,13 +304,13 @@ export function revealEditorRange(
   v.focus();
 }
 
-export function gotoLine(line: number, column?: number) {
+export function gotoLine(line: number, column?: number, endColumn?: number) {
   const v = getEditorView();
   if (!v) return;
   const n = Math.min(Math.max(1, line), v.state.doc.lines);
   const lineObj = v.state.doc.line(n);
-  const offset = column === undefined ? 0 : Math.min(Math.max(0, column - 1), lineObj.length);
-  revealEditorRange(v, lineObj.from + offset);
+  const at = (value: number | undefined) => (value === undefined ? 0 : Math.min(Math.max(0, value - 1), lineObj.length));
+  revealEditorRange(v, lineObj.from + at(column), lineObj.from + at(endColumn ?? column));
 }
 
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}\u200C\u200D]/u;
