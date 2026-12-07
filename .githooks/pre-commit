@@ -38,6 +38,12 @@ if printf '%s\n' "$staged" | grep -qE '^(src/|packages/|package\.json|pnpm-lock\
   pnpm test || fail "vitest"
 fi
 
+if printf '%s\n' "$staged" | grep -qE '^(src-tauri/resources/skills/|scripts/skills/)'; then
+  echo "→ skills: frontmatter tools + Agent Skills format"
+  pnpm skills:test || fail "skill frontmatter tests"
+  pnpm skills:check || fail "skill format check"
+fi
+
 # Rust gate: any workspace crate or workspace configuration.
 if printf '%s\n' "$staged" | grep -qE '^(src-tauri/|crates/|Cargo\.(toml|lock)$|\.cargo/|\.config/nextest\.toml$|\.githooks/pre-commit$|scripts/run-nextest|rust-toolchain\.toml$)'; then
   # rustup resolves the version from rust-toolchain.toml, which CI installs too,
