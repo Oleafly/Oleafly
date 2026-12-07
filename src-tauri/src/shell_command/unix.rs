@@ -39,6 +39,7 @@ pub(crate) struct Environment {
     pub(crate) system_directory: PathBuf,
     pub(crate) search_path: Vec<PathBuf>,
     pub(crate) shell: Option<PathBuf>,
+    pub(crate) flatpak: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -70,6 +71,7 @@ pub(crate) enum State {
     Outdated,
     Occupied,
     Packaged,
+    Flatpak,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -168,6 +170,7 @@ impl Environment {
             system_directory: PathBuf::from(SYSTEM_BIN),
             search_path,
             shell,
+            flatpak: crate::flatpak::app_id().map(str::to_string),
         })
     }
 }
@@ -213,6 +216,12 @@ pub(crate) fn status(
     let Some(bundled) = environment.bundled.as_deref() else {
         return ShellCommandStatus::bare(State::Unavailable);
     };
+    if let Some(app_id) = environment.flatpak.as_deref() {
+        return ShellCommandStatus {
+            path: Some(crate::flatpak::cli_command(app_id)),
+            ..ShellCommandStatus::bare(State::Flatpak)
+        };
+    }
     if environment.platform == Platform::MacOs && translocated(bundled) {
         return ShellCommandStatus::bare(State::MoveApp);
     }
@@ -340,6 +349,7 @@ fn put_in_place(
     let bundled = environment
         .bundled
         .as_deref()
+        .filter(|_| environment.flatpak.is_none())
         .ok_or_else(|| AppError::new("shell_command.unavailable"))?;
     if environment.platform == Platform::MacOs && translocated(bundled) {
         return Err(AppError::new("shell_command.move_app"));

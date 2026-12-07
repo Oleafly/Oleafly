@@ -1226,7 +1226,7 @@ fn desktop_template_rendered(exec: &str) -> String {
 #[test]
 fn packaged_linux_launchers_run_the_installed_binary_with_every_folder() {
     let template = include_str!("../../linux/main.desktop");
-    assert!(template.contains("\nExec=/usr/bin/{{exec}} %F\n"));
+    assert!(template.contains("\nExec={{exec}} %F\n"));
     assert!(!template.contains("inode/directory"));
     let linux = config(include_str!("../../tauri.linux.conf.json"));
     for format in ["deb", "rpm"] {
@@ -1236,7 +1236,7 @@ fn packaged_linux_launchers_run_the_installed_binary_with_every_folder() {
         );
     }
     let rendered = desktop_template_rendered(LINUX_BINARY);
-    assert!(rendered.contains("\nExec=/usr/bin/oleafly-desktop %F\n"));
+    assert!(rendered.contains("\nExec=oleafly-desktop %F\n"));
     assert!(rendered.contains("\nName=Oleafly\n"));
 }
 
@@ -1247,11 +1247,10 @@ fn the_appimage_launcher_runs_its_own_binary_by_name() {
         linux["bundle"]["linux"]["appimage"]["files"]["/usr/share/applications/Oleafly.desktop"],
         "linux/appimage.desktop"
     );
-    let expected = desktop_template_rendered(LINUX_BINARY).replace(
-        "\nExec=/usr/bin/oleafly-desktop %F\n",
-        "\nExec=oleafly-desktop %F\n",
+    assert_eq!(
+        include_str!("../../linux/appimage.desktop"),
+        desktop_template_rendered(LINUX_BINARY)
     );
-    assert_eq!(include_str!("../../linux/appimage.desktop"), expected);
 }
 
 #[test]

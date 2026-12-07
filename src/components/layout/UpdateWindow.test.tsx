@@ -5,8 +5,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   findUpdate: vi.fn(), installUpdate: vi.fn(), close: vi.fn(), invoke: vi.fn(),
   open: vi.fn(), celebrate: vi.fn(), logError: vi.fn(), setTitle: vi.fn(),
+  updateRoute: vi.fn(), openSoftwareCenter: vi.fn(),
 }));
-vi.mock("@/lib/updater", () => ({ findUpdate: mocks.findUpdate, installUpdate: mocks.installUpdate }));
+vi.mock("@/lib/updater", () => ({
+  findUpdate: mocks.findUpdate,
+  installUpdate: mocks.installUpdate,
+  updateRoute: mocks.updateRoute,
+  openSoftwareCenter: mocks.openSoftwareCenter,
+}));
 vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({ close: mocks.close, setTitle: mocks.setTitle }),
 }));
@@ -26,6 +32,8 @@ beforeEach(() => {
   clearReleasePageCache();
   window.history.replaceState({}, "", "/?manual=1");
   mocks.invoke.mockImplementation(async (command: string) => (command === "release_notes_page" ? [] : true));
+  mocks.updateRoute.mockResolvedValue("inPlace");
+  mocks.openSoftwareCenter.mockResolvedValue(undefined);
   mocks.findUpdate.mockResolvedValue({ version: "0.4.1", currentVersion: "0.4.0", body: "Release notes" });
   mocks.close.mockResolvedValue(undefined);
   mocks.setTitle.mockResolvedValue(undefined);
@@ -78,12 +86,38 @@ it("shows check errors with a route to the release download", async () => {
 });
 
 it("offers a download for package installations that cannot update in place", async () => {
-  mocks.invoke.mockImplementation(async (command: string) => (command === "release_notes_page" ? [] : false));
+  mocks.updateRoute.mockResolvedValue("releasePage");
   render(<UpdateWindow />);
   const download = await screen.findByRole("button", { name: enShell.updateChecker.downloadFromGithub });
   expect(screen.queryByRole("button", { name: enShell.updateChecker.updateNow })).not.toBeInTheDocument();
   fireEvent.click(download);
   expect(mocks.open).toHaveBeenCalledWith("https://github.com/Oleafly/Oleafly/releases/tag/v0.4.1");
+});
+
+it("sends a Flatpak to the software center without checking GitHub", async () => {
+  mocks.updateRoute.mockResolvedValue("flatpak");
+  render(<UpdateWindow />);
+  expect(await screen.findByRole("heading", { name: enShell.updateWindow.flatpakTitle })).toBeInTheDocument();
+  expect(await screen.findByText("You're on v0.4.0")).toBeInTheDocument();
+  expect(screen.getByTestId("update-flatpak")).toHaveTextContent("flatpak update");
+  expect(mocks.findUpdate).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: enShell.updateChecker.updateNow })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: enShell.updateChecker.downloadFromGithub })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: enShell.updateWindow.openSoftwareCenter }));
+  expect(mocks.openSoftwareCenter).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getAllByRole("button", { name: enCommon.actions.close })[0]);
+  expect(mocks.close).toHaveBeenCalledOnce();
+  expect(mocks.celebrate).not.toHaveBeenCalled();
+});
+
+it("keeps a Flatpak window open when the software center will not start", async () => {
+  mocks.updateRoute.mockResolvedValue("flatpak");
+  mocks.openSoftwareCenter.mockRejectedValue(new Error("no handler for appstream links"));
+  render(<UpdateWindow />);
+  fireEvent.click(await screen.findByRole("button", { name: enShell.updateWindow.openSoftwareCenter }));
+  await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("updater", expect.any(Error)));
+  expect(mocks.close).not.toHaveBeenCalled();
+  expect(screen.getByRole("heading", { name: enShell.updateWindow.flatpakTitle })).toBeInTheDocument();
 });
 
 it("tries the install again after it fails", async () => {

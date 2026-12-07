@@ -31,6 +31,21 @@ describe("Linux packaging", () => {
     expect(metainfo.match(/<release version="([^"]+)"/u)?.[1]).toBe(pkg.version);
   });
 
+  it("drops a release candidate once its release ships, since AppStream sorts 1.2.3-rc above 1.2.3", () => {
+    const releases = [...metainfo.matchAll(/<release version="([^"]+)"([^>]*)>/gu)].map((match) => ({
+      version: match[1],
+      attributes: match[2],
+    }));
+    const versions = releases.map((release) => release.version);
+    for (const { version, attributes } of releases) {
+      const final = version.split("-")[0];
+      if (version === final) continue;
+      expect(versions, version).not.toContain(final);
+      expect(attributes, version).toContain('type="development"');
+    }
+    expect(read("scripts/bump-version.sh")).toContain('type="development"');
+  });
+
   it("ships the metainfo in every Linux package format", () => {
     for (const format of ["deb", "rpm", "appimage"]) {
       expect(linux.bundle.linux[format].files[metainfoPath]).toBe("linux/com.oleafly.app.metainfo.xml");
@@ -58,6 +73,18 @@ describe("Linux packaging", () => {
       const text = read(entry);
       expect(text).toMatch(/^Categories=Office;[\w;]+$/mu);
       expect(text).toMatch(/^Keywords=LaTeX;[\w;]+$/mu);
+    }
+  });
+
+  it("starts the app by name so a Flatpak can export the same launchers", () => {
+    for (const entry of [
+      "src-tauri/linux/main.desktop",
+      "src-tauri/linux/appimage.desktop",
+      "src-tauri/linux/oleafly-url-handler.desktop",
+    ]) {
+      const exec = read(entry).match(/^Exec=(\S+)/mu)?.[1];
+      expect(exec, entry).toBeDefined();
+      expect(exec?.startsWith("/"), entry).toBe(false);
     }
   });
 

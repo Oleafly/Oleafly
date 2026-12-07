@@ -1184,11 +1184,15 @@ fn current_status(data_root: &Path) -> BackgroundHelperStatus {
     let enabled = crate::config::read_config()
         .map(|config| config.research_background_enabled)
         .unwrap_or(true);
-    let at_login = match LoginEnv::current() {
-        Some(env) => login_item::status(&env, &login_exec()),
-        None => LoginItemState::Unsupported {
-            reason: "Oleafly can't find your home folder.".into(),
-        },
+    let at_login = if crate::flatpak::app_id().is_some() {
+        crate::flatpak::sign_in_unsupported()
+    } else {
+        match LoginEnv::current() {
+            Some(env) => login_item::status(&env, &login_exec()),
+            None => LoginItemState::Unsupported {
+                reason: "Oleafly can't find your home folder.".into(),
+            },
+        }
     };
     let helper = AppHelper::new(data_root.to_path_buf()).status();
     BackgroundHelperStatus {
@@ -1259,6 +1263,9 @@ pub async fn background_helper_set_login_item(
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
         if enabled && !crate::config::read_config()?.research_background_enabled {
             return Err("Turn on background tasks first.".into());
+        }
+        if enabled && crate::flatpak::app_id().is_some() {
+            return Err(crate::i18n::t("systemIntegration.signInFlatpak"));
         }
         let env = LoginEnv::current().ok_or("Oleafly can't find your home folder.")?;
         let state = login_item::set(&env, &login_exec(), enabled)?;

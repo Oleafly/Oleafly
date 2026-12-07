@@ -2529,6 +2529,7 @@
       "removed": "{{path}} byl odebrán."
     },
     "state": {
+      "flatpak": "Nainstalováno přes Flatpak. V terminálu spusťte {{command}}",
       "installed": "Nainstalováno v {{path}}.",
       "moveApp": "Nejprve přesuňte Oleafly do složky Aplikace a pak zde příkaz nainstalujte.",
       "notInstalled": "Přidá oleafly do {{directory}}.",

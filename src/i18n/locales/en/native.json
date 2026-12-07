@@ -173,7 +173,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Open in Oleafly",
-    "openWithOleafly": "Open with Oleafly"
+    "openWithOleafly": "Open with Oleafly",
+    "signInFlatpak": "Starting at sign-in isn't available in the Flatpak version of Oleafly."
   },
   "collab": {
     "localCopy": "{{name}} (local copy)"
