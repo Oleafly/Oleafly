@@ -15,11 +15,11 @@ mkdir "$work/shared"
 count=0
 for skill in "$skills_root"/*/; do
   skill="${skill%/}"
-  [ -f "$skill/SKILL.md" ] || continue
+  [[ -f "$skill/SKILL.md" ]] || continue
   ln -s "$skill" "$work/shared/$(basename "$skill")"
   count=$((count + 1))
 done
-if [ "$count" -eq 0 ]; then
+if [[ "$count" -eq 0 ]]; then
   echo "No skills found under $skills_root" >&2
   exit 1
 fi
