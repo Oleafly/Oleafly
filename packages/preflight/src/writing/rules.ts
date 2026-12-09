@@ -1,3 +1,4 @@
+import { findingFingerprint } from "../fingerprint";
 import { message, type MessageParams, type MessageRef, type PreflightMessageKey } from "../messages";
 import type { Finding, FindingFix, TextEdit } from "../types";
 import type { MacroText } from "./macros";
@@ -45,10 +46,6 @@ const EVERY: readonly ResolvedWritingProfile[] = ["general", "cvpr"];
 const CVPR: readonly ResolvedWritingProfile[] = ["cvpr"];
 const PER_RULE_LIMIT = 200;
 
-export function writingFingerprint(id: string, matched: string): string {
-  return `${id}:${matched.replace(/\s+/g, " ").trim().slice(0, 120)}`;
-}
-
 function key(id: string, part: string): PreflightMessageKey {
   return `rules.${id}.${part}` as PreflightMessageKey;
 }
@@ -70,7 +67,7 @@ export function writingFinding(
     to,
     certainty: "advisory",
     method: "source-heuristic",
-    fingerprint: options.fingerprint ?? writingFingerprint(id, view.text.slice(from, to)),
+    fingerprint: options.fingerprint ?? findingFingerprint(id, view.text.slice(from, to)),
     ...(options.fix ? { fix: options.fix } : {}),
   };
 }
@@ -196,7 +193,7 @@ const nonbreakingReference: WritingRule = {
       if (match[1] === "}" && /\\(?:begin|end)\s*\{[^}]*$/.test(view.text.slice(Math.max(0, before - 40), before))) return;
       out.push(writingFinding(nonbreakingReference.id, view, before, command + match[3].length + 1, {
         fix: fix("fixes.useTilde", [{ from: before + 1, to: command, insert: "~" }]),
-        fingerprint: writingFingerprint(nonbreakingReference.id, view.text.slice(Math.max(0, before - 20), command + match[3].length + 1)),
+        fingerprint: findingFingerprint(nonbreakingReference.id, view.text.slice(Math.max(0, before - 20), command + match[3].length + 1)),
       }));
     });
     return capped(out);
@@ -435,7 +432,7 @@ const displayMathPunctuation: WritingRule = {
       const mark = continues ? "," : ".";
       out.push(writingFinding(displayMathPunctuation.id, view, closeFrom, closeTo, {
         fix: fix(continues ? "fixes.addComma" : "fixes.addPeriod", [{ from: end, to: end, insert: mark }]),
-        fingerprint: writingFingerprint(displayMathPunctuation.id, source.slice(Math.max(bodyFrom, end - 40), end)),
+        fingerprint: findingFingerprint(displayMathPunctuation.id, source.slice(Math.max(bodyFrom, end - 40), end)),
       }));
     };
     environments(source, [...DISPLAY_MATH_ENVIRONMENTS].filter((name) => name !== "math"), (_begin, bodyFrom, bodyTo, end) => {
@@ -556,7 +553,7 @@ const unnumberedEquation: WritingRule = {
           { from, to: from + 2, insert: String.raw`\begin{equation}` },
           { from: to - 2, to, insert: String.raw`\end{equation}` },
         ]),
-        fingerprint: writingFingerprint(unnumberedEquation.id, body),
+        fingerprint: findingFingerprint(unnumberedEquation.id, body),
       }));
     });
     return capped(out);
@@ -634,7 +631,7 @@ export function customRuleFindings(view: ProseView, rules: readonly CustomWritin
       out.push(writingFinding("writing-custom", view, from, to, {
         title: message("rules.writing-custom.title", { find: rule.find }),
         detail: message(detailKey, params),
-        fingerprint: writingFingerprint(`writing-custom:${rule.id}`, matched),
+        fingerprint: findingFingerprint(`writing-custom:${rule.id}`, matched),
         ...(rule.replace !== null && rule.replace !== matched
           ? { fix: fix("fixes.replaceWith", [{ from, to, insert: rule.replace }], { text: rule.replace }) }
           : {}),

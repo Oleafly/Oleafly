@@ -1152,6 +1152,10 @@
       "wordChoice": {
         "description": "Sugiere palabras alternativas (por ejemplo, “too” frente a “to”). Desactívalo para quedarte solo con la ortografía y la gramática.",
         "label": "Sugerencias de elección de palabras"
+      },
+      "preflightHints": {
+        "label": "Avisos de Preflight en el editor",
+        "description": "Marca las comprobaciones de Preflight en el código LaTeX y Typst, como la falta de texto alternativo o el color como única señal. Si lo desactivas, el panel de Preflight sigue listándolas. Los subrayados de estilo de escritura tienen su propio interruptor en ese panel."
       }
     },
     "help": {

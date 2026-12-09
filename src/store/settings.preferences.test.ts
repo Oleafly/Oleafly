@@ -38,6 +38,7 @@ describe("on/off preferences", () => {
     ["setHarper", "harper", "oleafly.harper"],
     ["setShowRegionalism", "showRegionalism", "oleafly.harper.regionalism"],
     ["setShowWordChoice", "showWordChoice", "oleafly.harper.wordchoice"],
+    ["setShowPreflightHints", "showPreflightHints", "oleafly.preflight.editorHints"],
     ["setChatFloating", "chatFloating", "oleafly.ai.floating"],
     ["setLatexTools", "latexTools", "oleafly.latexTools"],
     ["setNotes", "notes", "oleafly.notes"],

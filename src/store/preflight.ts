@@ -176,6 +176,7 @@ export const usePreflightStore = create<PreflightStore>((set) => ({
         submissionProfile,
         anonymousReview: state.anonymousReview,
         engine,
+        ignored: files.projectWritingSettings.ignored,
         ...(writingRules ? { writing: { settings: files.projectWritingSettings, rules: writingRules } } : {}),
       };
       const produce = async (): Promise<{ report: PreflightReport; pageText: string[] } | null> => {

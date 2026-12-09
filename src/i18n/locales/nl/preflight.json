@@ -745,6 +745,8 @@
     "fixAll_one": "{{count}} oplossen met AI",
     "fixAll_other": "Alle {{count}} oplossen met AI",
     "noProblems": "Geen problemen gevonden.",
+    "clearIgnored_one": "{{count}} genegeerde bevinding opnieuw tonen",
+    "clearIgnored_other": "{{count}} genegeerde bevindingen opnieuw tonen",
     "writing": {
       "profile": "Schrijfstijl",
       "underlines": "Stijlonderstrepingen in de editor tonen",
@@ -754,8 +756,6 @@
       "addRule": "Een regel toevoegen",
       "removeRule": "De regel voor {{find}} verwijderen",
       "flagOnly": "alleen markeren",
-      "clearIgnored_one": "{{count}} genegeerde bevinding opnieuw tonen",
-      "clearIgnored_other": "{{count}} genegeerde bevindingen opnieuw tonen",
       "fixAll_one": "{{count}} bevinding repareren",
       "fixAll_other": "Alle {{count}} bevindingen repareren",
       "fixed_one": "{{count}} bevinding gerepareerd.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Naar de broncode springen",
     "fixWithAi": "Repareren met AI",
     "applyFix": "Repareren",
-    "ignore": "Negeren"
+    "ignore": "Negeren",
+    "ignoreFailed": "Deze bevinding kon niet worden genegeerd. Probeer het opnieuw."
   },
   "score": {
     "notEvaluated": "{{label}} niet beoordeeld",

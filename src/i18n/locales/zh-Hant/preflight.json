@@ -723,6 +723,7 @@
     "groupOutput": "編譯輸出",
     "fixAll_other": "用 AI 修正全部 {{count}} 項",
     "noProblems": "沒有發現問題。",
+    "clearIgnored_other": "重新顯示 {{count}} 項已忽略的檢查結果",
     "writing": {
       "profile": "寫作風格",
       "underlines": "在編輯器中顯示風格底線",
@@ -732,7 +733,6 @@
       "addRule": "加入規則",
       "removeRule": "移除 {{find}} 的規則",
       "flagOnly": "僅標示",
-      "clearIgnored_other": "重新顯示 {{count}} 項已忽略的檢查結果",
       "fixAll_other": "修正全部 {{count}} 項檢查結果",
       "fixed_other": "已修正 {{count}} 項檢查結果。",
       "skipped_other": "有 {{count}} 項修正與其他修正涉及同一段文字。請重新執行檢查後再修正。",
@@ -748,7 +748,8 @@
     "jumpToSource": "跳至原始碼",
     "fixWithAi": "用 AI 修正",
     "applyFix": "修正",
-    "ignore": "忽略"
+    "ignore": "忽略",
+    "ignoreFailed": "無法忽略這項檢查結果。請再試一次。"
   },
   "score": {
     "notEvaluated": "未評估 {{label}}",

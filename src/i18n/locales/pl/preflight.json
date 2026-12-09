@@ -789,6 +789,10 @@
     "fixAll_many": "Popraw wszystkie {{count}} z pomocą AI",
     "fixAll_other": "Popraw wszystkie {{count}} z pomocą AI",
     "noProblems": "Nie znaleziono problemów.",
+    "clearIgnored_one": "Pokaż ponownie {{count}} zignorowaną uwagę",
+    "clearIgnored_few": "Pokaż ponownie {{count}} zignorowane uwagi",
+    "clearIgnored_many": "Pokaż ponownie {{count}} zignorowanych uwag",
+    "clearIgnored_other": "Pokaż ponownie {{count}} zignorowanej uwagi",
     "writing": {
       "profile": "Styl pisania",
       "underlines": "Pokazuj podkreślenia stylu w edytorze",
@@ -798,10 +802,6 @@
       "addRule": "Dodaj regułę",
       "removeRule": "Usuń regułę dla {{find}}",
       "flagOnly": "tylko oznacz",
-      "clearIgnored_one": "Pokaż ponownie {{count}} zignorowaną uwagę",
-      "clearIgnored_few": "Pokaż ponownie {{count}} zignorowane uwagi",
-      "clearIgnored_many": "Pokaż ponownie {{count}} zignorowanych uwag",
-      "clearIgnored_other": "Pokaż ponownie {{count}} zignorowanej uwagi",
       "fixAll_one": "Popraw {{count}} uwagę",
       "fixAll_few": "Popraw wszystkie {{count}} uwagi",
       "fixAll_many": "Popraw wszystkie {{count}} uwag",
@@ -826,7 +826,8 @@
     "jumpToSource": "Przejdź do źródła",
     "fixWithAi": "Popraw z pomocą AI",
     "applyFix": "Popraw",
-    "ignore": "Ignoruj"
+    "ignore": "Ignoruj",
+    "ignoreFailed": "Nie udało się zignorować tej uwagi. Spróbuj ponownie."
   },
   "score": {
     "notEvaluated": "Nie oceniono: {{label}}",

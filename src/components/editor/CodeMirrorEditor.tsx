@@ -296,6 +296,7 @@ const HOST: EditorHost = {
   useLintRefreshDeps: () => [
     useSettingsStore((s) => s.showRegionalism),
     useSettingsStore((s) => s.showWordChoice),
+    useSettingsStore((s) => s.showPreflightHints),
     useDictionary((s) => s.global),
     useDictionary((s) => s.ignored),
     useCompileStore((s) => s.errors),

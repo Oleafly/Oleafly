@@ -1,7 +1,21 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_WRITING_SETTINGS } from "@oleafly/preflight/writing/settings";
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
+import { useSettingsStore } from "@/store/settings";
+
+const mocks = vi.hoisted(() => ({
+  ignoreFinding: vi.fn().mockResolvedValue(null),
+  notifyError: vi.fn(),
+}));
+
+vi.mock("@/features/writing-fixes", () => ({ ignoreFinding: mocks.ignoreFinding }));
+vi.mock("@/lib/toast", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/toast")>()),
+  notifyError: mocks.notifyError,
+}));
+
 import { preflightDiagnostics } from "./preflight-linter";
 
 const TYPST_ENGINE = {
@@ -18,9 +32,14 @@ const TYPST_ENGINE = {
   },
 };
 
+const COLOR = "\\textcolor{red}{Stable} runs.";
+
 beforeEach(() => {
-  useFilesStore.setState({ engine: LATEX_ENGINE, mainDoc: "main.tex", files: {} });
+  useFilesStore.setState({ engine: LATEX_ENGINE, mainDoc: "main.tex", files: {}, projectWritingSettings: DEFAULT_WRITING_SETTINGS });
   useIndexStore.setState({ texts: {} });
+  useSettingsStore.setState({ showPreflightHints: true });
+  mocks.ignoreFinding.mockClear();
+  mocks.notifyError.mockClear();
 });
 
 describe("preflightDiagnostics", () => {
@@ -116,6 +135,45 @@ describe("writing diagnostics", () => {
     const shift = "Moved. ".length;
     writing?.actions?.[0].apply(view, (writing?.from ?? 0) + shift, (writing?.to ?? 0) + shift);
     expect(state.doc.toString()).toBe("Moved. Convolutional neural network (CNN) works.");
+  });
+
+  it("offers Ignore on a Preflight hint and remembers it for the project", async () => {
+    const [hint] = await preflightDiagnostics(COLOR, "latex");
+    expect(hint.message).toContain("color is not the only cue");
+    expect(hint.actions?.map((action) => action.name)).toEqual(["Ignore"]);
+    hint.actions?.[0].apply({} as never, hint.from, hint.to);
+    expect(mocks.ignoreFinding).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "color-only", fingerprint: "color-only:\\textcolor{" }),
+    );
+  });
+
+  it("reports an Ignore that could not be saved", async () => {
+    const failure = new Error("read-only project");
+    mocks.ignoreFinding.mockRejectedValueOnce(failure);
+    const [hint] = await preflightDiagnostics(COLOR, "latex");
+    hint.actions?.[0].apply({} as never, hint.from, hint.to);
+    await vi.waitFor(() => expect(mocks.notifyError).toHaveBeenCalledWith("ignore Preflight finding", failure));
+  });
+
+  it("leaves ignored Preflight hints out of the editor", async () => {
+    useFilesStore.setState({ projectWritingSettings: { ...DEFAULT_WRITING_SETTINGS, ignored: ["color-only:\\textcolor{"] } });
+    expect(await preflightDiagnostics(COLOR, "latex")).toEqual([]);
+    const text = 'Intro\n#image("plot.png")\n==\n';
+    useFilesStore.setState({
+      engine: TYPST_ENGINE,
+      projectWritingSettings: { ...DEFAULT_WRITING_SETTINGS, ignored: ['figure-alt:image("plot.png")'] },
+    });
+    const diagnostics = await preflightDiagnostics(text, "typst");
+    expect(diagnostics.map((diagnostic) => text.slice(diagnostic.from, diagnostic.to))).toEqual(["=="]);
+  });
+
+  it("leaves Preflight hints out of the editor when the setting is off and keeps writing underlines", async () => {
+    useSettingsStore.setState({ showPreflightHints: false });
+    const text = `${COLOR} Convolutional neural network(CNN) works.`;
+    const diagnostics = await preflightDiagnostics(text, "latex");
+    expect(diagnostics.map((diagnostic) => text.slice(diagnostic.from, diagnostic.to))).toEqual(["network(CNN)"]);
+    useFilesStore.setState({ engine: TYPST_ENGINE });
+    expect(await preflightDiagnostics('#image("plot.png")', "typst")).toEqual([]);
   });
 
   it("leaves writing findings out of the editor when the project turns underlines off", async () => {

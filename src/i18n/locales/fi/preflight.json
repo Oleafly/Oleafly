@@ -745,6 +745,8 @@
     "fixAll_one": "Korjaa {{count}} tekoälyllä",
     "fixAll_other": "Korjaa kaikki {{count}} tekoälyllä",
     "noProblems": "Ongelmia ei löytynyt.",
+    "clearIgnored_one": "Näytä {{count}} ohitettu huomio uudelleen",
+    "clearIgnored_other": "Näytä {{count}} ohitettua huomiota uudelleen",
     "writing": {
       "profile": "Kirjoitustyyli",
       "underlines": "Näytä tyylin alleviivaukset editorissa",
@@ -754,8 +756,6 @@
       "addRule": "Lisää sääntö",
       "removeRule": "Poista sääntö: {{find}}",
       "flagOnly": "vain merkintä",
-      "clearIgnored_one": "Näytä {{count}} ohitettu huomio uudelleen",
-      "clearIgnored_other": "Näytä {{count}} ohitettua huomiota uudelleen",
       "fixAll_one": "Korjaa {{count}} huomio",
       "fixAll_other": "Korjaa kaikki {{count}} huomiota",
       "fixed_one": "Korjattiin {{count}} huomio.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Hyppää lähdekoodiin",
     "fixWithAi": "Korjaa tekoälyllä",
     "applyFix": "Korjaa",
-    "ignore": "Ohita"
+    "ignore": "Ohita",
+    "ignoreFailed": "Huomiota ei voitu ohittaa. Yritä uudelleen."
   },
   "score": {
     "notEvaluated": "{{label}}: ei arvioitu",

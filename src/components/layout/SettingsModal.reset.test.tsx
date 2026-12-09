@@ -75,6 +75,7 @@ describe("Settings section resets", () => {
     settings.setDictionaryLocale("en_GB");
     settings.setShowRegionalism(false);
     settings.setShowWordChoice(false);
+    settings.setShowPreflightHints(false);
     settings.setOffline(true);
 
     settings.setAccentColor("#db2777");
@@ -109,6 +110,7 @@ describe("Settings section resets", () => {
       dictionaryLocale: "en_GB",
       showRegionalism: false,
       showWordChoice: false,
+      showPreflightHints: false,
       offline: true,
     });
 
@@ -124,6 +126,7 @@ describe("Settings section resets", () => {
       dictionaryLocale: "en_US",
       showRegionalism: true,
       showWordChoice: true,
+      showPreflightHints: true,
       offline: false,
       accentColor: "#db2777",
       editorThemeDark: "dracula",
@@ -136,6 +139,7 @@ describe("Settings section resets", () => {
     expect(localStorage.getItem("oleafly.dictionary.locale")).toBe("en_US");
     expect(localStorage.getItem("oleafly.harper.regionalism")).toBe("1");
     expect(localStorage.getItem("oleafly.harper.wordchoice")).toBe("1");
+    expect(localStorage.getItem("oleafly.preflight.editorHints")).toBe("1");
     expect(localStorage.getItem("oleafly.accent")).toBe("#db2777");
     expect(localStorage.getItem("oleafly.editorTheme.dark")).toBe("dracula");
     expect(localStorage.getItem("oleafly.latexTools")).toBe("1");

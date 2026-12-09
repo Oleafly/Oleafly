@@ -993,6 +993,8 @@ interface SettingsState {
   setShowRegionalism: (v: boolean) => void;
   showWordChoice: boolean;
   setShowWordChoice: (v: boolean) => void;
+  showPreflightHints: boolean;
+  setShowPreflightHints: (v: boolean) => void;
   harperDisabledRules: string[];
   setHarperDisabledRules: (v: readonly string[]) => void;
   disableHarperRule: (rule: string) => void;
@@ -1331,6 +1333,7 @@ const PREF_DEFAULTS = {
   dictionaryLocale: DEFAULT_DICTIONARY_LOCALE,
   showRegionalism: true,
   showWordChoice: true,
+  showPreflightHints: true,
   harperDisabledRules: [] as readonly string[],
   harperEnabledRules: [] as readonly string[],
   offline: false,
@@ -1408,6 +1411,7 @@ export const SECTION_SETTINGS = {
     dictionaryLocale: "oleafly.dictionary.locale",
     showRegionalism: "oleafly.harper.regionalism",
     showWordChoice: "oleafly.harper.wordchoice",
+    showPreflightHints: "oleafly.preflight.editorHints",
     harperDisabledRules: "oleafly.harper.disabledRules",
     harperEnabledRules: "oleafly.harper.enabledRules",
     offline: null,
@@ -1886,6 +1890,11 @@ const settingsState: StateCreator<SettingsState> = (set, get) => ({
     saveLs("oleafly.harper.wordchoice", v ? "1" : "0");
     set({ showWordChoice: v });
     notifyProofreadingSettingsChanged("wordChoice", get());
+  },
+  showPreflightHints: ls("oleafly.preflight.editorHints", "1") !== "0",
+  setShowPreflightHints: (v) => {
+    saveLs("oleafly.preflight.editorHints", v ? "1" : "0");
+    set({ showPreflightHints: v });
   },
   harperDisabledRules: readLintRuleNames(
     ls("oleafly.harper.disabledRules", "[]"),

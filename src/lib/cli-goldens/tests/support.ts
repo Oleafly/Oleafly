@@ -100,7 +100,8 @@ function withoutEmptyParams(value: unknown): unknown {
 }
 
 export function normalizeFinding<T>(finding: T): T {
-  return withoutEmptyParams(JSON.parse(JSON.stringify(finding))) as T;
+  const { fingerprint: _ignoreKey, ...shared } = finding as Record<string, unknown>;
+  return withoutEmptyParams(JSON.parse(JSON.stringify(shared))) as T;
 }
 
 export function normalizeFindings<T>(findings: readonly T[]): T[] {

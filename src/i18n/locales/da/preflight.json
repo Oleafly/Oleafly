@@ -745,6 +745,8 @@
     "fixAll_one": "Ret {{count}} med AI",
     "fixAll_other": "Ret alle {{count}} med AI",
     "noProblems": "Der blev ikke fundet nogen problemer.",
+    "clearIgnored_one": "Vis {{count}} ignoreret fund igen",
+    "clearIgnored_other": "Vis {{count}} ignorerede fund igen",
     "writing": {
       "profile": "Skrivestil",
       "underlines": "Vis stilunderstregninger i editoren",
@@ -754,8 +756,6 @@
       "addRule": "Tilføj en regel",
       "removeRule": "Fjern reglen for {{find}}",
       "flagOnly": "kun markering",
-      "clearIgnored_one": "Vis {{count}} ignoreret fund igen",
-      "clearIgnored_other": "Vis {{count}} ignorerede fund igen",
       "fixAll_one": "Ret {{count}} fund",
       "fixAll_other": "Ret alle {{count}} fund",
       "fixed_one": "Rettede {{count}} fund.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Hop til kilden",
     "fixWithAi": "Ret med AI",
     "applyFix": "Ret",
-    "ignore": "Ignorer"
+    "ignore": "Ignorer",
+    "ignoreFailed": "Fundet kunne ikke ignoreres. Prøv igen."
   },
   "score": {
     "notEvaluated": "{{label}} er ikke vurderet",

@@ -1,5 +1,6 @@
 import { message, type MessageRef } from "./messages";
 import { annotate } from "./standards";
+import { withSourceFingerprint } from "./fingerprint";
 import { typstPathReferences, typstTemplateCalls } from "./typst-references";
 import {
   type TypstCall,
@@ -184,7 +185,7 @@ export function typstSourceFindings(scan: TypstScan, context: TypstSourceRuleCon
     ...draftNotes(scan),
     ...localPaths(scan),
   ]
-    .map((finding) => annotate(finding, "source-heuristic"))
+    .map((finding) => withSourceFingerprint(annotate(finding, "source-heuristic"), scan.text))
     .sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
 }
 

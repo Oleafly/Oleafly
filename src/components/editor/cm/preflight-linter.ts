@@ -1,12 +1,13 @@
 import { linter, type Action, type Diagnostic } from "@codemirror/lint";
-import { message, requestsTaggedPdf, runSourceRules, type Finding } from "@oleafly/preflight";
+import { message, requestsTaggedPdf, runSourceRules, withoutIgnored, type Finding } from "@oleafly/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
 import { preflightDetail, preflightMessage } from "@/components/preflight/message";
-import { ignoreWritingFinding } from "@/features/writing-fixes";
+import { ignoreFinding } from "@/features/writing-fixes";
 import { i18n } from "@/i18n";
 import { notifyError } from "@/lib/toast";
 import { useFilesStore } from "@/store/files";
 import { useIndexStore } from "@/store/project-index";
+import { useSettingsStore } from "@/store/settings";
 
 export type PreflightSourceLanguage = "latex" | "typst";
 
@@ -35,13 +36,12 @@ function ignoreAction(finding: Finding): Action | null {
   return {
     name: preflightMessage(message("finding.ignore")),
     apply: () => {
-      ignoreWritingFinding(finding).catch((error) => notifyError("ignore writing finding", error));
+      ignoreFinding(finding).catch((error) => notifyError("ignore Preflight finding", error));
     },
   };
 }
 
-function writingActions(finding: Finding): Action[] {
-  if (finding.lens !== "writing") return [];
+function findingActions(finding: Finding): Action[] {
   return [fixAction(finding), ignoreAction(finding)].filter((action): action is Action => action !== null);
 }
 
@@ -49,7 +49,7 @@ function toDiagnostics(findings: readonly Finding[]): Diagnostic[] {
   const diags: Diagnostic[] = [];
   for (const f of findings) {
     if (typeof f.from !== "number" || typeof f.to !== "number") continue;
-    const actions = writingActions(f);
+    const actions = findingActions(f);
     diags.push({
       from: f.from,
       to: f.to,
@@ -104,8 +104,12 @@ function latexSourceFindings(text: string): Finding[] {
     : source.filter((finding) => finding.id !== "figure-alt");
 }
 
+function shownHints(findings: Finding[]): Finding[] {
+  return withoutIgnored(findings, useFilesStore.getState().projectWritingSettings.ignored);
+}
+
 function latexEditorDiagnostics(text: string): Diagnostic[] | Promise<Diagnostic[]> {
-  const findings = latexSourceFindings(text);
+  const findings = useSettingsStore.getState().showPreflightHints ? shownHints(latexSourceFindings(text)) : [];
   if (!useFilesStore.getState().projectWritingSettings.underlines) return toDiagnostics(findings);
   return import("@oleafly/preflight/writing").then((writing) =>
     toDiagnostics([...findings, ...writing.runWritingRules(text, editorWritingContext(writing))]),
@@ -118,8 +122,9 @@ export function preflightDiagnostics(
 ): Diagnostic[] | Promise<Diagnostic[]> {
   if (useFilesStore.getState().engine.capabilities.source_preflight_profile !== language) return [];
   if (language === "latex") return latexEditorDiagnostics(text);
+  if (!useSettingsStore.getState().showPreflightHints) return [];
   return import("@/store/preflight-typst").then(({ typstEditorFindings }) =>
-    toDiagnostics(typstEditorFindings(text, useFilesStore.getState().engine)),
+    toDiagnostics(shownHints(typstEditorFindings(text, useFilesStore.getState().engine))),
   );
 }
 

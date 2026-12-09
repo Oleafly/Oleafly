@@ -745,6 +745,8 @@
     "fixAll_one": "Fix {{count}} with AI",
     "fixAll_other": "Fix all {{count}} with AI",
     "noProblems": "No problems found.",
+    "clearIgnored_one": "Show {{count}} ignored finding again",
+    "clearIgnored_other": "Show {{count}} ignored findings again",
     "writing": {
       "profile": "Writing style",
       "underlines": "Show style underlines in the editor",
@@ -754,8 +756,6 @@
       "addRule": "Add a rule",
       "removeRule": "Remove the rule for {{find}}",
       "flagOnly": "flag only",
-      "clearIgnored_one": "Show {{count}} ignored finding again",
-      "clearIgnored_other": "Show {{count}} ignored findings again",
       "fixAll_one": "Fix {{count}} finding",
       "fixAll_other": "Fix all {{count}} findings",
       "fixed_one": "Fixed {{count}} finding.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Jump to source",
     "fixWithAi": "Fix with AI",
     "applyFix": "Fix",
-    "ignore": "Ignore"
+    "ignore": "Ignore",
+    "ignoreFailed": "This finding could not be ignored. Try again."
   },
   "score": {
     "notEvaluated": "{{label}} not evaluated",
