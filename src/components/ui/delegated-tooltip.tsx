@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
+import { describeWith, TOOLTIP_BUBBLE_CLASS } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 export const DELEGATED_TOOLTIP_ATTRIBUTE = "data-tooltip";
@@ -128,9 +128,19 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
     setPosition(null);
     if (!tip) return;
     const { target } = tip;
-    const id = tipId;
-    const prior = target.getAttribute("aria-describedby");
-    target.setAttribute("aria-describedby", prior ? `${prior} ${id}` : id);
+    const undescribe = describeWith(target, tipId, tip.label);
+    const watcher =
+      typeof MutationObserver === "function"
+        ? new MutationObserver(() => {
+            const next = target.getAttribute(DELEGATED_TOOLTIP_ATTRIBUTE);
+            setTip((current) => {
+              if (current?.target !== target) return current;
+              if (!next) return null;
+              return next === current.label ? current : { target, label: next };
+            });
+          })
+        : null;
+    watcher?.observe(target, { attributes: true, attributeFilter: [DELEGATED_TOOLTIP_ATTRIBUTE] });
     const trigger = target.getBoundingClientRect();
     const bubble = tipRef.current?.getBoundingClientRect();
     if (bubble && target.isConnected) {
@@ -145,8 +155,8 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       });
     }
     return () => {
-      if (prior === null) target.removeAttribute("aria-describedby");
-      else target.setAttribute("aria-describedby", prior);
+      watcher?.disconnect();
+      undescribe();
     };
   }, [tip, tipId]);
 

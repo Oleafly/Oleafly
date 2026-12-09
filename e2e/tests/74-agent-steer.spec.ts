@@ -1,8 +1,17 @@
 import { test, expect } from "../fixtures";
-import { fillTextarea, openProject, openRailTab, waitLong, type Page } from "../helpers";
+import {
+  clickFollowUpAction,
+  expectFollowUp,
+  expectNoFollowUp,
+  fillTextarea,
+  openProject,
+  openRailTab,
+  waitLong,
+  type Page,
+} from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 
 let server: MockAiServer;
 
@@ -30,18 +39,6 @@ async function enterMessage(page: Page, text: string) {
   await page.press(TA, "Enter");
 }
 
-async function clickChipButton(page: Page, text: string, testId: string) {
-  const clicked = await page.evaluate<boolean>(`(() => {
-    const chip = [...document.querySelectorAll('[data-testid="agent-follow-up-chip"]')]
-      .find((element) => element.textContent?.includes(${JSON.stringify(text)}));
-    const button = chip?.querySelector('[data-testid=${JSON.stringify(testId)}]');
-    if (!(button instanceof HTMLButtonElement)) return false;
-    button.click();
-    return true;
-  })()`);
-  expect(clicked, `${testId} button must belong to the queued message`).toBe(true);
-}
-
 test("Enter during a stream queues messages that can be steered, discarded, and auto-sent", async ({
   tauriPage,
 }) => {
@@ -61,20 +58,16 @@ test("Enter during a stream queues messages that can be steered, discarded, and 
 
   const steerText = "Apply this direction now";
   await enterMessage(tauriPage, steerText);
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${steerText}`),
-  ).toBeVisible({ timeout: 5_000 });
+  await expectFollowUp(tauriPage, steerText, "Queued for the next turn", 5_000);
   await new Promise<void>((resolve) => setTimeout(resolve, 750));
   expect(server.requestCount()).toBe(initialRequestCount + 1);
   expect(
     await tauriPage.evaluate<boolean>(`[...document.querySelectorAll('[data-message-role="user"]')]
       .some((element) => element.textContent?.includes(${JSON.stringify(steerText)}))`),
   ).toBe(false);
-  await clickChipButton(tauriPage, steerText, "agent-follow-up-steer");
+  await clickFollowUpAction(tauriPage, steerText, "agent-follow-up-steer");
 
-  await expect(
-    tauriPage.getByText(`Steered into the running turn: ${steerText}`),
-  ).toBeVisible({ timeout: 25_000 });
+  await expectFollowUp(tauriPage, steerText, "Steered into the running turn", 25_000);
   await expect(tauriPage.locator('[aria-label="Stop"]')).toBeVisible();
 
   await expect(
@@ -93,19 +86,13 @@ test("Enter during a stream queues messages that can be steered, discarded, and 
 
   const discardText = "Discard this queued direction";
   await enterMessage(tauriPage, discardText);
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${discardText}`),
-  ).toBeVisible({ timeout: 5_000 });
-  await clickChipButton(tauriPage, discardText, "agent-follow-up-discard");
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${discardText}`),
-  ).toHaveCount(0);
+  await expectFollowUp(tauriPage, discardText, "Queued for the next turn", 5_000);
+  await clickFollowUpAction(tauriPage, discardText, "agent-follow-up-discard");
+  await expectNoFollowUp(tauriPage, discardText, 5_000);
 
   const autoSendText = "Send this after the current turn";
   await enterMessage(tauriPage, autoSendText);
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${autoSendText}`),
-  ).toBeVisible({ timeout: 5_000 });
+  await expectFollowUp(tauriPage, autoSendText, "Queued for the next turn", 5_000);
 
   await expect.poll(() => server.requestCount(), { timeout: 45_000 }).toBe(
     initialRequestCount + 3,
@@ -115,9 +102,7 @@ test("Enter during a stream queues messages that can be steered, discarded, and 
     `[...document.querySelectorAll('[data-message-role="user"]')].some((element) => element.textContent?.includes(${JSON.stringify(autoSendText).replace(/</g, "\\u003c")}))`,
     10_000,
   );
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${autoSendText}`),
-  ).toHaveCount(0, { timeout: 20_000 });
+  await expectNoFollowUp(tauriPage, autoSendText, 20_000);
   await waitLong(tauriPage, `!document.querySelector('[aria-label="Stop"]')`, 25_000);
   server.setStreamDelay(0);
 });

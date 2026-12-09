@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Assistent laden",
-    "editor": "Editor laden",
-    "preview": "Voorbeeld laden",
-    "terminal": "Terminal laden"
-  },
   "terminal": {
     "activity": "Nieuwe activiteit",
     "clipboard": {
       "blocked": "Een programma in de terminal wil tekst kopiëren."
     },
     "closeCurrent": "Huidige sluiten",
-    "closeLeft": "Alles links sluiten",
     "closeOthers": "Andere sluiten",
-    "closeRight": "Alles rechts sluiten",
     "closeTab": "{{title}} sluiten",
     "color": "Kleur",
     "dropRefused_one": "Deze bestandsnaam bevat een stuurteken, dus de terminal typt die niet.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "De shell kon geen invoer aannemen",
       "resize": "De terminal kon niet van formaat veranderen",
-      "start": "De shell kon niet starten"
+      "start": "De shell kon niet starten",
+      "pasteTooLarge": "Deze plakactie is te groot. Plak maximaal 4 MiB tegelijk.",
+      "inputBusy": "De shell neemt geen invoer aan. Wacht even of start de terminal opnieuw.",
+      "closed": "Deze terminal is gesloten."
     },
     "find": {
       "count": "{{current}} van {{total}}",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "{{modifier}}-klik om te openen",
       "openUrl": "{{modifier}}-klik om in je browser te openen",
-      "openUrlFailed": "Kon de link niet openen."
+      "openUrlFailed": "Kon de link niet openen.",
+      "clickToOpen": "Klik om te openen",
+      "clickToOpenInBrowser": "Klik om in je browser te openen"
     },
     "newTerminal": "Nieuwe terminal",
     "openInTerminal": "Openen in terminal",
@@ -243,15 +240,44 @@
       "many_other": "Er draaien nog programma's in {{count}} terminals.",
       "named": "{{process}} draait nog in {{title}}.",
       "quit": "Stoppen",
-      "reload": "Opnieuw laden",
       "restart": "Opnieuw starten",
-      "switchProject": "Ander project",
       "titleMany": "De draaiende programma's stoppen?",
       "titleOne": "Het draaiende programma stoppen?",
       "unnamed": "Er draait nog een programma in {{title}}."
     },
     "tabs": "Terminals",
-    "titleInput": "Terminaltitel"
+    "titleInput": "Terminaltitel",
+    "closeAbove": "Alles erboven sluiten",
+    "closeActive": "Terminal sluiten",
+    "closeBelow": "Alles eronder sluiten",
+    "earlyExit": "De shell stopte meteen na het starten.",
+    "excerpt_one": "{{title}}, {{count}} regel",
+    "excerpt_other": "{{title}}, {{count}} regels",
+    "exited": "{{title}} is afgesloten",
+    "exitedWithCode": "{{title}} is afgesloten met code {{code}}",
+    "stoppedBySignal": "{{title}} is gestopt door {{signal}}",
+    "group": {
+      "sideBySide": "Naast elkaar",
+      "sideBySideLabel_one": "Naast elkaar, {{count}} terminal",
+      "sideBySideLabel_other": "Naast elkaar, {{count}} terminals",
+      "stacked": "Gestapeld",
+      "stackedLabel_one": "Gestapeld, {{count}} terminal",
+      "stackedLabel_other": "Gestapeld, {{count}} terminals"
+    },
+    "menu": {
+      "addToChat": "Aan chat toevoegen"
+    },
+    "relaid": {
+      "sideBySide": "Terminals staan nu naast elkaar",
+      "stacked": "Terminals zijn nu gestapeld"
+    },
+    "splitLimit": "Een splitsing bevat maximaal {{limit}} terminals",
+    "splitSideBySide": "Naast elkaar splitsen",
+    "splitStacked": "Gestapeld splitsen",
+    "switcher": "Van terminal wisselen",
+    "restart": "Opnieuw starten",
+    "running_one": "Er draait {{count}} terminalprogramma",
+    "running_other": "Er draaien {{count}} terminalprogramma's"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

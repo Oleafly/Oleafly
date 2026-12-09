@@ -1,5 +1,8 @@
-import { edgeDirection, normalWeights, pairBeside, reorder, spliceBeside, type Direction, type Edge } from "./tree";
+import { FIRST_GROUP, groupsOf } from "./groups";
+import { edgeDirection, MIN_WEIGHT, normalWeights, pairBeside, reorder, spliceBeside, type Direction, type Edge } from "./tree";
 
+export { activeViews, FIRST_GROUP, groupHolding, groupsOf } from "./groups";
+export { MIN_WEIGHT } from "./tree";
 export type { Direction } from "./tree";
 export type DropZone = "center" | Edge;
 export type Presentation = "tabs" | "icons";
@@ -77,7 +80,6 @@ export interface StackOptions {
   weights?: readonly number[];
 }
 
-export const MIN_WEIGHT = 0.08;
 const EDGE_SHARE = 0.5;
 const GONE = "\u0000gone";
 
@@ -149,10 +151,6 @@ export function createLayout(
   return normalize({ schema: 2, root, views: { ...views }, stacks: { ...stacks }, maximized: null, stage });
 }
 
-export function groupsOf(node: LayoutNode): GroupNode[] {
-  if (node.kind === "group") return [node];
-  return node.children.flatMap(groupsOf);
-}
 
 export function findNode(node: LayoutNode, id: string): LayoutNode | null {
   if (node.id === id) return node;
@@ -308,7 +306,7 @@ export function normalize(layout: WorkspaceLayout): WorkspaceLayout {
     return tidyGroup(node, views.length === node.views.length ? node.views : views);
   });
   const wantedStage = layout.stage ?? null;
-  const root = cleanNode(pruned, true, wantedStage) ?? group("g1", []);
+  const root = cleanNode(pruned, true, wantedStage) ?? group(FIRST_GROUP, []);
   const views: Record<string, ViewState> = {};
   for (const id of seen) views[id] = layout.views[id];
   const maximizedNode = layout.maximized === null ? null : findGroup(root, layout.maximized);

@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Beskrivning",
     "optional": "Valfritt",
-    "required": "Obligatoriskt"
+    "required": "Obligatoriskt",
+    "about": "Om {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Bild från {{host}}",
     "load": "Läs in bilden"
+  },
+  "diffStat": {
+    "added": "Tillagda rader: {{lines}}.",
+    "removed": "Borttagna rader: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Gör panelen bredare för att dela den",
+    "needsHeight": "Gör panelen högre för att dela den"
+  },
+  "opening": {
+    "notes": "Initierar Oleafly Notes…",
+    "settings": "Initierar Inställningar…",
+    "diagramComposer": "Initierar diagramverktyget…",
+    "wordCount": "Initierar Ordräkning…",
+    "versioning": "Initierar Versionshantering…",
+    "hotkeys": "Initierar Kortkommandon…",
+    "renameSymbol": "Initierar Byt namn på symbol…",
+    "renameFile": "Initierar Byt namn på fil…",
+    "addCitation": "Initierar Lägg till citering…",
+    "zotero": "Initierar Zotero…",
+    "tableImport": "Initierar tabellimporten…",
+    "chapterImport": "Initierar kapitelimporten…",
+    "styleRule": "Initierar redigeraren för stilregler…",
+    "figure": "Initierar Infoga figur…",
+    "saveSnippet": "Initierar Spara som kodsnutt…"
   }
 }

@@ -45,12 +45,14 @@
   "status": {
     "addressed": "Åtgärdad",
     "resolved": "Löst",
-    "needsPlacing": "Behöver placeras"
+    "needsPlacing": "Behöver placeras",
+    "draft": "Utkast",
+    "sent": "Skickad"
   },
   "panel": {
     "title": "Kommentarer",
     "close": "Stäng kommentarer",
-    "empty": "Markera text i PDF:en och välj Kommentera, Ta bort, Ersätt eller Infoga. Eller slå på Kommentera ett område och dra en ruta runt en ekvation eller figur.",
+    "empty": "Markera text i PDF:en och välj Kommentera, Ta bort, Ersätt eller Infoga. Eller slå på Kommentera ett område och dra en ruta runt en ekvation eller figur. Granska med AI läser dina källfiler och lägger till en kommentar för varje problem den hittar.",
     "failed": "Kommentarerna kunde inte sparas. {{error}}",
     "readOnly": "Sparat av en nyare Oleafly. Uppdatera för att ändra kommentarerna.",
     "setAside": "Kommentarfilen kunde inte läsas, så en ny påbörjades.",
@@ -74,15 +76,24 @@
     "clearConfirm": "Vill du ta bort alla kommentarer i det här projektet? Det går inte att ångra.",
     "send": "Skicka till assistenten ({{n}})",
     "aiReview": "Granska med AI",
+    "aiReviewHint": "Assistenten läser dina källfiler och lägger till en kommentar för varje problem den hittar.",
+    "aiReviewing": "Granskar med {{model}}…",
+    "aiReviewingPlain": "Granskar dina källfiler…",
     "aiNone": "AI-granskningen hittade inget att påpeka.",
     "aiAdded_one": "La till {{count}} fynd.",
     "aiAdded_other": "La till {{count}} fynd.",
     "aiDropped_one": "{{count}} fynd stämde inte med källan och utelämnades.",
     "aiDropped_other": "{{count}} fynd stämde inte med källan och utelämnades.",
-    "aiFailed": "AI-granskningen kunde inte köras.",
+    "aiTimedOut": "Modellen tog för lång tid på sig att svara, så granskningen stoppades. Försök igen eller välj en snabbare modell i Inställningar, AI-assistent.",
+    "aiStopped": "AI-granskningen blev inte klar. {{reason}}",
+    "aiRetry": "Försök igen eller välj en annan modell i Inställningar, AI-assistent.",
     "export": "Exportera PDF:en med kommentarer",
     "exported": "PDF:en med kommentarer exporterades.",
-    "exportFailed": "PDF:en kunde inte exporteras."
+    "exportFailed": "PDF:en kunde inte exporteras.",
+    "loading": "Läser in kommentarer",
+    "resolveButton": "Lös",
+    "reopenButton": "Öppna igen",
+    "exportButton": "Exportera"
   },
   "export": {
     "delete": "Ta bort ”{{quote}}”. {{comment}}",
@@ -92,15 +103,14 @@
   "review": {
     "title": "Ändringar",
     "titleCount": "Ändringar ({{n}})",
-    "toolbar": "Ändringar ({{n}})",
-    "hidePanel": "Dölj ändringarna",
     "end": "Avsluta granskningen",
     "phase": {
       "loading": "Läser in ändringarna…",
       "compiling": "Kompilerar den aktuella versionen…",
       "building": "Kompilerar versionen från före ändringarna…",
       "buildingAfter": "Kompilerar versionen med uppgiftens ändringar…",
-      "mapping": "Söker efter ändringarna i PDF:en…"
+      "mapping": "Söker efter ändringarna i PDF:en…",
+      "updating": "Uppdaterar PDF:en…"
     },
     "failure": {
       "error": "Granskningen kunde inte öppnas.",
@@ -115,7 +125,6 @@
     "sourceOnly": "Den här dokumenttypen kan inte kopplas till PDF:en, så ändringarna visas per fil.",
     "empty": "Inget att granska.",
     "groups": {
-      "page": "I PDF:en",
       "source": "Inte i PDF:en",
       "elsewhere": "Även ändrat på andra ställen"
     },
@@ -128,31 +137,35 @@
       "deleted": "Borttagen fil"
     },
     "state": {
-      "undone": "Ångrad",
-      "edited": "Redigerad efter den här turen"
+      "edited": "Redigerad efter den här turen",
+      "partlyReverted": "Delvis återställd"
     },
     "decision": {
-      "keep": "Behåll",
-      "kept": "Behållen",
-      "undo": "Ångra",
-      "undone": "Ångrad",
-      "comment": "Kommentera"
+      "accept": "Acceptera",
+      "accepted": "Accepterad",
+      "revert": "Återställ",
+      "reverted": "Återställd",
+      "comment": "Kommentera",
+      "original": "Original",
+      "reapply": "Tillämpa igen"
     },
     "action": {
-      "keep": "Behåll ändring {{number}}",
-      "undo": "Ångra ändring {{number}}",
-      "comment": "Kommentera ändring {{number}}"
+      "accept": "Acceptera ändring {{number}}",
+      "revert": "Återställ ändring {{number}}",
+      "comment": "Kommentera ändring {{number}}",
+      "original": "Visa originalet för ändring {{number}}",
+      "reapply": "Tillämpa ändring {{number}} igen"
     },
     "keys": {
-      "keep": "Behåll (A)",
-      "undo": "Ångra (R)",
+      "accept": "Acceptera (A)",
+      "revert": "Återställ (R)",
       "comment": "Kommentera (C)",
-      "hint": "J och K flyttar mellan ändringarna. A behåller, R ångrar, C kommenterar, N går till nästa obeslutade ändring, U tar tillbaka ditt senaste beslut."
+      "hint": "J och K flyttar mellan ändringarna, och N går till nästa ändring som du inte har tagit ställning till. A accepterar, R återställer, C kommenterar, O visar originalet och U tar tillbaka ditt senaste beslut.",
+      "original": "Original (O)",
+      "reapply": "Tillämpa igen (A)"
     },
     "note": "Kommentar {{number}}",
-    "decided": "{{decided}} av {{total}} beslutade",
-    "apply": "Tillämpa",
-    "applied": "Ändringarna du behöll har tillämpats.",
+    "applied": "Alla ändringar som du inte återställde har tillämpats.",
     "applyFailed": "Ändringarna kunde inte tillämpas.",
     "feedback": "Skicka feedback",
     "feedbackChip": "PDF-granskning",
@@ -164,15 +177,156 @@
     "next": "Nästa ändring (J)",
     "position": "{{current}} av {{total}}",
     "barLabel": "Ändring {{number}}",
-    "showBefore": "Visa före",
-    "hideBefore": "Dölj före",
-    "beforeTitle": "Före",
-    "beforeLabel": "Ändring {{number}} före",
-    "beforeUnavailable": "Den tidigare versionen av det här stycket är inte tillgänglig.",
+    "originalTitle": "Original",
+    "originalLabel": "Originaltexten för ändring {{number}}",
+    "originalUnavailable": "Originalversionen av det här stycket är inte tillgänglig.",
+    "revisedTitle": "Reviderad",
+    "revisedUnavailable": "Det reviderade stycket finns inte i PDF:en.",
+    "enlarge": "Förstora originaltexten och den reviderade texten",
+    "compareTitle": "Ändring {{number}}, original och reviderad",
+    "compareDescription": "Borttagna ord är markerade i originalet och nya ord i den reviderade texten.",
     "commentLabel": "Kommentar till ändring {{number}}",
     "commentPlaceholder": "Vad bör ändras här?",
     "editedSince": "Ändringen redigerades efter den här turen, så Oleafly lät den vara.",
     "writeFailed": "Filen kunde inte ändras. Spara ditt arbete och försök igen.",
-    "saveFailed": "Beslutet kunde inte sparas."
+    "saveFailed": "Beslutet kunde inte sparas.",
+    "revertEdited": "Redigerad efter den här turen, så den kan inte återställas här.",
+    "apply_one": "Tillämpa {{count}} ändring",
+    "apply_other": "Tillämpa {{count}} ändringar",
+    "applyFiles_one": "Tillämpa {{count}} fil",
+    "applyFiles_other": "Tillämpa {{count}} filer",
+    "applyWith": "Tillämpa {{changes}} och {{files}}",
+    "applyParts": {
+      "changes_one": "{{count}} ändring",
+      "changes_other": "{{count}} ändringar",
+      "files_one": "{{count}} annan fil",
+      "files_other": "{{count}} andra filer"
+    },
+    "applyHint": "Återställda ändringar tas inte med när du tillämpar.",
+    "allReverted": "Alla ändringar från den här turen är återställda, så sidan visar texten från före turen.",
+    "allRevertedTask": "Alla ändringar är återställda, så det finns inget att tillämpa.",
+    "updateFailed": "PDF:en kunde inte uppdateras, så den visar fortfarande den tidigare texten.",
+    "previousButton": "Föregående",
+    "nextButton": "Nästa",
+    "more": "Fler granskningsåtgärder",
+    "resizePanel": "Ändra storlek på ändringspanelen",
+    "announce": {
+      "accepted": "Ändring {{number}} accepterad",
+      "reverted": "Ändring {{number}} återställd",
+      "acceptedAll_one": "{{count}} ändring accepterad",
+      "acceptedAll_other": "{{count}} ändringar accepterade",
+      "revertedAll_one": "{{count}} ändring återställd",
+      "revertedAll_other": "{{count}} ändringar återställda"
+    },
+    "preparing": "Förbereder granskningen",
+    "thisTurn": "Den här turen",
+    "round": "Omgång {{number}}",
+    "counts": {
+      "open_one": "{{count}} öppen",
+      "open_other": "{{count}} öppna",
+      "accepted_one": "{{count}} accepterad",
+      "accepted_other": "{{count}} accepterade",
+      "reverted_one": "{{count}} återställd",
+      "reverted_other": "{{count}} återställda"
+    },
+    "acceptAll": "Acceptera alla",
+    "revertAll": "Återställ alla",
+    "feedbackTitle": "Feedback",
+    "feedbackParts": {
+      "reverted_one": "{{count}} återställd ändring",
+      "reverted_other": "{{count}} återställda ändringar",
+      "comments_one": "{{count}} kommentar",
+      "comments_other": "{{count}} kommentarer",
+      "notes_one": "{{count}} öppen kommentar i PDF:en",
+      "notes_other": "{{count}} öppna kommentarer i PDF:en",
+      "decisions": "Dina beslut hittills"
+    },
+    "keysLabel": "Tangenter för granskning",
+    "view": {
+      "label": "Granskningsvy",
+      "preview": "Förhandsvisa",
+      "diff": "Jämförelse",
+      "both": "Båda",
+      "narrow": "Gör panelen bredare för att se PDF:en och dess ändringar sida vid sida"
+    }
+  },
+  "turn": {
+    "label": "Filer som ändrades under den här turen",
+    "changed_one": "{{count}} ändrad fil",
+    "changed_other": "{{count}} ändrade filer",
+    "buildFiles": "Byggfiler uppdaterade",
+    "revertAll": "Återställ alla",
+    "reapplyAll": "Tillämpa alla igen",
+    "revert": "Återställ",
+    "reapply": "Tillämpa igen",
+    "revertFile": "Återställ {{path}}",
+    "reapplyFile": "Tillämpa {{path}} igen",
+    "revertChange": "Återställ ändring {{number}}, på rad {{line}} i {{path}}",
+    "reapplyChange": "Tillämpa ändring {{number}} igen, på rad {{line}} i {{path}}",
+    "reverted": "Återställd",
+    "partlyReverted": "Delvis återställd",
+    "accepted": "Accepterad",
+    "changeEdited": "Redigerad",
+    "changeEditedLabel": "Ändring {{number}} på rad {{line}} i {{path}} redigerades efter den här turen",
+    "alsoEdited": "Du redigerade också den här filen under turen",
+    "committed": "Incheckad i {{commit}}",
+    "moreFiles_one": "{{count}} fil till visas inte.",
+    "moreFiles_other": "{{count}} filer till visas inte.",
+    "skipped_one": "{{count}} fil kunde inte kopieras före turen, så Återställ kan inte lägga tillbaka den.",
+    "skipped_other": "{{count}} filer kunde inte kopieras före turen, så Återställ kan inte lägga tillbaka dem.",
+    "overlapped": "En annan agent ändrade filer samtidigt. Återställ filerna en i taget.",
+    "expired": "Det går inte längre att återställa den här turen.",
+    "waitForRun": "Du kan återställa när agenten är klar.",
+    "unavailable": {
+      "tooLarge": "Den här turen kan inte återställas. Projektet är för stort för att kopieras.",
+      "tooManyFiles": "Den här turen kan inte återställas. Projektet har för många filer.",
+      "timeout": "Den här turen kan inte återställas. Det tog för lång tid att kopiera projektet.",
+      "error": "Den här turen kan inte återställas. Projektet kunde inte kopieras."
+    },
+    "done": {
+      "reverted_one": "Återställde {{count}} fil.",
+      "reverted_other": "Återställde {{count}} filer.",
+      "reapplied_one": "Tillämpade {{count}} fil igen.",
+      "reapplied_other": "Tillämpade {{count}} filer igen.",
+      "revertedChanges_one": "Återställde {{count}} ändring.",
+      "revertedChanges_other": "Återställde {{count}} ändringar.",
+      "reappliedChanges_one": "Tillämpade {{count}} ändring igen.",
+      "reappliedChanges_other": "Tillämpade {{count}} ändringar igen."
+    },
+    "skippedEdited": "Vissa filer redigerades efter den här turen, så Oleafly lät dem vara.",
+    "skippedFailed": "Vissa filer kunde inte skrivas.",
+    "revertFailed": "Det gick inte att återställa ändringarna. Spara ditt arbete och försök igen.",
+    "reapplyFailed": "Det gick inte att tillämpa ändringarna igen. Spara ditt arbete och försök igen.",
+    "previewFailed": "Det gick inte att läsa in ändringen.",
+    "reviewOnPdf": "Granska i PDF"
+  },
+  "diff": {
+    "turnPicker": "Visad tur: {{label}}",
+    "latestTurn": "Senaste turen",
+    "turnNumber": "Tur {{number}}",
+    "turnsHeading": "Turer",
+    "collapseAll": "Fäll ihop alla filer",
+    "expandAll": "Fäll ut alla filer",
+    "wrapOn": "Radbryt långa rader",
+    "wrapOff": "Sluta radbryta långa rader",
+    "hideWhitespace": "Dölj ändringar av blanksteg",
+    "showWhitespace": "Visa ändringar av blanksteg",
+    "showTree": "Visa filträdet",
+    "hideTree": "Dölj filträdet",
+    "maximize": "Maximera",
+    "restore": "Återställ storleken",
+    "expandFile": "Fäll ut {{path}}",
+    "collapseFile": "Fäll ihop {{path}}",
+    "openFile": "Öppna {{path}}",
+    "treeTitle": "Filer",
+    "treeLabel": "Ändrade filer: {{turn}}",
+    "resizeTree": "Ändra storlek på fillistan",
+    "noTurns": "Inga filändringar i den här chatten än.",
+    "expired": "Den sparade kopian av den här turen finns inte längre, så jämförelsen kan inte visas.",
+    "whitespaceOnly": "Bara blanksteg ändrades i den här filen."
+  },
+  "pdfClick": {
+    "starting": "Letar upp stället i källan. Typst-synkroniseringen startar…",
+    "notFound": "Det gick inte att hitta stället i källan än. Klicka på det igen om en stund."
   }
 }

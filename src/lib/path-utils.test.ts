@@ -6,6 +6,7 @@ import {
   isSeparator,
   numberedPath,
   relativeFilePath,
+  trimTrailingSeparators,
   withoutTrailingSlashes,
 } from "./path-utils";
 
@@ -126,5 +127,30 @@ describe("withoutTrailingSlashes", () => {
     ["a\\", "a\\"],
   ])("trims %j to %j, forward slashes only", (value, expected) => {
     expect(withoutTrailingSlashes(value)).toBe(expected);
+  });
+});
+
+describe("trimTrailingSeparators", () => {
+  it.each([
+    ["", ""],
+    ["a", "a"],
+    ["a/b/", "a/b"],
+    ["a\\b\\/\\", "a\\b"],
+    ["C:\\", "C:"],
+    ["\\\\server\\share\\", "\\\\server\\share"],
+    ["/", ""],
+    ["///", ""],
+  ])("trims either slash from the end of %j, down to nothing", (path, expected) => {
+    expect(trimTrailingSeparators(path)).toBe(expected);
+  });
+
+  it.each([
+    ["/", "/"],
+    ["///", "/"],
+    ["\\", "\\"],
+    ["/srv/a//", "/srv/a"],
+    ["", ""],
+  ])("keeps a lone root of %j when asked", (path, expected) => {
+    expect(trimTrailingSeparators(path, { keepRoot: true })).toBe(expected);
   });
 });

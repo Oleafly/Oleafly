@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Leser {{path}}",
+      "done": "Leste {{path}}",
+      "failed": "Kunne ikke lese {{path}}",
+      "declined": "Fikk ikke lese {{path}}",
+      "stopped": "Sluttet å lese {{path}}"
+    },
+    "listFiles": {
+      "running": "Lister opp prosjektfilene",
+      "done": "Listet opp prosjektfilene",
+      "failed": "Kunne ikke liste opp prosjektfilene",
+      "declined": "Fikk ikke liste opp prosjektfilene",
+      "stopped": "Sluttet å liste opp prosjektfilene"
+    },
+    "listFolder": {
+      "running": "Lister opp {{path}}",
+      "done": "Listet opp {{path}}",
+      "failed": "Kunne ikke liste opp {{path}}",
+      "declined": "Fikk ikke liste opp {{path}}",
+      "stopped": "Sluttet å liste opp {{path}}"
+    },
+    "searchProject": {
+      "running": "Søker etter {{query}}",
+      "done": "Søkte etter {{query}}",
+      "failed": "Kunne ikke søke etter {{query}}",
+      "declined": "Fikk ikke søke etter {{query}}",
+      "stopped": "Sluttet å søke etter {{query}}"
+    },
+    "searchIn": {
+      "running": "Søker etter {{query}} i {{folder}}",
+      "done": "Søkte etter {{query}} i {{folder}}",
+      "failed": "Kunne ikke søke etter {{query}}",
+      "declined": "Fikk ikke søke etter {{query}}",
+      "stopped": "Sluttet å søke etter {{query}} i {{folder}}"
+    },
+    "projectMap": {
+      "running": "Kartlegger prosjektet",
+      "done": "Kartla prosjektet",
+      "failed": "Kunne ikke kartlegge prosjektet",
+      "declined": "Fikk ikke kartlegge prosjektet",
+      "stopped": "Sluttet å kartlegge prosjektet"
+    },
+    "showLocation": {
+      "running": "Viser {{path}}",
+      "done": "Viste {{path}}",
+      "failed": "Kunne ikke vise {{path}}",
+      "declined": "Fikk ikke vise {{path}}",
+      "stopped": "Sluttet å vise {{path}}"
+    },
+    "changeFile": {
+      "running": "Endrer {{path}}",
+      "done": "Endret {{path}}",
+      "failed": "Kunne ikke endre {{path}}",
+      "declined": "Fikk ikke endre {{path}}",
+      "stopped": "Sluttet å endre {{path}}"
+    },
+    "createFile": {
+      "running": "Oppretter {{path}}",
+      "done": "Opprettet {{path}}",
+      "failed": "Kunne ikke opprette {{path}}",
+      "declined": "Fikk ikke opprette {{path}}",
+      "stopped": "Sluttet å opprette {{path}}"
+    },
+    "renameFile": {
+      "running": "Omdøper {{from}} til {{to}}",
+      "done": "Omdøpte {{from}} til {{to}}",
+      "failed": "Kunne ikke omdøpe {{from}}",
+      "declined": "Fikk ikke omdøpe {{from}}",
+      "stopped": "Sluttet å omdøpe {{from}} til {{to}}"
+    },
+    "moveFile": {
+      "running": "Flytter {{from}} til {{to}}",
+      "done": "Flyttet {{from}} til {{to}}",
+      "failed": "Kunne ikke flytte {{from}}",
+      "declined": "Fikk ikke flytte {{from}}",
+      "stopped": "Sluttet å flytte {{from}} til {{to}}"
+    },
+    "deleteFile": {
+      "running": "Sletter {{path}}",
+      "done": "Slettet {{path}}",
+      "failed": "Kunne ikke slette {{path}}",
+      "declined": "Fikk ikke slette {{path}}",
+      "stopped": "Sluttet å slette {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Velger {{path}} som hoveddokument",
+      "done": "Valgte {{path}} som hoveddokument",
+      "failed": "Kunne ikke velge hoveddokumentet",
+      "declined": "Fikk ikke velge hoveddokumentet",
+      "stopped": "Sluttet å velge hoveddokumentet"
+    },
+    "compile": {
+      "running": "Kompilerer {{document}}",
+      "done": "Kompilerte {{document}}",
+      "failed": "Kunne ikke kompilere {{document}}",
+      "declined": "Fikk ikke kompilere {{document}}",
+      "stopped": "Sluttet å kompilere {{document}}",
+      "skipped": "Hoppet over kompileringen av {{document}}"
+    },
+    "getLog": {
+      "running": "Leser kompileringsloggen",
+      "done": "Leste kompileringsloggen",
+      "failed": "Kunne ikke lese kompileringsloggen",
+      "declined": "Fikk ikke lese kompileringsloggen",
+      "stopped": "Sluttet å lese kompileringsloggen"
+    },
+    "getPdfText": {
+      "running": "Leser teksten i PDF-en",
+      "done": "Leste teksten i PDF-en",
+      "failed": "Kunne ikke lese teksten i PDF-en",
+      "declined": "Fikk ikke lese teksten i PDF-en",
+      "stopped": "Sluttet å lese teksten i PDF-en"
+    },
+    "verifyPdfPages": {
+      "running": "Sjekker side {{pages}} i PDF-en",
+      "done": "Sjekket side {{pages}} i PDF-en",
+      "failed": "Kunne ikke sjekke sider i PDF-en",
+      "declined": "Fikk ikke sjekke sider i PDF-en",
+      "stopped": "Sluttet å sjekke side {{pages}} i PDF-en"
+    },
+    "toggleTheme": {
+      "running": "Bytter tema",
+      "done": "Byttet tema",
+      "failed": "Kunne ikke bytte tema",
+      "declined": "Fikk ikke bytte tema",
+      "stopped": "Sluttet å bytte tema"
+    },
+    "updateTodos": {
+      "running": "Oppdaterer oppgavelisten",
+      "done": "Oppdaterte oppgavelisten",
+      "failed": "Kunne ikke oppdatere oppgavelisten",
+      "declined": "Fikk ikke oppdatere oppgavelisten",
+      "stopped": "Sluttet å oppdatere oppgavelisten"
+    },
+    "getTodos": {
+      "running": "Leser oppgavelisten",
+      "done": "Leste oppgavelisten",
+      "failed": "Kunne ikke lese oppgavelisten",
+      "declined": "Fikk ikke lese oppgavelisten",
+      "stopped": "Sluttet å lese oppgavelisten"
+    },
+    "rememberNote": {
+      "running": "Lagrer i prosjektminnet",
+      "done": "Lagret i prosjektminnet",
+      "failed": "Kunne ikke lagre i prosjektminnet",
+      "declined": "Fikk ikke lagre i prosjektminnet",
+      "stopped": "Sluttet å lagre i prosjektminnet"
+    },
+    "forgetNote": {
+      "running": "Fjerner et prosjektminne",
+      "done": "Fjernet et prosjektminne",
+      "failed": "Kunne ikke fjerne et prosjektminne",
+      "declined": "Fikk ikke fjerne et prosjektminne",
+      "stopped": "Sluttet å fjerne et prosjektminne"
+    },
+    "listNotes": {
+      "running": "Leser prosjektminnet",
+      "done": "Leste prosjektminnet",
+      "failed": "Kunne ikke lese prosjektminnet",
+      "declined": "Fikk ikke lese prosjektminnet",
+      "stopped": "Sluttet å lese prosjektminnet"
+    },
+    "command": {
+      "running": "Kjører {{program}}",
+      "done": "Kjørte {{program}}",
+      "failed": "{{program}} mislyktes",
+      "declined": "Fikk ikke kjøre {{program}}",
+      "stopped": "Sluttet å kjøre {{program}}"
+    },
+    "startAgent": {
+      "running": "Starter {{agent}}",
+      "done": "Startet {{agent}}",
+      "failed": "Kunne ikke starte {{agent}}",
+      "declined": "Fikk ikke starte {{agent}}",
+      "stopped": "Sluttet å starte {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Sender melding til {{agent}}",
+      "done": "Sendte melding til {{agent}}",
+      "failed": "Kunne ikke sende melding til {{agent}}",
+      "declined": "Fikk ikke sende melding til {{agent}}",
+      "stopped": "Sluttet å sende melding til {{agent}}"
+    },
+    "followupTask": {
+      "running": "Sender en oppfølging til {{agent}}",
+      "done": "Sendte en oppfølging til {{agent}}",
+      "failed": "Kunne ikke sende en oppfølging til {{agent}}",
+      "declined": "Fikk ikke sende en oppfølging til {{agent}}",
+      "stopped": "Sluttet å sende en oppfølging til {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Venter på {{agent}}",
+      "done": "Ventet på {{agent}}",
+      "failed": "Kunne ikke vente på {{agent}}",
+      "declined": "Fikk ikke vente på {{agent}}",
+      "stopped": "Sluttet å vente på {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Stopper {{agent}}",
+      "done": "Stoppet {{agent}}",
+      "failed": "Kunne ikke stoppe {{agent}}",
+      "declined": "Fikk ikke stoppe {{agent}}",
+      "stopped": "Ble ikke ferdig med å stoppe {{agent}}"
+    },
+    "listAgents": {
+      "running": "Lister opp agentene",
+      "done": "Listet opp agentene",
+      "failed": "Kunne ikke liste opp agentene",
+      "declined": "Fikk ikke liste opp agentene",
+      "stopped": "Sluttet å liste opp agentene"
+    },
+    "closeAgent": {
+      "running": "Lukker {{agent}}",
+      "done": "Lukket {{agent}}",
+      "failed": "Kunne ikke lukke {{agent}}",
+      "declined": "Fikk ikke lukke {{agent}}",
+      "stopped": "Sluttet å lukke {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Starter agenter",
+      "done": "Startet agenter",
+      "failed": "Kunne ikke starte agenter",
+      "declined": "Fikk ikke starte agenter",
+      "stopped": "Sluttet å starte agenter"
+    },
+    "previewFigure": {
+      "running": "Forhåndsviser en figur",
+      "done": "Forhåndsviste en figur",
+      "failed": "Kunne ikke forhåndsvise figuren",
+      "declined": "Fikk ikke forhåndsvise figuren",
+      "stopped": "Sluttet å forhåndsvise figuren"
+    },
+    "insertFigure": {
+      "running": "Setter inn en figur i {{path}}",
+      "done": "Satte inn en figur i {{path}}",
+      "failed": "Kunne ikke sette inn figuren",
+      "declined": "Fikk ikke sette inn figuren",
+      "stopped": "Sluttet å sette inn figuren"
+    },
+    "loadImage": {
+      "running": "Ser på {{path}}",
+      "done": "Så på {{path}}",
+      "failed": "Kunne ikke se på {{path}}",
+      "declined": "Fikk ikke se på {{path}}",
+      "stopped": "Sluttet å se på {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Søker i litteraturen etter {{query}}",
+      "done": "Søkte i litteraturen etter {{query}}",
+      "failed": "Kunne ikke søke i litteraturen etter {{query}}",
+      "declined": "Fikk ikke søke i litteraturen etter {{query}}",
+      "stopped": "Sluttet å søke i litteraturen etter {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Søker i alphaXiv etter {{query}}",
+      "done": "Søkte i alphaXiv etter {{query}}",
+      "failed": "Kunne ikke søke i alphaXiv etter {{query}}",
+      "declined": "Fikk ikke søke i alphaXiv etter {{query}}",
+      "stopped": "Sluttet å søke i alphaXiv etter {{query}}"
+    },
+    "verifyCitation": {
+      "running": "Sjekker siteringen {{citation}}",
+      "done": "Sjekket siteringen {{citation}}",
+      "failed": "Kunne ikke sjekke siteringen",
+      "declined": "Fikk ikke sjekke siteringen",
+      "stopped": "Sluttet å sjekke siteringen"
+    },
+    "projectLibrarySearch": {
+      "running": "Søker i kildene etter {{query}}",
+      "done": "Søkte i kildene etter {{query}}",
+      "failed": "Kunne ikke søke i kildene etter {{query}}",
+      "declined": "Fikk ikke søke i kildene etter {{query}}",
+      "stopped": "Sluttet å søke i kildene etter {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "Oppretter oppgaven {{title}}",
+      "done": "Opprettet oppgaven {{title}}",
+      "failed": "Kunne ikke opprette oppgaven {{title}}",
+      "declined": "Fikk ikke opprette oppgaven {{title}}",
+      "stopped": "Sluttet å opprette oppgaven {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Sjekker oppgaven {{title}}",
+      "done": "Sjekket oppgaven {{title}}",
+      "failed": "Kunne ikke sjekke oppgaven",
+      "declined": "Fikk ikke sjekke oppgaven",
+      "stopped": "Sluttet å sjekke oppgaven {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Lister opp nettprosjektene dine",
+      "done": "Listet opp nettprosjektene dine",
+      "failed": "Kunne ikke liste opp nettprosjektene dine",
+      "declined": "Fikk ikke liste opp nettprosjektene dine",
+      "stopped": "Sluttet å liste opp nettprosjektene dine"
+    },
+    "importOverleafProjects": {
+      "running": "Importerer prosjekter",
+      "done": "Importerte prosjekter",
+      "failed": "Kunne ikke importere prosjekter",
+      "declined": "Fikk ikke importere prosjekter",
+      "stopped": "Sluttet å importere prosjekter"
+    },
+    "openOverleafLive": {
+      "running": "Åpner {{project}} for live-redigering",
+      "done": "Åpnet {{project}} for live-redigering",
+      "failed": "Kunne ikke åpne {{project}}",
+      "declined": "Fikk ikke åpne {{project}}",
+      "stopped": "Sluttet å åpne {{project}} for live-redigering"
+    },
+    "desktopApps": {
+      "running": "Bruker {{app}}",
+      "done": "Brukte {{app}}",
+      "failed": "Kunne ikke bruke {{app}}",
+      "declined": "Fikk ikke bruke {{app}}",
+      "stopped": "Sluttet å bruke {{app}}"
+    },
+    "loadSkill": {
+      "running": "Laster inn ferdigheten {{skill}}",
+      "done": "Lastet inn ferdigheten {{skill}}",
+      "failed": "Kunne ikke laste inn ferdigheten {{skill}}",
+      "declined": "Fikk ikke laste inn ferdigheten {{skill}}",
+      "stopped": "Sluttet å laste inn ferdigheten {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Lister opp lenkede mapper",
+      "done": "Listet opp lenkede mapper",
+      "failed": "Kunne ikke liste opp lenkede mapper",
+      "declined": "Fikk ikke liste opp lenkede mapper",
+      "stopped": "Sluttet å liste opp lenkede mapper"
+    },
+    "generic": {
+      "running": "Bruker {{tool}}",
+      "done": "Brukte {{tool}}",
+      "failed": "Kunne ikke bruke {{tool}}",
+      "declined": "Fikk ikke bruke {{tool}}",
+      "stopped": "Sluttet å bruke {{tool}}"
+    },
+    "readNote": {
+      "running": "Leser dette notatet",
+      "done": "Leste dette notatet",
+      "failed": "Kunne ikke lese dette notatet",
+      "declined": "Fikk ikke lese dette notatet",
+      "stopped": "Sluttet å lese dette notatet"
+    },
+    "proposeNoteEdits": {
+      "running": "Foreslår endringer",
+      "done": "Foreslo endringer",
+      "failed": "Kunne ikke foreslå endringer",
+      "declined": "Fikk ikke foreslå endringer",
+      "stopped": "Sluttet å foreslå endringer"
+    },
+    "searchNotes": {
+      "running": "Søker i notatene etter {{query}}",
+      "done": "Søkte i notatene etter {{query}}",
+      "failed": "Kunne ikke søke i notatene etter {{query}}",
+      "declined": "Fikk ikke søke i notatene etter {{query}}",
+      "stopped": "Sluttet å søke i notatene etter {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "Lister opp notater med etiketten {{tag}}",
+      "done": "Listet opp notater med etiketten {{tag}}",
+      "failed": "Kunne ikke liste opp notater",
+      "declined": "Fikk ikke liste opp notater",
+      "stopped": "Sluttet å liste opp notater med etiketten {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Leser notatet {{title}}",
+      "done": "Leste notatet {{title}}",
+      "failed": "Kunne ikke lese notatet",
+      "declined": "Fikk ikke lese notatet",
+      "stopped": "Sluttet å lese notatet {{title}}"
+    },
+    "createNote": {
+      "running": "Oppretter notatet {{title}}",
+      "done": "Opprettet notatet {{title}}",
+      "failed": "Kunne ikke opprette notatet {{title}}",
+      "declined": "Fikk ikke opprette notatet {{title}}",
+      "stopped": "Sluttet å opprette notatet {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Lister opp filene i det tilknyttede prosjektet",
+      "done": "Listet opp filene i det tilknyttede prosjektet",
+      "failed": "Kunne ikke liste opp filene i det tilknyttede prosjektet",
+      "declined": "Fikk ikke liste opp filene i det tilknyttede prosjektet",
+      "stopped": "Sluttet å liste opp filene i det tilknyttede prosjektet"
+    },
+    "searchRelatedProject": {
+      "running": "Søker i det tilknyttede prosjektet etter {{query}}",
+      "done": "Søkte i det tilknyttede prosjektet etter {{query}}",
+      "failed": "Kunne ikke søke i det tilknyttede prosjektet",
+      "declined": "Fikk ikke søke i det tilknyttede prosjektet",
+      "stopped": "Sluttet å søke i det tilknyttede prosjektet etter {{query}}"
+    },
+    "webSearch": {
+      "running": "Søker på nettet etter {{query}}",
+      "done": "Søkte på nettet etter {{query}}",
+      "failed": "Kunne ikke søke på nettet etter {{query}}",
+      "declined": "Fikk ikke søke på nettet etter {{query}}",
+      "stopped": "Sluttet å søke på nettet etter {{query}}"
+    },
+    "webFetch": {
+      "running": "Åpner {{address}}",
+      "done": "Åpnet {{address}}",
+      "failed": "Kunne ikke åpne {{address}}",
+      "declined": "Fikk ikke åpne {{address}}",
+      "stopped": "Sluttet å åpne {{address}}"
+    },
+    "researchContext": {
+      "running": "Leser forskningskonteksten",
+      "done": "Leste forskningskonteksten",
+      "failed": "Kunne ikke lese forskningskonteksten",
+      "declined": "Fikk ikke lese forskningskonteksten",
+      "stopped": "Sluttet å lese forskningskonteksten"
+    },
+    "listLinkedFiles": {
+      "running": "Lister opp lenkede filer",
+      "done": "Listet opp lenkede filer",
+      "failed": "Kunne ikke liste opp lenkede filer",
+      "declined": "Fikk ikke liste opp lenkede filer",
+      "stopped": "Sluttet å liste opp lenkede filer"
+    },
+    "arxivLookup": {
+      "running": "Slår opp {{id}} på arXiv",
+      "done": "Slo opp {{id}} på arXiv",
+      "failed": "Kunne ikke slå opp {{id}}",
+      "declined": "Fikk ikke slå opp {{id}}",
+      "stopped": "Sluttet å slå opp {{id}} på arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Henter BibTeX for {{doi}}",
+      "done": "Hentet BibTeX for {{doi}}",
+      "failed": "Kunne ikke hente BibTeX for {{doi}}",
+      "declined": "Fikk ikke hente BibTeX for {{doi}}",
+      "stopped": "Sluttet å hente BibTeX for {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Henter artikkelen {{id}} fra arXiv",
+      "done": "Hentet artikkelen {{id}} fra arXiv",
+      "failed": "Kunne ikke hente artikkelen {{id}} fra arXiv",
+      "declined": "Fikk ikke hente artikkelen {{id}} fra arXiv",
+      "stopped": "Sluttet å hente artikkelen {{id}} fra arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Søker i Crossref etter {{query}}",
+      "done": "Søkte i Crossref etter {{query}}",
+      "failed": "Kunne ikke søke i Crossref",
+      "declined": "Fikk ikke søke i Crossref",
+      "stopped": "Sluttet å søke i Crossref etter {{query}}"
+    },
+    "listSkills": {
+      "running": "Lister opp ferdighetene",
+      "done": "Listet opp ferdighetene",
+      "failed": "Kunne ikke liste opp ferdighetene",
+      "declined": "Fikk ikke liste opp ferdighetene",
+      "stopped": "Sluttet å liste opp ferdighetene"
+    },
+    "startRun": {
+      "running": "Starter kjøringen {{name}}",
+      "done": "Startet kjøringen {{name}}",
+      "failed": "Kunne ikke starte kjøringen {{name}}",
+      "declined": "Fikk ikke starte kjøringen {{name}}",
+      "stopped": "Sluttet å starte kjøringen {{name}}"
+    },
+    "waitRuns": {
+      "running": "Venter på kjøringene",
+      "done": "Ventet på kjøringene",
+      "failed": "Kunne ikke vente på kjøringene",
+      "declined": "Fikk ikke vente på kjøringene",
+      "stopped": "Sluttet å vente på kjøringene"
+    },
+    "runStatus": {
+      "running": "Sjekker kjøringen {{id}}",
+      "done": "Sjekket kjøringen {{id}}",
+      "failed": "Kunne ikke sjekke kjøringen {{id}}",
+      "declined": "Fikk ikke sjekke kjøringen {{id}}",
+      "stopped": "Sluttet å sjekke kjøringen {{id}}"
+    },
+    "readRunLog": {
+      "running": "Leser loggen til kjøringen {{id}}",
+      "done": "Leste loggen til kjøringen {{id}}",
+      "failed": "Kunne ikke lese loggen til kjøringen {{id}}",
+      "declined": "Fikk ikke lese loggen til kjøringen {{id}}",
+      "stopped": "Sluttet å lese loggen til kjøringen {{id}}"
+    },
+    "cancelRun": {
+      "running": "Stopper kjøringen {{id}}",
+      "done": "Stoppet kjøringen {{id}}",
+      "failed": "Kunne ikke stoppe kjøringen {{id}}",
+      "declined": "Fikk ikke stoppe kjøringen {{id}}",
+      "stopped": "Ble ikke ferdig med å stoppe kjøringen {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Legger til i resultatloggen",
+      "done": "La til i resultatloggen",
+      "failed": "Kunne ikke legge til i resultatloggen",
+      "declined": "Fikk ikke legge til i resultatloggen",
+      "stopped": "Sluttet å legge til i resultatloggen"
+    },
+    "resultsTable": {
+      "running": "Lager en resultattabell",
+      "done": "Laget en resultattabell",
+      "failed": "Kunne ikke lage resultattabellen",
+      "declined": "Fikk ikke lage resultattabellen",
+      "stopped": "Sluttet å lage resultattabellen"
+    },
+    "readPaper": {
+      "running": "Leser artikkelen {{paper}}",
+      "done": "Leste artikkelen {{paper}}",
+      "failed": "Kunne ikke lese artikkelen",
+      "declined": "Fikk ikke lese artikkelen",
+      "stopped": "Sluttet å lese artikkelen"
+    },
+    "desktopStart": {
+      "running": "Starter styring av skrivebordet",
+      "done": "Startet styring av skrivebordet",
+      "failed": "Kunne ikke starte styring av skrivebordet",
+      "declined": "Fikk ikke starte styring av skrivebordet",
+      "stopped": "Sluttet å starte styring av skrivebordet"
+    },
+    "desktopEnd": {
+      "running": "Avslutter styringen av skrivebordet",
+      "done": "Avsluttet styringen av skrivebordet",
+      "failed": "Kunne ikke avslutte styringen av skrivebordet",
+      "declined": "Fikk ikke avslutte styringen av skrivebordet",
+      "stopped": "Ble ikke ferdig med å avslutte styringen av skrivebordet"
+    },
+    "desktopListApps": {
+      "running": "Lister opp apper",
+      "done": "Listet opp apper",
+      "failed": "Kunne ikke liste opp apper",
+      "declined": "Fikk ikke liste opp apper",
+      "stopped": "Sluttet å liste opp apper"
+    },
+    "desktopListWindows": {
+      "running": "Lister opp vinduer",
+      "done": "Listet opp vinduer",
+      "failed": "Kunne ikke liste opp vinduer",
+      "declined": "Fikk ikke liste opp vinduer",
+      "stopped": "Sluttet å liste opp vinduer"
+    },
+    "browserReadPage": {
+      "running": "Leser siden i nettleseren",
+      "done": "Leste siden i nettleseren",
+      "failed": "Kunne ikke lese siden i nettleseren",
+      "declined": "Fikk ikke lese siden i nettleseren",
+      "stopped": "Sluttet å lese siden i nettleseren"
+    },
+    "browserPrepare": {
+      "running": "Klargjør nettleseren",
+      "done": "Klargjorde nettleseren",
+      "failed": "Kunne ikke klargjøre nettleseren",
+      "declined": "Fikk ikke klargjøre nettleseren",
+      "stopped": "Sluttet å klargjøre nettleseren"
+    },
+    "desktopReadWindow": {
+      "running": "Leser vinduet til {{app}}",
+      "done": "Leste vinduet til {{app}}",
+      "failed": "Kunne ikke lese vinduet til {{app}}",
+      "declined": "Fikk ikke lese vinduet til {{app}}",
+      "stopped": "Sluttet å lese vinduet til {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Åpner {{app}}",
+      "done": "Åpnet {{app}}",
+      "failed": "Kunne ikke åpne {{app}}",
+      "declined": "Fikk ikke åpne {{app}}",
+      "stopped": "Sluttet å åpne {{app}}"
+    },
+    "desktopClick": {
+      "running": "Klikker i {{app}}",
+      "done": "Klikket i {{app}}",
+      "failed": "Kunne ikke klikke i {{app}}",
+      "declined": "Fikk ikke klikke i {{app}}",
+      "stopped": "Sluttet å klikke i {{app}}"
+    },
+    "desktopType": {
+      "running": "Skriver i {{app}}",
+      "done": "Skrev i {{app}}",
+      "failed": "Kunne ikke skrive i {{app}}",
+      "declined": "Fikk ikke skrive i {{app}}",
+      "stopped": "Sluttet å skrive i {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Trykker på taster i {{app}}",
+      "done": "Trykket på taster i {{app}}",
+      "failed": "Kunne ikke trykke på taster i {{app}}",
+      "declined": "Fikk ikke trykke på taster i {{app}}",
+      "stopped": "Sluttet å trykke på taster i {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Ruller i {{app}}",
+      "done": "Rullet i {{app}}",
+      "failed": "Kunne ikke rulle i {{app}}",
+      "declined": "Fikk ikke rulle i {{app}}",
+      "stopped": "Sluttet å rulle i {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Fyller inn en verdi i {{app}}",
+      "done": "Fylte inn en verdi i {{app}}",
+      "failed": "Kunne ikke fylle inn en verdi i {{app}}",
+      "declined": "Fikk ikke fylle inn en verdi i {{app}}",
+      "stopped": "Sluttet å fylle inn en verdi i {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Kjører trinn i {{app}}",
+      "done": "Kjørte trinn i {{app}}",
+      "failed": "Kunne ikke kjøre trinn i {{app}}",
+      "declined": "Fikk ikke kjøre trinn i {{app}}",
+      "stopped": "Sluttet å kjøre trinn i {{app}}"
+    },
+    "desktopScript": {
+      "running": "Kjører et skript i {{app}}",
+      "done": "Kjørte et skript i {{app}}",
+      "failed": "Kunne ikke kjøre et skript i {{app}}",
+      "declined": "Fikk ikke kjøre et skript i {{app}}",
+      "stopped": "Sluttet å kjøre et skript i {{app}}"
+    },
+    "browserClick": {
+      "running": "Klikker på {{site}}",
+      "done": "Klikket på {{site}}",
+      "failed": "Kunne ikke klikke på {{site}}",
+      "declined": "Fikk ikke klikke på {{site}}",
+      "stopped": "Sluttet å klikke på {{site}}"
+    },
+    "browserType": {
+      "running": "Skriver på {{site}}",
+      "done": "Skrev på {{site}}",
+      "failed": "Kunne ikke skrive på {{site}}",
+      "declined": "Fikk ikke skrive på {{site}}",
+      "stopped": "Sluttet å skrive på {{site}}"
+    },
+    "browserSelect": {
+      "running": "Velger et alternativ på {{site}}",
+      "done": "Valgte et alternativ på {{site}}",
+      "failed": "Kunne ikke velge et alternativ på {{site}}",
+      "declined": "Fikk ikke velge et alternativ på {{site}}",
+      "stopped": "Sluttet å velge et alternativ på {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Leser en fil",
+      "done": "Leste en fil",
+      "failed": "Kunne ikke lese en fil",
+      "declined": "Fikk ikke lese en fil",
+      "stopped": "Sluttet å lese en fil"
+    },
+    "listFolder": {
+      "running": "Lister opp en mappe",
+      "done": "Listet opp en mappe",
+      "failed": "Kunne ikke liste opp en mappe",
+      "declined": "Fikk ikke liste opp en mappe",
+      "stopped": "Sluttet å liste opp en mappe"
+    },
+    "searchProject": {
+      "running": "Søker i prosjektet",
+      "done": "Søkte i prosjektet",
+      "failed": "Kunne ikke søke i prosjektet",
+      "declined": "Fikk ikke søke i prosjektet",
+      "stopped": "Sluttet å søke i prosjektet"
+    },
+    "showLocation": {
+      "running": "Viser en plassering",
+      "done": "Viste en plassering",
+      "failed": "Kunne ikke vise en plassering",
+      "declined": "Fikk ikke vise en plassering",
+      "stopped": "Sluttet å vise en plassering"
+    },
+    "changeFile": {
+      "running": "Endrer en fil",
+      "done": "Endret en fil",
+      "failed": "Kunne ikke endre en fil",
+      "declined": "Fikk ikke endre en fil",
+      "stopped": "Sluttet å endre en fil"
+    },
+    "createFile": {
+      "running": "Oppretter en fil",
+      "done": "Opprettet en fil",
+      "failed": "Kunne ikke opprette en fil",
+      "declined": "Fikk ikke opprette en fil",
+      "stopped": "Sluttet å opprette en fil"
+    },
+    "renameFile": {
+      "running": "Omdøper en fil",
+      "done": "Omdøpte en fil",
+      "failed": "Kunne ikke omdøpe en fil",
+      "declined": "Fikk ikke omdøpe en fil",
+      "stopped": "Sluttet å omdøpe en fil"
+    },
+    "moveFile": {
+      "running": "Flytter en fil",
+      "done": "Flyttet en fil",
+      "failed": "Kunne ikke flytte en fil",
+      "declined": "Fikk ikke flytte en fil",
+      "stopped": "Sluttet å flytte en fil"
+    },
+    "deleteFile": {
+      "running": "Sletter en fil",
+      "done": "Slettet en fil",
+      "failed": "Kunne ikke slette en fil",
+      "declined": "Fikk ikke slette en fil",
+      "stopped": "Sluttet å slette en fil"
+    },
+    "setMainDoc": {
+      "running": "Velger hoveddokumentet",
+      "done": "Valgte hoveddokumentet",
+      "failed": "Kunne ikke velge hoveddokumentet",
+      "declined": "Fikk ikke velge hoveddokumentet",
+      "stopped": "Sluttet å velge hoveddokumentet"
+    },
+    "compile": {
+      "running": "Kompilerer dokumentet",
+      "done": "Kompilerte dokumentet",
+      "failed": "Kunne ikke kompilere dokumentet",
+      "declined": "Fikk ikke kompilere dokumentet",
+      "stopped": "Sluttet å kompilere dokumentet",
+      "skipped": "Hoppet over kompileringen av dokumentet"
+    },
+    "verifyPdfPages": {
+      "running": "Sjekker sider i PDF-en",
+      "done": "Sjekket sider i PDF-en",
+      "failed": "Kunne ikke sjekke sider i PDF-en",
+      "declined": "Fikk ikke sjekke sider i PDF-en",
+      "stopped": "Sluttet å sjekke sider i PDF-en"
+    },
+    "command": {
+      "running": "Kjører en kommando",
+      "done": "Kjørte en kommando",
+      "failed": "En kommando mislyktes",
+      "declined": "Fikk ikke kjøre en kommando",
+      "stopped": "Sluttet å kjøre en kommando"
+    },
+    "startAgent": {
+      "running": "Starter en agent",
+      "done": "Startet en agent",
+      "failed": "Kunne ikke starte en agent",
+      "declined": "Fikk ikke starte en agent",
+      "stopped": "Sluttet å starte en agent"
+    },
+    "sendMessage": {
+      "running": "Sender melding til en agent",
+      "done": "Sendte melding til en agent",
+      "failed": "Kunne ikke sende melding til en agent",
+      "declined": "Fikk ikke sende melding til en agent",
+      "stopped": "Sluttet å sende melding til en agent"
+    },
+    "followupTask": {
+      "running": "Sender en oppfølging til en agent",
+      "done": "Sendte en oppfølging til en agent",
+      "failed": "Kunne ikke sende en oppfølging til en agent",
+      "declined": "Fikk ikke sende en oppfølging til en agent",
+      "stopped": "Sluttet å sende en oppfølging til en agent"
+    },
+    "waitAgent": {
+      "running": "Venter på en agent",
+      "done": "Ventet på en agent",
+      "failed": "Kunne ikke vente på en agent",
+      "declined": "Fikk ikke vente på en agent",
+      "stopped": "Sluttet å vente på en agent"
+    },
+    "interruptAgent": {
+      "running": "Stopper en agent",
+      "done": "Stoppet en agent",
+      "failed": "Kunne ikke stoppe en agent",
+      "declined": "Fikk ikke stoppe en agent",
+      "stopped": "Ble ikke ferdig med å stoppe en agent"
+    },
+    "closeAgent": {
+      "running": "Lukker en agent",
+      "done": "Lukket en agent",
+      "failed": "Kunne ikke lukke en agent",
+      "declined": "Fikk ikke lukke en agent",
+      "stopped": "Sluttet å lukke en agent"
+    },
+    "insertFigure": {
+      "running": "Setter inn en figur",
+      "done": "Satte inn en figur",
+      "failed": "Kunne ikke sette inn figuren",
+      "declined": "Fikk ikke sette inn figuren",
+      "stopped": "Sluttet å sette inn figuren"
+    },
+    "loadImage": {
+      "running": "Ser på et bilde",
+      "done": "Så på et bilde",
+      "failed": "Kunne ikke se på et bilde",
+      "declined": "Fikk ikke se på et bilde",
+      "stopped": "Sluttet å se på et bilde"
+    },
+    "literatureSearch": {
+      "running": "Søker i litteraturen",
+      "done": "Søkte i litteraturen",
+      "failed": "Kunne ikke søke i litteraturen",
+      "declined": "Fikk ikke søke i litteraturen",
+      "stopped": "Sluttet å søke i litteraturen"
+    },
+    "alphaxivSearch": {
+      "running": "Søker i alphaXiv",
+      "done": "Søkte i alphaXiv",
+      "failed": "Kunne ikke søke i alphaXiv",
+      "declined": "Fikk ikke søke i alphaXiv",
+      "stopped": "Sluttet å søke i alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Sjekker en sitering",
+      "done": "Sjekket en sitering",
+      "failed": "Kunne ikke sjekke siteringen",
+      "declined": "Fikk ikke sjekke siteringen",
+      "stopped": "Sluttet å sjekke siteringen"
+    },
+    "projectLibrarySearch": {
+      "running": "Søker i kildene",
+      "done": "Søkte i kildene",
+      "failed": "Kunne ikke søke i kildene",
+      "declined": "Fikk ikke søke i kildene",
+      "stopped": "Sluttet å søke i kildene"
+    },
+    "researchTaskCreate": {
+      "running": "Oppretter en oppgave",
+      "done": "Opprettet en oppgave",
+      "failed": "Kunne ikke opprette en oppgave",
+      "declined": "Fikk ikke opprette en oppgave",
+      "stopped": "Sluttet å opprette en oppgave"
+    },
+    "researchTaskStatus": {
+      "running": "Sjekker en oppgave",
+      "done": "Sjekket en oppgave",
+      "failed": "Kunne ikke sjekke oppgaven",
+      "declined": "Fikk ikke sjekke oppgaven",
+      "stopped": "Sluttet å sjekke en oppgave"
+    },
+    "openOverleafLive": {
+      "running": "Åpner et prosjekt for live-redigering",
+      "done": "Åpnet et prosjekt for live-redigering",
+      "failed": "Kunne ikke åpne prosjektet",
+      "declined": "Fikk ikke åpne prosjektet",
+      "stopped": "Sluttet å åpne et prosjekt for live-redigering"
+    },
+    "desktopApps": {
+      "running": "Bruker skrivebordsapper",
+      "done": "Brukte skrivebordsapper",
+      "failed": "Kunne ikke bruke skrivebordsapper",
+      "declined": "Fikk ikke bruke skrivebordsapper",
+      "stopped": "Sluttet å bruke skrivebordsapper"
+    },
+    "loadSkill": {
+      "running": "Laster inn en ferdighet",
+      "done": "Lastet inn en ferdighet",
+      "failed": "Kunne ikke laste inn en ferdighet",
+      "declined": "Fikk ikke laste inn en ferdighet",
+      "stopped": "Sluttet å laste inn en ferdighet"
+    },
+    "generic": {
+      "running": "Bruker et verktøy",
+      "done": "Brukte et verktøy",
+      "failed": "Kunne ikke bruke et verktøy",
+      "declined": "Fikk ikke bruke et verktøy",
+      "stopped": "Sluttet å bruke et verktøy"
+    },
+    "searchNotes": {
+      "running": "Søker i notatene",
+      "done": "Søkte i notatene",
+      "failed": "Kunne ikke søke i notatene",
+      "declined": "Fikk ikke søke i notatene",
+      "stopped": "Sluttet å søke i notatene"
+    },
+    "listKnowledgeNotes": {
+      "running": "Lister opp notater",
+      "done": "Listet opp notater",
+      "failed": "Kunne ikke liste opp notater",
+      "declined": "Fikk ikke liste opp notater",
+      "stopped": "Sluttet å liste opp notater"
+    },
+    "readNoteById": {
+      "running": "Leser et notat",
+      "done": "Leste et notat",
+      "failed": "Kunne ikke lese notatet",
+      "declined": "Fikk ikke lese notatet",
+      "stopped": "Sluttet å lese et notat"
+    },
+    "createNote": {
+      "running": "Oppretter et notat",
+      "done": "Opprettet et notat",
+      "failed": "Kunne ikke opprette et notat",
+      "declined": "Fikk ikke opprette et notat",
+      "stopped": "Sluttet å opprette et notat"
+    },
+    "searchRelatedProject": {
+      "running": "Søker i det tilknyttede prosjektet",
+      "done": "Søkte i det tilknyttede prosjektet",
+      "failed": "Kunne ikke søke i det tilknyttede prosjektet",
+      "declined": "Fikk ikke søke i det tilknyttede prosjektet",
+      "stopped": "Sluttet å søke i det tilknyttede prosjektet"
+    },
+    "webSearch": {
+      "running": "Søker på nettet",
+      "done": "Søkte på nettet",
+      "failed": "Kunne ikke søke på nettet",
+      "declined": "Fikk ikke søke på nettet",
+      "stopped": "Sluttet å søke på nettet"
+    },
+    "webFetch": {
+      "running": "Åpner en side",
+      "done": "Åpnet en side",
+      "failed": "Kunne ikke åpne siden",
+      "declined": "Fikk ikke åpne siden",
+      "stopped": "Sluttet å åpne en side"
+    },
+    "arxivLookup": {
+      "running": "Slår opp en artikkel på arXiv",
+      "done": "Slo opp en artikkel på arXiv",
+      "failed": "Kunne ikke slå opp artikkelen",
+      "declined": "Fikk ikke slå opp artikkelen",
+      "stopped": "Sluttet å slå opp en artikkel på arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Henter BibTeX",
+      "done": "Hentet BibTeX",
+      "failed": "Kunne ikke hente BibTeX",
+      "declined": "Fikk ikke hente BibTeX",
+      "stopped": "Sluttet å hente BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Henter en artikkel fra arXiv",
+      "done": "Hentet en artikkel fra arXiv",
+      "failed": "Kunne ikke hente artikkelen fra arXiv",
+      "declined": "Fikk ikke hente artikkelen fra arXiv",
+      "stopped": "Sluttet å hente en artikkel fra arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Søker i Crossref",
+      "done": "Søkte i Crossref",
+      "failed": "Kunne ikke søke i Crossref",
+      "declined": "Fikk ikke søke i Crossref",
+      "stopped": "Sluttet å søke i Crossref"
+    },
+    "startRun": {
+      "running": "Starter en kjøring",
+      "done": "Startet en kjøring",
+      "failed": "Kunne ikke starte en kjøring",
+      "declined": "Fikk ikke starte en kjøring",
+      "stopped": "Sluttet å starte en kjøring"
+    },
+    "runStatus": {
+      "running": "Sjekker en kjøring",
+      "done": "Sjekket en kjøring",
+      "failed": "Kunne ikke sjekke en kjøring",
+      "declined": "Fikk ikke sjekke en kjøring",
+      "stopped": "Sluttet å sjekke en kjøring"
+    },
+    "readRunLog": {
+      "running": "Leser loggen til en kjøring",
+      "done": "Leste loggen til en kjøring",
+      "failed": "Kunne ikke lese loggen til en kjøring",
+      "declined": "Fikk ikke lese loggen til en kjøring",
+      "stopped": "Sluttet å lese loggen til en kjøring"
+    },
+    "cancelRun": {
+      "running": "Stopper en kjøring",
+      "done": "Stoppet en kjøring",
+      "failed": "Kunne ikke stoppe en kjøring",
+      "declined": "Fikk ikke stoppe en kjøring",
+      "stopped": "Ble ikke ferdig med å stoppe en kjøring"
+    },
+    "readPaper": {
+      "running": "Leser en artikkel",
+      "done": "Leste en artikkel",
+      "failed": "Kunne ikke lese artikkelen",
+      "declined": "Fikk ikke lese artikkelen",
+      "stopped": "Sluttet å lese artikkelen"
+    },
+    "desktopReadWindow": {
+      "running": "Leser et vindu",
+      "done": "Leste et vindu",
+      "failed": "Kunne ikke lese vinduet",
+      "declined": "Fikk ikke lese vinduet",
+      "stopped": "Sluttet å lese et vindu"
+    },
+    "desktopOpenApp": {
+      "running": "Åpner en app",
+      "done": "Åpnet en app",
+      "failed": "Kunne ikke åpne appen",
+      "declined": "Fikk ikke åpne appen",
+      "stopped": "Sluttet å åpne en app"
+    },
+    "desktopClick": {
+      "running": "Klikker i en app",
+      "done": "Klikket i en app",
+      "failed": "Kunne ikke klikke i appen",
+      "declined": "Fikk ikke klikke i appen",
+      "stopped": "Sluttet å klikke i en app"
+    },
+    "desktopType": {
+      "running": "Skriver i en app",
+      "done": "Skrev i en app",
+      "failed": "Kunne ikke skrive i appen",
+      "declined": "Fikk ikke skrive i appen",
+      "stopped": "Sluttet å skrive i en app"
+    },
+    "desktopKeys": {
+      "running": "Trykker på taster i en app",
+      "done": "Trykket på taster i en app",
+      "failed": "Kunne ikke trykke på taster i appen",
+      "declined": "Fikk ikke trykke på taster i appen",
+      "stopped": "Sluttet å trykke på taster i en app"
+    },
+    "desktopScroll": {
+      "running": "Ruller i en app",
+      "done": "Rullet i en app",
+      "failed": "Kunne ikke rulle i appen",
+      "declined": "Fikk ikke rulle i appen",
+      "stopped": "Sluttet å rulle i en app"
+    },
+    "desktopSetValue": {
+      "running": "Fyller inn en verdi i en app",
+      "done": "Fylte inn en verdi i en app",
+      "failed": "Kunne ikke fylle inn en verdi i appen",
+      "declined": "Fikk ikke fylle inn en verdi i appen",
+      "stopped": "Sluttet å fylle inn en verdi i en app"
+    },
+    "desktopSteps": {
+      "running": "Kjører trinn i en app",
+      "done": "Kjørte trinn i en app",
+      "failed": "Kunne ikke kjøre trinn i appen",
+      "declined": "Fikk ikke kjøre trinn i appen",
+      "stopped": "Sluttet å kjøre trinn i en app"
+    },
+    "desktopScript": {
+      "running": "Kjører et skript i en app",
+      "done": "Kjørte et skript i en app",
+      "failed": "Kunne ikke kjøre et skript i appen",
+      "declined": "Fikk ikke kjøre et skript i appen",
+      "stopped": "Sluttet å kjøre et skript i en app"
+    },
+    "browserClick": {
+      "running": "Klikker på en side",
+      "done": "Klikket på en side",
+      "failed": "Kunne ikke klikke på siden",
+      "declined": "Fikk ikke klikke på siden",
+      "stopped": "Sluttet å klikke på en side"
+    },
+    "browserType": {
+      "running": "Skriver på en side",
+      "done": "Skrev på en side",
+      "failed": "Kunne ikke skrive på siden",
+      "declined": "Fikk ikke skrive på siden",
+      "stopped": "Sluttet å skrive på en side"
+    },
+    "browserSelect": {
+      "running": "Velger et alternativ på en side",
+      "done": "Valgte et alternativ på en side",
+      "failed": "Kunne ikke velge et alternativ på siden",
+      "declined": "Fikk ikke velge et alternativ på siden",
+      "stopped": "Sluttet å velge et alternativ på en side"
+    }
+  },
+  "group": {
+    "read_one": "leste {{count}} fil",
+    "read_other": "leste {{count}} filer",
+    "changed_one": "endret {{count}} fil",
+    "changed_other": "endret {{count}} filer",
+    "ran_one": "kjørte {{count}} kommando",
+    "ran_other": "kjørte {{count}} kommandoer",
+    "searched_one": "søkte {{count}} gang",
+    "searched_other": "søkte {{count}} ganger",
+    "listed": "listet opp filer",
+    "web_one": "søkte på nettet {{count}} gang",
+    "web_other": "søkte på nettet {{count}} ganger",
+    "opened_one": "åpnet {{count}} side",
+    "opened_other": "åpnet {{count}} sider",
+    "tools_one": "brukte {{count}} verktøy",
+    "tools_other": "brukte {{count}} verktøy",
+    "integration": "brukte integrasjonen {{server}}",
+    "integrations": "brukte integrasjonene {{servers}}",
+    "apps": "brukte {{apps}}",
+    "other_one": "utførte {{count}} annen handling",
+    "other_other": "utførte {{count}} andre handlinger",
+    "thought": "Tenkte",
+    "thoughts": "Tenkte (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Godkjenningen er avgjort",
+    "outcome": {
+      "approved": "Godkjent",
+      "approvedProject": "Godkjent for dette prosjektet",
+      "approvedAlways": "Alltid tillatt",
+      "declined": "Avslått",
+      "declinedAlways": "Alltid avslått",
+      "dismissed": "Avbrutt"
+    }
+  },
+  "body": {
+    "noOutput": "Ingen utdata.",
+    "outputCut": "Utdataene ble avkortet",
+    "lines": "Linje {{start}} til {{end}}",
+    "fileContents": "Filinnhold",
+    "matches_one": "{{count}} treff",
+    "matches_other": "{{count}} treff"
+  },
+  "compaction": {
+    "running": "Oppsummerer tidligere kontekst",
+    "done": "Oppsummerte tidligere kontekst",
+    "failed": "Kunne ikke oppsummere tidligere kontekst"
+  },
+  "summary": {
+    "exitCode": "avslutningskode {{code}}",
+    "timedOut": "tidsavbrudd",
+    "stopped": "stoppet",
+    "declined": "avslått",
+    "line": "Linje {{line}}",
+    "folder": "Mappe"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} til"
+  }
+}

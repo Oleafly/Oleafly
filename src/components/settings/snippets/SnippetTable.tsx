@@ -57,7 +57,7 @@ function FilterMenu<Value extends string>({
           <ChevronDown aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[100]">
+      <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
           value={value ?? ANY}
           onValueChange={(next) => onChange(next === ANY ? null : (next as Value))}

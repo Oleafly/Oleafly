@@ -398,10 +398,6 @@
         "label": "Vidění",
         "title": "Přijímá obrázky"
       }
-    },
-    "listChange": {
-      "none": "Žádné změny",
-      "summary": "{{added}} přidáno, {{removed}} odebráno"
     }
   },
   "navigation": {
@@ -613,44 +609,16 @@
     "removed": "TinyTeX odebrán."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Přečíst článek",
-      "alphaxivSearch": "Hledat články",
-      "compile": "Zkompilovat dokument",
-      "getLog": "Přečíst protokol kompilace",
-      "insertFigure": "Vložit obrázek",
-      "listFiles": "Vypsat soubory projektu",
-      "literatureSearch": "Hledat v literatuře",
-      "previewFigure": "Náhled obrázku",
-      "projectLibrarySearch": "Hledat ve zdrojích projektu",
-      "projectMap": "Zmapovat projekt",
-      "readFile": "Přečíst soubor",
-      "readLinkedFile": "Přečíst propojený soubor",
-      "readPdfText": "Přečíst zkompilované PDF",
-      "readResearchRootFile": "Přečíst propojený soubor",
-      "runCommand": "Spustit příkaz",
-      "searchProject": "Hledat v projektu",
-      "sendMessage": "Aktualizovat delegovanou úlohu",
-      "spawnAgent": "Spustit delegovanou úlohu",
-      "verifyCitation": "Zkontrolovat citaci",
-      "verifyPdfPages": "Zkontrolovat stránky PDF",
-      "waitAgent": "Počkat na delegovanou úlohu"
-    },
     "skillsBudgetNotice": "Codex nedokázal vypsat všechny své dovednosti. Na popisy dovedností si drží 2 % kontextu, proto složku s dovednostmi zeštíhlete nebo si o dovednost řekněte jménem.",
     "status": {
       "cancelled": "Zastaveno",
-      "declined": "Odmítnuto",
-      "done": "Hotovo",
-      "failed": "Selhalo",
-      "failedWithCode": "Selhalo s návratovým kódem {{code}}",
-      "interrupted": "Přerušeno",
-      "running": "Probíhá",
       "timedOut": "Vypršel čas"
     },
     "summary": {
       "citationUnverified": "Nebyl nalezen odpovídající záznam",
       "citationVerified": "Ověřeno citační službou",
       "compileFailed": "Kompilace selhala",
+      "compileSkipped": "Kompilace přeskočena",
       "compileSucceeded": "Zkompilováno úspěšně",
       "diagnostics_one": "{{count}} diagnostika",
       "diagnostics_few": "{{count}} diagnostiky",

@@ -49,6 +49,7 @@ type ReferenceCategory =
   | "codeIntelligence"
   | "pdf"
   | "notes"
+  | "assistant"
   | "settings";
 
 const CATEGORY_ORDER: readonly ReferenceCategory[] = [
@@ -64,6 +65,7 @@ const CATEGORY_ORDER: readonly ReferenceCategory[] = [
   "codeIntelligence",
   "pdf",
   "notes",
+  "assistant",
   "settings",
 ];
 
@@ -77,6 +79,8 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   newWindow: "navigation",
   toggleSidebar: "view",
   togglePreview: "view",
+  toggleDiffPanel: "view",
+  assistantModelPicker: "assistant",
   toggleZenMode: "view",
   zoomIn: "view",
   zoomOut: "view",
@@ -86,6 +90,8 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   closeTerminal: "terminal",
   nextTerminal: "terminal",
   previousTerminal: "terminal",
+  splitTerminalSideBySide: "terminal",
+  splitTerminalStacked: "terminal",
   copyPath: "files",
   copyRelativePath: "files",
   revealInFileManager: "files",
@@ -197,12 +203,18 @@ export function HotkeysModal() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: t rebuilds the labels when the interface language changes.
   const rows = useMemo(() => {
     const language = sourceLanguageForPath(activePath);
-    const app = shortcutDefinitionsInEffect(notes).map(({ id }) => ({
-      id: `app-${id}`,
-      category: APP_CATEGORY[id],
-      label: i18n.t(($) => $.settings.shortcuts.actions[id].label),
-      keys: [bindingKey(bindings[id])],
-    }));
+    const app = shortcutDefinitionsInEffect(notes).flatMap(({ id }) =>
+      bindings[id].key
+        ? [
+            {
+              id: `app-${id}`,
+              category: APP_CATEGORY[id],
+              label: i18n.t(($) => $.settings.shortcuts.actions[id].label),
+              keys: [bindingKey(bindings[id])],
+            },
+          ]
+        : [],
+    );
     return [
       ...app,
       ...editorKeyRows(editorKeys),

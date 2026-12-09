@@ -1,0 +1,1135 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Čte se {{path}}",
+      "done": "Přečteno: {{path}}",
+      "failed": "Nepodařilo se přečíst {{path}}",
+      "declined": "Odmítnuto čtení {{path}}",
+      "stopped": "Zastaveno čtení {{path}}"
+    },
+    "listFiles": {
+      "running": "Vypisují se soubory projektu",
+      "done": "Vypsány soubory projektu",
+      "failed": "Nepodařilo se vypsat soubory projektu",
+      "declined": "Odmítnut výpis souborů projektu",
+      "stopped": "Zastaven výpis souborů projektu"
+    },
+    "listFolder": {
+      "running": "Vypisuje se obsah {{path}}",
+      "done": "Vypsán obsah {{path}}",
+      "failed": "Nepodařilo se vypsat obsah {{path}}",
+      "declined": "Odmítnut výpis obsahu {{path}}",
+      "stopped": "Zastaven výpis obsahu {{path}}"
+    },
+    "searchProject": {
+      "running": "Hledá se: {{query}}",
+      "done": "Vyhledáno: {{query}}",
+      "failed": "Nepodařilo se vyhledat: {{query}}",
+      "declined": "Odmítnuto hledání: {{query}}",
+      "stopped": "Zastaveno hledání: {{query}}"
+    },
+    "searchIn": {
+      "running": "Hledá se ve složce {{folder}}: {{query}}",
+      "done": "Vyhledáno ve složce {{folder}}: {{query}}",
+      "failed": "Nepodařilo se vyhledat: {{query}}",
+      "declined": "Odmítnuto hledání: {{query}}",
+      "stopped": "Zastaveno hledání ve složce {{folder}}: {{query}}"
+    },
+    "projectMap": {
+      "running": "Mapuje se projekt",
+      "done": "Zmapován projekt",
+      "failed": "Nepodařilo se zmapovat projekt",
+      "declined": "Odmítnuto mapování projektu",
+      "stopped": "Zastaveno mapování projektu"
+    },
+    "showLocation": {
+      "running": "Zobrazuje se {{path}}",
+      "done": "Zobrazeno: {{path}}",
+      "failed": "Nepodařilo se zobrazit {{path}}",
+      "declined": "Odmítnuto zobrazení {{path}}",
+      "stopped": "Zastaveno zobrazování {{path}}"
+    },
+    "changeFile": {
+      "running": "Mění se {{path}}",
+      "done": "Změněno: {{path}}",
+      "failed": "Nepodařilo se změnit {{path}}",
+      "declined": "Odmítnuta změna {{path}}",
+      "stopped": "Zastavena změna {{path}}"
+    },
+    "createFile": {
+      "running": "Vytváří se {{path}}",
+      "done": "Vytvořeno: {{path}}",
+      "failed": "Nepodařilo se vytvořit {{path}}",
+      "declined": "Odmítnuto vytvoření {{path}}",
+      "stopped": "Zastaveno vytváření {{path}}"
+    },
+    "renameFile": {
+      "running": "Přejmenovává se {{from}} na {{to}}",
+      "done": "Přejmenováno: {{from}} na {{to}}",
+      "failed": "Nepodařilo se přejmenovat {{from}}",
+      "declined": "Odmítnuto přejmenování {{from}}",
+      "stopped": "Zastaveno přejmenování {{from}} na {{to}}"
+    },
+    "moveFile": {
+      "running": "Přesouvá se {{from}} do {{to}}",
+      "done": "Přesunuto: {{from}} do {{to}}",
+      "failed": "Nepodařilo se přesunout {{from}}",
+      "declined": "Odmítnut přesun {{from}}",
+      "stopped": "Zastaven přesun {{from}} do {{to}}"
+    },
+    "deleteFile": {
+      "running": "Maže se {{path}}",
+      "done": "Smazáno: {{path}}",
+      "failed": "Nepodařilo se smazat {{path}}",
+      "declined": "Odmítnuto smazání {{path}}",
+      "stopped": "Zastaveno mazání {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Nastavuje se hlavní dokument {{path}}",
+      "done": "Nastaven hlavní dokument {{path}}",
+      "failed": "Nepodařilo se nastavit hlavní dokument",
+      "declined": "Odmítnuto nastavení hlavního dokumentu",
+      "stopped": "Zastaveno nastavování hlavního dokumentu"
+    },
+    "compile": {
+      "running": "Kompiluje se {{document}}",
+      "done": "Zkompilováno: {{document}}",
+      "failed": "Nepodařilo se zkompilovat {{document}}",
+      "declined": "Odmítnuta kompilace {{document}}",
+      "stopped": "Zastavena kompilace {{document}}",
+      "skipped": "Přeskočena kompilace {{document}}"
+    },
+    "getLog": {
+      "running": "Čte se protokol kompilace",
+      "done": "Přečten protokol kompilace",
+      "failed": "Nepodařilo se přečíst protokol kompilace",
+      "declined": "Odmítnuto čtení protokolu kompilace",
+      "stopped": "Zastaveno čtení protokolu kompilace"
+    },
+    "getPdfText": {
+      "running": "Čte se text PDF",
+      "done": "Přečten text PDF",
+      "failed": "Nepodařilo se přečíst text PDF",
+      "declined": "Odmítnuto čtení textu PDF",
+      "stopped": "Zastaveno čtení textu PDF"
+    },
+    "verifyPdfPages": {
+      "running": "Kontrolují se stránky PDF: {{pages}}",
+      "done": "Zkontrolovány stránky PDF: {{pages}}",
+      "failed": "Nepodařilo se zkontrolovat stránky PDF",
+      "declined": "Odmítnuta kontrola stránek PDF",
+      "stopped": "Zastavena kontrola stránek PDF: {{pages}}"
+    },
+    "toggleTheme": {
+      "running": "Přepíná se motiv",
+      "done": "Přepnut motiv",
+      "failed": "Nepodařilo se přepnout motiv",
+      "declined": "Odmítnuto přepnutí motivu",
+      "stopped": "Zastaveno přepínání motivu"
+    },
+    "updateTodos": {
+      "running": "Aktualizuje se seznam úkolů",
+      "done": "Aktualizován seznam úkolů",
+      "failed": "Nepodařilo se aktualizovat seznam úkolů",
+      "declined": "Odmítnuta aktualizace seznamu úkolů",
+      "stopped": "Zastavena aktualizace seznamu úkolů"
+    },
+    "getTodos": {
+      "running": "Čte se seznam úkolů",
+      "done": "Přečten seznam úkolů",
+      "failed": "Nepodařilo se přečíst seznam úkolů",
+      "declined": "Odmítnuto čtení seznamu úkolů",
+      "stopped": "Zastaveno čtení seznamu úkolů"
+    },
+    "rememberNote": {
+      "running": "Ukládá se do paměti projektu",
+      "done": "Uloženo do paměti projektu",
+      "failed": "Nepodařilo se uložit do paměti projektu",
+      "declined": "Odmítnuto uložení do paměti projektu",
+      "stopped": "Zastaveno ukládání do paměti projektu"
+    },
+    "forgetNote": {
+      "running": "Odebírá se záznam z paměti projektu",
+      "done": "Odebrán záznam z paměti projektu",
+      "failed": "Nepodařilo se odebrat záznam z paměti projektu",
+      "declined": "Odmítnuto odebrání záznamu z paměti projektu",
+      "stopped": "Zastaveno odebírání záznamu z paměti projektu"
+    },
+    "listNotes": {
+      "running": "Čte se paměť projektu",
+      "done": "Přečtena paměť projektu",
+      "failed": "Nepodařilo se přečíst paměť projektu",
+      "declined": "Odmítnuto čtení paměti projektu",
+      "stopped": "Zastaveno čtení paměti projektu"
+    },
+    "command": {
+      "running": "Běží příkaz {{program}}",
+      "done": "Spuštěn příkaz {{program}}",
+      "failed": "Příkaz {{program}} selhal",
+      "declined": "Odmítnuto spuštění příkazu {{program}}",
+      "stopped": "Zastaven příkaz {{program}}"
+    },
+    "startAgent": {
+      "running": "Spouští se agent {{agent}}",
+      "done": "Spuštěn agent {{agent}}",
+      "failed": "Nepodařilo se spustit agenta {{agent}}",
+      "declined": "Odmítnuto spuštění agenta {{agent}}",
+      "stopped": "Zastaveno spouštění agenta {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Odesílá se zpráva agentovi {{agent}}",
+      "done": "Odeslána zpráva agentovi {{agent}}",
+      "failed": "Nepodařilo se poslat zprávu agentovi {{agent}}",
+      "declined": "Odmítnuto odeslání zprávy agentovi {{agent}}",
+      "stopped": "Zastaveno odesílání zprávy agentovi {{agent}}"
+    },
+    "followupTask": {
+      "running": "Zadává se další úloha agentovi {{agent}}",
+      "done": "Zadána další úloha agentovi {{agent}}",
+      "failed": "Nepodařilo se zadat další úlohu agentovi {{agent}}",
+      "declined": "Odmítnuto zadání další úlohy agentovi {{agent}}",
+      "stopped": "Zastaveno zadávání další úlohy agentovi {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Čeká se na agenta {{agent}}",
+      "done": "Dokončeno čekání na agenta {{agent}}",
+      "failed": "Nepodařilo se počkat na agenta {{agent}}",
+      "declined": "Odmítnuto čekání na agenta {{agent}}",
+      "stopped": "Zastaveno čekání na agenta {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Zastavuje se agent {{agent}}",
+      "done": "Zastaven agent {{agent}}",
+      "failed": "Nepodařilo se zastavit agenta {{agent}}",
+      "declined": "Odmítnuto zastavení agenta {{agent}}",
+      "stopped": "Přerušeno zastavování agenta {{agent}}"
+    },
+    "listAgents": {
+      "running": "Vypisují se agenti",
+      "done": "Vypsáni agenti",
+      "failed": "Nepodařilo se vypsat agenty",
+      "declined": "Odmítnut výpis agentů",
+      "stopped": "Zastaven výpis agentů"
+    },
+    "closeAgent": {
+      "running": "Zavírá se agent {{agent}}",
+      "done": "Zavřen agent {{agent}}",
+      "failed": "Nepodařilo se zavřít agenta {{agent}}",
+      "declined": "Odmítnuto zavření agenta {{agent}}",
+      "stopped": "Zastaveno zavírání agenta {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Spouštějí se agenti",
+      "done": "Spuštěni agenti",
+      "failed": "Nepodařilo se spustit agenty",
+      "declined": "Odmítnuto spuštění agentů",
+      "stopped": "Zastaveno spouštění agentů"
+    },
+    "previewFigure": {
+      "running": "Vykresluje se náhled obrázku",
+      "done": "Vykreslen náhled obrázku",
+      "failed": "Nepodařilo se vykreslit náhled obrázku",
+      "declined": "Odmítnuto vykreslení náhledu obrázku",
+      "stopped": "Zastaveno vykreslování náhledu obrázku"
+    },
+    "insertFigure": {
+      "running": "Vkládá se obrázek do {{path}}",
+      "done": "Vložen obrázek do {{path}}",
+      "failed": "Nepodařilo se vložit obrázek",
+      "declined": "Odmítnuto vložení obrázku",
+      "stopped": "Zastaveno vkládání obrázku"
+    },
+    "loadImage": {
+      "running": "Prohlíží se obrázek {{path}}",
+      "done": "Prohlédnut obrázek {{path}}",
+      "failed": "Nepodařilo se prohlédnout obrázek {{path}}",
+      "declined": "Odmítnuto prohlédnutí obrázku {{path}}",
+      "stopped": "Zastaveno prohlížení obrázku {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Hledají se články: {{query}}",
+      "done": "Vyhledány články: {{query}}",
+      "failed": "Nepodařilo se vyhledat články: {{query}}",
+      "declined": "Odmítnuto hledání článků: {{query}}",
+      "stopped": "Zastaveno hledání článků: {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Hledá se v alphaXiv: {{query}}",
+      "done": "Vyhledáno v alphaXiv: {{query}}",
+      "failed": "Nepodařilo se vyhledat v alphaXiv: {{query}}",
+      "declined": "Odmítnuto hledání v alphaXiv: {{query}}",
+      "stopped": "Zastaveno hledání v alphaXiv: {{query}}"
+    },
+    "verifyCitation": {
+      "running": "Kontroluje se citace {{citation}}",
+      "done": "Zkontrolována citace {{citation}}",
+      "failed": "Nepodařilo se zkontrolovat citaci",
+      "declined": "Odmítnuta kontrola citace",
+      "stopped": "Zastavena kontrola citace"
+    },
+    "projectLibrarySearch": {
+      "running": "Hledá se ve zdrojích: {{query}}",
+      "done": "Vyhledáno ve zdrojích: {{query}}",
+      "failed": "Nepodařilo se vyhledat ve zdrojích: {{query}}",
+      "declined": "Odmítnuto hledání ve zdrojích: {{query}}",
+      "stopped": "Zastaveno hledání ve zdrojích: {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "Vytváří se úloha {{title}}",
+      "done": "Vytvořena úloha {{title}}",
+      "failed": "Nepodařilo se vytvořit úlohu {{title}}",
+      "declined": "Odmítnuto vytvoření úlohy {{title}}",
+      "stopped": "Zastaveno vytváření úlohy {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Kontroluje se úloha {{title}}",
+      "done": "Zkontrolována úloha {{title}}",
+      "failed": "Nepodařilo se zkontrolovat úlohu",
+      "declined": "Odmítnuta kontrola úlohy",
+      "stopped": "Zastavena kontrola úlohy {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Vypisují se vaše online projekty",
+      "done": "Vypsány vaše online projekty",
+      "failed": "Nepodařilo se vypsat vaše online projekty",
+      "declined": "Odmítnut výpis vašich online projektů",
+      "stopped": "Zastaven výpis vašich online projektů"
+    },
+    "importOverleafProjects": {
+      "running": "Importují se projekty",
+      "done": "Importovány projekty",
+      "failed": "Nepodařilo se importovat projekty",
+      "declined": "Odmítnut import projektů",
+      "stopped": "Zastaven import projektů"
+    },
+    "openOverleafLive": {
+      "running": "Otevírá se projekt {{project}} pro živé úpravy",
+      "done": "Otevřen projekt {{project}} pro živé úpravy",
+      "failed": "Nepodařilo se otevřít projekt {{project}}",
+      "declined": "Odmítnuto otevření projektu {{project}}",
+      "stopped": "Zastaveno otevírání projektu {{project}} pro živé úpravy"
+    },
+    "desktopApps": {
+      "running": "Používá se {{app}}",
+      "done": "Použito: {{app}}",
+      "failed": "Nepodařilo se použít {{app}}",
+      "declined": "Odmítnuto použití {{app}}",
+      "stopped": "Zastaveno používání {{app}}"
+    },
+    "loadSkill": {
+      "running": "Načítá se dovednost {{skill}}",
+      "done": "Načtena dovednost {{skill}}",
+      "failed": "Nepodařilo se načíst dovednost {{skill}}",
+      "declined": "Odmítnuto načtení dovednosti {{skill}}",
+      "stopped": "Zastaveno načítání dovednosti {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Vypisují se propojené složky",
+      "done": "Vypsány propojené složky",
+      "failed": "Nepodařilo se vypsat propojené složky",
+      "declined": "Odmítnut výpis propojených složek",
+      "stopped": "Zastaven výpis propojených složek"
+    },
+    "generic": {
+      "running": "Používá se nástroj {{tool}}",
+      "done": "Použit nástroj {{tool}}",
+      "failed": "Nepodařilo se použít nástroj {{tool}}",
+      "declined": "Odmítnuto použití nástroje {{tool}}",
+      "stopped": "Zastaveno používání nástroje {{tool}}"
+    },
+    "readNote": {
+      "running": "Čte se tato poznámka",
+      "done": "Přečtena tato poznámka",
+      "failed": "Nepodařilo se přečíst tuto poznámku",
+      "declined": "Odmítnuto čtení této poznámky",
+      "stopped": "Zastaveno čtení této poznámky"
+    },
+    "proposeNoteEdits": {
+      "running": "Navrhují se úpravy",
+      "done": "Navrženy úpravy",
+      "failed": "Nepodařilo se navrhnout úpravy",
+      "declined": "Odmítnuto navržení úprav",
+      "stopped": "Zastaveno navrhování úprav"
+    },
+    "searchNotes": {
+      "running": "Hledá se v poznámkách: {{query}}",
+      "done": "Vyhledáno v poznámkách: {{query}}",
+      "failed": "Nepodařilo se vyhledat v poznámkách: {{query}}",
+      "declined": "Odmítnuto hledání v poznámkách: {{query}}",
+      "stopped": "Zastaveno hledání v poznámkách: {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "Vypisují se poznámky se štítkem {{tag}}",
+      "done": "Vypsány poznámky se štítkem {{tag}}",
+      "failed": "Nepodařilo se vypsat poznámky",
+      "declined": "Odmítnut výpis poznámek",
+      "stopped": "Zastaven výpis poznámek se štítkem {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Čte se poznámka {{title}}",
+      "done": "Přečtena poznámka {{title}}",
+      "failed": "Nepodařilo se přečíst poznámku",
+      "declined": "Odmítnuto čtení poznámky",
+      "stopped": "Zastaveno čtení poznámky {{title}}"
+    },
+    "createNote": {
+      "running": "Vytváří se poznámka {{title}}",
+      "done": "Vytvořena poznámka {{title}}",
+      "failed": "Nepodařilo se vytvořit poznámku {{title}}",
+      "declined": "Odmítnuto vytvoření poznámky {{title}}",
+      "stopped": "Zastaveno vytváření poznámky {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Vypisují se soubory propojeného projektu",
+      "done": "Vypsány soubory propojeného projektu",
+      "failed": "Nepodařilo se vypsat soubory propojeného projektu",
+      "declined": "Odmítnut výpis souborů propojeného projektu",
+      "stopped": "Zastaven výpis souborů propojeného projektu"
+    },
+    "searchRelatedProject": {
+      "running": "Hledá se v propojeném projektu: {{query}}",
+      "done": "Vyhledáno v propojeném projektu: {{query}}",
+      "failed": "Nepodařilo se prohledat propojený projekt",
+      "declined": "Odmítnuto prohledání propojeného projektu",
+      "stopped": "Zastaveno hledání v propojeném projektu: {{query}}"
+    },
+    "webSearch": {
+      "running": "Hledá se na webu: {{query}}",
+      "done": "Vyhledáno na webu: {{query}}",
+      "failed": "Nepodařilo se vyhledat na webu: {{query}}",
+      "declined": "Odmítnuto hledání na webu: {{query}}",
+      "stopped": "Zastaveno hledání na webu: {{query}}"
+    },
+    "webFetch": {
+      "running": "Otevírá se stránka {{address}}",
+      "done": "Otevřena stránka {{address}}",
+      "failed": "Nepodařilo se otevřít stránku {{address}}",
+      "declined": "Odmítnuto otevření stránky {{address}}",
+      "stopped": "Zastaveno otevírání stránky {{address}}"
+    },
+    "researchContext": {
+      "running": "Čte se kontext výzkumu",
+      "done": "Přečten kontext výzkumu",
+      "failed": "Nepodařilo se přečíst kontext výzkumu",
+      "declined": "Odmítnuto čtení kontextu výzkumu",
+      "stopped": "Zastaveno čtení kontextu výzkumu"
+    },
+    "listLinkedFiles": {
+      "running": "Vypisují se propojené soubory",
+      "done": "Vypsány propojené soubory",
+      "failed": "Nepodařilo se vypsat propojené soubory",
+      "declined": "Odmítnut výpis propojených souborů",
+      "stopped": "Zastaven výpis propojených souborů"
+    },
+    "arxivLookup": {
+      "running": "Vyhledává se {{id}} v arXiv",
+      "done": "Vyhledáno v arXiv: {{id}}",
+      "failed": "Nepodařilo se vyhledat {{id}}",
+      "declined": "Odmítnuto vyhledání {{id}}",
+      "stopped": "Zastaveno vyhledávání {{id}} v arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Načítá se BibTeX pro {{doi}}",
+      "done": "Načten BibTeX pro {{doi}}",
+      "failed": "Nepodařilo se načíst BibTeX pro {{doi}}",
+      "declined": "Odmítnuto načtení BibTeX pro {{doi}}",
+      "stopped": "Zastaveno načítání BibTeX pro {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Načítá se článek {{id}} z arXiv",
+      "done": "Načten článek {{id}} z arXiv",
+      "failed": "Nepodařilo se načíst článek {{id}} z arXiv",
+      "declined": "Odmítnuto načtení článku {{id}} z arXiv",
+      "stopped": "Zastaveno načítání článku {{id}} z arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Hledá se v Crossref: {{query}}",
+      "done": "Vyhledáno v Crossref: {{query}}",
+      "failed": "Nepodařilo se vyhledat v Crossref",
+      "declined": "Odmítnuto hledání v Crossref",
+      "stopped": "Zastaveno hledání v Crossref: {{query}}"
+    },
+    "listSkills": {
+      "running": "Vypisují se dovednosti",
+      "done": "Vypsány dovednosti",
+      "failed": "Nepodařilo se vypsat dovednosti",
+      "declined": "Odmítnut výpis dovedností",
+      "stopped": "Zastaven výpis dovedností"
+    },
+    "startRun": {
+      "running": "Spouští se běh {{name}}",
+      "done": "Spuštěn běh {{name}}",
+      "failed": "Nepodařilo se spustit běh {{name}}",
+      "declined": "Odmítnuto spuštění běhu {{name}}",
+      "stopped": "Zastaveno spouštění běhu {{name}}"
+    },
+    "waitRuns": {
+      "running": "Čeká se na běhy",
+      "done": "Dokončeno čekání na běhy",
+      "failed": "Nepodařilo se počkat na běhy",
+      "declined": "Odmítnuto čekání na běhy",
+      "stopped": "Zastaveno čekání na běhy"
+    },
+    "runStatus": {
+      "running": "Kontroluje se běh {{id}}",
+      "done": "Zkontrolován běh {{id}}",
+      "failed": "Nepodařilo se zkontrolovat běh {{id}}",
+      "declined": "Odmítnuta kontrola běhu {{id}}",
+      "stopped": "Zastavena kontrola běhu {{id}}"
+    },
+    "readRunLog": {
+      "running": "Čte se protokol běhu {{id}}",
+      "done": "Přečten protokol běhu {{id}}",
+      "failed": "Nepodařilo se přečíst protokol běhu {{id}}",
+      "declined": "Odmítnuto čtení protokolu běhu {{id}}",
+      "stopped": "Zastaveno čtení protokolu běhu {{id}}"
+    },
+    "cancelRun": {
+      "running": "Zastavuje se běh {{id}}",
+      "done": "Zastaven běh {{id}}",
+      "failed": "Nepodařilo se zastavit běh {{id}}",
+      "declined": "Odmítnuto zastavení běhu {{id}}",
+      "stopped": "Přerušeno zastavování běhu {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Přidává se do záznamu výsledků",
+      "done": "Přidáno do záznamu výsledků",
+      "failed": "Nepodařilo se přidat do záznamu výsledků",
+      "declined": "Odmítnuto přidání do záznamu výsledků",
+      "stopped": "Zastaveno přidávání do záznamu výsledků"
+    },
+    "resultsTable": {
+      "running": "Sestavuje se tabulka výsledků",
+      "done": "Sestavena tabulka výsledků",
+      "failed": "Nepodařilo se sestavit tabulku výsledků",
+      "declined": "Odmítnuto sestavení tabulky výsledků",
+      "stopped": "Zastaveno sestavování tabulky výsledků"
+    },
+    "readPaper": {
+      "running": "Čte se článek {{paper}}",
+      "done": "Přečten článek {{paper}}",
+      "failed": "Nepodařilo se přečíst článek",
+      "declined": "Odmítnuto čtení článku",
+      "stopped": "Zastaveno čtení článku"
+    },
+    "desktopStart": {
+      "running": "Spouští se ovládání počítače",
+      "done": "Spuštěno ovládání počítače",
+      "failed": "Nepodařilo se spustit ovládání počítače",
+      "declined": "Odmítnuto spuštění ovládání počítače",
+      "stopped": "Zastaveno spouštění ovládání počítače"
+    },
+    "desktopEnd": {
+      "running": "Ukončuje se ovládání počítače",
+      "done": "Ukončeno ovládání počítače",
+      "failed": "Nepodařilo se ukončit ovládání počítače",
+      "declined": "Odmítnuto ukončení ovládání počítače",
+      "stopped": "Zastaveno ukončování ovládání počítače"
+    },
+    "desktopListApps": {
+      "running": "Vypisují se aplikace",
+      "done": "Vypsány aplikace",
+      "failed": "Nepodařilo se vypsat aplikace",
+      "declined": "Odmítnut výpis aplikací",
+      "stopped": "Zastaven výpis aplikací"
+    },
+    "desktopListWindows": {
+      "running": "Vypisují se okna",
+      "done": "Vypsána okna",
+      "failed": "Nepodařilo se vypsat okna",
+      "declined": "Odmítnut výpis oken",
+      "stopped": "Zastaven výpis oken"
+    },
+    "browserReadPage": {
+      "running": "Čte se stránka v prohlížeči",
+      "done": "Přečtena stránka v prohlížeči",
+      "failed": "Nepodařilo se přečíst stránku v prohlížeči",
+      "declined": "Odmítnuto čtení stránky v prohlížeči",
+      "stopped": "Zastaveno čtení stránky v prohlížeči"
+    },
+    "browserPrepare": {
+      "running": "Připravuje se prohlížeč",
+      "done": "Připraven prohlížeč",
+      "failed": "Nepodařilo se připravit prohlížeč",
+      "declined": "Odmítnuta příprava prohlížeče",
+      "stopped": "Zastavena příprava prohlížeče"
+    },
+    "desktopReadWindow": {
+      "running": "Čte se okno {{app}}",
+      "done": "Přečteno okno {{app}}",
+      "failed": "Nepodařilo se přečíst okno {{app}}",
+      "declined": "Odmítnuto čtení okna {{app}}",
+      "stopped": "Zastaveno čtení okna {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Otevírá se aplikace {{app}}",
+      "done": "Otevřena aplikace {{app}}",
+      "failed": "Nepodařilo se otevřít aplikaci {{app}}",
+      "declined": "Odmítnuto otevření aplikace {{app}}",
+      "stopped": "Zastaveno otevírání aplikace {{app}}"
+    },
+    "desktopClick": {
+      "running": "Kliká se v aplikaci {{app}}",
+      "done": "Kliknuto v aplikaci {{app}}",
+      "failed": "Nepodařilo se kliknout v aplikaci {{app}}",
+      "declined": "Odmítnuto kliknutí v aplikaci {{app}}",
+      "stopped": "Zastaveno klikání v aplikaci {{app}}"
+    },
+    "desktopType": {
+      "running": "Zadává se text v aplikaci {{app}}",
+      "done": "Zadán text v aplikaci {{app}}",
+      "failed": "Nepodařilo se zadat text v aplikaci {{app}}",
+      "declined": "Odmítnuto zadání textu v aplikaci {{app}}",
+      "stopped": "Zastaveno zadávání textu v aplikaci {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Odesílají se stisky kláves do aplikace {{app}}",
+      "done": "Odeslány stisky kláves do aplikace {{app}}",
+      "failed": "Nepodařilo se odeslat stisky kláves do aplikace {{app}}",
+      "declined": "Odmítnuto odeslání stisků kláves do aplikace {{app}}",
+      "stopped": "Zastaveno odesílání stisků kláves do aplikace {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Posouvá se obsah v aplikaci {{app}}",
+      "done": "Posunut obsah v aplikaci {{app}}",
+      "failed": "Nepodařilo se posunout obsah v aplikaci {{app}}",
+      "declined": "Odmítnuto posunutí obsahu v aplikaci {{app}}",
+      "stopped": "Zastaveno posouvání obsahu v aplikaci {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Nastavuje se hodnota v aplikaci {{app}}",
+      "done": "Nastavena hodnota v aplikaci {{app}}",
+      "failed": "Nepodařilo se nastavit hodnotu v aplikaci {{app}}",
+      "declined": "Odmítnuto nastavení hodnoty v aplikaci {{app}}",
+      "stopped": "Zastaveno nastavování hodnoty v aplikaci {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Provádějí se kroky v aplikaci {{app}}",
+      "done": "Provedeny kroky v aplikaci {{app}}",
+      "failed": "Nepodařilo se provést kroky v aplikaci {{app}}",
+      "declined": "Odmítnuto provedení kroků v aplikaci {{app}}",
+      "stopped": "Zastaveno provádění kroků v aplikaci {{app}}"
+    },
+    "desktopScript": {
+      "running": "Běží skript v aplikaci {{app}}",
+      "done": "Spuštěn skript v aplikaci {{app}}",
+      "failed": "Nepodařilo se spustit skript v aplikaci {{app}}",
+      "declined": "Odmítnuto spuštění skriptu v aplikaci {{app}}",
+      "stopped": "Zastaven skript v aplikaci {{app}}"
+    },
+    "browserClick": {
+      "running": "Kliká se na webu {{site}}",
+      "done": "Kliknuto na webu {{site}}",
+      "failed": "Nepodařilo se kliknout na webu {{site}}",
+      "declined": "Odmítnuto kliknutí na webu {{site}}",
+      "stopped": "Zastaveno klikání na webu {{site}}"
+    },
+    "browserType": {
+      "running": "Zadává se text na webu {{site}}",
+      "done": "Zadán text na webu {{site}}",
+      "failed": "Nepodařilo se zadat text na webu {{site}}",
+      "declined": "Odmítnuto zadání textu na webu {{site}}",
+      "stopped": "Zastaveno zadávání textu na webu {{site}}"
+    },
+    "browserSelect": {
+      "running": "Vybírá se možnost na webu {{site}}",
+      "done": "Vybrána možnost na webu {{site}}",
+      "failed": "Nepodařilo se vybrat možnost na webu {{site}}",
+      "declined": "Odmítnut výběr možnosti na webu {{site}}",
+      "stopped": "Zastaven výběr možnosti na webu {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Čte se soubor",
+      "done": "Přečten soubor",
+      "failed": "Nepodařilo se přečíst soubor",
+      "declined": "Odmítnuto čtení souboru",
+      "stopped": "Zastaveno čtení souboru"
+    },
+    "listFolder": {
+      "running": "Vypisuje se obsah složky",
+      "done": "Vypsán obsah složky",
+      "failed": "Nepodařilo se vypsat obsah složky",
+      "declined": "Odmítnut výpis obsahu složky",
+      "stopped": "Zastaven výpis obsahu složky"
+    },
+    "searchProject": {
+      "running": "Prohledává se projekt",
+      "done": "Prohledán projekt",
+      "failed": "Nepodařilo se prohledat projekt",
+      "declined": "Odmítnuto prohledání projektu",
+      "stopped": "Zastaveno prohledávání projektu"
+    },
+    "showLocation": {
+      "running": "Zobrazuje se místo v souboru",
+      "done": "Zobrazeno místo v souboru",
+      "failed": "Nepodařilo se zobrazit místo v souboru",
+      "declined": "Odmítnuto zobrazení místa v souboru",
+      "stopped": "Zastaveno zobrazování místa v souboru"
+    },
+    "changeFile": {
+      "running": "Mění se soubor",
+      "done": "Změněn soubor",
+      "failed": "Nepodařilo se změnit soubor",
+      "declined": "Odmítnuta změna souboru",
+      "stopped": "Zastavena změna souboru"
+    },
+    "createFile": {
+      "running": "Vytváří se soubor",
+      "done": "Vytvořen soubor",
+      "failed": "Nepodařilo se vytvořit soubor",
+      "declined": "Odmítnuto vytvoření souboru",
+      "stopped": "Zastaveno vytváření souboru"
+    },
+    "renameFile": {
+      "running": "Přejmenovává se soubor",
+      "done": "Přejmenován soubor",
+      "failed": "Nepodařilo se přejmenovat soubor",
+      "declined": "Odmítnuto přejmenování souboru",
+      "stopped": "Zastaveno přejmenování souboru"
+    },
+    "moveFile": {
+      "running": "Přesouvá se soubor",
+      "done": "Přesunut soubor",
+      "failed": "Nepodařilo se přesunout soubor",
+      "declined": "Odmítnut přesun souboru",
+      "stopped": "Zastaven přesun souboru"
+    },
+    "deleteFile": {
+      "running": "Maže se soubor",
+      "done": "Smazán soubor",
+      "failed": "Nepodařilo se smazat soubor",
+      "declined": "Odmítnuto smazání souboru",
+      "stopped": "Zastaveno mazání souboru"
+    },
+    "setMainDoc": {
+      "running": "Nastavuje se hlavní dokument",
+      "done": "Nastaven hlavní dokument",
+      "failed": "Nepodařilo se nastavit hlavní dokument",
+      "declined": "Odmítnuto nastavení hlavního dokumentu",
+      "stopped": "Zastaveno nastavování hlavního dokumentu"
+    },
+    "compile": {
+      "running": "Kompiluje se dokument",
+      "done": "Zkompilován dokument",
+      "failed": "Nepodařilo se zkompilovat dokument",
+      "declined": "Odmítnuta kompilace dokumentu",
+      "stopped": "Zastavena kompilace dokumentu",
+      "skipped": "Přeskočena kompilace dokumentu"
+    },
+    "verifyPdfPages": {
+      "running": "Kontrolují se stránky PDF",
+      "done": "Zkontrolovány stránky PDF",
+      "failed": "Nepodařilo se zkontrolovat stránky PDF",
+      "declined": "Odmítnuta kontrola stránek PDF",
+      "stopped": "Zastavena kontrola stránek PDF"
+    },
+    "command": {
+      "running": "Běží příkaz",
+      "done": "Spuštěn příkaz",
+      "failed": "Příkaz selhal",
+      "declined": "Odmítnuto spuštění příkazu",
+      "stopped": "Zastaven příkaz"
+    },
+    "startAgent": {
+      "running": "Spouští se agent",
+      "done": "Spuštěn agent",
+      "failed": "Nepodařilo se spustit agenta",
+      "declined": "Odmítnuto spuštění agenta",
+      "stopped": "Zastaveno spouštění agenta"
+    },
+    "sendMessage": {
+      "running": "Odesílá se zpráva agentovi",
+      "done": "Odeslána zpráva agentovi",
+      "failed": "Nepodařilo se poslat zprávu agentovi",
+      "declined": "Odmítnuto odeslání zprávy agentovi",
+      "stopped": "Zastaveno odesílání zprávy agentovi"
+    },
+    "followupTask": {
+      "running": "Zadává se další úloha agentovi",
+      "done": "Zadána další úloha agentovi",
+      "failed": "Nepodařilo se zadat další úlohu agentovi",
+      "declined": "Odmítnuto zadání další úlohy agentovi",
+      "stopped": "Zastaveno zadávání další úlohy agentovi"
+    },
+    "waitAgent": {
+      "running": "Čeká se na agenta",
+      "done": "Dokončeno čekání na agenta",
+      "failed": "Nepodařilo se počkat na agenta",
+      "declined": "Odmítnuto čekání na agenta",
+      "stopped": "Zastaveno čekání na agenta"
+    },
+    "interruptAgent": {
+      "running": "Zastavuje se agent",
+      "done": "Zastaven agent",
+      "failed": "Nepodařilo se zastavit agenta",
+      "declined": "Odmítnuto zastavení agenta",
+      "stopped": "Přerušeno zastavování agenta"
+    },
+    "closeAgent": {
+      "running": "Zavírá se agent",
+      "done": "Zavřen agent",
+      "failed": "Nepodařilo se zavřít agenta",
+      "declined": "Odmítnuto zavření agenta",
+      "stopped": "Zastaveno zavírání agenta"
+    },
+    "insertFigure": {
+      "running": "Vkládá se obrázek",
+      "done": "Vložen obrázek",
+      "failed": "Nepodařilo se vložit obrázek",
+      "declined": "Odmítnuto vložení obrázku",
+      "stopped": "Zastaveno vkládání obrázku"
+    },
+    "loadImage": {
+      "running": "Prohlíží se obrázek",
+      "done": "Prohlédnut obrázek",
+      "failed": "Nepodařilo se prohlédnout obrázek",
+      "declined": "Odmítnuto prohlédnutí obrázku",
+      "stopped": "Zastaveno prohlížení obrázku"
+    },
+    "literatureSearch": {
+      "running": "Hledají se články",
+      "done": "Vyhledány články",
+      "failed": "Nepodařilo se vyhledat články",
+      "declined": "Odmítnuto hledání článků",
+      "stopped": "Zastaveno hledání článků"
+    },
+    "alphaxivSearch": {
+      "running": "Hledá se v alphaXiv",
+      "done": "Vyhledáno v alphaXiv",
+      "failed": "Nepodařilo se vyhledat v alphaXiv",
+      "declined": "Odmítnuto hledání v alphaXiv",
+      "stopped": "Zastaveno hledání v alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Kontroluje se citace",
+      "done": "Zkontrolována citace",
+      "failed": "Nepodařilo se zkontrolovat citaci",
+      "declined": "Odmítnuta kontrola citace",
+      "stopped": "Zastavena kontrola citace"
+    },
+    "projectLibrarySearch": {
+      "running": "Hledá se ve zdrojích",
+      "done": "Vyhledáno ve zdrojích",
+      "failed": "Nepodařilo se vyhledat ve zdrojích",
+      "declined": "Odmítnuto hledání ve zdrojích",
+      "stopped": "Zastaveno hledání ve zdrojích"
+    },
+    "researchTaskCreate": {
+      "running": "Vytváří se úloha",
+      "done": "Vytvořena úloha",
+      "failed": "Nepodařilo se vytvořit úlohu",
+      "declined": "Odmítnuto vytvoření úlohy",
+      "stopped": "Zastaveno vytváření úlohy"
+    },
+    "researchTaskStatus": {
+      "running": "Kontroluje se úloha",
+      "done": "Zkontrolována úloha",
+      "failed": "Nepodařilo se zkontrolovat úlohu",
+      "declined": "Odmítnuta kontrola úlohy",
+      "stopped": "Zastavena kontrola úlohy"
+    },
+    "openOverleafLive": {
+      "running": "Otevírá se projekt pro živé úpravy",
+      "done": "Otevřen projekt pro živé úpravy",
+      "failed": "Nepodařilo se otevřít projekt",
+      "declined": "Odmítnuto otevření projektu",
+      "stopped": "Zastaveno otevírání projektu pro živé úpravy"
+    },
+    "desktopApps": {
+      "running": "Používají se aplikace v počítači",
+      "done": "Použity aplikace v počítači",
+      "failed": "Nepodařilo se použít aplikace v počítači",
+      "declined": "Odmítnuto použití aplikací v počítači",
+      "stopped": "Zastaveno používání aplikací v počítači"
+    },
+    "loadSkill": {
+      "running": "Načítá se dovednost",
+      "done": "Načtena dovednost",
+      "failed": "Nepodařilo se načíst dovednost",
+      "declined": "Odmítnuto načtení dovednosti",
+      "stopped": "Zastaveno načítání dovednosti"
+    },
+    "generic": {
+      "running": "Používá se nástroj",
+      "done": "Použit nástroj",
+      "failed": "Nepodařilo se použít nástroj",
+      "declined": "Odmítnuto použití nástroje",
+      "stopped": "Zastaveno používání nástroje"
+    },
+    "searchNotes": {
+      "running": "Hledá se v poznámkách",
+      "done": "Vyhledáno v poznámkách",
+      "failed": "Nepodařilo se vyhledat v poznámkách",
+      "declined": "Odmítnuto hledání v poznámkách",
+      "stopped": "Zastaveno hledání v poznámkách"
+    },
+    "listKnowledgeNotes": {
+      "running": "Vypisují se poznámky",
+      "done": "Vypsány poznámky",
+      "failed": "Nepodařilo se vypsat poznámky",
+      "declined": "Odmítnut výpis poznámek",
+      "stopped": "Zastaven výpis poznámek"
+    },
+    "readNoteById": {
+      "running": "Čte se poznámka",
+      "done": "Přečtena poznámka",
+      "failed": "Nepodařilo se přečíst poznámku",
+      "declined": "Odmítnuto čtení poznámky",
+      "stopped": "Zastaveno čtení poznámky"
+    },
+    "createNote": {
+      "running": "Vytváří se poznámka",
+      "done": "Vytvořena poznámka",
+      "failed": "Nepodařilo se vytvořit poznámku",
+      "declined": "Odmítnuto vytvoření poznámky",
+      "stopped": "Zastaveno vytváření poznámky"
+    },
+    "searchRelatedProject": {
+      "running": "Prohledává se propojený projekt",
+      "done": "Prohledán propojený projekt",
+      "failed": "Nepodařilo se prohledat propojený projekt",
+      "declined": "Odmítnuto prohledání propojeného projektu",
+      "stopped": "Zastaveno prohledávání propojeného projektu"
+    },
+    "webSearch": {
+      "running": "Hledá se na webu",
+      "done": "Vyhledáno na webu",
+      "failed": "Nepodařilo se vyhledat na webu",
+      "declined": "Odmítnuto hledání na webu",
+      "stopped": "Zastaveno hledání na webu"
+    },
+    "webFetch": {
+      "running": "Otevírá se stránka",
+      "done": "Otevřena stránka",
+      "failed": "Nepodařilo se otevřít stránku",
+      "declined": "Odmítnuto otevření stránky",
+      "stopped": "Zastaveno otevírání stránky"
+    },
+    "arxivLookup": {
+      "running": "Vyhledává se článek v arXiv",
+      "done": "Vyhledán článek v arXiv",
+      "failed": "Nepodařilo se vyhledat článek",
+      "declined": "Odmítnuto vyhledání článku",
+      "stopped": "Zastaveno vyhledávání článku v arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Načítá se BibTeX",
+      "done": "Načten BibTeX",
+      "failed": "Nepodařilo se načíst BibTeX",
+      "declined": "Odmítnuto načtení BibTeX",
+      "stopped": "Zastaveno načítání BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Načítá se článek z arXiv",
+      "done": "Načten článek z arXiv",
+      "failed": "Nepodařilo se načíst článek z arXiv",
+      "declined": "Odmítnuto načtení článku z arXiv",
+      "stopped": "Zastaveno načítání článku z arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Hledá se v Crossref",
+      "done": "Vyhledáno v Crossref",
+      "failed": "Nepodařilo se vyhledat v Crossref",
+      "declined": "Odmítnuto hledání v Crossref",
+      "stopped": "Zastaveno hledání v Crossref"
+    },
+    "startRun": {
+      "running": "Spouští se běh",
+      "done": "Spuštěn běh",
+      "failed": "Nepodařilo se spustit běh",
+      "declined": "Odmítnuto spuštění běhu",
+      "stopped": "Zastaveno spouštění běhu"
+    },
+    "runStatus": {
+      "running": "Kontroluje se běh",
+      "done": "Zkontrolován běh",
+      "failed": "Nepodařilo se zkontrolovat běh",
+      "declined": "Odmítnuta kontrola běhu",
+      "stopped": "Zastavena kontrola běhu"
+    },
+    "readRunLog": {
+      "running": "Čte se protokol běhu",
+      "done": "Přečten protokol běhu",
+      "failed": "Nepodařilo se přečíst protokol běhu",
+      "declined": "Odmítnuto čtení protokolu běhu",
+      "stopped": "Zastaveno čtení protokolu běhu"
+    },
+    "cancelRun": {
+      "running": "Zastavuje se běh",
+      "done": "Zastaven běh",
+      "failed": "Nepodařilo se zastavit běh",
+      "declined": "Odmítnuto zastavení běhu",
+      "stopped": "Přerušeno zastavování běhu"
+    },
+    "readPaper": {
+      "running": "Čte se článek",
+      "done": "Přečten článek",
+      "failed": "Nepodařilo se přečíst článek",
+      "declined": "Odmítnuto čtení článku",
+      "stopped": "Zastaveno čtení článku"
+    },
+    "desktopReadWindow": {
+      "running": "Čte se okno",
+      "done": "Přečteno okno",
+      "failed": "Nepodařilo se přečíst okno",
+      "declined": "Odmítnuto čtení okna",
+      "stopped": "Zastaveno čtení okna"
+    },
+    "desktopOpenApp": {
+      "running": "Otevírá se aplikace",
+      "done": "Otevřena aplikace",
+      "failed": "Nepodařilo se otevřít aplikaci",
+      "declined": "Odmítnuto otevření aplikace",
+      "stopped": "Zastaveno otevírání aplikace"
+    },
+    "desktopClick": {
+      "running": "Kliká se v aplikaci",
+      "done": "Kliknuto v aplikaci",
+      "failed": "Nepodařilo se kliknout v aplikaci",
+      "declined": "Odmítnuto kliknutí v aplikaci",
+      "stopped": "Zastaveno klikání v aplikaci"
+    },
+    "desktopType": {
+      "running": "Zadává se text v aplikaci",
+      "done": "Zadán text v aplikaci",
+      "failed": "Nepodařilo se zadat text v aplikaci",
+      "declined": "Odmítnuto zadání textu v aplikaci",
+      "stopped": "Zastaveno zadávání textu v aplikaci"
+    },
+    "desktopKeys": {
+      "running": "Odesílají se stisky kláves do aplikace",
+      "done": "Odeslány stisky kláves do aplikace",
+      "failed": "Nepodařilo se odeslat stisky kláves do aplikace",
+      "declined": "Odmítnuto odeslání stisků kláves do aplikace",
+      "stopped": "Zastaveno odesílání stisků kláves do aplikace"
+    },
+    "desktopScroll": {
+      "running": "Posouvá se obsah v aplikaci",
+      "done": "Posunut obsah v aplikaci",
+      "failed": "Nepodařilo se posunout obsah v aplikaci",
+      "declined": "Odmítnuto posunutí obsahu v aplikaci",
+      "stopped": "Zastaveno posouvání obsahu v aplikaci"
+    },
+    "desktopSetValue": {
+      "running": "Nastavuje se hodnota v aplikaci",
+      "done": "Nastavena hodnota v aplikaci",
+      "failed": "Nepodařilo se nastavit hodnotu v aplikaci",
+      "declined": "Odmítnuto nastavení hodnoty v aplikaci",
+      "stopped": "Zastaveno nastavování hodnoty v aplikaci"
+    },
+    "desktopSteps": {
+      "running": "Provádějí se kroky v aplikaci",
+      "done": "Provedeny kroky v aplikaci",
+      "failed": "Nepodařilo se provést kroky v aplikaci",
+      "declined": "Odmítnuto provedení kroků v aplikaci",
+      "stopped": "Zastaveno provádění kroků v aplikaci"
+    },
+    "desktopScript": {
+      "running": "Běží skript v aplikaci",
+      "done": "Spuštěn skript v aplikaci",
+      "failed": "Nepodařilo se spustit skript v aplikaci",
+      "declined": "Odmítnuto spuštění skriptu v aplikaci",
+      "stopped": "Zastaven skript v aplikaci"
+    },
+    "browserClick": {
+      "running": "Kliká se na stránce",
+      "done": "Kliknuto na stránce",
+      "failed": "Nepodařilo se kliknout na stránce",
+      "declined": "Odmítnuto kliknutí na stránce",
+      "stopped": "Zastaveno klikání na stránce"
+    },
+    "browserType": {
+      "running": "Zadává se text na stránce",
+      "done": "Zadán text na stránce",
+      "failed": "Nepodařilo se zadat text na stránce",
+      "declined": "Odmítnuto zadání textu na stránce",
+      "stopped": "Zastaveno zadávání textu na stránce"
+    },
+    "browserSelect": {
+      "running": "Vybírá se možnost na stránce",
+      "done": "Vybrána možnost na stránce",
+      "failed": "Nepodařilo se vybrat možnost na stránce",
+      "declined": "Odmítnut výběr možnosti na stránce",
+      "stopped": "Zastaven výběr možnosti na stránce"
+    }
+  },
+  "group": {
+    "read_one": "přečten {{count}} soubor",
+    "read_few": "přečteny {{count}} soubory",
+    "read_many": "přečteno {{count}} souboru",
+    "read_other": "přečteno {{count}} souborů",
+    "changed_one": "změněn {{count}} soubor",
+    "changed_few": "změněny {{count}} soubory",
+    "changed_many": "změněno {{count}} souboru",
+    "changed_other": "změněno {{count}} souborů",
+    "ran_one": "spuštěn {{count}} příkaz",
+    "ran_few": "spuštěny {{count}} příkazy",
+    "ran_many": "spuštěno {{count}} příkazu",
+    "ran_other": "spuštěno {{count}} příkazů",
+    "searched_one": "provedeno {{count}} hledání",
+    "searched_few": "provedena {{count}} hledání",
+    "searched_many": "provedeno {{count}} hledání",
+    "searched_other": "provedeno {{count}} hledání",
+    "listed": "vypsány soubory",
+    "web_one": "provedeno {{count}} hledání na webu",
+    "web_few": "provedena {{count}} hledání na webu",
+    "web_many": "provedeno {{count}} hledání na webu",
+    "web_other": "provedeno {{count}} hledání na webu",
+    "opened_one": "otevřena {{count}} stránka",
+    "opened_few": "otevřeny {{count}} stránky",
+    "opened_many": "otevřeno {{count}} stránky",
+    "opened_other": "otevřeno {{count}} stránek",
+    "tools_one": "použit {{count}} nástroj",
+    "tools_few": "použity {{count}} nástroje",
+    "tools_many": "použito {{count}} nástroje",
+    "tools_other": "použito {{count}} nástrojů",
+    "integration": "použita integrace {{server}}",
+    "integrations": "použity integrace {{servers}}",
+    "apps": "použito {{apps}}",
+    "other_one": "provedena {{count}} další akce",
+    "other_few": "provedeny {{count}} další akce",
+    "other_many": "provedeno {{count}} další akce",
+    "other_other": "provedeno {{count}} dalších akcí",
+    "thought": "Uvažování",
+    "thoughts": "Uvažování (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Žádost o schválení vyřízena",
+    "outcome": {
+      "approved": "Schváleno",
+      "approvedProject": "Schváleno pro tento projekt",
+      "approvedAlways": "Vždy povoleno",
+      "declined": "Odmítnuto",
+      "declinedAlways": "Vždy odmítnuto",
+      "dismissed": "Zrušeno"
+    }
+  },
+  "body": {
+    "noOutput": "Žádný výstup.",
+    "outputCut": "Výstup byl zkrácen",
+    "lines": "Řádky {{start}} až {{end}}",
+    "fileContents": "Obsah souboru",
+    "matches_one": "{{count}} shoda",
+    "matches_few": "{{count}} shody",
+    "matches_many": "{{count}} shody",
+    "matches_other": "{{count}} shod"
+  },
+  "compaction": {
+    "running": "Shrnuje se dřívější kontext",
+    "done": "Dřívější kontext byl shrnut",
+    "failed": "Dřívější kontext se nepodařilo shrnout"
+  },
+  "summary": {
+    "exitCode": "kód ukončení {{code}}",
+    "timedOut": "vypršel čas",
+    "stopped": "zastaveno",
+    "declined": "odmítnuto",
+    "line": "Řádek {{line}}",
+    "folder": "Složka"
+  },
+  "subject": {
+    "more": "{{path}} a další ({{count}})"
+  }
+}

@@ -277,7 +277,10 @@
     "noteAsMarkdown": "Edytujesz tę notatkę jako Markdown.",
     "openInNotes": "Otwórz w Notatkach",
     "moveIntoProject": "Przenieś do projektu",
-    "copyToMyNotes": "Skopiuj do moich notatek"
+    "copyToMyNotes": "Skopiuj do moich notatek",
+    "splitRight": "Podziel w prawo",
+    "splitDown": "Podziel w dół",
+    "resizeGroups": "Zmień rozmiar grup edytora"
   },
   "projectInfo": {
     "trigger": "Informacje o projekcie",
@@ -479,7 +482,9 @@
     "fontPackSealed": "{{family}} jest w bezpłatnym pakiecie czcionek {{pack}}, ale pakiety czcionek nie działają tutaj, ponieważ ten projekt używa wyłącznie krojów projektu. Dodaj plik kroju do folderu fonts projektu.",
     "fontPackAction": "Pobierz i skompiluj",
     "fontPackDownloading": "Pobieranie…",
-    "fontPackFailed": "Nie udało się pobrać pakietu czcionek. Sprawdź połączenie i spróbuj ponownie."
+    "fontPackFailed": "Nie udało się pobrać pakietu czcionek. Sprawdź połączenie i spróbuj ponownie.",
+    "compiledIn": "Skompilowano w {{seconds}} s bez ostrzeżeń i błędów.",
+    "compiledClean": "Skompilowano bez ostrzeżeń i błędów."
   },
   "diff": {
     "reloadFailed": "Nie udało się ponownie wczytać porównania. Zamknij tę kartę i otwórz ją jeszcze raz.",
@@ -489,13 +494,18 @@
     "workingHeading": "Katalog roboczy ↔ poczekalnia",
     "previousChange": "Poprzednia zmiana",
     "nextChange": "Następna zmiana",
+    "previous": "Poprzednia",
     "splitView": "Widok dzielony",
     "unifiedView": "Widok jednolity",
     "loading": "Wczytywanie porównania…",
     "previewTooLarge": "Plik jest za duży, aby wyświetlić podgląd porównania.",
     "diskHeading": "Na dysku ↔ Twoje zmiany",
     "sharedReadOnly": "W udostępnionym projekcie to porównanie jest tylko do odczytu. Edytuj plik w edytorze.",
-    "viewerReadOnly": "Możesz przeglądać ten udostępniony projekt, ale nie możesz go edytować."
+    "viewerReadOnly": "Możesz przeglądać ten udostępniony projekt, ale nie możesz go edytować.",
+    "unchangedLines": "Niezmienione wiersze: {{lines}}",
+    "showUnchanged": "Pokaż niezmienione wiersze",
+    "hideUnchanged": "Ukryj niezmienione wiersze",
+    "layout": "Układ porównania"
   },
   "hotkeys": {
     "title": "Skróty klawiaturowe",
@@ -516,7 +526,8 @@
       "view": "Widok",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asystent"
     }
   },
   "citations": {
@@ -538,6 +549,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Opisz zmianę…  (Shift+Enter dodaje nowy wiersz)",
+    "promptPlaceholderShort": "Opisz zmianę…",
     "close": "Zamknij",
     "thinking": "Myślę…",
     "stop": "Zatrzymaj",
@@ -546,6 +558,9 @@
     "reject": "Odrzuć",
     "retry": "Ponów",
     "openInAgent": "Kontynuuj w asystencie AI z pełnym zestawem narzędzi projektu",
+    "openInChat": "Otwórz w czacie",
+    "resultLabel": "Proponowana zmiana",
+    "noChange": "Bez zmian. AI zwróciła ten sam tekst.",
     "generateFailed": "Nie udało się wygenerować zmiany. {{message}}",
     "dismiss": "Zamknij",
     "withdrawn": "Ktoś inny edytował ten tekst, więc tej sugestii nie można już zastosować.",

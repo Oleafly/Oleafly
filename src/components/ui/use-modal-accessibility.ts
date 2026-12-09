@@ -48,6 +48,7 @@ export function useModalAccessibility<T extends HTMLElement>(
     const frame = requestAnimationFrame(() => {
       const dialog = dialogRef.current;
       if (!dialog) return;
+      if (document.activeElement !== previouslyFocused && dialog.contains(document.activeElement)) return;
       const initial = dialog.matches("[data-modal-initial-focus]")
         ? dialog
         : dialog.querySelector<HTMLElement>("[data-modal-initial-focus]")

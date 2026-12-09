@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-
 import { useTranslation } from "react-i18next";
 import type { TurnRecord } from "@oleafly/ai-core";
+import { acpEvents, type AcpEvent } from "@/lib/acp";
 import { agentThreadRead } from "@/lib/agent-backend";
+import { projectAcpEvents } from "@/components/ai/acp/projection";
 import { MessageItem } from "@/components/ai/chat-parts";
-import type { RenderedMessage } from "@/components/ai/MessageList";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
 import { projectTurnRecords } from "@/components/ai/activity/turn-record-projection";
 import {
   Dialog,
@@ -20,25 +21,57 @@ type TranscriptState =
   | { status: "error" }
   | { status: "ready"; rows: RenderedMessage[] };
 
+export interface AcpTranscript {
+  readonly projectId: string;
+  readonly sessionId: string;
+}
+
+const ACP_PAGES = 20;
+const ACP_PAGE_SIZE = 300;
+
+async function threadRows(threadId: string): Promise<RenderedMessage[]> {
+  const turns = await agentThreadRead(threadId);
+  return projectTurnRecords(turns as unknown as TurnRecord[]);
+}
+
+async function acpRows({ projectId, sessionId }: AcpTranscript): Promise<RenderedMessage[]> {
+  const events: AcpEvent[] = [];
+  let after = 0;
+  for (let page = 0; page < ACP_PAGES; page += 1) {
+    const next = await acpEvents(projectId, sessionId, after, ACP_PAGE_SIZE);
+    events.push(...next.events);
+    const last = next.events.at(-1);
+    if (!next.hasMore || !last) break;
+    after = last.sequence;
+  }
+  return projectAcpEvents(events, false);
+}
+
 export function SessionTranscriptDialog({
-  threadId,
+  threadId = null,
+  acp = null,
   onClose,
 }: Readonly<{
-  threadId: string | null;
+  threadId?: string | null;
+  acp?: AcpTranscript | null;
   onClose: () => void;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const [state, setState] = useState<TranscriptState>({ status: "loading" });
+  const acpProject = acp?.projectId ?? null;
+  const acpSession = acp?.sessionId ?? null;
+  const scope = acpSession ?? threadId;
 
   useEffect(() => {
-    if (!threadId) return;
+    let load: Promise<RenderedMessage[]>;
+    if (acpProject && acpSession) load = acpRows({ projectId: acpProject, sessionId: acpSession });
+    else if (threadId) load = threadRows(threadId);
+    else return;
     let cancelled = false;
     setState({ status: "loading" });
-    agentThreadRead(threadId)
-      .then((turns) => {
-        if (!cancelled) {
-          setState({ status: "ready", rows: projectTurnRecords(turns as unknown as TurnRecord[]) });
-        }
+    load
+      .then((rows) => {
+        if (!cancelled) setState({ status: "ready", rows });
       })
       .catch(() => {
         if (!cancelled) setState({ status: "error" });
@@ -46,10 +79,10 @@ export function SessionTranscriptDialog({
     return () => {
       cancelled = true;
     };
-  }, [threadId]);
+  }, [acpProject, acpSession, threadId]);
 
   return (
-    <Dialog open={threadId !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog open={scope !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         data-testid="session-transcript-dialog"
         className="flex h-[min(85vh,800px)] max-w-3xl flex-col gap-0 overflow-hidden p-0"
@@ -75,7 +108,9 @@ export function SessionTranscriptDialog({
                   key={row.key}
                   msg={row.msg}
                   live={row.live}
-                  expansionScope={`${threadId}:transcript:${row.key}`}
+                  turn={row.turn}
+                  latest={row.isLatestAssistant}
+                  expansionScope={`${scope}:transcript:${row.key}`}
                 />
               ))}
             </div>

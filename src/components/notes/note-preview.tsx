@@ -393,7 +393,7 @@ export function NoteMarkdown({
   className?: string;
 }>) {
   const note = useMemo(() => ({ noteId, resolve: resolveAsset }), [noteId, resolveAsset]);
-  const content = renderMarkdownDocument(stripBlockIdMarkers(source), false, true, full ? FULL : TRIMMED);
+  const content = renderMarkdownDocument(stripBlockIdMarkers(source), true, full ? FULL : TRIMMED);
   return (
     <div className={cn("wysiwyg-content note-body", className)} style={noteColorStyle(color)}>
       <PreviewNoteContext.Provider value={note}>
@@ -417,7 +417,7 @@ export const NotePreview = memo(function NotePreview({
   className?: string;
 }>) {
   const note = useMemo(() => ({ noteId, resolve: resolveAsset, still: true }), [noteId, resolveAsset]);
-  const content = renderMarkdownDocument(stripBlockIdMarkers(source), false, true, TRIMMED);
+  const content = renderMarkdownDocument(stripBlockIdMarkers(source), true, TRIMMED);
   return (
     <div
       aria-hidden

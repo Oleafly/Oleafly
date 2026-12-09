@@ -1386,18 +1386,24 @@
   "assistant": {
     "label": "助理",
     "placeholder": "詢問這篇筆記的相關問題，或要求修改。輸入 / 查看動作",
-    "newChat": "新聊天",
     "conversation": "與助理的對話",
     "foldConversation": "收合對話",
     "showConversation": "顯示對話",
-    "cliAgents": "CLI 代理程式",
     "actionHint": "作用於這篇筆記",
     "agentCanEdit": "這個代理程式可以變更所連結專案中的檔案。",
     "allowWritesLabel": "允許代理程式變更檔案",
     "allowWritesAsk": "{{agent}} 沒有唯讀模式，因此可能會變更 {{project}} 中的檔案。Oleafly 無法替它加上唯讀模式。仍要傳送訊息嗎？",
     "allowWrites": "仍然傳送",
     "dontSend": "不要傳送",
-    "viewOnly": "你只能檢視這篇筆記，因此助理無法變更它。"
+    "viewOnly": "你只能檢視這篇筆記，因此助理無法變更它。",
+    "cliPlaceholder": "向 {{agent}} 詢問這篇筆記的相關問題，或要求修改。輸入 / 查看動作",
+    "connectProvider": "連接 AI 供應商",
+    "suggested_other": "已提出 {{count}} 項修改建議",
+    "reviewSuggestions": "審閱",
+    "suggestionsAccepted": "已接受",
+    "suggestionsRejected": "已拒絕",
+    "suggestionsSettled": "已接受 {{accepted}}/{{total}}",
+    "suggestionsUnplaced_other": "有 {{count}} 項建議無法定位。"
   },
   "saving": {
     "notSaved": "你最近的變更尚未儲存。",

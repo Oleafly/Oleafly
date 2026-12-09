@@ -23,6 +23,7 @@ export interface SlashItem {
   keywords?: string;
   insertText?: string;
   command?: string;
+  run?(): void;
 }
 
 export interface MentionItem {

@@ -379,6 +379,8 @@ export function installNotesAgentMock(options: MockOptions): NotesAgentMock {
       waiter?.(args.output as AgentToolOutput);
       return null;
     },
+    agent_tool_waiting: () => null,
+    agent_tool_started: () => null,
     agent_cancel: (args) => {
       cancel(String(args.requestId));
       return null;

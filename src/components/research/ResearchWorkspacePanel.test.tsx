@@ -126,6 +126,7 @@ function providerConfig(): AppConfig {
     ai_provider_models: { openai: [
       { id: "research-model", name: "Research model", enabled: true, source: "custom" },
       { id: "disabled-model", name: "Disabled model", enabled: false, source: "custom" },
+      { id: "picture-model", name: "Picture model", enabled: true, source: "fetched", metadata: { toolCall: false } },
     ] },
   } as unknown as AppConfig;
 }
@@ -166,8 +167,8 @@ describe("ResearchWorkspacePanel integration", () => {
     fireEvent.click(page().getByRole("button", { name: enResearchTools.tasks.panel.newTask }));
     openSelect(enResearchTools.tasks.composer.agentLabel);
     await waitFor(() => expect(page().getByRole("option", { name: /Research model/ })).toBeInTheDocument());
-    expect(page().getByRole("option", { name: /Restricted CLI/ })).toHaveAttribute("data-disabled");
-    expect(page().queryByRole("option", { name: /Missing CLI|Disabled model/ })).not.toBeInTheDocument();
+    expect(page().queryByRole("option", { name: /Restricted CLI|Missing CLI|Disabled model|Picture model/ })).not.toBeInTheDocument();
+    expect(page().getByText("Isolated tasks are unavailable")).toBeInTheDocument();
     fireEvent.click(page().getByRole("option", { name: /Research model/ }));
     choose(enResearchTools.tasks.composer.starterLabel, enResearchTools.tasks.starter.evidenceAudit.label);
     const user = userEvent.setup({ document });
@@ -262,21 +263,32 @@ describe("ResearchWorkspacePanel integration", () => {
     expect(within(page().getByRole("article")).getByText("Read only")).toBeInTheDocument();
   });
 
-  it("opens a CLI task's own session in the assistant", async () => {
+  it("shows a CLI task's own session read only, found by its Oleafly record", async () => {
     const draft: ResearchTaskDraft = {
       projectId: "paper", title: "Audit the cohort", prompt: "Audit", runtimeId: "acp",
       agentId: "ready-cli", modelId: "", skillIds: [], dependencyIds: [],
     };
     const cliTask = { ...task(draft), status: "completed" as const, nativeSessionId: "native-1", sessionId: "session-1" };
-    native.invoke.mockImplementation(async (command) => {
+    native.invoke.mockImplementation(async (command, args) => {
       if (command === "get_config") return {};
       if (command === "acp_catalog") return [];
       if (command === "research_task_list") return [cliTask];
       if (command === "research_task_events") return { events: [], nextSequence: null };
+      if (command === "research_task_session") return { projectId: "paper", sessionId: "record-1", agentId: "ready-cli" };
+      if (command === "acp_events") {
+        expect(args).toMatchObject({ projectId: "paper", sessionId: "record-1" });
+        return {
+          events: [{
+            sequence: 1, kind: "agent_message_chunk", turnId: "turn-1", sessionId: "record-1", projectId: "paper",
+            agentId: "ready-cli", modelId: null, taskId: cliTask.id, timestamp: 1,
+            data: { content: { type: "text", text: "The cohort sizes match." } },
+          }],
+          hasMore: false,
+        };
+      }
       return undefined;
     });
-    const { useAssistantRuntimeStore } = await import("@/store/assistant-runtime");
-    useAssistantRuntimeStore.setState({ runtime: "built-in" });
+    const { selectActiveAgentTab, useAgentTabs } = await import("@/components/ai/tabs/agent-tabs");
     useSettingsStore.setState({ assistantOpen: false });
     useFilesStore.setState({ projectId: "paper" });
     mount();
@@ -285,10 +297,10 @@ describe("ResearchWorkspacePanel integration", () => {
     fireEvent.click(await within(list).findByText("Audit the cohort"));
     fireEvent.click(await page().findByRole("button", { name: enResearchTools.tasks.detail.openSession }));
 
-    expect(useAssistantRuntimeStore.getState().runtime).toBe("acp");
-    expect(useSettingsStore.getState().assistantOpen).toBe(true);
-    expect(useResearchTasksStore.getState().detailOpen).toBe(false);
-    await waitFor(() => expect(page().queryByRole("dialog")).toBeNull());
+    expect(await page().findByText("The cohort sizes match.", {}, { timeout: 5_000 })).toBeInTheDocument();
+    expect(native.invoke).toHaveBeenCalledWith("research_task_session", { taskId: cliTask.id });
+    expect(selectActiveAgentTab("paper")(useAgentTabs.getState())?.conversation ?? null).toBeNull();
+    expect(useSettingsStore.getState().assistantOpen).toBe(false);
   });
 
   it("goes back to the Tasks tab when a task is opened for review from the Files rail", async () => {

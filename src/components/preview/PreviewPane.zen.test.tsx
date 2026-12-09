@@ -87,7 +87,6 @@ vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
 }));
 
 import { PreviewPane } from "./PreviewPane";
-import { sessionZoomByProject } from "./preview-zoom";
 
 const PROJECT = "toolbar-fixture";
 
@@ -155,7 +154,7 @@ beforeEach(() => {
   viewerStub.loadStatus = "ready";
   viewerStub.outlineItems = [];
   viewerStub.pages = 3;
-  sessionZoomByProject.clear();
+  localStorage.clear();
   useTourStore.setState({ activeTourId: null });
   usePdfViewStore.setState({ page: 1 });
   useZenStore.getState().end();
@@ -193,7 +192,7 @@ describe("PreviewPane in Zen mode", () => {
     expect(screen.queryByTestId("mock-log-pane")).not.toBeInTheDocument();
 
     act(() => useZenStore.getState().setLogsOpen(true));
-    expect(screen.getByTestId("mock-log-pane")).toBeInTheDocument();
+    expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
     expect(screen.queryByTestId("mock-pdf-viewer")).not.toBeInTheDocument();
 
     act(() => useZenStore.getState().setLogsOpen(false));

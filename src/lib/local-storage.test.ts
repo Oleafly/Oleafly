@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { readJson, readString, removeKey, writeJson, writeString } from "./local-storage";
+import { moveKey, readJson, readString, removeKey, writeJson, writeString } from "./local-storage";
 
 const KEY = "oleafly.test.local-storage";
 
@@ -72,6 +72,18 @@ describe("string helpers", () => {
     withLocalStorage({ value: undefined, writable: true }, () => {
       expect(writeString(KEY, "x")).toBe(false);
     });
+  });
+
+  it("moves a value to another key, and leaves both alone when there is nothing to move", () => {
+    const target = `${KEY}.moved`;
+    writeString(KEY, "plan");
+    moveKey(KEY, target);
+    expect(readString(KEY)).toBeNull();
+    expect(readString(target)).toBe("plan");
+    writeString(target, "kept");
+    moveKey(KEY, target);
+    expect(readString(target)).toBe("kept");
+    removeKey(target);
   });
 
   it("survives a localStorage getter that throws", () => {

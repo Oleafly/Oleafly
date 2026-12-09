@@ -40,6 +40,14 @@ describe("ComposerHighlight", () => {
     expect(skill.className).toContain("dark:text-blue-300");
   });
 
+  it("draws tokens as pills whose padding takes no room, so the layer stays aligned with the text", () => {
+    render(<ComposerHighlight text="/proof-review read @main.tex" skillIds={["proof-review"]} paths={PATHS} />);
+
+    for (const span of [...tokenSpans("skill"), ...tokenSpans("mention")]) {
+      expect(span).toHaveClass("rounded-md", "px-1.5", "-mx-1.5");
+    }
+  });
+
   it("tints every resolvable mention teal and leaves unknown paths plain", () => {
     render(
       <ComposerHighlight

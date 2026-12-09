@@ -129,14 +129,22 @@ export function riskRequiresConfirm(risk: ToolRisk): boolean {
   return risk === "write" || risk === "shell";
 }
 
+const NEVER_FOR_SESSION = new Set(["delete_file", "research_task_create", "create_note"]);
+
+export function allowsSessionApproval(tool: string): boolean {
+  return !NEVER_FOR_SESSION.has(tool);
+}
+
 export function decideToolApproval(input: {
   mode: ApprovalMode;
   toolCall: { name: string };
   risk: ToolRisk;
   projectRules?: Readonly<Record<string, ApprovalRuleDecision>>;
+  sessionAllowed?: boolean;
 }): ApprovalGateDecision {
   const rule = input.projectRules?.[input.toolCall.name];
   if (rule === "deny") return "deny-per-rules";
+  if (input.sessionAllowed && allowsSessionApproval(input.toolCall.name)) return "auto-approve";
   if (input.mode === "custom" && rule === "allow") return "auto-approve";
   if (input.mode === "full-access") return "auto-approve";
   if (input.mode === "ask-for-approval") {

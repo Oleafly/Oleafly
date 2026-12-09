@@ -6,10 +6,10 @@ import { useTranslation } from "react-i18next";
 import { MessageSquarePlus, Redo2, ScanSearch, SlidersHorizontal, Undo2 } from "lucide-react";
 import { isQuartoEngine } from "@/lib/notebook-engines";
 import type { EditorMode, MarkdownSplitLayout } from "@/lib/wysiwyg-mode";
-import { Divider, IconBtn, WysiwygModeSwitch } from "@/components/editor/EditorToolbar";
+import { IconBtn, WysiwygModeSwitch } from "@/components/editor/EditorToolbar";
 import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useWysiwygEditor } from "@/components/editor/wysiwyg/controller";
-import { ToolbarOverflow } from "@/components/ui/toolbar-overflow";
+import { ToolbarDivider, ToolbarOverflow } from "@/components/ui/toolbar-overflow";
 import { editorRedo, editorUndo, getEditorView } from "@/components/editor/cm/controller";
 import { editorSelectionRevision, editorSelectionTyped, subscribeEditorSelection } from "@/components/editor/cm/cursor-signal";
 import { useEditorHistory } from "@/components/editor/history-signal";
@@ -196,7 +196,7 @@ export function MarkdownToolbar({
         />
       ) : null}
       <div ref={groupRef} className={cn("flex min-w-0 grow items-center gap-0.5", showProjectInfo ? "basis-90" : "basis-82")}>
-        {onToggleWysiwyg && !wrapped ? <Divider /> : null}
+        {onToggleWysiwyg && !wrapped ? <ToolbarDivider /> : null}
         <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
           <Undo2 className="size-4" />
         </IconBtn>
@@ -204,7 +204,7 @@ export function MarkdownToolbar({
           <Redo2 className="size-4" />
         </IconBtn>
 
-        <Divider />
+        <ToolbarDivider />
 
         <fieldset disabled={readOnly} className="contents">
           <ToolbarOverflow controls={row} separated label={t(($) => $.editor.toolbar.moreOptions)} />

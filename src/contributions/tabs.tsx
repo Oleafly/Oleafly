@@ -32,7 +32,10 @@ const ReferencesPanel = lazy(() =>
   })), { warm: true });
 
 const ResearchWorkspacePanel = lazy(() =>
-  import("@/components/research/ResearchWorkspacePanel").then((module) => ({ default: module.ResearchWorkspacePanel })), { warm: researchTasksEnabled });
+  import("@/components/research/ResearchWorkspacePanel").then(async (module) => {
+    await loadNamespace("worklog");
+    return { default: module.ResearchWorkspacePanel };
+  }), { warm: researchTasksEnabled });
 
 const ProjectNotesPanel = lazy(() =>
   import("@/components/notes/ProjectNotesPanel").then(async (module) => {

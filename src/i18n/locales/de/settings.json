@@ -360,7 +360,19 @@
       "title": "Modelle",
       "unreachable": "Der Anbieter war nicht erreichbar.",
       "unreadableList": "Der Anbieter hat Modelle geliefert, die Oleafly nicht lesen konnte.",
-      "updated": "Aktualisiert {{time}}"
+      "updated": "Aktualisiert {{time}}",
+      "favorites": {
+        "title": "Favoriten, die Sie auf diesem Computer nicht nutzen können",
+        "description": "Der jeweilige Anbieter oder Agent ist hier nicht eingerichtet, daher blendet die Modellauswahl diese Favoriten aus. Wenn Sie Ihre Einstellungen abgleichen, wird ein hier entfernter Favorit auch auf Ihren anderen Computern entfernt.",
+        "removeAriaLabel": "{{model}} aus Favoriten entfernen",
+        "addAriaLabel": "{{model}} zu Favoriten hinzufügen",
+        "removeOrphanAriaLabel": "Modell {{model}} von {{provider}} aus Favoriten entfernen"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} von {{total}} aktiv, {{count}} Favorit",
+      "enabledAndFavoriteCount_other": "{{enabled}} von {{total}} aktiv, {{count}} Favoriten",
+      "filterLabel": "Modelle filtern",
+      "noMatch": "Keine Modelle passen zu diesem Filter.",
+      "showInPickers": "{{model}} in der Modellauswahl anzeigen"
     },
     "personas": {
       "addStarter": "Persona hinzufügen",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Nach dem Zurückgehen wieder vorwärts gehen.",
         "label": "Notizen: vorwärts"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Ein weiteres Terminal neben dem öffnen, in dem Sie tippen.",
+        "label": "Terminal nebeneinander teilen"
+      },
+      "splitTerminalStacked": {
+        "description": "Ein weiteres Terminal unter dem öffnen, in dem Sie tippen.",
+        "label": "Terminal untereinander teilen"
+      },
+      "toggleDiffPanel": {
+        "label": "Vergleich ein- oder ausblenden",
+        "description": "Die Änderungen des aktuellen Chats im Reiter „Vergleich“ anzeigen oder den Reiter schließen, wenn er angezeigt wird."
+      },
+      "assistantModelPicker": {
+        "label": "Modellauswahl öffnen",
+        "description": "Die Modellauswahl öffnen, wenn das Nachrichtenfeld des Assistenten den Fokus hat."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Aufnahme",
       "resetAriaLabel": "{{action}} zurücksetzen",
       "recorded": "{{action}}: jetzt {{shortcut}}",
-      "resetDone": "{{action}}: zurückgesetzt auf {{shortcut}}"
+      "resetDone": "{{action}}: zurückgesetzt auf {{shortcut}}",
+      "unbound": "Nicht festgelegt"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly startet bei der Anmeldung im Hintergrund. Wenn Sie das Fenster schließen, bleibt Oleafly in der Menüleiste, sodass das Kürzel immer funktioniert. Beenden Sie es über das Symbol in der Menüleiste.",
         "description": "Oleafly startet bei der Anmeldung im Hintergrund. Wenn Sie das Fenster schließen, bleibt Oleafly im Infobereich, sodass das Kürzel immer funktioniert. Beenden Sie es über das Symbol im Infobereich."
       }
+    },
+    "terminalKeys": {
+      "clear": "Terminal leeren",
+      "menu": "Terminalmenü öffnen",
+      "copy": "Aus dem Terminal kopieren",
+      "paste": "In das Terminal einfügen",
+      "undo": "Im Terminal rückgängig machen",
+      "move": "Cursor im Terminal bewegen",
+      "delete": "Text im Terminal löschen"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "Heute",
       "yesterday": "Gestern"
     },
+    "count_one": "{{count}} Eintrag",
+    "count_other": "{{count}} Einträge",
+    "filteredCount_one": "{{shown}} von {{count}} Eintrag",
+    "filteredCount_other": "{{shown}} von {{count}} Einträgen",
     "newestFirst": "Neueste zuerst",
     "privateDetails": "Privat, wird beim Export weggelassen",
     "copyEntry": "Eintrag kopieren",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Alle Protokolle leeren?",
-      "confirm": "Protokolle leeren",
       "description_one": "Dadurch werden {{count}} Eintrag und die Protokolldatei auf diesem Computer gelöscht. Bereits exportierte Protokolle bleiben dort, wo Sie sie gespeichert haben.",
-      "description_other": "Dadurch werden alle {{count}} Einträge und die Protokolldatei auf diesem Computer gelöscht. Bereits exportierte Protokolle bleiben dort, wo Sie sie gespeichert haben."
+      "description_other": "Dadurch werden alle {{count}} Einträge und die Protokolldatei auf diesem Computer gelöscht. Bereits exportierte Protokolle bleiben dort, wo Sie sie gespeichert haben.",
+      "confirm": "Protokolle leeren"
     },
     "toast": {
       "exported": "Protokolle in {{name}} gespeichert.",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "ZIP-Archiv"
-    },
-    "count_one": "{{count}} Eintrag",
-    "count_other": "{{count}} Einträge",
-    "filteredCount_one": "{{shown}} von {{count}} Eintrag",
-    "filteredCount_other": "{{shown}} von {{count}} Einträgen"
+    }
   },
   "snippets": {
     "switches": {

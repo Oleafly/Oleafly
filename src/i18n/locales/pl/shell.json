@@ -339,6 +339,14 @@
       "keywords": "pdf podgląd pokaż ukryj podziel tylko edytor",
       "label": "Przełącz podgląd PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf podgląd osobne nowe okno odłącz drugi ekran",
+      "label": "Otwórz PDF w nowym oknie"
+    },
+    "dockPreview": {
+      "keywords": "pdf podgląd zadokuj przyłącz z powrotem okno",
+      "label": "Przywróć PDF do okna projektu"
+    },
     "swapEditorPreview": {
       "keywords": "zamień edytor podgląd pdf strony kolejność paneli układ",
       "label": "Zamień miejscami edytor i podgląd"
@@ -427,6 +435,14 @@
     "saveSnippet": {
       "keywords": "fragment snippet szablon zapisz zaznaczenie użyj ponownie",
       "label": "Zapisz zaznaczenie jako fragment"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "przenieś terminal pod poniżej asystent czat kolumna stos zadokuj",
+      "label": "Przenieś terminal pod asystenta"
+    },
+    "showDiff": {
+      "label": "Pokaż porównanie",
+      "keywords": "porównanie diff zmiany tura edycje agent przegląd porównaj"
     }
   },
   "community": {
@@ -552,7 +568,8 @@
   },
   "devMenu": {
     "inspect": "Zbadaj",
-    "refreshApp": "Odśwież aplikację"
+    "refreshApp": "Odśwież aplikację",
+    "queryDevtools": "Devtools zapytań"
   },
   "dock": {
     "assistant": {
@@ -1289,7 +1306,7 @@
     "continueMerge": "Zakończ scalanie",
     "copyCommitId": "Kopiuj identyfikator commita",
     "create": "Utwórz",
-    "createBranch": "Utwórz gałąź…",
+    "createBranch": "Utwórz gałąź",
     "credentialRemoved": "Usunięto zapisane poświadczenie z tego zdalnego repozytorium Git.",
     "credentialWarning": "Starsze wersje Oleafly zapisywały poświadczenie w tym zdalnym repozytorium Git.",
     "discard": "Odrzuć zmiany",
@@ -1381,7 +1398,14 @@
     "workingChangeCount_many": "{{count}} zmian roboczych",
     "workingChangeCount_other": "{{count}} zmiany roboczej",
     "useCurrent": "Użyj bieżącej",
-    "useIncoming": "Użyj przychodzącej"
+    "useIncoming": "Użyj przychodzącej",
+    "openChanges": "Otwórz zmiany",
+    "searchRefs": "Szukaj refów",
+    "searchRefsLabel": "Szukaj refów",
+    "currentBranchTag": "bieżąca",
+    "worktreeBranchTag": "drzewo robocze",
+    "noBranchMatch": "Brak pasujących gałęzi",
+    "finishMergeToSwitch": "Dokończ scalanie, zanim przełączysz gałąź."
   },
   "splash": {
     "initializing": "Inicjowanie Oleafly",

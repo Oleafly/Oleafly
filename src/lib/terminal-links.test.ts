@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findTerminalLinks,
   isAbsoluteTerminalPath,
+  pathInsideRoot,
   safeTerminalUrl,
   terminalPathResolver,
   type TerminalLinkMatch,
@@ -394,6 +395,61 @@ describe("terminalPathResolver: letter case", () => {
     expect(resolve("C:\\Thesis\\Chapters\\Intro.tex")).toBeNull();
     expect(resolve("%USERPROFILE%\\Thesis\\Main.tex")).toBeNull();
     expect(resolve("Chapters")).toBeNull();
+  });
+});
+
+describe("findTerminalLinks: quoted paths and locations in parentheses", () => {
+  it("links a quoted path that holds spaces, with the location after the quote", () => {
+    const text = 'error in "chapters/my intro.tex":12:4 near here';
+    const link = only(text);
+    expect(link).toMatchObject({ kind: "file", path: "chapters/my intro.tex", line: 12, column: 4 });
+    expect(linkText(text, link)).toBe("chapters/my intro.tex");
+    expect(only("can't open 'my notes.md'")).toMatchObject({ path: "my notes.md" });
+    expect(findTerminalLinks('he said "hello there" and left')).toEqual([]);
+  });
+
+  it.each([
+    ["tsc", "src/app.ts(12,5): error TS2322: Type 'x' is not assignable", "src/app.ts", 12, 5, "src/app.ts(12,5)"],
+    ["MSBuild", "Program.cs(10,5): error CS1002: ; expected", "Program.cs", 10, 5, "Program.cs(10,5)"],
+    ["a line only", "see main.tex(42) for the rest", "main.tex", 42, undefined, "main.tex(42)"],
+  ])("links the %s location in parentheses", (_tool, text, path, line, column, shown) => {
+    const link = only(text);
+    expect(link).toMatchObject({ kind: "file", path, line });
+    if (column === undefined) expect(link).not.toHaveProperty("column");
+    else expect(link).toMatchObject({ column });
+    expect(linkText(text, link)).toBe(shown);
+  });
+
+  it("does not take a call or a manual page reference for a location", () => {
+    expect(findTerminalLinks("printf(3) and main(0)")).toEqual([]);
+  });
+});
+
+describe("terminalPathResolver: the project root", () => {
+  const resolve = terminalPathResolver(["main.tex", "chapters/intro.tex"]);
+
+  it("links an absolute path inside the project to the file it names exactly", () => {
+    expect(resolve("/Users/me/thesis/main.tex", "/Users/me/thesis")).toBe("main.tex");
+    expect(resolve("/Users/me/thesis/chapters/intro.tex", "/Users/me/thesis/")).toBe("chapters/intro.tex");
+    expect(resolve("file:///Users/me/thesis/chapters/intro.tex", "/Users/me/thesis")).toBe("chapters/intro.tex");
+    expect(resolve("C:\\Users\\Me\\Thesis\\Chapters\\Intro.tex", "c:\\users\\me\\thesis")).toBe("chapters/intro.tex");
+  });
+
+  it("keeps absolute paths outside the project, or not exactly a project file, plain", () => {
+    expect(resolve("/Users/me/thesis/intro.tex", "/Users/me/thesis")).toBeNull();
+    expect(resolve("/Users/me/thesis-old/main.tex", "/Users/me/thesis")).toBeNull();
+    expect(resolve("/Users/me/other/main.tex", "/Users/me/thesis")).toBeNull();
+    expect(resolve("/Users/me/thesis/../thesis/main.tex", "/Users/me/thesis")).toBeNull();
+    expect(resolve("/Users/me/thesis/main.tex")).toBeNull();
+    expect(resolve("~/thesis/main.tex", "/Users/me/thesis")).toBeNull();
+  });
+
+  it("finds the part of a path under the root", () => {
+    expect(pathInsideRoot("/a/b/c.tex", "/a")).toBe("b/c.tex");
+    expect(pathInsideRoot("/a", "/a")).toBeNull();
+    expect(pathInsideRoot("/ab/c.tex", "/a")).toBeNull();
+    expect(pathInsideRoot("file:///C:/Work/My%20Thesis/main.tex", "C:\\Work\\My Thesis")).toBe("main.tex");
+    expect(pathInsideRoot("/a/b.tex", "")).toBeNull();
   });
 });
 

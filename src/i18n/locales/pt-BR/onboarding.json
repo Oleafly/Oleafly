@@ -184,29 +184,17 @@
       "title": "Assistente de IA",
       "content": "Trabalhe com um assistente que conhece o projeto, sem enviar nada durante este tour."
     },
-    "runtime": {
-      "title": "Dois tipos de agente",
-      "content": "O agente do Oleafly roda no provedor de modelos que você configurar. O agente de linha de comando conduz um agente de programação já instalado neste computador."
-    },
     "connectProvider": {
       "title": "Conecte um provedor",
       "content": "Se nenhum provedor estiver configurado, comece por aqui. O tour nunca pede nem altera credenciais."
     },
     "providerModel": {
-      "title": "Provedor e modelo",
-      "content": "Troque de modelo nesta conversa. As mudanças valem só para esta sessão. Seu modelo padrão fica em Configurações. Os logotipos identificam o provedor de cada modelo."
-    },
-    "prompts": {
-      "title": "Atalhos de prompt",
-      "content": "Escolha um prompt pronto para colocá-lo no campo de mensagem."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Escolha como o assistente deve trabalhar. Uma persona ativa substitui suas instruções padrão até você desligá-la."
+      "title": "Modelo e agente",
+      "content": "Escolha aqui um modelo do Oleafly ou um agente de CLI. O modo plano, a pesquisa na web e as personas também ficam neste menu, e a dica dele mostra quanto do contexto a conversa usa."
     },
     "input": {
       "title": "Campo de mensagem",
-      "content": "Descreva o que você precisa. O assistente pode usar o contexto do projeto, mas este tour nunca envia um pedido."
+      "content": "Descreva o que você precisa. Digite / para prompts e comandos, $ para habilidades ou @ para mencionar um arquivo. O tour nunca envia um pedido."
     },
     "attachments": {
       "title": "Anexos",
@@ -216,13 +204,9 @@
       "title": "Histórico de conversas",
       "content": "Reabra as conversas recentes e o histórico completo, mantendo cada conversa ligada ao estado do seu projeto."
     },
-    "usage": {
-      "title": "Uso",
-      "content": "As conversas configuradas mostram aqui o uso de execuções, tokens e custo estimado, quando disponível."
-    },
     "restore": {
       "title": "Revise as alterações do agente",
-      "content": "Quando um turno altera arquivos, abra Revisar para ver cada alteração. Desfazer devolve o arquivo ao estado anterior, e Refazer traz a alteração de volta."
+      "content": "Quando um turno altera arquivos, abra um deles para ver cada alteração. Reverter devolve o arquivo ao estado anterior, e Reaplicar traz a alteração de volta."
     }
   },
   "diagram": {

@@ -1,7 +1,6 @@
-export interface ModalRegistration {
+interface ModalRegistration {
   id: symbol;
   restore: HTMLElement[];
-  logicalOverlay: HTMLElement | null;
 }
 
 export function visibleFocusable(elements: HTMLElement[]): HTMLElement[] {
@@ -20,10 +19,23 @@ export function visibleFocusable(elements: HTMLElement[]): HTMLElement[] {
 
 export class ModalCoordinator {
   private readonly stack: ModalRegistration[] = [];
+  private readonly listeners = new Set<() => void>();
 
-  add(opener: HTMLElement | null, logicalOverlay: HTMLElement | null = null): symbol {
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private changed(): void {
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  add(opener: HTMLElement | null): symbol {
     const id = Symbol("modal");
-    this.stack.push({ id, restore: opener ? [opener] : [], logicalOverlay });
+    this.stack.push({ id, restore: opener ? [opener] : [] });
+    this.changed();
     return id;
   }
 
@@ -36,6 +48,7 @@ export class ModalCoordinator {
     if (index < 0) return null;
     const wasTop = index === this.stack.length - 1;
     const [removed] = this.stack.splice(index, 1);
+    this.changed();
     if (!wasTop) {
       const above = this.stack[index];
       if (above) above.restore.push(...removed.restore);
@@ -46,10 +59,6 @@ export class ModalCoordinator {
 
   size(): number {
     return this.stack.length;
-  }
-
-  topOverlay(): HTMLElement | null {
-    return this.stack.at(-1)?.logicalOverlay ?? null;
   }
 }
 

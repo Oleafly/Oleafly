@@ -182,28 +182,23 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Đang tải trợ lý",
-    "editor": "Đang tải trình soạn thảo",
-    "preview": "Đang tải bản xem trước",
-    "terminal": "Đang tải terminal"
-  },
   "terminal": {
     "activity": "Hoạt động mới",
     "clipboard": {
       "blocked": "Một chương trình trong terminal muốn sao chép văn bản."
     },
     "closeCurrent": "Đóng tab hiện tại",
-    "closeLeft": "Đóng tất cả tab bên trái",
     "closeOthers": "Đóng các tab khác",
-    "closeRight": "Đóng tất cả tab bên phải",
     "closeTab": "Đóng {{title}}",
     "color": "Màu",
     "dropRefused_other": "{{count}} tên tệp có ký tự điều khiển, nên terminal sẽ không gõ chúng.",
     "errors": {
       "input": "shell không thể nhận đầu vào",
       "resize": "Terminal không thể đổi kích thước",
-      "start": "shell không thể khởi động"
+      "start": "shell không thể khởi động",
+      "pasteTooLarge": "Nội dung dán quá lớn. Hãy dán mỗi lần tối đa 4 MiB.",
+      "inputBusy": "Tiến trình shell không nhận đầu vào. Hãy đợi, hoặc khởi động lại terminal.",
+      "closed": "Terminal này đã đóng."
     },
     "find": {
       "count": "{{current}} trên {{total}}",
@@ -222,7 +217,9 @@
     "links": {
       "openFile": "{{modifier}}-nhấp để mở",
       "openUrl": "{{modifier}}-nhấp để mở trong trình duyệt",
-      "openUrlFailed": "Không thể mở liên kết."
+      "openUrlFailed": "Không thể mở liên kết.",
+      "clickToOpen": "Nhấp để mở",
+      "clickToOpenInBrowser": "Nhấp để mở trong trình duyệt"
     },
     "newTerminal": "Terminal mới",
     "openInTerminal": "Mở trong terminal",
@@ -237,15 +234,40 @@
       "many_other": "Chương trình vẫn đang chạy trong {{count}} terminal.",
       "named": "{{process}} vẫn đang chạy trong {{title}}.",
       "quit": "Thoát",
-      "reload": "Tải lại",
       "restart": "Khởi động lại",
-      "switchProject": "Chuyển dự án",
       "titleMany": "Dừng các chương trình đang chạy?",
       "titleOne": "Dừng chương trình đang chạy?",
       "unnamed": "Một chương trình vẫn đang chạy trong {{title}}."
     },
     "tabs": "Terminal",
-    "titleInput": "Tiêu đề terminal"
+    "titleInput": "Tiêu đề terminal",
+    "closeAbove": "Đóng tất cả phía trên",
+    "closeActive": "Đóng terminal",
+    "closeBelow": "Đóng tất cả phía dưới",
+    "earlyExit": "Tiến trình shell đã dừng ngay sau khi khởi động.",
+    "excerpt_other": "{{title}}, {{count}} dòng",
+    "exited": "{{title}} đã thoát",
+    "exitedWithCode": "{{title}} đã thoát với mã {{code}}",
+    "stoppedBySignal": "{{title}} bị dừng bởi {{signal}}",
+    "group": {
+      "sideBySide": "Cạnh nhau",
+      "sideBySideLabel_other": "Cạnh nhau, {{count}} terminal",
+      "stacked": "Xếp chồng",
+      "stackedLabel_other": "Xếp chồng, {{count}} terminal"
+    },
+    "menu": {
+      "addToChat": "Thêm vào trò chuyện"
+    },
+    "relaid": {
+      "sideBySide": "Các terminal giờ nằm cạnh nhau",
+      "stacked": "Các terminal giờ xếp chồng"
+    },
+    "splitLimit": "Mỗi vùng chia chứa tối đa {{limit}} terminal",
+    "splitSideBySide": "Chia cạnh nhau",
+    "splitStacked": "Chia xếp chồng",
+    "switcher": "Chuyển terminal",
+    "restart": "Khởi động lại",
+    "running_other": "{{count}} chương trình đang chạy trong terminal"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

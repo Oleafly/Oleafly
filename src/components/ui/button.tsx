@@ -25,8 +25,10 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2",
         xs: "h-6 rounded-[min(var(--radius-md),0.375rem)] px-2 text-[0.6875rem] [&_svg]:size-3",
         sm: "h-8 rounded-[min(var(--radius-md),0.5rem)] px-3 text-xs",
+        compact: "h-7 gap-1.5 rounded-[min(var(--radius-md),0.5rem)] px-2.5 text-xs [&_svg]:size-3.5",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        "icon-compact": "size-7 rounded-[min(var(--radius-md),0.5rem)] [&_svg]:size-3.5",
       },
     },
     defaultVariants: {

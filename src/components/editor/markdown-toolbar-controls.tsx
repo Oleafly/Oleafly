@@ -25,7 +25,7 @@ import {
   Unlink,
 } from "lucide-react";
 import type { useTranslation } from "react-i18next";
-import { Divider, HeadingDropdown, btnControl, groupControl } from "@/components/editor/EditorToolbar";
+import { HeadingDropdown, btnControl } from "@/components/editor/EditorToolbar";
 import { MARKDOWN_HEADING_LEVELS } from "@/components/editor/markdown-commands";
 import type { MarkdownTarget, MarkdownToolbarState } from "@/components/editor/markdown-model";
 import { ALIGNMENTS, EmojiPopover, FieldForm, TextColorMenu, ToolbarPopover } from "@/components/editor/rich-text-controls";
@@ -35,6 +35,8 @@ import {
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarDivider,
+  groupControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
 import { openDiagramComposer } from "@/features/open-tool";
@@ -153,7 +155,7 @@ export function markdownRow(
         width: DIVIDER_WIDTH + CONTROL_GAP + DROPDOWN_TRIGGER_WIDTH,
         render: () => (
           <>
-            <Divider />
+            <ToolbarDivider />
             <HeadingDropdown variant="bar" levels={MARKDOWN_HEADING_LEVELS} insert={insertHeading} checked={(level) => level.level === state.heading} />
           </>
         ),

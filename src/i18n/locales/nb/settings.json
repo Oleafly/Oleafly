@@ -360,7 +360,19 @@
       "title": "Modeller",
       "unreachable": "Nådde ikke leverandøren.",
       "unreadableList": "Leverandøren returnerte modeller Oleafly ikke kunne lese.",
-      "updated": "Oppdatert {{time}}"
+      "updated": "Oppdatert {{time}}",
+      "favorites": {
+        "title": "Favoritter du ikke kan bruke på denne datamaskinen",
+        "description": "Leverandøren eller agenten deres er ikke satt opp her, så modellvelgeren skjuler dem. Hvis du synkroniserer innstillingene, forsvinner en favoritt du fjerner, også fra de andre datamaskinene dine.",
+        "removeAriaLabel": "Fjern {{model}} fra favoritter",
+        "addAriaLabel": "Legg til {{model}} i favoritter",
+        "removeOrphanAriaLabel": "Fjern modellen {{model}} ({{provider}}) fra favoritter"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} av {{total}} er på, {{count}} favoritt",
+      "enabledAndFavoriteCount_other": "{{enabled}} av {{total}} er på, {{count}} favoritter",
+      "filterLabel": "Filtrer modeller",
+      "noMatch": "Ingen modeller passer til dette filteret.",
+      "showInPickers": "Vis {{model}} i modellvelgerne"
     },
     "personas": {
       "addStarter": "Legg til persona",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Gå fremover igjen etter at du har gått tilbake.",
         "label": "Notater: fremover"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Åpne en ny terminal ved siden av den du skriver i.",
+        "label": "Del terminalen side om side"
+      },
+      "splitTerminalStacked": {
+        "description": "Åpne en ny terminal under den du skriver i.",
+        "label": "Del terminalen stablet"
+      },
+      "toggleDiffPanel": {
+        "label": "Vis eller skjul diffen",
+        "description": "Vis endringene i den gjeldende samtalen i fanen Diff, eller lukk fanen når den vises."
+      },
+      "assistantModelPicker": {
+        "label": "Åpne modellvelgeren",
+        "description": "Åpne modellvelgeren når meldingsfeltet til assistenten har fokus."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Tar opp",
       "resetAriaLabel": "Tilbakestill {{action}}",
       "recorded": "{{action}}: nå {{shortcut}}",
-      "resetDone": "{{action}}: tilbake til {{shortcut}}"
+      "resetDone": "{{action}}: tilbake til {{shortcut}}",
+      "unbound": "Ikke satt"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly åpnes i bakgrunnen når du logger på. Når du lukker vinduet, blir Oleafly værende i menylinjen, så snarveien alltid virker. Avslutt det fra ikonet i menylinjen.",
         "description": "Oleafly åpnes i bakgrunnen når du logger på. Når du lukker vinduet, blir Oleafly værende i systemstatusfeltet, så snarveien alltid virker. Avslutt det fra ikonet i systemstatusfeltet."
       }
+    },
+    "terminalKeys": {
+      "clear": "Tøm terminalen",
+      "menu": "Åpne terminalmenyen",
+      "copy": "Kopier fra terminalen",
+      "paste": "Lim inn i terminalen",
+      "undo": "Angre i terminalen",
+      "move": "Flytt markøren i terminalen",
+      "delete": "Slett tekst i terminalen"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "I dag",
       "yesterday": "I går"
     },
+    "count_one": "{{count}} oppføring",
+    "count_other": "{{count}} oppføringer",
+    "filteredCount_one": "{{shown}} av {{count}} oppføring",
+    "filteredCount_other": "{{shown}} av {{count}} oppføringer",
     "newestFirst": "Nyeste først",
     "privateDetails": "Privat, utelatt ved eksport",
     "copyEntry": "Kopier oppføring",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Tøm alle logger?",
-      "confirm": "Tøm logger",
       "description_one": "Dette sletter {{count}} oppføring og loggfilen på denne datamaskinen. Logger du allerede har eksportert, blir liggende der du lagret dem.",
-      "description_other": "Dette sletter alle {{count}} oppføringer og loggfilen på denne datamaskinen. Logger du allerede har eksportert, blir liggende der du lagret dem."
+      "description_other": "Dette sletter alle {{count}} oppføringer og loggfilen på denne datamaskinen. Logger du allerede har eksportert, blir liggende der du lagret dem.",
+      "confirm": "Tøm logger"
     },
     "toast": {
       "exported": "Loggene ble lagret i {{name}}.",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    },
-    "count_one": "{{count}} oppføring",
-    "count_other": "{{count}} oppføringer",
-    "filteredCount_one": "{{shown}} av {{count}} oppføring",
-    "filteredCount_other": "{{shown}} av {{count}} oppføringer"
+    }
   },
   "snippets": {
     "switches": {

@@ -1,6 +1,7 @@
 export {
   PdfViewer,
   type PdfViewerHandle,
+  type PdfViewPosition,
   type PdfViewerProps,
   type PdfLayout,
   type PdfRotation,
@@ -16,8 +17,6 @@ export type { PdfAnnotationLayer, PdfMark, PdfRegionSelectionInfo, PdfTextSelect
 export type { PdfQuote } from "./pdfQuote";
 export * from "./messages";
 export {
-  registerPdfView,
-  clearPdfView,
   gotoRect,
   pageClickToBp,
   pdfPointAt,

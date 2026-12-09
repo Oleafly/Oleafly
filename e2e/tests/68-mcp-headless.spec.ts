@@ -238,7 +238,7 @@ test.describe("MCP without the webview", () => {
     });
 
     await expect(tauriPage.getByTestId("mcp-approval-panel")).toBeVisible({ timeout: 20_000 });
-    await tauriPage.getByTestId("tool-confirm-reject").click();
+    await tauriPage.getByTestId("approval-decline").click();
     await pending;
 
     const listed = await mcpRequest(asking, "tools/call", { name: "list_files", arguments: {} });
@@ -262,7 +262,7 @@ test.describe("MCP without the webview", () => {
       arguments: { path: "auto-written.tex" },
     });
     await expect(tauriPage.getByTestId("mcp-approval-panel")).toBeVisible({ timeout: 20_000 });
-    await tauriPage.getByTestId("tool-confirm-reject").click();
+    await tauriPage.getByTestId("approval-decline").click();
     await pending;
 
     const after = await mcpRequest(auto, "tools/call", { name: "list_files", arguments: {} });

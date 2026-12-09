@@ -6,7 +6,7 @@ import type {
   StructTreeLayerBuilder,
 } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
-import { registerPdfView, clearPdfView, pageClickToBp } from "./pdfController";
+import { registerPdfView, clearPdfView, pageClickToBp, renderPageClip, type PdfClipRenderer } from "./pdfController";
 import { pdfDocumentOptions } from "./pdfDocumentOptions";
 import {
   createReadyPdfWorker,
@@ -714,6 +714,8 @@ export function pagesInViewport(
   return pages;
 }
 
+const POSITION_INTENT_MS = 1_500;
+
 interface PdfZoomAnchor {
   wrap: HTMLElement;
   fraction: number;
@@ -1225,10 +1227,18 @@ export interface PdfViewerProps {
   onSelectText?: (selection: PdfTextSelectionInfo | null) => void;
   regionSelect?: boolean;
   onSelectRegion?: (region: PdfRegionSelectionInfo) => void;
+  sharedView?: boolean;
+}
+
+export interface PdfViewPosition {
+  page: number;
+  fraction: number;
 }
 
 export interface PdfViewerHandle {
   gotoPage: (n: number) => void;
+  getPosition: () => PdfViewPosition | null;
+  gotoPosition: (position: PdfViewPosition) => void;
   getFitScale: (mode: "width" | "height") => number | null;
   findNext: () => void;
   findPrevious: () => void;
@@ -1270,9 +1280,13 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     onSelectText,
     regionSelect = false,
     onSelectRegion,
+    sharedView = false,
   },
   ref
 ) {
+  const sharedViewRef = useRef(sharedView);
+  sharedViewRef.current = sharedView;
+  const viewScaleRef = useRef(1);
   const containerRef = useRef<HTMLDivElement>(null);
   const annotationLayerRef = useRef(annotationLayer);
   annotationLayerRef.current = annotationLayer;
@@ -1324,6 +1338,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
 
   const docRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const wrapsRef = useRef<Map<number, HTMLElement>>(new Map());
+  const positionIntentRef = useRef<{ wrap: HTMLElement; fraction: number; at: number } | null>(null);
   const renderedRef = useRef<Map<number, RenderState>>(new Map());
   const visibleRef = useRef<Set<number>>(new Set());
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -2417,6 +2432,18 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
   // SyncTeX works in the page frame TeX laid out; these map it onto the page
   // as shown, rotation included.
   const syncPageGeometry = useCallback((pageNo: number) => pageViewportsRef.current.get(pageNo), []);
+  const clickToBp = useCallback(
+    (el: HTMLElement, pageNo: number, point: { clientX: number; clientY: number }) =>
+      pageClickToBp(el, pageNo, point, viewScaleRef.current, syncPageGeometry(pageNo)),
+    [syncPageGeometry],
+  );
+
+  const renderClip = useCallback<PdfClipRenderer>(async (pageNo, rect, canvas, cssScale, pixelRatio) => {
+    const doc = docRef.current;
+    if (!doc || pageNo < 1 || pageNo > doc.numPages) return false;
+    const page = await withTimeout(doc.getPage(pageNo), 8_000, "clip page").catch(() => null);
+    return page !== null && docRef.current === doc && renderPageClip(page, rect, canvas, cssScale, pixelRatio);
+  }, []);
 
   const syncPageText = useCallback(async (pageNo: number) => {
     const doc = docRef.current;
@@ -2816,6 +2843,24 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         const clamped = Math.max(1, Math.min(doc.numPages, Math.floor(n)));
         scrollPageIntoView({ pageNumber: clamped, behavior: "auto" });
       },
+      getPosition: () => {
+        const scroller = containerRef.current?.parentElement;
+        const anchor = scroller ? capturePdfZoomAnchor(scroller, wrapListRef.current) : null;
+        const page = Number(anchor?.wrap.dataset.page);
+        return anchor && page > 0 ? { page, fraction: Math.min(1, Math.max(0, anchor.fraction)) } : null;
+      },
+      gotoPosition: ({ page, fraction }) => {
+        const doc = docRef.current;
+        if (!doc) return;
+        const clamped = Math.max(1, Math.min(doc.numPages, Math.floor(page)));
+        scrollPageIntoView({ pageNumber: clamped, behavior: "auto" });
+        const wrap = wrapsRef.current.get(clamped);
+        const scroller = containerRef.current?.parentElement;
+        if (!wrap || !scroller) return;
+        const share = fraction > 0 ? Math.min(1, fraction) : 0;
+        if (share > 0) scroller.scrollTop = Math.max(0, wrap.offsetTop + share * wrap.offsetHeight);
+        positionIntentRef.current = { wrap, fraction: share, at: performance.now() };
+      },
       getFitScale: (mode) => {
         const viewport = containerRef.current?.parentElement;
         const doc = docRef.current;
@@ -2959,7 +3004,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
             ev.clientX || (spanRect ? spanRect.left + spanRect.width / 2 : ev.clientX);
           const clientY =
             ev.clientY || (spanRect ? spanRect.top + spanRect.height / 2 : ev.clientY);
-          const hit = pageClickToBp(wrap, p, { clientX, clientY });
+          const hit = clickToBp(wrap, p, { clientX, clientY });
           if (hit) {
             const clicked = wordAtPoint(clientX, clientY, ev.target, wrap);
             const context = clicked?.context && {
@@ -3076,13 +3121,15 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       }
       reconcileVisiblePages();
 
-      registerPdfView({
+      viewScaleRef.current = s;
+      if (sharedViewRef.current) registerPdfView({
         pages: [...wrapsRef.current.entries()].map(([pageNo, el]) => ({ pageNo, el })),
         scale: s,
         ensurePageRendered,
         pageGeometry: syncPageGeometry,
         pageText: syncPageText,
-      });
+        renderClip,
+      }, viewScaleRef);
       if (marksRef.current.length > 0) {
         for (const pageNumber of wrapsRef.current.keys()) paintMarksOnPage(pageNumber);
       }
@@ -3103,6 +3150,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       ensurePageRendered,
       syncPageGeometry,
       syncPageText,
+      renderClip,
+      clickToBp,
     ]
   );
 
@@ -3407,7 +3456,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         cancelAnimationFrame(placeholderResizeFrameRef.current);
         placeholderResizeFrameRef.current = null;
       }
-      clearPdfView();
+      clearPdfView(viewScaleRef);
+      positionIntentRef.current = null;
       docRef.current = null;
       pdfViewerRuntimeRef.current = null;
       try {
@@ -3485,9 +3535,12 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     zoomSettlingRef.current = true;
     layerQueueRef.current?.setPaused(true);
     const zoomScroller = containerRef.current?.parentElement ?? null;
-    let zoomAnchor = zoomScroller
-      ? capturePdfZoomAnchor(zoomScroller, wrapListRef.current)
-      : null;
+    const intent = positionIntentRef.current;
+    positionIntentRef.current = null;
+    let zoomAnchor: PdfZoomAnchor | null =
+      zoomScroller && intent && performance.now() - intent.at < POSITION_INTENT_MS
+        ? { ...intent, centerX: null, scrollTop: zoomScroller.scrollTop, scrollLeft: zoomScroller.scrollLeft }
+        : zoomScroller && capturePdfZoomAnchor(zoomScroller, wrapListRef.current);
     const keepZoomAnchor = () => {
       if (!zoomScroller || !zoomAnchor) return;
       if (!restorePdfZoomAnchor(zoomScroller, zoomAnchor)) zoomAnchor = null;
@@ -3555,13 +3608,15 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
         if (!visibleRef.current.has(p) && !viewportPagesRef.current.has(p)) unrenderPage(p);
       }
       reconcileVisiblePages();
-      registerPdfView({
+      viewScaleRef.current = target;
+      if (sharedViewRef.current) registerPdfView({
         pages: [...wrapsRef.current.entries()].map(([pageNo, el]) => ({ pageNo, el })),
         scale: target,
         ensurePageRendered,
         pageGeometry: syncPageGeometry,
         pageText: syncPageText,
-      });
+        renderClip,
+      }, viewScaleRef);
     }, 120);
 
     return () => {
@@ -3579,6 +3634,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     reconcileVisiblePages,
     syncPageGeometry,
     syncPageText,
+    renderClip,
   ]);
 
   const handleDevicePixelRatioChange = useCallback(() => {
@@ -3703,7 +3759,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     const report = () => {
       frame = 0;
       if (regionSelectRef.current) return;
-      const info = annotationLayer.readSelection(container, pageClickToBp, pdfjsLib.normalizeUnicode);
+      const info = annotationLayer.readSelection(container, clickToBp, pdfjsLib.normalizeUnicode);
       if (!info && !reported) return;
       reported = Boolean(info);
       onSelectTextRef.current?.(info);
@@ -3725,13 +3781,13 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
       container.removeEventListener("keyup", schedule);
       document.removeEventListener("selectionchange", onSelectionChange);
     };
-  }, [data, selectTextEnabled, annotationLayer]);
+  }, [data, selectTextEnabled, annotationLayer, clickToBp]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!data || !container || !regionSelect || !annotationLayer) return;
-    return annotationLayer.watchRegion(container, pageClickToBp, (region) => onSelectRegionRef.current?.(region));
-  }, [data, regionSelect, annotationLayer]);
+    return annotationLayer.watchRegion(container, clickToBp, (region) => onSelectRegionRef.current?.(region));
+  }, [data, regionSelect, annotationLayer, clickToBp]);
 
   if (!data) return null;
   // The page wrappers are appended imperatively; switching the container between

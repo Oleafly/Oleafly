@@ -14,6 +14,7 @@ export function CopyableBlock({
   className,
   copyLabel,
   copiedLabel,
+  actions,
   onCopyError,
 }: Readonly<{
   children: ReactNode;
@@ -21,6 +22,7 @@ export function CopyableBlock({
   className?: string;
   copyLabel?: string;
   copiedLabel?: string;
+  actions?: ReactNode;
   onCopyError?: (error: unknown) => void;
 }>) {
   const { t } = useTranslation(["common"]);
@@ -34,9 +36,12 @@ export function CopyableBlock({
       framed={false}
       className={className}
       actions={
-        <button type="button" aria-label={label} title={label} onClick={() => void copy(source)} className={COPY_BUTTON_CLASS}>
-          {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
-        </button>
+        <>
+          {actions}
+          <button type="button" aria-label={label} title={label} onClick={() => void copy(source)} className={COPY_BUTTON_CLASS}>
+            {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+          </button>
+        </>
       }
     >
       {children}

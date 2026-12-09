@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import researchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
 import type { AppConfig, ModelMetadata } from "@/lib/tauri";
@@ -38,6 +38,7 @@ vi.mock("@/lib/toast", async (importOriginal) => ({
 }));
 
 import { resetProviderConfigCache } from "@/components/ai/provider-config";
+import { useAcpCatalog } from "@/components/ai/use-agent-targets";
 import { useSettingsStore } from "@/store/settings";
 import { openToolsSettings, ScanEstimateText, ToolsModelNotice, ToolsModelPicker } from "./ToolsModelBar";
 
@@ -141,6 +142,41 @@ describe("CLI agents in the Tools model picker", () => {
     expect(mocks.acpCheckAgent).toHaveBeenCalledTimes(1);
     finish?.();
     await waitFor(() => expect(mocks.acpCheckAgent).toHaveBeenCalledWith("queued-two"));
+  });
+
+  it("reads the agent list the assistant's picker reads, not a copy of its own", async () => {
+    mocks.acpCatalog.mockResolvedValue([cliAgent("shared", [{ modelId: "opus", name: "Opus" }])]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const picker = render(
+      <QueryClientProvider client={client}>
+        <ToolsModelPicker />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(client.getQueryData(["acp", "catalog"])).toHaveLength(1));
+    const assistant = renderHook(() => useAcpCatalog(true), {
+      wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+    expect(assistant.result.current.data).toHaveLength(1);
+    expect(mocks.acpCatalog).toHaveBeenCalledOnce();
+    expect(mocks.acpCatalog).toHaveBeenCalledWith(false);
+    expect(client.getQueryCache().findAll({ queryKey: ["tools-cli-agents"] })).toHaveLength(0);
+    picker.unmount();
+  });
+
+  it("sees an agent registered while the first read of the list was still running", async () => {
+    let finishFirst: (value: unknown[]) => void = () => {};
+    mocks.acpCatalog.mockReset();
+    mocks.acpCatalog
+      .mockImplementationOnce(() => new Promise((resolve) => { finishFirst = resolve; }))
+      .mockResolvedValue([cliAgent("early", [{ modelId: "a", name: "Early" }]), cliAgent("late", [{ modelId: "fast", name: "Fast" }])]);
+    renderWithQuery(<ToolsModelPicker />);
+    await waitFor(() => expect(mocks.acpCatalog).toHaveBeenCalledOnce());
+
+    act(() => window.dispatchEvent(new CustomEvent("oleafly:acp-catalog-changed")));
+    await act(async () => finishFirst([cliAgent("early", [{ modelId: "a", name: "Early" }])]));
+
+    openPicker();
+    expect(await screen.findByRole("option", { name: /Fast/ })).toBeInTheDocument();
   });
 
   it("sees an agent installed in Settings straight away", async () => {

@@ -4,11 +4,11 @@ import { basename, join } from "node:path";
 import { test, expect } from "../fixtures";
 import {
   chooseAppSelectOption,
+  clickAssistantMenuItem,
   clickTabByText,
   createBlankProject,
   fillTextarea,
   listProjectEntries,
-  openGallery,
   openRailTab,
   openSettings,
   setNextImportPaths,
@@ -176,7 +176,7 @@ test("a research task runs in Rust, reaches review, and records the same native 
   await expect(tauriPage.locator('[data-testid="research-task-detail"]')).toHaveCount(0);
 
   await openRailTab(tauriPage, "Research Assistant");
-  await tauriPage.click('[aria-label="Usage report"]');
+  await clickAssistantMenuItem(tauriPage, "Usage report");
   const reportDialog = tauriPage.locator('[role="dialog"]:has([aria-label="Refresh usage report"])');
   await expect(reportDialog).toBeVisible({ timeout: 20_000 });
   const pickUsageFilter = async (label: string, value: string) => {

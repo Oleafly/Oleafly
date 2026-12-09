@@ -68,6 +68,15 @@ describe("cyclePaneFocus", () => {
     expect(document.activeElement).toBe(tree);
   });
 
+  it("skips a hidden tab's controls inside a pane", () => {
+    const assistant = pane(
+      "assistant",
+      '<div inert><textarea data-pane-focus></textarea></div><div><button type="button">Send</button><textarea data-pane-focus></textarea></div>',
+    );
+    cyclePaneFocus(false);
+    expect(document.activeElement).toBe(assistant.querySelectorAll("textarea")[1]);
+  });
+
   it("focuses the pane itself when nothing inside it can take focus", () => {
     const empty = pane("outline", "<p>No headings</p>");
     expect(cyclePaneFocus(false)).toBe(true);

@@ -57,7 +57,6 @@ import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import { SettingsNote } from "@/components/settings/SettingsNote";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { LoadingState } from "@/components/ui/empty";
 import { UpdateChecker } from "@/components/layout/UpdateChecker";
 import { EngineSection } from "@/components/settings/EngineSection";
 import { DownloadsSection } from "@/components/settings/DownloadsSection";
@@ -154,6 +153,7 @@ import {
 } from "@/lib/forge";
 import { Badge } from "@/components/ui/badge";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
+import { OpeningIndicator } from "@/components/ui/opening-indicator";
 
 const SettingsFileCard = lazy(
   () =>
@@ -901,7 +901,7 @@ export function SettingsModal() {
 
   const renderCollaborationSection = () =>
     section === "collaboration" ? (
-      <Suspense fallback={<LoadingState size="compact" label={t(($) => $.common.state.loading)} />}>
+      <Suspense fallback={<OpeningIndicator />}>
         <CollaborationSection />
       </Suspense>
     ) : null;
@@ -918,7 +918,7 @@ export function SettingsModal() {
       {section === "dictionary" && <DictionarySection />}
 
       {section === "snippets" && (
-        <Suspense fallback={<LoadingState size="compact" label={t(($) => $.common.state.loading)} />}>
+        <Suspense fallback={<OpeningIndicator />}>
           <SnippetsSection />
         </Suspense>
       )}

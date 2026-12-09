@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const { restore } = await vi.hoisted(async () => {
   vi.resetModules();
@@ -30,10 +30,21 @@ vi.mock("@/store/acp-sessions", () => ({
   useAcpSessionsStore: { getState: () => ({ setSnapshot: mocks.setSnapshot }) },
 }));
 
-import { acpAuthenticate, acpDisconnect, acpReconnect, acpSignInCommand, type AcpAuthMethod, type AcpSession } from "@/lib/acp";
+import {
+  acpAuthenticate, acpDisconnect, acpReconnect, acpSignInCommand, type AcpAuthMethod, type AcpSession, type AcpSnapshot,
+} from "@/lib/acp";
 import { TerminalLaunchError } from "@/lib/terminal-launch";
-import { agent, session } from "./tests/ui-fixtures";
-import { AcpSignIn } from "./AcpSignIn";
+import { useTerminalsStore, type TerminalTab } from "@/store/terminals";
+import { agent, deferred, session } from "./tests/ui-fixtures";
+import { AcpSignIn, watchSignIn } from "./AcpSignIn";
+
+function tab(id: string, busy: boolean): TerminalTab {
+  return { id, index: 1, title: "Sign in", color: null, autoStart: true, bell: false, oscTitle: null, busy };
+}
+
+function showTabs(...tabs: TerminalTab[]) {
+  act(() => useTerminalsStore.setState({ tabs }));
+}
 
 const terminalMethod: AcpAuthMethod = {
   id: "claude-login", name: "Claude login", description: null, kind: "terminal",
@@ -56,6 +67,7 @@ beforeEach(() => {
   vi.mocked(acpReconnect).mockResolvedValue({ session: session("s"), permissions: [] });
   vi.mocked(acpDisconnect).mockResolvedValue();
   mocks.openTerminalWith.mockResolvedValue({ terminalId: "t1" });
+  useTerminalsStore.setState({ projectId: "paper", tabs: [], activeId: null });
 });
 afterEach(async () => {
   cleanup();
@@ -167,6 +179,16 @@ describe("AcpSignIn", () => {
     expect(screen.queryByText(/Signing in with Google/)).toBeNull();
   });
 
+  it("keeps the hint, methods and reconnect when it sits inside a notice", () => {
+    const value = session("s", { status: "auth_required", authMethods: [oauthMethod] });
+    render(<AcpSignIn projectId="paper" session={value} agent={agent()} busy={false} perform={vi.fn()} bare />);
+    const body = screen.getByTestId("acp-sign-in");
+    expect(body).not.toHaveClass("border-t");
+    expect(body).toHaveTextContent("Run research-fixture login");
+    expect(screen.getByRole("button", { name: "Sign in with the browser" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reconnect after sign-in" })).toBeInTheDocument();
+  });
+
   it("uses the agent's own sign-in flow and reconnects afterwards", async () => {
     signIn([oauthMethod], {}, false);
     expect(screen.getByText("Sign in using this agent's CLI, then reconnect.")).toBeInTheDocument();
@@ -176,5 +198,102 @@ describe("AcpSignIn", () => {
     await waitFor(() => expect(acpReconnect).toHaveBeenCalledWith("paper", "s"));
     expect(acpDisconnect).toHaveBeenCalledWith("paper", "s");
     expect(mocks.setSnapshot).toHaveBeenCalledTimes(2);
+  });
+
+  it("reconnects by itself once the sign-in program in the terminal has run and finished", async () => {
+    signIn([terminalMethod]);
+    showTabs(tab("t1", false));
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code in the terminal" }));
+    expect(await screen.findByText("Finish signing in in the terminal, then reconnect.")).toBeInTheDocument();
+    showTabs(tab("t1", false), tab("other", true));
+    showTabs(tab("t1", false), tab("other", false));
+    expect(acpReconnect).not.toHaveBeenCalled();
+    showTabs(tab("t1", true));
+    expect(acpReconnect).not.toHaveBeenCalled();
+    showTabs(tab("t1", false));
+    await waitFor(() => expect(acpReconnect).toHaveBeenCalledExactlyOnceWith("paper", "s"));
+    expect(acpDisconnect).toHaveBeenCalledWith("paper", "s");
+    showTabs(tab("t1", true));
+    showTabs(tab("t1", false));
+    expect(acpReconnect).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Reconnect after sign-in" })).toBeInTheDocument();
+  });
+
+  it("stops watching the terminal once the user reconnects by hand", async () => {
+    signIn([terminalMethod]);
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code in the terminal" }));
+    expect(await screen.findByText("Finish signing in in the terminal, then reconnect.")).toBeInTheDocument();
+    showTabs(tab("t1", true));
+    fireEvent.click(screen.getByRole("button", { name: "Reconnect after sign-in" }));
+    await waitFor(() => expect(acpReconnect).toHaveBeenCalledOnce());
+    showTabs(tab("t1", false));
+    await act(async () => {});
+    expect(acpReconnect).toHaveBeenCalledOnce();
+    expect(acpDisconnect).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the reconnect to the user when the panel is busy as the terminal finishes", async () => {
+    const value = session("s", { status: "auth_required", authMethods: [terminalMethod] });
+    const perform = vi.fn((action: () => Promise<void>) => { void action().catch(() => {}); });
+    const ui = render(<AcpSignIn projectId="paper" session={value} agent={agent()} busy={false} perform={perform} />);
+    showTabs(tab("t1", false));
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code in the terminal" }));
+    expect(await screen.findByText("Finish signing in in the terminal, then reconnect.")).toBeInTheDocument();
+    showTabs(tab("t1", true));
+    ui.rerender(<AcpSignIn projectId="paper" session={value} agent={agent()} busy perform={perform} />);
+    showTabs(tab("t1", false));
+    await act(async () => {});
+    expect(perform).not.toHaveBeenCalled();
+    expect(acpReconnect).not.toHaveBeenCalled();
+  });
+
+  it("leaves the reconnect to the user when the sign-in runs in a terminal app outside Oleafly", async () => {
+    mocks.openTerminalWith.mockResolvedValueOnce({ terminalId: null });
+    const perform = signIn([terminalMethod]);
+    showTabs(tab("t1", false));
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code in the terminal" }));
+    expect(await screen.findByText("Finish signing in in the terminal, then reconnect.")).toBeInTheDocument();
+    showTabs(tab("t1", true));
+    showTabs(tab("t1", false));
+    await act(async () => {});
+    expect(perform).not.toHaveBeenCalled();
+    expect(acpReconnect).not.toHaveBeenCalled();
+  });
+
+  it("still signs in with a key sent just before the sign-in closes", async () => {
+    const accepted = deferred<AcpSnapshot>();
+    vi.mocked(acpAuthenticate).mockReturnValueOnce(accepted.promise);
+    signIn([keyMethod]);
+    const input = screen.getByLabelText("API key for Anthropic") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "sk-late" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await waitFor(() => expect(acpAuthenticate).toHaveBeenCalledWith("paper", "s", "api-key", "sk-late"));
+    cleanup();
+    accepted.resolve({ session: session("s"), permissions: [] });
+    await waitFor(() => expect(mocks.setSnapshot).toHaveBeenCalledWith({ session: session("s"), permissions: [] }));
+  });
+});
+
+describe("watching a terminal sign-in", () => {
+  it("stops without reconnecting when the tab closes first, and when the panel stops watching", () => {
+    const finished = vi.fn();
+    showTabs(tab("t1", true));
+    watchSignIn("t1", finished);
+    showTabs();
+    showTabs(tab("t1", false));
+    expect(finished).not.toHaveBeenCalled();
+    const stop = watchSignIn("t1", finished);
+    showTabs(tab("t1", true));
+    stop();
+    showTabs(tab("t1", false));
+    expect(finished).not.toHaveBeenCalled();
+  });
+
+  it("finishes when the tab was busy when watching began and is idle again", () => {
+    const finished = vi.fn();
+    showTabs(tab("t1", true));
+    watchSignIn("t1", finished);
+    showTabs(tab("t1", false));
+    expect(finished).toHaveBeenCalledOnce();
   });
 });

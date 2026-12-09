@@ -371,10 +371,6 @@
         "label": "画像",
         "title": "画像を受け付けます"
       }
-    },
-    "listChange": {
-      "none": "変更なし",
-      "summary": "追加 {{added}} 件、削除 {{removed}} 件"
     }
   },
   "navigation": {
@@ -562,44 +558,16 @@
     "removed": "TinyTeX を削除しました。"
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "論文を読む",
-      "alphaxivSearch": "論文を検索",
-      "compile": "文書をコンパイル",
-      "getLog": "コンパイルログを読む",
-      "insertFigure": "図を挿入",
-      "listFiles": "プロジェクトのファイルを一覧",
-      "literatureSearch": "文献を検索",
-      "previewFigure": "図をプレビュー",
-      "projectLibrarySearch": "プロジェクトの資料を検索",
-      "projectMap": "プロジェクトを俯瞰",
-      "readFile": "ファイルを読む",
-      "readLinkedFile": "リンクされたファイルを読む",
-      "readPdfText": "コンパイル済み PDF を読む",
-      "readResearchRootFile": "リンクされたファイルを読む",
-      "runCommand": "コマンドを実行",
-      "searchProject": "プロジェクトを検索",
-      "sendMessage": "委任したタスクを更新",
-      "spawnAgent": "タスクを委任して開始",
-      "verifyCitation": "引用を確認",
-      "verifyPdfPages": "PDF のページを確認",
-      "waitAgent": "委任したタスクを待つ"
-    },
     "skillsBudgetNotice": "Codex はすべてのスキルを一覧できませんでした。スキルの説明にはコンテキストの 2% しか使わないため、スキルフォルダを整理するか、スキルを名前で指定してください。",
     "status": {
       "cancelled": "停止",
-      "declined": "拒否",
-      "done": "完了",
-      "failed": "失敗",
-      "failedWithCode": "終了コード {{code}} で失敗",
-      "interrupted": "中断",
-      "running": "実行中",
       "timedOut": "タイムアウト"
     },
     "summary": {
       "citationUnverified": "一致する記録が見つかりません",
       "citationVerified": "引用サービスで確認済み",
       "compileFailed": "コンパイルに失敗しました",
+      "compileSkipped": "コンパイルを省略しました",
       "compileSucceeded": "コンパイルに成功しました",
       "diagnostics_other": "{{count}} 件の診断",
       "papers_other": "{{count}} 件の論文",

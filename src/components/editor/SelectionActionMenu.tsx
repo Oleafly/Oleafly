@@ -174,8 +174,9 @@ export function SelectionActionMenu() {
         hide(false);
         return;
       }
-      const coords = v.coordsAtPos(sel.head);
-      if (!coords) {
+      const start = v.coordsAtPos(sel.from, 1);
+      const end = v.coordsAtPos(sel.to, -1);
+      if (!start || !end) {
         hide(false);
         return;
       }
@@ -183,7 +184,13 @@ export function SelectionActionMenu() {
         textRef.current = selected;
         setText(selected);
       }
-      const next = { ...rectOf(coords), bounds: rectOf(v.scrollDOM.getBoundingClientRect()) };
+      const next = {
+        top: Math.min(start.top, end.top),
+        bottom: Math.max(start.bottom, end.bottom),
+        left: start.left,
+        right: start.right,
+        bounds: rectOf(v.scrollDOM.getBoundingClientRect()),
+      };
       const current = anchorRef.current;
       if (!current || !sameRect(current, next) || !sameRect(current.bounds, next.bounds)) {
         anchorRef.current = next;

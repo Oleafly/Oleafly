@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Bu notu Markdown olarak düzenliyorsunuz.",
     "openInNotes": "Notlar'da aç",
     "moveIntoProject": "Projeye taşı",
-    "copyToMyNotes": "Notlarıma kopyala"
+    "copyToMyNotes": "Notlarıma kopyala",
+    "splitRight": "Sağa böl",
+    "splitDown": "Aşağı böl",
+    "resizeGroups": "Düzenleyici gruplarını yeniden boyutlandır"
   },
   "projectInfo": {
     "trigger": "Proje bilgileri",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}}, ücretsiz {{pack}} yazı tipi paketinde var, ancak bu proje yalnızca proje yazı tiplerini kullandığı için yazı tipi paketleri burada geçerli değil. Yazı tipinin dosyasını projenin fonts klasörüne ekleyin.",
     "fontPackAction": "İndir ve derle",
     "fontPackDownloading": "İndiriliyor…",
-    "fontPackFailed": "Yazı tipi paketi indirilemedi. Bağlantını kontrol edip yeniden dene."
+    "fontPackFailed": "Yazı tipi paketi indirilemedi. Bağlantını kontrol edip yeniden dene.",
+    "compiledIn": "{{seconds}} sn içinde uyarı veya hata olmadan derlendi.",
+    "compiledClean": "Uyarı veya hata olmadan derlendi."
   },
   "diff": {
     "reloadFailed": "Fark yeniden yüklenemedi. Bu sekmeyi kapatıp yeniden açın.",
@@ -475,13 +480,18 @@
     "workingHeading": "Çalışma kopyası ↔ Dizin",
     "previousChange": "Önceki değişiklik",
     "nextChange": "Sonraki değişiklik",
+    "previous": "Önceki",
     "splitView": "Bölünmüş görünüm",
     "unifiedView": "Birleşik görünüm",
     "loading": "Fark yükleniyor…",
     "previewTooLarge": "Dosya, fark önizlenemeyecek kadar büyük.",
     "diskHeading": "Diskte ↔ Düzenlemeleriniz",
     "sharedReadOnly": "Paylaşılan bir projede bu fark salt okunurdur. Dosyayı düzenleyicide düzenleyin.",
-    "viewerReadOnly": "Bu paylaşılan projeyi görüntüleyebilirsiniz ama düzenleyemezsiniz."
+    "viewerReadOnly": "Bu paylaşılan projeyi görüntüleyebilirsiniz ama düzenleyemezsiniz.",
+    "unchangedLines": "Değişmeyen {{lines}} satır",
+    "showUnchanged": "Değişmeyen satırları göster",
+    "hideUnchanged": "Değişmeyen satırları gizle",
+    "layout": "Fark düzeni"
   },
   "hotkeys": {
     "title": "Klavye kısayolları",
@@ -502,7 +512,8 @@
       "view": "Görünüm",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Asistan"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Değişikliği anlatın…  (yeni satır için Shift+Enter)",
+    "promptPlaceholderShort": "Değişikliği anlatın…",
     "close": "Kapat",
     "thinking": "Düşünüyor…",
     "stop": "Durdur",
@@ -532,6 +544,9 @@
     "reject": "Reddet",
     "retry": "Yeniden dene",
     "openInAgent": "Tüm proje araçlarıyla yapay zeka asistanında sürdür",
+    "openInChat": "Sohbette aç",
+    "resultLabel": "Önerilen düzenleme",
+    "noChange": "Değişiklik yok. Yapay zekâ aynı metni döndürdü.",
     "generateFailed": "Düzenleme üretilemedi. {{message}}",
     "dismiss": "Kapat",
     "withdrawn": "Bu metni başka biri düzenledi, bu yüzden öneri artık uygulanamaz.",

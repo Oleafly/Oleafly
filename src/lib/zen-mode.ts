@@ -2,6 +2,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useFilesStore } from "@/store/files";
 import { showPreviewInWindow } from "@/lib/compile-preview";
+import { logError } from "@/lib/log";
 import { isPreviewDetached } from "@/store/preview-detached";
 import { useSettingsStore, type ViewMode } from "@/store/settings";
 import { useTourStore } from "@/store/tours";
@@ -100,12 +101,25 @@ export function toggleZenMode(): boolean {
   return enterZenMode();
 }
 
+function showDetachedTab(tab: "pdf" | "logs"): boolean {
+  const projectId = useFilesStore.getState().projectId;
+  if (!projectId || !isPreviewDetached(projectId)) return false;
+  void import("@/lib/reveal-preview")
+    .then((reveal) => reveal.showInPreviewWindow(projectId, tab, tab === "logs"))
+    .catch((error: unknown) => logError("show the compile log in the PDF window", error));
+  return true;
+}
+
 export function openZenCompileLog(): void {
-  showPreviewInWindow();
+  if (!showDetachedTab("logs")) showPreviewInWindow();
   useZenStore.getState().setLogsOpen(true);
 }
 
 export function toggleZenCompileLog(): void {
-  if (useZenStore.getState().logsOpen) useZenStore.getState().setLogsOpen(false);
-  else openZenCompileLog();
+  if (!useZenStore.getState().logsOpen) {
+    openZenCompileLog();
+    return;
+  }
+  useZenStore.getState().setLogsOpen(false);
+  showDetachedTab("pdf");
 }

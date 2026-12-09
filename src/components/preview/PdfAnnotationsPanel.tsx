@@ -12,6 +12,8 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { LiveActivityRow } from "@/components/ai/work/LiveActivityRow";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { FloatingSidePanel } from "@/components/ui/floating-side-panel";
@@ -22,6 +24,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { CommentBody } from "@/components/ui/comments/comment-body";
 import { CommentComposer } from "@/components/ui/comments/comment-composer";
 import { lineSpan } from "@/features/pdf-annotations/model";
+import type { AiReviewStatus } from "@/features/pdf-review/ai-review-run";
 import { readJson, writeJson } from "@/lib/local-storage";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
@@ -35,8 +38,18 @@ type Folded = Readonly<Record<string, Readonly<Partial<Record<Group, boolean>>>>
 const GROUPS: readonly Group[] = ["placing", "drafts", "assistant", "resolved"];
 const FOLDED_KEY = "oleafly.pdfAnnotations.folded";
 const NO_MEMBERS: never[] = [];
-const REMOVED = "break-words rounded-sm bg-diff-delete px-1 line-through decoration-destructive/70";
-const ADDED = "bg-diff-insert hover:bg-diff-insert-strong focus-visible:bg-diff-insert-strong";
+const REMOVED = "break-words rounded-sm bg-diff-delete px-1 line-through decoration-diff-delete-text/70";
+const ROW_META =
+  "ml-auto shrink-0 text-[0.6875rem] tabular-nums text-muted-foreground group-hover/row:invisible group-focus-within/row:invisible";
+const ROW_ACTIONS =
+  "absolute right-1.5 top-1 flex items-center gap-0.5 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 motion-reduce:transition-none [@media(pointer:coarse)]:opacity-100";
+const STATUS: Readonly<Record<PdfAnnotation["status"], BadgeVariant>> = {
+  draft: "outline",
+  sent: "info",
+  addressed: "success",
+  resolved: "muted",
+};
+const ADDED = "bg-diff-insert underline decoration-diff-insert-text hover:bg-diff-insert-strong focus-visible:bg-diff-insert-strong";
 
 function groupOf(item: PdfAnnotation): Group {
   if (item.status === "resolved") return "resolved";
@@ -114,6 +127,7 @@ function AnnotationChange({
         initial={item.comment}
         autoFocus
         compact
+        look="message"
         onSubmit={async (comment) => {
           if (!(await store().update([{ id: item.id, comment }]))) throw new Error(store().error ?? "");
           onDone();
@@ -167,15 +181,15 @@ function badgeTone(picked: boolean, resolved: boolean): string {
 }
 
 function RowActions({ item, shown }: Readonly<{ item: PdfAnnotation; shown: boolean }>) {
-  const { t } = useTranslation(["annotations"]);
+  const { t } = useTranslation(["annotations", "common"]);
   const store = usePdfAnnotationsStore.getState;
   const resolved = item.status === "resolved";
   return (
-    <div className={cn("flex shrink-0 items-center", !shown && "invisible group-focus-within:visible group-hover:visible")}>
+    <div className={cn(ROW_ACTIONS, shown ? "opacity-100" : "opacity-0")}>
       <Button
         variant="ghost"
-        size="icon"
-        className="size-6"
+        size="xs"
+        className="gap-1 text-muted-foreground hover:text-foreground"
         onClick={() => void store().update([{ id: item.id, status: resolved ? "draft" : "resolved" }])}
         aria-label={
           resolved
@@ -183,18 +197,39 @@ function RowActions({ item, shown }: Readonly<{ item: PdfAnnotation; shown: bool
             : t(($) => $.annotations.panel.resolve, { number: item.number })
         }
       >
-        {resolved ? <RotateCcw className="size-3.5" /> : <CheckCheck className="size-3.5" />}
+        {resolved ? <RotateCcw aria-hidden /> : <CheckCheck aria-hidden />}
+        {resolved ? t(($) => $.annotations.panel.reopenButton) : t(($) => $.annotations.panel.resolveButton)}
       </Button>
       <Button
         variant="ghost"
-        size="icon"
-        className="size-6"
+        size="xs"
+        className="gap-1 text-muted-foreground hover:text-destructive"
         onClick={() => void store().remove([item.id])}
         aria-label={t(($) => $.annotations.panel.delete, { number: item.number })}
       >
-        <Trash2 className="size-3.5" />
+        <Trash2 aria-hidden />
+        {t(($) => $.common.actions.delete)}
       </Button>
     </div>
+  );
+}
+
+function Chips({ item }: Readonly<{ item: PdfAnnotation }>) {
+  const { t } = useTranslation(["annotations"]);
+  return (
+    <>
+      <Badge size="sm" variant="quiet">
+        {t(($) => $.annotations.kind[item.kind])}
+      </Badge>
+      <Badge size="sm" variant={STATUS[item.status]}>
+        {t(($) => $.annotations.status[item.status])}
+      </Badge>
+      {item.placement === "needsPlacing" ? (
+        <Badge size="sm" variant="warning">
+          {t(($) => $.annotations.status.needsPlacing)}
+        </Badge>
+      ) : null}
+    </>
   );
 }
 
@@ -248,8 +283,8 @@ function AnnotationRow({
       ref={active ? activeRef : undefined}
       data-annotation-id={item.id}
       className={cn(
-        "group flex gap-2.5 px-3 py-2.5 text-[0.8125rem] transition-colors",
-        active ? "bg-primary/10" : "hover:bg-accent/50",
+        "group/row relative flex gap-2 border-l-2 py-1.5 pl-2.5 pr-2 text-[0.8125rem] transition-colors",
+        active ? "border-l-primary bg-primary/10" : "border-l-transparent hover:bg-accent/50",
         resolved && "text-muted-foreground",
       )}
     >
@@ -260,7 +295,7 @@ function AnnotationRow({
           aria-label={include}
           onClick={onPick}
           className={cn(
-            "mt-px flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1 text-[0.6875rem] font-medium tabular-nums transition-colors",
+            "mt-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full px-1 text-[0.6875rem] font-medium tabular-nums transition-colors",
             badgeTone(picked, resolved),
           )}
         >
@@ -268,28 +303,46 @@ function AnnotationRow({
         </button>
       </Tooltip>
       <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className="flex min-w-0 flex-1 items-baseline gap-2 rounded-sm text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
-            onClick={onShow}
-          >
-            <span className={cn("shrink-0 font-medium", !resolved && "text-foreground")}>
-              {t(($) => $.annotations.kind[item.kind])}
-            </span>
-            {item.status === "addressed" ? (
-              <span className={cn("shrink-0", TONES.emerald.text)}>{t(($) => $.annotations.status.addressed)}</span>
-            ) : null}
-            <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">
-              {location ? `${location} · ${page}` : page}
-            </span>
-          </button>
-          <RowActions item={item} shown={active} />
-        </div>
+        <button
+          type="button"
+          className="flex min-h-5 w-full min-w-0 items-center gap-1 rounded-sm text-left focus-visible:bg-focus focus-visible:text-focus-foreground"
+          onClick={onShow}
+        >
+          <Chips item={item} />
+          <span className={cn(ROW_META, active && "invisible")}>{page}</span>
+        </button>
+        {location ? <p className="truncate text-[0.6875rem] text-muted-foreground">{location}</p> : null}
         <AnnotationChange item={item} editing={editing} onEdit={onEdit} onDone={onDone} />
         {item.placement === "needsPlacing" ? <PlaceAgain placing={placing} onPlaceAgain={onPlaceAgain} /> : null}
       </div>
+      <RowActions item={item} shown={active} />
     </li>
+  );
+}
+
+function AiReviewLine({ status, onStop }: Readonly<{ status: AiReviewStatus; onStop?: () => void }>) {
+  const { t } = useTranslation(["annotations", "common"]);
+  if (status.failure) {
+    return (
+      <div className="mb-2">
+        <InlineAlert>{status.failure}</InlineAlert>
+      </div>
+    );
+  }
+  const label = status.model
+    ? t(($) => $.annotations.panel.aiReviewing, { model: status.model })
+    : t(($) => $.annotations.panel.aiReviewingPlain);
+  return (
+    <div className="flex items-center gap-1 px-2.5 py-1 text-xs" data-testid="ai-review-status">
+      <output aria-live="polite" className="block min-w-0 flex-1">
+        <LiveActivityRow label={label} icon={<Sparkles aria-hidden className="size-4 opacity-70" />} />
+      </output>
+      {onStop ? (
+        <Button variant="ghost" size="xs" onClick={onStop}>
+          {t(($) => $.common.actions.cancel)}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -302,7 +355,8 @@ export function PdfAnnotationsPanel({
   onPlaceAgain,
   onSend,
   onAiReview,
-  aiReviewing = false,
+  aiReview = null,
+  onAiReviewStop,
   onExport,
 }: Readonly<{
   id: string;
@@ -313,10 +367,12 @@ export function PdfAnnotationsPanel({
   onPlaceAgain: (annotation: PdfAnnotation | null) => void;
   onSend: (annotations: PdfAnnotation[]) => void;
   onAiReview?: () => void;
-  aiReviewing?: boolean;
+  aiReview?: AiReviewStatus | null;
+  onAiReviewStop?: () => void;
   onExport?: () => void;
 }>) {
   const { t } = useTranslation(["annotations"]);
+  const aiReviewing = aiReview?.running === true;
   const projectId = usePdfAnnotationsStore((state) => state.projectId);
   const items = usePdfAnnotationsStore((state) => state.items);
   const activeId = usePdfAnnotationsStore((state) => state.activeId);
@@ -370,12 +426,12 @@ export function PdfAnnotationsPanel({
   let content: ReactNode;
   if (!loaded && !error) {
     content = (
-      <div className="flex justify-center py-4">
-        <Spinner size="sm" />
-      </div>
+      <output aria-live="polite" className="block px-2.5 py-2 text-xs">
+        <LiveActivityRow label={t(($) => $.annotations.panel.loading)} icon={<PencilLine aria-hidden className="size-4 opacity-70" />} />
+      </output>
     );
   } else if (items.length === 0) {
-    content = <p className="px-2 py-3 text-xs text-muted-foreground">{t(($) => $.annotations.panel.empty)}</p>;
+    content = <p className="px-3 py-3 text-xs text-muted-foreground">{t(($) => $.annotations.panel.empty)}</p>;
   } else {
     content = (
       <div className="divide-y divide-border">
@@ -425,44 +481,46 @@ export function PdfAnnotationsPanel({
       id={id}
       open={open}
       side="right"
-      width="20rem"
+      docked
       title={t(($) => $.annotations.panel.title)}
       icon={<PencilLine />}
       closeLabel={t(($) => $.annotations.panel.close)}
       onClose={onClose}
-      headerActions={
-        <>
-          {onAiReview ? (
-            <Tooltip label={t(($) => $.annotations.panel.aiReview)}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={t(($) => $.annotations.panel.aiReview)}
-                aria-busy={aiReviewing || undefined}
-                disabled={aiReviewing || readOnly}
-                onClick={onAiReview}
-              >
-                {aiReviewing ? <Spinner className="size-3.5" /> : <Sparkles className="size-3.5" />}
-              </Button>
-            </Tooltip>
-          ) : null}
-          {onExport && items.length > 0 ? (
-            <Tooltip label={t(($) => $.annotations.panel.export)}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={t(($) => $.annotations.panel.export)}
-                onClick={onExport}
-              >
-                <FileDown className="size-3.5" />
-              </Button>
-            </Tooltip>
-          ) : null}
-        </>
+      toolbar={
+        onAiReview || (onExport && items.length > 0) ? (
+          <div className="flex flex-wrap items-center gap-1 px-2 py-1">
+            {onAiReview ? (
+              <Tooltip label={t(($) => $.annotations.panel.aiReviewHint)} wide>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="gap-1"
+                  aria-busy={aiReviewing || undefined}
+                  disabled={aiReviewing || readOnly}
+                  onClick={onAiReview}
+                >
+                  {aiReviewing ? <Spinner size="xs" /> : <Sparkles aria-hidden />}
+                  {t(($) => $.annotations.panel.aiReview)}
+                </Button>
+              </Tooltip>
+            ) : null}
+            {onExport && items.length > 0 ? (
+              <Tooltip label={t(($) => $.annotations.panel.export)}>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="gap-1"
+                  aria-label={t(($) => $.annotations.panel.export)}
+                  onClick={onExport}
+                >
+                  <FileDown aria-hidden />
+                  {t(($) => $.annotations.panel.exportButton)}
+                </Button>
+              </Tooltip>
+            ) : null}
+          </div>
+        ) : undefined
       }
-      solid
       bodyClassName="px-0 pb-2 pt-0"
       footer={
         items.length > 0 ? (
@@ -493,6 +551,7 @@ export function PdfAnnotationsPanel({
           <InlineAlert>{t(($) => $.annotations.panel.setAside)}</InlineAlert>
         </div>
       ) : null}
+      {aiReview ? <AiReviewLine status={aiReview} onStop={onAiReviewStop} /> : null}
       {content}
     </FloatingSidePanel>
   );

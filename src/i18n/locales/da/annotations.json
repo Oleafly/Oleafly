@@ -45,12 +45,14 @@
   "status": {
     "addressed": "Behandlet",
     "resolved": "Løst",
-    "needsPlacing": "Skal placeres"
+    "needsPlacing": "Skal placeres",
+    "draft": "Kladde",
+    "sent": "Sendt"
   },
   "panel": {
     "title": "Kommentarer",
     "close": "Luk kommentarer",
-    "empty": "Markér tekst i PDF'en, og vælg Kommentér, Slet, Erstat eller Indsæt. Eller slå Kommentér et område til, og træk en boks omkring en ligning eller figur.",
+    "empty": "Markér tekst i PDF'en, og vælg Kommentér, Slet, Erstat eller Indsæt. Eller slå Kommentér et område til, og træk en boks omkring en ligning eller figur. Gennemgå med AI læser dine kildefiler og tilføjer en kommentar for hvert problem, den finder.",
     "failed": "Kommentarerne kunne ikke gemmes. {{error}}",
     "readOnly": "Gemt af en nyere Oleafly. Opdater for at ændre kommentarerne.",
     "setAside": "Kommentarfilen kunne ikke læses, så der blev startet en ny.",
@@ -74,15 +76,24 @@
     "clearConfirm": "Vil du slette alle kommentarer i dette projekt? Det kan ikke fortrydes.",
     "send": "Send til assistenten ({{n}})",
     "aiReview": "Gennemgå med AI",
+    "aiReviewHint": "Assistenten læser dine kildefiler og tilføjer en kommentar for hvert problem, den finder.",
+    "aiReviewing": "Gennemgår med {{model}}…",
+    "aiReviewingPlain": "Gennemgår dine kildefiler…",
     "aiNone": "AI-gennemgangen fandt intet at påpege.",
     "aiAdded_one": "Tilføjede {{count}} fund.",
     "aiAdded_other": "Tilføjede {{count}} fund.",
     "aiDropped_one": "{{count}} fund passede ikke til kilden, så det blev udeladt.",
     "aiDropped_other": "{{count}} fund passede ikke til kilden, så de blev udeladt.",
-    "aiFailed": "AI-gennemgangen kunne ikke køre.",
+    "aiTimedOut": "Modellen var for længe om at svare, så gennemgangen stoppede. Prøv igen, eller vælg en hurtigere model i Indstillinger, AI-assistent.",
+    "aiStopped": "AI-gennemgangen blev ikke færdig. {{reason}}",
+    "aiRetry": "Prøv igen, eller vælg en anden model i Indstillinger, AI-assistent.",
     "export": "Eksportér PDF'en med kommentarer",
     "exported": "PDF'en med kommentarer blev eksporteret.",
-    "exportFailed": "PDF'en kunne ikke eksporteres."
+    "exportFailed": "PDF'en kunne ikke eksporteres.",
+    "loading": "Indlæser kommentarer",
+    "resolveButton": "Løs",
+    "reopenButton": "Genåbn",
+    "exportButton": "Eksportér"
   },
   "export": {
     "delete": "Slet »{{quote}}«. {{comment}}",
@@ -92,15 +103,14 @@
   "review": {
     "title": "Ændringer",
     "titleCount": "Ændringer ({{n}})",
-    "toolbar": "Ændringer ({{n}})",
-    "hidePanel": "Skjul ændringerne",
     "end": "Afslut gennemgang",
     "phase": {
       "loading": "Indlæser ændringerne…",
       "compiling": "Kompilerer den aktuelle version…",
       "building": "Kompilerer versionen fra før ændringerne…",
       "buildingAfter": "Kompilerer versionen med opgavens ændringer…",
-      "mapping": "Finder ændringerne i PDF'en…"
+      "mapping": "Finder ændringerne i PDF'en…",
+      "updating": "Opdaterer PDF'en…"
     },
     "failure": {
       "error": "Gennemgangen kunne ikke åbnes.",
@@ -115,7 +125,6 @@
     "sourceOnly": "Denne dokumenttype kan ikke kobles til PDF'en, så ændringerne vises pr. fil.",
     "empty": "Intet at gennemgå.",
     "groups": {
-      "page": "I PDF'en",
       "source": "Ikke i PDF'en",
       "elsewhere": "Også ændret andre steder"
     },
@@ -128,31 +137,35 @@
       "deleted": "Slettet fil"
     },
     "state": {
-      "undone": "Fortrudt",
-      "edited": "Redigeret efter denne tur"
+      "edited": "Redigeret efter denne tur",
+      "partlyReverted": "Delvist tilbageført"
     },
     "decision": {
-      "keep": "Behold",
-      "kept": "Beholdt",
-      "undo": "Fortryd",
-      "undone": "Fortrudt",
-      "comment": "Kommentar"
+      "accept": "Accepter",
+      "accepted": "Accepteret",
+      "revert": "Tilbagefør",
+      "reverted": "Tilbageført",
+      "comment": "Kommentar",
+      "original": "Original",
+      "reapply": "Anvend igen"
     },
     "action": {
-      "keep": "Behold ændring {{number}}",
-      "undo": "Fortryd ændring {{number}}",
-      "comment": "Kommentér ændring {{number}}"
+      "accept": "Accepter ændring {{number}}",
+      "revert": "Tilbagefør ændring {{number}}",
+      "comment": "Kommentér ændring {{number}}",
+      "original": "Vis originalen til ændring {{number}}",
+      "reapply": "Anvend ændring {{number}} igen"
     },
     "keys": {
-      "keep": "Behold (A)",
-      "undo": "Fortryd (R)",
+      "accept": "Accepter (A)",
+      "revert": "Tilbagefør (R)",
       "comment": "Kommentar (C)",
-      "hint": "J og K flytter mellem ændringer. A beholder, R fortryder, C kommenterer, N går til den næste ubesluttede ændring, U tager din seneste beslutning tilbage."
+      "hint": "J og K flytter mellem ændringer, og N går til den næste, du ikke har taget stilling til. A accepterer, R tilbagefører, C kommenterer, O viser originalen, og U tager din seneste beslutning tilbage.",
+      "original": "Original (O)",
+      "reapply": "Anvend igen (A)"
     },
     "note": "Kommentar {{number}}",
-    "decided": "{{decided}} af {{total}} besluttet",
-    "apply": "Anvend",
-    "applied": "De ændringer, du beholdt, blev anvendt.",
+    "applied": "Alle de ændringer, du ikke tilbageførte, blev anvendt.",
     "applyFailed": "Ændringerne kunne ikke anvendes.",
     "feedback": "Send feedback",
     "feedbackChip": "PDF-gennemgang",
@@ -164,15 +177,156 @@
     "next": "Næste ændring (J)",
     "position": "{{current}} af {{total}}",
     "barLabel": "Ændring {{number}}",
-    "showBefore": "Vis før",
-    "hideBefore": "Skjul før",
-    "beforeTitle": "Før",
-    "beforeLabel": "Ændring {{number}} før",
-    "beforeUnavailable": "Den tidligere version af denne passage er ikke tilgængelig.",
+    "originalTitle": "Original",
+    "originalLabel": "Originalteksten til ændring {{number}}",
+    "originalUnavailable": "Den originale version af denne passage er ikke tilgængelig.",
+    "revisedTitle": "Revideret",
+    "revisedUnavailable": "Den reviderede passage findes ikke i PDF'en.",
+    "enlarge": "Forstør den originale og den reviderede tekst",
+    "compareTitle": "Ændring {{number}}, original og revideret",
+    "compareDescription": "Fjernede ord er markeret i originalen, nye ord i den reviderede tekst.",
     "commentLabel": "Kommentar til ændring {{number}}",
     "commentPlaceholder": "Hvad skal ændres her?",
     "editedSince": "Ændringen blev redigeret efter denne tur, så Oleafly lod den være.",
     "writeFailed": "Filen kunne ikke ændres. Gem dit arbejde, og prøv igen.",
-    "saveFailed": "Beslutningen kunne ikke gemmes."
+    "saveFailed": "Beslutningen kunne ikke gemmes.",
+    "revertEdited": "Redigeret efter denne tur, så den kan ikke tilbageføres her.",
+    "apply_one": "Anvend {{count}} ændring",
+    "apply_other": "Anvend {{count}} ændringer",
+    "applyFiles_one": "Anvend {{count}} fil",
+    "applyFiles_other": "Anvend {{count}} filer",
+    "applyWith": "Anvend {{changes}} og {{files}}",
+    "applyParts": {
+      "changes_one": "{{count}} ændring",
+      "changes_other": "{{count}} ændringer",
+      "files_one": "{{count}} anden fil",
+      "files_other": "{{count}} andre filer"
+    },
+    "applyHint": "Tilbageførte ændringer bliver udeladt, når du anvender ændringerne.",
+    "allReverted": "Alle ændringer fra denne tur er tilbageført, så siden viser teksten fra før turen.",
+    "allRevertedTask": "Alle ændringer er tilbageført, så der er intet at anvende.",
+    "updateFailed": "PDF'en kunne ikke opdateres, så den viser stadig den tidligere tekst.",
+    "previousButton": "Forrige",
+    "nextButton": "Næste",
+    "more": "Flere handlinger til gennemgangen",
+    "resizePanel": "Tilpas størrelsen på panelet med ændringer",
+    "announce": {
+      "accepted": "Ændring {{number}} er accepteret",
+      "reverted": "Ændring {{number}} er tilbageført",
+      "acceptedAll_one": "{{count}} ændring accepteret",
+      "acceptedAll_other": "{{count}} ændringer accepteret",
+      "revertedAll_one": "{{count}} ændring tilbageført",
+      "revertedAll_other": "{{count}} ændringer tilbageført"
+    },
+    "preparing": "Forbereder gennemgang",
+    "thisTurn": "Denne tur",
+    "round": "Runde {{number}}",
+    "counts": {
+      "open_one": "{{count}} åben",
+      "open_other": "{{count}} åbne",
+      "accepted_one": "{{count}} accepteret",
+      "accepted_other": "{{count}} accepteret",
+      "reverted_one": "{{count}} tilbageført",
+      "reverted_other": "{{count}} tilbageført"
+    },
+    "acceptAll": "Accepter alle",
+    "revertAll": "Tilbagefør alle",
+    "feedbackTitle": "Feedback",
+    "feedbackParts": {
+      "reverted_one": "{{count}} tilbageført ændring",
+      "reverted_other": "{{count}} tilbageførte ændringer",
+      "comments_one": "{{count}} kommentar",
+      "comments_other": "{{count}} kommentarer",
+      "notes_one": "{{count}} åben kommentar i PDF'en",
+      "notes_other": "{{count}} åbne kommentarer i PDF'en",
+      "decisions": "Dine beslutninger indtil nu"
+    },
+    "keysLabel": "Taster til gennemgang",
+    "view": {
+      "label": "Visning af gennemgang",
+      "preview": "Forhåndsvis",
+      "diff": "Forskelle",
+      "both": "Begge",
+      "narrow": "Gør panelet bredere for at se PDF'en og dens ændringer side om side"
+    }
+  },
+  "turn": {
+    "label": "Filer, der blev ændret i denne tur",
+    "changed_one": "{{count}} ændret fil",
+    "changed_other": "{{count}} ændrede filer",
+    "buildFiles": "Byggefiler opdateret",
+    "revertAll": "Tilbagefør alle",
+    "reapplyAll": "Anvend alle igen",
+    "revert": "Tilbagefør",
+    "reapply": "Anvend igen",
+    "revertFile": "Tilbagefør {{path}}",
+    "reapplyFile": "Anvend {{path}} igen",
+    "revertChange": "Tilbagefør ændring {{number}} i linje {{line}} i {{path}}",
+    "reapplyChange": "Anvend ændring {{number}} i linje {{line}} i {{path}} igen",
+    "reverted": "Tilbageført",
+    "partlyReverted": "Delvist tilbageført",
+    "accepted": "Accepteret",
+    "changeEdited": "Redigeret",
+    "changeEditedLabel": "Ændring {{number}} i linje {{line}} i {{path}} blev redigeret efter denne tur",
+    "alsoEdited": "Du redigerede også denne fil under turen",
+    "committed": "Committet i {{commit}}",
+    "moreFiles_one": "{{count}} fil mere er ikke vist.",
+    "moreFiles_other": "{{count}} filer mere er ikke vist.",
+    "skipped_one": "{{count}} fil kunne ikke kopieres før turen, så den kan ikke tilbageføres.",
+    "skipped_other": "{{count}} filer kunne ikke kopieres før turen, så de kan ikke tilbageføres.",
+    "overlapped": "En anden agent ændrede filer samtidig. Tilbagefør filerne én ad gangen.",
+    "expired": "Denne tur kan ikke længere tilbageføres.",
+    "waitForRun": "Du kan tilbageføre, når agenten er færdig.",
+    "unavailable": {
+      "tooLarge": "Denne tur kan ikke tilbageføres. Projektet er for stort til at blive kopieret.",
+      "tooManyFiles": "Denne tur kan ikke tilbageføres. Projektet har for mange filer.",
+      "timeout": "Denne tur kan ikke tilbageføres. Det tog for lang tid at kopiere projektet.",
+      "error": "Denne tur kan ikke tilbageføres. Projektet kunne ikke kopieres."
+    },
+    "done": {
+      "reverted_one": "Tilbageførte {{count}} fil.",
+      "reverted_other": "Tilbageførte {{count}} filer.",
+      "reapplied_one": "Anvendte {{count}} fil igen.",
+      "reapplied_other": "Anvendte {{count}} filer igen.",
+      "revertedChanges_one": "Tilbageførte {{count}} ændring.",
+      "revertedChanges_other": "Tilbageførte {{count}} ændringer.",
+      "reappliedChanges_one": "Anvendte {{count}} ændring igen.",
+      "reappliedChanges_other": "Anvendte {{count}} ændringer igen."
+    },
+    "skippedEdited": "Nogle filer blev redigeret efter denne tur, så Oleafly lod dem være.",
+    "skippedFailed": "Nogle filer kunne ikke skrives.",
+    "revertFailed": "Ændringerne kunne ikke tilbageføres. Gem dit arbejde, og prøv igen.",
+    "reapplyFailed": "Ændringerne kunne ikke anvendes igen. Gem dit arbejde, og prøv igen.",
+    "previewFailed": "Ændringen kunne ikke indlæses.",
+    "reviewOnPdf": "Gennemgå i PDF"
+  },
+  "diff": {
+    "turnPicker": "Viser: {{label}}",
+    "latestTurn": "Seneste tur",
+    "turnNumber": "Tur {{number}}",
+    "turnsHeading": "Ture",
+    "collapseAll": "Fold alle filer sammen",
+    "expandAll": "Fold alle filer ud",
+    "wrapOn": "Ombryd lange linjer",
+    "wrapOff": "Stop med at ombryde lange linjer",
+    "hideWhitespace": "Skjul ændringer i blanktegn",
+    "showWhitespace": "Vis ændringer i blanktegn",
+    "showTree": "Vis filtræet",
+    "hideTree": "Skjul filtræet",
+    "maximize": "Maksimer",
+    "restore": "Gendan størrelsen",
+    "expandFile": "Fold {{path}} ud",
+    "collapseFile": "Fold {{path}} sammen",
+    "openFile": "Åbn {{path}}",
+    "treeTitle": "Filer",
+    "treeLabel": "Filer, der blev ændret i {{turn}}",
+    "resizeTree": "Tilpas størrelsen på fillisten",
+    "noTurns": "Ingen filændringer i denne chat endnu.",
+    "expired": "Den gemte kopi af denne tur findes ikke længere, så forskellene kan ikke vises.",
+    "whitespaceOnly": "Kun blanktegn er ændret i denne fil."
+  },
+  "pdfClick": {
+    "starting": "Finder stedet i kilden. Typst-synkronisering starter…",
+    "notFound": "Kunne ikke finde stedet i kilden endnu. Klik på det igen om et øjeblik."
   }
 }

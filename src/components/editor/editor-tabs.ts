@@ -11,15 +11,6 @@ export type EditorTab =
 
 const TAB_KEY_PREFIX: Record<EditorTab["kind"], string> = { file: "f", diff: "d", note: "n" };
 
-export type CloseScope = "others" | "left" | "right" | "all";
-
-const IN_SCOPE: Record<CloseScope, (position: number, anchor: number) => boolean> = {
-  others: (position, anchor) => position !== anchor,
-  left: (position, anchor) => position < anchor,
-  right: (position, anchor) => position > anchor,
-  all: () => true,
-};
-
 export function editorTabs(
   openTabs: readonly string[],
   tabOrder: Readonly<Record<string, number>>,
@@ -61,17 +52,6 @@ export function reorderEditorTabs(keys: readonly string[]): void {
   useNoteTabsStore.setState((s) => ({ tabs: s.tabs.map((tab) => ({ ...tab, order: orderOf("note", tab.id) ?? tab.order })) }));
 }
 
-export function tabsToClose(
-  tabs: readonly EditorTab[],
-  anchorKey: string,
-  scope: CloseScope,
-): EditorTab[] {
-  const anchor = tabs.findIndex((tab) => editorTabKey(tab) === anchorKey);
-  if (anchor < 0) return [];
-  const inScope = IN_SCOPE[scope];
-  return tabs.filter((_, position) => inScope(position, anchor));
-}
-
 export function currentEditorTabs(): EditorTab[] {
   const { openTabs = [], tabOrder = {}, projectId = null } = useFilesStore.getState();
   const { diffs = [] } = useDiffStore.getState();
@@ -84,38 +64,13 @@ export function closeEditorTab(tab: EditorTab): void {
   else useNoteTabsStore.getState().close(tab.id);
 }
 
-function closeEditorTabs(tabs: readonly EditorTab[]): void {
+export function closeEditorTabs(tabs: readonly EditorTab[]): void {
   const paths = tabs.flatMap((tab) => (tab.kind === "file" ? [tab.id] : []));
   const keys = tabs.flatMap((tab) => (tab.kind === "diff" ? [tab.id] : []));
   const notes = tabs.flatMap((tab) => (tab.kind === "note" ? [tab.id] : []));
   if (notes.length > 0) useNoteTabsStore.getState().closeMany(notes);
   if (keys.length > 0) useDiffStore.getState().closeDiffs(keys);
   if (paths.length > 0) useFilesStore.getState().closeTabs(paths);
-}
-
-function isVisibleTab(tab: EditorTab): boolean {
-  const note = activeNoteTab(useNoteTabsStore.getState(), useFilesStore.getState().projectId);
-  if (note !== null) return tab.kind === "note" && tab.id === note;
-  const { activeKey, diffs } = useDiffStore.getState();
-  const diffFocused = activeKey !== null && diffs.some((d) => diffKey(d) === activeKey);
-  if (diffFocused) return tab.kind === "diff" && tab.id === activeKey;
-  return tab.kind === "file" && tab.id === useFilesStore.getState().activePath;
-}
-
-function focusEditorTab(tab: EditorTab): void {
-  if (tab.kind === "file") useFilesStore.getState().setActive(tab.id);
-  else if (tab.kind === "diff") useDiffStore.getState().setActiveDiff(tab.id);
-  else useNoteTabsStore.getState().setActive(tab.id);
-}
-
-export function closeEditorTabsAround(anchorKey: string, scope: CloseScope): void {
-  const tabs = currentEditorTabs();
-  const anchor = tabs.find((tab) => editorTabKey(tab) === anchorKey);
-  if (!anchor) return;
-  const closing = tabsToClose(tabs, anchorKey, scope);
-  const refocus = !closing.includes(anchor) && closing.some(isVisibleTab);
-  closeEditorTabs(closing);
-  if (refocus) focusEditorTab(anchor);
 }
 
 export function closeAllEditorTabs(): void {

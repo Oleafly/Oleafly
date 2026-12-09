@@ -59,7 +59,6 @@ vi.mock("@/lib/preview-window", () => ({
 }));
 
 import { PreviewPane } from "./PreviewPane";
-import { sessionZoomByProject } from "./preview-zoom";
 
 const [startupPrefix, startupMiddle] =
   enPreview.startup.progressLabel.split(/\{\{\w+\}\}/);
@@ -190,7 +189,7 @@ describe("PreviewPane empty state", () => {
     expect(screen.queryByTestId("mock-pdf-viewer")).not.toBeInTheDocument();
   });
 
-  it("offers to compile a file that became the target instead of waiting for a build", () => {
+  it("offers to compile a file that became the target instead of waiting for a build", async () => {
     useCompileStore.setState({
       status: "success",
       lastAttemptIdentity: {
@@ -205,10 +204,10 @@ describe("PreviewPane empty state", () => {
     const unbuilt = screen.getByTestId("preview-target-unbuilt");
     expect(unbuilt).toHaveTextContent("main.tex");
     fireEvent.click(within(unbuilt).getByRole("button"));
-    expect(recompile).toHaveBeenCalledOnce();
+    await waitFor(() => expect(recompile).toHaveBeenCalledOnce());
   });
 
-  it("says a code-running web page hasn't been compiled while Auto compile is off", () => {
+  it("says a code-running web page hasn't been compiled while Auto compile is off", async () => {
     const engine = useFilesStore.getState().engine;
     useFilesStore.setState({
       mainDoc: "main.qmd",
@@ -221,7 +220,7 @@ describe("PreviewPane empty state", () => {
       expect(unbuilt).toHaveTextContent("main.qmd");
       expect(screen.queryByTestId("html-output-panel")).not.toBeInTheDocument();
       fireEvent.click(within(unbuilt).getByRole("button"));
-      expect(recompile).toHaveBeenCalledOnce();
+      await waitFor(() => expect(recompile).toHaveBeenCalledOnce());
     } finally {
       useFilesStore.setState({ mainDoc: "main.tex", engine });
     }
@@ -292,7 +291,7 @@ describe("PreviewPane zoom", () => {
       (mode: "width" | "height") => pdfStub.fits[mode],
     );
     pdfStub.scales.length = 0;
-    sessionZoomByProject.clear();
+    localStorage.clear();
     useTourStore.setState({ activeTourId: null });
   });
 
@@ -354,7 +353,7 @@ describe("PreviewPane zoom", () => {
   });
 
   it("replays a remembered fit mode rather than the number it produced", async () => {
-    sessionZoomByProject.set("zoom-fit", { scale: 0.6, fitMode: "height" });
+    localStorage.setItem("oleafly.pdf.zoom.zoom-fit", JSON.stringify({ scale: 0.6, fitMode: "height" }));
     openProject("zoom-fit", 2, 1);
     pdfStub.fits.height = 0.9;
     const first = render(<PreviewPane />);

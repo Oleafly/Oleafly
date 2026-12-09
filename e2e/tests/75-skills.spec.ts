@@ -1,12 +1,15 @@
 import { test, expect } from "../fixtures";
 import {
+  clickFollowUpAction,
   closeAssistant,
   createBlankProject,
+  expectFollowUp,
   fillTextarea,
   newChat,
   openProject,
   openRailTab,
   openSettings,
+  openWorkFolds,
   waitLong,
   type Page,
 } from "../helpers";
@@ -14,7 +17,7 @@ import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 import { SKILL_FIXTURE_ID, startPackFixtureServer } from "../pack-fixture-server";
 
 const PROJECT = "Skills E2E";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 const RESEARCH_LOOP = "oleafly-research-loop";
 const PAPER_LOOKUP = "paper-lookup";
 const LOOP_HEADING = "# Oleafly Research Loop";
@@ -147,7 +150,7 @@ async function steerSnapshot(page: Page): Promise<string> {
       return JSON.stringify({
         stop: !!document.querySelector('[aria-label="Stop"]'),
         notice: text(document.querySelector('[data-testid="ai-model-notice"]')),
-        composer: document.querySelector('textarea[placeholder*="Ask AI"]')?.value ?? null,
+        composer: document.querySelector('[data-testid="ai-composer-input"]')?.value ?? null,
         dialogs: [...document.querySelectorAll('[role="dialog"]')].map(text),
         chips,
         toasts,
@@ -192,14 +195,7 @@ async function waitForReply(page: Page, marker: string, timeoutMs = 60_000) {
 }
 
 async function expandFinishedSteps(page: Page) {
-  await page.evaluate(
-    `(() => {
-      for (const button of document.querySelectorAll('[data-testid="worked-steps-toggle"]')) {
-        if (button.getAttribute("aria-expanded") !== "true") button.click();
-      }
-      return true;
-    })()`,
-  );
+  await openWorkFolds(page);
   await page.evaluate(
     `(() => {
       for (const group of document.querySelectorAll('[data-testid="exploration-group"]')) {
@@ -220,7 +216,7 @@ async function toolCardOutput(page: Page, name: string, timeoutMs = 20_000): Pro
       `(() => {
         const card = document.querySelector(${JSON.stringify(badge)});
         if (!card) return "";
-        const body = card.querySelector("pre");
+        const body = card.querySelector('pre, [data-testid="file-frame"]');
         if (body) return body.textContent ?? "";
         const button = card.querySelector("button");
         if (button instanceof HTMLButtonElement) button.click();
@@ -287,7 +283,7 @@ test("Settings lists the bundled skill pack grouped by research phase", async ({
   await tauriPage.click('[aria-label="Close settings"]');
 });
 
-test("the slash menu lists skills and fills the composer with the command", async ({
+test("the skills menu lists skills and fills the composer with the command", async ({
   tauriPage,
 }) => {
   test.setTimeout(120_000);
@@ -295,22 +291,21 @@ test("the slash menu lists skills and fills the composer with the command", asyn
   await connect(tauriPage);
   await openChat(tauriPage);
 
-  await fillTextarea(tauriPage, TA, "/");
+  await fillTextarea(tauriPage, TA, "$");
   await waitLong(
     tauriPage,
-    `!!document.querySelector('[id="ai-slash-command-skill:${RESEARCH_LOOP}"]')`,
+    `!!document.querySelector('[id="ai-skill-skill:${RESEARCH_LOOP}"]')`,
     30_000,
   );
 
   const menu = await tauriPage.evaluate<string>(
-    `document.querySelector('[role="listbox"][aria-label="Slash commands"]')?.textContent ?? ""`,
+    `document.querySelector('[role="listbox"][id="ai-skill-menu"]')?.textContent ?? ""`,
   );
-  expect(menu).toContain("Skills");
   expect(menu).toContain(RESEARCH_LOOP);
 
   const selected = await tauriPage.evaluate<boolean>(
     `(() => {
-      const option = document.querySelector('[id="ai-slash-command-skill:${RESEARCH_LOOP}"]');
+      const option = document.querySelector('[id="ai-skill-skill:${RESEARCH_LOOP}"]');
       if (!(option instanceof HTMLElement)) return false;
       option.click();
       return true;
@@ -320,9 +315,16 @@ test("the slash menu lists skills and fills the composer with the command", asyn
 
   await waitLong(
     tauriPage,
-    `(document.querySelector(${JSON.stringify(TA)})?.value ?? "").startsWith("/${RESEARCH_LOOP} ")`,
+    `(document.querySelector(${JSON.stringify(TA)})?.value ?? "").startsWith("$${RESEARCH_LOOP} ")`,
     10_000,
   );
+
+  await fillTextarea(tauriPage, TA, "/");
+  await waitLong(tauriPage, `!!document.querySelector('[role="listbox"][aria-label="Slash commands"]')`, 10_000);
+  expect(
+    await tauriPage.evaluate<boolean>(`!!document.querySelector('[id^="ai-slash-command-skill:"]')`),
+    "skills live in the $ menu, not in /",
+  ).toBe(false);
   await fillTextarea(tauriPage, TA, "");
 });
 
@@ -444,22 +446,8 @@ test("a steered message survives reopening the assistant", async ({ tauriPage })
 
   const steerText = "Steer this run and remember it";
   await ask(tauriPage, steerText);
-  await expect(
-    tauriPage.getByText(`Queued for the next turn: ${steerText}`),
-  ).toBeVisible({ timeout: 10_000 });
-
-  await waitLong(
-    tauriPage,
-    `(() => {
-      const chip = [...document.querySelectorAll('[data-testid="agent-follow-up-chip"]')]
-        .find((element) => element.textContent?.includes(${JSON.stringify(steerText)}));
-      const button = chip?.querySelector('[data-testid="agent-follow-up-steer"]');
-      if (!(button instanceof HTMLButtonElement) || button.disabled) return false;
-      button.click();
-      return true;
-    })()`,
-    20_000,
-  );
+  await expectFollowUp(tauriPage, steerText, "Queued for the next turn", 10_000);
+  await clickFollowUpAction(tauriPage, steerText, "agent-follow-up-steer");
 
   await waitForSteeredLabel(tauriPage, 40_000);
   server.setStreamDelay(0);

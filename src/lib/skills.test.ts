@@ -486,6 +486,15 @@ describe("skill invocation from the composer", () => {
     expect(parseSkillCommand("/citation-audit", skills)?.text).toBe("");
   });
 
+  it("reads a skill token typed with the $ trigger like a slash token", () => {
+    expect(parseSkillCommand("$citation-audit check section 3", skills)).toEqual({
+      skill: DISABLED_SKILL,
+      text: "check section 3",
+    });
+    expect(parseSkillCommand("please use $proof-review", skills)).toBeNull();
+    expect(parseSkillCommand("$5 per page", skills)).toBeNull();
+  });
+
   it("prefers the longest matching id", () => {
     expect(parseSkillCommand("/proof-review look here", skills)?.skill.id).toBe("proof-review");
     expect(parseSkillCommand("/proof look here", skills)?.skill.id).toBe("proof");

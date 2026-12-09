@@ -1,0 +1,1126 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Lecture du fichier {{path}}",
+      "done": "Fichier lu : {{path}}",
+      "failed": "Échec de la lecture du fichier {{path}}",
+      "declined": "Lecture refusée : {{path}}",
+      "stopped": "Lecture interrompue : {{path}}"
+    },
+    "listFiles": {
+      "running": "Listage des fichiers du projet",
+      "done": "Fichiers du projet listés",
+      "failed": "Échec du listage des fichiers du projet",
+      "declined": "Listage des fichiers du projet refusé",
+      "stopped": "Listage des fichiers du projet interrompu"
+    },
+    "listFolder": {
+      "running": "Listage du dossier {{path}}",
+      "done": "Dossier listé : {{path}}",
+      "failed": "Échec du listage du dossier {{path}}",
+      "declined": "Listage refusé : {{path}}",
+      "stopped": "Listage interrompu : {{path}}"
+    },
+    "searchProject": {
+      "running": "Recherche : {{query}}",
+      "done": "Recherche effectuée : {{query}}",
+      "failed": "Échec de la recherche : {{query}}",
+      "declined": "Recherche refusée : {{query}}",
+      "stopped": "Recherche interrompue : {{query}}"
+    },
+    "searchIn": {
+      "running": "Recherche dans {{folder}} : {{query}}",
+      "done": "Recherche effectuée dans {{folder}} : {{query}}",
+      "failed": "Échec de la recherche : {{query}}",
+      "declined": "Recherche refusée : {{query}}",
+      "stopped": "Recherche interrompue dans {{folder}} : {{query}}"
+    },
+    "projectMap": {
+      "running": "Cartographie du projet",
+      "done": "Projet cartographié",
+      "failed": "Échec de la cartographie du projet",
+      "declined": "Cartographie du projet refusée",
+      "stopped": "Cartographie du projet interrompue"
+    },
+    "showLocation": {
+      "running": "Affichage du fichier {{path}}",
+      "done": "Fichier affiché : {{path}}",
+      "failed": "Échec de l'affichage du fichier {{path}}",
+      "declined": "Affichage refusé : {{path}}",
+      "stopped": "Affichage interrompu : {{path}}"
+    },
+    "changeFile": {
+      "running": "Modification du fichier {{path}}",
+      "done": "Fichier modifié : {{path}}",
+      "failed": "Échec de la modification du fichier {{path}}",
+      "declined": "Modification refusée : {{path}}",
+      "stopped": "Modification interrompue : {{path}}"
+    },
+    "createFile": {
+      "running": "Création : {{path}}",
+      "done": "Créé : {{path}}",
+      "failed": "Échec de la création : {{path}}",
+      "declined": "Création refusée : {{path}}",
+      "stopped": "Création interrompue : {{path}}"
+    },
+    "renameFile": {
+      "running": "Renommage : {{from}} en {{to}}",
+      "done": "Renommé : {{from}} en {{to}}",
+      "failed": "Échec du renommage : {{from}}",
+      "declined": "Renommage refusé : {{from}}",
+      "stopped": "Renommage interrompu : {{from}} en {{to}}"
+    },
+    "moveFile": {
+      "running": "Déplacement : {{from}} vers {{to}}",
+      "done": "Déplacé : {{from}} vers {{to}}",
+      "failed": "Échec du déplacement : {{from}}",
+      "declined": "Déplacement refusé : {{from}}",
+      "stopped": "Déplacement interrompu : {{from}} vers {{to}}"
+    },
+    "deleteFile": {
+      "running": "Suppression : {{path}}",
+      "done": "Supprimé : {{path}}",
+      "failed": "Échec de la suppression : {{path}}",
+      "declined": "Suppression refusée : {{path}}",
+      "stopped": "Suppression interrompue : {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Définition du document principal : {{path}}",
+      "done": "Document principal défini : {{path}}",
+      "failed": "Échec de la définition du document principal",
+      "declined": "Définition du document principal refusée",
+      "stopped": "Définition du document principal interrompue"
+    },
+    "compile": {
+      "running": "Compilation du document {{document}}",
+      "done": "Document compilé : {{document}}",
+      "failed": "Échec de la compilation du document {{document}}",
+      "declined": "Compilation refusée : {{document}}",
+      "stopped": "Compilation interrompue : {{document}}",
+      "skipped": "Compilation ignorée : {{document}}"
+    },
+    "getLog": {
+      "running": "Lecture du journal de compilation",
+      "done": "Journal de compilation lu",
+      "failed": "Échec de la lecture du journal de compilation",
+      "declined": "Lecture du journal de compilation refusée",
+      "stopped": "Lecture du journal de compilation interrompue"
+    },
+    "getPdfText": {
+      "running": "Lecture du texte du PDF",
+      "done": "Texte du PDF lu",
+      "failed": "Échec de la lecture du texte du PDF",
+      "declined": "Lecture du texte du PDF refusée",
+      "stopped": "Lecture du texte du PDF interrompue"
+    },
+    "verifyPdfPages": {
+      "running": "Vérification des pages du PDF : {{pages}}",
+      "done": "Pages du PDF vérifiées : {{pages}}",
+      "failed": "Échec de la vérification des pages du PDF",
+      "declined": "Vérification des pages du PDF refusée",
+      "stopped": "Vérification des pages du PDF interrompue : {{pages}}"
+    },
+    "toggleTheme": {
+      "running": "Changement de thème",
+      "done": "Thème changé",
+      "failed": "Échec du changement de thème",
+      "declined": "Changement de thème refusé",
+      "stopped": "Changement de thème interrompu"
+    },
+    "updateTodos": {
+      "running": "Mise à jour de la liste des tâches",
+      "done": "Liste des tâches mise à jour",
+      "failed": "Échec de la mise à jour de la liste des tâches",
+      "declined": "Mise à jour de la liste des tâches refusée",
+      "stopped": "Mise à jour de la liste des tâches interrompue"
+    },
+    "getTodos": {
+      "running": "Lecture de la liste des tâches",
+      "done": "Liste des tâches lue",
+      "failed": "Échec de la lecture de la liste des tâches",
+      "declined": "Lecture de la liste des tâches refusée",
+      "stopped": "Lecture de la liste des tâches interrompue"
+    },
+    "rememberNote": {
+      "running": "Enregistrement dans la mémoire du projet",
+      "done": "Enregistré dans la mémoire du projet",
+      "failed": "Échec de l'enregistrement dans la mémoire du projet",
+      "declined": "Enregistrement dans la mémoire du projet refusé",
+      "stopped": "Enregistrement dans la mémoire du projet interrompu"
+    },
+    "forgetNote": {
+      "running": "Suppression d'une entrée de la mémoire du projet",
+      "done": "Entrée de la mémoire du projet supprimée",
+      "failed": "Échec de la suppression d'une entrée de la mémoire du projet",
+      "declined": "Suppression d'une entrée de la mémoire du projet refusée",
+      "stopped": "Suppression d'une entrée de la mémoire du projet interrompue"
+    },
+    "listNotes": {
+      "running": "Lecture de la mémoire du projet",
+      "done": "Mémoire du projet lue",
+      "failed": "Échec de la lecture de la mémoire du projet",
+      "declined": "Lecture de la mémoire du projet refusée",
+      "stopped": "Lecture de la mémoire du projet interrompue"
+    },
+    "command": {
+      "running": "Exécution de la commande {{program}}",
+      "done": "Commande exécutée : {{program}}",
+      "failed": "{{program}} a échoué",
+      "declined": "Exécution refusée : {{program}}",
+      "stopped": "Exécution interrompue : {{program}}"
+    },
+    "startAgent": {
+      "running": "Démarrage de l'agent {{agent}}",
+      "done": "Agent démarré : {{agent}}",
+      "failed": "Échec du démarrage de l'agent {{agent}}",
+      "declined": "Démarrage refusé : {{agent}}",
+      "stopped": "Démarrage interrompu : {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Envoi d'un message à {{agent}}",
+      "done": "Message envoyé à {{agent}}",
+      "failed": "Échec de l'envoi du message à {{agent}}",
+      "declined": "Envoi du message refusé : {{agent}}",
+      "stopped": "Envoi du message interrompu : {{agent}}"
+    },
+    "followupTask": {
+      "running": "Envoi d'une nouvelle tâche à {{agent}}",
+      "done": "Nouvelle tâche envoyée à {{agent}}",
+      "failed": "Échec de l'envoi d'une nouvelle tâche à {{agent}}",
+      "declined": "Envoi de la nouvelle tâche refusé : {{agent}}",
+      "stopped": "Envoi de la nouvelle tâche interrompu : {{agent}}"
+    },
+    "waitAgent": {
+      "running": "En attente de l'agent {{agent}}",
+      "done": "Attente terminée : {{agent}}",
+      "failed": "Échec de l'attente : {{agent}}",
+      "declined": "Attente refusée : {{agent}}",
+      "stopped": "Attente interrompue : {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Arrêt de l'agent {{agent}}",
+      "done": "Agent arrêté : {{agent}}",
+      "failed": "Échec de l'arrêt de l'agent {{agent}}",
+      "declined": "Arrêt refusé : {{agent}}",
+      "stopped": "Arrêt inachevé : {{agent}}"
+    },
+    "listAgents": {
+      "running": "Listage des agents",
+      "done": "Agents listés",
+      "failed": "Échec du listage des agents",
+      "declined": "Listage des agents refusé",
+      "stopped": "Listage des agents interrompu"
+    },
+    "closeAgent": {
+      "running": "Fermeture de l'agent {{agent}}",
+      "done": "Agent fermé : {{agent}}",
+      "failed": "Échec de la fermeture de l'agent {{agent}}",
+      "declined": "Fermeture refusée : {{agent}}",
+      "stopped": "Fermeture interrompue : {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Démarrage des agents",
+      "done": "Agents démarrés",
+      "failed": "Échec du démarrage des agents",
+      "declined": "Démarrage des agents refusé",
+      "stopped": "Démarrage des agents interrompu"
+    },
+    "previewFigure": {
+      "running": "Prévisualisation d'une figure",
+      "done": "Figure prévisualisée",
+      "failed": "Échec de la prévisualisation de la figure",
+      "declined": "Prévisualisation de la figure refusée",
+      "stopped": "Prévisualisation de la figure interrompue"
+    },
+    "insertFigure": {
+      "running": "Insertion d'une figure dans {{path}}",
+      "done": "Figure insérée dans {{path}}",
+      "failed": "Échec de l'insertion de la figure",
+      "declined": "Insertion de la figure refusée",
+      "stopped": "Insertion de la figure interrompue"
+    },
+    "loadImage": {
+      "running": "Consultation de l'image {{path}}",
+      "done": "Image consultée : {{path}}",
+      "failed": "Échec de la consultation de l'image {{path}}",
+      "declined": "Consultation refusée : {{path}}",
+      "stopped": "Consultation interrompue : {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Recherche d'articles : {{query}}",
+      "done": "Recherche d'articles effectuée : {{query}}",
+      "failed": "Échec de la recherche d'articles : {{query}}",
+      "declined": "Recherche d'articles refusée : {{query}}",
+      "stopped": "Recherche d'articles interrompue : {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Recherche dans alphaXiv : {{query}}",
+      "done": "Recherche dans alphaXiv effectuée : {{query}}",
+      "failed": "Échec de la recherche dans alphaXiv : {{query}}",
+      "declined": "Recherche dans alphaXiv refusée : {{query}}",
+      "stopped": "Recherche dans alphaXiv interrompue : {{query}}"
+    },
+    "verifyCitation": {
+      "running": "Vérification de la citation {{citation}}",
+      "done": "Citation vérifiée : {{citation}}",
+      "failed": "Échec de la vérification de la citation",
+      "declined": "Vérification de la citation refusée",
+      "stopped": "Vérification de la citation interrompue"
+    },
+    "projectLibrarySearch": {
+      "running": "Recherche dans les sources : {{query}}",
+      "done": "Recherche dans les sources effectuée : {{query}}",
+      "failed": "Échec de la recherche dans les sources : {{query}}",
+      "declined": "Recherche dans les sources refusée : {{query}}",
+      "stopped": "Recherche dans les sources interrompue : {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "Création de la tâche {{title}}",
+      "done": "Tâche créée : {{title}}",
+      "failed": "Échec de la création de la tâche {{title}}",
+      "declined": "Création de la tâche refusée : {{title}}",
+      "stopped": "Création de la tâche interrompue : {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Vérification de la tâche {{title}}",
+      "done": "Tâche vérifiée : {{title}}",
+      "failed": "Échec de la vérification de la tâche",
+      "declined": "Vérification de la tâche refusée",
+      "stopped": "Vérification de la tâche interrompue : {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Listage de vos projets en ligne",
+      "done": "Projets en ligne listés",
+      "failed": "Échec du listage de vos projets en ligne",
+      "declined": "Listage de vos projets en ligne refusé",
+      "stopped": "Listage de vos projets en ligne interrompu"
+    },
+    "importOverleafProjects": {
+      "running": "Importation des projets",
+      "done": "Projets importés",
+      "failed": "Échec de l'importation des projets",
+      "declined": "Importation des projets refusée",
+      "stopped": "Importation des projets interrompue"
+    },
+    "openOverleafLive": {
+      "running": "Ouverture pour l'édition en direct : {{project}}",
+      "done": "Ouvert pour l'édition en direct : {{project}}",
+      "failed": "Échec de l'ouverture du projet {{project}}",
+      "declined": "Ouverture du projet refusée : {{project}}",
+      "stopped": "Ouverture pour l'édition en direct interrompue : {{project}}"
+    },
+    "desktopApps": {
+      "running": "Utilisation : {{app}}",
+      "done": "Utilisé : {{app}}",
+      "failed": "Échec de l'utilisation : {{app}}",
+      "declined": "Utilisation refusée : {{app}}",
+      "stopped": "Utilisation interrompue : {{app}}"
+    },
+    "loadSkill": {
+      "running": "Chargement de la compétence {{skill}}",
+      "done": "Compétence chargée : {{skill}}",
+      "failed": "Échec du chargement de la compétence {{skill}}",
+      "declined": "Chargement de la compétence refusé : {{skill}}",
+      "stopped": "Chargement de la compétence interrompu : {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Listage des dossiers liés",
+      "done": "Dossiers liés listés",
+      "failed": "Échec du listage des dossiers liés",
+      "declined": "Listage des dossiers liés refusé",
+      "stopped": "Listage des dossiers liés interrompu"
+    },
+    "generic": {
+      "running": "Utilisation de l'outil {{tool}}",
+      "done": "Outil utilisé : {{tool}}",
+      "failed": "Échec de l'utilisation de l'outil {{tool}}",
+      "declined": "Utilisation de l'outil refusée : {{tool}}",
+      "stopped": "Utilisation de l'outil interrompue : {{tool}}"
+    },
+    "readNote": {
+      "running": "Lecture de cette note",
+      "done": "Note lue",
+      "failed": "Échec de la lecture de cette note",
+      "declined": "Lecture de cette note refusée",
+      "stopped": "Lecture de cette note interrompue"
+    },
+    "proposeNoteEdits": {
+      "running": "Suggestion de modifications",
+      "done": "Modifications suggérées",
+      "failed": "Échec de la suggestion de modifications",
+      "declined": "Suggestion de modifications refusée",
+      "stopped": "Suggestion de modifications interrompue"
+    },
+    "searchNotes": {
+      "running": "Recherche dans les notes : {{query}}",
+      "done": "Recherche dans les notes effectuée : {{query}}",
+      "failed": "Échec de la recherche dans les notes : {{query}}",
+      "declined": "Recherche dans les notes refusée : {{query}}",
+      "stopped": "Recherche dans les notes interrompue : {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listage des notes avec le tag {{tag}}",
+      "done": "Notes listées avec le tag {{tag}}",
+      "failed": "Échec du listage des notes",
+      "declined": "Listage des notes refusé",
+      "stopped": "Listage des notes interrompu : tag {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Lecture de la note {{title}}",
+      "done": "Note lue : {{title}}",
+      "failed": "Échec de la lecture de la note",
+      "declined": "Lecture de la note refusée",
+      "stopped": "Lecture de la note interrompue : {{title}}"
+    },
+    "createNote": {
+      "running": "Création de la note {{title}}",
+      "done": "Note créée : {{title}}",
+      "failed": "Échec de la création de la note {{title}}",
+      "declined": "Création de la note refusée : {{title}}",
+      "stopped": "Création de la note interrompue : {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Listage des fichiers du projet lié",
+      "done": "Fichiers du projet lié listés",
+      "failed": "Échec du listage des fichiers du projet lié",
+      "declined": "Listage des fichiers du projet lié refusé",
+      "stopped": "Listage des fichiers du projet lié interrompu"
+    },
+    "searchRelatedProject": {
+      "running": "Recherche dans le projet lié : {{query}}",
+      "done": "Recherche dans le projet lié effectuée : {{query}}",
+      "failed": "Échec de la recherche dans le projet lié",
+      "declined": "Recherche dans le projet lié refusée",
+      "stopped": "Recherche dans le projet lié interrompue : {{query}}"
+    },
+    "webSearch": {
+      "running": "Recherche sur le web : {{query}}",
+      "done": "Recherche sur le web effectuée : {{query}}",
+      "failed": "Échec de la recherche sur le web : {{query}}",
+      "declined": "Recherche sur le web refusée : {{query}}",
+      "stopped": "Recherche sur le web interrompue : {{query}}"
+    },
+    "webFetch": {
+      "running": "Ouverture de la page {{address}}",
+      "done": "Page ouverte : {{address}}",
+      "failed": "Échec de l'ouverture de la page {{address}}",
+      "declined": "Ouverture de la page refusée : {{address}}",
+      "stopped": "Ouverture de la page interrompue : {{address}}"
+    },
+    "researchContext": {
+      "running": "Lecture du contexte de recherche",
+      "done": "Contexte de recherche lu",
+      "failed": "Échec de la lecture du contexte de recherche",
+      "declined": "Lecture du contexte de recherche refusée",
+      "stopped": "Lecture du contexte de recherche interrompue"
+    },
+    "listLinkedFiles": {
+      "running": "Listage des fichiers liés",
+      "done": "Fichiers liés listés",
+      "failed": "Échec du listage des fichiers liés",
+      "declined": "Listage des fichiers liés refusé",
+      "stopped": "Listage des fichiers liés interrompu"
+    },
+    "arxivLookup": {
+      "running": "Consultation sur arXiv : {{id}}",
+      "done": "Consulté sur arXiv : {{id}}",
+      "failed": "Échec de la consultation : {{id}}",
+      "declined": "Consultation refusée : {{id}}",
+      "stopped": "Consultation sur arXiv interrompue : {{id}}"
+    },
+    "fetchBibtex": {
+      "running": "Récupération du BibTeX : {{doi}}",
+      "done": "BibTeX récupéré : {{doi}}",
+      "failed": "Échec de la récupération du BibTeX : {{doi}}",
+      "declined": "Récupération du BibTeX refusée : {{doi}}",
+      "stopped": "Récupération du BibTeX interrompue : {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Récupération de l'article arXiv {{id}}",
+      "done": "Article arXiv récupéré : {{id}}",
+      "failed": "Échec de la récupération de l'article arXiv {{id}}",
+      "declined": "Récupération de l'article arXiv refusée : {{id}}",
+      "stopped": "Récupération de l'article arXiv interrompue : {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "Recherche dans Crossref : {{query}}",
+      "done": "Recherche dans Crossref effectuée : {{query}}",
+      "failed": "Échec de la recherche dans Crossref",
+      "declined": "Recherche dans Crossref refusée",
+      "stopped": "Recherche dans Crossref interrompue : {{query}}"
+    },
+    "listSkills": {
+      "running": "Listage des compétences",
+      "done": "Compétences listées",
+      "failed": "Échec du listage des compétences",
+      "declined": "Listage des compétences refusé",
+      "stopped": "Listage des compétences interrompu"
+    },
+    "startRun": {
+      "running": "Démarrage de l'exécution {{name}}",
+      "done": "Exécution démarrée : {{name}}",
+      "failed": "Échec du démarrage de l'exécution {{name}}",
+      "declined": "Démarrage de l'exécution refusé : {{name}}",
+      "stopped": "Démarrage de l'exécution interrompu : {{name}}"
+    },
+    "waitRuns": {
+      "running": "En attente des exécutions",
+      "done": "Attente des exécutions terminée",
+      "failed": "Échec de l'attente des exécutions",
+      "declined": "Attente des exécutions refusée",
+      "stopped": "Attente des exécutions interrompue"
+    },
+    "runStatus": {
+      "running": "Vérification de l'exécution {{id}}",
+      "done": "Exécution vérifiée : {{id}}",
+      "failed": "Échec de la vérification de l'exécution {{id}}",
+      "declined": "Vérification de l'exécution refusée : {{id}}",
+      "stopped": "Vérification de l'exécution interrompue : {{id}}"
+    },
+    "readRunLog": {
+      "running": "Lecture du journal d'exécution {{id}}",
+      "done": "Journal d'exécution lu : {{id}}",
+      "failed": "Échec de la lecture du journal d'exécution {{id}}",
+      "declined": "Lecture du journal d'exécution refusée : {{id}}",
+      "stopped": "Lecture du journal d'exécution interrompue : {{id}}"
+    },
+    "cancelRun": {
+      "running": "Arrêt de l'exécution {{id}}",
+      "done": "Exécution arrêtée : {{id}}",
+      "failed": "Échec de l'arrêt de l'exécution {{id}}",
+      "declined": "Arrêt de l'exécution refusé : {{id}}",
+      "stopped": "Arrêt de l'exécution inachevé : {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Ajout au registre",
+      "done": "Ajouté au registre",
+      "failed": "Échec de l'ajout au registre",
+      "declined": "Ajout au registre refusé",
+      "stopped": "Ajout au registre interrompu"
+    },
+    "resultsTable": {
+      "running": "Création d'un tableau de résultats",
+      "done": "Tableau de résultats créé",
+      "failed": "Échec de la création du tableau de résultats",
+      "declined": "Création du tableau de résultats refusée",
+      "stopped": "Création du tableau de résultats interrompue"
+    },
+    "readPaper": {
+      "running": "Lecture de l'article {{paper}}",
+      "done": "Article lu : {{paper}}",
+      "failed": "Échec de la lecture de l'article",
+      "declined": "Lecture de l'article refusée",
+      "stopped": "Lecture de l'article interrompue"
+    },
+    "desktopStart": {
+      "running": "Démarrage du contrôle du bureau",
+      "done": "Contrôle du bureau démarré",
+      "failed": "Échec du démarrage du contrôle du bureau",
+      "declined": "Démarrage du contrôle du bureau refusé",
+      "stopped": "Démarrage du contrôle du bureau interrompu"
+    },
+    "desktopEnd": {
+      "running": "Arrêt du contrôle du bureau",
+      "done": "Contrôle du bureau terminé",
+      "failed": "Échec de l'arrêt du contrôle du bureau",
+      "declined": "Arrêt du contrôle du bureau refusé",
+      "stopped": "Arrêt du contrôle du bureau interrompu"
+    },
+    "desktopListApps": {
+      "running": "Listage des applications",
+      "done": "Applications listées",
+      "failed": "Échec du listage des applications",
+      "declined": "Listage des applications refusé",
+      "stopped": "Listage des applications interrompu"
+    },
+    "desktopListWindows": {
+      "running": "Listage des fenêtres",
+      "done": "Fenêtres listées",
+      "failed": "Échec du listage des fenêtres",
+      "declined": "Listage des fenêtres refusé",
+      "stopped": "Listage des fenêtres interrompu"
+    },
+    "browserReadPage": {
+      "running": "Lecture de la page du navigateur",
+      "done": "Page du navigateur lue",
+      "failed": "Échec de la lecture de la page du navigateur",
+      "declined": "Lecture de la page du navigateur refusée",
+      "stopped": "Lecture de la page du navigateur interrompue"
+    },
+    "browserPrepare": {
+      "running": "Préparation du navigateur",
+      "done": "Navigateur préparé",
+      "failed": "Échec de la préparation du navigateur",
+      "declined": "Préparation du navigateur refusée",
+      "stopped": "Préparation du navigateur interrompue"
+    },
+    "desktopReadWindow": {
+      "running": "Lecture de la fenêtre {{app}}",
+      "done": "Fenêtre lue : {{app}}",
+      "failed": "Échec de la lecture de la fenêtre {{app}}",
+      "declined": "Lecture de la fenêtre refusée : {{app}}",
+      "stopped": "Lecture de la fenêtre interrompue : {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Ouverture de l'application {{app}}",
+      "done": "Application ouverte : {{app}}",
+      "failed": "Échec de l'ouverture de l'application {{app}}",
+      "declined": "Ouverture de l'application refusée : {{app}}",
+      "stopped": "Ouverture de l'application interrompue : {{app}}"
+    },
+    "desktopClick": {
+      "running": "Clic dans {{app}}",
+      "done": "Clic effectué dans {{app}}",
+      "failed": "Échec du clic dans {{app}}",
+      "declined": "Clic refusé dans {{app}}",
+      "stopped": "Clic interrompu dans {{app}}"
+    },
+    "desktopType": {
+      "running": "Saisie dans {{app}}",
+      "done": "Saisie effectuée dans {{app}}",
+      "failed": "Échec de la saisie dans {{app}}",
+      "declined": "Saisie refusée dans {{app}}",
+      "stopped": "Saisie interrompue dans {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Appui sur des touches dans {{app}}",
+      "done": "Touches pressées dans {{app}}",
+      "failed": "Échec de l'appui sur des touches dans {{app}}",
+      "declined": "Appui sur des touches refusé dans {{app}}",
+      "stopped": "Appui sur des touches interrompu dans {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Défilement dans {{app}}",
+      "done": "Défilement effectué dans {{app}}",
+      "failed": "Échec du défilement dans {{app}}",
+      "declined": "Défilement refusé dans {{app}}",
+      "stopped": "Défilement interrompu dans {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Définition d'une valeur dans {{app}}",
+      "done": "Valeur définie dans {{app}}",
+      "failed": "Échec de la définition d'une valeur dans {{app}}",
+      "declined": "Définition d'une valeur refusée dans {{app}}",
+      "stopped": "Définition d'une valeur interrompue dans {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Exécution d'étapes dans {{app}}",
+      "done": "Étapes exécutées dans {{app}}",
+      "failed": "Échec de l'exécution des étapes dans {{app}}",
+      "declined": "Exécution des étapes refusée dans {{app}}",
+      "stopped": "Exécution des étapes interrompue dans {{app}}"
+    },
+    "desktopScript": {
+      "running": "Exécution d'un script dans {{app}}",
+      "done": "Script exécuté dans {{app}}",
+      "failed": "Échec de l'exécution d'un script dans {{app}}",
+      "declined": "Exécution d'un script refusée dans {{app}}",
+      "stopped": "Exécution d'un script interrompue dans {{app}}"
+    },
+    "browserClick": {
+      "running": "Clic sur {{site}}",
+      "done": "Clic effectué sur {{site}}",
+      "failed": "Échec du clic sur {{site}}",
+      "declined": "Clic refusé sur {{site}}",
+      "stopped": "Clic interrompu sur {{site}}"
+    },
+    "browserType": {
+      "running": "Saisie sur {{site}}",
+      "done": "Saisie effectuée sur {{site}}",
+      "failed": "Échec de la saisie sur {{site}}",
+      "declined": "Saisie refusée sur {{site}}",
+      "stopped": "Saisie interrompue sur {{site}}"
+    },
+    "browserSelect": {
+      "running": "Choix d'une option sur {{site}}",
+      "done": "Option choisie sur {{site}}",
+      "failed": "Échec du choix d'une option sur {{site}}",
+      "declined": "Choix d'une option refusé sur {{site}}",
+      "stopped": "Choix d'une option interrompu sur {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Lecture d'un fichier",
+      "done": "Fichier lu",
+      "failed": "Échec de la lecture d'un fichier",
+      "declined": "Lecture d'un fichier refusée",
+      "stopped": "Lecture d'un fichier interrompue"
+    },
+    "listFolder": {
+      "running": "Listage d'un dossier",
+      "done": "Dossier listé",
+      "failed": "Échec du listage d'un dossier",
+      "declined": "Listage d'un dossier refusé",
+      "stopped": "Listage d'un dossier interrompu"
+    },
+    "searchProject": {
+      "running": "Recherche dans le projet",
+      "done": "Recherche dans le projet effectuée",
+      "failed": "Échec de la recherche dans le projet",
+      "declined": "Recherche dans le projet refusée",
+      "stopped": "Recherche dans le projet interrompue"
+    },
+    "showLocation": {
+      "running": "Affichage d'un emplacement",
+      "done": "Emplacement affiché",
+      "failed": "Échec de l'affichage d'un emplacement",
+      "declined": "Affichage d'un emplacement refusé",
+      "stopped": "Affichage d'un emplacement interrompu"
+    },
+    "changeFile": {
+      "running": "Modification d'un fichier",
+      "done": "Fichier modifié",
+      "failed": "Échec de la modification d'un fichier",
+      "declined": "Modification d'un fichier refusée",
+      "stopped": "Modification d'un fichier interrompue"
+    },
+    "createFile": {
+      "running": "Création d'un fichier",
+      "done": "Fichier créé",
+      "failed": "Échec de la création d'un fichier",
+      "declined": "Création d'un fichier refusée",
+      "stopped": "Création d'un fichier interrompue"
+    },
+    "renameFile": {
+      "running": "Renommage d'un fichier",
+      "done": "Fichier renommé",
+      "failed": "Échec du renommage d'un fichier",
+      "declined": "Renommage d'un fichier refusé",
+      "stopped": "Renommage d'un fichier interrompu"
+    },
+    "moveFile": {
+      "running": "Déplacement d'un fichier",
+      "done": "Fichier déplacé",
+      "failed": "Échec du déplacement d'un fichier",
+      "declined": "Déplacement d'un fichier refusé",
+      "stopped": "Déplacement d'un fichier interrompu"
+    },
+    "deleteFile": {
+      "running": "Suppression d'un fichier",
+      "done": "Fichier supprimé",
+      "failed": "Échec de la suppression d'un fichier",
+      "declined": "Suppression d'un fichier refusée",
+      "stopped": "Suppression d'un fichier interrompue"
+    },
+    "setMainDoc": {
+      "running": "Définition du document principal",
+      "done": "Document principal défini",
+      "failed": "Échec de la définition du document principal",
+      "declined": "Définition du document principal refusée",
+      "stopped": "Définition du document principal interrompue"
+    },
+    "compile": {
+      "running": "Compilation du document",
+      "done": "Document compilé",
+      "failed": "Échec de la compilation du document",
+      "declined": "Compilation du document refusée",
+      "stopped": "Compilation du document interrompue",
+      "skipped": "Compilation du document ignorée"
+    },
+    "verifyPdfPages": {
+      "running": "Vérification des pages du PDF",
+      "done": "Pages du PDF vérifiées",
+      "failed": "Échec de la vérification des pages du PDF",
+      "declined": "Vérification des pages du PDF refusée",
+      "stopped": "Vérification des pages du PDF interrompue"
+    },
+    "command": {
+      "running": "Exécution d'une commande",
+      "done": "Commande exécutée",
+      "failed": "Une commande a échoué",
+      "declined": "Exécution d'une commande refusée",
+      "stopped": "Exécution d'une commande interrompue"
+    },
+    "startAgent": {
+      "running": "Démarrage d'un agent",
+      "done": "Agent démarré",
+      "failed": "Échec du démarrage d'un agent",
+      "declined": "Démarrage d'un agent refusé",
+      "stopped": "Démarrage d'un agent interrompu"
+    },
+    "sendMessage": {
+      "running": "Envoi d'un message à un agent",
+      "done": "Message envoyé à un agent",
+      "failed": "Échec de l'envoi d'un message à un agent",
+      "declined": "Envoi d'un message à un agent refusé",
+      "stopped": "Envoi d'un message à un agent interrompu"
+    },
+    "followupTask": {
+      "running": "Envoi d'une nouvelle tâche à un agent",
+      "done": "Nouvelle tâche envoyée à un agent",
+      "failed": "Échec de l'envoi d'une nouvelle tâche à un agent",
+      "declined": "Envoi d'une nouvelle tâche à un agent refusé",
+      "stopped": "Envoi d'une nouvelle tâche à un agent interrompu"
+    },
+    "waitAgent": {
+      "running": "En attente d'un agent",
+      "done": "Attente d'un agent terminée",
+      "failed": "Échec de l'attente d'un agent",
+      "declined": "Attente d'un agent refusée",
+      "stopped": "Attente d'un agent interrompue"
+    },
+    "interruptAgent": {
+      "running": "Arrêt d'un agent",
+      "done": "Agent arrêté",
+      "failed": "Échec de l'arrêt d'un agent",
+      "declined": "Arrêt d'un agent refusé",
+      "stopped": "Arrêt d'un agent inachevé"
+    },
+    "closeAgent": {
+      "running": "Fermeture d'un agent",
+      "done": "Agent fermé",
+      "failed": "Échec de la fermeture d'un agent",
+      "declined": "Fermeture d'un agent refusée",
+      "stopped": "Fermeture d'un agent interrompue"
+    },
+    "insertFigure": {
+      "running": "Insertion d'une figure",
+      "done": "Figure insérée",
+      "failed": "Échec de l'insertion de la figure",
+      "declined": "Insertion de la figure refusée",
+      "stopped": "Insertion de la figure interrompue"
+    },
+    "loadImage": {
+      "running": "Consultation d'une image",
+      "done": "Image consultée",
+      "failed": "Échec de la consultation d'une image",
+      "declined": "Consultation d'une image refusée",
+      "stopped": "Consultation d'une image interrompue"
+    },
+    "literatureSearch": {
+      "running": "Recherche d'articles",
+      "done": "Recherche d'articles effectuée",
+      "failed": "Échec de la recherche d'articles",
+      "declined": "Recherche d'articles refusée",
+      "stopped": "Recherche d'articles interrompue"
+    },
+    "alphaxivSearch": {
+      "running": "Recherche dans alphaXiv",
+      "done": "Recherche dans alphaXiv effectuée",
+      "failed": "Échec de la recherche dans alphaXiv",
+      "declined": "Recherche dans alphaXiv refusée",
+      "stopped": "Recherche dans alphaXiv interrompue"
+    },
+    "verifyCitation": {
+      "running": "Vérification d'une citation",
+      "done": "Citation vérifiée",
+      "failed": "Échec de la vérification de la citation",
+      "declined": "Vérification de la citation refusée",
+      "stopped": "Vérification de la citation interrompue"
+    },
+    "projectLibrarySearch": {
+      "running": "Recherche dans les sources",
+      "done": "Recherche dans les sources effectuée",
+      "failed": "Échec de la recherche dans les sources",
+      "declined": "Recherche dans les sources refusée",
+      "stopped": "Recherche dans les sources interrompue"
+    },
+    "researchTaskCreate": {
+      "running": "Création d'une tâche",
+      "done": "Tâche créée",
+      "failed": "Échec de la création d'une tâche",
+      "declined": "Création d'une tâche refusée",
+      "stopped": "Création d'une tâche interrompue"
+    },
+    "researchTaskStatus": {
+      "running": "Vérification d'une tâche",
+      "done": "Tâche vérifiée",
+      "failed": "Échec de la vérification de la tâche",
+      "declined": "Vérification de la tâche refusée",
+      "stopped": "Vérification d'une tâche interrompue"
+    },
+    "openOverleafLive": {
+      "running": "Ouverture d'un projet pour l'édition en direct",
+      "done": "Projet ouvert pour l'édition en direct",
+      "failed": "Échec de l'ouverture du projet",
+      "declined": "Ouverture du projet refusée",
+      "stopped": "Ouverture d'un projet pour l'édition en direct interrompue"
+    },
+    "desktopApps": {
+      "running": "Utilisation des applications de bureau",
+      "done": "Applications de bureau utilisées",
+      "failed": "Échec de l'utilisation des applications de bureau",
+      "declined": "Utilisation des applications de bureau refusée",
+      "stopped": "Utilisation des applications de bureau interrompue"
+    },
+    "loadSkill": {
+      "running": "Chargement d'une compétence",
+      "done": "Compétence chargée",
+      "failed": "Échec du chargement d'une compétence",
+      "declined": "Chargement d'une compétence refusé",
+      "stopped": "Chargement d'une compétence interrompu"
+    },
+    "generic": {
+      "running": "Utilisation d'un outil",
+      "done": "Outil utilisé",
+      "failed": "Échec de l'utilisation d'un outil",
+      "declined": "Utilisation d'un outil refusée",
+      "stopped": "Utilisation d'un outil interrompue"
+    },
+    "searchNotes": {
+      "running": "Recherche dans les notes",
+      "done": "Recherche dans les notes effectuée",
+      "failed": "Échec de la recherche dans les notes",
+      "declined": "Recherche dans les notes refusée",
+      "stopped": "Recherche dans les notes interrompue"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listage des notes",
+      "done": "Notes listées",
+      "failed": "Échec du listage des notes",
+      "declined": "Listage des notes refusé",
+      "stopped": "Listage des notes interrompu"
+    },
+    "readNoteById": {
+      "running": "Lecture d'une note",
+      "done": "Note lue",
+      "failed": "Échec de la lecture de la note",
+      "declined": "Lecture de la note refusée",
+      "stopped": "Lecture d'une note interrompue"
+    },
+    "createNote": {
+      "running": "Création d'une note",
+      "done": "Note créée",
+      "failed": "Échec de la création d'une note",
+      "declined": "Création d'une note refusée",
+      "stopped": "Création d'une note interrompue"
+    },
+    "searchRelatedProject": {
+      "running": "Recherche dans le projet lié",
+      "done": "Recherche dans le projet lié effectuée",
+      "failed": "Échec de la recherche dans le projet lié",
+      "declined": "Recherche dans le projet lié refusée",
+      "stopped": "Recherche dans le projet lié interrompue"
+    },
+    "webSearch": {
+      "running": "Recherche sur le web",
+      "done": "Recherche sur le web effectuée",
+      "failed": "Échec de la recherche sur le web",
+      "declined": "Recherche sur le web refusée",
+      "stopped": "Recherche sur le web interrompue"
+    },
+    "webFetch": {
+      "running": "Ouverture d'une page",
+      "done": "Page ouverte",
+      "failed": "Échec de l'ouverture de la page",
+      "declined": "Ouverture de la page refusée",
+      "stopped": "Ouverture d'une page interrompue"
+    },
+    "arxivLookup": {
+      "running": "Consultation d'un article sur arXiv",
+      "done": "Article consulté sur arXiv",
+      "failed": "Échec de la consultation de l'article",
+      "declined": "Consultation de l'article refusée",
+      "stopped": "Consultation d'un article sur arXiv interrompue"
+    },
+    "fetchBibtex": {
+      "running": "Récupération du BibTeX",
+      "done": "BibTeX récupéré",
+      "failed": "Échec de la récupération du BibTeX",
+      "declined": "Récupération du BibTeX refusée",
+      "stopped": "Récupération du BibTeX interrompue"
+    },
+    "fetchArxiv": {
+      "running": "Récupération d'un article arXiv",
+      "done": "Article arXiv récupéré",
+      "failed": "Échec de la récupération de l'article arXiv",
+      "declined": "Récupération de l'article arXiv refusée",
+      "stopped": "Récupération d'un article arXiv interrompue"
+    },
+    "crossrefSearch": {
+      "running": "Recherche dans Crossref",
+      "done": "Recherche dans Crossref effectuée",
+      "failed": "Échec de la recherche dans Crossref",
+      "declined": "Recherche dans Crossref refusée",
+      "stopped": "Recherche dans Crossref interrompue"
+    },
+    "startRun": {
+      "running": "Démarrage d'une exécution",
+      "done": "Exécution démarrée",
+      "failed": "Échec du démarrage d'une exécution",
+      "declined": "Démarrage d'une exécution refusé",
+      "stopped": "Démarrage d'une exécution interrompu"
+    },
+    "runStatus": {
+      "running": "Vérification d'une exécution",
+      "done": "Exécution vérifiée",
+      "failed": "Échec de la vérification d'une exécution",
+      "declined": "Vérification d'une exécution refusée",
+      "stopped": "Vérification d'une exécution interrompue"
+    },
+    "readRunLog": {
+      "running": "Lecture d'un journal d'exécution",
+      "done": "Journal d'exécution lu",
+      "failed": "Échec de la lecture d'un journal d'exécution",
+      "declined": "Lecture d'un journal d'exécution refusée",
+      "stopped": "Lecture d'un journal d'exécution interrompue"
+    },
+    "cancelRun": {
+      "running": "Arrêt d'une exécution",
+      "done": "Exécution arrêtée",
+      "failed": "Échec de l'arrêt d'une exécution",
+      "declined": "Arrêt d'une exécution refusé",
+      "stopped": "Arrêt d'une exécution inachevé"
+    },
+    "readPaper": {
+      "running": "Lecture d'un article",
+      "done": "Article lu",
+      "failed": "Échec de la lecture de l'article",
+      "declined": "Lecture de l'article refusée",
+      "stopped": "Lecture de l'article interrompue"
+    },
+    "desktopReadWindow": {
+      "running": "Lecture d'une fenêtre",
+      "done": "Fenêtre lue",
+      "failed": "Échec de la lecture de la fenêtre",
+      "declined": "Lecture de la fenêtre refusée",
+      "stopped": "Lecture d'une fenêtre interrompue"
+    },
+    "desktopOpenApp": {
+      "running": "Ouverture d'une application",
+      "done": "Application ouverte",
+      "failed": "Échec de l'ouverture de l'application",
+      "declined": "Ouverture de l'application refusée",
+      "stopped": "Ouverture d'une application interrompue"
+    },
+    "desktopClick": {
+      "running": "Clic dans une application",
+      "done": "Clic effectué dans une application",
+      "failed": "Échec du clic dans l'application",
+      "declined": "Clic refusé dans l'application",
+      "stopped": "Clic interrompu dans une application"
+    },
+    "desktopType": {
+      "running": "Saisie dans une application",
+      "done": "Saisie effectuée dans une application",
+      "failed": "Échec de la saisie dans l'application",
+      "declined": "Saisie refusée dans l'application",
+      "stopped": "Saisie interrompue dans une application"
+    },
+    "desktopKeys": {
+      "running": "Appui sur des touches dans une application",
+      "done": "Touches pressées dans une application",
+      "failed": "Échec de l'appui sur des touches dans l'application",
+      "declined": "Appui sur des touches refusé dans l'application",
+      "stopped": "Appui sur des touches interrompu dans une application"
+    },
+    "desktopScroll": {
+      "running": "Défilement dans une application",
+      "done": "Défilement effectué dans une application",
+      "failed": "Échec du défilement dans l'application",
+      "declined": "Défilement refusé dans l'application",
+      "stopped": "Défilement interrompu dans une application"
+    },
+    "desktopSetValue": {
+      "running": "Définition d'une valeur dans une application",
+      "done": "Valeur définie dans une application",
+      "failed": "Échec de la définition d'une valeur dans l'application",
+      "declined": "Définition d'une valeur refusée dans l'application",
+      "stopped": "Définition d'une valeur interrompue dans une application"
+    },
+    "desktopSteps": {
+      "running": "Exécution d'étapes dans une application",
+      "done": "Étapes exécutées dans une application",
+      "failed": "Échec de l'exécution des étapes dans l'application",
+      "declined": "Exécution des étapes refusée dans l'application",
+      "stopped": "Exécution des étapes interrompue dans une application"
+    },
+    "desktopScript": {
+      "running": "Exécution d'un script dans une application",
+      "done": "Script exécuté dans une application",
+      "failed": "Échec de l'exécution d'un script dans l'application",
+      "declined": "Exécution d'un script refusée dans l'application",
+      "stopped": "Exécution d'un script interrompue dans une application"
+    },
+    "browserClick": {
+      "running": "Clic sur une page",
+      "done": "Clic effectué sur une page",
+      "failed": "Échec du clic sur la page",
+      "declined": "Clic refusé sur la page",
+      "stopped": "Clic interrompu sur une page"
+    },
+    "browserType": {
+      "running": "Saisie sur une page",
+      "done": "Saisie effectuée sur une page",
+      "failed": "Échec de la saisie sur la page",
+      "declined": "Saisie refusée sur la page",
+      "stopped": "Saisie interrompue sur une page"
+    },
+    "browserSelect": {
+      "running": "Choix d'une option sur une page",
+      "done": "Option choisie sur une page",
+      "failed": "Échec du choix d'une option sur la page",
+      "declined": "Choix d'une option refusé sur la page",
+      "stopped": "Choix d'une option interrompu sur une page"
+    }
+  },
+  "group": {
+    "read_one": "{{count}} fichier lu",
+    "read_many": "{{count}} fichiers lus",
+    "read_other": "{{count}} fichiers lus",
+    "changed_one": "{{count}} fichier modifié",
+    "changed_many": "{{count}} fichiers modifiés",
+    "changed_other": "{{count}} fichiers modifiés",
+    "ran_one": "{{count}} commande exécutée",
+    "ran_many": "{{count}} commandes exécutées",
+    "ran_other": "{{count}} commandes exécutées",
+    "searched_one": "{{count}} recherche",
+    "searched_many": "{{count}} recherches",
+    "searched_other": "{{count}} recherches",
+    "listed": "fichiers listés",
+    "web_one": "{{count}} recherche web",
+    "web_many": "{{count}} recherches web",
+    "web_other": "{{count}} recherches web",
+    "opened_one": "{{count}} page ouverte",
+    "opened_many": "{{count}} pages ouvertes",
+    "opened_other": "{{count}} pages ouvertes",
+    "tools_one": "{{count}} outil utilisé",
+    "tools_many": "{{count}} outils utilisés",
+    "tools_other": "{{count}} outils utilisés",
+    "integration": "intégration {{server}} utilisée",
+    "integrations": "intégrations {{servers}} utilisées",
+    "apps": "interactions avec {{apps}}",
+    "other_one": "{{count}} autre action",
+    "other_many": "{{count}} autres actions",
+    "other_other": "{{count}} autres actions",
+    "thought": "Réflexion",
+    "thoughts": "Réflexion (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Demande d'autorisation traitée",
+    "outcome": {
+      "approved": "Autorisé",
+      "approvedProject": "Autorisé pour ce projet",
+      "approvedAlways": "Toujours autorisé",
+      "declined": "Refusé",
+      "declinedAlways": "Toujours refusé",
+      "dismissed": "Ignoré"
+    }
+  },
+  "body": {
+    "noOutput": "Aucune sortie.",
+    "outputCut": "Sortie tronquée",
+    "lines": "Lignes {{start}} à {{end}}",
+    "fileContents": "Contenu du fichier",
+    "matches_one": "{{count}} résultat",
+    "matches_many": "{{count}} résultats",
+    "matches_other": "{{count}} résultats"
+  },
+  "compaction": {
+    "running": "Résumé du contexte précédent en cours",
+    "done": "Contexte précédent résumé",
+    "failed": "Impossible de résumer le contexte précédent"
+  },
+  "summary": {
+    "exitCode": "code de sortie {{code}}",
+    "timedOut": "délai dépassé",
+    "stopped": "interrompu",
+    "declined": "refusé",
+    "line": "Ligne {{line}}",
+    "folder": "Dossier"
+  },
+  "subject": {
+    "more": "{{path}} et {{count}} de plus"
+  }
+}

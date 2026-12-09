@@ -358,7 +358,18 @@
       "title": "模型",
       "unreachable": "无法连接到提供商。",
       "unreadableList": "提供商返回了 Oleafly 无法读取的模型。",
-      "updated": "更新于 {{time}}"
+      "updated": "更新于 {{time}}",
+      "favorites": {
+        "title": "在这台电脑上无法使用的收藏",
+        "description": "它们的提供商或代理未在这台电脑上设置，因此模型选择器会隐藏它们。如果你同步设置，移除其中一个也会将其从你的其他电脑上移除。",
+        "removeAriaLabel": "从收藏中移除 {{model}}",
+        "addAriaLabel": "将 {{model}} 添加到收藏",
+        "removeOrphanAriaLabel": "从收藏中移除 {{provider}} 模型 {{model}}"
+      },
+      "enabledAndFavoriteCount_other": "已启用 {{enabled}}/{{total}} 个，收藏 {{count}} 个",
+      "filterLabel": "筛选模型",
+      "noMatch": "没有符合此筛选条件的模型。",
+      "showInPickers": "在模型选择器中显示 {{model}}"
     },
     "personas": {
       "addStarter": "添加人设",
@@ -2639,6 +2650,22 @@
       "notesForward": {
         "description": "后退之后再次前进。",
         "label": "笔记：前进"
+      },
+      "splitTerminalSideBySide": {
+        "description": "在你正在输入的终端旁边打开另一个终端。",
+        "label": "左右拆分终端"
+      },
+      "splitTerminalStacked": {
+        "description": "在你正在输入的终端下方打开另一个终端。",
+        "label": "上下拆分终端"
+      },
+      "toggleDiffPanel": {
+        "label": "切换差异视图",
+        "description": "在“差异”标签页中显示当前对话的更改，或在该标签页已显示时将其关闭。"
+      },
+      "assistantModelPicker": {
+        "label": "打开模型选择器",
+        "description": "当助手的消息框获得焦点时，打开模型选择器。"
       }
     },
     "application": {
@@ -2649,7 +2676,8 @@
       "recording": "录制中",
       "resetAriaLabel": "重置{{action}}",
       "recorded": "{{action}}的快捷键已设为 {{shortcut}}",
-      "resetDone": "{{action}}的快捷键已恢复为 {{shortcut}}"
+      "resetDone": "{{action}}的快捷键已恢复为 {{shortcut}}",
+      "unbound": "未设置"
     },
     "builtIn": {
       "labels": {
@@ -2815,6 +2843,15 @@
         "descriptionMac": "登录时 Oleafly 会在后台打开。关闭窗口后它仍留在菜单栏中，因此快捷键始终可用。可从菜单栏图标退出。",
         "description": "登录时 Oleafly 会在后台打开。关闭窗口后它仍留在系统托盘中，因此快捷键始终可用。可从托盘图标退出。"
       }
+    },
+    "terminalKeys": {
+      "clear": "清空终端",
+      "menu": "打开终端菜单",
+      "copy": "从终端复制",
+      "paste": "粘贴到终端",
+      "undo": "在终端中撤销",
+      "move": "在终端中移动光标",
+      "delete": "在终端中删除文本"
     }
   },
   "systemIntegration": {
@@ -2957,6 +2994,8 @@
       "today": "今天",
       "yesterday": "昨天"
     },
+    "count_other": "{{count}} 个条目",
+    "filteredCount_other": "显示 {{shown}} / {{count}} 个条目",
     "newestFirst": "最新的在前",
     "privateDetails": "私密内容，导出时不会包含",
     "copyEntry": "复制条目",
@@ -2977,8 +3016,8 @@
     },
     "clear": {
       "title": "要清除所有日志吗？",
-      "confirm": "清除日志",
-      "description_other": "这会删除这台电脑上的全部 {{count}} 个条目和日志文件。已导出的日志仍保留在你保存的位置。"
+      "description_other": "这会删除这台电脑上的全部 {{count}} 个条目和日志文件。已导出的日志仍保留在你保存的位置。",
+      "confirm": "清除日志"
     },
     "toast": {
       "exported": "已将日志保存到 {{name}}。",
@@ -2988,9 +3027,7 @@
     },
     "dialog": {
       "filterName": "Zip 压缩包"
-    },
-    "count_other": "{{count}} 个条目",
-    "filteredCount_other": "显示 {{shown}} / {{count}} 个条目"
+    }
   },
   "snippets": {
     "switches": {

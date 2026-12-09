@@ -1,4 +1,4 @@
-import { Fragment, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { Fragment, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Accessibility,
@@ -9,9 +9,9 @@ import {
   Contrast,
   Download,
   EyeOff,
-  FileDiff,
   FileText,
   Globe,
+  Layers,
   ListTree,
   Maximize,
   Minimize,
@@ -41,14 +41,15 @@ import {
   DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent,
   DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useRootFontSize } from "@/components/ui/text-width";
 import { DIVIDER_WIDTH, ICON_BUTTON_WIDTH, fitCount, useAvailableWidth, type ToolbarControl } from "@/components/ui/toolbar-overflow";
 import type { PdfLayout, PdfRotation, PdfViewerHandle } from "@/components/pdf/PdfViewer";
 import { i18n } from "@/i18n";
+import { intentProps } from "@/lib/preloadable";
 import { cn } from "@/lib/utils";
 import { MAX_PREVIEW_SCALE, MIN_PREVIEW_SCALE } from "./preview-zoom";
 import type { PdfSyncToggle } from "./use-pdf-sync";
 import type { PdfAnnotationsToolbar } from "./use-pdf-annotations";
-import type { PdfReviewToolbar } from "./use-pdf-review";
 import { Spinner } from "@/components/ui/spinner";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -97,7 +98,42 @@ export interface PdfToolbarControlsProps {
   onCopyPath?: () => void;
   webPage?: boolean;
   annotations?: PdfAnnotationsToolbar | null;
-  review?: PdfReviewToolbar | null;
+  pageHidden?: boolean;
+  keepAbove?: PdfWindowToggle | null;
+}
+
+export interface PdfWindowToggle {
+  enabled: boolean;
+  setEnabled: (enabled: boolean) => void;
+}
+
+function SwitchMenuItem({
+  icon,
+  label,
+  checked,
+  disabled = false,
+  title,
+  onToggle,
+}: Readonly<{ icon: ReactNode; label: string; checked: boolean; disabled?: boolean; title?: string; onToggle: () => void }>) {
+  return (
+    <DropdownMenuItem
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      disabled={disabled}
+      title={title}
+      className="justify-between gap-4"
+      onSelect={(event) => {
+        event.preventDefault();
+        onToggle();
+      }}
+    >
+      <span className="flex items-center gap-2 whitespace-nowrap">
+        {icon}
+        {label}
+      </span>
+      <Switch checked={checked} tabIndex={-1} aria-hidden className="pointer-events-none" />
+    </DropdownMenuItem>
+  );
 }
 
 export type PresentMode = "start" | "page" | "presenter";
@@ -128,13 +164,14 @@ const PAGE_LAYOUTS: readonly {
 ];
 
 export function PdfToolbarControls({
-  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput, scale, setScale, setClampedScale, userZoom, fitPreview, exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, review = null
+  isImage, hasDocument, numPages, page, pageInput, setPageInput, jumpToPage, pdfRef, layout, setLayout, outlineOpen, setOutlineOpen, searchOpen, setSearchOpen, searchInputRef, setSearchInput, scale, setScale, setClampedScale, userZoom, fitPreview, exporting = false, exportDisplayedPreview, downloadActionLabel, onSave, pdfSync = null, inverted, setInverted, screenReaderMode, setScreenReaderMode, rotation, rotationPending, onRotate, isFs, setFsToolbarHidden, toggleFullscreen, detached = false, onWindow, onSettings, onPresent, onOpenInBrowser, onCopyPath, webPage = false, annotations = null, pageHidden = false, keepAbove = null
 }: Readonly<PdfToolbarControlsProps>) {
   const pdfShown = hasDocument && !webPage;
   const { t } = useTranslation(["preview", "ai", "annotations"]);
   const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
   const { containerRef: pdfToolbarRef, availableWidth: pdfToolbarWidth } =
     useAvailableWidth();
+  const rem = useRootFontSize();
   const iconControl = (
     id: string,
     Icon: typeof ZoomIn,
@@ -145,6 +182,7 @@ export function PdfToolbarControls({
       active?: boolean;
       tooltip?: string;
       busy?: boolean;
+      intent?: string;
     } = {},
   ): ToolbarControl => ({
     id,
@@ -158,8 +196,9 @@ export function PdfToolbarControls({
           disabled={options.disabled || options.busy}
           onClick={onClick}
           aria-label={label}
-          {...(options.busy ? { "aria-busy": true } : {})}
-          {...(options.active === undefined ? {} : { "aria-pressed": options.active })}
+          aria-busy={options.busy || undefined}
+          aria-pressed={options.active}
+          {...(options.intent ? intentProps(options.intent) : {})}
         >
           {options.busy ? (
             <Spinner size="sm" />
@@ -170,12 +209,7 @@ export function PdfToolbarControls({
       </Tooltip>
     ),
     renderMenu: () => (
-      <DropdownMenuItem
-        key={id}
-        aria-label={label}
-        disabled={options.disabled}
-        onSelect={onClick}
-      >
+      <DropdownMenuItem disabled={options.disabled} onSelect={onClick}>
         <Icon className="size-4" />
         {label}
       </DropdownMenuItem>
@@ -192,28 +226,14 @@ export function PdfToolbarControls({
         <Save className="size-4" />
         {saveLabel}
       </DropdownMenuItem>
-      <DropdownMenuItem
-        role="menuitemcheckbox"
-        aria-checked={sync.enabled}
+      <SwitchMenuItem
+        icon={<RefreshCw className="size-4" />}
+        label={webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
+        checked={sync.enabled}
         disabled={sync.busy}
         title={sync.path ?? undefined}
-        className="justify-between gap-4"
-        onSelect={(event) => {
-          event.preventDefault();
-          sync.setEnabled(!sync.enabled);
-        }}
-      >
-        <span className="flex items-center gap-2 whitespace-nowrap">
-          <RefreshCw className="size-4" />
-          {webPage ? t(($) => $.preview.sync.toggleHtml) : t(($) => $.preview.sync.toggle)}
-        </span>
-        <Switch
-          checked={sync.enabled}
-          tabIndex={-1}
-          aria-hidden
-          className="pointer-events-none"
-        />
-      </DropdownMenuItem>
+        onToggle={() => sync.setEnabled(!sync.enabled)}
+      />
       {sync.note ? (
         <p className="max-w-64 px-2 pb-1.5 text-xs text-muted-foreground">{sync.note}</p>
       ) : null}
@@ -460,7 +480,7 @@ export function PdfToolbarControls({
           ListTree,
           t(($) => $.preview.outline.open),
           () => setOutlineOpen((open) => !open),
-          { active: outlineOpen },
+          { active: outlineOpen, intent: "pdf-outline" },
         ),
         iconControl("search", Search, t(($) => $.preview.search.open), () => {
           setSearchOpen((open) => {
@@ -495,17 +515,6 @@ export function PdfToolbarControls({
           iconControl("annotation-marks", EyeOff, t(($) => $.annotations.toolbar.hide), annotations.toggleMarks, {
             active: !annotations.marksShown,
           }),
-        );
-      }
-      if (review) {
-        annotationGroup.unshift(
-          iconControl(
-            "review-changes",
-            FileDiff,
-            t(($) => $.annotations.review.toolbar, { n: review.count }),
-            review.togglePanel,
-            { active: review.panelOpen },
-          ),
         );
       }
     }
@@ -774,23 +783,13 @@ export function PdfToolbarControls({
   const { layoutGroup, pageGroup, findGroup, annotationGroup, viewGroup, zoomGroup, inkGroup, fileGroup, windowGroup } =
     buildPreviewToolbarGroups();
 
-  const pdfControls: ToolbarControl[] = [
-    findGroup,
-    annotationGroup,
-    viewGroup,
-    zoomGroup,
-    pageGroup,
-    layoutGroup,
-    inkGroup,
-    fileGroup,
-    windowGroup,
-  ]
+  const pageGroups = pageHidden ? [] : [findGroup, annotationGroup, viewGroup, zoomGroup, pageGroup, layoutGroup, inkGroup];
+  const pdfControls: ToolbarControl[] = [...pageGroups, fileGroup, windowGroup]
     .filter((group) => group.length > 0)
     .flatMap((group, index) =>
       index === 0 ? group : [pdfDivider(`divider-${index}`), ...group],
     );
 
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const pdfVisibleCount = fitCount(pdfControls, pdfToolbarWidth * 16 / rem);
   const pdfVisibleControls = pdfControls.slice(0, pdfVisibleCount);
   const pdfOverflowControls = pdfControls.slice(pdfVisibleCount);
@@ -804,7 +803,7 @@ export function PdfToolbarControls({
           {pdfVisibleControls.map((control) => (
             <Fragment key={control.id}>{control.render()}</Fragment>
           ))}
-          {pdfOverflowControls.length > 0 && (
+          {(pdfOverflowControls.length > 0 || keepAbove) && (
             <DropdownMenu
               onOpenChange={(open) => {
                 if (open) pdfSync?.refresh();
@@ -822,6 +821,14 @@ export function PdfToolbarControls({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-48">
                 {pdfOverflowControls.map((control) => control.renderMenu())}
+                {keepAbove ? (
+                  <SwitchMenuItem
+                    icon={<Layers className="size-4" />}
+                    label={t(($) => $.preview.actions.keepAbove)}
+                    checked={keepAbove.enabled}
+                    onToggle={() => keepAbove.setEnabled(!keepAbove.enabled)}
+                  />
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

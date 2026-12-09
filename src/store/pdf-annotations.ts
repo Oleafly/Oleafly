@@ -1,3 +1,5 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { create } from "zustand";
 import { describeError } from "@/lib/app-error";
 import {
@@ -27,6 +29,10 @@ interface PdfAnnotationsState {
   setActive: (id: string | null) => void;
 }
 
+const CHANGED_EVENT = "pdf-annotations-changed";
+let following = false;
+let request = 0;
+
 export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => {
   const fail = (action: string, error: unknown, quiet = false) => {
     void logError(action, error);
@@ -35,6 +41,36 @@ export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => 
     if (!quiet) toast.errorUnique("pdf-annotations", text);
   };
   const current = (projectId: string) => get().projectId === projectId;
+  const reload = async (projectId: string) => {
+    const mine = ++request;
+    try {
+      const listed = await pdfAnnotationsList(projectId);
+      if (mine !== request || !current(projectId)) return;
+      const ids = new Set(listed.items.map((item) => item.id));
+      set((state) => ({
+        items: listed.items,
+        readOnly: listed.readOnly,
+        setAside: listed.setAside,
+        activeId: state.activeId && ids.has(state.activeId) ? state.activeId : null,
+      }));
+    } catch (error) {
+      void logError("reload PDF annotations", error);
+    }
+  };
+  const follow = () => {
+    if (following || !isTauri()) return;
+    following = true;
+    void listen<{ projectId?: string }>(CHANGED_EVENT, ({ payload }) => {
+      const { projectId, loaded } = get();
+      if (projectId && loaded && payload?.projectId === projectId) void reload(projectId);
+    }).catch((error: unknown) => {
+      following = false;
+      void logError("follow PDF annotation changes", error);
+    });
+  };
+  const written = () => {
+    request += 1;
+  };
   const writable = () => {
     const { projectId, loaded, readOnly } = get();
     return projectId && loaded && !readOnly ? projectId : null;
@@ -52,6 +88,8 @@ export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => 
       if (get().projectId === projectId && (get().loaded || !projectId)) return;
       set({ projectId, items: [], loaded: false, readOnly: false, setAside: false, activeId: null, error: null });
       if (!projectId) return;
+      follow();
+      written();
       try {
         const listed = await pdfAnnotationsList(projectId);
         if (current(projectId)) {
@@ -67,6 +105,7 @@ export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => 
       try {
         const added = await pdfAnnotationsAdd(projectId, input);
         if (!current(projectId)) return null;
+        written();
         set((state) => ({ items: [...state.items, added], activeId: added.id, error: null }));
         return added;
       } catch (error) {
@@ -79,6 +118,7 @@ export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => 
       if (!projectId || updates.length === 0) return false;
       try {
         const items = await pdfAnnotationsUpdate(projectId, [...updates]);
+        written();
         if (current(projectId)) set({ items, error: null });
         return true;
       } catch (error) {
@@ -91,6 +131,7 @@ export const usePdfAnnotationsStore = create<PdfAnnotationsState>((set, get) => 
       if (!projectId || ids.length === 0) return false;
       try {
         const items = await pdfAnnotationsDelete(projectId, [...ids]);
+        written();
         if (!current(projectId)) return false;
         set((state) => ({
           items,

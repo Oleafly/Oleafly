@@ -274,7 +274,10 @@
     "noteAsMarkdown": "你正在以 Markdown 编辑这篇笔记。",
     "openInNotes": "在笔记中打开",
     "moveIntoProject": "移入项目",
-    "copyToMyNotes": "复制到我的笔记"
+    "copyToMyNotes": "复制到我的笔记",
+    "splitRight": "向右拆分",
+    "splitDown": "向下拆分",
+    "resizeGroups": "调整编辑器组大小"
   },
   "projectInfo": {
     "trigger": "项目信息",
@@ -458,7 +461,9 @@
     "fontPackSealed": "{{family}} 在免费字体包“{{pack}}”中，但此项目只使用项目字体，因此字体包在这里不适用。请把该字体的文件添加到项目的字体文件夹。",
     "fontPackAction": "下载并编译",
     "fontPackDownloading": "正在下载…",
-    "fontPackFailed": "无法下载字体包。请检查网络连接后重试。"
+    "fontPackFailed": "无法下载字体包。请检查网络连接后重试。",
+    "compiledIn": "已在 {{seconds}} 秒内完成编译，没有警告或错误。",
+    "compiledClean": "编译完成，没有警告或错误。"
   },
   "diff": {
     "reloadFailed": "无法重新加载差异。请关闭此标签页并重新打开。",
@@ -468,13 +473,18 @@
     "workingHeading": "工作区 ↔ 暂存区",
     "previousChange": "上一个更改",
     "nextChange": "下一个更改",
+    "previous": "上一个",
     "splitView": "分屏视图",
     "unifiedView": "统一视图",
     "loading": "正在加载差异…",
     "previewTooLarge": "文件过大，无法预览差异。",
     "diskHeading": "磁盘上 ↔ 你的编辑",
     "sharedReadOnly": "在共享项目中，此差异为只读。请在编辑器中编辑文件。",
-    "viewerReadOnly": "你可以查看这个共享项目，但不能编辑。"
+    "viewerReadOnly": "你可以查看这个共享项目，但不能编辑。",
+    "unchangedLines": "{{lines}} 行未更改",
+    "showUnchanged": "显示未更改的行",
+    "hideUnchanged": "隐藏未更改的行",
+    "layout": "差异布局"
   },
   "hotkeys": {
     "title": "键盘快捷键",
@@ -495,7 +505,8 @@
       "view": "视图",
       "terminal": "终端",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "助手"
     }
   },
   "citations": {
@@ -517,6 +528,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "描述修改内容…（Shift+Enter 换行）",
+    "promptPlaceholderShort": "描述修改内容…",
     "close": "关闭",
     "thinking": "正在思考…",
     "stop": "停止",
@@ -525,6 +537,9 @@
     "reject": "拒绝",
     "retry": "重试",
     "openInAgent": "在 AI 助手中继续，并可使用完整的项目工具。",
+    "openInChat": "在对话中打开",
+    "resultLabel": "建议的编辑",
+    "noChange": "没有更改。AI 返回了相同的文本。",
     "generateFailed": "无法生成修改。{{message}}",
     "dismiss": "忽略",
     "withdrawn": "其他人编辑了这段文字，此建议已无法应用。",

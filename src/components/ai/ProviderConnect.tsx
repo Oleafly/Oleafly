@@ -1,9 +1,13 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { OleaflyAssistantMascot } from "@/components/branding/OleaflyAssistantMascot";
 import { Button } from "@/components/ui/button";
 
-export function ProviderConnect({ onConnect, tour = false }: Readonly<{ onConnect: () => void; tour?: boolean }>) {
+export function ProviderConnect({
+  onConnect,
+  onUseCli,
+  tour = false,
+}: Readonly<{ onConnect: () => void; onUseCli?: () => void; tour?: boolean }>) {
   const { t } = useTranslation(["ai"]);
   return (
     <div className="flex flex-col items-center gap-3 text-center">
@@ -23,6 +27,12 @@ export function ProviderConnect({ onConnect, tour = false }: Readonly<{ onConnec
       >
         {t(($) => $.ai.provider.runLocal)}
       </button>
+      {onUseCli && (
+        <Button type="button" variant="outline" size="sm" onClick={onUseCli}>
+          <SquareTerminal className="size-4" />
+          {t(($) => $.ai.provider.useCliAgent)}
+        </Button>
+      )}
     </div>
   );
 }

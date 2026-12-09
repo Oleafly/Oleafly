@@ -2,10 +2,13 @@
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import { logError } from "@/lib/log";
 import { useSettingsStore } from "@/store/settings";
 import { CopilotOverlay } from "./CopilotOverlay";
 
-vi.mock("@/components/ai/ChatCore", () => ({ ChatCore: () => null }));
+vi.mock("@/components/ai/tabs/AgentTabsHost", () => ({ AgentTabsHost: () => <div data-testid="agent-tabs-host" /> }));
+vi.mock("@/lib/log", () => ({ logError: vi.fn(async () => {}) }));
 
 const OVERLAY_RECT_KEY = "oleafly.ai.overlay.rect";
 
@@ -104,13 +107,48 @@ describe("CopilotOverlay placement", () => {
     expect(overlay).toHaveStyle({ height: "700px", top: "0px" });
   });
 
-  it("docks back into the sidebar", () => {
+  it("docks back into the sidebar from a named button with a tooltip", () => {
+    vi.useFakeTimers();
+    try {
+      render(<CopilotOverlay />);
+      const dock = screen.getByRole("button", { name: enAi.shell.dockAriaLabel });
+      expect(dock).toHaveAttribute("data-testid", "copilot-overlay-dock");
+      fireEvent.mouseEnter(dock.parentElement as HTMLElement);
+      act(() => vi.advanceTimersByTime(400));
+      expect(screen.getByRole("tooltip")).toHaveTextContent(enAi.shell.dockAriaLabel);
+
+      fireEvent.click(dock);
+
+      expect(useSettingsStore.getState().chatFloating).toBe(false);
+      expect(screen.queryByTestId("copilot-overlay")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("paints the assistant's canvas colour", () => {
     render(<CopilotOverlay />);
 
-    fireEvent.click(screen.getByTestId("copilot-overlay-dock"));
+    expect(screen.getByTestId("copilot-overlay")).toHaveClass("bg-background");
+  });
 
-    expect(useSettingsStore.getState().chatFloating).toBe(false);
-    expect(screen.queryByTestId("copilot-overlay")).toBeNull();
+  it("logs a position it cannot save and keeps the overlay where it was dropped", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    try {
+      render(<CopilotOverlay />);
+      fireEvent.pointerDown(screen.getByTestId("copilot-overlay-drag"), { clientX: 1100, clientY: 70 });
+      act(() => {
+        window.dispatchEvent(new MouseEvent("pointermove", { clientX: 900, clientY: 170 }));
+        window.dispatchEvent(new MouseEvent("pointerup"));
+      });
+
+      expect(screen.getByTestId("copilot-overlay")).toHaveStyle({ left: "864px", top: "164px" });
+      expect(logError).toHaveBeenCalledWith("save the assistant overlay position", expect.any(Error));
+    } finally {
+      setItem.mockRestore();
+    }
   });
 });
 

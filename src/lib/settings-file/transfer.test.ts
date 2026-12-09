@@ -6,12 +6,14 @@ import type { AppConfig } from "@/lib/tauri";
 const mocks = vi.hoisted(() => ({
   getConfig: vi.fn(),
   setConfig: vi.fn(),
+  setAiModelFavorites: vi.fn(),
   changeLocalePreference: vi.fn(async () => undefined),
 }));
 
 vi.mock("@/lib/tauri", () => ({
   getConfig: mocks.getConfig,
   setConfig: mocks.setConfig,
+  setAiModelFavorites: mocks.setAiModelFavorites,
 }));
 
 vi.mock("@/i18n/desktop", () => ({
@@ -82,6 +84,7 @@ function configPreferences(config: AppConfig): ConfigPreferences {
     ai_reasoning_summaries: config.ai_reasoning_summaries === true,
     ai_personas: config.ai_personas,
     ai_saved_instructions: config.ai_saved_instructions ?? [],
+    ai_model_favorites: config.ai_model_favorites ?? [],
     checkpoints_enabled: config.checkpoints_enabled,
     checkpoint_notifications: config.checkpoint_notifications,
     research_keep_awake: config.research_keep_awake !== false,
@@ -108,6 +111,13 @@ beforeEach(() => {
   useCompileStore.setState(initial.compile, true);
   mocks.getConfig.mockResolvedValue(baseConfig());
   mocks.setConfig.mockResolvedValue(undefined);
+  mocks.setAiModelFavorites.mockImplementation(async (changes: { provider: string; model: string; favorite: boolean }[]) =>
+    baseConfig({
+      ai_model_favorites: changes
+        .filter((change) => change.favorite)
+        .map(({ provider, model }) => ({ provider, model })),
+    }),
+  );
 });
 
 afterEach(() => {
@@ -148,7 +158,7 @@ describe("settings document", () => {
     expect(text).toContain('\n  "general": {\n    "language": "system",');
     expect(text).toContain('"fontSize": 16');
     expect(text).toContain('"fontSize": 13');
-    expect(text).toContain('"fontSize": 14');
+    expect(text).toContain('"fontSize": 12');
     expect(text).not.toContain("secret-should-never-leave");
     expect(text).not.toContain("sk-never");
     expect(text).not.toContain("gpt-4o-mini");
@@ -753,6 +763,129 @@ describe("applying a settings file", () => {
       }),
     );
     expect(localStorage.getItem("oleafly:ai_pdf_capture")).toBe("0");
+  });
+});
+
+describe("favorite models in a settings file", () => {
+  const luna = { provider: "openai", model: "gpt-6-luna" };
+  const opus = { provider: "anthropic", model: "claude-opus-5-5" };
+  const sol = { provider: "acp:codex", model: "gpt-6.1-sol" };
+
+  function heardConfigs(): { configs: AppConfig[]; stop: () => void } {
+    const configs: AppConfig[] = [];
+    const listener = (event: Event) => configs.push((event as CustomEvent<AppConfig>).detail);
+    window.addEventListener("oleafly:ai-config-changed", listener);
+    return { configs, stop: () => window.removeEventListener("oleafly:ai-config-changed", listener) };
+  }
+
+  it("writes the favorites under AI and reads them back unchanged", async () => {
+    mocks.getConfig.mockResolvedValue(baseConfig({ ai_model_favorites: [luna, sol] }));
+    const captured = await captureSettingsSnapshot("system");
+    const text = serializeSettingsDocument(buildSettingsDocument(captured));
+    expect(JSON.parse(text).ai.modelFavorites).toEqual([luna, sol]);
+    expect(readSettingsFile(text, captured)).toMatchObject({ ok: true, changed: [], ignored: [] });
+    expect(buildSettingsDocument(snapshot())).toMatchObject({ ai: { modelFavorites: [] } });
+  });
+
+  it("imports favorites in one call that drops the missing ones and adds the rest", async () => {
+    mocks.getConfig.mockResolvedValue(baseConfig({ ai_model_favorites: [luna, opus] }));
+    const captured = await captureSettingsSnapshot("system");
+    const read = readSettingsFile(
+      fileWith({ ai: { modelFavorites: [sol, { provider: " openai ", model: "gpt-6-luna " }] } }),
+      captured,
+    );
+    if (!read.ok) throw new Error("expected a valid file");
+    expect(read.changed).toEqual(["ai.modelFavorites"]);
+    expect(read.plan.config.ai_model_favorites).toEqual([sol, luna]);
+    const heard = heardConfigs();
+    try {
+      await applySettingsPlan(read.plan, THEME);
+    } finally {
+      heard.stop();
+    }
+    expect(mocks.setAiModelFavorites).toHaveBeenCalledExactlyOnceWith([
+      { ...opus, favorite: false },
+      { ...sol, favorite: true },
+      { ...luna, favorite: true },
+    ]);
+    expect(mocks.setConfig).not.toHaveBeenCalled();
+    expect(heard.configs).toHaveLength(1);
+    expect(heard.configs[0].ai_model_favorites).toEqual([sol, luna]);
+  });
+
+  it("leaves the favorites alone when the file lists the same ones in another order", async () => {
+    mocks.getConfig.mockResolvedValue(baseConfig({ ai_model_favorites: [luna, opus] }));
+    const captured = await captureSettingsSnapshot("system");
+    const read = readSettingsFile(fileWith({ ai: { modelFavorites: [opus, luna] } }), captured);
+    if (!read.ok) throw new Error("expected a valid file");
+    expect(read.changed).toEqual([]);
+    const fewer = readSettingsFile(fileWith({ ai: { modelFavorites: [opus] } }), captured);
+    expect(fewer).toMatchObject({ ok: true, changed: ["ai.modelFavorites"] });
+    const heard = heardConfigs();
+    try {
+      await applySettingsPlan(read.plan, THEME);
+    } finally {
+      heard.stop();
+    }
+    expect(mocks.setAiModelFavorites).not.toHaveBeenCalled();
+    expect(heard.configs).toEqual([]);
+  });
+
+  it("swaps a full list of favorites for another full list in one call", async () => {
+    const full = (provider: string) => Array.from({ length: 256 }, (_, index) => ({ provider, model: `model-${index}` }));
+    mocks.getConfig.mockResolvedValue(baseConfig({ ai_model_favorites: full("openrouter") }));
+    const read = readSettingsFile(fileWith({ ai: { modelFavorites: full("lab") } }), snapshot());
+    if (!read.ok) throw new Error("expected a valid file");
+    await applySettingsPlan(read.plan, THEME);
+    expect(mocks.setAiModelFavorites).toHaveBeenCalledOnce();
+    const changes = mocks.setAiModelFavorites.mock.calls[0][0] as { provider: string; favorite: boolean }[];
+    expect(changes).toHaveLength(512);
+    expect(changes.slice(0, 256).every((change) => change.provider === "openrouter" && !change.favorite)).toBe(true);
+    expect(changes.slice(256).every((change) => change.provider === "lab" && change.favorite)).toBe(true);
+  });
+
+  it("refuses a favorites list it can't store and says where", () => {
+    const problems = (modelFavorites: unknown) => {
+      const read = readSettingsFile(fileWith({ ai: { modelFavorites } }), snapshot());
+      return read.ok || read.reason !== "invalid" ? null : read.problems;
+    };
+    const tooMany = Array.from({ length: 257 }, (_, index) => ({ provider: "lab", model: `model-${index}` }));
+    expect(problems(tooMany)).toEqual([{ path: "ai.modelFavorites", issue: { kind: "list", max: 256 } }]);
+    expect(problems([{ ...luna, note: "fast" }])).toEqual([
+      { path: "ai.modelFavorites[0].note", issue: { kind: "unknownKey" } },
+    ]);
+    expect(problems([{ provider: "openai", model: " " }])).toEqual([
+      { path: "ai.modelFavorites[0].model", issue: { kind: "text", max: 512 } },
+    ]);
+    expect(problems([{ provider: "x".repeat(129), model: "m" }])).toEqual([
+      { path: "ai.modelFavorites[0].provider", issue: { kind: "text", max: 128 } },
+    ]);
+    expect(problems([luna, { provider: "openai ", model: " gpt-6-luna" }])).toEqual([
+      { path: "ai.modelFavorites[1]", issue: { kind: "duplicate" } },
+    ]);
+    expect(problems(["openai/gpt-6-luna"])).toEqual([{ path: "ai.modelFavorites[0]", issue: { kind: "object" } }]);
+  });
+
+  it("reports a refused favorites save after keeping the other AI settings it saved", async () => {
+    mocks.setAiModelFavorites.mockRejectedValueOnce(
+      new Error("You can have up to 256 favorite models. Remove one to add another."),
+    );
+    const read = readSettingsFile(
+      fileWith({ ai: { customInstructions: "Cite sources.", modelFavorites: [sol] } }),
+      snapshot(),
+    );
+    if (!read.ok) throw new Error("expected a valid file");
+    const heard = heardConfigs();
+    try {
+      await expect(applySettingsPlan(read.plan, THEME)).rejects.toThrow("up to 256 favorite models");
+    } finally {
+      heard.stop();
+    }
+    expect(mocks.setConfig).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ ai_system_prompt: "Cite sources." }),
+    );
+    expect(heard.configs).toHaveLength(1);
+    expect(heard.configs[0].ai_system_prompt).toBe("Cite sources.");
   });
 });
 

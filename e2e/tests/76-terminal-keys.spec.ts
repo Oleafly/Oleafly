@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures";
-import { openProject, type Page } from "../helpers";
+import { openTerminalDock, type Page } from "../helpers";
 
 // The bytes the terminal sends for keys that mean something to a shell, and
 // output that arrives while a tab is in the background. Keys are synthetic
@@ -11,8 +11,7 @@ const TERMINAL = '[data-testid="dock-terminal"]';
 const TERMINAL_HOST = '[data-testid="dock-terminal-host"]';
 const TERMINAL_INPUT = `${TERMINAL_HOST} .xterm-helper-textarea`;
 const TERMINAL_TAB = '[data-testid="dock-terminal-tab"]';
-const NEW_TERMINAL = '[data-testid="dock-terminal-tabs"] [aria-label="New terminal"]';
-const TERMINAL_TOGGLE = '[data-testid="rail-terminal-toggle"]';
+const NEW_TERMINAL = '[data-testid="dock-terminal-actions"] [aria-label="New terminal"]';
 const WINDOWS = process.platform === "win32";
 const MAC = process.platform === "darwin";
 const READY = "bytes-ready";
@@ -30,19 +29,6 @@ interface Key {
 
 function terminalTab(index: number): string {
   return `${TERMINAL_TAB}[data-session-index="${index}"]`;
-}
-
-async function openTerminalDock(page: Page): Promise<void> {
-  await page.evaluate(`(() => {
-    window.__e2eTerminalEvents = [];
-    return true;
-  })()`);
-  await openProject(page, "E2E Doc");
-  await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
-  await page.click(TERMINAL_TOGGLE);
-  await expect(page.locator(TERMINAL)).toBeVisible();
-  await expect(page.locator(TERMINAL_TAB)).toHaveCount(1);
-  await expect(page.locator(terminalTab(1))).toHaveAttribute("data-active", "true");
 }
 
 async function terminalOutput(page: Page): Promise<string> {
@@ -207,6 +193,29 @@ test("Ctrl+B goes to the shell, not the sidebar", async ({ tauriPage }) => {
 
   expect(printed).toMatch(WINDOWS ? /key:B\|Control/u : /\b02\b/u);
   expect(await sidebar()).toBe(before);
+});
+
+test("plain Ctrl+D stays with the program and the split shortcut opens a pane beside the shell", async ({
+  tauriPage,
+}) => {
+  test.setTimeout(300_000);
+  await openTerminalDock(tauriPage);
+  await waitForPrompt(tauriPage);
+
+  if (!MAC) {
+    const printed = await readKeys(tauriPage, [{ key: "d", code: "KeyD", keyCode: 68, ctrl: true }]);
+    expect(printed).toMatch(WINDOWS ? /key:D\|Control/u : /\b04\b/u);
+  }
+  await pressInTerminal(
+    tauriPage,
+    MAC
+      ? { key: "d", code: "KeyD", keyCode: 68, meta: true }
+      : { key: "D", code: "KeyD", keyCode: 68, ctrl: true, shift: true },
+  );
+
+  await expect(tauriPage.locator(TERMINAL_TAB)).toHaveCount(2);
+  await expect(tauriPage.locator('[data-testid="dock-terminal-group"]')).toHaveCount(1);
+  await expect(tauriPage.locator(terminalTab(2))).toHaveAttribute("data-active", "true");
 });
 
 test("output that arrives while a tab is hidden is all there when it comes back", async ({

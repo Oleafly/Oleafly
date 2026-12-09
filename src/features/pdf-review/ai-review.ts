@@ -1,6 +1,12 @@
+import { friendlyHint } from "@/components/ai/chat-errors";
 import { sourceExcerpt } from "@/features/pdf-annotations/model";
-import { completeText } from "@/lib/agent-backend";
-import type { NewPdfAnnotation } from "@/lib/tauri";
+import { i18n } from "@/i18n";
+import { agentErrorKind, completeText } from "@/lib/agent-backend";
+import { configuredModelGroups } from "@/lib/ai-model-groups";
+import { effectiveProviderKeys, pickActiveProvider } from "@/lib/ai-providers";
+import { cliAgentRoute } from "@/lib/ai-route";
+import { describeError } from "@/lib/app-error";
+import { getConfig, type NewPdfAnnotation } from "@/lib/tauri";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 
 const MAX_SOURCE_CHARS = 60_000;
@@ -8,7 +14,8 @@ const MAX_FINDINGS = 40;
 const MAX_QUOTE = 400;
 const MAX_COMMENT = 1_200;
 const NEAR_LINES = 4;
-const REVIEW_TIMEOUT_MS = 180_000;
+const REVIEW_TIMEOUT_MS = 15 * 60_000;
+const REVIEW_STALL_MS = 2 * 60_000;
 
 export const AI_REVIEW_SYSTEM = `You review an academic manuscript written in LaTeX, Typst or Markdown. Flag concrete problems a careful co-author would raise: statements that are unclear or wrong, grammar and wording, inconsistent notation or terms, claims without support, and missing references. Skip praise and matters of taste.
 Return ONLY a JSON array, with no markdown fences and no other text. Each item has exactly these fields:
@@ -134,7 +141,7 @@ export interface AiReviewOutcome {
 
 export async function reviewWithAi(projectId: string, signal?: AbortSignal): Promise<AiReviewOutcome> {
   const [{ sourceTexts }, { resolveEffectiveMainDoc }] = await Promise.all([
-    import("@/features/synctex"),
+    import("@/features/synctex-forward"),
     import("@/lib/tex-root"),
   ]);
   const texts = sourceTexts();
@@ -144,6 +151,7 @@ export async function reviewWithAi(projectId: string, signal?: AbortSignal): Pro
     user: numberedSources(texts, mainDoc),
     temperature: 0.2,
     timeoutMs: REVIEW_TIMEOUT_MS,
+    idleTimeoutMs: REVIEW_STALL_MS,
     signal,
   });
   const raw = parseFindings(reply);
@@ -163,4 +171,35 @@ export async function reviewWithAi(projectId: string, signal?: AbortSignal): Pro
     Promise.resolve(),
   );
   return { added, dropped };
+}
+
+export async function reviewModelName(): Promise<string | null> {
+  try {
+    const cfg = await getConfig();
+    const agent = cliAgentRoute(cfg);
+    if (agent) return agent.agent;
+    const { providerId, modelId } = pickActiveProvider(cfg);
+    const groups = configuredModelGroups(
+      {
+        keys: effectiveProviderKeys(cfg),
+        customProviders: cfg.ai_custom_providers ?? [],
+        providerModels: cfg.ai_provider_models ?? {},
+      },
+      { keep: { providerId, modelId } },
+    );
+    return groups.find((group) => group.id === providerId)?.models.find((model) => model.id === modelId)?.name ?? (modelId || null);
+  } catch {
+    return null;
+  }
+}
+
+export function reviewFailure(error: unknown): string {
+  const kind = agentErrorKind(error);
+  if (kind === "timeout") return i18n.t(($) => $.annotations.panel.aiTimedOut);
+  const reason = describeError(error).replace(/^\[[a-z_]+\]\s*/u, "").trim();
+  const hint = friendlyHint(reason, undefined, "settings", kind);
+  const said = /[.!?]$/u.test(reason) ? reason : `${reason}.`;
+  return i18n.t(($) => $.annotations.panel.aiStopped, {
+    reason: hint ?? `${said} ${i18n.t(($) => $.annotations.panel.aiRetry)}`,
+  });
 }

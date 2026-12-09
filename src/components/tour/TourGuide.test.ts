@@ -232,7 +232,6 @@ describe("tour target hydration", () => {
     const root = {
       dataset: {
         tourConfigured: "false",
-        tourHasUsage: "false",
         tourHasRestore: "false",
       },
     } as unknown as HTMLElement;
@@ -243,21 +242,16 @@ describe("tour target hydration", () => {
     expect(isAiStepApplicable("ai-history", root)).toBe(true);
   });
 
-  it("shows usage and restore only for a configured assistant that has them", () => {
+  it("shows restore only for a configured assistant that has it", () => {
     const root = {
-      dataset: { tourConfigured: "true", tourHasUsage: "false", tourHasRestore: "false" },
+      dataset: { tourConfigured: "true", tourHasRestore: "false" },
     } as unknown as HTMLElement;
-    expect(isAiStepApplicable("ai-usage", root)).toBe(false);
     expect(isAiStepApplicable("ai-restore", root)).toBe(false);
-    root.dataset.tourHasUsage = "true";
     root.dataset.tourHasRestore = "true";
-    expect(isAiStepApplicable("ai-usage", root)).toBe(true);
     expect(isAiStepApplicable("ai-restore", root)).toBe(true);
     root.dataset.tourConfigured = "false";
-    expect(isAiStepApplicable("ai-usage", root)).toBe(false);
     expect(isAiStepApplicable("ai-restore", root)).toBe(false);
     expect(isAiStepApplicable("ai-input", root)).toBe(false);
-    expect(isAiStepApplicable("ai-persona", root)).toBe(true);
   });
 });
 

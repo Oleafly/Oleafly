@@ -184,29 +184,17 @@
       "title": "Yapay zeka asistanı",
       "content": "Bu tur sırasında hiçbir şey göndermeden, projeyi tanıyan bir asistanla çalışın."
     },
-    "runtime": {
-      "title": "İki tür ajan",
-      "content": "Oleafly ajanı, yapılandırdığınız model sağlayıcısı üzerinde çalışır. CLI ajanı ise bu bilgisayarda kurulu olan bir kodlama ajanını sürer."
-    },
     "connectProvider": {
       "title": "Bir sağlayıcı bağlayın",
       "content": "Yapılandırılmış bir sağlayıcı yoksa buradan başlayın. Tur hiçbir zaman kimlik bilgisi istemez veya değiştirmez."
     },
     "providerModel": {
-      "title": "Sağlayıcı ve model",
-      "content": "Bu konuşma için modeli değiştirin. Değişiklikler yalnızca bu oturum için geçerlidir. Varsayılan modeliniz Ayarlar'da belirlenir. Logolar her modelin sağlayıcısını gösterir."
-    },
-    "prompts": {
-      "title": "İstem kısayolları",
-      "content": "Sohbet girdisine yerleştirmek için hazır bir istem seçin."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Asistanın nasıl çalışacağını seçin. Etkin bir persona, siz kapatana kadar varsayılan yönergelerinizin yerine geçer."
+      "title": "Model ve ajan",
+      "content": "Buradan bir Oleafly modeli veya bir CLI ajanı seçin. Plan kipi, web araması ve personalar da bu menüdedir. Menünün araç ipucu, konuşmanın bağlamın ne kadarını kullandığını gösterir."
     },
     "input": {
       "title": "Sohbet girdisi",
-      "content": "Neye ihtiyacınız olduğunu anlatın. Asistan proje bağlamını kullanabilir, ancak bu tur hiçbir zaman istek göndermez."
+      "content": "Neye ihtiyacınız olduğunu anlatın. İstemler ve komutlar için /, beceriler için $, bir dosyadan bahsetmek için @ yazın. Tur hiçbir zaman istek göndermez."
     },
     "attachments": {
       "title": "Ekler",
@@ -216,13 +204,9 @@
       "title": "Konuşma geçmişi",
       "content": "Her konuşmayı kendi proje durumuna bağlı tutarken son ve tüm sohbet geçmişini yeniden açın."
     },
-    "usage": {
-      "title": "Kullanım",
-      "content": "Yapılandırılmış konuşmalar, veri bulunduğunda çalıştırma, token ve tahmini maliyet kullanımını burada gösterir."
-    },
     "restore": {
       "title": "Ajan değişikliklerini inceleyin",
-      "content": "Bir tur dosyaları değiştirdiğinde her değişikliği görmek için İncele'yi açın. Geri al bir dosyayı eski haline getirir, Yinele ise değişikliği geri getirir."
+      "content": "Bir tur dosyaları değiştirdiğinde her değişikliği görmek için bir dosyayı açın. Geri döndür düğmesi dosyayı eski hâline getirir, Yeniden uygula ise değişikliği geri getirir."
     }
   },
   "diagram": {

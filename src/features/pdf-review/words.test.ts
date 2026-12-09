@@ -116,6 +116,94 @@ describe("attachWords", () => {
     expect([second.removedText, second.addedText]).toEqual(["three", "five"]);
   });
 
+  it("gives a rewrite's region in reading order as runs of changed and unchanged words", async () => {
+    const before = source({ 1: ["Intro", "The slow brown fox jumps over the lazy dog", "End"] });
+    const after = source({ 1: ["Intro", "The quick brown fox leaps over the dog", "End"] });
+    const [result] = await attachWords(
+      [change({ afterBoxes: [line(1, 1)], beforeBoxes: [line(1, 1)] })],
+      after,
+      before,
+      align,
+      live,
+    );
+    expect(result.removedText).toBe("slow jumps lazy");
+    expect(result.beforeRuns).toEqual([
+      { text: "The", changed: false },
+      { text: "slow", changed: true },
+      { text: "brown fox", changed: false },
+      { text: "jumps", changed: true },
+      { text: "over the", changed: false },
+      { text: "lazy", changed: true },
+      { text: "dog", changed: false },
+    ]);
+    expect(result.afterRuns).toEqual([
+      { text: "The", changed: false },
+      { text: "quick", changed: true },
+      { text: "brown fox", changed: false },
+      { text: "leaps", changed: true },
+      { text: "over the dog", changed: false },
+    ]);
+  });
+
+  it("gives a single replacement one changed run on each side", async () => {
+    const before = source({ 1: ["Intro", "The old cat sat down", "End"] });
+    const after = source({ 1: ["Intro", "The new cat sat down", "End"] });
+    const [result] = await attachWords(
+      [change({ afterBoxes: [line(1, 1)], beforeBoxes: [line(1, 1)] })],
+      after,
+      before,
+      align,
+      live,
+    );
+    expect(result.beforeRuns).toEqual([
+      { text: "The", changed: false },
+      { text: "old", changed: true },
+      { text: "cat sat down", changed: false },
+    ]);
+    expect(result.afterRuns).toEqual([
+      { text: "The", changed: false },
+      { text: "new", changed: true },
+      { text: "cat sat down", changed: false },
+    ]);
+  });
+
+  it("marks only the inserted words when nothing was removed", async () => {
+    const before = source({ 1: ["Intro", "The cat sat down", "End"] });
+    const after = source({ 1: ["Intro", "The cat sat down quietly", "End"] });
+    const [result] = await attachWords(
+      [change({ afterBoxes: [line(1, 1)], beforeBoxes: [line(1, 1)] })],
+      after,
+      before,
+      align,
+      live,
+    );
+    expect(result.removedText).toBe("");
+    expect(result.beforeRuns).toEqual([{ text: "The cat sat down", changed: false }]);
+    expect(result.afterRuns).toEqual([
+      { text: "The cat sat down", changed: false },
+      { text: "quietly", changed: true },
+    ]);
+  });
+
+  it("keeps a word hyphenated across two lines whole in its run", async () => {
+    const before = source({ 1: ["The model is sci-", "entific and fast"] });
+    const after = source({ 1: ["The model is sci-", "entifically and quick"] });
+    const lines = [line(1, 0), line(1, 1)];
+    const [result] = await attachWords([change({ afterBoxes: lines, beforeBoxes: lines })], after, before, align, live);
+    expect(result.beforeRuns).toEqual([
+      { text: "The model is", changed: false },
+      { text: "scientific", changed: true },
+      { text: "and", changed: false },
+      { text: "fast", changed: true },
+    ]);
+    expect(result.afterRuns).toEqual([
+      { text: "The model is", changed: false },
+      { text: "scientifically", changed: true },
+      { text: "and", changed: false },
+      { text: "quick", changed: true },
+    ]);
+  });
+
   it("says when a typeset change has no word difference", async () => {
     const text = { 1: ["same words", "same line"] };
     const [result] = await attachWords(
@@ -137,6 +225,74 @@ describe("attachWords", () => {
   it("leaves changes without boxes untouched", async () => {
     const input = [change({})];
     expect(await attachWords(input, source({ 1: ["a"] }), source({ 1: ["a"] }), align, live)).toEqual(input);
+  });
+});
+
+describe("words a SyncTeX box misses", () => {
+  const before = source({
+    1: ["Intro line here", "Mice were treated daily", "and weighed weekly.", "A separate line stays", "End"],
+  });
+  const after = source({
+    1: [
+      "Intro line here",
+      "Mice (n = 6) were treated daily as in a study [2].",
+      "and weighed weekly (P < 0.05; n",
+      "= 12).",
+      "A separate line now moves",
+      "End",
+    ],
+  });
+  const part = (index: number, width: number) => ({ ...line(1, index), width });
+
+  it("keep math, citations and a wrapped tail with their change", async () => {
+    const [result] = await attachWords(
+      [change({ afterBoxes: [part(1, 30), part(2, 40)], beforeBoxes: [part(1, 30), part(2, 40)] })],
+      after,
+      before,
+      align,
+      live,
+    );
+    for (const fragment of ["(n = 6)", "a study [2].", "(P < 0.05; n", "= 12)."]) {
+      expect(result.addedText).toContain(fragment);
+    }
+    expect(result.addedText).not.toContain("moves");
+    expect(await findElsewhere([result], after, before, align, live)).toEqual([
+      expect.objectContaining({ addedText: "now moves", removedText: "stays" }),
+    ]);
+  });
+
+  it("stop at the end of a neighbouring change's line instead of running into it", async () => {
+    const was = source({ 1: ["Intro", "Old words were here.", "Next"] });
+    const now = source({ 1: ["Intro", "New words are written down here now.", "A whole new line follows.", "Next"] });
+    const [first, second] = await attachWords(
+      [
+        change({ key: "a", afterBoxes: [part(1, 30)], beforeBoxes: [part(1, 30)] }),
+        change({ key: "b", afterBoxes: [part(2, 30)], beforeBoxes: [] }),
+      ],
+      now,
+      was,
+      align,
+      live,
+    );
+    expect(first.addedText).toContain("now.");
+    expect(second.addedText).toBe("A whole new line follows.");
+  });
+
+  it("give a changed word between two changes on one typeset line to the nearer one", async () => {
+    const shared = source({ 1: ["Alpha beta gamma delta epsilon zeta eta theta"] });
+    const edited = source({ 1: ["Alpha BETA gamma delta EPSILON zeta ETA theta"] });
+    const [first, second] = await attachWords(
+      [
+        change({ key: "a", afterBoxes: [part(0, 60)], beforeBoxes: [part(0, 60)] }),
+        change({ key: "b", afterBoxes: [{ ...line(1, 0), x: 250, width: 40 }], beforeBoxes: [{ ...line(1, 0), x: 250, width: 40 }] }),
+      ],
+      edited,
+      shared,
+      align,
+      live,
+    );
+    expect(first.addedText).toBe("BETA");
+    expect(second.addedText).toBe("EPSILON ETA");
   });
 });
 

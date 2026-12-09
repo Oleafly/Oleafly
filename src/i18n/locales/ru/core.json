@@ -398,10 +398,6 @@
         "label": "Зрение",
         "title": "Принимает изображения"
       }
-    },
-    "listChange": {
-      "none": "Изменений нет",
-      "summary": "добавлено {{added}}, удалено {{removed}}"
     }
   },
   "navigation": {
@@ -613,44 +609,16 @@
     "removed": "TinyTeX удалён."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Прочитать статью",
-      "alphaxivSearch": "Найти статьи",
-      "compile": "Скомпилировать документ",
-      "getLog": "Прочитать журнал компиляции",
-      "insertFigure": "Вставить рисунок",
-      "listFiles": "Перечислить файлы проекта",
-      "literatureSearch": "Поиск по литературе",
-      "previewFigure": "Просмотреть рисунок",
-      "projectLibrarySearch": "Поиск по источникам проекта",
-      "projectMap": "Построить карту проекта",
-      "readFile": "Прочитать файл",
-      "readLinkedFile": "Прочитать связанный файл",
-      "readPdfText": "Прочитать скомпилированный PDF",
-      "readResearchRootFile": "Прочитать связанный файл",
-      "runCommand": "Выполнить команду",
-      "searchProject": "Поиск по проекту",
-      "sendMessage": "Обновить делегированную задачу",
-      "spawnAgent": "Начать делегированную задачу",
-      "verifyCitation": "Проверить цитату",
-      "verifyPdfPages": "Проверить страницы PDF",
-      "waitAgent": "Дождаться делегированной задачи"
-    },
     "skillsBudgetNotice": "Codex не смог перечислить все свои навыки. Он отводит 2% контекста под описания навыков, поэтому сократите папку навыков или попросите навык по имени.",
     "status": {
       "cancelled": "Остановлено",
-      "declined": "Отклонено",
-      "done": "Готово",
-      "failed": "Ошибка",
-      "failedWithCode": "Ошибка, код выхода {{code}}",
-      "interrupted": "Прервано",
-      "running": "Выполняется",
       "timedOut": "Время ожидания истекло"
     },
     "summary": {
       "citationUnverified": "Подходящая запись не найдена",
       "citationVerified": "Проверено службой цитирования",
       "compileFailed": "Компиляция не удалась",
+      "compileSkipped": "Компиляция пропущена",
       "compileSucceeded": "Скомпилировано успешно",
       "diagnostics_one": "{{count}} диагностика",
       "diagnostics_few": "{{count}} диагностики",

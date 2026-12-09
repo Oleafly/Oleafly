@@ -362,7 +362,20 @@
       "title": "Modelos",
       "unreachable": "Não foi possível falar com o provedor.",
       "unreadableList": "O provedor devolveu modelos que o Oleafly não conseguiu ler.",
-      "updated": "Atualizado em {{time}}"
+      "updated": "Atualizado em {{time}}",
+      "favorites": {
+        "title": "Favoritos que você não pode usar neste computador",
+        "description": "O provedor ou o agente deles não está configurado aqui, então o seletor de modelos os oculta. Se você sincroniza as configurações, remover um deles também o remove dos seus outros computadores.",
+        "removeAriaLabel": "Remover {{model}} dos favoritos",
+        "addAriaLabel": "Adicionar {{model}} aos favoritos",
+        "removeOrphanAriaLabel": "Remover dos favoritos o modelo {{model}} do provedor {{provider}}"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} de {{total}} ativados, {{count}} favorito",
+      "enabledAndFavoriteCount_many": "{{enabled}} de {{total}} ativados, {{count}} favoritos",
+      "enabledAndFavoriteCount_other": "{{enabled}} de {{total}} ativados, {{count}} favoritos",
+      "filterLabel": "Filtrar modelos",
+      "noMatch": "Nenhum modelo corresponde a este filtro.",
+      "showInPickers": "Mostrar {{model}} nos seletores de modelos"
     },
     "personas": {
       "addStarter": "Adicionar persona",
@@ -2681,6 +2694,22 @@
       "notesForward": {
         "description": "Avance de novo depois de voltar.",
         "label": "Notas: avançar"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Abra outro terminal ao lado daquele em que você está digitando.",
+        "label": "Dividir o terminal lado a lado"
+      },
+      "splitTerminalStacked": {
+        "description": "Abra outro terminal abaixo daquele em que você está digitando.",
+        "label": "Dividir o terminal para baixo"
+      },
+      "toggleDiffPanel": {
+        "label": "Alternar a comparação",
+        "description": "Mostre as alterações da conversa atual na aba Comparação, ou feche a aba quando ela estiver aberta."
+      },
+      "assistantModelPicker": {
+        "label": "Abrir o seletor de modelos",
+        "description": "Abra o seletor de modelos quando a caixa de mensagem do assistente estiver em foco."
       }
     },
     "application": {
@@ -2691,7 +2720,8 @@
       "recording": "Gravando",
       "resetAriaLabel": "Redefinir {{action}}",
       "recorded": "{{action}}: novo atalho {{shortcut}}",
-      "resetDone": "{{action}}: voltou ao atalho {{shortcut}}"
+      "resetDone": "{{action}}: voltou ao atalho {{shortcut}}",
+      "unbound": "Não definido"
     },
     "builtIn": {
       "labels": {
@@ -2857,6 +2887,15 @@
         "descriptionMac": "O Oleafly abre em segundo plano quando você entra na sessão. Ao fechar a janela, ele continua na barra de menus, então o atalho sempre funciona. Para sair, use o ícone na barra de menus.",
         "description": "O Oleafly abre em segundo plano quando você entra na sessão. Ao fechar a janela, ele continua na bandeja do sistema, então o atalho sempre funciona. Para sair, use o ícone na bandeja."
       }
+    },
+    "terminalKeys": {
+      "clear": "Limpar o terminal",
+      "menu": "Abrir o menu do terminal",
+      "copy": "Copiar do terminal",
+      "paste": "Colar no terminal",
+      "undo": "Desfazer no terminal",
+      "move": "Mover o cursor no terminal",
+      "delete": "Apagar texto no terminal"
     }
   },
   "systemIntegration": {
@@ -3003,6 +3042,12 @@
       "today": "Hoje",
       "yesterday": "Ontem"
     },
+    "count_one": "{{count}} entrada",
+    "count_many": "{{count}} entradas",
+    "count_other": "{{count}} entradas",
+    "filteredCount_one": "{{shown}} de {{count}} entrada",
+    "filteredCount_many": "{{shown}} de {{count}} entradas",
+    "filteredCount_other": "{{shown}} de {{count}} entradas",
     "newestFirst": "Mais recentes primeiro",
     "privateDetails": "Privado, fica de fora ao exportar",
     "copyEntry": "Copiar entrada",
@@ -3023,10 +3068,10 @@
     },
     "clear": {
       "title": "Limpar todos os logs?",
-      "confirm": "Limpar logs",
-      "description_many": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
       "description_one": "Isso exclui {{count}} entrada e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
-      "description_other": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou."
+      "description_many": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
+      "description_other": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
+      "confirm": "Limpar logs"
     },
     "toast": {
       "exported": "Logs salvos em {{name}}.",
@@ -3036,13 +3081,7 @@
     },
     "dialog": {
       "filterName": "Arquivo Zip"
-    },
-    "count_many": "{{count}} entradas",
-    "count_one": "{{count}} entrada",
-    "count_other": "{{count}} entradas",
-    "filteredCount_many": "{{shown}} de {{count}} entradas",
-    "filteredCount_one": "{{shown}} de {{count}} entrada",
-    "filteredCount_other": "{{shown}} de {{count}} entradas"
+    }
   },
   "snippets": {
     "switches": {

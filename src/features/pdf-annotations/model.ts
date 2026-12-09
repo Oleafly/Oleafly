@@ -1,3 +1,4 @@
+import type { PdfMark } from "@oleafly/preview";
 import type { PdfAnnotation, PdfAnnotationKind, PdfAnnotationSource } from "@/lib/tauri";
 import { lineSpan } from "./label";
 
@@ -294,4 +295,16 @@ export function annotationPrompt(annotation: PdfAnnotation, current: CurrentSour
     lines.push(sourceLabel(annotation), fence(excerpt, fenceLanguage(current.source.path)));
   }
   return lines.join("\n");
+}
+
+export function annotationMarks(items: readonly PdfAnnotation[], build: string | null, activeId: string | null): PdfMark[] {
+  return items
+    .filter(
+      (item) =>
+        item.build === build &&
+        item.boxes.length > 0 &&
+        item.placement !== "needsPlacing" &&
+        (item.status !== "resolved" || item.id === activeId),
+    )
+    .map((item) => ({ id: item.id, label: String(item.number), rects: item.boxes, active: item.id === activeId }));
 }

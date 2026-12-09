@@ -1,5 +1,4 @@
-import { usePreviewDetachedStore } from "@/store/preview-detached";
-import { reattachPreviewWindow } from "@/lib/preview-window";
+import { dockPreview } from "@/lib/compile-preview";
 import { type ComponentType, type ReactNode, Suspense, type SVGProps, useEffect, useRef, useState } from "react";
 import { lazy } from "@/lib/preloadable";
 import { Trans, useTranslation } from "react-i18next";
@@ -103,6 +102,7 @@ import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { FileTypeIcon, fileTypeIconKind } from "@/components/icons/FileTypeIcon";
+import { useAssistantBesideSidebar } from "@/components/ai/tabs/beside-sidebar";
 
 const OverleafSyncButton = lazy(() =>
   import("@/components/layout/overleaf-sync/OverleafSyncButton").then((module) => ({
@@ -531,7 +531,6 @@ export function TopToolbar() {
   const { t } = useTranslation(["common", "shell", "library"]);
   const projectName = useFilesStore((s) => s.projectName);
   const projectId = useFilesStore((s) => s.projectId);
-  const detached = usePreviewDetachedStore((s) => s.projectId === projectId && projectId !== null);
   const projects = useFilesStore((s) => s.projects);
   const projectColors = useProjectColorsStore((s) => s.colors);
   const currentProject = projects.find((p) => p.id === projectId);
@@ -551,6 +550,7 @@ export function TopToolbar() {
   const setViewMode = useSettingsStore((s) => s.setViewMode);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const workspaceHidden = useSettingsStore((s) => s.workspaceHidden);
+  const assistantHasSidebarToggle = useAssistantBesideSidebar();
   const setLayoutPreset = useSettingsStore((s) => s.setLayoutPreset);
   const paneLayoutMoved = usePaneLayoutStore((s) => !isDefaultPaneLayout(s.layout));
   const fullscreen = useFullscreen();
@@ -902,7 +902,7 @@ export function TopToolbar() {
       </div>
       {projectId && <div data-toolbar-part="views" data-testid="toolbar-views" className="col-start-2 row-start-1 shrink-0">
         <ViewModeSwitch viewMode={viewMode} setViewMode={(mode) => {
-          if (detached && (mode === "pdf" || mode === "split")) void reattachPreviewWindow();
+          if (mode === "pdf" || mode === "split") dockPreview();
           setViewMode(mode);
         }} />
       </div>}
@@ -956,7 +956,7 @@ export function TopToolbar() {
           <ProjectHistoryActions />
         </ToolbarAction>
         <CollabShareSlot />
-        {workspaceHidden && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
+        {workspaceHidden && !assistantHasSidebarToggle && <ToolbarAction name="sidebar"><SidebarCollapseToggle /></ToolbarAction>}
         <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>

@@ -121,6 +121,26 @@ describe("project structure nodes", () => {
     expect(Number(unlinked?.badge)).toBeGreaterThan(0);
     expect(labels(unlinked?.children ?? [])).toContain("orphan.tex");
   });
+
+  it("keeps research records and other Markdown notes out of a LaTeX or Typst project's structure", () => {
+    const withRecords = snapshot({
+      "main.tex": String.raw`\documentclass{article}
+\begin{document}
+\section{Results}
+\end{document}`,
+      "research/cohort-ab12/brief.md": "# Brief\n\n## Question\n",
+      "research/cohort-ab12/handoff.md": "# Handoff\n",
+    });
+    expect(labels(buildProjectStructureNodes(withRecords, "latex"))).toEqual(["main.tex", "Results"]);
+    expect(labels(buildProjectStructureNodes(withRecords, "typst"))).not.toContain("brief.md");
+    const unlinked = buildProjectStructureNodes(
+      { ...withRecords, hierarchy: { ...withRecords.hierarchy, roots: ["main.tex"] } },
+      "latex",
+    );
+    expect(unlinked.find((node) => node.id === "project:unlinked")).toBeUndefined();
+    expect(labels(buildProjectStructureNodes(withRecords, "markdown"))).toContain("brief.md");
+    expect(labels(buildProjectStructureNodes(withRecords))).toContain("handoff.md");
+  });
 });
 
 describe("citation nodes", () => {

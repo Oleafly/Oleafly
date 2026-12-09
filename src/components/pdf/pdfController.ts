@@ -4,13 +4,14 @@ import { logError } from "@/lib/log";
 setPdfLogger((scope, message) => void logError(scope, message));
 
 export {
-  registerPdfView,
-  clearPdfView,
   gotoRect,
   gotoPdfPage,
   pageClickToBp,
   pdfPageText,
-  pdfPageCount,
   pdfPageBox,
+  pdfClientRect,
+  renderPdfClip,
+  scrollWithinPane,
+  type PaneInsets,
   type PdfTextRun,
 } from "@oleafly/preview/controller";

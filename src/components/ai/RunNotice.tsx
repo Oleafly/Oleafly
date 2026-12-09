@@ -1,13 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { useSettingsStore } from "@/store/settings";
-
-function openSearchKeySettings() {
-  const settings = useSettingsStore.getState();
-  settings.setSettingsInitialSection("integrations");
-  settings.setSettingsScrollTarget("web-search");
-  settings.setSettingsOpen(true);
-}
+import { openWebSearchSettings } from "@/components/ai/web-search-settings";
 
 export function RunNotice({ text }: Readonly<{ text: string }>) {
   const { t } = useTranslation(["common", "ai"]);
@@ -19,7 +12,7 @@ export function RunNotice({ text }: Readonly<{ text: string }>) {
     >
       <p className="select-text">{text}</p>
       {needsSearchKey ? (
-        <Button type="button" variant="outline" size="xs" onClick={openSearchKeySettings}>
+        <Button type="button" variant="outline" size="xs" onClick={openWebSearchSettings}>
           {t(($) => $.ai.web.addSearchKey)}
         </Button>
       ) : null}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompileError, LogDiagnostic } from "@oleafly/backend-port";
 import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
@@ -7,6 +7,8 @@ import { resetDisplayHomes, setDisplayHomes } from "@/lib/display-path";
 vi.mock("@/features/synctex", () => ({ openFileAndGotoLine: vi.fn() }));
 
 import { LogPane } from "./LogPane";
+import { renderInPreviewWindow } from "@/components/preview/preview-test-host";
+import type { PreviewWorkspace } from "@/store/preview-workspace";
 import { stubRangeGeometry } from "../../../packages/editor/src/test-geometry";
 
 stubRangeGeometry();
@@ -24,7 +26,7 @@ function snapshot(overrides: Partial<Snapshot>): Snapshot {
 }
 
 function pane(overrides: Partial<Snapshot>) {
-  return render(<LogPane snapshot={snapshot(overrides) as never} onOpenLocation={vi.fn()} />);
+  return renderInPreviewWindow(<LogPane />, snapshot(overrides) as Partial<PreviewWorkspace>);
 }
 
 function longLog(lines: number): string {
@@ -116,9 +118,7 @@ describe("a very long raw log", () => {
 
   it("shows streamed text as it arrives", () => {
     const view = pane({ status: "compiling", log: "first line" });
-    view.rerender(
-      <LogPane snapshot={snapshot({ status: "compiling", log: "first line\nsecond line" }) as never} onOpenLocation={vi.fn()} />,
-    );
+    view.update({ log: "first line\nsecond line" });
     expect(screen.getByText("first line")).toBeInTheDocument();
     expect(screen.getByText("second line")).toBeInTheDocument();
   });

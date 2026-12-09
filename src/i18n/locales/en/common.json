@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Description",
     "optional": "Optional",
-    "required": "Required"
+    "required": "Required",
+    "about": "About {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Image from {{host}}",
     "load": "Load image"
+  },
+  "diffStat": {
+    "added": "Lines added: {{lines}}.",
+    "removed": "Lines removed: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Widen the pane to split it",
+    "needsHeight": "Make the pane taller to split it"
+  },
+  "opening": {
+    "notes": "Initializing Oleafly Notes…",
+    "settings": "Initializing Settings…",
+    "diagramComposer": "Initializing the diagram composer…",
+    "wordCount": "Initializing Word count…",
+    "versioning": "Initializing Versioning…",
+    "hotkeys": "Initializing Keyboard Shortcuts…",
+    "renameSymbol": "Initializing Rename symbol…",
+    "renameFile": "Initializing Rename file…",
+    "addCitation": "Initializing Add citation…",
+    "zotero": "Initializing Zotero…",
+    "tableImport": "Initializing the table import…",
+    "chapterImport": "Initializing the chapter import…",
+    "styleRule": "Initializing the style rule editor…",
+    "figure": "Initializing Insert figure…",
+    "saveSnippet": "Initializing Save as snippet…"
   }
 }

@@ -1,0 +1,1117 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Luetaan tiedostoa {{path}}",
+      "done": "Luettiin tiedosto {{path}}",
+      "failed": "Tiedoston {{path}} lukeminen epäonnistui",
+      "declined": "Tiedoston {{path}} lukeminen hylättiin",
+      "stopped": "Tiedoston {{path}} lukeminen keskeytyi"
+    },
+    "listFiles": {
+      "running": "Listataan projektin tiedostoja",
+      "done": "Listattiin projektin tiedostot",
+      "failed": "Projektin tiedostojen listaaminen epäonnistui",
+      "declined": "Projektin tiedostojen listaaminen hylättiin",
+      "stopped": "Projektin tiedostojen listaaminen keskeytyi"
+    },
+    "listFolder": {
+      "running": "Listataan kansiota {{path}}",
+      "done": "Listattiin kansio {{path}}",
+      "failed": "Kansion {{path}} listaaminen epäonnistui",
+      "declined": "Kansion {{path}} listaaminen hylättiin",
+      "stopped": "Kansion {{path}} listaaminen keskeytyi"
+    },
+    "searchProject": {
+      "running": "Haetaan projektista: {{query}}",
+      "done": "Haettiin projektista: {{query}}",
+      "failed": "Haku projektista epäonnistui: {{query}}",
+      "declined": "Haku projektista hylättiin: {{query}}",
+      "stopped": "Haku projektista keskeytyi: {{query}}"
+    },
+    "searchIn": {
+      "running": "Haetaan kansiosta {{folder}}: {{query}}",
+      "done": "Haettiin kansiosta {{folder}}: {{query}}",
+      "failed": "Haku epäonnistui: {{query}}",
+      "declined": "Haku hylättiin: {{query}}",
+      "stopped": "Haku kansiosta {{folder}} keskeytyi: {{query}}"
+    },
+    "projectMap": {
+      "running": "Kartoitetaan projektia",
+      "done": "Kartoitettiin projekti",
+      "failed": "Projektin kartoittaminen epäonnistui",
+      "declined": "Projektin kartoittaminen hylättiin",
+      "stopped": "Projektin kartoittaminen keskeytyi"
+    },
+    "showLocation": {
+      "running": "Näytetään kohtaa tiedostossa {{path}}",
+      "done": "Näytettiin kohta tiedostossa {{path}}",
+      "failed": "Kohdan näyttäminen tiedostossa {{path}} epäonnistui",
+      "declined": "Kohdan näyttäminen tiedostossa {{path}} hylättiin",
+      "stopped": "Kohdan näyttäminen tiedostossa {{path}} keskeytyi"
+    },
+    "changeFile": {
+      "running": "Muokataan tiedostoa {{path}}",
+      "done": "Muokattiin tiedostoa {{path}}",
+      "failed": "Tiedoston {{path}} muokkaaminen epäonnistui",
+      "declined": "Tiedoston {{path}} muokkaaminen hylättiin",
+      "stopped": "Tiedoston {{path}} muokkaaminen keskeytyi"
+    },
+    "createFile": {
+      "running": "Luodaan tiedostoa {{path}}",
+      "done": "Luotiin tiedosto {{path}}",
+      "failed": "Tiedoston {{path}} luominen epäonnistui",
+      "declined": "Tiedoston {{path}} luominen hylättiin",
+      "stopped": "Tiedoston {{path}} luominen keskeytyi"
+    },
+    "renameFile": {
+      "running": "Vaihdetaan tiedoston {{from}} nimeksi {{to}}",
+      "done": "Vaihdettiin tiedoston {{from}} nimeksi {{to}}",
+      "failed": "Tiedoston {{from}} nimen vaihtaminen epäonnistui",
+      "declined": "Tiedoston {{from}} nimen vaihtaminen hylättiin",
+      "stopped": "Tiedoston {{from}} nimen vaihtaminen muotoon {{to}} keskeytyi"
+    },
+    "moveFile": {
+      "running": "Siirretään tiedostoa {{from}} sijaintiin {{to}}",
+      "done": "Siirrettiin tiedosto {{from}} sijaintiin {{to}}",
+      "failed": "Tiedoston {{from}} siirtäminen epäonnistui",
+      "declined": "Tiedoston {{from}} siirtäminen hylättiin",
+      "stopped": "Tiedoston {{from}} siirtäminen sijaintiin {{to}} keskeytyi"
+    },
+    "deleteFile": {
+      "running": "Poistetaan tiedostoa {{path}}",
+      "done": "Poistettiin tiedosto {{path}}",
+      "failed": "Tiedoston {{path}} poistaminen epäonnistui",
+      "declined": "Tiedoston {{path}} poistaminen hylättiin",
+      "stopped": "Tiedoston {{path}} poistaminen keskeytyi"
+    },
+    "setMainDoc": {
+      "running": "Asetetaan tiedosto {{path}} päädokumentiksi",
+      "done": "Asetettiin tiedosto {{path}} päädokumentiksi",
+      "failed": "Päädokumentin asettaminen epäonnistui",
+      "declined": "Päädokumentin asettaminen hylättiin",
+      "stopped": "Päädokumentin asettaminen keskeytyi"
+    },
+    "compile": {
+      "running": "Käännetään dokumenttia {{document}}",
+      "done": "Käännettiin dokumentti {{document}}",
+      "failed": "Dokumentin {{document}} kääntäminen epäonnistui",
+      "declined": "Dokumentin {{document}} kääntäminen hylättiin",
+      "stopped": "Dokumentin {{document}} kääntäminen keskeytyi",
+      "skipped": "Dokumentin {{document}} kääntäminen ohitettiin"
+    },
+    "getLog": {
+      "running": "Luetaan käännöslokia",
+      "done": "Luettiin käännösloki",
+      "failed": "Käännöslokin lukeminen epäonnistui",
+      "declined": "Käännöslokin lukeminen hylättiin",
+      "stopped": "Käännöslokin lukeminen keskeytyi"
+    },
+    "getPdfText": {
+      "running": "Luetaan PDF:n tekstiä",
+      "done": "Luettiin PDF:n teksti",
+      "failed": "PDF:n tekstin lukeminen epäonnistui",
+      "declined": "PDF:n tekstin lukeminen hylättiin",
+      "stopped": "PDF:n tekstin lukeminen keskeytyi"
+    },
+    "verifyPdfPages": {
+      "running": "Tarkistetaan PDF-sivuja {{pages}}",
+      "done": "Tarkistettiin PDF-sivut {{pages}}",
+      "failed": "PDF-sivujen tarkistaminen epäonnistui",
+      "declined": "PDF-sivujen tarkistaminen hylättiin",
+      "stopped": "PDF-sivujen {{pages}} tarkistaminen keskeytyi"
+    },
+    "toggleTheme": {
+      "running": "Vaihdetaan teemaa",
+      "done": "Vaihdettiin teema",
+      "failed": "Teeman vaihtaminen epäonnistui",
+      "declined": "Teeman vaihtaminen hylättiin",
+      "stopped": "Teeman vaihtaminen keskeytyi"
+    },
+    "updateTodos": {
+      "running": "Päivitetään tehtäväluetteloa",
+      "done": "Päivitettiin tehtäväluettelo",
+      "failed": "Tehtäväluettelon päivittäminen epäonnistui",
+      "declined": "Tehtäväluettelon päivittäminen hylättiin",
+      "stopped": "Tehtäväluettelon päivittäminen keskeytyi"
+    },
+    "getTodos": {
+      "running": "Luetaan tehtäväluetteloa",
+      "done": "Luettiin tehtäväluettelo",
+      "failed": "Tehtäväluettelon lukeminen epäonnistui",
+      "declined": "Tehtäväluettelon lukeminen hylättiin",
+      "stopped": "Tehtäväluettelon lukeminen keskeytyi"
+    },
+    "rememberNote": {
+      "running": "Tallennetaan projektin muistiin",
+      "done": "Tallennettiin projektin muistiin",
+      "failed": "Tallentaminen projektin muistiin epäonnistui",
+      "declined": "Tallentaminen projektin muistiin hylättiin",
+      "stopped": "Tallentaminen projektin muistiin keskeytyi"
+    },
+    "forgetNote": {
+      "running": "Poistetaan projektimuistiinpanoa",
+      "done": "Poistettiin projektimuistiinpano",
+      "failed": "Projektimuistiinpanon poistaminen epäonnistui",
+      "declined": "Projektimuistiinpanon poistaminen hylättiin",
+      "stopped": "Projektimuistiinpanon poistaminen keskeytyi"
+    },
+    "listNotes": {
+      "running": "Luetaan projektin muistia",
+      "done": "Luettiin projektin muisti",
+      "failed": "Projektin muistin lukeminen epäonnistui",
+      "declined": "Projektin muistin lukeminen hylättiin",
+      "stopped": "Projektin muistin lukeminen keskeytyi"
+    },
+    "command": {
+      "running": "Suoritetaan komentoa {{program}}",
+      "done": "Suoritettiin komento {{program}}",
+      "failed": "Komento {{program}} epäonnistui",
+      "declined": "Komennon {{program}} suorittaminen hylättiin",
+      "stopped": "Komennon {{program}} suorittaminen keskeytyi"
+    },
+    "startAgent": {
+      "running": "Käynnistetään agenttia {{agent}}",
+      "done": "Käynnistettiin agentti {{agent}}",
+      "failed": "Agentin {{agent}} käynnistäminen epäonnistui",
+      "declined": "Agentin {{agent}} käynnistäminen hylättiin",
+      "stopped": "Agentin {{agent}} käynnistäminen keskeytyi"
+    },
+    "sendMessage": {
+      "running": "Lähetetään viestiä agentille {{agent}}",
+      "done": "Lähetettiin viesti agentille {{agent}}",
+      "failed": "Viestin lähettäminen agentille {{agent}} epäonnistui",
+      "declined": "Viestin lähettäminen agentille {{agent}} hylättiin",
+      "stopped": "Viestin lähettäminen agentille {{agent}} keskeytyi"
+    },
+    "followupTask": {
+      "running": "Lähetetään jatkotehtävää agentille {{agent}}",
+      "done": "Lähetettiin jatkotehtävä agentille {{agent}}",
+      "failed": "Jatkotehtävän lähettäminen agentille {{agent}} epäonnistui",
+      "declined": "Jatkotehtävän lähettäminen agentille {{agent}} hylättiin",
+      "stopped": "Jatkotehtävän lähettäminen agentille {{agent}} keskeytyi"
+    },
+    "waitAgent": {
+      "running": "Odotetaan agenttia {{agent}}",
+      "done": "Odotettiin agenttia {{agent}}",
+      "failed": "Agentin {{agent}} odottaminen epäonnistui",
+      "declined": "Agentin {{agent}} odottaminen hylättiin",
+      "stopped": "Agentin {{agent}} odottaminen keskeytyi"
+    },
+    "interruptAgent": {
+      "running": "Pysäytetään agenttia {{agent}}",
+      "done": "Pysäytettiin agentti {{agent}}",
+      "failed": "Agentin {{agent}} pysäyttäminen epäonnistui",
+      "declined": "Agentin {{agent}} pysäyttäminen hylättiin",
+      "stopped": "Agentin {{agent}} pysäyttäminen jäi kesken"
+    },
+    "listAgents": {
+      "running": "Listataan agentteja",
+      "done": "Listattiin agentit",
+      "failed": "Agenttien listaaminen epäonnistui",
+      "declined": "Agenttien listaaminen hylättiin",
+      "stopped": "Agenttien listaaminen keskeytyi"
+    },
+    "closeAgent": {
+      "running": "Suljetaan agenttia {{agent}}",
+      "done": "Suljettiin agentti {{agent}}",
+      "failed": "Agentin {{agent}} sulkeminen epäonnistui",
+      "declined": "Agentin {{agent}} sulkeminen hylättiin",
+      "stopped": "Agentin {{agent}} sulkeminen keskeytyi"
+    },
+    "spawnSubagents": {
+      "running": "Käynnistetään agentteja",
+      "done": "Käynnistettiin agentit",
+      "failed": "Agenttien käynnistäminen epäonnistui",
+      "declined": "Agenttien käynnistäminen hylättiin",
+      "stopped": "Agenttien käynnistäminen keskeytyi"
+    },
+    "previewFigure": {
+      "running": "Esikatsellaan kuvaa",
+      "done": "Esikatseltiin kuvaa",
+      "failed": "Kuvan esikatselu epäonnistui",
+      "declined": "Kuvan esikatselu hylättiin",
+      "stopped": "Kuvan esikatselu keskeytyi"
+    },
+    "insertFigure": {
+      "running": "Lisätään kuvaa tiedostoon {{path}}",
+      "done": "Lisättiin kuva tiedostoon {{path}}",
+      "failed": "Kuvan lisääminen epäonnistui",
+      "declined": "Kuvan lisääminen hylättiin",
+      "stopped": "Kuvan lisääminen keskeytyi"
+    },
+    "loadImage": {
+      "running": "Katsotaan kuvaa {{path}}",
+      "done": "Katsottiin kuvaa {{path}}",
+      "failed": "Kuvan {{path}} katsominen epäonnistui",
+      "declined": "Kuvan {{path}} katsominen hylättiin",
+      "stopped": "Kuvan {{path}} katsominen keskeytyi"
+    },
+    "literatureSearch": {
+      "running": "Haetaan artikkeleita: {{query}}",
+      "done": "Haettiin artikkeleita: {{query}}",
+      "failed": "Artikkelihaku epäonnistui: {{query}}",
+      "declined": "Artikkelihaku hylättiin: {{query}}",
+      "stopped": "Artikkelihaku keskeytyi: {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Haetaan alphaXivistä: {{query}}",
+      "done": "Haettiin alphaXivistä: {{query}}",
+      "failed": "Haku alphaXivistä epäonnistui: {{query}}",
+      "declined": "Haku alphaXivistä hylättiin: {{query}}",
+      "stopped": "Haku alphaXivistä keskeytyi: {{query}}"
+    },
+    "verifyCitation": {
+      "running": "Tarkistetaan viittausta {{citation}}",
+      "done": "Tarkistettiin viittaus {{citation}}",
+      "failed": "Viittauksen tarkistaminen epäonnistui",
+      "declined": "Viittauksen tarkistaminen hylättiin",
+      "stopped": "Viittauksen tarkistaminen keskeytyi"
+    },
+    "projectLibrarySearch": {
+      "running": "Haetaan lähteistä: {{query}}",
+      "done": "Haettiin lähteistä: {{query}}",
+      "failed": "Haku lähteistä epäonnistui: {{query}}",
+      "declined": "Haku lähteistä hylättiin: {{query}}",
+      "stopped": "Haku lähteistä keskeytyi: {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "Luodaan tehtävää {{title}}",
+      "done": "Luotiin tehtävä {{title}}",
+      "failed": "Tehtävän {{title}} luominen epäonnistui",
+      "declined": "Tehtävän {{title}} luominen hylättiin",
+      "stopped": "Tehtävän {{title}} luominen keskeytyi"
+    },
+    "researchTaskStatus": {
+      "running": "Tarkistetaan tehtävää {{title}}",
+      "done": "Tarkistettiin tehtävä {{title}}",
+      "failed": "Tehtävän tarkistaminen epäonnistui",
+      "declined": "Tehtävän tarkistaminen hylättiin",
+      "stopped": "Tehtävän {{title}} tarkistaminen keskeytyi"
+    },
+    "listOverleafProjects": {
+      "running": "Listataan verkkoprojektejasi",
+      "done": "Listattiin verkkoprojektisi",
+      "failed": "Verkkoprojektiesi listaaminen epäonnistui",
+      "declined": "Verkkoprojektiesi listaaminen hylättiin",
+      "stopped": "Verkkoprojektiesi listaaminen keskeytyi"
+    },
+    "importOverleafProjects": {
+      "running": "Tuodaan projekteja",
+      "done": "Tuotiin projektit",
+      "failed": "Projektien tuominen epäonnistui",
+      "declined": "Projektien tuominen hylättiin",
+      "stopped": "Projektien tuominen keskeytyi"
+    },
+    "openOverleafLive": {
+      "running": "Avataan projektia {{project}} reaaliaikaiseen muokkaukseen",
+      "done": "Avattiin projekti {{project}} reaaliaikaiseen muokkaukseen",
+      "failed": "Projektin {{project}} avaaminen epäonnistui",
+      "declined": "Projektin {{project}} avaaminen hylättiin",
+      "stopped": "Projektin {{project}} avaaminen reaaliaikaiseen muokkaukseen keskeytyi"
+    },
+    "desktopApps": {
+      "running": "Käytetään sovellusta {{app}}",
+      "done": "Käytettiin sovellusta {{app}}",
+      "failed": "Sovelluksen {{app}} käyttäminen epäonnistui",
+      "declined": "Sovelluksen {{app}} käyttäminen hylättiin",
+      "stopped": "Sovelluksen {{app}} käyttäminen keskeytyi"
+    },
+    "loadSkill": {
+      "running": "Ladataan taitoa {{skill}}",
+      "done": "Ladattiin taito {{skill}}",
+      "failed": "Taidon {{skill}} lataaminen epäonnistui",
+      "declined": "Taidon {{skill}} lataaminen hylättiin",
+      "stopped": "Taidon {{skill}} lataaminen keskeytyi"
+    },
+    "listResearchRoots": {
+      "running": "Listataan linkitettyjä kansioita",
+      "done": "Listattiin linkitetyt kansiot",
+      "failed": "Linkitettyjen kansioiden listaaminen epäonnistui",
+      "declined": "Linkitettyjen kansioiden listaaminen hylättiin",
+      "stopped": "Linkitettyjen kansioiden listaaminen keskeytyi"
+    },
+    "generic": {
+      "running": "Käytetään työkalua {{tool}}",
+      "done": "Käytettiin työkalua {{tool}}",
+      "failed": "Työkalun {{tool}} käyttäminen epäonnistui",
+      "declined": "Työkalun {{tool}} käyttäminen hylättiin",
+      "stopped": "Työkalun {{tool}} käyttäminen keskeytyi"
+    },
+    "readNote": {
+      "running": "Luetaan tätä muistiinpanoa",
+      "done": "Luettiin tämä muistiinpano",
+      "failed": "Tämän muistiinpanon lukeminen epäonnistui",
+      "declined": "Tämän muistiinpanon lukeminen hylättiin",
+      "stopped": "Tämän muistiinpanon lukeminen keskeytyi"
+    },
+    "proposeNoteEdits": {
+      "running": "Ehdotetaan muokkauksia",
+      "done": "Ehdotettiin muokkauksia",
+      "failed": "Muokkausten ehdottaminen epäonnistui",
+      "declined": "Muokkausten ehdottaminen hylättiin",
+      "stopped": "Muokkausten ehdottaminen keskeytyi"
+    },
+    "searchNotes": {
+      "running": "Haetaan muistiinpanoista: {{query}}",
+      "done": "Haettiin muistiinpanoista: {{query}}",
+      "failed": "Haku muistiinpanoista epäonnistui: {{query}}",
+      "declined": "Haku muistiinpanoista hylättiin: {{query}}",
+      "stopped": "Haku muistiinpanoista keskeytyi: {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listataan muistiinpanoja tunnisteella {{tag}}",
+      "done": "Listattiin muistiinpanot tunnisteella {{tag}}",
+      "failed": "Muistiinpanojen listaaminen epäonnistui",
+      "declined": "Muistiinpanojen listaaminen hylättiin",
+      "stopped": "Muistiinpanojen listaaminen tunnisteella {{tag}} keskeytyi"
+    },
+    "readNoteById": {
+      "running": "Luetaan muistiinpanoa {{title}}",
+      "done": "Luettiin muistiinpano {{title}}",
+      "failed": "Muistiinpanon lukeminen epäonnistui",
+      "declined": "Muistiinpanon lukeminen hylättiin",
+      "stopped": "Muistiinpanon {{title}} lukeminen keskeytyi"
+    },
+    "createNote": {
+      "running": "Luodaan muistiinpanoa {{title}}",
+      "done": "Luotiin muistiinpano {{title}}",
+      "failed": "Muistiinpanon {{title}} luominen epäonnistui",
+      "declined": "Muistiinpanon {{title}} luominen hylättiin",
+      "stopped": "Muistiinpanon {{title}} luominen keskeytyi"
+    },
+    "relatedProjectFiles": {
+      "running": "Listataan linkitetyn projektin tiedostoja",
+      "done": "Listattiin linkitetyn projektin tiedostot",
+      "failed": "Linkitetyn projektin tiedostojen listaaminen epäonnistui",
+      "declined": "Linkitetyn projektin tiedostojen listaaminen hylättiin",
+      "stopped": "Linkitetyn projektin tiedostojen listaaminen keskeytyi"
+    },
+    "searchRelatedProject": {
+      "running": "Haetaan linkitetystä projektista: {{query}}",
+      "done": "Haettiin linkitetystä projektista: {{query}}",
+      "failed": "Haku linkitetystä projektista epäonnistui",
+      "declined": "Haku linkitetystä projektista hylättiin",
+      "stopped": "Haku linkitetystä projektista keskeytyi: {{query}}"
+    },
+    "webSearch": {
+      "running": "Haetaan verkosta: {{query}}",
+      "done": "Haettiin verkosta: {{query}}",
+      "failed": "Verkkohaku epäonnistui: {{query}}",
+      "declined": "Verkkohaku hylättiin: {{query}}",
+      "stopped": "Verkkohaku keskeytyi: {{query}}"
+    },
+    "webFetch": {
+      "running": "Avataan sivua {{address}}",
+      "done": "Avattiin sivu {{address}}",
+      "failed": "Sivun {{address}} avaaminen epäonnistui",
+      "declined": "Sivun {{address}} avaaminen hylättiin",
+      "stopped": "Sivun {{address}} avaaminen keskeytyi"
+    },
+    "researchContext": {
+      "running": "Luetaan tutkimuskontekstia",
+      "done": "Luettiin tutkimuskonteksti",
+      "failed": "Tutkimuskontekstin lukeminen epäonnistui",
+      "declined": "Tutkimuskontekstin lukeminen hylättiin",
+      "stopped": "Tutkimuskontekstin lukeminen keskeytyi"
+    },
+    "listLinkedFiles": {
+      "running": "Listataan linkitettyjä tiedostoja",
+      "done": "Listattiin linkitetyt tiedostot",
+      "failed": "Linkitettyjen tiedostojen listaaminen epäonnistui",
+      "declined": "Linkitettyjen tiedostojen listaaminen hylättiin",
+      "stopped": "Linkitettyjen tiedostojen listaaminen keskeytyi"
+    },
+    "arxivLookup": {
+      "running": "Haetaan artikkelia {{id}} arXivista",
+      "done": "Haettiin artikkeli {{id}} arXivista",
+      "failed": "Artikkelin {{id}} haku epäonnistui",
+      "declined": "Artikkelin {{id}} haku hylättiin",
+      "stopped": "Artikkelin {{id}} haku arXivista keskeytyi"
+    },
+    "fetchBibtex": {
+      "running": "Noudetaan BibTeX-viitettä DOI:lle {{doi}}",
+      "done": "Noudettiin BibTeX-viite DOI:lle {{doi}}",
+      "failed": "BibTeX-viitteen nouto DOI:lle {{doi}} epäonnistui",
+      "declined": "BibTeX-viitteen nouto DOI:lle {{doi}} hylättiin",
+      "stopped": "BibTeX-viitteen nouto DOI:lle {{doi}} keskeytyi"
+    },
+    "fetchArxiv": {
+      "running": "Noudetaan arXiv-artikkelia {{id}}",
+      "done": "Noudettiin arXiv-artikkeli {{id}}",
+      "failed": "Artikkelin {{id}} nouto arXivista epäonnistui",
+      "declined": "Artikkelin {{id}} nouto arXivista hylättiin",
+      "stopped": "Artikkelin {{id}} nouto arXivista keskeytyi"
+    },
+    "crossrefSearch": {
+      "running": "Haetaan Crossrefistä: {{query}}",
+      "done": "Haettiin Crossrefistä: {{query}}",
+      "failed": "Haku Crossrefistä epäonnistui",
+      "declined": "Haku Crossrefistä hylättiin",
+      "stopped": "Haku Crossrefistä keskeytyi: {{query}}"
+    },
+    "listSkills": {
+      "running": "Listataan taitoja",
+      "done": "Listattiin taidot",
+      "failed": "Taitojen listaaminen epäonnistui",
+      "declined": "Taitojen listaaminen hylättiin",
+      "stopped": "Taitojen listaaminen keskeytyi"
+    },
+    "startRun": {
+      "running": "Käynnistetään ajoa {{name}}",
+      "done": "Käynnistettiin ajo {{name}}",
+      "failed": "Ajon {{name}} käynnistäminen epäonnistui",
+      "declined": "Ajon {{name}} käynnistäminen hylättiin",
+      "stopped": "Ajon {{name}} käynnistäminen keskeytyi"
+    },
+    "waitRuns": {
+      "running": "Odotetaan ajoja",
+      "done": "Odotettiin ajoja",
+      "failed": "Ajojen odottaminen epäonnistui",
+      "declined": "Ajojen odottaminen hylättiin",
+      "stopped": "Ajojen odottaminen keskeytyi"
+    },
+    "runStatus": {
+      "running": "Tarkistetaan ajoa {{id}}",
+      "done": "Tarkistettiin ajo {{id}}",
+      "failed": "Ajon {{id}} tarkistaminen epäonnistui",
+      "declined": "Ajon {{id}} tarkistaminen hylättiin",
+      "stopped": "Ajon {{id}} tarkistaminen keskeytyi"
+    },
+    "readRunLog": {
+      "running": "Luetaan ajon {{id}} lokia",
+      "done": "Luettiin ajon {{id}} loki",
+      "failed": "Ajon {{id}} lokin lukeminen epäonnistui",
+      "declined": "Ajon {{id}} lokin lukeminen hylättiin",
+      "stopped": "Ajon {{id}} lokin lukeminen keskeytyi"
+    },
+    "cancelRun": {
+      "running": "Pysäytetään ajoa {{id}}",
+      "done": "Pysäytettiin ajo {{id}}",
+      "failed": "Ajon {{id}} pysäyttäminen epäonnistui",
+      "declined": "Ajon {{id}} pysäyttäminen hylättiin",
+      "stopped": "Ajon {{id}} pysäyttäminen jäi kesken"
+    },
+    "ledgerAppend": {
+      "running": "Lisätään tuloslokiin",
+      "done": "Lisättiin tuloslokiin",
+      "failed": "Tuloslokiin lisääminen epäonnistui",
+      "declined": "Tuloslokiin lisääminen hylättiin",
+      "stopped": "Tuloslokiin lisääminen keskeytyi"
+    },
+    "resultsTable": {
+      "running": "Kootaan tulostaulukkoa",
+      "done": "Koottiin tulostaulukko",
+      "failed": "Tulostaulukon kokoaminen epäonnistui",
+      "declined": "Tulostaulukon kokoaminen hylättiin",
+      "stopped": "Tulostaulukon kokoaminen keskeytyi"
+    },
+    "readPaper": {
+      "running": "Luetaan artikkelia {{paper}}",
+      "done": "Luettiin artikkeli {{paper}}",
+      "failed": "Artikkelin lukeminen epäonnistui",
+      "declined": "Artikkelin lukeminen hylättiin",
+      "stopped": "Artikkelin lukeminen keskeytyi"
+    },
+    "desktopStart": {
+      "running": "Käynnistetään työpöydän hallintaa",
+      "done": "Käynnistettiin työpöydän hallinta",
+      "failed": "Työpöydän hallinnan käynnistäminen epäonnistui",
+      "declined": "Työpöydän hallinnan käynnistäminen hylättiin",
+      "stopped": "Työpöydän hallinnan käynnistäminen keskeytyi"
+    },
+    "desktopEnd": {
+      "running": "Lopetetaan työpöydän hallintaa",
+      "done": "Lopetettiin työpöydän hallinta",
+      "failed": "Työpöydän hallinnan lopettaminen epäonnistui",
+      "declined": "Työpöydän hallinnan lopettaminen hylättiin",
+      "stopped": "Työpöydän hallinnan lopettaminen keskeytyi"
+    },
+    "desktopListApps": {
+      "running": "Listataan sovelluksia",
+      "done": "Listattiin sovellukset",
+      "failed": "Sovellusten listaaminen epäonnistui",
+      "declined": "Sovellusten listaaminen hylättiin",
+      "stopped": "Sovellusten listaaminen keskeytyi"
+    },
+    "desktopListWindows": {
+      "running": "Listataan ikkunoita",
+      "done": "Listattiin ikkunat",
+      "failed": "Ikkunoiden listaaminen epäonnistui",
+      "declined": "Ikkunoiden listaaminen hylättiin",
+      "stopped": "Ikkunoiden listaaminen keskeytyi"
+    },
+    "browserReadPage": {
+      "running": "Luetaan selaimen sivua",
+      "done": "Luettiin selaimen sivu",
+      "failed": "Selaimen sivun lukeminen epäonnistui",
+      "declined": "Selaimen sivun lukeminen hylättiin",
+      "stopped": "Selaimen sivun lukeminen keskeytyi"
+    },
+    "browserPrepare": {
+      "running": "Valmistellaan selainta",
+      "done": "Valmisteltiin selain",
+      "failed": "Selaimen valmisteleminen epäonnistui",
+      "declined": "Selaimen valmisteleminen hylättiin",
+      "stopped": "Selaimen valmisteleminen keskeytyi"
+    },
+    "desktopReadWindow": {
+      "running": "Luetaan sovelluksen {{app}} ikkunaa",
+      "done": "Luettiin sovelluksen {{app}} ikkuna",
+      "failed": "Sovelluksen {{app}} ikkunan lukeminen epäonnistui",
+      "declined": "Sovelluksen {{app}} ikkunan lukeminen hylättiin",
+      "stopped": "Sovelluksen {{app}} ikkunan lukeminen keskeytyi"
+    },
+    "desktopOpenApp": {
+      "running": "Avataan sovellusta {{app}}",
+      "done": "Avattiin sovellus {{app}}",
+      "failed": "Sovelluksen {{app}} avaaminen epäonnistui",
+      "declined": "Sovelluksen {{app}} avaaminen hylättiin",
+      "stopped": "Sovelluksen {{app}} avaaminen keskeytyi"
+    },
+    "desktopClick": {
+      "running": "Napsautetaan sovelluksessa {{app}}",
+      "done": "Napsautettiin sovelluksessa {{app}}",
+      "failed": "Napsauttaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Napsauttaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Napsauttaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopType": {
+      "running": "Kirjoitetaan sovelluksessa {{app}}",
+      "done": "Kirjoitettiin sovelluksessa {{app}}",
+      "failed": "Kirjoittaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Kirjoittaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Kirjoittaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopKeys": {
+      "running": "Painetaan näppäimiä sovelluksessa {{app}}",
+      "done": "Painettiin näppäimiä sovelluksessa {{app}}",
+      "failed": "Näppäinten painaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Näppäinten painaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Näppäinten painaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopScroll": {
+      "running": "Vieritetään sovelluksessa {{app}}",
+      "done": "Vieritettiin sovelluksessa {{app}}",
+      "failed": "Vierittäminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Vierittäminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Vierittäminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopSetValue": {
+      "running": "Asetetaan arvoa sovelluksessa {{app}}",
+      "done": "Asetettiin arvo sovelluksessa {{app}}",
+      "failed": "Arvon asettaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Arvon asettaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Arvon asettaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopSteps": {
+      "running": "Suoritetaan vaiheita sovelluksessa {{app}}",
+      "done": "Suoritettiin vaiheita sovelluksessa {{app}}",
+      "failed": "Vaiheiden suorittaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Vaiheiden suorittaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Vaiheiden suorittaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "desktopScript": {
+      "running": "Suoritetaan skriptiä sovelluksessa {{app}}",
+      "done": "Suoritettiin skripti sovelluksessa {{app}}",
+      "failed": "Skriptin suorittaminen sovelluksessa {{app}} epäonnistui",
+      "declined": "Skriptin suorittaminen sovelluksessa {{app}} hylättiin",
+      "stopped": "Skriptin suorittaminen sovelluksessa {{app}} keskeytyi"
+    },
+    "browserClick": {
+      "running": "Napsautetaan sivustolla {{site}}",
+      "done": "Napsautettiin sivustolla {{site}}",
+      "failed": "Napsauttaminen sivustolla {{site}} epäonnistui",
+      "declined": "Napsauttaminen sivustolla {{site}} hylättiin",
+      "stopped": "Napsauttaminen sivustolla {{site}} keskeytyi"
+    },
+    "browserType": {
+      "running": "Kirjoitetaan sivustolla {{site}}",
+      "done": "Kirjoitettiin sivustolla {{site}}",
+      "failed": "Kirjoittaminen sivustolla {{site}} epäonnistui",
+      "declined": "Kirjoittaminen sivustolla {{site}} hylättiin",
+      "stopped": "Kirjoittaminen sivustolla {{site}} keskeytyi"
+    },
+    "browserSelect": {
+      "running": "Valitaan vaihtoehtoa sivustolla {{site}}",
+      "done": "Valittiin vaihtoehto sivustolla {{site}}",
+      "failed": "Vaihtoehdon valitseminen sivustolla {{site}} epäonnistui",
+      "declined": "Vaihtoehdon valitseminen sivustolla {{site}} hylättiin",
+      "stopped": "Vaihtoehdon valitseminen sivustolla {{site}} keskeytyi"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Luetaan tiedostoa",
+      "done": "Luettiin tiedosto",
+      "failed": "Tiedoston lukeminen epäonnistui",
+      "declined": "Tiedoston lukeminen hylättiin",
+      "stopped": "Tiedoston lukeminen keskeytyi"
+    },
+    "listFolder": {
+      "running": "Listataan kansiota",
+      "done": "Listattiin kansio",
+      "failed": "Kansion listaaminen epäonnistui",
+      "declined": "Kansion listaaminen hylättiin",
+      "stopped": "Kansion listaaminen keskeytyi"
+    },
+    "searchProject": {
+      "running": "Haetaan projektista",
+      "done": "Haettiin projektista",
+      "failed": "Haku projektista epäonnistui",
+      "declined": "Haku projektista hylättiin",
+      "stopped": "Haku projektista keskeytyi"
+    },
+    "showLocation": {
+      "running": "Näytetään kohtaa",
+      "done": "Näytettiin kohta",
+      "failed": "Kohdan näyttäminen epäonnistui",
+      "declined": "Kohdan näyttäminen hylättiin",
+      "stopped": "Kohdan näyttäminen keskeytyi"
+    },
+    "changeFile": {
+      "running": "Muokataan tiedostoa",
+      "done": "Muokattiin tiedostoa",
+      "failed": "Tiedoston muokkaaminen epäonnistui",
+      "declined": "Tiedoston muokkaaminen hylättiin",
+      "stopped": "Tiedoston muokkaaminen keskeytyi"
+    },
+    "createFile": {
+      "running": "Luodaan tiedostoa",
+      "done": "Luotiin tiedosto",
+      "failed": "Tiedoston luominen epäonnistui",
+      "declined": "Tiedoston luominen hylättiin",
+      "stopped": "Tiedoston luominen keskeytyi"
+    },
+    "renameFile": {
+      "running": "Vaihdetaan tiedoston nimeä",
+      "done": "Vaihdettiin tiedoston nimi",
+      "failed": "Tiedoston nimen vaihtaminen epäonnistui",
+      "declined": "Tiedoston nimen vaihtaminen hylättiin",
+      "stopped": "Tiedoston nimen vaihtaminen keskeytyi"
+    },
+    "moveFile": {
+      "running": "Siirretään tiedostoa",
+      "done": "Siirrettiin tiedosto",
+      "failed": "Tiedoston siirtäminen epäonnistui",
+      "declined": "Tiedoston siirtäminen hylättiin",
+      "stopped": "Tiedoston siirtäminen keskeytyi"
+    },
+    "deleteFile": {
+      "running": "Poistetaan tiedostoa",
+      "done": "Poistettiin tiedosto",
+      "failed": "Tiedoston poistaminen epäonnistui",
+      "declined": "Tiedoston poistaminen hylättiin",
+      "stopped": "Tiedoston poistaminen keskeytyi"
+    },
+    "setMainDoc": {
+      "running": "Asetetaan päädokumenttia",
+      "done": "Asetettiin päädokumentti",
+      "failed": "Päädokumentin asettaminen epäonnistui",
+      "declined": "Päädokumentin asettaminen hylättiin",
+      "stopped": "Päädokumentin asettaminen keskeytyi"
+    },
+    "compile": {
+      "running": "Käännetään dokumenttia",
+      "done": "Käännettiin dokumentti",
+      "failed": "Dokumentin kääntäminen epäonnistui",
+      "declined": "Dokumentin kääntäminen hylättiin",
+      "stopped": "Dokumentin kääntäminen keskeytyi",
+      "skipped": "Dokumentin kääntäminen ohitettiin"
+    },
+    "verifyPdfPages": {
+      "running": "Tarkistetaan PDF-sivuja",
+      "done": "Tarkistettiin PDF-sivut",
+      "failed": "PDF-sivujen tarkistaminen epäonnistui",
+      "declined": "PDF-sivujen tarkistaminen hylättiin",
+      "stopped": "PDF-sivujen tarkistaminen keskeytyi"
+    },
+    "command": {
+      "running": "Suoritetaan komentoa",
+      "done": "Suoritettiin komento",
+      "failed": "Komento epäonnistui",
+      "declined": "Komennon suorittaminen hylättiin",
+      "stopped": "Komennon suorittaminen keskeytyi"
+    },
+    "startAgent": {
+      "running": "Käynnistetään agenttia",
+      "done": "Käynnistettiin agentti",
+      "failed": "Agentin käynnistäminen epäonnistui",
+      "declined": "Agentin käynnistäminen hylättiin",
+      "stopped": "Agentin käynnistäminen keskeytyi"
+    },
+    "sendMessage": {
+      "running": "Lähetetään viestiä agentille",
+      "done": "Lähetettiin viesti agentille",
+      "failed": "Viestin lähettäminen agentille epäonnistui",
+      "declined": "Viestin lähettäminen agentille hylättiin",
+      "stopped": "Viestin lähettäminen agentille keskeytyi"
+    },
+    "followupTask": {
+      "running": "Lähetetään jatkotehtävää agentille",
+      "done": "Lähetettiin jatkotehtävä agentille",
+      "failed": "Jatkotehtävän lähettäminen agentille epäonnistui",
+      "declined": "Jatkotehtävän lähettäminen agentille hylättiin",
+      "stopped": "Jatkotehtävän lähettäminen agentille keskeytyi"
+    },
+    "waitAgent": {
+      "running": "Odotetaan agenttia",
+      "done": "Odotettiin agenttia",
+      "failed": "Agentin odottaminen epäonnistui",
+      "declined": "Agentin odottaminen hylättiin",
+      "stopped": "Agentin odottaminen keskeytyi"
+    },
+    "interruptAgent": {
+      "running": "Pysäytetään agenttia",
+      "done": "Pysäytettiin agentti",
+      "failed": "Agentin pysäyttäminen epäonnistui",
+      "declined": "Agentin pysäyttäminen hylättiin",
+      "stopped": "Agentin pysäyttäminen jäi kesken"
+    },
+    "closeAgent": {
+      "running": "Suljetaan agenttia",
+      "done": "Suljettiin agentti",
+      "failed": "Agentin sulkeminen epäonnistui",
+      "declined": "Agentin sulkeminen hylättiin",
+      "stopped": "Agentin sulkeminen keskeytyi"
+    },
+    "insertFigure": {
+      "running": "Lisätään kuvaa",
+      "done": "Lisättiin kuva",
+      "failed": "Kuvan lisääminen epäonnistui",
+      "declined": "Kuvan lisääminen hylättiin",
+      "stopped": "Kuvan lisääminen keskeytyi"
+    },
+    "loadImage": {
+      "running": "Katsotaan kuvaa",
+      "done": "Katsottiin kuvaa",
+      "failed": "Kuvan katsominen epäonnistui",
+      "declined": "Kuvan katsominen hylättiin",
+      "stopped": "Kuvan katsominen keskeytyi"
+    },
+    "literatureSearch": {
+      "running": "Haetaan artikkeleita",
+      "done": "Haettiin artikkeleita",
+      "failed": "Artikkelihaku epäonnistui",
+      "declined": "Artikkelihaku hylättiin",
+      "stopped": "Artikkelihaku keskeytyi"
+    },
+    "alphaxivSearch": {
+      "running": "Haetaan alphaXivistä",
+      "done": "Haettiin alphaXivistä",
+      "failed": "Haku alphaXivistä epäonnistui",
+      "declined": "Haku alphaXivistä hylättiin",
+      "stopped": "Haku alphaXivistä keskeytyi"
+    },
+    "verifyCitation": {
+      "running": "Tarkistetaan viittausta",
+      "done": "Tarkistettiin viittaus",
+      "failed": "Viittauksen tarkistaminen epäonnistui",
+      "declined": "Viittauksen tarkistaminen hylättiin",
+      "stopped": "Viittauksen tarkistaminen keskeytyi"
+    },
+    "projectLibrarySearch": {
+      "running": "Haetaan lähteistä",
+      "done": "Haettiin lähteistä",
+      "failed": "Haku lähteistä epäonnistui",
+      "declined": "Haku lähteistä hylättiin",
+      "stopped": "Haku lähteistä keskeytyi"
+    },
+    "researchTaskCreate": {
+      "running": "Luodaan tehtävää",
+      "done": "Luotiin tehtävä",
+      "failed": "Tehtävän luominen epäonnistui",
+      "declined": "Tehtävän luominen hylättiin",
+      "stopped": "Tehtävän luominen keskeytyi"
+    },
+    "researchTaskStatus": {
+      "running": "Tarkistetaan tehtävää",
+      "done": "Tarkistettiin tehtävä",
+      "failed": "Tehtävän tarkistaminen epäonnistui",
+      "declined": "Tehtävän tarkistaminen hylättiin",
+      "stopped": "Tehtävän tarkistaminen keskeytyi"
+    },
+    "openOverleafLive": {
+      "running": "Avataan projektia reaaliaikaiseen muokkaukseen",
+      "done": "Avattiin projekti reaaliaikaiseen muokkaukseen",
+      "failed": "Projektin avaaminen epäonnistui",
+      "declined": "Projektin avaaminen hylättiin",
+      "stopped": "Projektin avaaminen reaaliaikaiseen muokkaukseen keskeytyi"
+    },
+    "desktopApps": {
+      "running": "Käytetään työpöytäsovelluksia",
+      "done": "Käytettiin työpöytäsovelluksia",
+      "failed": "Työpöytäsovellusten käyttäminen epäonnistui",
+      "declined": "Työpöytäsovellusten käyttäminen hylättiin",
+      "stopped": "Työpöytäsovellusten käyttäminen keskeytyi"
+    },
+    "loadSkill": {
+      "running": "Ladataan taitoa",
+      "done": "Ladattiin taito",
+      "failed": "Taidon lataaminen epäonnistui",
+      "declined": "Taidon lataaminen hylättiin",
+      "stopped": "Taidon lataaminen keskeytyi"
+    },
+    "generic": {
+      "running": "Käytetään työkalua",
+      "done": "Käytettiin työkalua",
+      "failed": "Työkalun käyttäminen epäonnistui",
+      "declined": "Työkalun käyttäminen hylättiin",
+      "stopped": "Työkalun käyttäminen keskeytyi"
+    },
+    "searchNotes": {
+      "running": "Haetaan muistiinpanoista",
+      "done": "Haettiin muistiinpanoista",
+      "failed": "Haku muistiinpanoista epäonnistui",
+      "declined": "Haku muistiinpanoista hylättiin",
+      "stopped": "Haku muistiinpanoista keskeytyi"
+    },
+    "listKnowledgeNotes": {
+      "running": "Listataan muistiinpanoja",
+      "done": "Listattiin muistiinpanot",
+      "failed": "Muistiinpanojen listaaminen epäonnistui",
+      "declined": "Muistiinpanojen listaaminen hylättiin",
+      "stopped": "Muistiinpanojen listaaminen keskeytyi"
+    },
+    "readNoteById": {
+      "running": "Luetaan muistiinpanoa",
+      "done": "Luettiin muistiinpano",
+      "failed": "Muistiinpanon lukeminen epäonnistui",
+      "declined": "Muistiinpanon lukeminen hylättiin",
+      "stopped": "Muistiinpanon lukeminen keskeytyi"
+    },
+    "createNote": {
+      "running": "Luodaan muistiinpanoa",
+      "done": "Luotiin muistiinpano",
+      "failed": "Muistiinpanon luominen epäonnistui",
+      "declined": "Muistiinpanon luominen hylättiin",
+      "stopped": "Muistiinpanon luominen keskeytyi"
+    },
+    "searchRelatedProject": {
+      "running": "Haetaan linkitetystä projektista",
+      "done": "Haettiin linkitetystä projektista",
+      "failed": "Haku linkitetystä projektista epäonnistui",
+      "declined": "Haku linkitetystä projektista hylättiin",
+      "stopped": "Haku linkitetystä projektista keskeytyi"
+    },
+    "webSearch": {
+      "running": "Haetaan verkosta",
+      "done": "Haettiin verkosta",
+      "failed": "Verkkohaku epäonnistui",
+      "declined": "Verkkohaku hylättiin",
+      "stopped": "Verkkohaku keskeytyi"
+    },
+    "webFetch": {
+      "running": "Avataan sivua",
+      "done": "Avattiin sivu",
+      "failed": "Sivun avaaminen epäonnistui",
+      "declined": "Sivun avaaminen hylättiin",
+      "stopped": "Sivun avaaminen keskeytyi"
+    },
+    "arxivLookup": {
+      "running": "Haetaan artikkelia arXivista",
+      "done": "Haettiin artikkeli arXivista",
+      "failed": "Artikkelin haku epäonnistui",
+      "declined": "Artikkelin haku hylättiin",
+      "stopped": "Artikkelin haku arXivista keskeytyi"
+    },
+    "fetchBibtex": {
+      "running": "Noudetaan BibTeX-viitettä",
+      "done": "Noudettiin BibTeX-viite",
+      "failed": "BibTeX-viitteen nouto epäonnistui",
+      "declined": "BibTeX-viitteen nouto hylättiin",
+      "stopped": "BibTeX-viitteen nouto keskeytyi"
+    },
+    "fetchArxiv": {
+      "running": "Noudetaan arXiv-artikkelia",
+      "done": "Noudettiin arXiv-artikkeli",
+      "failed": "Artikkelin nouto arXivista epäonnistui",
+      "declined": "Artikkelin nouto arXivista hylättiin",
+      "stopped": "Artikkelin nouto arXivista keskeytyi"
+    },
+    "crossrefSearch": {
+      "running": "Haetaan Crossrefistä",
+      "done": "Haettiin Crossrefistä",
+      "failed": "Haku Crossrefistä epäonnistui",
+      "declined": "Haku Crossrefistä hylättiin",
+      "stopped": "Haku Crossrefistä keskeytyi"
+    },
+    "startRun": {
+      "running": "Käynnistetään ajoa",
+      "done": "Käynnistettiin ajo",
+      "failed": "Ajon käynnistäminen epäonnistui",
+      "declined": "Ajon käynnistäminen hylättiin",
+      "stopped": "Ajon käynnistäminen keskeytyi"
+    },
+    "runStatus": {
+      "running": "Tarkistetaan ajoa",
+      "done": "Tarkistettiin ajo",
+      "failed": "Ajon tarkistaminen epäonnistui",
+      "declined": "Ajon tarkistaminen hylättiin",
+      "stopped": "Ajon tarkistaminen keskeytyi"
+    },
+    "readRunLog": {
+      "running": "Luetaan ajon lokia",
+      "done": "Luettiin ajon loki",
+      "failed": "Ajon lokin lukeminen epäonnistui",
+      "declined": "Ajon lokin lukeminen hylättiin",
+      "stopped": "Ajon lokin lukeminen keskeytyi"
+    },
+    "cancelRun": {
+      "running": "Pysäytetään ajoa",
+      "done": "Pysäytettiin ajo",
+      "failed": "Ajon pysäyttäminen epäonnistui",
+      "declined": "Ajon pysäyttäminen hylättiin",
+      "stopped": "Ajon pysäyttäminen jäi kesken"
+    },
+    "readPaper": {
+      "running": "Luetaan artikkelia",
+      "done": "Luettiin artikkeli",
+      "failed": "Artikkelin lukeminen epäonnistui",
+      "declined": "Artikkelin lukeminen hylättiin",
+      "stopped": "Artikkelin lukeminen keskeytyi"
+    },
+    "desktopReadWindow": {
+      "running": "Luetaan ikkunaa",
+      "done": "Luettiin ikkuna",
+      "failed": "Ikkunan lukeminen epäonnistui",
+      "declined": "Ikkunan lukeminen hylättiin",
+      "stopped": "Ikkunan lukeminen keskeytyi"
+    },
+    "desktopOpenApp": {
+      "running": "Avataan sovellusta",
+      "done": "Avattiin sovellus",
+      "failed": "Sovelluksen avaaminen epäonnistui",
+      "declined": "Sovelluksen avaaminen hylättiin",
+      "stopped": "Sovelluksen avaaminen keskeytyi"
+    },
+    "desktopClick": {
+      "running": "Napsautetaan sovelluksessa",
+      "done": "Napsautettiin sovelluksessa",
+      "failed": "Napsauttaminen sovelluksessa epäonnistui",
+      "declined": "Napsauttaminen sovelluksessa hylättiin",
+      "stopped": "Napsauttaminen sovelluksessa keskeytyi"
+    },
+    "desktopType": {
+      "running": "Kirjoitetaan sovelluksessa",
+      "done": "Kirjoitettiin sovelluksessa",
+      "failed": "Kirjoittaminen sovelluksessa epäonnistui",
+      "declined": "Kirjoittaminen sovelluksessa hylättiin",
+      "stopped": "Kirjoittaminen sovelluksessa keskeytyi"
+    },
+    "desktopKeys": {
+      "running": "Painetaan näppäimiä sovelluksessa",
+      "done": "Painettiin näppäimiä sovelluksessa",
+      "failed": "Näppäinten painaminen sovelluksessa epäonnistui",
+      "declined": "Näppäinten painaminen sovelluksessa hylättiin",
+      "stopped": "Näppäinten painaminen sovelluksessa keskeytyi"
+    },
+    "desktopScroll": {
+      "running": "Vieritetään sovelluksessa",
+      "done": "Vieritettiin sovelluksessa",
+      "failed": "Vierittäminen sovelluksessa epäonnistui",
+      "declined": "Vierittäminen sovelluksessa hylättiin",
+      "stopped": "Vierittäminen sovelluksessa keskeytyi"
+    },
+    "desktopSetValue": {
+      "running": "Asetetaan arvoa sovelluksessa",
+      "done": "Asetettiin arvo sovelluksessa",
+      "failed": "Arvon asettaminen sovelluksessa epäonnistui",
+      "declined": "Arvon asettaminen sovelluksessa hylättiin",
+      "stopped": "Arvon asettaminen sovelluksessa keskeytyi"
+    },
+    "desktopSteps": {
+      "running": "Suoritetaan vaiheita sovelluksessa",
+      "done": "Suoritettiin vaiheita sovelluksessa",
+      "failed": "Vaiheiden suorittaminen sovelluksessa epäonnistui",
+      "declined": "Vaiheiden suorittaminen sovelluksessa hylättiin",
+      "stopped": "Vaiheiden suorittaminen sovelluksessa keskeytyi"
+    },
+    "desktopScript": {
+      "running": "Suoritetaan skriptiä sovelluksessa",
+      "done": "Suoritettiin skripti sovelluksessa",
+      "failed": "Skriptin suorittaminen sovelluksessa epäonnistui",
+      "declined": "Skriptin suorittaminen sovelluksessa hylättiin",
+      "stopped": "Skriptin suorittaminen sovelluksessa keskeytyi"
+    },
+    "browserClick": {
+      "running": "Napsautetaan sivulla",
+      "done": "Napsautettiin sivulla",
+      "failed": "Napsauttaminen sivulla epäonnistui",
+      "declined": "Napsauttaminen sivulla hylättiin",
+      "stopped": "Napsauttaminen sivulla keskeytyi"
+    },
+    "browserType": {
+      "running": "Kirjoitetaan sivulla",
+      "done": "Kirjoitettiin sivulla",
+      "failed": "Kirjoittaminen sivulla epäonnistui",
+      "declined": "Kirjoittaminen sivulla hylättiin",
+      "stopped": "Kirjoittaminen sivulla keskeytyi"
+    },
+    "browserSelect": {
+      "running": "Valitaan vaihtoehtoa sivulla",
+      "done": "Valittiin vaihtoehto sivulla",
+      "failed": "Vaihtoehdon valitseminen sivulla epäonnistui",
+      "declined": "Vaihtoehdon valitseminen sivulla hylättiin",
+      "stopped": "Vaihtoehdon valitseminen sivulla keskeytyi"
+    }
+  },
+  "group": {
+    "read_one": "luettiin {{count}} tiedosto",
+    "read_other": "luettiin {{count}} tiedostoa",
+    "changed_one": "muutettiin {{count}} tiedosto",
+    "changed_other": "muutettiin {{count}} tiedostoa",
+    "ran_one": "suoritettiin {{count}} komento",
+    "ran_other": "suoritettiin {{count}} komentoa",
+    "searched_one": "haettiin {{count}} kerran",
+    "searched_other": "haettiin {{count}} kertaa",
+    "listed": "listattiin tiedostot",
+    "web_one": "haettiin verkosta {{count}} kerran",
+    "web_other": "haettiin verkosta {{count}} kertaa",
+    "opened_one": "avattiin {{count}} sivu",
+    "opened_other": "avattiin {{count}} sivua",
+    "tools_one": "käytettiin {{count}} työkalua",
+    "tools_other": "käytettiin {{count}} työkalua",
+    "integration": "käytettiin integraatiota {{server}}",
+    "integrations": "käytettiin integraatioita ({{servers}})",
+    "apps": "käytettiin sovelluksia ({{apps}})",
+    "other_one": "tehtiin {{count}} muu toiminto",
+    "other_other": "tehtiin {{count}} muuta toimintoa",
+    "thought": "Ajatteli",
+    "thoughts": "Ajatteli (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Hyväksyntäpyyntö käsitelty",
+    "outcome": {
+      "approved": "Hyväksytty",
+      "approvedProject": "Hyväksytty tälle projektille",
+      "approvedAlways": "Aina sallittu",
+      "declined": "Hylätty",
+      "declinedAlways": "Aina hylätty",
+      "dismissed": "Ohitettu"
+    }
+  },
+  "body": {
+    "noOutput": "Ei tulostetta.",
+    "outputCut": "Tuloste katkaistiin",
+    "lines": "Rivit {{start}}-{{end}}",
+    "fileContents": "Tiedoston sisältö",
+    "matches_one": "{{count}} osuma",
+    "matches_other": "{{count}} osumaa"
+  },
+  "compaction": {
+    "running": "Tiivistetään aiempaa kontekstia",
+    "done": "Aiempi konteksti tiivistettiin",
+    "failed": "Aiempaa kontekstia ei voitu tiivistää"
+  },
+  "summary": {
+    "exitCode": "paluukoodi {{code}}",
+    "timedOut": "aikakatkaistu",
+    "stopped": "pysäytetty",
+    "declined": "hylätty",
+    "line": "Rivi {{line}}",
+    "folder": "Kansio"
+  },
+  "subject": {
+    "more": "{{path}} (+{{count}})"
+  }
+}

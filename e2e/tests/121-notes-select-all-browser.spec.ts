@@ -336,7 +336,7 @@ async function selectAllOutsideEditor(page: Page, engine: string): Promise<void>
   await page.setViewportSize({ width: 1280, height: 1000 });
   const errors = await open(page);
   await openEveryBlock(page);
-  const composer = page.getByRole("combobox", { name: "Assistant", exact: true });
+  const composer = page.getByRole("combobox", { name: /^Message / });
   await composer.fill("What does the note say about the mask ratio?");
   await composer.press("Enter");
   await expect(page.getByRole("region", { name: "Conversation with the assistant" })).toContainText("Here is what the note says");

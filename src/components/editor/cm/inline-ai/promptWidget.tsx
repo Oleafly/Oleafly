@@ -1,12 +1,15 @@
 import { WidgetType } from "@codemirror/view";
+import { Suspense } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { i18n } from "@/i18n";
-import { InlineEditPanel } from "./InlineEditPanel";
+import { lazy } from "@/lib/preloadable";
 
-// The panel reads the session store itself, so this widget is a stable singleton
-// whose `eq()` always returns true: CodeMirror keeps the same DOM (and React
-// root) across store-driven redraws, tearing it down only when the session closes.
+const InlineEditPanel = lazy(
+  () => import("./InlineEditPanel").then((module) => ({ default: module.InlineEditPanel })),
+  { warm: true },
+);
+
 class PromptWidget extends WidgetType {
   eq() {
     return true;
@@ -19,7 +22,9 @@ class PromptWidget extends WidgetType {
     (dom as unknown as { _reactRoot?: Root })._reactRoot = root;
     root.render(
       <I18nextProvider i18n={i18n}>
-        <InlineEditPanel />
+        <Suspense fallback={null}>
+          <InlineEditPanel />
+        </Suspense>
       </I18nextProvider>,
     );
     return dom;
@@ -27,7 +32,6 @@ class PromptWidget extends WidgetType {
 
   destroy(dom: HTMLElement) {
     const root = (dom as unknown as { _reactRoot?: Root })._reactRoot;
-    // Defer unmount: React forbids unmounting while it may be rendering.
     queueMicrotask(() => root?.unmount());
   }
 

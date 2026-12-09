@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Beschrijving",
     "optional": "Optioneel",
-    "required": "Vereist"
+    "required": "Vereist",
+    "about": "Over {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Afbeelding van {{host}}",
     "load": "Afbeelding laden"
+  },
+  "diffStat": {
+    "added": "Toegevoegde regels: {{lines}}.",
+    "removed": "Verwijderde regels: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Maak het paneel breder om het te splitsen",
+    "needsHeight": "Maak het paneel hoger om het te splitsen"
+  },
+  "opening": {
+    "notes": "Oleafly Notes initialiseren…",
+    "settings": "Instellingen initialiseren…",
+    "diagramComposer": "De diagrameditor initialiseren…",
+    "wordCount": "Woordenteller initialiseren…",
+    "versioning": "Versies initialiseren…",
+    "hotkeys": "Sneltoetsen initialiseren…",
+    "renameSymbol": "Symbool hernoemen initialiseren…",
+    "renameFile": "Bestand hernoemen initialiseren…",
+    "addCitation": "Citatie toevoegen initialiseren…",
+    "zotero": "Zotero initialiseren…",
+    "tableImport": "De tabelimport initialiseren…",
+    "chapterImport": "De hoofdstukimport initialiseren…",
+    "styleRule": "De editor voor stijlregels initialiseren…",
+    "figure": "Figuur invoegen initialiseren…",
+    "saveSnippet": "Opslaan als fragment initialiseren…"
   }
 }

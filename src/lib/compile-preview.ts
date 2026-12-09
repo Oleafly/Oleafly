@@ -12,16 +12,39 @@ export function revealPreviewForCompile(): void {
   if (settings.viewMode === "editor" && !detached) settings.setViewMode("split");
 }
 
-export function showPreviewInWindow(): void {
-  if (isPreviewDetached(useFilesStore.getState().projectId)) {
-    void import("@/lib/preview-window")
-      .then((module) => module.reattachPreviewWindow())
-      .catch((error: unknown) => logError("bring the PDF preview back into the window", error));
-  }
+export function showPreviewPane(): void {
   const settings = useSettingsStore.getState();
   if (settings.workspaceHidden || settings.viewMode === "editor") {
     settings.setViewMode(settings.viewMode === "pdf" ? "pdf" : "split");
   }
+}
+
+export function canDetachPreview(projectId: string | null): boolean {
+  return projectId !== null && !isPreviewDetached(projectId) && useCompileStore.getState().pdfBytes !== null;
+}
+
+export async function detachPreview(): Promise<void> {
+  const { projectId, projectName } = useFilesStore.getState();
+  if (!projectId) return;
+  const [{ openPreviewWindow }, { mainPreviewWindowState }] = await Promise.all([
+    import("@/lib/preview-window"),
+    import("@/lib/preview-state"),
+  ]);
+  await openPreviewWindow(projectId, projectName ?? "", mainPreviewWindowState()).catch((error: unknown) =>
+    logError("open preview window", error),
+  );
+}
+
+export function dockPreview(): void {
+  if (!isPreviewDetached(useFilesStore.getState().projectId)) return;
+  void import("@/lib/preview-window")
+    .then((module) => module.reattachPreviewWindow())
+    .catch((error: unknown) => logError("bring the PDF preview back into the window", error));
+}
+
+export function showPreviewInWindow(): void {
+  dockPreview();
+  showPreviewPane();
 }
 
 export function togglePreviewPane(): boolean {

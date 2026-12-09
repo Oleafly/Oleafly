@@ -198,4 +198,37 @@ describe("the note scope", () => {
     expect(scope.currentProjectId()).toBeNull();
     expect(scope.excludedNames).not.toContain("research_task_create");
   });
+
+  it("adds the suggestion summary only after turns that suggested edits", () => {
+    const options = {
+      note: NOTES[0],
+      facts: () => ({ title: "Masks", noteId: "note-1", linkId: null, relatedProject: null }),
+      tree: [],
+      currentTree: () => [],
+      deps: { relatedProjectId: null } as NoteToolDeps,
+      context: async () => "",
+      mentions: noteMentions("note-1", NOTES, async () => ({ text: "" })),
+      setRuntime: vi.fn(),
+      composer: {},
+      layout: { render: () => null },
+    };
+    const scope = createNoteScope(options);
+    const output = JSON.stringify({ success: true, placed: 2, added: 3, removed: 1, skipped: [], batch: "b1" });
+    const summary = scope.renderTurnExtras?.({
+      role: "assistant",
+      content: "Done.",
+      toolCalls: [
+        { id: "c1", name: "read_note", status: "done", output: "{}" },
+        { id: "c2", name: "propose_note_edits", status: "done", output },
+      ],
+    });
+    expect(summary).toMatchObject({
+      props: { turn: { totals: { placed: 2, added: 3, removed: 1, unplaced: 0 }, batches: ["b1"] } },
+    });
+    expect(scope.renderTurnExtras?.({ role: "assistant", content: "Only an answer." })).toBeNull();
+    expect(createNoteScope({ ...options, tree: [] }).renderTurnExtras).toBe(scope.renderTurnExtras);
+    expect(
+      scope.renderTurnExtras?.({ role: "assistant", content: "", toolCalls: [{ id: "c3", name: "read_note", status: "done" }] }),
+    ).toBeNull();
+  });
 });

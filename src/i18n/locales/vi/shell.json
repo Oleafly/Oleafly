@@ -336,6 +336,14 @@
       "keywords": "xem trước pdf hiện ẩn chia đôi chỉ trình soạn thảo",
       "label": "Bật tắt Xem trước PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf xem trước tách cửa sổ mới bật ra màn hình thứ hai",
+      "label": "Mở PDF trong cửa sổ mới"
+    },
+    "dockPreview": {
+      "keywords": "pdf xem trước gắn lại đưa về cửa sổ",
+      "label": "Gắn PDF trở lại"
+    },
     "swapEditorPreview": {
       "keywords": "đổi chỗ trình soạn thảo xem trước pdf bên khung thứ tự bố cục",
       "label": "Đổi chỗ trình soạn thảo và bản xem trước"
@@ -424,6 +432,14 @@
     "saveSnippet": {
       "keywords": "đoạn mã mẫu lưu vùng chọn dùng lại snippet template",
       "label": "Lưu vùng chọn thành đoạn mã"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "di chuyển terminal dưới bên dưới trợ lý trò chuyện cột xếp chồng gắn",
+      "label": "Chuyển terminal xuống dưới trợ lý"
+    },
+    "showDiff": {
+      "label": "Hiện diff",
+      "keywords": "diff thay đổi lượt chỉnh sửa agent xem xét so sánh"
     }
   },
   "community": {
@@ -549,7 +565,8 @@
   },
   "devMenu": {
     "inspect": "Kiểm tra",
-    "refreshApp": "Tải lại ứng dụng"
+    "refreshApp": "Tải lại ứng dụng",
+    "queryDevtools": "Truy vấn devtools"
   },
   "dock": {
     "assistant": {
@@ -1238,7 +1255,7 @@
     "continueMerge": "Hoàn tất merge",
     "copyCommitId": "Sao chép ID commit",
     "create": "Tạo",
-    "createBranch": "Tạo nhánh…",
+    "createBranch": "Tạo nhánh",
     "credentialRemoved": "Đã gỡ thông tin đăng nhập đã lưu khỏi remote Git này.",
     "credentialWarning": "Các phiên bản Oleafly cũ đã lưu thông tin đăng nhập trong remote Git này.",
     "discard": "Bỏ thay đổi",
@@ -1321,7 +1338,14 @@
     "unstageAll": "Bỏ stage tất cả",
     "workingChangeCount_other": "{{count}} thay đổi chưa stage",
     "useCurrent": "Dùng bản hiện tại",
-    "useIncoming": "Dùng bản đến"
+    "useIncoming": "Dùng bản đến",
+    "openChanges": "Mở thay đổi",
+    "searchRefs": "Tìm ref",
+    "searchRefsLabel": "Tìm ref",
+    "currentBranchTag": "hiện tại",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Không có nhánh nào khớp",
+    "finishMergeToSwitch": "Hãy hoàn tất merge trước khi chuyển nhánh."
   },
   "splash": {
     "initializing": "Đang khởi tạo Oleafly",

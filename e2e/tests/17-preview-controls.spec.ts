@@ -500,7 +500,7 @@ test("fullscreen controls hide, restore, and exit the preview toolbar", async ({
 test("open-in-window control creates the detached preview window and reattaches it", async ({
   tauriPage,
 }) => {
-  await activatePreviewControl(tauriPage, "Open preview in a new window");
+  await activatePreviewControl(tauriPage, "Open the PDF in a new window");
   const preview = await tauriPage.waitForWindow((window) => window.label === "preview", {
     timeout: 20_000,
   });

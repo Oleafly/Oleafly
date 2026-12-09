@@ -76,6 +76,25 @@ export const TOOLTIP_BUBBLE_CLASS =
 
 const HOVER_GRACE_MS = 120;
 
+function describingIds(target: HTMLElement): string[] {
+  return (target.getAttribute("aria-describedby") ?? "").split(/\s+/u).filter((id) => id !== "");
+}
+
+export function describeWith(target: HTMLElement, id: string, text: string): () => void {
+  const said = text.trim();
+  const ids = describingIds(target);
+  const owner = target.ownerDocument;
+  if (said === "" || ids.includes(id) || ids.some((other) => owner.getElementById(other)?.textContent?.trim() === said)) {
+    return () => {};
+  }
+  target.setAttribute("aria-describedby", [...ids, id].join(" "));
+  return () => {
+    const rest = describingIds(target).filter((other) => other !== id);
+    if (rest.length === 0) target.removeAttribute("aria-describedby");
+    else target.setAttribute("aria-describedby", rest.join(" "));
+  };
+}
+
 let closeOpenTooltip: (() => void) | null = null;
 
 export function Tooltip({
@@ -85,6 +104,7 @@ export function Tooltip({
   side = "bottom",
   delay = 300,
   className,
+  bubbleClassName,
   wide = false,
   role,
   suppressed = false,
@@ -96,6 +116,7 @@ export function Tooltip({
   side?: Side;
   delay?: number;
   className?: string;
+  bubbleClassName?: string;
   wide?: boolean;
   suppressed?: boolean;
   role?: "none";
@@ -156,7 +177,11 @@ export function Tooltip({
     if (timer.current) clearTimeout(timer.current);
   };
 
-  const press = () => {
+  const insideBubble = (event: { target: EventTarget | null }) =>
+    event.target instanceof Node && tipRef.current?.contains(event.target) === true;
+
+  const press = (event: { target: EventTarget | null }) => {
+    if (insideBubble(event)) return;
     hovering.current = false;
     focused.current = false;
     focusedTrigger.current = null;
@@ -177,7 +202,7 @@ export function Tooltip({
   }, [show, close]);
 
   const activate = (event: ReactKeyboardEvent<HTMLSpanElement>) => {
-    if (event.key === "Enter" || event.key === " ") press();
+    if (event.key === "Enter" || event.key === " ") press(event);
   };
 
   const handleFocus = (event: ReactFocusEvent<HTMLSpanElement>) => {
@@ -217,12 +242,7 @@ export function Tooltip({
         ? active
         : (host.querySelector<HTMLElement>(FOCUSABLE_TRIGGER) ?? host);
     if (typeof label === "string" && label.trim() === target.getAttribute("aria-label")?.trim()) return;
-    const prior = target.getAttribute("aria-describedby");
-    target.setAttribute("aria-describedby", prior ? `${prior} ${tipId}` : tipId);
-    return () => {
-      if (prior === null) target.removeAttribute("aria-describedby");
-      else target.setAttribute("aria-describedby", prior);
-    };
+    return describeWith(target, tipId, typeof label === "string" ? label : (tipRef.current?.textContent ?? ""));
   }, [show, tipId, label]);
 
   useLayoutEffect(() => {
@@ -292,6 +312,7 @@ export function Tooltip({
               wide
                 ? "max-w-xs whitespace-normal font-normal leading-relaxed [overflow-wrap:anywhere]"
                 : "w-max max-w-[260px] whitespace-normal font-medium [overflow-wrap:anywhere]",
+              bubbleClassName,
               !pos && "opacity-0"
             )}
             style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}

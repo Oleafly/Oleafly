@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PLAN_MODE_TOOL_ERROR,
+  allowsSessionApproval,
   decideToolApproval,
   isReadOnlyTool,
   planModeTools,
@@ -161,6 +162,36 @@ describe("decideToolApproval", () => {
       }
     },
   );
+
+  it("lets a tool allowed for this session through, after deny rules and never for a delete", () => {
+    const ask = (name: string, projectRules: Record<string, "allow" | "deny"> = {}) =>
+      decideToolApproval({
+        mode: "ask-for-approval",
+        toolCall: { name },
+        risk: toolRisk(name),
+        projectRules,
+        sessionAllowed: true,
+      });
+
+    expect(ask("run_command")).toBe("auto-approve");
+    expect(ask("write_file")).toBe("auto-approve");
+    expect(ask("run_command", { run_command: "deny" })).toBe("deny-per-rules");
+    expect(ask("delete_file")).toBe("prompt");
+    expect(ask("research_task_create")).toBe("prompt");
+    expect(
+      decideToolApproval({ mode: "ask-for-approval", toolCall: { name: "run_command" }, risk: "shell", sessionAllowed: false }),
+    ).toBe("prompt");
+  });
+
+  it("offers a session allowance for every tool but deletes and the app's own requests", () => {
+    expect(["run_command", "write_file", "literature_search", "mcp__papers__search"].map(allowsSessionApproval)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(["delete_file", "research_task_create", "create_note"].map(allowsSessionApproval)).toEqual([false, false, false]);
+  });
 
   it("leaves tools without a rule on the mode's risk policy", () => {
     const projectRules = { run_command: "deny" as const };

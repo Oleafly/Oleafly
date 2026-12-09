@@ -337,6 +337,14 @@
       "keywords": "pdf förhandsvisning visa dölj delad bara redigerare",
       "label": "Visa eller dölj PDF-förhandsvisning"
     },
+    "detachPreview": {
+      "keywords": "pdf förhandsvisning separat nytt fönster lösgör andra skärm",
+      "label": "Öppna PDF:en i ett nytt fönster"
+    },
+    "dockPreview": {
+      "keywords": "pdf förhandsvisning docka tillbaka fäst fönster",
+      "label": "Docka tillbaka PDF:en"
+    },
     "swapEditorPreview": {
       "keywords": "byt plats redigerare förhandsvisning pdf sidor panel ordning layout",
       "label": "Byt plats på redigeraren och förhandsvisningen"
@@ -425,6 +433,14 @@
     "saveSnippet": {
       "keywords": "kodsnutt snippet mall spara markering återanvänd",
       "label": "Spara markeringen som kodsnutt"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "flytta terminal under nedanför assistent chatt kolumn stapla docka",
+      "label": "Flytta terminalen under assistenten"
+    },
+    "showDiff": {
+      "label": "Visa jämförelsen",
+      "keywords": "diff jämförelse ändringar tur redigeringar agent granska jämför"
     }
   },
   "community": {
@@ -550,7 +566,8 @@
   },
   "devMenu": {
     "inspect": "Inspektera",
-    "refreshApp": "Uppdatera appen"
+    "refreshApp": "Uppdatera appen",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1255,7 +1272,7 @@
     "continueMerge": "Slutför sammanslagningen",
     "copyCommitId": "Kopiera commit-ID",
     "create": "Skapa",
-    "createBranch": "Skapa gren…",
+    "createBranch": "Skapa gren",
     "credentialRemoved": "Tog bort den sparade inloggningsuppgiften från den här Git-fjärranslutningen.",
     "credentialWarning": "Äldre Oleafly-versioner sparade en inloggningsuppgift i den här Git-fjärranslutningen.",
     "discard": "Släng ändringarna",
@@ -1341,7 +1358,14 @@
     "workingChangeCount_one": "{{count}} ändring i arbetskatalogen",
     "workingChangeCount_other": "{{count}} ändringar i arbetskatalogen",
     "useCurrent": "Använd den aktuella",
-    "useIncoming": "Använd den inkommande"
+    "useIncoming": "Använd den inkommande",
+    "openChanges": "Öppna ändringar",
+    "searchRefs": "Sök refs",
+    "searchRefsLabel": "Sök refs",
+    "currentBranchTag": "aktuell",
+    "worktreeBranchTag": "arbetsträd",
+    "noBranchMatch": "Inga matchande grenar",
+    "finishMergeToSwitch": "Slutför sammanslagningen innan du byter gren."
   },
   "splash": {
     "initializing": "Initierar Oleafly",

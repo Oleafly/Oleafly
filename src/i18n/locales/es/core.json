@@ -389,10 +389,6 @@
         "label": "Visión",
         "title": "Acepta imágenes"
       }
-    },
-    "listChange": {
-      "none": "Sin cambios",
-      "summary": "{{added}} añadidos, {{removed}} quitados"
     }
   },
   "navigation": {
@@ -596,44 +592,16 @@
     "removed": "Se quitó TinyTeX."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Leer el artículo",
-      "alphaxivSearch": "Buscar artículos",
-      "compile": "Compilar el documento",
-      "getLog": "Leer el registro de compilación",
-      "insertFigure": "Insertar una figura",
-      "listFiles": "Listar los archivos del proyecto",
-      "literatureSearch": "Buscar en la literatura",
-      "previewFigure": "Ver la figura",
-      "projectLibrarySearch": "Buscar en las fuentes del proyecto",
-      "projectMap": "Mapear el proyecto",
-      "readFile": "Leer un archivo",
-      "readLinkedFile": "Leer un archivo enlazado",
-      "readPdfText": "Leer el PDF compilado",
-      "readResearchRootFile": "Leer un archivo enlazado",
-      "runCommand": "Ejecutar un comando",
-      "searchProject": "Buscar en el proyecto",
-      "sendMessage": "Actualizar la tarea delegada",
-      "spawnAgent": "Iniciar una tarea delegada",
-      "verifyCitation": "Comprobar la cita",
-      "verifyPdfPages": "Comprobar las páginas del PDF",
-      "waitAgent": "Esperar a la tarea delegada"
-    },
     "skillsBudgetNotice": "Codex no pudo listar todas sus habilidades. Reserva un 2 % del contexto para las descripciones de habilidades, así que reduce la carpeta de habilidades o pide una habilidad por su nombre.",
     "status": {
       "cancelled": "Detenida",
-      "declined": "Rechazada",
-      "done": "Hecha",
-      "failed": "Fallida",
-      "failedWithCode": "Fallida con el código de salida {{code}}",
-      "interrupted": "Interrumpida",
-      "running": "En curso",
       "timedOut": "Tiempo agotado"
     },
     "summary": {
       "citationUnverified": "No se encontró ningún registro que coincida",
       "citationVerified": "Verificada por el servicio de citas",
       "compileFailed": "La compilación falló",
+      "compileSkipped": "Compilación omitida",
       "compileSucceeded": "Compilado correctamente",
       "diagnostics_one": "{{count}} diagnóstico",
       "diagnostics_many": "{{count}} diagnósticos",

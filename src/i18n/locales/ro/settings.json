@@ -362,7 +362,20 @@
       "title": "Modele",
       "unreachable": "Furnizorul nu a putut fi contactat.",
       "unreadableList": "Furnizorul a returnat modele pe care Oleafly nu le-a putut citi.",
-      "updated": "Actualizat la {{time}}"
+      "updated": "Actualizat la {{time}}",
+      "favorites": {
+        "title": "Favorite pe care nu le poți folosi pe acest computer",
+        "description": "Furnizorul sau agentul lor nu este configurat aici, așa că selectorul de modele le ascunde. Dacă sincronizezi setările, când elimini unul, el dispare și de pe celelalte computere ale tale.",
+        "removeAriaLabel": "Elimină {{model}} de la favorite",
+        "addAriaLabel": "Adaugă {{model}} la favorite",
+        "removeOrphanAriaLabel": "Elimină de la favorite modelul {{model}} ({{provider}})"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} din {{total}} activate, {{count}} favorit",
+      "enabledAndFavoriteCount_few": "{{enabled}} din {{total}} activate, {{count}} favorite",
+      "enabledAndFavoriteCount_other": "{{enabled}} din {{total}} activate, {{count}} de favorite",
+      "filterLabel": "Filtrează modelele",
+      "noMatch": "Niciun model nu corespunde acestui filtru.",
+      "showInPickers": "Arată {{model}} în selectoarele de modele"
     },
     "personas": {
       "addStarter": "Adaugă personajul",
@@ -2681,6 +2694,22 @@
       "notesForward": {
         "description": "Mergi din nou înainte după ce te-ai întors.",
         "label": "Notițe: înainte"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Deschide alt terminal lângă cel în care scrii.",
+        "label": "Împarte terminalul în panouri alăturate"
+      },
+      "splitTerminalStacked": {
+        "description": "Deschide alt terminal sub cel în care scrii.",
+        "label": "Împarte terminalul în panouri stivuite"
+      },
+      "toggleDiffPanel": {
+        "label": "Arată sau ascunde comparația",
+        "description": "Arată modificările conversației curente în fila Comparație sau închide fila când este afișată."
+      },
+      "assistantModelPicker": {
+        "label": "Deschide selectorul de modele",
+        "description": "Deschide selectorul de modele când caseta de mesaj a asistentului este activă."
       }
     },
     "application": {
@@ -2691,7 +2720,8 @@
       "recording": "Se înregistrează",
       "resetAriaLabel": "Resetează {{action}}",
       "recorded": "{{action}}: scurtătura este acum {{shortcut}}",
-      "resetDone": "{{action}}: scurtătura a revenit la {{shortcut}}"
+      "resetDone": "{{action}}: scurtătura a revenit la {{shortcut}}",
+      "unbound": "Nesetată"
     },
     "builtIn": {
       "labels": {
@@ -2857,6 +2887,15 @@
         "descriptionMac": "Oleafly se deschide în fundal când te conectezi. Când îi închizi fereastra, rămâne în bara de meniu, așa că scurtătura funcționează mereu. Ieși din aplicație folosind pictograma din bara de meniu.",
         "description": "Oleafly se deschide în fundal când te conectezi. Când îi închizi fereastra, rămâne în zona de notificare, așa că scurtătura funcționează mereu. Ieși din aplicație folosind pictograma din zona de notificare."
       }
+    },
+    "terminalKeys": {
+      "clear": "Golește terminalul",
+      "menu": "Deschide meniul terminalului",
+      "copy": "Copiază din terminal",
+      "paste": "Lipește în terminal",
+      "undo": "Anulează în terminal",
+      "move": "Mută cursorul în terminal",
+      "delete": "Șterge text în terminal"
     }
   },
   "systemIntegration": {
@@ -3003,6 +3042,12 @@
       "today": "Astăzi",
       "yesterday": "Ieri"
     },
+    "count_one": "{{count}} intrare",
+    "count_few": "{{count}} intrări",
+    "count_other": "{{count}} de intrări",
+    "filteredCount_one": "{{shown}} din {{count}} intrare",
+    "filteredCount_few": "{{shown}} din {{count}} intrări",
+    "filteredCount_other": "{{shown}} din {{count}} de intrări",
     "newestFirst": "Cele mai noi primele",
     "privateDetails": "Privat, omis la export",
     "copyEntry": "Copiază intrarea",
@@ -3023,10 +3068,10 @@
     },
     "clear": {
       "title": "Ștergi toate jurnalele?",
-      "confirm": "Șterge jurnalele",
-      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
       "description_one": "Se șterge {{count}} intrare și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
-      "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat."
+      "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
+      "confirm": "Șterge jurnalele"
     },
     "toast": {
       "exported": "Jurnale salvate în {{name}}.",
@@ -3036,13 +3081,7 @@
     },
     "dialog": {
       "filterName": "Arhivă Zip"
-    },
-    "count_few": "{{count}} intrări",
-    "count_one": "{{count}} intrare",
-    "count_other": "{{count}} de intrări",
-    "filteredCount_few": "{{shown}} din {{count}} intrări",
-    "filteredCount_one": "{{shown}} din {{count}} intrare",
-    "filteredCount_other": "{{shown}} din {{count}} de intrări"
+    }
   },
   "snippets": {
     "switches": {

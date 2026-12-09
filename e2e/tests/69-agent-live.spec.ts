@@ -1,10 +1,13 @@
 import { test, expect } from "../fixtures";
 import {
+  closeChatUsage,
   createBlankProject,
   expectCompletedReadFile,
   fillTextarea,
+  openChatUsage,
   openProject,
   openRailTab,
+  openWorkFolds,
   waitLong,
   type Page,
 } from "../helpers";
@@ -16,7 +19,7 @@ const OPENAI_COMPATIBLE = PROVIDER !== "anthropic" && PROVIDER !== "google";
 const EXPECT_REASONING = process.env.E2E_AI_EXPECT_REASONING === "1" || PROVIDER === "zai";
 
 const PROJECT = "Agent Live";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 
 const REPLY_TIMEOUT = 120_000;
 
@@ -110,13 +113,12 @@ test.describe("live provider", () => {
       REPLY_TIMEOUT,
     );
 
-    const usageButton = tauriPage.locator('button[aria-label="View AI usage"]');
-    await expect(usageButton).toBeVisible({ timeout: 20_000 });
-    await usageButton.click();
+    await openChatUsage(tauriPage);
     const usage = tauriPage.getByTestId("ai-run-usage");
     await expect(usage).toBeVisible({ timeout: 10_000 });
     const text = await usage.textContent();
     expect(text ?? "", "token counts should not be zero").toMatch(/[1-9]/);
+    await closeChatUsage(tauriPage);
   });
 
   test("streams the thinking phase separately from the answer", async ({ tauriPage }) => {
@@ -130,12 +132,7 @@ test.describe("live provider", () => {
     await ask(tauriPage, "Think step by step, then answer: what is 17 times 23?");
     await waitForRun(tauriPage);
 
-    await tauriPage.evaluate(`(() => {
-      const message = Array.from(document.querySelectorAll('[data-message-role="assistant"]')).at(-1);
-      const worked = Array.from(message?.querySelectorAll('button') ?? [])
-        .find((button) => /^Worked (for|through)/.test(button.textContent.trim()));
-      if (worked?.getAttribute('aria-expanded') === 'false') worked.click();
-    })()`);
+    await openWorkFolds(tauriPage);
 
     const sawReasoning = await tauriPage.evaluate<boolean>(
       `/Thought for|Reasoning/i.test(Array.from(document.querySelectorAll('[data-message-role="assistant"]')).at(-1)?.innerText ?? '')`,

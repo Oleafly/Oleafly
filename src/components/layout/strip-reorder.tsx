@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import type { DockGesture } from "@oleafly/workspace/dock";
 import { slotAlong } from "@oleafly/workspace/geometry";
 import { placeAmong, trackReorderDrag } from "./reorder-drag";
 
@@ -23,6 +24,11 @@ interface StripDrop {
   top: number;
   width: number;
   height: number;
+  docked?: boolean;
+}
+
+export interface StripDock {
+  start(id: string): DockGesture;
 }
 
 export interface StripItemProps {
@@ -38,10 +44,6 @@ export interface StripReorder {
   readonly indicator: ReactNode;
 }
 
-export function isReorderItem(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(`[${ITEM}]`) !== null;
-}
-
 function idOf(item: Element): string {
   return item.getAttribute(ITEM) ?? "";
 }
@@ -50,6 +52,15 @@ function itemsOf(strip: HTMLElement, order: readonly string[]): HTMLElement[] {
   return [...strip.querySelectorAll<HTMLElement>(`[${ITEM}]`)].filter(
     (item) => item.closest(`[${STRIP}]`) === strip && order.includes(idOf(item)),
   );
+}
+
+export function movedItem(current: readonly string[], next: readonly string[]): { id: string; to: number } | null {
+  const first = current.findIndex((id, index) => id !== next[index]);
+  if (first < 0) return null;
+  let last = current.length - 1;
+  while (last > first && current[last] === next[last]) last -= 1;
+  if (next[first] === current[last]) return { id: current[last], to: first };
+  return { id: current[first], to: last };
 }
 
 function sameOrder(a: readonly string[], b: readonly string[]): boolean {
@@ -79,8 +90,14 @@ function dropAt(strip: HTMLElement, own: HTMLElement, order: readonly string[], 
   return { id: idOf(own), slot, left, top: box.top - area.top + strip.scrollTop, width: box.width, height: box.height };
 }
 
-export function useStripReorder(order: readonly string[], onReorder: (next: string[]) => void): StripReorder {
+export function useStripReorder(
+  order: readonly string[],
+  onReorder: (next: string[]) => void,
+  dock?: () => StripDock | null,
+): StripReorder {
   const stripRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef(dock);
+  dockRef.current = dock;
   const orderRef = useRef(order);
   orderRef.current = order;
   const onReorderRef = useRef(onReorder);
@@ -104,12 +121,24 @@ export function useStripReorder(order: readonly string[], onReorder: (next: stri
     const own = ownItem(strip, event.currentTarget, orderRef.current);
     if (!own) return;
     const id = idOf(own);
+    let docking: DockGesture | null = null;
     cleanup.current?.();
     cleanup.current = trackReorderDrag<StripDrop>(event, {
-      axis: "x",
-      locate: (x) => dropAt(strip, own, orderRef.current, x),
-      show: setDrop,
+      axis: dockRef.current ? undefined : "x",
+      locate: (x, point) => {
+        docking ??= dockRef.current?.()?.start(id) ?? null;
+        if (docking?.over(point)) return { id, slot: -1, left: 0, top: 0, width: 0, height: 0, docked: true };
+        return dropAt(strip, own, orderRef.current, x);
+      },
+      show: (shown) => {
+        setDrop(shown);
+        if (!shown) docking?.hide();
+      },
       land: (landed) => {
+        if (landed.docked) {
+          docking?.drop();
+          return;
+        }
         const current = orderRef.current;
         const visible = itemsOf(strip, current).map(idOf);
         const next = placeAmong(current, visible, id, landed.slot);
@@ -145,7 +174,7 @@ export function useStripReorder(order: readonly string[], onReorder: (next: stri
       dragging: drop?.id ?? null,
       strip: { ref: stripRef, "data-reorder-strip": "" },
       item,
-      indicator: drop ? (
+      indicator: drop && !drop.docked ? (
         <div
           aria-hidden
           data-reorder-drop={drop.slot}

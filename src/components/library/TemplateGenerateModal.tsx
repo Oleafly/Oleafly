@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { notifyError } from "@/lib/toast";
-import { friendlyHint } from "@/components/ai/chat-parts";
+import { friendlyHint } from "@/components/ai/chat-errors";
 import { ModelSelector, type ModelSelectorGroup } from "@/components/ai/ModelSelector";
 import { configuredModelGroups } from "@/lib/ai-model-groups";
 import { errorText } from "@/lib/app-error";

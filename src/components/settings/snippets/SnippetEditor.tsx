@@ -360,7 +360,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
                   <ChevronDown aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="z-[100]" onCloseAutoFocus={focusBody}>
+              <DropdownMenuContent align="end" onCloseAutoFocus={focusBody}>
                 {VARIABLES.map((variable) => (
                   <DropdownMenuItem key={variable} onSelect={() => insert(() => variableText(variable))}>
                     {t(($) => $.settings.snippets.editor.variables[variable])}
@@ -375,7 +375,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
                   <ChevronDown aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="z-[100]" onCloseAutoFocus={focusBody}>
+              <DropdownMenuContent align="end" onCloseAutoFocus={focusBody}>
                 {PROJECT_FIELD_KINDS.map((kind: ProjectFieldKind) => (
                   <DropdownMenuItem key={kind} onSelect={() => insert((index) => `\${${index}@${kind}}`)}>
                     {t(($) => $.settings.snippets.editor.projectFields[kind])}

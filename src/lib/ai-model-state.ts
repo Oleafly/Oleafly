@@ -1,6 +1,6 @@
 import { i18n } from "@/i18n";
 import { formatNumber } from "@/lib/intl";
-import type { CustomProvider, ModelMetadata, ModelProbe, ModelTrust, StoredModel } from "@/lib/tauri";
+import type { AppConfig, CustomProvider, ModelMetadata, ModelProbe, ModelTrust, StoredModel } from "@/lib/tauri";
 import { getProvider, type AIModel } from "@/lib/ai-providers";
 import type { ModelReasoningMetadata, ReasoningOption } from "@oleafly/ai-core";
 
@@ -99,16 +99,6 @@ export function diffModelLists(
   return { added, removed };
 }
 
-export function describeModelListChange(change: { added: number; removed: number }): string {
-  if (change.added === 0 && change.removed === 0) {
-    return i18n.t(($) => $.core.models.listChange.none);
-  }
-  return i18n.t(($) => $.core.models.listChange.summary, {
-    added: change.added,
-    removed: change.removed,
-  });
-}
-
 export function pickActiveModel(
   models: StoredModel[],
   catalogDefault: string,
@@ -132,6 +122,11 @@ export function reconcileActiveModel(
 
 export function enabledModels(list: StoredModel[]): StoredModel[] {
   return list.filter((m) => m.enabled);
+}
+
+export function modelMatchesQuery(query: string, fields: readonly (string | null | undefined)[]): boolean {
+  const needle = query.trim().toLocaleLowerCase();
+  return needle === "" || fields.filter(Boolean).join(" ").toLocaleLowerCase().includes(needle);
 }
 
 export function addCustomModel(list: StoredModel[], model: AIModel): StoredModel[] {
@@ -329,19 +324,33 @@ export function resetModelListRefreshLedger(): void {
   autoRefreshAttemptedAt.clear();
 }
 
-function plural(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+export type ModelFavorite = NonNullable<AppConfig["ai_model_favorites"]>[number];
+
+export const MODEL_FAVORITE_LIMITS = { count: 256, provider: 128, model: 512 } as const;
+
+export interface ModelFavoriteChange extends ModelFavorite {
+  readonly favorite: boolean;
 }
 
-export function formatRelativeTime(then: number, now: number): string {
-  const elapsed = Math.max(0, now - then);
-  const seconds = Math.floor(elapsed / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return plural(minutes, "minute");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return plural(hours, "hour");
-  const days = Math.floor(hours / 24);
-  if (days < 30) return plural(days, "day");
-  return new Date(then).toLocaleDateString();
+export function modelKey(provider: string, model: string): string {
+  return JSON.stringify([provider, model]);
+}
+
+export function favoriteModelKeys(favorites: readonly ModelFavorite[] | undefined): Set<string> {
+  return new Set((favorites ?? []).map((favorite) => modelKey(favorite.provider, favorite.model)));
+}
+
+export function favoriteChanges(
+  current: readonly ModelFavorite[],
+  wanted: readonly ModelFavorite[],
+): ModelFavoriteChange[] {
+  const kept = favoriteModelKeys(wanted);
+  const stored = favoriteModelKeys(current);
+  if (kept.size === stored.size && [...kept].every((key) => stored.has(key))) return [];
+  return [
+    ...current
+      .filter((favorite) => !kept.has(modelKey(favorite.provider, favorite.model)))
+      .map((favorite) => ({ provider: favorite.provider, model: favorite.model, favorite: false })),
+    ...wanted.map((favorite) => ({ provider: favorite.provider, model: favorite.model, favorite: true })),
+  ];
 }

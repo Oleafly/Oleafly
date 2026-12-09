@@ -160,6 +160,17 @@ export function useMcpAgentTools() {
   return query;
 }
 
+export function mcpAgentToolIdentity(
+  name: string,
+  servers: readonly McpAgentServer[],
+): { server: string; tool: string } | null {
+  for (const server of servers) {
+    const tool = server.tools.find((candidate) => candidate.name === name);
+    if (tool) return { server: server.name, tool: tool.tool_handle };
+  }
+  return null;
+}
+
 export function notifyMcpAgentToolsChanged(): void {
   window.dispatchEvent(new Event(MCP_AGENT_TOOLS_CHANGED_EVENT));
 }
@@ -175,7 +186,7 @@ export function createMcpRuntimeToolsets(
         {
           description: tool.description ?? "",
           inputSchema: tool.input_schema,
-          execute: async (input: unknown) => {
+          execute: async (input: unknown, context?: { toolCallId?: string }) => {
             const projectId = options.projectId();
             const runId = options.runId();
             if (!projectId || !runId || !options.isActive()) {
@@ -211,6 +222,7 @@ export function createMcpRuntimeToolsets(
               tool.tool_handle,
               argumentsRecord,
               runId,
+              context?.toolCallId,
             );
             if (
               !options.isActive() ||

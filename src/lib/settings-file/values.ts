@@ -24,6 +24,7 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; issue: SettingIssu
 
 export interface ValueType<T> {
   parse(raw: unknown): Parsed<T>;
+  same?(left: T, right: T): boolean;
 }
 
 export function ok<T>(value: T): Parsed<T> {

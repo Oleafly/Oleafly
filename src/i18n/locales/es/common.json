@@ -50,7 +50,8 @@
     "status": "Estado",
     "description": "Descripción",
     "optional": "Opcional",
-    "required": "Obligatorio"
+    "required": "Obligatorio",
+    "about": "Información sobre {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -112,5 +113,30 @@
   "remoteImage": {
     "blocked": "Imagen alojada en {{host}}",
     "load": "Cargar la imagen"
+  },
+  "diffStat": {
+    "added": "Líneas añadidas: {{lines}}.",
+    "removed": "Líneas eliminadas: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Ensancha el panel para dividirlo",
+    "needsHeight": "Haz el panel más alto para dividirlo"
+  },
+  "opening": {
+    "notes": "Iniciando Oleafly Notes…",
+    "settings": "Iniciando Ajustes…",
+    "diagramComposer": "Iniciando el editor de diagramas…",
+    "wordCount": "Iniciando Recuento de palabras…",
+    "versioning": "Iniciando Control de versiones…",
+    "hotkeys": "Iniciando Atajos de teclado…",
+    "renameSymbol": "Iniciando Renombrar el símbolo…",
+    "renameFile": "Iniciando Renombrar el archivo…",
+    "addCitation": "Iniciando Añadir cita…",
+    "zotero": "Iniciando Zotero…",
+    "tableImport": "Iniciando la importación de tablas…",
+    "chapterImport": "Iniciando la importación de capítulos…",
+    "styleRule": "Iniciando el editor de reglas de estilo…",
+    "figure": "Iniciando Insertar figura…",
+    "saveSnippet": "Iniciando Guardar como fragmento…"
   }
 }

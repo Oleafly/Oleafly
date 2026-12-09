@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
+import enWorklog from "@/i18n/locales/en/worklog.json" with { type: "json" };
 import { clearExpansionState } from "./expansion-state";
 import { ResearchToolCard } from "./ResearchToolCard";
 
@@ -110,7 +111,7 @@ describe("ResearchToolCard literature rows", () => {
     const card = container.querySelector("[data-research-status]");
     expect(card).toHaveAttribute("data-research-status", "failed");
     expect(header()).toHaveTextContent(enCore.toolActivity.summary.sourcesFailed_other.replace("{{count}}", "2"));
-    expect(header()).toHaveTextContent(enCore.toolActivity.status.failed);
+    expect(header()).toHaveTextContent(enWorklog.bare.literatureSearch.failed);
     fireEvent.click(header());
 
     const reasons = [...document.querySelectorAll("ul li")].map((node) => node.textContent);
@@ -119,13 +120,38 @@ describe("ResearchToolCard literature rows", () => {
 });
 
 describe("ResearchToolCard header", () => {
-  it.each([
-    ["approved", enAi.toolCard.approved],
-    ["rejected", enAi.toolCard.rejected],
-  ] as const)("badges a %s call", (approval, label) => {
-    render(<ResearchToolCard tc={{ name: "edit_file", status: "done", approval }} />);
+  it("carries no approval badge: an approved call reads as done and a rejected one as declined", () => {
+    const { container, rerender } = render(<ResearchToolCard tc={{ name: "edit_file", status: "done", approval: "approved" }} />);
+    expect(screen.queryByText("Approved")).toBeNull();
+    expect(container.firstElementChild).toHaveAttribute("data-research-status", "done");
 
-    expect(screen.getByText(label)).toBeInTheDocument();
+    rerender(<ResearchToolCard tc={{ name: "edit_file", status: "done", approval: "rejected" }} />);
+    expect(screen.queryByText("Rejected")).toBeNull();
+    expect(container.firstElementChild).toHaveAttribute("data-research-status", "declined");
+    expect(header()).toHaveAccessibleName(
+      enAi.chat.timeline.toolFailed.replace("{{label}}", "Declined to use edit file"),
+    );
+    expect(container.querySelector(".lucide-wrench")).toHaveClass("text-destructive");
+  });
+
+  it("shows the agent's own title when it opens and the label says something else", () => {
+    render(
+      <ResearchToolCard
+        tc={{ name: "Read the evidence file", kind: "read", status: "done", input: JSON.stringify({ path: "/p/e.md" }), output: "x" }}
+      />,
+    );
+    expect(header()).toHaveTextContent("Read /p/e.md");
+    fireEvent.click(header());
+    expect(screen.getByText("Read the evidence file")).toBeInTheDocument();
+  });
+
+  it("keeps a word break between the label and the text trailing it", () => {
+    render(
+      <ResearchToolCard
+        tc={{ name: "web_fetch", status: "done", input: JSON.stringify({ url: "https://europepmc.org/" }), output: JSON.stringify({ title: "Europe PMC" }) }}
+      />,
+    );
+    expect(header()).toHaveAccessibleName("Opened europepmc.org Europe PMC");
   });
 
   it("marks an unverified citation summary as a problem", () => {
@@ -160,6 +186,26 @@ describe("ResearchToolCard header", () => {
 });
 
 describe("ResearchToolCard actions", () => {
+  it("opens a web search result through the chat's source action", () => {
+    const openSource = vi.fn();
+    render(
+      <ResearchToolCard
+        actions={{ openSource }}
+        tc={{
+          name: "web_search",
+          status: "done",
+          input: JSON.stringify({ query: "lensing" }),
+          output: JSON.stringify({ results: [{ url: "https://example.org/lensing", title: "Lensing review" }] }),
+        }}
+      />,
+    );
+
+    fireEvent.click(header());
+    fireEvent.click(screen.getByRole("button", { name: "Lensing review" }));
+
+    expect(openSource).toHaveBeenCalledWith({ url: "https://example.org/lensing" });
+  });
+
   it("opens the cited source and the delegated task", () => {
     const openSource = vi.fn();
     const openSession = vi.fn();
@@ -242,5 +288,40 @@ describe("ResearchToolCard actions", () => {
     fireEvent.click(screen.getByRole("button", { name: enAi.toolCard.inspectSource }));
 
     expect(await screen.findByText(enAi.toolCard.previewFailed)).toBeInTheDocument();
+  });
+});
+
+describe("ResearchToolCard output", () => {
+  it("shows the whole output on request and folds it back", () => {
+    const output = JSON.stringify({ content: `${"x".repeat(4_000)}TAIL` });
+    render(<ResearchToolCard tc={{ name: "read_file", status: "done", output }} />);
+
+    fireEvent.click(header());
+    expect(screen.queryByText(/TAIL/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: enAi.toolCard.showAll.replace("{{characters}}", "4,004") }));
+
+    expect(screen.getByText(/TAIL/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+    expect(screen.queryByText(/TAIL/)).toBeNull();
+  });
+
+  it("tells its host before it opens, so the chat can keep the row in place", () => {
+    const onToggle = vi.fn();
+    render(<ResearchToolCard onToggle={onToggle} tc={{ name: "read_file", status: "done", output: "contents" }} />);
+
+    fireEvent.click(header());
+
+    expect(onToggle).toHaveBeenCalledWith(header());
+    expect(header()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("ignores clicks on a row with nothing to show", () => {
+    const onToggle = vi.fn();
+    render(<ResearchToolCard onToggle={onToggle} tc={{ name: "edit_file", status: "done" }} />);
+
+    fireEvent.click(header());
+
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(header()).not.toHaveAttribute("aria-expanded");
   });
 });

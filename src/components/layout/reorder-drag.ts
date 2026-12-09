@@ -5,8 +5,8 @@ export { DRAG_THRESHOLD_PX, swallowNextClick } from "@oleafly/workspace/drag";
 export type ReorderAxis = "x" | "y";
 
 export interface ReorderGesture<T> {
-  readonly axis: ReorderAxis;
-  locate(position: number): T;
+  readonly axis?: ReorderAxis;
+  locate(position: number, point: DragPoint): T;
   show(drop: T | null): void;
   land(drop: T): void;
 }
@@ -16,7 +16,7 @@ export function trackReorderDrag<T>(press: DragPoint, gesture: ReorderGesture<T>
   return trackPointerDrag(press, {
     axis: gesture.axis,
     move(point) {
-      latest = { drop: gesture.locate(gesture.axis === "x" ? point.clientX : point.clientY) };
+      latest = { drop: gesture.locate(gesture.axis === "y" ? point.clientY : point.clientX, point) };
       gesture.show(latest.drop);
     },
     end(dropped) {

@@ -1,0 +1,1108 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "Đang đọc {{path}}",
+      "done": "Đã đọc {{path}}",
+      "failed": "Không thể đọc {{path}}",
+      "declined": "Đã từ chối đọc {{path}}",
+      "stopped": "Đã dừng đọc {{path}}"
+    },
+    "listFiles": {
+      "running": "Đang liệt kê tệp dự án",
+      "done": "Đã liệt kê tệp dự án",
+      "failed": "Không thể liệt kê tệp dự án",
+      "declined": "Đã từ chối liệt kê tệp dự án",
+      "stopped": "Đã dừng liệt kê tệp dự án"
+    },
+    "listFolder": {
+      "running": "Đang liệt kê {{path}}",
+      "done": "Đã liệt kê {{path}}",
+      "failed": "Không thể liệt kê {{path}}",
+      "declined": "Đã từ chối liệt kê {{path}}",
+      "stopped": "Đã dừng liệt kê {{path}}"
+    },
+    "searchProject": {
+      "running": "Đang tìm {{query}}",
+      "done": "Đã tìm {{query}}",
+      "failed": "Không thể tìm {{query}}",
+      "declined": "Đã từ chối tìm {{query}}",
+      "stopped": "Đã dừng tìm {{query}}"
+    },
+    "searchIn": {
+      "running": "Đang tìm {{query}} trong {{folder}}",
+      "done": "Đã tìm {{query}} trong {{folder}}",
+      "failed": "Không thể tìm {{query}}",
+      "declined": "Đã từ chối tìm {{query}}",
+      "stopped": "Đã dừng tìm {{query}} trong {{folder}}"
+    },
+    "projectMap": {
+      "running": "Đang lập bản đồ dự án",
+      "done": "Đã lập bản đồ dự án",
+      "failed": "Không thể lập bản đồ dự án",
+      "declined": "Đã từ chối lập bản đồ dự án",
+      "stopped": "Đã dừng lập bản đồ dự án"
+    },
+    "showLocation": {
+      "running": "Đang hiển thị {{path}}",
+      "done": "Đã hiển thị {{path}}",
+      "failed": "Không thể hiển thị {{path}}",
+      "declined": "Đã từ chối hiển thị {{path}}",
+      "stopped": "Đã dừng hiển thị {{path}}"
+    },
+    "changeFile": {
+      "running": "Đang thay đổi {{path}}",
+      "done": "Đã thay đổi {{path}}",
+      "failed": "Không thể thay đổi {{path}}",
+      "declined": "Đã từ chối thay đổi {{path}}",
+      "stopped": "Đã dừng thay đổi {{path}}"
+    },
+    "createFile": {
+      "running": "Đang tạo {{path}}",
+      "done": "Đã tạo {{path}}",
+      "failed": "Không thể tạo {{path}}",
+      "declined": "Đã từ chối tạo {{path}}",
+      "stopped": "Đã dừng tạo {{path}}"
+    },
+    "renameFile": {
+      "running": "Đang đổi tên {{from}} thành {{to}}",
+      "done": "Đã đổi tên {{from}} thành {{to}}",
+      "failed": "Không thể đổi tên {{from}}",
+      "declined": "Đã từ chối đổi tên {{from}}",
+      "stopped": "Đã dừng đổi tên {{from}} thành {{to}}"
+    },
+    "moveFile": {
+      "running": "Đang di chuyển {{from}} sang {{to}}",
+      "done": "Đã di chuyển {{from}} sang {{to}}",
+      "failed": "Không thể di chuyển {{from}}",
+      "declined": "Đã từ chối di chuyển {{from}}",
+      "stopped": "Đã dừng di chuyển {{from}} sang {{to}}"
+    },
+    "deleteFile": {
+      "running": "Đang xoá {{path}}",
+      "done": "Đã xoá {{path}}",
+      "failed": "Không thể xoá {{path}}",
+      "declined": "Đã từ chối xoá {{path}}",
+      "stopped": "Đã dừng xoá {{path}}"
+    },
+    "setMainDoc": {
+      "running": "Đang đặt {{path}} làm tài liệu chính",
+      "done": "Đã đặt {{path}} làm tài liệu chính",
+      "failed": "Không thể đặt tài liệu chính",
+      "declined": "Đã từ chối đặt tài liệu chính",
+      "stopped": "Đã dừng đặt tài liệu chính"
+    },
+    "compile": {
+      "running": "Đang biên dịch {{document}}",
+      "done": "Đã biên dịch {{document}}",
+      "failed": "Không thể biên dịch {{document}}",
+      "declined": "Đã từ chối biên dịch {{document}}",
+      "stopped": "Đã dừng biên dịch {{document}}",
+      "skipped": "Đã bỏ qua biên dịch {{document}}"
+    },
+    "getLog": {
+      "running": "Đang đọc nhật ký biên dịch",
+      "done": "Đã đọc nhật ký biên dịch",
+      "failed": "Không thể đọc nhật ký biên dịch",
+      "declined": "Đã từ chối đọc nhật ký biên dịch",
+      "stopped": "Đã dừng đọc nhật ký biên dịch"
+    },
+    "getPdfText": {
+      "running": "Đang đọc văn bản PDF",
+      "done": "Đã đọc văn bản PDF",
+      "failed": "Không thể đọc văn bản PDF",
+      "declined": "Đã từ chối đọc văn bản PDF",
+      "stopped": "Đã dừng đọc văn bản PDF"
+    },
+    "verifyPdfPages": {
+      "running": "Đang kiểm tra trang PDF {{pages}}",
+      "done": "Đã kiểm tra trang PDF {{pages}}",
+      "failed": "Không thể kiểm tra trang PDF",
+      "declined": "Đã từ chối kiểm tra trang PDF",
+      "stopped": "Đã dừng kiểm tra trang PDF {{pages}}"
+    },
+    "toggleTheme": {
+      "running": "Đang chuyển chủ đề",
+      "done": "Đã chuyển chủ đề",
+      "failed": "Không thể chuyển chủ đề",
+      "declined": "Đã từ chối chuyển chủ đề",
+      "stopped": "Đã dừng chuyển chủ đề"
+    },
+    "updateTodos": {
+      "running": "Đang cập nhật danh sách công việc",
+      "done": "Đã cập nhật danh sách công việc",
+      "failed": "Không thể cập nhật danh sách công việc",
+      "declined": "Đã từ chối cập nhật danh sách công việc",
+      "stopped": "Đã dừng cập nhật danh sách công việc"
+    },
+    "getTodos": {
+      "running": "Đang đọc danh sách công việc",
+      "done": "Đã đọc danh sách công việc",
+      "failed": "Không thể đọc danh sách công việc",
+      "declined": "Đã từ chối đọc danh sách công việc",
+      "stopped": "Đã dừng đọc danh sách công việc"
+    },
+    "rememberNote": {
+      "running": "Đang lưu vào bộ nhớ dự án",
+      "done": "Đã lưu vào bộ nhớ dự án",
+      "failed": "Không thể lưu vào bộ nhớ dự án",
+      "declined": "Đã từ chối lưu vào bộ nhớ dự án",
+      "stopped": "Đã dừng lưu vào bộ nhớ dự án"
+    },
+    "forgetNote": {
+      "running": "Đang gỡ một mục khỏi bộ nhớ dự án",
+      "done": "Đã gỡ một mục khỏi bộ nhớ dự án",
+      "failed": "Không thể gỡ một mục khỏi bộ nhớ dự án",
+      "declined": "Đã từ chối gỡ một mục khỏi bộ nhớ dự án",
+      "stopped": "Đã dừng gỡ một mục khỏi bộ nhớ dự án"
+    },
+    "listNotes": {
+      "running": "Đang đọc bộ nhớ dự án",
+      "done": "Đã đọc bộ nhớ dự án",
+      "failed": "Không thể đọc bộ nhớ dự án",
+      "declined": "Đã từ chối đọc bộ nhớ dự án",
+      "stopped": "Đã dừng đọc bộ nhớ dự án"
+    },
+    "command": {
+      "running": "Đang chạy {{program}}",
+      "done": "Đã chạy {{program}}",
+      "failed": "{{program}} thất bại",
+      "declined": "Đã từ chối chạy {{program}}",
+      "stopped": "Đã dừng chạy {{program}}"
+    },
+    "startAgent": {
+      "running": "Đang khởi động {{agent}}",
+      "done": "Đã khởi động {{agent}}",
+      "failed": "Không thể khởi động {{agent}}",
+      "declined": "Đã từ chối khởi động {{agent}}",
+      "stopped": "Đã dừng khởi động {{agent}}"
+    },
+    "sendMessage": {
+      "running": "Đang nhắn cho {{agent}}",
+      "done": "Đã nhắn cho {{agent}}",
+      "failed": "Không thể nhắn cho {{agent}}",
+      "declined": "Đã từ chối nhắn cho {{agent}}",
+      "stopped": "Đã dừng nhắn cho {{agent}}"
+    },
+    "followupTask": {
+      "running": "Đang gửi yêu cầu tiếp theo cho {{agent}}",
+      "done": "Đã gửi yêu cầu tiếp theo cho {{agent}}",
+      "failed": "Không thể gửi yêu cầu tiếp theo cho {{agent}}",
+      "declined": "Đã từ chối gửi yêu cầu tiếp theo cho {{agent}}",
+      "stopped": "Đã dừng gửi yêu cầu tiếp theo cho {{agent}}"
+    },
+    "waitAgent": {
+      "running": "Đang chờ {{agent}}",
+      "done": "Đã chờ {{agent}}",
+      "failed": "Không thể chờ {{agent}}",
+      "declined": "Đã từ chối chờ {{agent}}",
+      "stopped": "Đã ngừng chờ {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "Đang dừng {{agent}}",
+      "done": "Đã dừng {{agent}}",
+      "failed": "Không thể dừng {{agent}}",
+      "declined": "Đã từ chối dừng {{agent}}",
+      "stopped": "Chưa dừng xong {{agent}}"
+    },
+    "listAgents": {
+      "running": "Đang liệt kê agent",
+      "done": "Đã liệt kê agent",
+      "failed": "Không thể liệt kê agent",
+      "declined": "Đã từ chối liệt kê agent",
+      "stopped": "Đã dừng liệt kê agent"
+    },
+    "closeAgent": {
+      "running": "Đang đóng {{agent}}",
+      "done": "Đã đóng {{agent}}",
+      "failed": "Không thể đóng {{agent}}",
+      "declined": "Đã từ chối đóng {{agent}}",
+      "stopped": "Đã dừng đóng {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "Đang khởi động các agent",
+      "done": "Đã khởi động các agent",
+      "failed": "Không thể khởi động các agent",
+      "declined": "Đã từ chối khởi động các agent",
+      "stopped": "Đã dừng khởi động các agent"
+    },
+    "previewFigure": {
+      "running": "Đang xem trước một hình",
+      "done": "Đã xem trước một hình",
+      "failed": "Không thể xem trước hình",
+      "declined": "Đã từ chối xem trước hình",
+      "stopped": "Đã dừng xem trước hình"
+    },
+    "insertFigure": {
+      "running": "Đang chèn hình vào {{path}}",
+      "done": "Đã chèn hình vào {{path}}",
+      "failed": "Không thể chèn hình",
+      "declined": "Đã từ chối chèn hình",
+      "stopped": "Đã dừng chèn hình"
+    },
+    "loadImage": {
+      "running": "Đang xem {{path}}",
+      "done": "Đã xem {{path}}",
+      "failed": "Không thể xem {{path}}",
+      "declined": "Đã từ chối xem {{path}}",
+      "stopped": "Đã dừng xem {{path}}"
+    },
+    "literatureSearch": {
+      "running": "Đang tìm bài báo về {{query}}",
+      "done": "Đã tìm bài báo về {{query}}",
+      "failed": "Không thể tìm bài báo về {{query}}",
+      "declined": "Đã từ chối tìm bài báo về {{query}}",
+      "stopped": "Đã dừng tìm bài báo về {{query}}"
+    },
+    "alphaxivSearch": {
+      "running": "Đang tìm {{query}} trên alphaXiv",
+      "done": "Đã tìm {{query}} trên alphaXiv",
+      "failed": "Không thể tìm {{query}} trên alphaXiv",
+      "declined": "Đã từ chối tìm {{query}} trên alphaXiv",
+      "stopped": "Đã dừng tìm {{query}} trên alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Đang kiểm tra trích dẫn {{citation}}",
+      "done": "Đã kiểm tra trích dẫn {{citation}}",
+      "failed": "Không thể kiểm tra trích dẫn",
+      "declined": "Đã từ chối kiểm tra trích dẫn",
+      "stopped": "Đã dừng kiểm tra trích dẫn"
+    },
+    "projectLibrarySearch": {
+      "running": "Đang tìm {{query}} trong các nguồn",
+      "done": "Đã tìm {{query}} trong các nguồn",
+      "failed": "Không thể tìm {{query}} trong các nguồn",
+      "declined": "Đã từ chối tìm {{query}} trong các nguồn",
+      "stopped": "Đã dừng tìm {{query}} trong các nguồn"
+    },
+    "researchTaskCreate": {
+      "running": "Đang tạo tác vụ {{title}}",
+      "done": "Đã tạo tác vụ {{title}}",
+      "failed": "Không thể tạo tác vụ {{title}}",
+      "declined": "Đã từ chối tạo tác vụ {{title}}",
+      "stopped": "Đã dừng tạo tác vụ {{title}}"
+    },
+    "researchTaskStatus": {
+      "running": "Đang kiểm tra tác vụ {{title}}",
+      "done": "Đã kiểm tra tác vụ {{title}}",
+      "failed": "Không thể kiểm tra tác vụ",
+      "declined": "Đã từ chối kiểm tra tác vụ",
+      "stopped": "Đã dừng kiểm tra tác vụ {{title}}"
+    },
+    "listOverleafProjects": {
+      "running": "Đang liệt kê các dự án trực tuyến của bạn",
+      "done": "Đã liệt kê các dự án trực tuyến của bạn",
+      "failed": "Không thể liệt kê các dự án trực tuyến của bạn",
+      "declined": "Đã từ chối liệt kê các dự án trực tuyến của bạn",
+      "stopped": "Đã dừng liệt kê các dự án trực tuyến của bạn"
+    },
+    "importOverleafProjects": {
+      "running": "Đang nhập dự án",
+      "done": "Đã nhập dự án",
+      "failed": "Không thể nhập dự án",
+      "declined": "Đã từ chối nhập dự án",
+      "stopped": "Đã dừng nhập dự án"
+    },
+    "openOverleafLive": {
+      "running": "Đang mở {{project}} để chỉnh sửa trực tiếp",
+      "done": "Đã mở {{project}} để chỉnh sửa trực tiếp",
+      "failed": "Không thể mở {{project}}",
+      "declined": "Đã từ chối mở {{project}}",
+      "stopped": "Đã dừng mở {{project}} để chỉnh sửa trực tiếp"
+    },
+    "desktopApps": {
+      "running": "Đang dùng {{app}}",
+      "done": "Đã dùng {{app}}",
+      "failed": "Không thể dùng {{app}}",
+      "declined": "Đã từ chối dùng {{app}}",
+      "stopped": "Đã ngừng dùng {{app}}"
+    },
+    "loadSkill": {
+      "running": "Đang nạp kỹ năng {{skill}}",
+      "done": "Đã nạp kỹ năng {{skill}}",
+      "failed": "Không thể nạp kỹ năng {{skill}}",
+      "declined": "Đã từ chối nạp kỹ năng {{skill}}",
+      "stopped": "Đã dừng nạp kỹ năng {{skill}}"
+    },
+    "listResearchRoots": {
+      "running": "Đang liệt kê thư mục đã liên kết",
+      "done": "Đã liệt kê thư mục đã liên kết",
+      "failed": "Không thể liệt kê thư mục đã liên kết",
+      "declined": "Đã từ chối liệt kê thư mục đã liên kết",
+      "stopped": "Đã dừng liệt kê thư mục đã liên kết"
+    },
+    "generic": {
+      "running": "Đang dùng {{tool}}",
+      "done": "Đã dùng {{tool}}",
+      "failed": "Không thể dùng {{tool}}",
+      "declined": "Đã từ chối dùng {{tool}}",
+      "stopped": "Đã ngừng dùng {{tool}}"
+    },
+    "readNote": {
+      "running": "Đang đọc ghi chú này",
+      "done": "Đã đọc ghi chú này",
+      "failed": "Không thể đọc ghi chú này",
+      "declined": "Đã từ chối đọc ghi chú này",
+      "stopped": "Đã dừng đọc ghi chú này"
+    },
+    "proposeNoteEdits": {
+      "running": "Đang đề xuất chỉnh sửa",
+      "done": "Đã đề xuất chỉnh sửa",
+      "failed": "Không thể đề xuất chỉnh sửa",
+      "declined": "Đã từ chối đề xuất chỉnh sửa",
+      "stopped": "Đã dừng đề xuất chỉnh sửa"
+    },
+    "searchNotes": {
+      "running": "Đang tìm {{query}} trong ghi chú",
+      "done": "Đã tìm {{query}} trong ghi chú",
+      "failed": "Không thể tìm {{query}} trong ghi chú",
+      "declined": "Đã từ chối tìm {{query}} trong ghi chú",
+      "stopped": "Đã dừng tìm {{query}} trong ghi chú"
+    },
+    "listKnowledgeNotes": {
+      "running": "Đang liệt kê ghi chú có thẻ {{tag}}",
+      "done": "Đã liệt kê ghi chú có thẻ {{tag}}",
+      "failed": "Không thể liệt kê ghi chú",
+      "declined": "Đã từ chối liệt kê ghi chú",
+      "stopped": "Đã dừng liệt kê ghi chú có thẻ {{tag}}"
+    },
+    "readNoteById": {
+      "running": "Đang đọc ghi chú {{title}}",
+      "done": "Đã đọc ghi chú {{title}}",
+      "failed": "Không thể đọc ghi chú",
+      "declined": "Đã từ chối đọc ghi chú",
+      "stopped": "Đã dừng đọc ghi chú {{title}}"
+    },
+    "createNote": {
+      "running": "Đang tạo ghi chú {{title}}",
+      "done": "Đã tạo ghi chú {{title}}",
+      "failed": "Không thể tạo ghi chú {{title}}",
+      "declined": "Đã từ chối tạo ghi chú {{title}}",
+      "stopped": "Đã dừng tạo ghi chú {{title}}"
+    },
+    "relatedProjectFiles": {
+      "running": "Đang liệt kê tệp của dự án liên kết",
+      "done": "Đã liệt kê tệp của dự án liên kết",
+      "failed": "Không thể liệt kê tệp của dự án liên kết",
+      "declined": "Đã từ chối liệt kê tệp của dự án liên kết",
+      "stopped": "Đã dừng liệt kê tệp của dự án liên kết"
+    },
+    "searchRelatedProject": {
+      "running": "Đang tìm {{query}} trong dự án liên kết",
+      "done": "Đã tìm {{query}} trong dự án liên kết",
+      "failed": "Không thể tìm trong dự án liên kết",
+      "declined": "Đã từ chối tìm trong dự án liên kết",
+      "stopped": "Đã dừng tìm {{query}} trong dự án liên kết"
+    },
+    "webSearch": {
+      "running": "Đang tìm {{query}} trên web",
+      "done": "Đã tìm {{query}} trên web",
+      "failed": "Không thể tìm {{query}} trên web",
+      "declined": "Đã từ chối tìm {{query}} trên web",
+      "stopped": "Đã dừng tìm {{query}} trên web"
+    },
+    "webFetch": {
+      "running": "Đang mở {{address}}",
+      "done": "Đã mở {{address}}",
+      "failed": "Không thể mở {{address}}",
+      "declined": "Đã từ chối mở {{address}}",
+      "stopped": "Đã dừng mở {{address}}"
+    },
+    "researchContext": {
+      "running": "Đang đọc ngữ cảnh nghiên cứu",
+      "done": "Đã đọc ngữ cảnh nghiên cứu",
+      "failed": "Không thể đọc ngữ cảnh nghiên cứu",
+      "declined": "Đã từ chối đọc ngữ cảnh nghiên cứu",
+      "stopped": "Đã dừng đọc ngữ cảnh nghiên cứu"
+    },
+    "listLinkedFiles": {
+      "running": "Đang liệt kê tệp liên kết",
+      "done": "Đã liệt kê tệp liên kết",
+      "failed": "Không thể liệt kê tệp liên kết",
+      "declined": "Đã từ chối liệt kê tệp liên kết",
+      "stopped": "Đã dừng liệt kê tệp liên kết"
+    },
+    "arxivLookup": {
+      "running": "Đang tra cứu {{id}} trên arXiv",
+      "done": "Đã tra cứu {{id}} trên arXiv",
+      "failed": "Không thể tra cứu {{id}}",
+      "declined": "Đã từ chối tra cứu {{id}}",
+      "stopped": "Đã dừng tra cứu {{id}} trên arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Đang lấy BibTeX cho {{doi}}",
+      "done": "Đã lấy BibTeX cho {{doi}}",
+      "failed": "Không thể lấy BibTeX cho {{doi}}",
+      "declined": "Đã từ chối lấy BibTeX cho {{doi}}",
+      "stopped": "Đã dừng lấy BibTeX cho {{doi}}"
+    },
+    "fetchArxiv": {
+      "running": "Đang lấy bài báo arXiv {{id}}",
+      "done": "Đã lấy bài báo arXiv {{id}}",
+      "failed": "Không thể lấy bài báo arXiv {{id}}",
+      "declined": "Đã từ chối lấy bài báo arXiv {{id}}",
+      "stopped": "Đã dừng lấy bài báo arXiv {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "Đang tìm {{query}} trên Crossref",
+      "done": "Đã tìm {{query}} trên Crossref",
+      "failed": "Không thể tìm trên Crossref",
+      "declined": "Đã từ chối tìm trên Crossref",
+      "stopped": "Đã dừng tìm {{query}} trên Crossref"
+    },
+    "listSkills": {
+      "running": "Đang liệt kê kỹ năng",
+      "done": "Đã liệt kê kỹ năng",
+      "failed": "Không thể liệt kê kỹ năng",
+      "declined": "Đã từ chối liệt kê kỹ năng",
+      "stopped": "Đã dừng liệt kê kỹ năng"
+    },
+    "startRun": {
+      "running": "Đang bắt đầu lượt chạy {{name}}",
+      "done": "Đã bắt đầu lượt chạy {{name}}",
+      "failed": "Không thể bắt đầu lượt chạy {{name}}",
+      "declined": "Đã từ chối bắt đầu lượt chạy {{name}}",
+      "stopped": "Đã dừng việc bắt đầu lượt chạy {{name}}"
+    },
+    "waitRuns": {
+      "running": "Đang chờ các lượt chạy",
+      "done": "Đã chờ các lượt chạy",
+      "failed": "Không thể chờ các lượt chạy",
+      "declined": "Đã từ chối chờ các lượt chạy",
+      "stopped": "Đã ngừng chờ các lượt chạy"
+    },
+    "runStatus": {
+      "running": "Đang kiểm tra lượt chạy {{id}}",
+      "done": "Đã kiểm tra lượt chạy {{id}}",
+      "failed": "Không thể kiểm tra lượt chạy {{id}}",
+      "declined": "Đã từ chối kiểm tra lượt chạy {{id}}",
+      "stopped": "Đã dừng kiểm tra lượt chạy {{id}}"
+    },
+    "readRunLog": {
+      "running": "Đang đọc nhật ký lượt chạy {{id}}",
+      "done": "Đã đọc nhật ký lượt chạy {{id}}",
+      "failed": "Không thể đọc nhật ký lượt chạy {{id}}",
+      "declined": "Đã từ chối đọc nhật ký lượt chạy {{id}}",
+      "stopped": "Đã dừng đọc nhật ký lượt chạy {{id}}"
+    },
+    "cancelRun": {
+      "running": "Đang dừng lượt chạy {{id}}",
+      "done": "Đã dừng lượt chạy {{id}}",
+      "failed": "Không thể dừng lượt chạy {{id}}",
+      "declined": "Đã từ chối dừng lượt chạy {{id}}",
+      "stopped": "Chưa dừng xong lượt chạy {{id}}"
+    },
+    "ledgerAppend": {
+      "running": "Đang thêm vào sổ kết quả",
+      "done": "Đã thêm vào sổ kết quả",
+      "failed": "Không thể thêm vào sổ kết quả",
+      "declined": "Đã từ chối thêm vào sổ kết quả",
+      "stopped": "Đã dừng thêm vào sổ kết quả"
+    },
+    "resultsTable": {
+      "running": "Đang tạo một bảng kết quả",
+      "done": "Đã tạo một bảng kết quả",
+      "failed": "Không thể tạo bảng kết quả",
+      "declined": "Đã từ chối tạo bảng kết quả",
+      "stopped": "Đã dừng tạo bảng kết quả"
+    },
+    "readPaper": {
+      "running": "Đang đọc bài báo {{paper}}",
+      "done": "Đã đọc bài báo {{paper}}",
+      "failed": "Không thể đọc bài báo",
+      "declined": "Đã từ chối đọc bài báo",
+      "stopped": "Đã dừng đọc bài báo"
+    },
+    "desktopStart": {
+      "running": "Đang bắt đầu điều khiển máy tính",
+      "done": "Đã bắt đầu điều khiển máy tính",
+      "failed": "Không thể bắt đầu điều khiển máy tính",
+      "declined": "Đã từ chối bắt đầu điều khiển máy tính",
+      "stopped": "Đã dừng việc bắt đầu điều khiển máy tính"
+    },
+    "desktopEnd": {
+      "running": "Đang kết thúc điều khiển máy tính",
+      "done": "Đã kết thúc điều khiển máy tính",
+      "failed": "Không thể kết thúc điều khiển máy tính",
+      "declined": "Đã từ chối kết thúc điều khiển máy tính",
+      "stopped": "Đã dừng việc kết thúc điều khiển máy tính"
+    },
+    "desktopListApps": {
+      "running": "Đang liệt kê ứng dụng",
+      "done": "Đã liệt kê ứng dụng",
+      "failed": "Không thể liệt kê ứng dụng",
+      "declined": "Đã từ chối liệt kê ứng dụng",
+      "stopped": "Đã dừng liệt kê ứng dụng"
+    },
+    "desktopListWindows": {
+      "running": "Đang liệt kê cửa sổ",
+      "done": "Đã liệt kê cửa sổ",
+      "failed": "Không thể liệt kê cửa sổ",
+      "declined": "Đã từ chối liệt kê cửa sổ",
+      "stopped": "Đã dừng liệt kê cửa sổ"
+    },
+    "browserReadPage": {
+      "running": "Đang đọc trang trong trình duyệt",
+      "done": "Đã đọc trang trong trình duyệt",
+      "failed": "Không thể đọc trang trong trình duyệt",
+      "declined": "Đã từ chối đọc trang trong trình duyệt",
+      "stopped": "Đã dừng đọc trang trong trình duyệt"
+    },
+    "browserPrepare": {
+      "running": "Đang chuẩn bị trình duyệt",
+      "done": "Đã chuẩn bị trình duyệt",
+      "failed": "Không thể chuẩn bị trình duyệt",
+      "declined": "Đã từ chối chuẩn bị trình duyệt",
+      "stopped": "Đã dừng chuẩn bị trình duyệt"
+    },
+    "desktopReadWindow": {
+      "running": "Đang đọc cửa sổ {{app}}",
+      "done": "Đã đọc cửa sổ {{app}}",
+      "failed": "Không thể đọc cửa sổ {{app}}",
+      "declined": "Đã từ chối đọc cửa sổ {{app}}",
+      "stopped": "Đã dừng đọc cửa sổ {{app}}"
+    },
+    "desktopOpenApp": {
+      "running": "Đang mở {{app}}",
+      "done": "Đã mở {{app}}",
+      "failed": "Không thể mở {{app}}",
+      "declined": "Đã từ chối mở {{app}}",
+      "stopped": "Đã dừng mở {{app}}"
+    },
+    "desktopClick": {
+      "running": "Đang nhấp trong {{app}}",
+      "done": "Đã nhấp trong {{app}}",
+      "failed": "Không thể nhấp trong {{app}}",
+      "declined": "Đã từ chối nhấp trong {{app}}",
+      "stopped": "Đã dừng nhấp trong {{app}}"
+    },
+    "desktopType": {
+      "running": "Đang gõ trong {{app}}",
+      "done": "Đã gõ trong {{app}}",
+      "failed": "Không thể gõ trong {{app}}",
+      "declined": "Đã từ chối gõ trong {{app}}",
+      "stopped": "Đã dừng gõ trong {{app}}"
+    },
+    "desktopKeys": {
+      "running": "Đang nhấn phím trong {{app}}",
+      "done": "Đã nhấn phím trong {{app}}",
+      "failed": "Không thể nhấn phím trong {{app}}",
+      "declined": "Đã từ chối nhấn phím trong {{app}}",
+      "stopped": "Đã dừng nhấn phím trong {{app}}"
+    },
+    "desktopScroll": {
+      "running": "Đang cuộn trong {{app}}",
+      "done": "Đã cuộn trong {{app}}",
+      "failed": "Không thể cuộn trong {{app}}",
+      "declined": "Đã từ chối cuộn trong {{app}}",
+      "stopped": "Đã dừng cuộn trong {{app}}"
+    },
+    "desktopSetValue": {
+      "running": "Đang đặt giá trị trong {{app}}",
+      "done": "Đã đặt giá trị trong {{app}}",
+      "failed": "Không thể đặt giá trị trong {{app}}",
+      "declined": "Đã từ chối đặt giá trị trong {{app}}",
+      "stopped": "Đã dừng đặt giá trị trong {{app}}"
+    },
+    "desktopSteps": {
+      "running": "Đang chạy các bước trong {{app}}",
+      "done": "Đã chạy các bước trong {{app}}",
+      "failed": "Không thể chạy các bước trong {{app}}",
+      "declined": "Đã từ chối chạy các bước trong {{app}}",
+      "stopped": "Đã dừng chạy các bước trong {{app}}"
+    },
+    "desktopScript": {
+      "running": "Đang chạy script trong {{app}}",
+      "done": "Đã chạy script trong {{app}}",
+      "failed": "Không thể chạy script trong {{app}}",
+      "declined": "Đã từ chối chạy script trong {{app}}",
+      "stopped": "Đã dừng chạy script trong {{app}}"
+    },
+    "browserClick": {
+      "running": "Đang nhấp trên {{site}}",
+      "done": "Đã nhấp trên {{site}}",
+      "failed": "Không thể nhấp trên {{site}}",
+      "declined": "Đã từ chối nhấp trên {{site}}",
+      "stopped": "Đã dừng nhấp trên {{site}}"
+    },
+    "browserType": {
+      "running": "Đang gõ trên {{site}}",
+      "done": "Đã gõ trên {{site}}",
+      "failed": "Không thể gõ trên {{site}}",
+      "declined": "Đã từ chối gõ trên {{site}}",
+      "stopped": "Đã dừng gõ trên {{site}}"
+    },
+    "browserSelect": {
+      "running": "Đang chọn một tuỳ chọn trên {{site}}",
+      "done": "Đã chọn một tuỳ chọn trên {{site}}",
+      "failed": "Không thể chọn một tuỳ chọn trên {{site}}",
+      "declined": "Đã từ chối chọn một tuỳ chọn trên {{site}}",
+      "stopped": "Đã dừng chọn một tuỳ chọn trên {{site}}"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "Đang đọc một tệp",
+      "done": "Đã đọc một tệp",
+      "failed": "Không thể đọc một tệp",
+      "declined": "Đã từ chối đọc một tệp",
+      "stopped": "Đã dừng đọc một tệp"
+    },
+    "listFolder": {
+      "running": "Đang liệt kê một thư mục",
+      "done": "Đã liệt kê một thư mục",
+      "failed": "Không thể liệt kê một thư mục",
+      "declined": "Đã từ chối liệt kê một thư mục",
+      "stopped": "Đã dừng liệt kê một thư mục"
+    },
+    "searchProject": {
+      "running": "Đang tìm trong dự án",
+      "done": "Đã tìm trong dự án",
+      "failed": "Không thể tìm trong dự án",
+      "declined": "Đã từ chối tìm trong dự án",
+      "stopped": "Đã dừng tìm trong dự án"
+    },
+    "showLocation": {
+      "running": "Đang hiển thị một vị trí",
+      "done": "Đã hiển thị một vị trí",
+      "failed": "Không thể hiển thị một vị trí",
+      "declined": "Đã từ chối hiển thị một vị trí",
+      "stopped": "Đã dừng hiển thị một vị trí"
+    },
+    "changeFile": {
+      "running": "Đang thay đổi một tệp",
+      "done": "Đã thay đổi một tệp",
+      "failed": "Không thể thay đổi một tệp",
+      "declined": "Đã từ chối thay đổi một tệp",
+      "stopped": "Đã dừng thay đổi một tệp"
+    },
+    "createFile": {
+      "running": "Đang tạo một tệp",
+      "done": "Đã tạo một tệp",
+      "failed": "Không thể tạo một tệp",
+      "declined": "Đã từ chối tạo một tệp",
+      "stopped": "Đã dừng tạo một tệp"
+    },
+    "renameFile": {
+      "running": "Đang đổi tên một tệp",
+      "done": "Đã đổi tên một tệp",
+      "failed": "Không thể đổi tên một tệp",
+      "declined": "Đã từ chối đổi tên một tệp",
+      "stopped": "Đã dừng đổi tên một tệp"
+    },
+    "moveFile": {
+      "running": "Đang di chuyển một tệp",
+      "done": "Đã di chuyển một tệp",
+      "failed": "Không thể di chuyển một tệp",
+      "declined": "Đã từ chối di chuyển một tệp",
+      "stopped": "Đã dừng di chuyển một tệp"
+    },
+    "deleteFile": {
+      "running": "Đang xoá một tệp",
+      "done": "Đã xoá một tệp",
+      "failed": "Không thể xoá một tệp",
+      "declined": "Đã từ chối xoá một tệp",
+      "stopped": "Đã dừng xoá một tệp"
+    },
+    "setMainDoc": {
+      "running": "Đang đặt tài liệu chính",
+      "done": "Đã đặt tài liệu chính",
+      "failed": "Không thể đặt tài liệu chính",
+      "declined": "Đã từ chối đặt tài liệu chính",
+      "stopped": "Đã dừng đặt tài liệu chính"
+    },
+    "compile": {
+      "running": "Đang biên dịch tài liệu",
+      "done": "Đã biên dịch tài liệu",
+      "failed": "Không thể biên dịch tài liệu",
+      "declined": "Đã từ chối biên dịch tài liệu",
+      "stopped": "Đã dừng biên dịch tài liệu",
+      "skipped": "Đã bỏ qua biên dịch tài liệu"
+    },
+    "verifyPdfPages": {
+      "running": "Đang kiểm tra trang PDF",
+      "done": "Đã kiểm tra trang PDF",
+      "failed": "Không thể kiểm tra trang PDF",
+      "declined": "Đã từ chối kiểm tra trang PDF",
+      "stopped": "Đã dừng kiểm tra trang PDF"
+    },
+    "command": {
+      "running": "Đang chạy một lệnh",
+      "done": "Đã chạy một lệnh",
+      "failed": "Một lệnh đã thất bại",
+      "declined": "Đã từ chối chạy một lệnh",
+      "stopped": "Đã dừng chạy một lệnh"
+    },
+    "startAgent": {
+      "running": "Đang khởi động một agent",
+      "done": "Đã khởi động một agent",
+      "failed": "Không thể khởi động một agent",
+      "declined": "Đã từ chối khởi động một agent",
+      "stopped": "Đã dừng khởi động một agent"
+    },
+    "sendMessage": {
+      "running": "Đang nhắn cho một agent",
+      "done": "Đã nhắn cho một agent",
+      "failed": "Không thể nhắn cho một agent",
+      "declined": "Đã từ chối nhắn cho một agent",
+      "stopped": "Đã dừng nhắn cho một agent"
+    },
+    "followupTask": {
+      "running": "Đang gửi yêu cầu tiếp theo cho một agent",
+      "done": "Đã gửi yêu cầu tiếp theo cho một agent",
+      "failed": "Không thể gửi yêu cầu tiếp theo cho một agent",
+      "declined": "Đã từ chối gửi yêu cầu tiếp theo cho một agent",
+      "stopped": "Đã dừng gửi yêu cầu tiếp theo cho một agent"
+    },
+    "waitAgent": {
+      "running": "Đang chờ một agent",
+      "done": "Đã chờ một agent",
+      "failed": "Không thể chờ một agent",
+      "declined": "Đã từ chối chờ một agent",
+      "stopped": "Đã ngừng chờ một agent"
+    },
+    "interruptAgent": {
+      "running": "Đang dừng một agent",
+      "done": "Đã dừng một agent",
+      "failed": "Không thể dừng một agent",
+      "declined": "Đã từ chối dừng một agent",
+      "stopped": "Chưa dừng xong một agent"
+    },
+    "closeAgent": {
+      "running": "Đang đóng một agent",
+      "done": "Đã đóng một agent",
+      "failed": "Không thể đóng một agent",
+      "declined": "Đã từ chối đóng một agent",
+      "stopped": "Đã dừng đóng một agent"
+    },
+    "insertFigure": {
+      "running": "Đang chèn một hình",
+      "done": "Đã chèn một hình",
+      "failed": "Không thể chèn hình",
+      "declined": "Đã từ chối chèn hình",
+      "stopped": "Đã dừng chèn hình"
+    },
+    "loadImage": {
+      "running": "Đang xem một hình ảnh",
+      "done": "Đã xem một hình ảnh",
+      "failed": "Không thể xem một hình ảnh",
+      "declined": "Đã từ chối xem một hình ảnh",
+      "stopped": "Đã dừng xem một hình ảnh"
+    },
+    "literatureSearch": {
+      "running": "Đang tìm bài báo",
+      "done": "Đã tìm bài báo",
+      "failed": "Không thể tìm bài báo",
+      "declined": "Đã từ chối tìm bài báo",
+      "stopped": "Đã dừng tìm bài báo"
+    },
+    "alphaxivSearch": {
+      "running": "Đang tìm trên alphaXiv",
+      "done": "Đã tìm trên alphaXiv",
+      "failed": "Không thể tìm trên alphaXiv",
+      "declined": "Đã từ chối tìm trên alphaXiv",
+      "stopped": "Đã dừng tìm trên alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "Đang kiểm tra một trích dẫn",
+      "done": "Đã kiểm tra một trích dẫn",
+      "failed": "Không thể kiểm tra trích dẫn",
+      "declined": "Đã từ chối kiểm tra trích dẫn",
+      "stopped": "Đã dừng kiểm tra trích dẫn"
+    },
+    "projectLibrarySearch": {
+      "running": "Đang tìm trong các nguồn",
+      "done": "Đã tìm trong các nguồn",
+      "failed": "Không thể tìm trong các nguồn",
+      "declined": "Đã từ chối tìm trong các nguồn",
+      "stopped": "Đã dừng tìm trong các nguồn"
+    },
+    "researchTaskCreate": {
+      "running": "Đang tạo một tác vụ",
+      "done": "Đã tạo một tác vụ",
+      "failed": "Không thể tạo một tác vụ",
+      "declined": "Đã từ chối tạo một tác vụ",
+      "stopped": "Đã dừng tạo một tác vụ"
+    },
+    "researchTaskStatus": {
+      "running": "Đang kiểm tra một tác vụ",
+      "done": "Đã kiểm tra một tác vụ",
+      "failed": "Không thể kiểm tra tác vụ",
+      "declined": "Đã từ chối kiểm tra tác vụ",
+      "stopped": "Đã dừng kiểm tra một tác vụ"
+    },
+    "openOverleafLive": {
+      "running": "Đang mở một dự án để chỉnh sửa trực tiếp",
+      "done": "Đã mở một dự án để chỉnh sửa trực tiếp",
+      "failed": "Không thể mở dự án",
+      "declined": "Đã từ chối mở dự án",
+      "stopped": "Đã dừng mở một dự án để chỉnh sửa trực tiếp"
+    },
+    "desktopApps": {
+      "running": "Đang dùng ứng dụng máy tính",
+      "done": "Đã dùng ứng dụng máy tính",
+      "failed": "Không thể dùng ứng dụng máy tính",
+      "declined": "Đã từ chối dùng ứng dụng máy tính",
+      "stopped": "Đã ngừng dùng ứng dụng máy tính"
+    },
+    "loadSkill": {
+      "running": "Đang nạp một kỹ năng",
+      "done": "Đã nạp một kỹ năng",
+      "failed": "Không thể nạp một kỹ năng",
+      "declined": "Đã từ chối nạp một kỹ năng",
+      "stopped": "Đã dừng nạp một kỹ năng"
+    },
+    "generic": {
+      "running": "Đang dùng một công cụ",
+      "done": "Đã dùng một công cụ",
+      "failed": "Không thể dùng một công cụ",
+      "declined": "Đã từ chối dùng một công cụ",
+      "stopped": "Đã ngừng dùng một công cụ"
+    },
+    "searchNotes": {
+      "running": "Đang tìm trong ghi chú",
+      "done": "Đã tìm trong ghi chú",
+      "failed": "Không thể tìm trong ghi chú",
+      "declined": "Đã từ chối tìm trong ghi chú",
+      "stopped": "Đã dừng tìm trong ghi chú"
+    },
+    "listKnowledgeNotes": {
+      "running": "Đang liệt kê ghi chú",
+      "done": "Đã liệt kê ghi chú",
+      "failed": "Không thể liệt kê ghi chú",
+      "declined": "Đã từ chối liệt kê ghi chú",
+      "stopped": "Đã dừng liệt kê ghi chú"
+    },
+    "readNoteById": {
+      "running": "Đang đọc một ghi chú",
+      "done": "Đã đọc một ghi chú",
+      "failed": "Không thể đọc ghi chú",
+      "declined": "Đã từ chối đọc ghi chú",
+      "stopped": "Đã dừng đọc một ghi chú"
+    },
+    "createNote": {
+      "running": "Đang tạo một ghi chú",
+      "done": "Đã tạo một ghi chú",
+      "failed": "Không thể tạo một ghi chú",
+      "declined": "Đã từ chối tạo một ghi chú",
+      "stopped": "Đã dừng tạo một ghi chú"
+    },
+    "searchRelatedProject": {
+      "running": "Đang tìm trong dự án liên kết",
+      "done": "Đã tìm trong dự án liên kết",
+      "failed": "Không thể tìm trong dự án liên kết",
+      "declined": "Đã từ chối tìm trong dự án liên kết",
+      "stopped": "Đã dừng tìm trong dự án liên kết"
+    },
+    "webSearch": {
+      "running": "Đang tìm trên web",
+      "done": "Đã tìm trên web",
+      "failed": "Không thể tìm trên web",
+      "declined": "Đã từ chối tìm trên web",
+      "stopped": "Đã dừng tìm trên web"
+    },
+    "webFetch": {
+      "running": "Đang mở một trang",
+      "done": "Đã mở một trang",
+      "failed": "Không thể mở trang",
+      "declined": "Đã từ chối mở trang",
+      "stopped": "Đã dừng mở một trang"
+    },
+    "arxivLookup": {
+      "running": "Đang tra cứu một bài báo trên arXiv",
+      "done": "Đã tra cứu một bài báo trên arXiv",
+      "failed": "Không thể tra cứu bài báo",
+      "declined": "Đã từ chối tra cứu bài báo",
+      "stopped": "Đã dừng tra cứu một bài báo trên arXiv"
+    },
+    "fetchBibtex": {
+      "running": "Đang lấy BibTeX",
+      "done": "Đã lấy BibTeX",
+      "failed": "Không thể lấy BibTeX",
+      "declined": "Đã từ chối lấy BibTeX",
+      "stopped": "Đã dừng lấy BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "Đang lấy một bài báo arXiv",
+      "done": "Đã lấy một bài báo arXiv",
+      "failed": "Không thể lấy bài báo arXiv",
+      "declined": "Đã từ chối lấy bài báo arXiv",
+      "stopped": "Đã dừng lấy một bài báo arXiv"
+    },
+    "crossrefSearch": {
+      "running": "Đang tìm trên Crossref",
+      "done": "Đã tìm trên Crossref",
+      "failed": "Không thể tìm trên Crossref",
+      "declined": "Đã từ chối tìm trên Crossref",
+      "stopped": "Đã dừng tìm trên Crossref"
+    },
+    "startRun": {
+      "running": "Đang bắt đầu một lượt chạy",
+      "done": "Đã bắt đầu một lượt chạy",
+      "failed": "Không thể bắt đầu một lượt chạy",
+      "declined": "Đã từ chối bắt đầu một lượt chạy",
+      "stopped": "Đã dừng việc bắt đầu một lượt chạy"
+    },
+    "runStatus": {
+      "running": "Đang kiểm tra một lượt chạy",
+      "done": "Đã kiểm tra một lượt chạy",
+      "failed": "Không thể kiểm tra một lượt chạy",
+      "declined": "Đã từ chối kiểm tra một lượt chạy",
+      "stopped": "Đã dừng kiểm tra một lượt chạy"
+    },
+    "readRunLog": {
+      "running": "Đang đọc một nhật ký lượt chạy",
+      "done": "Đã đọc một nhật ký lượt chạy",
+      "failed": "Không thể đọc một nhật ký lượt chạy",
+      "declined": "Đã từ chối đọc một nhật ký lượt chạy",
+      "stopped": "Đã dừng đọc một nhật ký lượt chạy"
+    },
+    "cancelRun": {
+      "running": "Đang dừng một lượt chạy",
+      "done": "Đã dừng một lượt chạy",
+      "failed": "Không thể dừng một lượt chạy",
+      "declined": "Đã từ chối dừng một lượt chạy",
+      "stopped": "Chưa dừng xong một lượt chạy"
+    },
+    "readPaper": {
+      "running": "Đang đọc một bài báo",
+      "done": "Đã đọc một bài báo",
+      "failed": "Không thể đọc bài báo",
+      "declined": "Đã từ chối đọc bài báo",
+      "stopped": "Đã dừng đọc bài báo"
+    },
+    "desktopReadWindow": {
+      "running": "Đang đọc một cửa sổ",
+      "done": "Đã đọc một cửa sổ",
+      "failed": "Không thể đọc cửa sổ",
+      "declined": "Đã từ chối đọc cửa sổ",
+      "stopped": "Đã dừng đọc một cửa sổ"
+    },
+    "desktopOpenApp": {
+      "running": "Đang mở một ứng dụng",
+      "done": "Đã mở một ứng dụng",
+      "failed": "Không thể mở ứng dụng",
+      "declined": "Đã từ chối mở ứng dụng",
+      "stopped": "Đã dừng mở một ứng dụng"
+    },
+    "desktopClick": {
+      "running": "Đang nhấp trong một ứng dụng",
+      "done": "Đã nhấp trong một ứng dụng",
+      "failed": "Không thể nhấp trong ứng dụng",
+      "declined": "Đã từ chối nhấp trong ứng dụng",
+      "stopped": "Đã dừng nhấp trong một ứng dụng"
+    },
+    "desktopType": {
+      "running": "Đang gõ trong một ứng dụng",
+      "done": "Đã gõ trong một ứng dụng",
+      "failed": "Không thể gõ trong ứng dụng",
+      "declined": "Đã từ chối gõ trong ứng dụng",
+      "stopped": "Đã dừng gõ trong một ứng dụng"
+    },
+    "desktopKeys": {
+      "running": "Đang nhấn phím trong một ứng dụng",
+      "done": "Đã nhấn phím trong một ứng dụng",
+      "failed": "Không thể nhấn phím trong ứng dụng",
+      "declined": "Đã từ chối nhấn phím trong ứng dụng",
+      "stopped": "Đã dừng nhấn phím trong một ứng dụng"
+    },
+    "desktopScroll": {
+      "running": "Đang cuộn trong một ứng dụng",
+      "done": "Đã cuộn trong một ứng dụng",
+      "failed": "Không thể cuộn trong ứng dụng",
+      "declined": "Đã từ chối cuộn trong ứng dụng",
+      "stopped": "Đã dừng cuộn trong một ứng dụng"
+    },
+    "desktopSetValue": {
+      "running": "Đang đặt giá trị trong một ứng dụng",
+      "done": "Đã đặt giá trị trong một ứng dụng",
+      "failed": "Không thể đặt giá trị trong ứng dụng",
+      "declined": "Đã từ chối đặt giá trị trong ứng dụng",
+      "stopped": "Đã dừng đặt giá trị trong một ứng dụng"
+    },
+    "desktopSteps": {
+      "running": "Đang chạy các bước trong một ứng dụng",
+      "done": "Đã chạy các bước trong một ứng dụng",
+      "failed": "Không thể chạy các bước trong ứng dụng",
+      "declined": "Đã từ chối chạy các bước trong ứng dụng",
+      "stopped": "Đã dừng chạy các bước trong một ứng dụng"
+    },
+    "desktopScript": {
+      "running": "Đang chạy script trong một ứng dụng",
+      "done": "Đã chạy script trong một ứng dụng",
+      "failed": "Không thể chạy script trong ứng dụng",
+      "declined": "Đã từ chối chạy script trong ứng dụng",
+      "stopped": "Đã dừng chạy script trong một ứng dụng"
+    },
+    "browserClick": {
+      "running": "Đang nhấp trên một trang",
+      "done": "Đã nhấp trên một trang",
+      "failed": "Không thể nhấp trên trang",
+      "declined": "Đã từ chối nhấp trên trang",
+      "stopped": "Đã dừng nhấp trên một trang"
+    },
+    "browserType": {
+      "running": "Đang gõ trên một trang",
+      "done": "Đã gõ trên một trang",
+      "failed": "Không thể gõ trên trang",
+      "declined": "Đã từ chối gõ trên trang",
+      "stopped": "Đã dừng gõ trên một trang"
+    },
+    "browserSelect": {
+      "running": "Đang chọn tuỳ chọn trên một trang",
+      "done": "Đã chọn tuỳ chọn trên một trang",
+      "failed": "Không thể chọn tuỳ chọn trên trang",
+      "declined": "Đã từ chối chọn tuỳ chọn trên trang",
+      "stopped": "Đã dừng chọn tuỳ chọn trên một trang"
+    }
+  },
+  "group": {
+    "read_other": "đã đọc {{count}} tệp",
+    "changed_other": "đã thay đổi {{count}} tệp",
+    "ran_other": "đã chạy {{count}} lệnh",
+    "searched_other": "đã tìm kiếm {{count}} lần",
+    "listed": "đã liệt kê tệp",
+    "web_other": "đã tìm trên web {{count}} lần",
+    "opened_other": "đã mở {{count}} trang",
+    "tools_other": "đã dùng {{count}} công cụ",
+    "integration": "đã dùng tích hợp {{server}}",
+    "integrations": "đã dùng các tích hợp {{servers}}",
+    "apps": "đã dùng {{apps}}",
+    "other_other": "đã thực hiện {{count}} thao tác khác",
+    "thought": "Đã suy nghĩ",
+    "thoughts": "Đã suy nghĩ (×{{count}})"
+  },
+  "approval": {
+    "resolved": "Đã xử lý yêu cầu phê duyệt",
+    "outcome": {
+      "approved": "Đã phê duyệt",
+      "approvedProject": "Đã phê duyệt cho dự án này",
+      "approvedAlways": "Luôn cho phép",
+      "declined": "Đã từ chối",
+      "declinedAlways": "Luôn từ chối",
+      "dismissed": "Đã bỏ qua"
+    }
+  },
+  "body": {
+    "noOutput": "Không có đầu ra.",
+    "outputCut": "Đầu ra đã bị cắt bớt",
+    "lines": "Dòng {{start}} đến {{end}}",
+    "fileContents": "Nội dung tệp",
+    "matches_other": "{{count}} kết quả khớp"
+  },
+  "compaction": {
+    "running": "Đang tóm tắt ngữ cảnh trước",
+    "done": "Đã tóm tắt ngữ cảnh trước",
+    "failed": "Không thể tóm tắt ngữ cảnh trước"
+  },
+  "summary": {
+    "exitCode": "mã thoát {{code}}",
+    "timedOut": "hết thời gian chờ",
+    "stopped": "đã dừng",
+    "declined": "đã từ chối",
+    "line": "Dòng {{line}}",
+    "folder": "Thư mục"
+  },
+  "subject": {
+    "more": "{{path}} +{{count}} mục khác"
+  }
+}

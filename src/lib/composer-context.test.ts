@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   composerContextBlock,
+  composerContextInfo,
   expandComposerContext,
   markComposerContextSent,
   registerComposerContextKind,
+  subscribeComposerContextKinds,
   withComposerContext,
   type ComposerContextItem,
 } from "./composer-context";
@@ -76,6 +78,32 @@ describe("composer context registry", () => {
     first();
     const [entry] = await expandComposerContext("paper", [item("note", "a")]);
     expect(entry?.text).toBe("new");
+  });
+});
+
+describe("composer context kind display", () => {
+  it("hands out the icon and preview a kind registers, the same object until it changes, and nothing for an unknown kind", () => {
+    const Icon = () => null;
+    const preview = vi.fn((refId: string) => `text of ${refId}`);
+    register("note", { expand: async () => [], icon: Icon, preview });
+
+    const info = composerContextInfo("note");
+    expect(info.icon).toBe(Icon);
+    expect(info.preview?.("a")).toBe("text of a");
+    expect(composerContextInfo("note")).toBe(info);
+    register("note", { expand: async () => [] });
+    expect(composerContextInfo("note")).not.toBe(info);
+    expect(composerContextInfo("other")).toEqual({});
+  });
+
+  it("tells listeners when a kind registers, and stops once they leave", () => {
+    const listener = vi.fn();
+    const stop = subscribeComposerContextKinds(listener);
+    register("note", { expand: async () => [] });
+    expect(listener).toHaveBeenCalledOnce();
+    stop();
+    register("mark", { expand: async () => [] });
+    expect(listener).toHaveBeenCalledOnce();
   });
 });
 

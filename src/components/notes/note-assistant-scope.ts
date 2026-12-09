@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import type {
   AssistantScopeComposer,
   AssistantScopeFeatures,
@@ -15,7 +16,9 @@ import type { DocumentEngineDescriptor, FileEntry } from "@/lib/tauri";
 import { acpSlot } from "@/store/acp-sessions";
 import { useAgentMemoryStore } from "@/store/agent-memory";
 import type { AssistantRuntime } from "@/store/assistant-runtime";
+import type { ChatMessage } from "@/store/chats";
 import { useFilesStore } from "@/store/files";
+import { ChatTurnSuggestions, turnSuggestions } from "./NoteSuggestionSummary";
 import { noteAssistantPrompt, type NotePromptFacts } from "./note-assistant-prompt";
 import { createNoteAssistantTools, noteExcludedTools, noteFileRefusal, type NoteToolDeps } from "./note-assistant-tools";
 import { noteLinkHref } from "./note-link-format";
@@ -190,6 +193,11 @@ export interface NoteScopeOptions {
   layout: AssistantScopeLayout;
 }
 
+function suggestionSummary(message: ChatMessage) {
+  const turn = turnSuggestions(message);
+  return turn ? createElement(ChatTurnSuggestions, { turn }) : null;
+}
+
 export function createNoteScope(options: NoteScopeOptions): AssistantScopeValue {
   const { note } = options;
   const key = noteScopeKey(note.id);
@@ -222,5 +230,6 @@ export function createNoteScope(options: NoteScopeOptions): AssistantScopeValue 
     composer: options.composer,
     mentions: options.mentions,
     layout: options.layout,
+    renderTurnExtras: suggestionSummary,
   };
 }

@@ -10,44 +10,59 @@ interface WatchGroup {
   watchers: Map<Element, Watcher>;
 }
 
-const groups = new Map<string, WatchGroup>();
+const groups = new Map<Element | null, Map<string, WatchGroup>>();
 
-function groupFor(margin: string): WatchGroup {
-  const current = groups.get(margin);
+function groupFor(margin: string, root: Element | null): WatchGroup {
+  const byMargin = groups.get(root) ?? new Map<string, WatchGroup>();
+  groups.set(root, byMargin);
+  const current = byMargin.get(margin);
   if (current?.type === IntersectionObserver) return current;
   const watchers = new Map<Element, Watcher>();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) watchers.get(entry.target)?.(entry.isIntersecting);
     },
-    { rootMargin: margin },
+    { root, rootMargin: margin },
   );
   const group = { type: IntersectionObserver, observer, watchers };
-  groups.set(margin, group);
+  byMargin.set(margin, group);
   return group;
 }
 
-function unwatch(group: WatchGroup, margin: string, element: Element, watcher: Watcher): void {
+function unwatch(group: WatchGroup, margin: string, root: Element | null, element: Element, watcher: Watcher): void {
   if (group.watchers.get(element) !== watcher) return;
   group.watchers.delete(element);
   group.observer.unobserve(element);
   if (group.watchers.size > 0) return;
   group.observer.disconnect();
-  if (groups.get(margin) === group) groups.delete(margin);
+  const byMargin = groups.get(root);
+  if (byMargin?.get(margin) !== group) return;
+  byMargin.delete(margin);
+  if (byMargin.size === 0) groups.delete(root);
 }
 
-export function watchVisibility(element: Element, onChange: Watcher, margin = NEAR_VIEWPORT_MARGIN): () => void {
+export function watchVisibility(
+  element: Element,
+  onChange: Watcher,
+  margin = NEAR_VIEWPORT_MARGIN,
+  root: Element | null = null,
+): () => void {
   if (typeof IntersectionObserver === "undefined") {
     onChange(true);
     return () => {};
   }
-  const group = groupFor(margin);
+  const group = groupFor(margin, root);
   group.watchers.set(element, onChange);
   group.observer.observe(element);
-  return () => unwatch(group, margin, element, onChange);
+  return () => unwatch(group, margin, root, element, onChange);
 }
 
-export function whenNearViewport(element: Element, onNear: () => void, margin = NEAR_VIEWPORT_MARGIN): () => void {
+export function whenNearViewport(
+  element: Element,
+  onNear: () => void,
+  margin = NEAR_VIEWPORT_MARGIN,
+  root: Element | null = null,
+): () => void {
   let stop: (() => void) | null = null;
   let done = false;
   stop = watchVisibility(
@@ -59,6 +74,7 @@ export function whenNearViewport(element: Element, onNear: () => void, margin = 
       onNear();
     },
     margin,
+    root,
   );
   if (done) stop();
   return () => stop?.();

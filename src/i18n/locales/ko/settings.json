@@ -358,7 +358,18 @@
       "title": "모델",
       "unreachable": "제공자에 연결하지 못했습니다.",
       "unreadableList": "제공자가 Oleafly가 읽을 수 없는 모델을 반환했습니다.",
-      "updated": "{{time}} 업데이트"
+      "updated": "{{time}} 업데이트",
+      "favorites": {
+        "title": "이 컴퓨터에서 쓸 수 없는 즐겨찾기",
+        "description": "제공자나 에이전트가 이 컴퓨터에 설정되어 있지 않아 모델 선택 창에 표시되지 않습니다. 설정을 동기화하는 경우 여기서 제거하면 다른 컴퓨터에서도 제거됩니다.",
+        "removeAriaLabel": "즐겨찾기에서 {{model}} 제거",
+        "addAriaLabel": "{{model}}을(를) 즐겨찾기에 추가",
+        "removeOrphanAriaLabel": "즐겨찾기에서 {{provider}} 모델 {{model}} 제거"
+      },
+      "enabledAndFavoriteCount_other": "{{total}}개 중 {{enabled}}개 켜짐, 즐겨찾기 {{count}}개",
+      "filterLabel": "모델 필터",
+      "noMatch": "이 필터와 일치하는 모델이 없습니다.",
+      "showInPickers": "모델 선택 창에 {{model}} 표시"
     },
     "personas": {
       "addStarter": "페르소나 추가",
@@ -2639,6 +2650,22 @@
       "notesForward": {
         "description": "뒤로 이동한 뒤 다시 앞으로 이동합니다.",
         "label": "노트: 앞으로"
+      },
+      "splitTerminalSideBySide": {
+        "description": "입력 중인 터미널 옆에 터미널을 하나 더 엽니다.",
+        "label": "터미널 좌우 분할"
+      },
+      "splitTerminalStacked": {
+        "description": "입력 중인 터미널 아래에 터미널을 하나 더 엽니다.",
+        "label": "터미널 위아래 분할"
+      },
+      "toggleDiffPanel": {
+        "label": "diff 전환",
+        "description": "현재 채팅의 변경 사항을 Diff 탭에 표시하거나, 탭이 열려 있으면 닫습니다."
+      },
+      "assistantModelPicker": {
+        "label": "모델 선택 창 열기",
+        "description": "어시스턴트 메시지 입력란에 포커스가 있을 때 모델 선택 창을 엽니다."
       }
     },
     "application": {
@@ -2649,7 +2676,8 @@
       "recording": "기록 중",
       "resetAriaLabel": "{{action}} 초기화",
       "recorded": "{{action}} 단축키를 {{shortcut}} 키로 설정했습니다",
-      "resetDone": "{{action}} 단축키를 {{shortcut}} 키로 되돌렸습니다"
+      "resetDone": "{{action}} 단축키를 {{shortcut}} 키로 되돌렸습니다",
+      "unbound": "설정 안 됨"
     },
     "builtIn": {
       "labels": {
@@ -2815,6 +2843,15 @@
         "descriptionMac": "로그인하면 Oleafly가 백그라운드에서 열립니다. 창을 닫아도 메뉴 막대에 남아 있으므로 단축키가 항상 작동합니다. 종료하려면 메뉴 막대 아이콘을 사용하세요.",
         "description": "로그인하면 Oleafly가 백그라운드에서 열립니다. 창을 닫아도 시스템 트레이에 남아 있으므로 단축키가 항상 작동합니다. 종료하려면 트레이 아이콘을 사용하세요."
       }
+    },
+    "terminalKeys": {
+      "clear": "터미널 지우기",
+      "menu": "터미널 메뉴 열기",
+      "copy": "터미널에서 복사",
+      "paste": "터미널에 붙여넣기",
+      "undo": "터미널에서 실행 취소",
+      "move": "터미널에서 커서 이동",
+      "delete": "터미널에서 텍스트 삭제"
     }
   },
   "systemIntegration": {
@@ -2957,6 +2994,8 @@
       "today": "오늘",
       "yesterday": "어제"
     },
+    "count_other": "항목 {{count}}개",
+    "filteredCount_other": "항목 {{count}}개 중 {{shown}}개",
     "newestFirst": "최신순",
     "privateDetails": "비공개 항목이며 내보낼 때 제외됩니다",
     "copyEntry": "항목 복사",
@@ -2977,8 +3016,8 @@
     },
     "clear": {
       "title": "모든 로그를 지울까요?",
-      "confirm": "로그 지우기",
-      "description_other": "이 컴퓨터의 항목 {{count}}개와 로그 파일이 모두 삭제됩니다. 이미 내보낸 로그는 저장한 위치에 그대로 남습니다."
+      "description_other": "이 컴퓨터의 항목 {{count}}개와 로그 파일이 모두 삭제됩니다. 이미 내보낸 로그는 저장한 위치에 그대로 남습니다.",
+      "confirm": "로그 지우기"
     },
     "toast": {
       "exported": "로그를 {{name}}에 저장했습니다.",
@@ -2988,9 +3027,7 @@
     },
     "dialog": {
       "filterName": "Zip 압축 파일"
-    },
-    "count_other": "항목 {{count}}개",
-    "filteredCount_other": "항목 {{count}}개 중 {{shown}}개"
+    }
   },
   "snippets": {
     "switches": {

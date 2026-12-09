@@ -11,7 +11,7 @@ import {
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
 const PROJECT = "Agent Rust";
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 
 let server: MockAiServer;
 
@@ -118,7 +118,7 @@ test("a write tool run by the agent lands on disk", async ({ tauriPage }) => {
   });
   await ask(tauriPage, "Create agent-wrote.tex.");
 
-  const approve = tauriPage.getByTestId("tool-confirm-approve");
+  const approve = tauriPage.getByTestId("approval-approve");
   await expect(approve).toBeVisible({ timeout: 30_000 });
   await approve.click();
 

@@ -15,6 +15,7 @@ import {
   spanLines,
   typesetSource,
   uniqueRects,
+  withLastWords,
   type ReviewChange,
   type ReviewTarget,
 } from "./model";
@@ -112,6 +113,7 @@ describe("change helpers", () => {
     expect(sharesTypesetLine([a], [{ ...a, y: 120 }])).toBe(false);
     expect(sharesTypesetLine([a], [{ ...a, page: 2 }])).toBe(false);
     expect(uniqueRects([a, { ...a }, { ...a, page: 0 }])).toEqual([{ ...a, page: 0 }, a]);
+    expect(uniqueRects([{ ...a, x: 60 }, a])).toEqual([a, { ...a, x: 60 }]);
     expect(spanLines(null, [2, 3])).toEqual([2, 3]);
     expect(spanLines([4, 9], [1, 5])).toEqual([1, 9]);
     expect(spanLines([4, 9], null)).toEqual([4, 9]);
@@ -127,6 +129,18 @@ describe("change helpers", () => {
     ]);
     expect(ordered.map((entry) => entry.key)).toEqual(["p1-high", "p1-low", "p2", "src-a", "src-b"]);
     expect(ordered.map((entry) => entry.number)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("puts changes at the same spot in file order, and source-only ones of one file in line order", () => {
+    const ordered = readingOrder([
+      change({ key: "line-9", path: "c.tex", afterLines: [9, 9] }),
+      change({ key: "spot-b", path: "b.tex", page: 1, y: 40 }),
+      change({ key: "no-line", path: "c.tex", afterLines: null }),
+      change({ key: "spot-a", path: "a.tex", page: 1, y: 40 }),
+      change({ key: "line-2", path: "c.tex", afterLines: [2, 2] }),
+      change({ key: "removed", path: "c.tex", afterLines: null }),
+    ]);
+    expect(ordered.map((entry) => entry.key)).toEqual(["spot-a", "spot-b", "no-line", "removed", "line-2", "line-9"]);
   });
 
   it("labels a change by its file and lines", () => {
@@ -145,5 +159,25 @@ describe("notes and changes", () => {
     expect(changesForNote(note({}), [target, change({ key: "far", afterLines: [40, 41] })]).map((entry) => entry.key)).toEqual(["k"]);
     expect(overlapsLines("main.tex", null, note({}).source)).toBe(false);
     expect(overlapsLines("main.tex", [1, 2], null)).toBe(false);
+  });
+});
+
+describe("withLastWords", () => {
+  const known = change({ key: "u1", addedText: "quick", removedText: "slow", afterRuns: [{ text: "quick", changed: true }] });
+
+  it("keeps a reverted change's last known words, since the page now shows the text from before it", () => {
+    const [kept] = withLastWords([change({ key: "u1", state: "undone", noWordDifference: true })], [known]);
+    expect(kept).toMatchObject({ state: "undone", addedText: "quick", removedText: "slow", noWordDifference: false });
+    expect(kept.afterRuns).toEqual(known.afterRuns);
+  });
+
+  it("never claims the same words for a reverted change it has no words for", () => {
+    const [kept] = withLastWords([change({ key: "u2", state: "undone", noWordDifference: true })], [known]);
+    expect(kept).toMatchObject({ addedText: "", removedText: "", noWordDifference: false });
+  });
+
+  it("leaves applied changes as the page shows them", () => {
+    const applied = change({ key: "u1", addedText: "fast", noWordDifference: false });
+    expect(withLastWords([applied], [known])).toEqual([applied]);
   });
 });

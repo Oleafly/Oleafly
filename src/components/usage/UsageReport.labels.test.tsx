@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ComponentProps } from "react";
 import {
   cleanup,
   fireEvent,
@@ -22,6 +23,7 @@ vi.mock("@/lib/toast", () => ({
   notifyError: (...args: unknown[]) => notifyError(...args),
 }));
 
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enUsage from "@/i18n/locales/en/usage.json" with { type: "json" };
 import type {
   UsageReport as UsageReportData,
@@ -618,6 +620,7 @@ describe("UsageReport charts and tables", () => {
 describe("UsageReportDialog controls", () => {
   function renderDialog(
     query: (filter: UsageReportFilter) => Promise<UsageReportData>,
+    current?: ComponentProps<typeof UsageReportDialog>["current"],
   ) {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
@@ -631,10 +634,20 @@ describe("UsageReportDialog controls", () => {
             </button>
           }
           query={query}
+          current={current}
         />
       </QueryClientProvider>,
     );
   }
+
+  it("names the current chat's section and shows a refresh in progress", async () => {
+    const query = vi.fn(async (_filter: UsageReportFilter) => report());
+    renderDialog(query, { snapshot: {}, onRefreshPlan: vi.fn(), refreshing: true });
+    fireEvent.click(screen.getByRole("button", { name: "open-usage" }));
+    const section = await screen.findByRole("region", { name: enAi.usage.thisChat });
+    expect(within(section).getByText(enAi.usage.empty)).toBeVisible();
+    expect(within(section).getByRole("button", { name: enAi.usage.refreshing })).toBeDisabled();
+  });
 
   it("refetches from the refresh control", async () => {
     const query = vi.fn(async (_filter: UsageReportFilter) => report());

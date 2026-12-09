@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useRef, useState } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PdfRotation } from "@/components/pdf/PdfViewer";
 import { usePdfKeyboardShortcuts } from "./use-pdf-keyboard-shortcuts";
 
@@ -20,10 +20,14 @@ interface Snapshot {
 
 function Harness({
   enabled = true,
+  pageHidden = false,
+  showPage,
   initialSearchOpen = false,
   initialOutlineOpen = false,
 }: Readonly<{
   enabled?: boolean;
+  pageHidden?: boolean;
+  showPage?: () => void;
   initialSearchOpen?: boolean;
   initialOutlineOpen?: boolean;
 }>) {
@@ -36,6 +40,8 @@ function Harness({
   usePdfKeyboardShortcuts({
     rootRef,
     enabled,
+    pageHidden,
+    showPage,
     searchOpen,
     outlineOpen,
     searchInputRef,
@@ -64,12 +70,33 @@ function press(key: string, init: Partial<KeyboardEventInit> = {}, target?: HTML
 }
 
 describe("usePdfKeyboardShortcuts", () => {
+  it("leaves a hidden page alone, except Find, which shows the page first when it can", () => {
+    const showPage = vi.fn();
+    const { unmount } = render(<Harness pageHidden showPage={showPage} initialSearchOpen initialOutlineOpen />);
+    press("Escape");
+    expect(press("r", { ctrlKey: true, shiftKey: true })).toBe(true);
+    expect(snapshot()).toMatchObject({ searchOpen: true, outlineOpen: true, rotation: 0 });
+    expect(press("f", { ctrlKey: true })).toBe(false);
+    expect(showPage).toHaveBeenCalledOnce();
+    unmount();
+    render(<Harness pageHidden />);
+    expect(press("f", { ctrlKey: true })).toBe(true);
+    expect(snapshot().searchOpen).toBe(false);
+  });
+
   it("opens search on Mod+F and focuses its field", async () => {
     render(<Harness />);
     const event = press("f", { ctrlKey: true });
     expect(event).toBe(false);
     expect(snapshot().searchOpen).toBe(true);
     await waitFor(() => expect(screen.getByLabelText(SEARCH_LABEL)).toHaveFocus());
+  });
+
+  it("leaves Mod+Shift+F and Mod+Alt+F to the app's own search", () => {
+    render(<Harness />);
+    expect(press("f", { ctrlKey: true, shiftKey: true })).toBe(true);
+    expect(press("f", { metaKey: true, altKey: true })).toBe(true);
+    expect(snapshot().searchOpen).toBe(false);
   });
 
   it("closes search first and the outline second on Escape", () => {
@@ -102,6 +129,23 @@ describe("usePdfKeyboardShortcuts", () => {
     press("Escape", {}, field);
     press("f", { metaKey: true }, field);
     expect(snapshot().searchOpen).toBe(true);
+  });
+
+  it("leaves search open when something inside the preview already handled Escape", () => {
+    render(<Harness initialSearchOpen />);
+    const box = document.createElement("textarea");
+    box.addEventListener("keydown", (event) => event.preventDefault());
+    screen.getByTestId(PAGE).append(box);
+    press("Escape", {}, box);
+    expect(snapshot()).toMatchObject({ searchOpen: true, searchInput: "query" });
+  });
+
+  it("leaves Mod+F typed in a comment box to the box", () => {
+    render(<Harness />);
+    const box = document.createElement("textarea");
+    screen.getByTestId(PAGE).append(box);
+    expect(press("f", { metaKey: true }, box)).toBe(true);
+    expect(snapshot().searchOpen).toBe(false);
   });
 
   it("keeps keyboard focus in the preview when a re-render removes the focused page text", async () => {

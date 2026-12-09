@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Profiler } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { SubagentActivity } from "./SubagentActivity";
 import { useAgentTurnsStore } from "@/store/agent-turns";
 import type { AgentEvent } from "@oleafly/ai-core";
@@ -335,7 +335,7 @@ describe("SubagentActivity", () => {
       300,
     ));
     await waitFor(() => expect(screen.getByText("I found the reported result.")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: /Worked through 1 step/ }));
+    fireEvent.click(screen.getByTestId("worked-steps-toggle"));
     expect(document.querySelector('[data-tool-name="Read source"]')).not.toBeNull();
     expect(screen.getByText("codex · acp · research-model")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open task" }));
@@ -501,7 +501,7 @@ describe("SubagentActivity", () => {
     await waitFor(() => expect(screen.getByText(subagents.transcriptFailed)).toBeTruthy());
   });
 
-  it("reports a stop-all that the backend refused", async () => {
+  it("says inline, not in a toast, that the backend refused a stop-all", async () => {
     const onError = vi.fn();
     mocks.stop.mockRejectedValue(new Error("run gone"));
     seedChat("chat-1", [
@@ -517,7 +517,94 @@ describe("SubagentActivity", () => {
     );
 
     fireEvent.click(screen.getByTestId("subagent-stop-all"));
-    await waitFor(() => expect(onError).toHaveBeenCalledWith(subagents.stopFailed));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(subagents.stopFailed);
+    expect(onError).not.toHaveBeenCalled();
+    mocks.stop.mockResolvedValue(1);
+    fireEvent.click(screen.getByTestId("subagent-stop-all"));
+    await waitFor(() => expect(screen.queryByTestId("subagent-stop-failed")).toBeNull());
+  });
+
+  it("names a delegated transcript's replies after the agent that wrote them", async () => {
+    mocks.acpEvents.mockResolvedValue({
+      hasMore: false,
+      events: [
+        {
+          sessionId: "acp-session",
+          projectId: "project-1",
+          agentId: "codex",
+          modelId: null,
+          taskId: null,
+          turnId: "turn-1",
+          sequence: 1,
+          timestamp: 1,
+          kind: "agent_message_chunk",
+          data: { content: { type: "text", text: "Checked the sources." } },
+        },
+      ],
+    });
+    seedChat("chat-1", [{
+      kind: "subagentUpdate",
+      id: "agent-1",
+      label: "survey",
+      state: "done",
+      detail: "finished",
+      runtime: "acp",
+      sessionId: "acp-session",
+    }]);
+    render(<SubagentActivity chatId="chat-1" projectId="project-1" streaming={false} activeRunId={() => null} />);
+
+    fireEvent.click(screen.getByTestId("subagent-chip-agent-1"));
+
+    expect(await screen.findByText("Checked the sources.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "survey" })).toBeInTheDocument();
+  });
+
+  it("shows a delegated agent's plan as todo rows in its transcript", async () => {
+    const event = (sequence: number, kind: string, data: unknown) => ({
+      sessionId: "acp-session",
+      projectId: "project-1",
+      agentId: "claude",
+      modelId: null,
+      taskId: null,
+      turnId: "turn-1",
+      sequence,
+      timestamp: sequence,
+      kind,
+      data,
+    });
+    mocks.acpEvents.mockResolvedValue({
+      hasMore: false,
+      events: [
+        event(1, "plan", {
+          entries: [
+            { status: "completed", content: "Read the draft" },
+            { status: "pending", content: "Fix the proof" },
+          ],
+        }),
+        event(2, "agent_message_chunk", { content: { type: "text", text: "Planned the fix." } }),
+        event(3, "turn_complete", { stopReason: "end_turn" }),
+      ],
+    });
+    seedChat("chat-plan", [{
+      kind: "subagentUpdate",
+      id: "agent-1",
+      label: "prover",
+      state: "done",
+      detail: "finished",
+      runtime: "acp",
+      sessionId: "acp-session",
+    }]);
+    render(<SubagentActivity chatId="chat-plan" projectId="project-1" streaming={false} activeRunId={() => null} />);
+
+    fireEvent.click(screen.getByTestId("subagent-chip-agent-1"));
+    expect(await screen.findByText("Planned the fix.")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("worked-steps-toggle"));
+
+    const rows = within(await screen.findByTestId("todo-rows")).getAllByRole("listitem");
+    expect(rows.map((row) => row.getAttribute("data-todo-status"))).toEqual(["completed", "pending"]);
+    expect(rows[0]).toHaveTextContent("Read the draft");
+    expect(rows[1]).toHaveTextContent("Fix the proof");
   });
 
   it("reads the last finished turn's answer and collapses the chip on a second click", async () => {

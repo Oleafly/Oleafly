@@ -6,13 +6,14 @@ import type { EditorBridge, ProjectActions } from "../controller";
 import { useWeb, type WebState } from "../store";
 import { type OverlaySource, overlayDecorations } from "./decorations";
 
+export const ADD_COMMENT_KEY = "Mod-Alt-m";
 export const COMPILE_KEY = "Mod-s";
 export const SHOW_IN_PDF_KEY = "Mod-Shift-j";
 
 export function webEditorKeymap(actions: Pick<ProjectActions, "compile" | "showInPdf" | "startComment">): KeyBinding[] {
   return [
     {
-      key: "Mod-Alt-m",
+      key: ADD_COMMENT_KEY,
       run: () => {
         actions.startComment();
         return true;

@@ -1,17 +1,25 @@
 // @vitest-environment jsdom
 
+import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const loaded = vi.hoisted(() => vi.fn());
+const drawn = vi.hoisted(() => vi.fn());
 
 vi.mock("./markdown-renderer", () => {
   loaded();
-  return { default: () => null };
+  return {
+    default: (props: Record<string, unknown>) => {
+      drawn(props);
+      return null;
+    },
+  };
 });
 
 beforeEach(() => {
   vi.resetModules();
   loaded.mockClear();
+  drawn.mockClear();
 });
 
 afterEach(() => {
@@ -53,5 +61,15 @@ describe("prefetching the markdown renderer", () => {
     prefetchMarkdownRenderer();
 
     expect(timeout).toHaveBeenCalledTimes(1);
+  });
+
+  it("hands the loaded renderer the reply's paths choice", async () => {
+    const { Markdown } = await import("./markdown");
+
+    render(<Markdown paths>{"text"}</Markdown>);
+
+    await vi.waitFor(() =>
+      expect(drawn).toHaveBeenCalledWith(expect.objectContaining({ children: "text", paths: true, streaming: false })),
+    );
   });
 });

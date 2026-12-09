@@ -1012,7 +1012,7 @@ describe("PdfViewer inverse search clicks", () => {
 
     click(span, 250, 15);
 
-    expect(harness.pageClickToBp).toHaveBeenCalledWith(pageWrap(1), 1, { clientX: 250, clientY: 15 });
+    expect(harness.pageClickToBp.mock.calls.at(-1)?.slice(0, 3)).toEqual([pageWrap(1), 1, { clientX: 250, clientY: 15 }]);
     expect(onInverse).toHaveBeenCalledWith(1, 72, 700, "gamma", { before: "alpha beta ", after: "" });
   });
 
@@ -1021,7 +1021,7 @@ describe("PdfViewer inverse search clicks", () => {
 
     click(span, 0, 0);
 
-    expect(harness.pageClickToBp).toHaveBeenCalledWith(pageWrap(1), 1, { clientX: 180, clientY: 16 });
+    expect(harness.pageClickToBp.mock.calls.at(-1)?.slice(0, 3)).toEqual([pageWrap(1), 1, { clientX: 180, clientY: 16 }]);
     expect(onInverse).toHaveBeenCalledWith(1, 72, 700, "beta", { before: "alpha ", after: " gamma" });
   });
 
@@ -1094,7 +1094,7 @@ describe("PdfViewer inverse search clicks", () => {
 
     click(pageWrap(1), 0, 0);
 
-    expect(harness.pageClickToBp).toHaveBeenCalledWith(pageWrap(1), 1, { clientX: 0, clientY: 0 });
+    expect(harness.pageClickToBp.mock.calls.at(-1)?.slice(0, 3)).toEqual([pageWrap(1), 1, { clientX: 0, clientY: 0 }]);
     expect(onInverse).toHaveBeenCalledWith(1, 72, 700, undefined, undefined);
     document.getSelection()?.removeAllRanges();
   });

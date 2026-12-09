@@ -1,0 +1,146 @@
+import type { EditorStateCache } from "@oleafly/editor/CodeMirrorEditor";
+import { cornerGroup } from "@oleafly/workspace/corners";
+import type { Rect } from "@oleafly/workspace/geometry";
+import { GroupFrame } from "@oleafly/workspace/GroupFrame";
+import { groupsOf } from "@oleafly/workspace/groups";
+import type { GroupNode } from "@oleafly/workspace/layout";
+import type { TabGroups } from "@oleafly/workspace/tab-groups";
+import { type PointerEvent, type ReactNode, Suspense } from "react";
+import { useTranslation } from "react-i18next";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { movedItem, type StripDock } from "@/components/layout/strip-reorder";
+import { groupMinimum } from "@/components/layout/tab-group-room";
+import { isEditorNoteFile } from "@/lib/project-notes";
+import { cn } from "@/lib/utils";
+import { useFilesStore } from "@/store/files";
+import { editsAsMarkdown, useNoteTabsStore } from "@/store/note-tabs";
+import { useSettingsStore } from "@/store/settings";
+import { DiffView } from "../diff/DiffView";
+import { EditorTabRow, EditorTabStrip } from "../EditorTabStrip";
+import { BinaryFileNotice, openFileKind, PersonalNoteTab, ProjectNoteTab, wholeFileView } from "../file-views";
+import { focusEditorGroup, reorderEditorGroupTab, resizeEditorGroups } from "./editor-group-engine";
+import { PassiveFileEditor } from "./PassiveFileEditor";
+
+export {
+  dockEditorTab,
+  editorTabDock,
+  focusEditorGroup,
+  reorderEditorGroupTab,
+  resizeEditorGroups,
+  restoreEditorGroups,
+  splitEditorTab,
+} from "./editor-group-engine";
+
+function reorderWithin(group: GroupNode, keys: string[]): void {
+  const move = movedItem(group.views, keys);
+  if (move) reorderEditorGroupTab(move.id, move.to);
+}
+
+export interface EditorGroupsProps {
+  groups: TabGroups;
+  zen: boolean;
+  diffFocused: boolean;
+  actions: ReactNode;
+  dock: () => StripDock | null;
+  onRects: (rects: Readonly<Record<string, Rect>>) => void;
+}
+
+export function EditorGroups({ groups, zen, diffFocused, actions, dock, onRects }: Readonly<EditorGroupsProps>) {
+  const { t } = useTranslation(["editor"]);
+  const { root } = groups.layout;
+  const left = cornerGroup(root, "left");
+  const right = cornerGroup(root, "right");
+  return (
+    <GroupFrame
+      root={root}
+      minimum={groupMinimum()}
+      resizeLabel={t(($) => $.editor.shell.resizeGroups)}
+      onResize={resizeEditorGroups}
+      onRects={onRects}
+      renderStrip={(group) =>
+        zen ? null : (
+          <EditorTabRow toggle={group.id === left} actions={group.id === right ? actions : null}>
+            <EditorTabStrip
+              diffFocused={diffFocused}
+              group={group}
+              dock={dock}
+              onReorder={(keys) => reorderWithin(group, keys)}
+            />
+          </EditorTabRow>
+        )
+      }
+    />
+  );
+}
+
+function GroupFile({ projectId, path, cache }: Readonly<{ projectId: string; path: string; cache: EditorStateCache }>) {
+  const notesOn = useSettingsStore((s) => s.notes);
+  const asMarkdown = useNoteTabsStore((s) => editsAsMarkdown(s, projectId, path));
+  const note = useFilesStore(
+    (s) => !asMarkdown && isEditorNoteFile(path, s.files[path]?.content, { notes: notesOn, projectKind: s.projectKind }),
+  );
+  if (note) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ProjectNoteTab projectId={projectId} path={path} shown />
+      </div>
+    );
+  }
+  const whole = wholeFileView(projectId, path);
+  if (whole) return <div className={cn("min-h-0 flex-1", whole.className)}>{whole.view}</div>;
+  if (openFileKind(path).isOpaqueFile) return <BinaryFileNotice path={path} />;
+  return <PassiveFileEditor path={path} cache={cache} />;
+}
+
+function GroupTab({ tabKey, cache }: Readonly<{ tabKey: string; cache: EditorStateCache }>) {
+  const projectId = useFilesStore((s) => s.projectId);
+  const id = tabKey.slice(2);
+  if (!projectId) return null;
+  if (tabKey.startsWith("d:")) return <DiffView entry={id} />;
+  if (tabKey.startsWith("n:")) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <PersonalNoteTab projectId={projectId} noteId={id} shown />
+      </div>
+    );
+  }
+  return <GroupFile projectId={projectId} path={id} cache={cache} />;
+}
+
+function focusFromPointer(groupId: string, event: PointerEvent<HTMLElement>): void {
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest(".cm-content") || (target?.closest(".cm-editor") && !target.closest(".cm-gutters"))) return;
+  focusEditorGroup(groupId);
+}
+
+export interface EditorGroupLayersProps {
+  groups: TabGroups;
+  rects: Readonly<Record<string, Rect>>;
+  cache: EditorStateCache;
+}
+
+export function EditorGroupLayers({ groups, rects, cache }: Readonly<EditorGroupLayersProps>) {
+  return groupsOf(groups.layout.root).map((group) => {
+    if (group.id === groups.focused || group.active === null) return null;
+    const rect = rects[group.id];
+    return (
+      <section
+        key={group.id}
+        data-editor-group={group.id}
+        style={rect}
+        onPointerDownCapture={(event) => focusFromPointer(group.id, event)}
+        onFocusCapture={() => focusEditorGroup(group.id)}
+        className={cn(
+          "pointer-events-auto absolute flex min-h-0 min-w-0 flex-col overflow-hidden bg-background",
+          !rect && "hidden",
+        )}
+      >
+        <ErrorBoundary surface="editor" resetKey={group.active}>
+          <Suspense fallback={null}>
+            <GroupTab key={group.active} tabKey={group.active} cache={cache} />
+          </Suspense>
+        </ErrorBoundary>
+      </section>
+    );
+  });
+}

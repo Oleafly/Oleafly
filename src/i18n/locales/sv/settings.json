@@ -360,7 +360,19 @@
       "title": "Modeller",
       "unreachable": "Det gick inte att nå leverantören.",
       "unreadableList": "Leverantören lämnade modeller som Oleafly inte kunde läsa.",
-      "updated": "Uppdaterad {{time}}"
+      "updated": "Uppdaterad {{time}}",
+      "favorites": {
+        "title": "Favoriter som du inte kan använda på den här datorn",
+        "description": "Deras leverantör eller agent är inte konfigurerad här, så modellväljaren döljer dem. Om du synkroniserar inställningarna tas en favorit som du tar bort här också bort från dina andra datorer.",
+        "removeAriaLabel": "Ta bort {{model}} från favoriter",
+        "addAriaLabel": "Lägg till {{model}} i favoriter",
+        "removeOrphanAriaLabel": "Ta bort modellen {{model}} ({{provider}}) från favoriter"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} av {{total}} aktiverade, {{count}} favorit",
+      "enabledAndFavoriteCount_other": "{{enabled}} av {{total}} aktiverade, {{count}} favoriter",
+      "filterLabel": "Filtrera modeller",
+      "noMatch": "Inga modeller matchar filtret.",
+      "showInPickers": "Visa {{model}} i modellväljare"
     },
     "personas": {
       "addStarter": "Lägg till persona",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Gå framåt igen efter att du har gått tillbaka.",
         "label": "Anteckningar: framåt"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Öppna en till terminal bredvid den som du skriver i.",
+        "label": "Dela terminalen sida vid sida"
+      },
+      "splitTerminalStacked": {
+        "description": "Öppna en till terminal under den som du skriver i.",
+        "label": "Dela terminalen under varandra"
+      },
+      "toggleDiffPanel": {
+        "label": "Visa eller dölj jämförelsen",
+        "description": "Visa den aktuella chattens ändringar i fliken Jämförelse, eller stäng fliken när den visas."
+      },
+      "assistantModelPicker": {
+        "label": "Öppna modellväljaren",
+        "description": "Öppna modellväljaren när assistentens meddelanderuta har fokus."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Spelar in",
       "resetAriaLabel": "Återställ {{action}}",
       "recorded": "{{action}}: nu {{shortcut}}",
-      "resetDone": "{{action}}: tillbaka till {{shortcut}}"
+      "resetDone": "{{action}}: tillbaka till {{shortcut}}",
+      "unbound": "Inte angivet"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly öppnas i bakgrunden när du loggar in. När du stänger fönstret finns Oleafly kvar i menyraden, så kortkommandot fungerar alltid. Avsluta det från symbolen i menyraden.",
         "description": "Oleafly öppnas i bakgrunden när du loggar in. När du stänger fönstret finns Oleafly kvar i meddelandefältet, så kortkommandot fungerar alltid. Avsluta det från symbolen i meddelandefältet."
       }
+    },
+    "terminalKeys": {
+      "clear": "Rensa terminalen",
+      "menu": "Öppna terminalmenyn",
+      "copy": "Kopiera från terminalen",
+      "paste": "Klistra in i terminalen",
+      "undo": "Ångra i terminalen",
+      "move": "Flytta markören i terminalen",
+      "delete": "Ta bort text i terminalen"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "I dag",
       "yesterday": "I går"
     },
+    "count_one": "{{count}} post",
+    "count_other": "{{count}} poster",
+    "filteredCount_one": "{{shown}} av {{count}} post",
+    "filteredCount_other": "{{shown}} av {{count}} poster",
     "newestFirst": "Nyast först",
     "privateDetails": "Privat, utelämnas vid export",
     "copyEntry": "Kopiera post",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Rensa alla loggar?",
-      "confirm": "Rensa loggar",
       "description_one": "Det här raderar {{count}} post och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
-      "description_other": "Det här raderar alla {{count}} poster och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem."
+      "description_other": "Det här raderar alla {{count}} poster och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
+      "confirm": "Rensa loggar"
     },
     "toast": {
       "exported": "Loggarna sparades i {{name}}.",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkiv"
-    },
-    "count_one": "{{count}} post",
-    "count_other": "{{count}} poster",
-    "filteredCount_one": "{{shown}} av {{count}} post",
-    "filteredCount_other": "{{shown}} av {{count}} poster"
+    }
   },
   "snippets": {
     "switches": {

@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/lib/theme";
 import { Markdown } from "./markdown";
+import { PathResolverProvider } from "./path-resolver";
 import {
   clearMarkdownDocumentCache,
   isMarkdownDocumentCached,
@@ -152,7 +153,6 @@ $$`}
     expect(getComputedStyle(math).lineHeight).toBe("normal");
     expect(getComputedStyle(math).whiteSpace).toBe("nowrap");
     expect(getComputedStyle(descendant).lineHeight).toBe("normal");
-    // Inner atoms must stay nowrap or KaTeX shatters onto multiple lines.
     expect(getComputedStyle(descendant).whiteSpace).toBe("nowrap");
     expect(getComputedStyle(base).whiteSpace).toBe("nowrap");
     expect(getComputedStyle(script).textAlign).toBe("left");
@@ -388,7 +388,7 @@ $$`}
 
   it("copies fenced code and restores the copy action after feedback", async () => {
     render(<Markdown>{"```typescript\nconst answer = 42;\n```"}</Markdown>);
-    const button = await screen.findByRole("button", { name: "Copy code" });
+    const button = await screen.findByRole("button", { name: "Copy" });
     expect(button).toHaveClass("after:-inset-2");
 
     vi.useFakeTimers();
@@ -398,17 +398,17 @@ $$`}
     });
 
     expect(clipboardWrite).toHaveBeenCalledWith("const answer = 42;");
-    expect(button).toHaveAccessibleName("Code copied");
+    expect(button).toHaveAccessibleName("Copied");
 
     act(() => vi.advanceTimersByTime(1500));
-    expect(button).toHaveAccessibleName("Copy code");
+    expect(button).toHaveAccessibleName("Copy");
     vi.useRealTimers();
   });
 
   it("copies the Mermaid source from every diagram state", async () => {
     const source = "flowchart TD\n  A --> B";
     renderWithTheme(`\`\`\`mermaid\n${source}\n\`\`\``);
-    const button = await screen.findByRole("button", { name: "Copy diagram source" });
+    const button = await screen.findByRole("button", { name: "Copy" });
 
     await act(async () => {
       fireEvent.click(button);
@@ -416,7 +416,7 @@ $$`}
     });
 
     expect(clipboardWrite).toHaveBeenCalledWith(source);
-    expect(button).toHaveAccessibleName("Diagram source copied");
+    expect(button).toHaveAccessibleName("Copied");
   });
 
   it("adds syntax token markup to a fenced code block", async () => {
@@ -430,13 +430,28 @@ $$`}
   });
 
   it("strikes through only on a double tilde", async () => {
-    // Single tildes are paths (~/a) and LaTeX spaces (Fig.~\ref), not markup.
     const { container } = render(
       <Markdown>{'Edited ~/a.tex; backup at "~/b.tex". Fig.~\\ref{a} and Table~\\ref{b}. ~~gone~~'}</Markdown>,
     );
     await waitFor(() => expect(container.querySelector("del")).toHaveTextContent("gone"));
     expect(container.querySelectorAll("del")).toHaveLength(1);
     expect(container).toHaveTextContent('Edited ~/a.tex; backup at "~/b.tex". Fig.~\\ref{a} and Table~\\ref{b}.');
+  });
+
+  it("passes paths on to the renderer, so only replies that ask for chips get them", async () => {
+    const resolver = {
+      resolve: (text: string) => (text === "main.tex" ? { path: "main.tex", kind: "file" as const } : null),
+      open: vi.fn(),
+    };
+    render(
+      <PathResolverProvider resolver={resolver}>
+        <Markdown paths>{"Open `main.tex`."}</Markdown>
+        <Markdown>{"Keep `main.tex`."}</Markdown>
+      </PathResolverProvider>,
+    );
+
+    expect(await screen.findByRole("button", { name: "main.tex" })).toBeInTheDocument();
+    expect(screen.getAllByText("main.tex").filter((node) => node.tagName === "CODE")).toHaveLength(1);
   });
 
   it("does not render raw HTML", () => {
@@ -449,10 +464,9 @@ $$`}
   it("reuses a rendered markdown document instead of parsing it again", async () => {
     const source = "Cached $x^2$ with **bold** text";
     expect(isMarkdownDocumentCached(source)).toBe(false);
-    const first = renderMarkdownDocument(source, false);
+    const first = renderMarkdownDocument(source);
     expect(isMarkdownDocumentCached(source)).toBe(true);
-    expect(renderMarkdownDocument(source, false)).toBe(first);
-    expect(renderMarkdownDocument(source, true)).not.toBe(first);
+    expect(renderMarkdownDocument(source)).toBe(first);
 
     const view = render(<Markdown>{source}</Markdown>);
     await waitFor(() => expect(view.container.querySelector(".katex")).not.toBeNull());

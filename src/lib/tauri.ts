@@ -1940,6 +1940,7 @@ export const mcpAgentToolAuthorize = (
   toolHandle: string,
   argumentsValue: Record<string, unknown>,
   runId: string,
+  callId?: string,
 ) =>
   invoke<string>("mcp_agent_tool_authorize", {
     projectId,
@@ -1947,6 +1948,7 @@ export const mcpAgentToolAuthorize = (
     toolHandle,
     arguments: argumentsValue,
     runId,
+    callId,
   });
 export const mcpAgentToolCall = (
   projectId: string,
@@ -2242,8 +2244,12 @@ export const agentExecCwd = (projectId: string) =>
   invoke<string>("agent_exec_cwd", { projectId });
 export const agentExecRegisterExternal = (runId: string) =>
   invoke<void>("agent_exec_register_external", { runId });
-export const agentExecAuthorize = (projectId: string, command: string, runId: string) =>
-  invoke<string>("agent_exec_authorize", { projectId, command, runId });
+export const agentExecAuthorize = (
+  projectId: string,
+  command: string,
+  runId: string,
+  callId: string | null,
+) => invoke<string>("agent_exec_authorize", { projectId, command, runId, callId });
 export const agentExec = (
   projectId: string,
   command: string,
@@ -2384,3 +2390,7 @@ export type {
   CollabMemberChangeKind,
   CollabSessionEnd,
 } from "@oleafly/backend-port";
+
+export const setAiModelFavorites = (
+  changes: readonly { provider: string; model: string; favorite: boolean }[],
+) => invoke<AppConfig>("set_ai_model_favorites", { changes });

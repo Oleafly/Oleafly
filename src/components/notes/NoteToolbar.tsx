@@ -64,7 +64,7 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Divider, IconBtn } from "@/components/editor/EditorToolbar";
+import { IconBtn } from "@/components/editor/EditorToolbar";
 import {
   ALIGNMENTS,
   alignable,
@@ -101,6 +101,7 @@ import {
   ICON_BUTTON_WIDTH,
   MENU_ICON,
   type ToolbarControl,
+  ToolbarDivider,
   ToolbarMenuButton,
   ToolbarMenuHost,
   ToolbarMenuItem,
@@ -730,7 +731,7 @@ export function NoteToolbar({
             width: groupWidth(DIVIDER_WIDTH, DROPDOWN_TRIGGER_WIDTH),
             render: () => (
               <>
-                <Divider />
+                <ToolbarDivider />
                 <ToolbarMenuButton
                   label={t(($) => $.notes.toolbar.codeLanguage)}
                   icon={<Braces aria-hidden className="size-4" />}
@@ -755,7 +756,7 @@ export function NoteToolbar({
             width: groupWidth(DIVIDER_WIDTH, DROPDOWN_TRIGGER_WIDTH),
             render: () => (
               <>
-                <Divider />
+                <ToolbarDivider />
                 <ToolbarMenuButton label={t(($) => $.editor.tableToolbar.label)} icon={<Table aria-hidden className="size-4" />} onCloseAutoFocus={back}>
                   {menuItems(tableTools, true)}
                 </ToolbarMenuButton>
@@ -774,7 +775,7 @@ export function NoteToolbar({
             tools: 2,
             render: () => (
               <>
-                <Divider />
+                <ToolbarDivider />
                 {altText(false)}
                 <ToolbarMenuButton label={t(($) => $.notes.toolbar.imageSize)} icon={<Scaling aria-hidden className="size-4" />} onCloseAutoFocus={back}>
                   <ImageSizeItems editor={editor} width={state.imageWidth} />
@@ -839,7 +840,7 @@ export function NoteToolbar({
     active: items.some((entry) => entry.checked),
     render: () => (
       <>
-        {divided && <Divider />}
+        {divided && <ToolbarDivider />}
         {barButtons(items)}
       </>
     ),
@@ -852,7 +853,7 @@ export function NoteToolbar({
     active: state.heading !== null,
     render: () => (
       <>
-        <Divider />
+        <ToolbarDivider />
         <ToolbarMenuButton label={t(($) => $.notes.toolbar.blockType)} active={state.heading !== null} icon={<Heading aria-hidden className="size-4" />} onCloseAutoFocus={back}>
           {menuItems(blockTypes)}
         </ToolbarMenuButton>
@@ -900,7 +901,7 @@ export function NoteToolbar({
       active: state.link,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {link(false)}
         </>
       ),
@@ -929,7 +930,7 @@ export function NoteToolbar({
       active: state.highlightColor !== null || state.textColor !== null || scriptMarks.some((mark) => mark.checked),
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {highlight(false)}
           {textColor(false)}
           {barButtons(scriptMarks)}
@@ -956,7 +957,7 @@ export function NoteToolbar({
       active: state.link,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {link(false)}
           {barButtons([unlink])}
         </>
@@ -980,7 +981,7 @@ export function NoteToolbar({
       active: state.highlightColor !== null || state.textColor !== null,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {textColor(false)}
           {highlight(false)}
         </>
@@ -999,7 +1000,7 @@ export function NoteToolbar({
       active: state.codeBlock,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {barButtons([codeBlock])}
           <EmojiPopover onPick={insertEmoji} />
           {video(false)}
@@ -1019,7 +1020,7 @@ export function NoteToolbar({
       tools: 1 + attachments.length,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {table(false)}
           {barButtons(attachments)}
         </>
@@ -1037,7 +1038,7 @@ export function NoteToolbar({
       tools: math.length + 1 + (citationMenu ? 1 : 0) + 1,
       render: () => (
         <>
-          <Divider />
+          <ToolbarDivider />
           {barButtons([...math, footnote])}
           {citationButton}
           {blocksButton}

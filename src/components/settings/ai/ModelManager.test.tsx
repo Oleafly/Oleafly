@@ -17,10 +17,19 @@ import { formatDate } from "@/lib/intl";
 import { createAppQueryClient } from "@/lib/query";
 import { ModelManager, ModelMetadataStatusLine, type ModelManagerProps } from "./ModelManager";
 
+const favoritesState = vi.hoisted(() => ({
+  config: null as { ai_model_favorites: { provider: string; model: string }[] } | null,
+  save: vi.fn(),
+}));
+
 vi.mock("@/lib/tauri", () => ({
   agentListModels: vi.fn(),
   agentModelMetadataStatus: vi.fn(),
   agentRefreshModelMetadata: vi.fn(),
+  setAiModelFavorites: favoritesState.save,
+}));
+vi.mock("@/hooks/use-provider-config", () => ({
+  useProviderConfig: () => ({ config: favoritesState.config, failed: false }),
 }));
 vi.mock("@/lib/agent-backend", () => ({
   agentErrorKind: (error: unknown) =>
@@ -774,5 +783,71 @@ describe("ModelManager list editing", () => {
     expect(
       screen.getByText(modelsCopy.updated.replace("{{time}}", formatDate(then))),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ModelManager favorites and filter", () => {
+  const many: StoredModel[] = Array.from({ length: 9 }, (_, index) => ({
+    id: `gpt-${index}`,
+    name: index === 4 ? "Luna" : `Model ${index}`,
+    enabled: index !== 8,
+    source: "fetched",
+  }));
+
+  beforeEach(() => {
+    favoritesState.config = null;
+    favoritesState.save.mockReset();
+    resetModelListRefreshLedger();
+  });
+
+  it("stars a model for the picker and counts the favorites", async () => {
+    favoritesState.config = { ai_model_favorites: [{ provider: "openai", model: "gpt-alpha" }] };
+    favoritesState.save.mockResolvedValue({ ai_model_favorites: [] });
+    renderManager({
+      models: [...MODELS, { id: "gpt-beta", name: "Beta", enabled: true, source: "fetched" }],
+    });
+    expect(
+      screen.getByText(
+        modelsCopy.enabledAndFavoriteCount_one
+          .replace("{{enabled}}", "2")
+          .replace("{{total}}", "2")
+          .replace("{{count}}", "1"),
+      ),
+    ).toBeInTheDocument();
+    const alpha = screen.getByTestId("ai-model-favorite-gpt-alpha");
+    expect(alpha).toHaveAccessibleName(modelsCopy.favorites.removeAriaLabel.replace("{{model}}", "Alpha"));
+    const beta = screen.getByTestId("ai-model-favorite-gpt-beta");
+    expect(beta).toHaveAccessibleName(modelsCopy.favorites.addAriaLabel.replace("{{model}}", "Beta"));
+
+    fireEvent.click(beta);
+    expect(beta).toHaveAccessibleName(modelsCopy.favorites.removeAriaLabel.replace("{{model}}", "Beta"));
+    await waitFor(() =>
+      expect(favoritesState.save).toHaveBeenCalledWith([{ provider: "openai", model: "gpt-beta", favorite: true }]),
+    );
+  });
+
+  it("names each switch by what it does", () => {
+    renderManager();
+    expect(screen.getByTestId("ai-model-toggle-gpt-alpha")).toHaveAccessibleName(
+      modelsCopy.showInPickers.replace("{{model}}", "Alpha"),
+    );
+  });
+
+  it("filters a long list by name or id and says when nothing matches", () => {
+    renderManager({ models: many });
+    const filter = screen.getByRole("searchbox", { name: modelsCopy.filterLabel });
+    fireEvent.change(filter, { target: { value: "luna" } });
+    expect(screen.getAllByTestId(/^ai-model-row-/).map((row) => row.dataset.testid)).toEqual(["ai-model-row-gpt-4"]);
+    fireEvent.change(filter, { target: { value: "GPT-8" } });
+    expect(screen.getAllByTestId(/^ai-model-row-/).map((row) => row.dataset.testid)).toEqual(["ai-model-row-gpt-8"]);
+    fireEvent.change(filter, { target: { value: "nothing" } });
+    expect(screen.queryAllByTestId(/^ai-model-row-/)).toEqual([]);
+    expect(screen.getByTestId("ai-models-no-match-openai")).toHaveTextContent(modelsCopy.noMatch);
+    expect(screen.getByText("8 of 9 enabled")).toBeInTheDocument();
+  });
+
+  it("keeps a short list without a filter", () => {
+    renderManager({ models: many.slice(0, 8) });
+    expect(screen.queryByRole("searchbox", { name: modelsCopy.filterLabel })).toBeNull();
   });
 });

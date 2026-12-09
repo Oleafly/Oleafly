@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TurnUnit } from "@/lib/agent-turns";
 import type { SynctexRect } from "@/lib/tauri";
-import { forwardMapper, groupChanges, hitBoxes, placeUnits, sampleLines, type SideMapper, withFallback } from "./map";
+import { forwardMapper, groupChanges, hitBoxes, placeUnits, sampleLines, type SideMapper, stateOf, withFallback, withStates } from "./map";
 import type { ReviewFile, ReviewTarget } from "./model";
 
 const turn: ReviewTarget = { kind: "turn", projectId: "p", snapshotId: "s", conversation: null };
@@ -25,7 +25,7 @@ function unit(id: string, lines: [number, number], overrides: Partial<TurnUnit> 
 }
 
 function file(units: TurnUnit[], change: ReviewFile["change"] = "modified", path = "main.tex"): ReviewFile {
-  return { key: "0", index: 0, path, change, units, before: "b".repeat(200), after: "a".repeat(200) };
+  return { key: "0", index: 0, path, change, units, before: "b".repeat(200), after: "a".repeat(200), state: "applied", added: 1, removed: 1 };
 }
 
 function box(page: number, y: number): SynctexRect {
@@ -113,6 +113,71 @@ describe("placeUnits and groupChanges", () => {
     expect(await states([unit("a", [1, 1], { state: "undone" })])).toEqual(["undone"]);
     expect(await states([unit("a", [1, 1], { state: "edited" })])).toEqual(["edited"]);
     expect(await states([unit("a", [1, 1])], task)).toEqual(["proposed"]);
+  });
+
+  it("reads a partly reverted change, and a whole file from the file's own state", () => {
+    expect(stateOf(turn, [unit("a", [1, 1], { state: "undone" }), unit("b", [1, 1])], "partial")).toBe("partial");
+    expect(stateOf(turn, [], "undone")).toBe("undone");
+    expect(stateOf(turn, [], "edited")).toBe("edited");
+    expect(stateOf(turn, [], "applied")).toBe("applied");
+    expect(stateOf(task, [], "undone")).toBe("proposed");
+  });
+
+  it("keeps a reverted new file reverted after it is mapped again", async () => {
+    const after = mapper({});
+    const before = mapper({});
+    const added = { ...file([], "added", "chapters/new.tex"), after: "line one\n", before: null, state: "undone" as const };
+    const [change] = groupChanges(turn, await placeUnits(turn, [added], after, before));
+    expect(change).toMatchObject({ whole: "added", state: "undone" });
+  });
+
+  it("brings the states of mapped changes up to date with a refreshed turn", async () => {
+    const after = mapper({});
+    const before = mapper({});
+    const units = [unit("u1", [1, 1]), unit("u2", [9, 9])];
+    const changes = groupChanges(turn, await placeUnits(turn, [file(units, "modified", "notes.txt")], after, before));
+    const refreshed = [file([unit("u1", [1, 1], { state: "undone" }), unit("u2", [9, 9])], "modified", "notes.txt")];
+    const updated = withStates(turn, changes, refreshed);
+    expect(updated.map((change) => change.state)).toEqual(["undone", "applied"]);
+    expect(updated[1]).toBe(changes[1]);
+    expect(withStates(turn, changes, [file([], "modified", "notes.txt")])).toEqual(changes);
+    expect(withStates(turn, changes, [])).toEqual(changes);
+  });
+
+  it("maps a whole deleted file on the before side only, and leaves a file that isn't typeset or has no text unplaced", async () => {
+    const after = mapper({});
+    const before = mapper({ 1: [box(2, 40)], 2: [box(2, 52)] });
+    const deleted = { ...file([], "deleted", "chapters/old.tex"), after: null, before: "first\nsecond" };
+    const data = { ...file([], "added", "data/table.csv"), key: "1", index: 1, after: "a,b\n", before: null };
+    const empty = { ...file([], "added", "chapters/empty.tex"), key: "2", index: 2, after: "", before: null };
+    const changes = groupChanges(turn, await placeUnits(turn, [deleted, data, empty], after, before));
+    expect(changes.map(({ key, whole, afterLines, beforeLines, page }) => ({ key, whole, afterLines, beforeLines, page }))).toEqual([
+      { key: "file:0", whole: "deleted", afterLines: null, beforeLines: [1, 2], page: 2 },
+      { key: "file:1", whole: "added", afterLines: [1, 1], beforeLines: null, page: 0 },
+      { key: "file:2", whole: "added", afterLines: null, beforeLines: null, page: 0 },
+    ]);
+    expect(changes[0]).toMatchObject({ beforeSource: "first\nsecond", afterSource: "", beforeBoxes: [box(2, 40), box(2, 52)] });
+    expect(before.calls).toEqual([[1, 2], []]);
+  });
+
+  it("treats lines a side couldn't place as having no boxes", async () => {
+    const short: SideMapper = { lines: async () => [[box(1, 10)]] };
+    const placements = await placeUnits(turn, [file([unit("u1", [3, 3]), unit("u2", [9, 9])])], short, mapper({}));
+    expect(groupChanges(turn, placements).map((change) => change.afterBoxes)).toEqual([[box(1, 10)], []]);
+  });
+
+  it("groups a chain of units when each shares a typeset line with another", async () => {
+    const after = mapper({ 3: [box(1, 100)], 4: [box(1, 200)], 5: [box(1, 100), box(1, 200)] });
+    const placements = await placeUnits(turn, [file([unit("u1", [3, 3]), unit("u2", [4, 4]), unit("u3", [5, 5])])], after, mapper({}));
+    expect(groupChanges(turn, placements).map((change) => change.unitIds)).toEqual([["u1", "u2", "u3"]]);
+  });
+
+  it("orders a group's units by where they start, then by where their new text starts", async () => {
+    const after = mapper({ 3: [box(1, 100)] });
+    const later = unit("b", [3, 3], { fromA: 30, toA: 30, fromB: 36, toB: 40 });
+    const earlier = unit("a", [3, 3], { fromA: 30, toA: 30, fromB: 30, toB: 34 });
+    const [change] = groupChanges(turn, await placeUnits(turn, [file([later, earlier])], after, mapper({})));
+    expect(change).toMatchObject({ key: "a", unitIds: ["a", "b"] });
   });
 
   it("reads the after side of a task from the proposal and the before side from the current file", async () => {

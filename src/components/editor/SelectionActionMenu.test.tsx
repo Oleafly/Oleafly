@@ -125,6 +125,20 @@ describe("SelectionActionMenu", () => {
     expect(showPill()).toHaveStyle({ top: "62px", left: "40px" });
   });
 
+  it("keeps the pill off every selected line, not only the line the selection ends on", () => {
+    sized(90, 24);
+    const lines: Record<number, { top: number; left: number; bottom: number; right: number }> = {
+      2: { top: 120, left: 40, bottom: 136, right: 90 },
+      9: { top: 200, left: 300, bottom: 216, right: 340 },
+    };
+    controller.getEditorView.mockReturnValue(editorView({ coordsAtPos: (pos: number) => lines[pos] }));
+    expect(showPill()).toHaveStyle({ top: "84px", left: "40px" });
+    cleanup();
+
+    lines[2] = { top: 34, left: 40, bottom: 50, right: 90 };
+    expect(showPill()).toHaveStyle({ top: "228px", left: "40px" });
+  });
+
   it("offers every rewrite once the pill is expanded", () => {
     openMenu();
 

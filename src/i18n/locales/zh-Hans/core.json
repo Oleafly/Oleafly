@@ -371,10 +371,6 @@
         "label": "视觉",
         "title": "支持图片"
       }
-    },
-    "listChange": {
-      "none": "无更改",
-      "summary": "已添加 {{added}} 个，已移除 {{removed}} 个"
     }
   },
   "navigation": {
@@ -562,44 +558,16 @@
     "removed": "已移除 TinyTeX。"
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "阅读论文",
-      "alphaxivSearch": "搜索论文",
-      "compile": "编译文档",
-      "getLog": "读取编译日志",
-      "insertFigure": "插入图片",
-      "listFiles": "列出项目文件",
-      "literatureSearch": "搜索文献",
-      "previewFigure": "预览图片",
-      "projectLibrarySearch": "搜索项目文献",
-      "projectMap": "梳理项目结构",
-      "readFile": "读取文件",
-      "readLinkedFile": "读取关联文件",
-      "readPdfText": "读取编译后的 PDF",
-      "readResearchRootFile": "读取关联文件",
-      "runCommand": "运行命令",
-      "searchProject": "搜索项目",
-      "sendMessage": "更新委派任务。",
-      "spawnAgent": "启动委派任务",
-      "verifyCitation": "验证引用",
-      "verifyPdfPages": "检查 PDF 页面",
-      "waitAgent": "等待委派任务。"
-    },
     "skillsBudgetNotice": "Codex 无法列出全部技能。它会为技能描述保留 2% 的上下文预算，请精简技能文件夹，或直接按名称请求某个技能。",
     "status": {
       "cancelled": "已停止",
-      "declined": "已拒绝",
-      "done": "已完成",
-      "failed": "失败",
-      "failedWithCode": "失败，退出代码为 {{code}}。",
-      "interrupted": "已中断",
-      "running": "运行中",
       "timedOut": "已超时"
     },
     "summary": {
       "citationUnverified": "未找到匹配的记录。",
       "citationVerified": "已通过引用服务验证。",
       "compileFailed": "编译失败",
+      "compileSkipped": "已跳过编译",
       "compileSucceeded": "编译成功",
       "diagnostics_other": "{{count}} 条诊断信息",
       "papers_other": "{{count}} 篇论文",

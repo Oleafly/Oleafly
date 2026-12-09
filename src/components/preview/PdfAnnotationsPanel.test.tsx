@@ -75,9 +75,14 @@ beforeEach(() => {
 });
 
 describe("PdfAnnotationsPanel", () => {
-  it("explains how to annotate when there is nothing yet", () => {
+  it("explains how to annotate when there is nothing yet, and shows a loading line before the list arrives", () => {
     renderPanel();
     expect(screen.getByText(strings.panel.empty)).toBeTruthy();
+    cleanup();
+    usePdfAnnotationsStore.setState({ loaded: false });
+    renderPanel();
+    expect(document.querySelector("output")?.textContent).toContain(strings.panel.loading);
+    expect(document.querySelector(".animate-spin")).toBeNull();
   });
 
   it("groups notes by status and shows each one's kind, location, quote and comment", () => {
@@ -88,14 +93,17 @@ describe("PdfAnnotationsPanel", () => {
     ]);
     renderPanel();
     const drafts = group(strings.panel.groups.drafts, 1);
-    expect(within(drafts).getByText(strings.kind.comment)).toBeTruthy();
-    expect(within(drafts).getByText("sections/proof.tex:40-42 · p. 2")).toBeTruthy();
+    expect(within(drafts).getByText(strings.kind.comment)).toHaveClass("rounded-full", "bg-muted");
+    expect(within(drafts).getByText(strings.status.draft)).toHaveClass("rounded-full");
+    expect(within(drafts).getByText("sections/proof.tex:40-42")).toBeTruthy();
+    expect(within(drafts).getByText("p. 2")).toBeTruthy();
     expect(within(drafts).getByText(label(strings.panel.quoted, { quote: "the bound holds" }))).toBeTruthy();
     expect(within(drafts).getByText("Say what the bound depends on.")).toBeTruthy();
     const assistant = group(strings.panel.groups.assistant, 2);
     expect(within(assistant).getByText(strings.kind.region)).toBeTruthy();
-    expect(within(assistant).getByText("p. 2")).toBeTruthy();
-    expect(within(assistant).getByText(strings.status.addressed)).toBeTruthy();
+    expect(within(assistant).getAllByText("p. 2")).toHaveLength(2);
+    expect(within(assistant).getByText(strings.status.sent)).toHaveClass("bg-sky-500/10");
+    expect(within(assistant).getByText(strings.status.addressed)).toHaveClass("bg-emerald-500/10");
   });
 
   it("shows what a replace, insert and delete change", () => {
@@ -184,7 +192,10 @@ describe("PdfAnnotationsPanel", () => {
     seed([note()]);
     mocks.update.mockResolvedValue([note({ status: "resolved" })]);
     renderPanel();
-    await userEvent.click(screen.getByRole("button", { name: label(strings.panel.resolve, { number: 1 }) }));
+    const resolve = screen.getByRole("button", { name: label(strings.panel.resolve, { number: 1 }) });
+    expect(resolve).toHaveTextContent(strings.panel.resolveButton);
+    expect(screen.getByRole("button", { name: label(strings.panel.delete, { number: 1 }) })).toHaveTextContent("Delete");
+    await userEvent.click(resolve);
     expect(mocks.update).toHaveBeenCalledWith("p", [{ id: "a", status: "resolved" }]);
     await userEvent.click(await screen.findByRole("button", { name: `${strings.status.resolved} · 1` }));
     expect(screen.getByRole("button", { name: label(strings.panel.reopen, { number: 1 }) })).toBeTruthy();
@@ -205,7 +216,10 @@ describe("PdfAnnotationsPanel", () => {
   it("offers Place again for a note that wasn't found, and keeps its status", async () => {
     seed([note({ status: "sent", placement: "needsPlacing" })]);
     const { onPlaceAgain } = renderPanel();
-    expect(within(group(strings.status.needsPlacing, 1)).getByText(strings.panel.notFound)).toBeTruthy();
+    const placing = group(strings.status.needsPlacing, 1);
+    expect(within(placing).getByText(strings.panel.notFound)).toBeTruthy();
+    expect(within(placing).getByText(strings.status.sent)).toBeTruthy();
+    expect(within(placing).getByText(strings.status.needsPlacing, { selector: "span" })).toHaveClass("bg-amber-500/10");
     await userEvent.click(screen.getByRole("button", { name: strings.panel.placeAgain }));
     expect(onPlaceAgain).toHaveBeenCalledWith(note({ status: "sent", placement: "needsPlacing" }));
   });
@@ -230,7 +244,19 @@ describe("PdfAnnotationsPanel", () => {
     expect(screen.getByRole("alert").textContent).toBe(label(strings.panel.failed, { error: "disk full" }));
   });
 
-  it("runs an AI review and exports from the header, and holds the review while it runs", async () => {
+  it("keeps the header to the title and Close, with Review with AI and Export on their own row, docked beside the page", () => {
+    seed([note()]);
+    renderPanel({ onAiReview: vi.fn(), onExport: vi.fn() });
+    const panel = screen.getByRole("complementary", { name: strings.panel.title });
+    expect(panel).toHaveAttribute("data-docked", "true");
+    const header = screen.getByRole("heading", { name: strings.panel.title }).parentElement as HTMLElement;
+    expect(within(header).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([strings.panel.close]);
+    const review = screen.getByRole("button", { name: strings.panel.aiReview });
+    expect(header.contains(review)).toBe(false);
+    expect(review.closest(".border-y")).toBe(screen.getByRole("button", { name: strings.panel.export }).closest(".border-y"));
+  });
+
+  it("runs an AI review and exports from its row, and holds the review while it runs", async () => {
     const onAiReview = vi.fn();
     const onExport = vi.fn();
     renderPanel({ onAiReview, onExport });
@@ -239,15 +265,31 @@ describe("PdfAnnotationsPanel", () => {
     seed([note()]);
     renderPanel({ onAiReview, onExport });
     const user = userEvent.setup();
+    expect(screen.getByRole("button", { name: strings.panel.aiReview })).toHaveTextContent(strings.panel.aiReview);
+    expect(screen.getByRole("button", { name: strings.panel.export })).toHaveTextContent(strings.panel.exportButton);
     await user.click(screen.getByRole("button", { name: strings.panel.aiReview }));
     await user.click(screen.getByRole("button", { name: strings.panel.export }));
     expect(onAiReview).toHaveBeenCalledOnce();
     expect(onExport).toHaveBeenCalledOnce();
     cleanup();
-    renderPanel({ onAiReview, onExport, aiReviewing: true });
+    renderPanel({ onAiReview, onExport, aiReview: { running: true, model: null, failure: null } });
     const busy = screen.getByRole("button", { name: strings.panel.aiReview });
     expect(busy).toBeDisabled();
     expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent(strings.panel.aiReviewingPlain);
+  });
+
+  it("says what Review with AI does, and shows a failed review in the list", async () => {
+    seed([]);
+    renderPanel({ onAiReview: vi.fn() });
+    expect(screen.getByText(strings.panel.empty)).toHaveTextContent("Review with AI");
+    await userEvent.hover(screen.getByRole("button", { name: strings.panel.aiReview }));
+    expect(await screen.findByRole("tooltip", {}, { timeout: 1500 })).toHaveTextContent(strings.panel.aiReviewHint);
+    cleanup();
+    seed([]);
+    renderPanel({ onAiReview: vi.fn(), aiReview: { running: false, model: null, failure: strings.panel.aiTimedOut } });
+    expect(screen.getByRole("alert")).toHaveTextContent(strings.panel.aiTimedOut);
+    expect(screen.getByRole("button", { name: strings.panel.aiReview })).toBeEnabled();
   });
 
   it("asks before deleting all notes", async () => {

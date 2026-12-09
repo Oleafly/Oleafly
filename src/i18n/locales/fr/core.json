@@ -389,10 +389,6 @@
         "label": "Vision",
         "title": "Accepte les images"
       }
-    },
-    "listChange": {
-      "none": "Aucun changement",
-      "summary": "{{added}} ajoutés, {{removed}} retirés"
     }
   },
   "navigation": {
@@ -596,44 +592,16 @@
     "removed": "TinyTeX supprimé."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Lire l'article",
-      "alphaxivSearch": "Rechercher des articles",
-      "compile": "Compiler le document",
-      "getLog": "Lire le journal de compilation",
-      "insertFigure": "Insérer une figure",
-      "listFiles": "Lister les fichiers du projet",
-      "literatureSearch": "Rechercher dans la littérature",
-      "previewFigure": "Prévisualiser la figure",
-      "projectLibrarySearch": "Rechercher dans les sources du projet",
-      "projectMap": "Cartographier le projet",
-      "readFile": "Lire le fichier",
-      "readLinkedFile": "Lire le fichier lié",
-      "readPdfText": "Lire le PDF compilé",
-      "readResearchRootFile": "Lire le fichier lié",
-      "runCommand": "Exécuter une commande",
-      "searchProject": "Rechercher dans le projet",
-      "sendMessage": "Mettre à jour la tâche déléguée",
-      "spawnAgent": "Démarrer une tâche déléguée",
-      "verifyCitation": "Vérifier la citation",
-      "verifyPdfPages": "Vérifier les pages du PDF",
-      "waitAgent": "Attendre la tâche déléguée"
-    },
     "skillsBudgetNotice": "Codex n'a pas pu lister toutes ses compétences. Il réserve 2 % de son contexte aux descriptions de compétences : allégez le dossier des compétences ou demandez-en une par son nom.",
     "status": {
       "cancelled": "Arrêté",
-      "declined": "Refusé",
-      "done": "Terminé",
-      "failed": "Échec",
-      "failedWithCode": "Échec avec le code de sortie {{code}}",
-      "interrupted": "Interrompu",
-      "running": "En cours",
       "timedOut": "Délai dépassé"
     },
     "summary": {
       "citationUnverified": "Aucune fiche correspondante trouvée",
       "citationVerified": "Vérifié par le service de citations",
       "compileFailed": "La compilation a échoué",
+      "compileSkipped": "Compilation ignorée",
       "compileSucceeded": "Compilé sans erreur",
       "diagnostics_one": "{{count}} diagnostic",
       "diagnostics_many": "{{count}} diagnostics",

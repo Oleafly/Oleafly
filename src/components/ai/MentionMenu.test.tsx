@@ -9,11 +9,10 @@ import {
   buildMentionEntries,
   filterAgentTargets,
   filterMentionEntries,
-  MentionMenu,
   type MentionEntry,
-  type MentionMenuHandle,
   type MentionSelection,
-} from "./MentionMenu";
+} from "./mention-entries";
+import { MentionMenu, type MentionMenuHandle } from "./MentionMenu";
 
 const TREE = [
   { path: "main.tex", is_dir: false },

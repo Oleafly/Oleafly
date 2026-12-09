@@ -154,7 +154,7 @@ type RawSchema = {
 type RawToolDef = {
   description: string;
   inputSchema: RawSchema;
-  execute: (input: Record<string, unknown>) => Promise<unknown>;
+  execute: (input: Record<string, unknown>, context?: { toolCallId?: string }) => Promise<unknown>;
 };
 
 export interface ToolApprovalRequest {
@@ -262,6 +262,7 @@ export function createOleaflyTools(
       projectId: string,
       command: string,
       runIdOverride?: string,
+      callId?: string,
     ) => Promise<ExecAuthorization>;
     execCommand?: (
       projectId: string,
@@ -631,29 +632,55 @@ export function createOleaflyTools(
     },
 
     create_file: {
-      description: "Create a new file or folder in the current project.",
+      description:
+        "Create a new file or folder in the current project. For a file, pass its full text as content to write it in the same call. Fails if the path already exists: use write_file to change an existing file.",
       inputSchema: {
         type: "object",
         properties: {
           path: { type: "string", description: "Project-relative path for the new file or folder" },
           is_dir: { type: "boolean", description: "True to create a folder", default: false },
+          content: {
+            type: "string",
+            maxLength: MAX_MUTATION_BYTES,
+            description: "The full text of the new file. Leave it out for a folder or an empty file.",
+          },
         },
         required: ["path"],
         additionalProperties: false,
       },
       execute: async (input) => {
-        const { path, is_dir } = input as { path: string; is_dir?: boolean };
+        const { path, is_dir, content } = input as { path: string; is_dir?: boolean; content?: string };
         const id = pid();
         if (!id) return { error: "No project open" };
+        const text = typeof content === "string" && content.length > 0 ? content : null;
+        if (is_dir && text !== null) {
+          return { error: "content is only for files. Create the folder without content." };
+        }
+        if (text !== null) {
+          const sizeError = mutationSizeError(text);
+          if (sizeError) return { error: sizeError };
+        }
         const summary = is_dir ? `Create folder ${path}` : `Create file ${path}`;
-        if (confirm && !(await confirm({ tool: "create_file", summary, path }))) {
+        const diff = text === null ? {} : { diff: { path, oldText: "", newText: text } };
+        if (confirm && !(await confirm({ tool: "create_file", summary, path, ...diff }))) {
           return declined("create_file");
         }
         try {
           const expectedGeneration = await prepareMutation(id);
           await apiCreateFile(id, path, is_dir ?? false, expectedGeneration);
+          if (text !== null) {
+            const writeGeneration = await prepareMutation(id);
+            await writeFileContent(id, path, text, writeGeneration);
+            if (!host.applyExternalWrite(id, path, text)) {
+              await host.refreshTree(id);
+              return {
+                error: `${path} changed locally while the external write was running. The local edit was preserved. Review and retry.`,
+                conflict: true,
+              };
+            }
+          }
           await host.refreshTree(id);
-          return { success: true, path, is_dir: is_dir ?? false };
+          return { success: true, path, is_dir: is_dir ?? false, ...(text === null ? {} : { bytes: text.length }) };
         } catch (e) {
           return { error: String(e) };
         }
@@ -1188,7 +1215,7 @@ export function createOleaflyTools(
         required: ["command"],
         additionalProperties: false,
       },
-      execute: async (input) => {
+      execute: async (input, context) => {
         const command = String((input.command as string | undefined) ?? "").trim();
         if (!command) return { error: "command is required" };
         const projectId = pid();
@@ -1209,7 +1236,7 @@ export function createOleaflyTools(
             return { ...declined("run_command"), command };
           }
           await prepareMutation(projectId);
-          const authorization = await authorizeExec(projectId, command, ownerOverride);
+          const authorization = await authorizeExec(projectId, command, ownerOverride, context?.toolCallId);
           assertMutationAllowed(projectId);
           let result: Awaited<ReturnType<typeof execCommand>>;
           try {

@@ -100,6 +100,20 @@ describe("PdfOutlinePanel", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("stays open beside the page when docked, since it covers nothing", async () => {
+    const { ref, activateOutlineItem } = viewerRef();
+    const onClose = vi.fn();
+    render(
+      <PdfOutlinePanel id="pdf-outline-panel" open docked state={{ status: "success", items: ITEMS }} pdfRef={ref} onClose={onClose} />,
+    );
+    const panel = screen.getByRole("complementary", { name: enPreview.outline.panel });
+    expect(panel).toHaveAttribute("data-docked", "true");
+    expect(panel).not.toHaveClass("absolute");
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(INTRO) }));
+    expect(activateOutlineItem).toHaveBeenCalledWith("a");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("slides away and leaves the tab order while closed", () => {
     const { ref } = viewerRef();
     const { container } = render(

@@ -1,13 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Bug, RefreshCw } from "lucide-react";
+import { Bug, DatabaseZap, RefreshCw } from "lucide-react";
 import { MenuRow } from "@/components/ui/menu-row";
 import { useDismiss } from "@/components/ui/use-dismiss";
+import { lazy } from "@/lib/preloadable";
 import { openDevtools } from "@/lib/tauri";
+
+const QueryDevtools = import.meta.env.DEV
+  ? lazy(() =>
+      import("@tanstack/react-query-devtools").then((module) => ({ default: module.ReactQueryDevtoolsPanel })),
+    )
+  : null;
 
 export function DevContextMenu() {
   const { t } = useTranslation(["shell"]);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [queries, setQueries] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,12 +45,24 @@ export function DevContextMenu() {
     };
   }, [menu]);
 
-  if (!import.meta.env.DEV || !menu) return null;
+  if (!import.meta.env.DEV) return null;
+
+  const devtools =
+    queries && QueryDevtools ? (
+      <div className="fixed inset-x-0 bottom-0 z-[290] h-[45vh] border-t bg-background">
+        <Suspense fallback={null}>
+          <QueryDevtools style={{ height: "100%" }} onClose={() => setQueries(false)} />
+        </Suspense>
+      </div>
+    ) : null;
+  if (!menu) return devtools;
 
   const left = Math.min(menu.x, window.innerWidth - 176);
-  const top = Math.min(menu.y, window.innerHeight - 88);
+  const top = Math.min(menu.y, window.innerHeight - 120);
 
   return (
+    <>
+    {devtools}
     <div
       ref={menuRef}
       className="fixed z-[300] min-w-[160px] overflow-hidden rounded-md border bg-popover p-1 text-sm shadow-lg"
@@ -64,6 +84,15 @@ export function DevContextMenu() {
           void openDevtools();
         }}
       />
+      <MenuRow
+        icon={<DatabaseZap className="size-3.5" />}
+        label={t(($) => $.shell.devMenu.queryDevtools)}
+        onClick={() => {
+          setMenu(null);
+          setQueries((shown) => !shown);
+        }}
+      />
     </div>
+    </>
   );
 }

@@ -212,6 +212,63 @@ describe("conversationMarkdown edge cases", () => {
     expect(markdown).not.toContain("Changed files");
   });
 
+  it("writes a turn's plan, commentary, tools and answer in the order they happened", () => {
+    const markdown = conversationMarkdown({
+      session: session(),
+      events: [
+        event(1, "user_message", { text: "Fix the intro" }),
+        event(2, "plan", { entries: [{ content: "Read the intro", status: "completed" }, { content: "Rewrite it", status: "pending" }] }),
+        event(3, "agent_message_chunk", { content: { type: "text", text: "Reading the intro first." } }),
+        event(4, "tool_call", { toolCallId: "read", title: "Read intro.tex", status: "completed" }),
+        event(5, "agent_message_chunk", { content: { type: "text", text: "The intro is fixed." } }),
+        event(6, "tool_call", { toolCallId: "save", title: "Save notes", status: "completed" }),
+        event(7, "turn_complete", { stopReason: "end_turn" }),
+      ],
+      projectName: null,
+      agentName: "Research CLI",
+    });
+
+    expect(markdown).toContain([
+      "## Research CLI",
+      "",
+      "- [x] Read the intro",
+      "- [ ] Rewrite it",
+      "",
+      "Reading the intro first.",
+      "",
+      "- Tool: Read intro.tex",
+      "",
+      "The intro is fixed.",
+      "",
+      "- Tool: Save notes",
+      "",
+    ].join("\n"));
+  });
+
+  it("keeps the agent's diagnostics and stop reasons after its answer", () => {
+    const markdown = conversationMarkdown({
+      session: session(),
+      events: [
+        event(1, "user_message", { text: "Build it" }),
+        event(2, "agent_message_chunk", { content: { type: "text", text: "Half of the build ran." } }),
+        event(3, "diagnostics", { stderr: "latexmk: missing file refs.bib\nsecond line" }),
+        event(4, "turn_complete", { stopReason: "max_tokens" }),
+      ],
+      projectName: null,
+      agentName: "Research CLI",
+    });
+
+    expect(markdown).toContain([
+      "Half of the build ran.",
+      "",
+      "> The agent reported: latexmk: missing file refs.bib",
+      "> second line",
+      "",
+      "> The agent reached its output limit and stopped.",
+      "",
+    ].join("\n"));
+  });
+
   it("writes a deleted file with only its removed lines counted", () => {
     const markdown = conversationMarkdown({
       session: session(),
@@ -243,7 +300,6 @@ describe("exportConversation file names", () => {
     expect(vi.mocked(pickSavePath).mock.calls[0][0]).toMatchObject({ defaultPath: "Conversation.md" });
   });
 });
-
 
 describe("conversationMarkdown header details", () => {
   const base = (overrides: Parameters<typeof session>[1]) => conversationMarkdown({

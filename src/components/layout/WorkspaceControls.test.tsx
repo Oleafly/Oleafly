@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,6 +12,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useFilesStore } from "@/store/files";
 import { useGitStatusStore } from "@/store/git-status";
 import { useShortcutStore } from "@/store/shortcuts";
+import { useTerminalsStore, type TerminalTab } from "@/store/terminals";
 import { i18n } from "@/i18n";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import { ThemeProvider } from "@/lib/theme";
@@ -39,6 +40,7 @@ describe("WorkspaceControls", () => {
   });
   afterEach(() => {
     useFilesStore.setState({ projectId: null });
+    useTerminalsStore.setState({ projectId: null, tabs: [], activeId: null });
   });
 
   it("lists the sidebar view switchers", () => {
@@ -168,6 +170,40 @@ describe("WorkspaceControls", () => {
     expect(toggle).toHaveAttribute("aria-label", enShell.regions.terminal);
     expect(toggle).toHaveAttribute("aria-keyshortcuts", "Control+`");
     expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("pulses the hidden terminal toggle while programs run and says how many", () => {
+    const tab = (id: string, busy: boolean): TerminalTab => ({
+      id,
+      index: 1,
+      title: "Terminal 1",
+      color: null,
+      autoStart: false,
+      bell: false,
+      oscTitle: null,
+      busy,
+      program: busy ? "npm" : null,
+    });
+    useTerminalsStore.setState({
+      projectId: "proj-1",
+      tabs: [tab("a", true), tab("b", true), tab("c", false)],
+      activeId: "a",
+    });
+    render(<ThemeProvider><WorkspaceDockControls /></ThemeProvider>);
+    const toggle = screen.getByTestId("rail-terminal-toggle");
+    expect(toggle).toHaveAccessibleDescription("2 terminal programs are running");
+    expect(toggle.querySelector("svg")).toHaveClass("motion-safe:animate-pulse");
+
+    act(() => useSettingsStore.setState({ terminalOpen: true }));
+    expect(screen.queryByTestId("rail-terminal-running")).toBeNull();
+    expect(toggle.querySelector("svg")).not.toHaveClass("motion-safe:animate-pulse");
+
+    act(() => {
+      useSettingsStore.setState({ terminalOpen: false });
+      useTerminalsStore.setState({ tabs: [tab("c", false)] });
+    });
+    expect(screen.queryByTestId("rail-terminal-running")).toBeNull();
+    expect(toggle).not.toHaveAttribute("aria-describedby");
   });
 
   it("opens settings from the toolbar itself", () => {

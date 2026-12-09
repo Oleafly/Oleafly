@@ -1,5 +1,6 @@
 export {
   activate,
+  activeViews,
   closeGroup,
   closeView,
   containerOf,
@@ -7,7 +8,9 @@ export {
   createStack,
   evenPair,
   findNode,
+  FIRST_GROUP,
   group,
+  groupHolding,
   groupOfView,
   groupsOf,
   isStack,
@@ -58,3 +61,33 @@ export {
   type WorkspaceLabels,
   type WorkspaceProps,
 } from "./Workspace";
+export {
+  bodyDrop,
+  dockGesture,
+  splitFits,
+  stripDrop,
+  type BodyProbe,
+  type DockDrop,
+  type DockGesture,
+  type DockOptions,
+  type DockSize,
+  type StripProbe,
+} from "./dock";
+export { cornerGroup, nodeShown } from "./corners";
+export { GroupFrame, groupMinimum, type GroupFrameProps } from "./GroupFrame";
+export {
+  activateTab,
+  addTab,
+  closeTab,
+  focusedTab,
+  focusGroup,
+  moveTab,
+  parseTabGroups,
+  reconcileTabGroups,
+  reorderTab,
+  resizeGroups,
+  soleGroup,
+  tabGroups,
+  tabsInOrder,
+  type TabGroups,
+} from "./tab-groups";

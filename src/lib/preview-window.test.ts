@@ -1,8 +1,19 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ tauri: true, label: "main" }));
+const state = vi.hoisted(() => ({ tauri: true, label: "main", settled: "closed" as string, reopened: true }));
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 const { emitTo } = vi.hoisted(() => ({ emitTo: vi.fn(async (_target: string, _event: string, _payload?: unknown) => {}) }));
+const { invoke, listen, heard } = vi.hoisted(() => {
+  const heard = new Map<string, (event: { payload: unknown }) => void>();
+  return {
+    heard,
+    invoke: vi.fn(async (_command: string, _args?: unknown): Promise<unknown> => true),
+    listen: vi.fn(async (event: string, handler: (event: { payload: unknown }) => void) => {
+      heard.set(event, handler);
+      return () => {};
+    }),
+  };
+});
 const { availableMonitors } = vi.hoisted(() => ({ availableMonitors: vi.fn() }));
 const { WebviewWindow, getByLabel, once, setFocus } = vi.hoisted(() => {
   const once = vi.fn();
@@ -17,8 +28,8 @@ const { WebviewWindow, getByLabel, once, setFocus } = vi.hoisted(() => {
   return { WebviewWindow, getByLabel, once, setFocus };
 });
 
-vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => state.tauri }));
-vi.mock("@tauri-apps/api/event", () => ({ emitTo }));
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => state.tauri, invoke }));
+vi.mock("@tauri-apps/api/event", () => ({ emitTo, listen }));
 vi.mock("@tauri-apps/api/webviewWindow", () => ({ WebviewWindow }));
 vi.mock("@tauri-apps/api/window", () => ({ availableMonitors, getCurrentWindow: () => ({ label: state.label }) }));
 vi.mock("@/lib/log", () => ({ logError }));
@@ -27,6 +38,7 @@ vi.mock("@/lib/project-state-revision", () => ({
 }));
 
 import {
+  CHILD_WINDOW_CLOSING,
   isPreviewWindowState,
   openPreviewWindow,
   reattachPreviewWindow,
@@ -49,7 +61,18 @@ beforeEach(async () => {
   getByLabel.mockReset();
   once.mockReset();
   setFocus.mockReset();
+  state.settled = "closed";
+  state.reopened = true;
+  invoke.mockReset().mockImplementation(async (command: string) => {
+    if (command === "child_window_settle") return state.settled;
+    if (command === "preview_window_reopen") return state.reopened;
+    return true;
+  });
 });
+
+function shown(extra: Record<string, unknown> = {}) {
+  return { setFocus, once, isVisible: async () => true, isMinimized: async () => false, ...extra };
+}
 
 describe("openPreviewWindow", () => {
   it("does nothing in the browser dev server", async () => {
@@ -60,7 +83,8 @@ describe("openPreviewWindow", () => {
   });
 
   it("retargets and focuses an open window rather than making a second one", async () => {
-    getByLabel.mockResolvedValue({ setFocus, once });
+    state.settled = "open";
+    getByLabel.mockResolvedValue(shown());
     await openPreviewWindow("p2", "Paper");
     expect(emitTo).toHaveBeenCalledWith("preview", "preview:project", { projectId: "p2" });
     expect(setFocus).toHaveBeenCalledTimes(1);
@@ -128,6 +152,41 @@ describe("openPreviewWindow", () => {
     expect(WebviewWindow).toHaveBeenCalledWith("preview", expect.objectContaining({ width: 800, height: 600, center: true }));
   });
 
+  it("shows the kept window again on the next detach instead of opening another one", async () => {
+    state.settled = "parked";
+    getByLabel.mockResolvedValue(shown());
+    const geometry = { x: 120, y: 80, width: 800, height: 600 };
+    localStorage.setItem("oleafly.preview.geometry.kept", JSON.stringify(geometry));
+    await openPreviewWindow("kept", "Kept");
+    const [, args] = invoke.mock.calls.find(([command]) => command === "preview_window_reopen") as unknown as [
+      string,
+      { query: string; title: string; placement: unknown },
+    ];
+    const query = new URLSearchParams(args.query);
+    expect(Object.fromEntries(query)).toEqual({ view: "preview", project: "kept", owner: "main" });
+    expect(args.title).toBe("Preview: Kept");
+    expect(args.placement).toEqual(geometry);
+    expect(WebviewWindow).not.toHaveBeenCalled();
+    expect(emitTo).not.toHaveBeenCalled();
+    expect(usePreviewDetachedStore.getState().projectId).toBe("kept");
+  });
+
+  it("keeps a kept window where it was when the saved place is off every screen", async () => {
+    state.settled = "parked";
+    getByLabel.mockResolvedValue(shown());
+    localStorage.setItem("oleafly.preview.geometry.kept", JSON.stringify({ x: 9000, y: 0, width: 800, height: 600 }));
+    await openPreviewWindow("kept", "Kept");
+    expect(invoke).toHaveBeenCalledWith("preview_window_reopen", expect.objectContaining({ placement: null }));
+  });
+
+  it("opens a new window when the kept one can no longer be shown", async () => {
+    state.settled = "parked";
+    state.reopened = false;
+    getByLabel.mockResolvedValue(shown());
+    await openPreviewWindow("kept", "Kept");
+    expect(WebviewWindow).toHaveBeenCalledOnce();
+  });
+
   it("updates the saved detached preference only for the currently tracked window", async () => {
     await openPreviewWindow("first", "First");
     const created = once.mock.calls.find(([event]) => event === "tauri://created")?.[1];
@@ -150,23 +209,82 @@ describe("openPreviewWindow", () => {
 });
 
 describe("restoring detached previews", () => {
-  it("destroys the previous window and restores the next project's saved layout", async () => {
+  it("moves the open window to the next project that keeps its preview detached instead of closing it", async () => {
+    state.settled = "open";
     setPreviewDetached("old", true);
     setPreviewDetached("next", true);
-    const destroy = vi.fn(async () => {});
-    getByLabel.mockResolvedValueOnce({ destroy }).mockResolvedValue(null);
+    const close = vi.fn(async () => {});
+    getByLabel.mockResolvedValue(shown({ close }));
     await restorePreviewWindow("next", "Next");
-    expect(destroy).toHaveBeenCalledOnce();
+    expect(close).not.toHaveBeenCalled();
+    expect(WebviewWindow).not.toHaveBeenCalled();
+    expect(emitTo).toHaveBeenCalledWith("preview", "preview:project", { projectId: "next" });
     expect(wantsDetachedPreview("old")).toBe(true);
-    expect(WebviewWindow).toHaveBeenCalledWith("preview", expect.objectContaining({ title: "Preview: Next" }));
+    expect(usePreviewDetachedStore.getState().projectId).toBe("next");
   });
 
-  it("keeps projects with an attached preview in the main window", async () => {
-    const destroy = vi.fn(async () => {});
-    getByLabel.mockResolvedValue({ destroy });
+  it("closes the window through its close request for a project with an attached preview", async () => {
+    const close = vi.fn(async () => {});
+    getByLabel.mockResolvedValue({ close });
     await restorePreviewWindow("attached", "Paper");
-    expect(destroy).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
     expect(WebviewWindow).not.toHaveBeenCalled();
+    expect(usePreviewDetachedStore.getState().projectId).toBeNull();
+  });
+
+  it("waits for a closing window to be gone before it opens a new one with the same label", async () => {
+    let settle!: (state: string) => void;
+    invoke.mockReturnValueOnce(new Promise((resolve) => { settle = resolve; }));
+    getByLabel.mockResolvedValue(null);
+    const opening = openPreviewWindow("paper", "Paper");
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalledWith("child_window_settle", { label: "preview" }));
+    expect(getByLabel).not.toHaveBeenCalled();
+    expect(WebviewWindow).not.toHaveBeenCalled();
+    settle("closed");
+    await opening;
+    expect(WebviewWindow).toHaveBeenCalledWith("preview", expect.objectContaining({ acceptFirstMouse: true }));
+  });
+
+  it("never reuses a window that is still closing and opens nothing when it does not go", async () => {
+    invoke.mockRejectedValueOnce(new Error("the preview window is still closing"));
+    getByLabel.mockResolvedValue(shown());
+    await expect(openPreviewWindow("paper", "Paper")).rejects.toThrow("still closing");
+    expect(getByLabel).not.toHaveBeenCalled();
+    expect(setFocus).not.toHaveBeenCalled();
+    expect(WebviewWindow).not.toHaveBeenCalled();
+  });
+
+  it("opens one window when two opens race, and the second finds the first", async () => {
+    let settle!: (state: string) => void;
+    invoke.mockReturnValueOnce(new Promise((resolve) => { settle = resolve; }));
+    const created: unknown[] = [];
+    getByLabel.mockImplementation(async () => (created.length > 0 ? shown() : null));
+    invoke.mockImplementation(async () => (created.length > 0 ? "open" : "closed"));
+    WebviewWindow.mockImplementationOnce(function (this: unknown) {
+      created.push(this);
+      return Object.assign(this as object, { once });
+    } as never);
+    const first = openPreviewWindow("paper", "Paper");
+    const second = openPreviewWindow("paper", "Paper");
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    settle("closed");
+    await Promise.all([first, second]);
+    expect(WebviewWindow).toHaveBeenCalledOnce();
+    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(setFocus).toHaveBeenCalledOnce();
+  });
+
+  it("docks the PDF back the moment its window starts closing, from the red button or Dock it back alike", async () => {
+    await openPreviewWindow("paper", "Paper");
+    once.mock.calls.find(([event]) => event === "tauri://created")?.[1]();
+    expect(usePreviewDetachedStore.getState().projectId).toBe("paper");
+    expect(listen).toHaveBeenCalledWith(CHILD_WINDOW_CLOSING, expect.any(Function), { target: { kind: "WebviewWindow", label: "main" } });
+    heard.get(CHILD_WINDOW_CLOSING)?.({ payload: "preview-project-2" });
+    expect(usePreviewDetachedStore.getState().projectId).toBe("paper");
+    heard.get(CHILD_WINDOW_CLOSING)?.({ payload: "preview" });
+    expect(usePreviewDetachedStore.getState().projectId).toBeNull();
+    expect(wantsDetachedPreview("paper")).toBe(false);
+    once.mock.calls.find(([event]) => event === "tauri://destroyed")?.[1]();
     expect(usePreviewDetachedStore.getState().projectId).toBeNull();
   });
 
@@ -193,14 +311,13 @@ describe("restoring detached previews", () => {
   });
 
   it("does not reopen a project after switching away while its old window closes", async () => {
-    let finishDestroy!: () => void;
-    const destroy = vi.fn(() => new Promise<void>((resolve) => { finishDestroy = resolve; }));
-    getByLabel.mockResolvedValueOnce({ destroy }).mockResolvedValue(null);
-    setPreviewDetached("old", true);
+    let finishClose!: () => void;
+    const close = vi.fn(() => new Promise<void>((resolve) => { finishClose = resolve; }));
+    getByLabel.mockResolvedValueOnce({ close }).mockResolvedValue(null);
     const older = restorePreviewWindow("old", "Old");
-    await vi.waitFor(() => expect(destroy).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
     await restorePreviewWindow(null, "");
-    finishDestroy();
+    finishClose();
     await older;
     expect(WebviewWindow).not.toHaveBeenCalled();
   });
@@ -260,11 +377,13 @@ describe("preview window state", () => {
   });
 
   it("hands an initial state to an open window and to a new window", async () => {
-    getByLabel.mockResolvedValueOnce({ setFocus, once });
+    state.settled = "open";
+    getByLabel.mockResolvedValueOnce(shown());
     const initial = { identity, status: "success" as const, checkpoint, projectStateRevision: 9 };
     await openPreviewWindow("p1", "Paper", initial);
     expect(emitTo).toHaveBeenCalledWith("preview", "preview:refresh", initial);
 
+    state.settled = "closed";
     getByLabel.mockResolvedValueOnce(null);
     await restorePreviewWindow(null, "");
     getByLabel.mockResolvedValueOnce(null);
@@ -310,14 +429,15 @@ describe("a second project window's preview", () => {
   it("opens under its own label and names its owner", async () => {
     getByLabel.mockResolvedValue(null);
     await openPreviewWindow("p6", "Second");
-    expect(getByLabel).toHaveBeenCalledWith("preview-project-2");
+    expect(invoke).toHaveBeenCalledWith("child_window_settle", { label: "preview-project-2" });
     const [label, options] = WebviewWindow.mock.calls[0] as unknown as [string, { url: string }];
     expect(label).toBe("preview-project-2");
     expect(new URLSearchParams(options.url.split("?")[1]).get("owner")).toBe("project-2");
   });
 
   it("retargets and refreshes only its own preview", async () => {
-    getByLabel.mockResolvedValue({ setFocus, once });
+    state.settled = "open";
+    getByLabel.mockResolvedValue(shown());
     await openPreviewWindow("p6", "Second", { identity, status: "compiling", checkpoint: null });
     refreshPreviewWindow();
     expect(emitTo.mock.calls.map(([target]) => target)).toEqual([

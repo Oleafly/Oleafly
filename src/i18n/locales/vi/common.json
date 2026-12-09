@@ -50,7 +50,8 @@
     "status": "Trạng thái",
     "description": "Mô tả",
     "optional": "Không bắt buộc",
-    "required": "Bắt buộc"
+    "required": "Bắt buộc",
+    "about": "Thông tin về {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -110,5 +111,30 @@
   "remoteImage": {
     "blocked": "Ảnh từ {{host}}",
     "load": "Tải ảnh"
+  },
+  "diffStat": {
+    "added": "Số dòng đã thêm: {{lines}}.",
+    "removed": "Số dòng đã xoá: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Mở rộng khung để chia",
+    "needsHeight": "Kéo cao khung để chia"
+  },
+  "opening": {
+    "notes": "Đang khởi tạo Oleafly Notes…",
+    "settings": "Đang khởi tạo Cài đặt…",
+    "diagramComposer": "Đang khởi tạo trình tạo sơ đồ…",
+    "wordCount": "Đang khởi tạo Đếm từ…",
+    "versioning": "Đang khởi tạo Phiên bản…",
+    "hotkeys": "Đang khởi tạo Phím tắt…",
+    "renameSymbol": "Đang khởi tạo Đổi tên ký hiệu…",
+    "renameFile": "Đang khởi tạo Đổi tên tệp…",
+    "addCitation": "Đang khởi tạo Thêm trích dẫn…",
+    "zotero": "Đang khởi tạo Zotero…",
+    "tableImport": "Đang khởi tạo trình nhập bảng…",
+    "chapterImport": "Đang khởi tạo trình nhập chương…",
+    "styleRule": "Đang khởi tạo trình sửa quy tắc văn phong…",
+    "figure": "Đang khởi tạo Chèn hình…",
+    "saveSnippet": "Đang khởi tạo Lưu thành đoạn mã…"
   }
 }

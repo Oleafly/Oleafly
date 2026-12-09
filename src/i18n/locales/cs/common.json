@@ -50,7 +50,8 @@
     "status": "Stav",
     "description": "Popis",
     "optional": "Volitelné",
-    "required": "Povinné"
+    "required": "Povinné",
+    "about": "Podrobnosti: {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -113,5 +114,30 @@
   "remoteImage": {
     "blocked": "Obrázek z {{host}}",
     "load": "Načíst obrázek"
+  },
+  "diffStat": {
+    "added": "Přidané řádky: {{lines}}.",
+    "removed": "Odebrané řádky: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Rozšiřte panel, abyste ho mohli rozdělit",
+    "needsHeight": "Zvětšete výšku panelu, abyste ho mohli rozdělit"
+  },
+  "opening": {
+    "notes": "Inicializují se Poznámky Oleafly…",
+    "settings": "Inicializuje se Nastavení…",
+    "diagramComposer": "Inicializuje se skladatel diagramů…",
+    "wordCount": "Inicializuje se Počet slov…",
+    "versioning": "Inicializuje se Správa verzí…",
+    "hotkeys": "Inicializují se Klávesové zkratky…",
+    "renameSymbol": "Inicializuje se Přejmenovat symbol…",
+    "renameFile": "Inicializuje se Přejmenovat soubor…",
+    "addCitation": "Inicializuje se Přidat citaci…",
+    "zotero": "Inicializuje se Zotero…",
+    "tableImport": "Inicializuje se import tabulky…",
+    "chapterImport": "Inicializuje se import kapitoly…",
+    "styleRule": "Inicializuje se editor pravidel stylu…",
+    "figure": "Inicializuje se Vložit obrázek…",
+    "saveSnippet": "Inicializuje se Uložit jako úryvek…"
   }
 }

@@ -511,7 +511,11 @@ describe("SourceControl", () => {
     act(() => changeButton.blur());
     expect(openAction.querySelector("svg")).not.toBeInTheDocument();
     expect(openAction).toHaveAttribute("data-tooltip", "Open file");
-    expect(changeRow).toHaveClass("w-full", "pl-4", "hover:bg-accent/60");
+    expect(changeButton).toHaveAccessibleName("paper/main.tex");
+    expect(changeButton).toHaveAttribute("data-tooltip", enShell.sourceControl.openChanges);
+    expect(changeButton).toHaveTextContent("main.tex");
+    expect(changeButton).toHaveTextContent("paper");
+    expect(changeRow).toHaveClass("w-full", "pl-4", "h-9", "hover:bg-accent/60");
     const status = within(changes).getByTestId(
       "git-status-working-paper/main.tex",
     );
@@ -855,7 +859,7 @@ describe("SourceControl", () => {
     await user.click(
       await screen.findByRole("button", { name: "main" }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Create branch…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Create branch" }));
     const input = screen.getByRole("textbox", { name: "Branch name" });
     await user.type(input, "bad..branch");
     await user.click(screen.getByRole("button", { name: "Create" }));
@@ -986,14 +990,14 @@ describe("SourceControl", () => {
     const user = userEvent.setup();
     render(<SourceControl />);
     await user.click(await screen.findByRole("button", { name: "main" }));
-    await user.click(screen.getByRole("menuitem", { name: "Create branch…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Create branch" }));
     const input = screen.getByRole("textbox", { name: "Branch name" });
     await user.type(input, "experiment");
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("textbox", { name: "Branch name" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "main" }));
-    await user.click(screen.getByRole("menuitem", { name: "Create branch…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Create branch" }));
     const retry = screen.getByRole("textbox", { name: "Branch name" });
     await user.clear(retry);
     await user.type(retry, "experiment");
@@ -1010,7 +1014,7 @@ describe("SourceControl", () => {
       snapshot({ conflicts: [{ path: "paper/main.tex", status: "UU" }] }),
     );
     render(<SourceControl />);
-    await user.click(await screen.findByRole("button", { name: "paper/main.tex" }));
+    await user.click(await screen.findByText("paper/main.tex", { selector: "button" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("File no longer exists");
     expect(mocks.clearActiveDiff).not.toHaveBeenCalled();
   });

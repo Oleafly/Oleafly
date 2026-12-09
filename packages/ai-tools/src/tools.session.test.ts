@@ -581,7 +581,7 @@ describe("run_command", () => {
       cwd: "/work/proj",
     });
     expect(host.prepareExternalMutation).toHaveBeenCalledWith("proj");
-    expect(opts.authorizeExec).toHaveBeenCalledWith("proj", "make", "sub-7");
+    expect(opts.authorizeExec).toHaveBeenCalledWith("proj", "make", "sub-7", undefined);
     expect(opts.execCommand).toHaveBeenCalledWith("proj", "make", authorization);
     expect(host.refreshOpenFiles).toHaveBeenCalledWith("proj");
     expect(result).toEqual({
@@ -623,7 +623,13 @@ describe("run_command", () => {
   it("uses the run's own owner when none is given", async () => {
     const opts = execOptions();
     await createOleaflyTools(makeHost(), opts).run_command.execute({ command: "ls", __execOwner: 4 });
-    expect(opts.authorizeExec).toHaveBeenCalledWith("proj", "ls", undefined);
+    expect(opts.authorizeExec).toHaveBeenCalledWith("proj", "ls", undefined, undefined);
+  });
+
+  it("names the tool call when it asks to run the command", async () => {
+    const opts = execOptions();
+    await createOleaflyTools(makeHost(), opts).run_command.execute({ command: "ls" }, { toolCallId: "tool-1-0-call_ls" });
+    expect(opts.authorizeExec).toHaveBeenCalledWith("proj", "ls", undefined, "tool-1-0-call_ls");
   });
 
   it("does not authorize a declined command", async () => {

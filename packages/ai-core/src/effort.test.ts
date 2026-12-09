@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   clampEffort,
+  defaultEffortFor,
   EFFORT_LEVELS,
   effortChoicesFor,
   isEffortLevel,
@@ -38,6 +39,17 @@ describe("effortChoicesFor", () => {
       ],
     } as unknown as ModelReasoningMetadata;
     expect(effortChoicesFor("openai", "gpt-6.1-sol", metadata)).toEqual(["low", "high"]);
+  });
+});
+
+describe("defaultEffortFor", () => {
+  it("names Max for the GLM models that always think and nothing elsewhere", () => {
+    for (const model of ["glm-5.3", "GLM-5.3-Flash", "glm-6", "glm-5.10"]) {
+      expect(defaultEffortFor("zai", model)).toBe("max");
+    }
+    for (const model of ["glm-5.2", "glm-4.6", "codegeex-4"]) expect(defaultEffortFor("zai", model)).toBeNull();
+    expect(defaultEffortFor("openai", "glm-5.3")).toBeNull();
+    expect(defaultEffortFor("anthropic", "claude-opus-5-5")).toBeNull();
   });
 });
 

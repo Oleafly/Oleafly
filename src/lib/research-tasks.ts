@@ -353,6 +353,8 @@ export interface TaskFilePreview {
   baseIsCurrent: boolean;
   mergesWithShared: boolean;
   units: TurnUnit[];
+  added?: number | null;
+  removed?: number | null;
 }
 
 export interface TaskArtifactPreview {
@@ -534,6 +536,15 @@ export interface TaskProgress {
 
 export const progressResearchTask = (taskId: string) =>
   invoke<TaskProgress>("research_task_progress", { taskId });
+
+export interface TaskAgentSession {
+  projectId: string;
+  sessionId: string;
+  agentId: string;
+}
+
+export const researchTaskSession = (taskId: string) =>
+  invoke<TaskAgentSession | null>("research_task_session", { taskId });
 
 export const cancelResearchTaskRun = (taskId: string, runId: string) =>
   invoke<void>("research_task_run_cancel", { taskId, runId });

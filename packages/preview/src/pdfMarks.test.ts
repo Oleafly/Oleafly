@@ -2,6 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  badgeSlot,
   clientBoxToPageRect,
   describePdfSelection,
   markFraction,
@@ -114,6 +115,33 @@ describe("paintPdfMarks", () => {
 
     badges[0].click();
     expect(onActivate).toHaveBeenCalledWith("a");
+  });
+
+  it("puts each badge in the page margin beside its first line, never over the text, and side by side on a shared line", () => {
+    const wrap = pageWrap(1, domRect(0, 0, 612, 792));
+    const line = { page: 1, x: 300, y: 400, width: 200, height: 12 };
+    paintPdfMarks(
+      wrap,
+      1,
+      upright,
+      [
+        { id: "a", label: "20", rects: [line] },
+        { id: "b", label: "21", rects: [{ ...line, x: 100 }] },
+        { id: "c", label: "22", rects: [{ ...line, y: 100 }] },
+      ],
+      { badgeLabel: () => "" },
+    );
+    const badges = [...wrap.querySelectorAll<HTMLButtonElement>(".pdf-mark-badge")];
+    expect(badges.map((badge) => badge.style.left)).toEqual([
+      "calc(1.2% + 0rem)",
+      "calc(1.2% + 1.125rem)",
+      "calc(1.2% + 0rem)",
+    ]);
+    expect(badges[0].style.transform).toBe("translateY(-50%)");
+    const highlight = wrap.querySelector<HTMLElement>(".pdf-mark");
+    expect(Number.parseFloat(badges[0].style.top)).toBeGreaterThan(Number.parseFloat(highlight?.style.top ?? "0"));
+    expect(badgeSlot([0.5, 0.9], 0.505)).toBe(1);
+    expect(badgeSlot([0.5, 0.9], 0.7)).toBe(0);
   });
 
   it("keeps a badge click from reaching the page", () => {

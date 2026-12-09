@@ -50,7 +50,8 @@
     "status": "Status",
     "description": "Beskrivelse",
     "optional": "Valgfritt",
-    "required": "Påkrevd"
+    "required": "Påkrevd",
+    "about": "Om {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "Bilde fra {{host}}",
     "load": "Last inn bildet"
+  },
+  "diffStat": {
+    "added": "Linjer lagt til: {{lines}}.",
+    "removed": "Linjer fjernet: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Gjør ruten bredere for å dele den",
+    "needsHeight": "Gjør ruten høyere for å dele den"
+  },
+  "opening": {
+    "notes": "Starter opp Oleafly Notes…",
+    "settings": "Starter opp Innstillinger…",
+    "diagramComposer": "Starter opp diagramverkstedet…",
+    "wordCount": "Starter opp Ordtelling…",
+    "versioning": "Starter opp Versjonshåndtering…",
+    "hotkeys": "Starter opp Hurtigtaster…",
+    "renameSymbol": "Starter opp Gi symbolet nytt navn…",
+    "renameFile": "Starter opp Gi filen nytt navn…",
+    "addCitation": "Starter opp Legg til sitering…",
+    "zotero": "Starter opp Zotero…",
+    "tableImport": "Starter opp tabellimporten…",
+    "chapterImport": "Starter opp kapittelimporten…",
+    "styleRule": "Starter opp redigeringen av stilregler…",
+    "figure": "Starter opp Sett inn figur…",
+    "saveSnippet": "Starter opp Lagre som kodebit…"
   }
 }

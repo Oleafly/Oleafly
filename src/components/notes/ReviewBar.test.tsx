@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enEditor from "@/i18n/locales/en/editor.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import { ReviewBar } from "./ReviewBar";
@@ -24,8 +25,8 @@ describe("ReviewBar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: enNotes.review.rejectAll }));
     fireEvent.click(screen.getByRole("button", { name: enNotes.review.acceptAll }));
-    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.previousChange }));
-    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.nextChange }));
+    fireEvent.click(screen.getByRole("button", { name: enEditor.diff.previous }));
+    fireEvent.click(screen.getByRole("button", { name: enCommon.actions.next }));
     fireEvent.click(screen.getByRole("button", { name: enEditor.inlineAi.accept }));
     fireEvent.click(screen.getByRole("button", { name: enEditor.inlineAi.reject }));
 
@@ -47,9 +48,11 @@ describe("ReviewBar", () => {
 
     expect(screen.queryByRole("button", { name: enNotes.review.acceptAll })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: enNotes.review.rejectAll })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: enEditor.diff.nextChange })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: enCommon.actions.next })).not.toBeInTheDocument();
     expect(screen.queryByText("1 / 1")).not.toBeInTheDocument();
     const accept = screen.getByRole("button", { name: enEditor.inlineAi.accept });
+    expect(accept).toHaveTextContent(enEditor.inlineAi.accept);
+    expect(screen.getByRole("button", { name: enEditor.inlineAi.reject })).toHaveTextContent(enEditor.inlineAi.reject);
     expect(accept).toHaveAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
     expect(screen.getByRole("button", { name: enEditor.inlineAi.reject })).not.toHaveAttribute("aria-keyshortcuts");
     fireEvent.click(accept);

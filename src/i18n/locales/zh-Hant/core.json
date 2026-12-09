@@ -371,10 +371,6 @@
         "label": "視覺",
         "title": "可接受圖片"
       }
-    },
-    "listChange": {
-      "none": "無變更",
-      "summary": "新增 {{added}} 個，移除 {{removed}} 個"
     }
   },
   "navigation": {
@@ -562,44 +558,16 @@
     "removed": "已移除 TinyTeX。"
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "讀取論文",
-      "alphaxivSearch": "搜尋論文",
-      "compile": "編譯文件",
-      "getLog": "讀取編譯記錄檔",
-      "insertFigure": "插入圖片",
-      "listFiles": "列出專案檔案",
-      "literatureSearch": "搜尋文獻",
-      "previewFigure": "預覽圖片",
-      "projectLibrarySearch": "搜尋專案文獻",
-      "projectMap": "繪製專案結構",
-      "readFile": "讀取檔案",
-      "readLinkedFile": "讀取連結的檔案",
-      "readPdfText": "讀取編譯後的 PDF",
-      "readResearchRootFile": "讀取連結的檔案",
-      "runCommand": "執行指令",
-      "searchProject": "搜尋專案",
-      "sendMessage": "更新委派的任務",
-      "spawnAgent": "啟動委派的任務",
-      "verifyCitation": "檢查引用",
-      "verifyPdfPages": "檢查 PDF 頁面",
-      "waitAgent": "等待委派的任務"
-    },
     "skillsBudgetNotice": "Codex 無法列出全部技能。它只保留 2% 的上下文預算給技能說明，請精簡技能資料夾，或直接指名要用的技能。",
     "status": {
       "cancelled": "已停止",
-      "declined": "已拒絕",
-      "done": "已完成",
-      "failed": "失敗",
-      "failedWithCode": "失敗，結束代碼 {{code}}",
-      "interrupted": "已中斷",
-      "running": "執行中",
       "timedOut": "已逾時"
     },
     "summary": {
       "citationUnverified": "找不到相符的記錄",
       "citationVerified": "已由引用服務驗證",
       "compileFailed": "編譯失敗",
+      "compileSkipped": "已略過編譯",
       "compileSucceeded": "編譯成功",
       "diagnostics_other": "{{count}} 項診斷",
       "papers_other": "{{count}} 篇論文",

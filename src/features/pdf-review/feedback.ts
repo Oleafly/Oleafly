@@ -1,7 +1,9 @@
+import { FileDiff } from "lucide-react";
 import { annotationContextItems } from "@/features/pdf-annotations/context";
 import { handoffToAssistant, revealAssistant } from "@/features/assistant-handoff";
-import { i18n } from "@/i18n";
+import { i18n, loadNamespace } from "@/i18n";
 import { promptMentions } from "@/components/ai/acp/acp-attachments";
+import { showAgentSession } from "@/components/ai/tabs/agent-tab-keys";
 import {
   type ComposerContextItem,
   composerContextBlock,
@@ -12,26 +14,26 @@ import {
 import { logError } from "@/lib/log";
 import { sendResearchTaskFeedback } from "@/lib/research-tasks";
 import type { PdfAnnotation } from "@/lib/tauri";
-import { toast } from "@/lib/toast";
 import { type AcpPromptDraft, useAcpSessionsStore } from "@/store/acp-sessions";
-import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
 import { useFilesStore } from "@/store/files";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 import { useResearchTasksStore } from "@/store/research-tasks";
-import { reviewDecisionOf } from "./actions";
 import { changeLabel, type ReviewChange } from "./model";
+import { outcome, type ReviewOutcome } from "./port";
 import { type ReviewSession, usePdfReviewStore } from "./store";
+import { openNotes, reviewDecisionOf } from "./verdict";
 
 const REVIEW_FEEDBACK = "pdfReviewFeedback";
 const MAX_SNIPPET = 800;
 const summaries = new Map<string, string>();
+const SENT = { tone: "success", key: "feedbackSent" } as const;
 
 function clip(text: string): string {
   const flat = text.trim();
   return flat.length > MAX_SNIPPET ? `${flat.slice(0, MAX_SNIPPET)}…` : flat;
 }
 
-function undoneLine(change: ReviewChange, index: number): string {
+function revertedLine(change: ReviewChange, index: number): string {
   const lines = [`${index + 1}. ${changeLabel(change)}`];
   const yours = change.afterSource || change.addedText;
   const restored = change.beforeSource || change.removedText;
@@ -48,22 +50,22 @@ function indent(text: string): string {
 }
 
 export function feedbackSummary(session: ReviewSession, comments: number, notes: number): string {
-  const kept = session.changes.filter((change) => reviewDecisionOf(session, change) === "keep");
-  const undone = session.changes.filter((change) => reviewDecisionOf(session, change) === "undo");
-  const undecided = session.changes.length - kept.length - undone.length;
+  const accepted = session.changes.filter((change) => reviewDecisionOf(session, change) === "accept");
+  const reverted = session.changes.filter((change) => reviewDecisionOf(session, change) === "revert");
+  const undecided = session.changes.length - accepted.length - reverted.length;
   const task = session.target.kind === "task";
   const parts = [
     task
       ? "I reviewed the changes this task proposed, on the compiled PDF."
       : "I reviewed your last changes on the compiled PDF.",
-    `Kept: ${kept.length}. Undone: ${undone.length}. Not decided yet: ${undecided}.`,
+    `Accepted: ${accepted.length}. Reverted: ${reverted.length}. Not decided yet: ${undecided}.`,
   ];
-  if (undone.length > 0) {
+  if (reverted.length > 0) {
     parts.push(
       task
         ? "Leave these changes out, and don't propose them again unless my comments ask for it:"
-        : "I undid these changes. Don't make them again unless my comments ask for it:",
-      undone.map((change, index) => undoneLine(change, index)).join("\n"),
+        : "I reverted these changes. Don't make them again unless my comments ask for it:",
+      reverted.map((change, index) => revertedLine(change, index)).join("\n"),
     );
   }
   if (comments > 0) {
@@ -74,11 +76,12 @@ export function feedbackSummary(session: ReviewSession, comments: number, notes:
     const which = notes === 1 ? "One annotation is" : `${notes} annotations are`;
     parts.push(`${which} still open and attached too.`);
   }
-  parts.push("Revise the work to address the comments and the open annotations. Keep the changes I kept.");
+  parts.push("Revise the work to address the comments and the open annotations. Keep the changes I accepted.");
   return parts.join("\n\n");
 }
 
 registerComposerContextKind(REVIEW_FEEDBACK, {
+  icon: FileDiff,
   expand(_projectId, refIds) {
     return Promise.resolve(
       refIds.flatMap((refId) => {
@@ -91,26 +94,14 @@ registerComposerContextKind(REVIEW_FEEDBACK, {
 
 function openAnnotations(session: ReviewSession): { comments: PdfAnnotation[]; notes: PdfAnnotation[] } {
   const state = usePdfAnnotationsStore.getState();
-  if (state.projectId !== session.target.projectId) return { comments: [], notes: [] };
-  const drafts = state.items.filter((item) => item.status === "draft");
-  return {
-    comments: drafts.filter((item) => item.origin === "review"),
-    notes: drafts.filter((item) => item.origin !== "review"),
-  };
-}
-
-export function feedbackCounts(session: ReviewSession) {
-  const { comments, notes } = openAnnotations(session);
-  const decided = session.changes.filter((change) => reviewDecisionOf(session, change) !== null).length;
-  return { comments: comments.length, notes: notes.length, decided };
+  return state.projectId === session.target.projectId ? openNotes(state.items) : { comments: [], notes: [] };
 }
 
 function sendToAcp(projectId: string, sessionId: string, prompt: string, context: ComposerContextItem[]): Promise<boolean> {
   const acp = useAcpSessionsStore.getState();
   const session = acp.sessions[sessionId];
   if (!session) return Promise.resolve(false);
-  acp.setActive(projectId, sessionId);
-  useAssistantRuntimeStore.getState().showCliForHandoff();
+  void showAgentSession(projectId, sessionId, session.agentId).catch((error: unknown) => logError("show the reviewed agent session", error));
   revealAssistant();
   const draft: AcpPromptDraft = {
     text: prompt,
@@ -129,9 +120,11 @@ function sendToAcp(projectId: string, sessionId: string, prompt: string, context
   return acp.sendPrompt(projectId, sessionId, draft);
 }
 
-export async function sendFeedback(): Promise<boolean> {
+export async function sendFeedback(): Promise<ReviewOutcome<boolean>> {
+  if (!usePdfReviewStore.getState().session) return outcome(false);
+  await loadNamespace("annotations");
   const session = usePdfReviewStore.getState().session;
-  if (!session) return false;
+  if (!session) return outcome(false);
   const { comments, notes } = openAnnotations(session);
   const summary = feedbackSummary(session, comments.length, notes.length);
   const refId = `${session.target.projectId}:${session.id}:${Date.now()}`;
@@ -150,27 +143,21 @@ export async function sendFeedback(): Promise<boolean> {
       markComposerContextSent(target.projectId, context);
       useResearchTasksStore.getState().receiveTask(task);
       usePdfReviewStore.getState().close();
-      toast.success(i18n.t(($) => $.annotations.review.feedbackTaskSent));
-      return true;
+      return outcome(true, { tone: "success", key: "feedbackTaskSent" });
     }
     const conversation = target.conversation;
     if (conversation?.kind === "acp") {
       const sent = await sendToAcp(target.projectId, conversation.sessionId, prompt, context);
-      if (sent) {
-        toast.success(i18n.t(($) => $.annotations.review.feedbackSent));
-        return true;
-      }
+      if (sent) return outcome(true, SENT);
     }
     handoffToAssistant(prompt, {
       autoSend: conversation?.kind === "chat",
       context,
       chatId: conversation?.kind === "chat" ? conversation.chatId : undefined,
     });
-    toast.success(i18n.t(($) => $.annotations.review.feedbackSent));
-    return true;
+    return outcome(true, SENT);
   } catch (error) {
     void logError("send PDF review feedback", error);
-    toast.error(i18n.t(($) => $.annotations.review.feedbackFailed));
-    return false;
+    return outcome(false, { tone: "error", key: "feedbackFailed" });
   }
 }

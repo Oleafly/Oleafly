@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { logError } from "@/lib/log";
 
 export interface ComposerContextItem {
@@ -16,9 +17,18 @@ export interface ExpandedComposerContext {
 
 export const MAX_COMPOSER_CONTEXT_CHARS = 60_000;
 
+export type ComposerContextIcon = ComponentType<{ className?: string }>;
+
 export interface ComposerContextKind {
   expand(projectId: string, refIds: readonly string[]): Promise<readonly ExpandedComposerContext[]>;
   sent?(projectId: string, refIds: readonly string[]): void;
+  icon?: ComposerContextIcon;
+  preview?(refId: string): string | null;
+}
+
+export interface ComposerContextInfo {
+  readonly icon?: ComposerContextIcon;
+  readonly preview?: (refId: string) => string | null;
 }
 
 export interface ExpandedComposerContextItem extends ExpandedComposerContext {
@@ -26,11 +36,33 @@ export interface ExpandedComposerContextItem extends ExpandedComposerContext {
 }
 
 const kinds = new Map<string, ComposerContextKind>();
+const listeners = new Set<() => void>();
+const infos = new WeakMap<ComposerContextKind, ComposerContextInfo>();
+const NO_INFO: ComposerContextInfo = {};
 
 export function registerComposerContextKind(kind: string, handler: ComposerContextKind): () => void {
   kinds.set(kind, handler);
+  for (const listener of listeners) listener();
   return () => {
     if (kinds.get(kind) === handler) kinds.delete(kind);
+  };
+}
+
+export function composerContextInfo(kind: string): ComposerContextInfo {
+  const handler = kinds.get(kind);
+  if (!handler) return NO_INFO;
+  let info = infos.get(handler);
+  if (!info) {
+    info = { icon: handler.icon, preview: handler.preview };
+    infos.set(handler, info);
+  }
+  return info;
+}
+
+export function subscribeComposerContextKinds(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
   };
 }
 

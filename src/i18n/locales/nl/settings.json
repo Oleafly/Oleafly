@@ -360,7 +360,19 @@
       "title": "Modellen",
       "unreachable": "Kon de provider niet bereiken.",
       "unreadableList": "De provider gaf modellen terug die Oleafly niet kon lezen.",
-      "updated": "Bijgewerkt {{time}}"
+      "updated": "Bijgewerkt {{time}}",
+      "favorites": {
+        "title": "Favorieten die je op deze computer niet kunt gebruiken",
+        "description": "Hun provider of agent is hier niet ingesteld, dus de modelkiezer verbergt ze. Als je instellingen synchroniseert, verdwijnt een favoriet die je hier weghaalt ook van je andere computers.",
+        "removeAriaLabel": "{{model}} uit favorieten weghalen",
+        "addAriaLabel": "{{model}} aan favorieten toevoegen",
+        "removeOrphanAriaLabel": "Het model {{model}} van {{provider}} uit favorieten weghalen"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} van {{total}} aan, {{count}} favoriet",
+      "enabledAndFavoriteCount_other": "{{enabled}} van {{total}} aan, {{count}} favorieten",
+      "filterLabel": "Modellen filteren",
+      "noMatch": "Geen modellen voldoen aan dit filter.",
+      "showInPickers": "{{model}} tonen in modelkiezers"
     },
     "personas": {
       "addStarter": "Persona toevoegen",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Ga weer vooruit nadat je bent teruggegaan.",
         "label": "Notities: vooruit"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Open nog een terminal naast de terminal waarin je typt.",
+        "label": "Terminal naast elkaar splitsen"
+      },
+      "splitTerminalStacked": {
+        "description": "Open nog een terminal onder de terminal waarin je typt.",
+        "label": "Terminal gestapeld splitsen"
+      },
+      "toggleDiffPanel": {
+        "label": "Diff tonen of verbergen",
+        "description": "Toon de wijzigingen van de huidige chat in het tabblad Diff, of sluit het tabblad als het al zichtbaar is."
+      },
+      "assistantModelPicker": {
+        "label": "Modelkiezer openen",
+        "description": "Open de modelkiezer als het berichtvak van de assistent de focus heeft."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Opnemen",
       "resetAriaLabel": "{{action}} resetten",
       "recorded": "{{action}}: nu {{shortcut}}",
-      "resetDone": "{{action}}: terug naar {{shortcut}}"
+      "resetDone": "{{action}}: terug naar {{shortcut}}",
+      "unbound": "Niet ingesteld"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly opent op de achtergrond wanneer je inlogt. Als je het venster sluit, blijft Oleafly in de menubalk staan, zodat de sneltoets altijd werkt. Stop het via het pictogram in de menubalk.",
         "description": "Oleafly opent op de achtergrond wanneer je inlogt. Als je het venster sluit, blijft Oleafly in het systeemvak staan, zodat de sneltoets altijd werkt. Stop het via het pictogram in het systeemvak."
       }
+    },
+    "terminalKeys": {
+      "clear": "Terminal wissen",
+      "menu": "Terminalmenu openen",
+      "copy": "Kopiëren uit terminal",
+      "paste": "Plakken in terminal",
+      "undo": "Ongedaan maken in terminal",
+      "move": "Cursor verplaatsen in terminal",
+      "delete": "Tekst verwijderen in terminal"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "Vandaag",
       "yesterday": "Gisteren"
     },
+    "count_one": "{{count}} vermelding",
+    "count_other": "{{count}} vermeldingen",
+    "filteredCount_one": "{{shown}} van {{count}} vermelding",
+    "filteredCount_other": "{{shown}} van {{count}} vermeldingen",
     "newestFirst": "Nieuwste eerst",
     "privateDetails": "Privé, niet meegenomen bij exporteren",
     "copyEntry": "Vermelding kopiëren",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Alle logboeken wissen?",
-      "confirm": "Logboeken wissen",
       "description_one": "Hiermee verwijder je {{count}} vermelding en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
-      "description_other": "Hiermee verwijder je alle {{count}} vermeldingen en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen."
+      "description_other": "Hiermee verwijder je alle {{count}} vermeldingen en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
+      "confirm": "Logboeken wissen"
     },
     "toast": {
       "exported": "Logboeken opgeslagen in {{name}}.",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "Zip-archief"
-    },
-    "count_one": "{{count}} vermelding",
-    "count_other": "{{count}} vermeldingen",
-    "filteredCount_one": "{{shown}} van {{count}} vermelding",
-    "filteredCount_other": "{{shown}} van {{count}} vermeldingen"
+    }
   },
   "snippets": {
     "switches": {

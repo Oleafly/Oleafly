@@ -1,0 +1,1108 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "正在讀取 {{path}}",
+      "done": "已讀取 {{path}}",
+      "failed": "無法讀取 {{path}}",
+      "declined": "已拒絕讀取 {{path}}",
+      "stopped": "已停止讀取 {{path}}"
+    },
+    "listFiles": {
+      "running": "正在列出專案檔案",
+      "done": "已列出專案檔案",
+      "failed": "無法列出專案檔案",
+      "declined": "已拒絕列出專案檔案",
+      "stopped": "已停止列出專案檔案"
+    },
+    "listFolder": {
+      "running": "正在列出 {{path}}",
+      "done": "已列出 {{path}}",
+      "failed": "無法列出 {{path}}",
+      "declined": "已拒絕列出 {{path}}",
+      "stopped": "已停止列出 {{path}}"
+    },
+    "searchProject": {
+      "running": "正在搜尋 {{query}}",
+      "done": "已搜尋 {{query}}",
+      "failed": "無法搜尋 {{query}}",
+      "declined": "已拒絕搜尋 {{query}}",
+      "stopped": "已停止搜尋 {{query}}"
+    },
+    "searchIn": {
+      "running": "正在 {{folder}} 中搜尋 {{query}}",
+      "done": "已在 {{folder}} 中搜尋 {{query}}",
+      "failed": "無法搜尋 {{query}}",
+      "declined": "已拒絕搜尋 {{query}}",
+      "stopped": "已停止在 {{folder}} 中搜尋 {{query}}"
+    },
+    "projectMap": {
+      "running": "正在分析專案結構",
+      "done": "已分析專案結構",
+      "failed": "無法分析專案結構",
+      "declined": "已拒絕分析專案結構",
+      "stopped": "已停止分析專案結構"
+    },
+    "showLocation": {
+      "running": "正在顯示 {{path}}",
+      "done": "已顯示 {{path}}",
+      "failed": "無法顯示 {{path}}",
+      "declined": "已拒絕顯示 {{path}}",
+      "stopped": "已停止顯示 {{path}}"
+    },
+    "changeFile": {
+      "running": "正在變更 {{path}}",
+      "done": "已變更 {{path}}",
+      "failed": "無法變更 {{path}}",
+      "declined": "已拒絕變更 {{path}}",
+      "stopped": "已停止變更 {{path}}"
+    },
+    "createFile": {
+      "running": "正在建立 {{path}}",
+      "done": "已建立 {{path}}",
+      "failed": "無法建立 {{path}}",
+      "declined": "已拒絕建立 {{path}}",
+      "stopped": "已停止建立 {{path}}"
+    },
+    "renameFile": {
+      "running": "正在將 {{from}} 重新命名為 {{to}}",
+      "done": "已將 {{from}} 重新命名為 {{to}}",
+      "failed": "無法重新命名 {{from}}",
+      "declined": "已拒絕重新命名 {{from}}",
+      "stopped": "已停止將 {{from}} 重新命名為 {{to}}"
+    },
+    "moveFile": {
+      "running": "正在將 {{from}} 移至 {{to}}",
+      "done": "已將 {{from}} 移至 {{to}}",
+      "failed": "無法移動 {{from}}",
+      "declined": "已拒絕移動 {{from}}",
+      "stopped": "已停止將 {{from}} 移至 {{to}}"
+    },
+    "deleteFile": {
+      "running": "正在刪除 {{path}}",
+      "done": "已刪除 {{path}}",
+      "failed": "無法刪除 {{path}}",
+      "declined": "已拒絕刪除 {{path}}",
+      "stopped": "已停止刪除 {{path}}"
+    },
+    "setMainDoc": {
+      "running": "正在將主要文件設為 {{path}}",
+      "done": "已將主要文件設為 {{path}}",
+      "failed": "無法設定主要文件",
+      "declined": "已拒絕設定主要文件",
+      "stopped": "已停止設定主要文件"
+    },
+    "compile": {
+      "running": "正在編譯 {{document}}",
+      "done": "已編譯 {{document}}",
+      "failed": "無法編譯 {{document}}",
+      "declined": "已拒絕編譯 {{document}}",
+      "stopped": "已停止編譯 {{document}}",
+      "skipped": "已略過編譯 {{document}}"
+    },
+    "getLog": {
+      "running": "正在讀取編譯記錄檔",
+      "done": "已讀取編譯記錄檔",
+      "failed": "無法讀取編譯記錄檔",
+      "declined": "已拒絕讀取編譯記錄檔",
+      "stopped": "已停止讀取編譯記錄檔"
+    },
+    "getPdfText": {
+      "running": "正在讀取 PDF 文字",
+      "done": "已讀取 PDF 文字",
+      "failed": "無法讀取 PDF 文字",
+      "declined": "已拒絕讀取 PDF 文字",
+      "stopped": "已停止讀取 PDF 文字"
+    },
+    "verifyPdfPages": {
+      "running": "正在檢查 PDF 第 {{pages}} 頁",
+      "done": "已檢查 PDF 第 {{pages}} 頁",
+      "failed": "無法檢查 PDF 頁面",
+      "declined": "已拒絕檢查 PDF 頁面",
+      "stopped": "已停止檢查 PDF 第 {{pages}} 頁"
+    },
+    "toggleTheme": {
+      "running": "正在切換主題",
+      "done": "已切換主題",
+      "failed": "無法切換主題",
+      "declined": "已拒絕切換主題",
+      "stopped": "已停止切換主題"
+    },
+    "updateTodos": {
+      "running": "正在更新任務清單",
+      "done": "已更新任務清單",
+      "failed": "無法更新任務清單",
+      "declined": "已拒絕更新任務清單",
+      "stopped": "已停止更新任務清單"
+    },
+    "getTodos": {
+      "running": "正在讀取任務清單",
+      "done": "已讀取任務清單",
+      "failed": "無法讀取任務清單",
+      "declined": "已拒絕讀取任務清單",
+      "stopped": "已停止讀取任務清單"
+    },
+    "rememberNote": {
+      "running": "正在儲存到專案記憶",
+      "done": "已儲存到專案記憶",
+      "failed": "無法儲存到專案記憶",
+      "declined": "已拒絕儲存到專案記憶",
+      "stopped": "已停止儲存到專案記憶"
+    },
+    "forgetNote": {
+      "running": "正在移除一則專案記憶",
+      "done": "已移除一則專案記憶",
+      "failed": "無法移除一則專案記憶",
+      "declined": "已拒絕移除一則專案記憶",
+      "stopped": "已停止移除一則專案記憶"
+    },
+    "listNotes": {
+      "running": "正在讀取專案記憶",
+      "done": "已讀取專案記憶",
+      "failed": "無法讀取專案記憶",
+      "declined": "已拒絕讀取專案記憶",
+      "stopped": "已停止讀取專案記憶"
+    },
+    "command": {
+      "running": "正在執行 {{program}}",
+      "done": "已執行 {{program}}",
+      "failed": "{{program}} 執行失敗",
+      "declined": "已拒絕執行 {{program}}",
+      "stopped": "已停止執行 {{program}}"
+    },
+    "startAgent": {
+      "running": "正在啟動 {{agent}}",
+      "done": "已啟動 {{agent}}",
+      "failed": "無法啟動 {{agent}}",
+      "declined": "已拒絕啟動 {{agent}}",
+      "stopped": "已停止啟動 {{agent}}"
+    },
+    "sendMessage": {
+      "running": "正在傳送訊息給 {{agent}}",
+      "done": "已傳送訊息給 {{agent}}",
+      "failed": "無法傳送訊息給 {{agent}}",
+      "declined": "已拒絕傳送訊息給 {{agent}}",
+      "stopped": "已停止傳送訊息給 {{agent}}"
+    },
+    "followupTask": {
+      "running": "正在向 {{agent}} 傳送後續任務",
+      "done": "已向 {{agent}} 傳送後續任務",
+      "failed": "無法向 {{agent}} 傳送後續任務",
+      "declined": "已拒絕向 {{agent}} 傳送後續任務",
+      "stopped": "已停止向 {{agent}} 傳送後續任務"
+    },
+    "waitAgent": {
+      "running": "正在等候 {{agent}}",
+      "done": "已等候 {{agent}}",
+      "failed": "無法等候 {{agent}}",
+      "declined": "已拒絕等候 {{agent}}",
+      "stopped": "已停止等候 {{agent}}"
+    },
+    "interruptAgent": {
+      "running": "正在停止 {{agent}}",
+      "done": "已停止 {{agent}}",
+      "failed": "無法停止 {{agent}}",
+      "declined": "已拒絕停止 {{agent}}",
+      "stopped": "停止 {{agent}} 的動作未完成"
+    },
+    "listAgents": {
+      "running": "正在列出代理程式",
+      "done": "已列出代理程式",
+      "failed": "無法列出代理程式",
+      "declined": "已拒絕列出代理程式",
+      "stopped": "已停止列出代理程式"
+    },
+    "closeAgent": {
+      "running": "正在關閉 {{agent}}",
+      "done": "已關閉 {{agent}}",
+      "failed": "無法關閉 {{agent}}",
+      "declined": "已拒絕關閉 {{agent}}",
+      "stopped": "已停止關閉 {{agent}}"
+    },
+    "spawnSubagents": {
+      "running": "正在啟動代理程式",
+      "done": "已啟動代理程式",
+      "failed": "無法啟動代理程式",
+      "declined": "已拒絕啟動代理程式",
+      "stopped": "已停止啟動代理程式"
+    },
+    "previewFigure": {
+      "running": "正在預覽圖片",
+      "done": "已預覽圖片",
+      "failed": "無法預覽圖片",
+      "declined": "已拒絕預覽圖片",
+      "stopped": "已停止預覽圖片"
+    },
+    "insertFigure": {
+      "running": "正在將圖片插入 {{path}}",
+      "done": "已將圖片插入 {{path}}",
+      "failed": "無法插入圖片",
+      "declined": "已拒絕插入圖片",
+      "stopped": "已停止插入圖片"
+    },
+    "loadImage": {
+      "running": "正在檢視 {{path}}",
+      "done": "已檢視 {{path}}",
+      "failed": "無法檢視 {{path}}",
+      "declined": "已拒絕檢視 {{path}}",
+      "stopped": "已停止檢視 {{path}}"
+    },
+    "literatureSearch": {
+      "running": "正在搜尋 {{query}} 相關論文",
+      "done": "已搜尋 {{query}} 相關論文",
+      "failed": "無法搜尋 {{query}} 相關論文",
+      "declined": "已拒絕搜尋 {{query}} 相關論文",
+      "stopped": "已停止搜尋 {{query}} 相關論文"
+    },
+    "alphaxivSearch": {
+      "running": "正在 alphaXiv 上搜尋 {{query}}",
+      "done": "已在 alphaXiv 上搜尋 {{query}}",
+      "failed": "無法在 alphaXiv 上搜尋 {{query}}",
+      "declined": "已拒絕在 alphaXiv 上搜尋 {{query}}",
+      "stopped": "已停止在 alphaXiv 上搜尋 {{query}}"
+    },
+    "verifyCitation": {
+      "running": "正在檢查引用 {{citation}}",
+      "done": "已檢查引用 {{citation}}",
+      "failed": "無法檢查引用",
+      "declined": "已拒絕檢查引用",
+      "stopped": "已停止檢查引用"
+    },
+    "projectLibrarySearch": {
+      "running": "正在來源中搜尋 {{query}}",
+      "done": "已在來源中搜尋 {{query}}",
+      "failed": "無法在來源中搜尋 {{query}}",
+      "declined": "已拒絕在來源中搜尋 {{query}}",
+      "stopped": "已停止在來源中搜尋 {{query}}"
+    },
+    "researchTaskCreate": {
+      "running": "正在建立任務「{{title}}」",
+      "done": "已建立任務「{{title}}」",
+      "failed": "無法建立任務「{{title}}」",
+      "declined": "已拒絕建立任務「{{title}}」",
+      "stopped": "已停止建立任務「{{title}}」"
+    },
+    "researchTaskStatus": {
+      "running": "正在檢查任務「{{title}}」",
+      "done": "已檢查任務「{{title}}」",
+      "failed": "無法檢查任務",
+      "declined": "已拒絕檢查任務",
+      "stopped": "已停止檢查任務「{{title}}」"
+    },
+    "listOverleafProjects": {
+      "running": "正在列出你的線上專案",
+      "done": "已列出你的線上專案",
+      "failed": "無法列出你的線上專案",
+      "declined": "已拒絕列出你的線上專案",
+      "stopped": "已停止列出你的線上專案"
+    },
+    "importOverleafProjects": {
+      "running": "正在匯入專案",
+      "done": "已匯入專案",
+      "failed": "無法匯入專案",
+      "declined": "已拒絕匯入專案",
+      "stopped": "已停止匯入專案"
+    },
+    "openOverleafLive": {
+      "running": "正在開啟 {{project}} 進行即時編輯",
+      "done": "已開啟 {{project}} 進行即時編輯",
+      "failed": "無法開啟 {{project}}",
+      "declined": "已拒絕開啟 {{project}}",
+      "stopped": "已停止開啟 {{project}} 進行即時編輯"
+    },
+    "desktopApps": {
+      "running": "正在使用 {{app}}",
+      "done": "已使用 {{app}}",
+      "failed": "無法使用 {{app}}",
+      "declined": "已拒絕使用 {{app}}",
+      "stopped": "已停止使用 {{app}}"
+    },
+    "loadSkill": {
+      "running": "正在載入 {{skill}} 技能",
+      "done": "已載入 {{skill}} 技能",
+      "failed": "無法載入 {{skill}} 技能",
+      "declined": "已拒絕載入 {{skill}} 技能",
+      "stopped": "已停止載入 {{skill}} 技能"
+    },
+    "listResearchRoots": {
+      "running": "正在列出連結的資料夾",
+      "done": "已列出連結的資料夾",
+      "failed": "無法列出連結的資料夾",
+      "declined": "已拒絕列出連結的資料夾",
+      "stopped": "已停止列出連結的資料夾"
+    },
+    "generic": {
+      "running": "正在使用 {{tool}}",
+      "done": "已使用 {{tool}}",
+      "failed": "無法使用 {{tool}}",
+      "declined": "已拒絕使用 {{tool}}",
+      "stopped": "已停止使用 {{tool}}"
+    },
+    "readNote": {
+      "running": "正在讀取這篇筆記",
+      "done": "已讀取這篇筆記",
+      "failed": "無法讀取這篇筆記",
+      "declined": "已拒絕讀取這篇筆記",
+      "stopped": "已停止讀取這篇筆記"
+    },
+    "proposeNoteEdits": {
+      "running": "正在提出修改建議",
+      "done": "已提出修改建議",
+      "failed": "無法提出修改建議",
+      "declined": "已拒絕提出修改建議",
+      "stopped": "已停止提出修改建議"
+    },
+    "searchNotes": {
+      "running": "正在筆記中搜尋 {{query}}",
+      "done": "已在筆記中搜尋 {{query}}",
+      "failed": "無法在筆記中搜尋 {{query}}",
+      "declined": "已拒絕在筆記中搜尋 {{query}}",
+      "stopped": "已停止在筆記中搜尋 {{query}}"
+    },
+    "listKnowledgeNotes": {
+      "running": "正在列出標籤為 {{tag}} 的筆記",
+      "done": "已列出標籤為 {{tag}} 的筆記",
+      "failed": "無法列出筆記",
+      "declined": "已拒絕列出筆記",
+      "stopped": "已停止列出標籤為 {{tag}} 的筆記"
+    },
+    "readNoteById": {
+      "running": "正在讀取筆記「{{title}}」",
+      "done": "已讀取筆記「{{title}}」",
+      "failed": "無法讀取筆記",
+      "declined": "已拒絕讀取筆記",
+      "stopped": "已停止讀取筆記「{{title}}」"
+    },
+    "createNote": {
+      "running": "正在建立筆記「{{title}}」",
+      "done": "已建立筆記「{{title}}」",
+      "failed": "無法建立筆記「{{title}}」",
+      "declined": "已拒絕建立筆記「{{title}}」",
+      "stopped": "已停止建立筆記「{{title}}」"
+    },
+    "relatedProjectFiles": {
+      "running": "正在列出所連結專案的檔案",
+      "done": "已列出所連結專案的檔案",
+      "failed": "無法列出所連結專案的檔案",
+      "declined": "已拒絕列出所連結專案的檔案",
+      "stopped": "已停止列出所連結專案的檔案"
+    },
+    "searchRelatedProject": {
+      "running": "正在所連結的專案中搜尋 {{query}}",
+      "done": "已在所連結的專案中搜尋 {{query}}",
+      "failed": "無法搜尋所連結的專案",
+      "declined": "已拒絕搜尋所連結的專案",
+      "stopped": "已停止在所連結的專案中搜尋 {{query}}"
+    },
+    "webSearch": {
+      "running": "正在網路上搜尋 {{query}}",
+      "done": "已在網路上搜尋 {{query}}",
+      "failed": "無法在網路上搜尋 {{query}}",
+      "declined": "已拒絕在網路上搜尋 {{query}}",
+      "stopped": "已停止在網路上搜尋 {{query}}"
+    },
+    "webFetch": {
+      "running": "正在開啟 {{address}}",
+      "done": "已開啟 {{address}}",
+      "failed": "無法開啟 {{address}}",
+      "declined": "已拒絕開啟 {{address}}",
+      "stopped": "已停止開啟 {{address}}"
+    },
+    "researchContext": {
+      "running": "正在讀取研究脈絡",
+      "done": "已讀取研究脈絡",
+      "failed": "無法讀取研究脈絡",
+      "declined": "已拒絕讀取研究脈絡",
+      "stopped": "已停止讀取研究脈絡"
+    },
+    "listLinkedFiles": {
+      "running": "正在列出連結的檔案",
+      "done": "已列出連結的檔案",
+      "failed": "無法列出連結的檔案",
+      "declined": "已拒絕列出連結的檔案",
+      "stopped": "已停止列出連結的檔案"
+    },
+    "arxivLookup": {
+      "running": "正在 arXiv 上查詢 {{id}}",
+      "done": "已在 arXiv 上查詢 {{id}}",
+      "failed": "無法查詢 {{id}}",
+      "declined": "已拒絕查詢 {{id}}",
+      "stopped": "已停止在 arXiv 上查詢 {{id}}"
+    },
+    "fetchBibtex": {
+      "running": "正在取得 {{doi}} 的 BibTeX",
+      "done": "已取得 {{doi}} 的 BibTeX",
+      "failed": "無法取得 {{doi}} 的 BibTeX",
+      "declined": "已拒絕取得 {{doi}} 的 BibTeX",
+      "stopped": "已停止取得 {{doi}} 的 BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "正在取得 arXiv 論文 {{id}}",
+      "done": "已取得 arXiv 論文 {{id}}",
+      "failed": "無法取得 arXiv 論文 {{id}}",
+      "declined": "已拒絕取得 arXiv 論文 {{id}}",
+      "stopped": "已停止取得 arXiv 論文 {{id}}"
+    },
+    "crossrefSearch": {
+      "running": "正在 Crossref 上搜尋 {{query}}",
+      "done": "已在 Crossref 上搜尋 {{query}}",
+      "failed": "無法搜尋 Crossref",
+      "declined": "已拒絕搜尋 Crossref",
+      "stopped": "已停止在 Crossref 上搜尋 {{query}}"
+    },
+    "listSkills": {
+      "running": "正在列出技能",
+      "done": "已列出技能",
+      "failed": "無法列出技能",
+      "declined": "已拒絕列出技能",
+      "stopped": "已停止列出技能"
+    },
+    "startRun": {
+      "running": "正在啟動執行 {{name}}",
+      "done": "已啟動執行 {{name}}",
+      "failed": "無法啟動執行 {{name}}",
+      "declined": "已拒絕啟動執行 {{name}}",
+      "stopped": "已停止啟動執行 {{name}}"
+    },
+    "waitRuns": {
+      "running": "正在等候執行完成",
+      "done": "已等候執行完成",
+      "failed": "無法等候執行完成",
+      "declined": "已拒絕等候執行完成",
+      "stopped": "已停止等候執行完成"
+    },
+    "runStatus": {
+      "running": "正在檢查執行 {{id}}",
+      "done": "已檢查執行 {{id}}",
+      "failed": "無法檢查執行 {{id}}",
+      "declined": "已拒絕檢查執行 {{id}}",
+      "stopped": "已停止檢查執行 {{id}}"
+    },
+    "readRunLog": {
+      "running": "正在讀取執行記錄 {{id}}",
+      "done": "已讀取執行記錄 {{id}}",
+      "failed": "無法讀取執行記錄 {{id}}",
+      "declined": "已拒絕讀取執行記錄 {{id}}",
+      "stopped": "已停止讀取執行記錄 {{id}}"
+    },
+    "cancelRun": {
+      "running": "正在停止執行 {{id}}",
+      "done": "已停止執行 {{id}}",
+      "failed": "無法停止執行 {{id}}",
+      "declined": "已拒絕停止執行 {{id}}",
+      "stopped": "停止執行 {{id}} 的動作未完成"
+    },
+    "ledgerAppend": {
+      "running": "正在寫入結果紀錄",
+      "done": "已寫入結果紀錄",
+      "failed": "無法寫入結果紀錄",
+      "declined": "已拒絕寫入結果紀錄",
+      "stopped": "已停止寫入結果紀錄"
+    },
+    "resultsTable": {
+      "running": "正在建立結果表格",
+      "done": "已建立結果表格",
+      "failed": "無法建立結果表格",
+      "declined": "已拒絕建立結果表格",
+      "stopped": "已停止建立結果表格"
+    },
+    "readPaper": {
+      "running": "正在閱讀論文 {{paper}}",
+      "done": "已閱讀論文 {{paper}}",
+      "failed": "無法閱讀論文",
+      "declined": "已拒絕閱讀論文",
+      "stopped": "已停止閱讀論文"
+    },
+    "desktopStart": {
+      "running": "正在啟動桌面控制",
+      "done": "已啟動桌面控制",
+      "failed": "無法啟動桌面控制",
+      "declined": "已拒絕啟動桌面控制",
+      "stopped": "已停止啟動桌面控制"
+    },
+    "desktopEnd": {
+      "running": "正在結束桌面控制",
+      "done": "已結束桌面控制",
+      "failed": "無法結束桌面控制",
+      "declined": "已拒絕結束桌面控制",
+      "stopped": "已停止結束桌面控制"
+    },
+    "desktopListApps": {
+      "running": "正在列出應用程式",
+      "done": "已列出應用程式",
+      "failed": "無法列出應用程式",
+      "declined": "已拒絕列出應用程式",
+      "stopped": "已停止列出應用程式"
+    },
+    "desktopListWindows": {
+      "running": "正在列出視窗",
+      "done": "已列出視窗",
+      "failed": "無法列出視窗",
+      "declined": "已拒絕列出視窗",
+      "stopped": "已停止列出視窗"
+    },
+    "browserReadPage": {
+      "running": "正在讀取瀏覽器頁面",
+      "done": "已讀取瀏覽器頁面",
+      "failed": "無法讀取瀏覽器頁面",
+      "declined": "已拒絕讀取瀏覽器頁面",
+      "stopped": "已停止讀取瀏覽器頁面"
+    },
+    "browserPrepare": {
+      "running": "正在準備瀏覽器",
+      "done": "已準備瀏覽器",
+      "failed": "無法準備瀏覽器",
+      "declined": "已拒絕準備瀏覽器",
+      "stopped": "已停止準備瀏覽器"
+    },
+    "desktopReadWindow": {
+      "running": "正在讀取 {{app}} 視窗",
+      "done": "已讀取 {{app}} 視窗",
+      "failed": "無法讀取 {{app}} 視窗",
+      "declined": "已拒絕讀取 {{app}} 視窗",
+      "stopped": "已停止讀取 {{app}} 視窗"
+    },
+    "desktopOpenApp": {
+      "running": "正在開啟 {{app}}",
+      "done": "已開啟 {{app}}",
+      "failed": "無法開啟 {{app}}",
+      "declined": "已拒絕開啟 {{app}}",
+      "stopped": "已停止開啟 {{app}}"
+    },
+    "desktopClick": {
+      "running": "正在 {{app}} 中點按",
+      "done": "已在 {{app}} 中點按",
+      "failed": "無法在 {{app}} 中點按",
+      "declined": "已拒絕在 {{app}} 中點按",
+      "stopped": "已停止在 {{app}} 中點按"
+    },
+    "desktopType": {
+      "running": "正在 {{app}} 中輸入",
+      "done": "已在 {{app}} 中輸入",
+      "failed": "無法在 {{app}} 中輸入",
+      "declined": "已拒絕在 {{app}} 中輸入",
+      "stopped": "已停止在 {{app}} 中輸入"
+    },
+    "desktopKeys": {
+      "running": "正在 {{app}} 中按下按鍵",
+      "done": "已在 {{app}} 中按下按鍵",
+      "failed": "無法在 {{app}} 中按下按鍵",
+      "declined": "已拒絕在 {{app}} 中按下按鍵",
+      "stopped": "已停止在 {{app}} 中按下按鍵"
+    },
+    "desktopScroll": {
+      "running": "正在 {{app}} 中捲動",
+      "done": "已在 {{app}} 中捲動",
+      "failed": "無法在 {{app}} 中捲動",
+      "declined": "已拒絕在 {{app}} 中捲動",
+      "stopped": "已停止在 {{app}} 中捲動"
+    },
+    "desktopSetValue": {
+      "running": "正在 {{app}} 中設定值",
+      "done": "已在 {{app}} 中設定值",
+      "failed": "無法在 {{app}} 中設定值",
+      "declined": "已拒絕在 {{app}} 中設定值",
+      "stopped": "已停止在 {{app}} 中設定值"
+    },
+    "desktopSteps": {
+      "running": "正在 {{app}} 中執行步驟",
+      "done": "已在 {{app}} 中執行步驟",
+      "failed": "無法在 {{app}} 中執行步驟",
+      "declined": "已拒絕在 {{app}} 中執行步驟",
+      "stopped": "已停止在 {{app}} 中執行步驟"
+    },
+    "desktopScript": {
+      "running": "正在 {{app}} 中執行指令碼",
+      "done": "已在 {{app}} 中執行指令碼",
+      "failed": "無法在 {{app}} 中執行指令碼",
+      "declined": "已拒絕在 {{app}} 中執行指令碼",
+      "stopped": "已停止在 {{app}} 中執行指令碼"
+    },
+    "browserClick": {
+      "running": "正在 {{site}} 上點按",
+      "done": "已在 {{site}} 上點按",
+      "failed": "無法在 {{site}} 上點按",
+      "declined": "已拒絕在 {{site}} 上點按",
+      "stopped": "已停止在 {{site}} 上點按"
+    },
+    "browserType": {
+      "running": "正在 {{site}} 上輸入",
+      "done": "已在 {{site}} 上輸入",
+      "failed": "無法在 {{site}} 上輸入",
+      "declined": "已拒絕在 {{site}} 上輸入",
+      "stopped": "已停止在 {{site}} 上輸入"
+    },
+    "browserSelect": {
+      "running": "正在 {{site}} 上選擇選項",
+      "done": "已在 {{site}} 上選擇選項",
+      "failed": "無法在 {{site}} 上選擇選項",
+      "declined": "已拒絕在 {{site}} 上選擇選項",
+      "stopped": "已停止在 {{site}} 上選擇選項"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "正在讀取檔案",
+      "done": "已讀取檔案",
+      "failed": "無法讀取檔案",
+      "declined": "已拒絕讀取檔案",
+      "stopped": "已停止讀取檔案"
+    },
+    "listFolder": {
+      "running": "正在列出資料夾",
+      "done": "已列出資料夾",
+      "failed": "無法列出資料夾",
+      "declined": "已拒絕列出資料夾",
+      "stopped": "已停止列出資料夾"
+    },
+    "searchProject": {
+      "running": "正在搜尋專案",
+      "done": "已搜尋專案",
+      "failed": "無法搜尋專案",
+      "declined": "已拒絕搜尋專案",
+      "stopped": "已停止搜尋專案"
+    },
+    "showLocation": {
+      "running": "正在顯示位置",
+      "done": "已顯示位置",
+      "failed": "無法顯示位置",
+      "declined": "已拒絕顯示位置",
+      "stopped": "已停止顯示位置"
+    },
+    "changeFile": {
+      "running": "正在變更檔案",
+      "done": "已變更檔案",
+      "failed": "無法變更檔案",
+      "declined": "已拒絕變更檔案",
+      "stopped": "已停止變更檔案"
+    },
+    "createFile": {
+      "running": "正在建立檔案",
+      "done": "已建立檔案",
+      "failed": "無法建立檔案",
+      "declined": "已拒絕建立檔案",
+      "stopped": "已停止建立檔案"
+    },
+    "renameFile": {
+      "running": "正在重新命名檔案",
+      "done": "已重新命名檔案",
+      "failed": "無法重新命名檔案",
+      "declined": "已拒絕重新命名檔案",
+      "stopped": "已停止重新命名檔案"
+    },
+    "moveFile": {
+      "running": "正在移動檔案",
+      "done": "已移動檔案",
+      "failed": "無法移動檔案",
+      "declined": "已拒絕移動檔案",
+      "stopped": "已停止移動檔案"
+    },
+    "deleteFile": {
+      "running": "正在刪除檔案",
+      "done": "已刪除檔案",
+      "failed": "無法刪除檔案",
+      "declined": "已拒絕刪除檔案",
+      "stopped": "已停止刪除檔案"
+    },
+    "setMainDoc": {
+      "running": "正在設定主要文件",
+      "done": "已設定主要文件",
+      "failed": "無法設定主要文件",
+      "declined": "已拒絕設定主要文件",
+      "stopped": "已停止設定主要文件"
+    },
+    "compile": {
+      "running": "正在編譯文件",
+      "done": "已編譯文件",
+      "failed": "無法編譯文件",
+      "declined": "已拒絕編譯文件",
+      "stopped": "已停止編譯文件",
+      "skipped": "已略過編譯文件"
+    },
+    "verifyPdfPages": {
+      "running": "正在檢查 PDF 頁面",
+      "done": "已檢查 PDF 頁面",
+      "failed": "無法檢查 PDF 頁面",
+      "declined": "已拒絕檢查 PDF 頁面",
+      "stopped": "已停止檢查 PDF 頁面"
+    },
+    "command": {
+      "running": "正在執行指令",
+      "done": "已執行指令",
+      "failed": "指令執行失敗",
+      "declined": "已拒絕執行指令",
+      "stopped": "已停止執行指令"
+    },
+    "startAgent": {
+      "running": "正在啟動代理程式",
+      "done": "已啟動代理程式",
+      "failed": "無法啟動代理程式",
+      "declined": "已拒絕啟動代理程式",
+      "stopped": "已停止啟動代理程式"
+    },
+    "sendMessage": {
+      "running": "正在傳送訊息給代理程式",
+      "done": "已傳送訊息給代理程式",
+      "failed": "無法傳送訊息給代理程式",
+      "declined": "已拒絕傳送訊息給代理程式",
+      "stopped": "已停止傳送訊息給代理程式"
+    },
+    "followupTask": {
+      "running": "正在向代理程式傳送後續任務",
+      "done": "已向代理程式傳送後續任務",
+      "failed": "無法向代理程式傳送後續任務",
+      "declined": "已拒絕向代理程式傳送後續任務",
+      "stopped": "已停止向代理程式傳送後續任務"
+    },
+    "waitAgent": {
+      "running": "正在等候代理程式",
+      "done": "已等候代理程式",
+      "failed": "無法等候代理程式",
+      "declined": "已拒絕等候代理程式",
+      "stopped": "已停止等候代理程式"
+    },
+    "interruptAgent": {
+      "running": "正在停止代理程式",
+      "done": "已停止代理程式",
+      "failed": "無法停止代理程式",
+      "declined": "已拒絕停止代理程式",
+      "stopped": "停止代理程式的動作未完成"
+    },
+    "closeAgent": {
+      "running": "正在關閉代理程式",
+      "done": "已關閉代理程式",
+      "failed": "無法關閉代理程式",
+      "declined": "已拒絕關閉代理程式",
+      "stopped": "已停止關閉代理程式"
+    },
+    "insertFigure": {
+      "running": "正在插入圖片",
+      "done": "已插入圖片",
+      "failed": "無法插入圖片",
+      "declined": "已拒絕插入圖片",
+      "stopped": "已停止插入圖片"
+    },
+    "loadImage": {
+      "running": "正在檢視影像",
+      "done": "已檢視影像",
+      "failed": "無法檢視影像",
+      "declined": "已拒絕檢視影像",
+      "stopped": "已停止檢視影像"
+    },
+    "literatureSearch": {
+      "running": "正在搜尋論文",
+      "done": "已搜尋論文",
+      "failed": "無法搜尋論文",
+      "declined": "已拒絕搜尋論文",
+      "stopped": "已停止搜尋論文"
+    },
+    "alphaxivSearch": {
+      "running": "正在搜尋 alphaXiv",
+      "done": "已搜尋 alphaXiv",
+      "failed": "無法搜尋 alphaXiv",
+      "declined": "已拒絕搜尋 alphaXiv",
+      "stopped": "已停止搜尋 alphaXiv"
+    },
+    "verifyCitation": {
+      "running": "正在檢查引用",
+      "done": "已檢查引用",
+      "failed": "無法檢查引用",
+      "declined": "已拒絕檢查引用",
+      "stopped": "已停止檢查引用"
+    },
+    "projectLibrarySearch": {
+      "running": "正在搜尋來源",
+      "done": "已搜尋來源",
+      "failed": "無法搜尋來源",
+      "declined": "已拒絕搜尋來源",
+      "stopped": "已停止搜尋來源"
+    },
+    "researchTaskCreate": {
+      "running": "正在建立任務",
+      "done": "已建立任務",
+      "failed": "無法建立任務",
+      "declined": "已拒絕建立任務",
+      "stopped": "已停止建立任務"
+    },
+    "researchTaskStatus": {
+      "running": "正在檢查任務",
+      "done": "已檢查任務",
+      "failed": "無法檢查任務",
+      "declined": "已拒絕檢查任務",
+      "stopped": "已停止檢查任務"
+    },
+    "openOverleafLive": {
+      "running": "正在開啟專案進行即時編輯",
+      "done": "已開啟專案進行即時編輯",
+      "failed": "無法開啟專案",
+      "declined": "已拒絕開啟專案",
+      "stopped": "已停止開啟專案進行即時編輯"
+    },
+    "desktopApps": {
+      "running": "正在使用桌面應用程式",
+      "done": "已使用桌面應用程式",
+      "failed": "無法使用桌面應用程式",
+      "declined": "已拒絕使用桌面應用程式",
+      "stopped": "已停止使用桌面應用程式"
+    },
+    "loadSkill": {
+      "running": "正在載入技能",
+      "done": "已載入技能",
+      "failed": "無法載入技能",
+      "declined": "已拒絕載入技能",
+      "stopped": "已停止載入技能"
+    },
+    "generic": {
+      "running": "正在使用工具",
+      "done": "已使用工具",
+      "failed": "無法使用工具",
+      "declined": "已拒絕使用工具",
+      "stopped": "已停止使用工具"
+    },
+    "searchNotes": {
+      "running": "正在搜尋筆記",
+      "done": "已搜尋筆記",
+      "failed": "無法搜尋筆記",
+      "declined": "已拒絕搜尋筆記",
+      "stopped": "已停止搜尋筆記"
+    },
+    "listKnowledgeNotes": {
+      "running": "正在列出筆記",
+      "done": "已列出筆記",
+      "failed": "無法列出筆記",
+      "declined": "已拒絕列出筆記",
+      "stopped": "已停止列出筆記"
+    },
+    "readNoteById": {
+      "running": "正在讀取筆記",
+      "done": "已讀取筆記",
+      "failed": "無法讀取筆記",
+      "declined": "已拒絕讀取筆記",
+      "stopped": "已停止讀取筆記"
+    },
+    "createNote": {
+      "running": "正在建立筆記",
+      "done": "已建立筆記",
+      "failed": "無法建立筆記",
+      "declined": "已拒絕建立筆記",
+      "stopped": "已停止建立筆記"
+    },
+    "searchRelatedProject": {
+      "running": "正在搜尋所連結的專案",
+      "done": "已搜尋所連結的專案",
+      "failed": "無法搜尋所連結的專案",
+      "declined": "已拒絕搜尋所連結的專案",
+      "stopped": "已停止搜尋所連結的專案"
+    },
+    "webSearch": {
+      "running": "正在搜尋網路",
+      "done": "已搜尋網路",
+      "failed": "無法搜尋網路",
+      "declined": "已拒絕搜尋網路",
+      "stopped": "已停止搜尋網路"
+    },
+    "webFetch": {
+      "running": "正在開啟網頁",
+      "done": "已開啟網頁",
+      "failed": "無法開啟網頁",
+      "declined": "已拒絕開啟網頁",
+      "stopped": "已停止開啟網頁"
+    },
+    "arxivLookup": {
+      "running": "正在 arXiv 上查詢論文",
+      "done": "已在 arXiv 上查詢論文",
+      "failed": "無法查詢論文",
+      "declined": "已拒絕查詢論文",
+      "stopped": "已停止在 arXiv 上查詢論文"
+    },
+    "fetchBibtex": {
+      "running": "正在取得 BibTeX",
+      "done": "已取得 BibTeX",
+      "failed": "無法取得 BibTeX",
+      "declined": "已拒絕取得 BibTeX",
+      "stopped": "已停止取得 BibTeX"
+    },
+    "fetchArxiv": {
+      "running": "正在取得 arXiv 論文",
+      "done": "已取得 arXiv 論文",
+      "failed": "無法取得 arXiv 論文",
+      "declined": "已拒絕取得 arXiv 論文",
+      "stopped": "已停止取得 arXiv 論文"
+    },
+    "crossrefSearch": {
+      "running": "正在搜尋 Crossref",
+      "done": "已搜尋 Crossref",
+      "failed": "無法搜尋 Crossref",
+      "declined": "已拒絕搜尋 Crossref",
+      "stopped": "已停止搜尋 Crossref"
+    },
+    "startRun": {
+      "running": "正在啟動執行",
+      "done": "已啟動執行",
+      "failed": "無法啟動執行",
+      "declined": "已拒絕啟動執行",
+      "stopped": "已停止啟動執行"
+    },
+    "runStatus": {
+      "running": "正在檢查執行狀態",
+      "done": "已檢查執行狀態",
+      "failed": "無法檢查執行狀態",
+      "declined": "已拒絕檢查執行狀態",
+      "stopped": "已停止檢查執行狀態"
+    },
+    "readRunLog": {
+      "running": "正在讀取執行記錄",
+      "done": "已讀取執行記錄",
+      "failed": "無法讀取執行記錄",
+      "declined": "已拒絕讀取執行記錄",
+      "stopped": "已停止讀取執行記錄"
+    },
+    "cancelRun": {
+      "running": "正在停止執行",
+      "done": "已停止執行",
+      "failed": "無法停止執行",
+      "declined": "已拒絕停止執行",
+      "stopped": "停止執行的動作未完成"
+    },
+    "readPaper": {
+      "running": "正在閱讀論文",
+      "done": "已閱讀論文",
+      "failed": "無法閱讀論文",
+      "declined": "已拒絕閱讀論文",
+      "stopped": "已停止閱讀論文"
+    },
+    "desktopReadWindow": {
+      "running": "正在讀取視窗",
+      "done": "已讀取視窗",
+      "failed": "無法讀取視窗",
+      "declined": "已拒絕讀取視窗",
+      "stopped": "已停止讀取視窗"
+    },
+    "desktopOpenApp": {
+      "running": "正在開啟應用程式",
+      "done": "已開啟應用程式",
+      "failed": "無法開啟應用程式",
+      "declined": "已拒絕開啟應用程式",
+      "stopped": "已停止開啟應用程式"
+    },
+    "desktopClick": {
+      "running": "正在應用程式中點按",
+      "done": "已在應用程式中點按",
+      "failed": "無法在應用程式中點按",
+      "declined": "已拒絕在應用程式中點按",
+      "stopped": "已停止在應用程式中點按"
+    },
+    "desktopType": {
+      "running": "正在應用程式中輸入",
+      "done": "已在應用程式中輸入",
+      "failed": "無法在應用程式中輸入",
+      "declined": "已拒絕在應用程式中輸入",
+      "stopped": "已停止在應用程式中輸入"
+    },
+    "desktopKeys": {
+      "running": "正在應用程式中按下按鍵",
+      "done": "已在應用程式中按下按鍵",
+      "failed": "無法在應用程式中按下按鍵",
+      "declined": "已拒絕在應用程式中按下按鍵",
+      "stopped": "已停止在應用程式中按下按鍵"
+    },
+    "desktopScroll": {
+      "running": "正在應用程式中捲動",
+      "done": "已在應用程式中捲動",
+      "failed": "無法在應用程式中捲動",
+      "declined": "已拒絕在應用程式中捲動",
+      "stopped": "已停止在應用程式中捲動"
+    },
+    "desktopSetValue": {
+      "running": "正在應用程式中設定值",
+      "done": "已在應用程式中設定值",
+      "failed": "無法在應用程式中設定值",
+      "declined": "已拒絕在應用程式中設定值",
+      "stopped": "已停止在應用程式中設定值"
+    },
+    "desktopSteps": {
+      "running": "正在應用程式中執行步驟",
+      "done": "已在應用程式中執行步驟",
+      "failed": "無法在應用程式中執行步驟",
+      "declined": "已拒絕在應用程式中執行步驟",
+      "stopped": "已停止在應用程式中執行步驟"
+    },
+    "desktopScript": {
+      "running": "正在應用程式中執行指令碼",
+      "done": "已在應用程式中執行指令碼",
+      "failed": "無法在應用程式中執行指令碼",
+      "declined": "已拒絕在應用程式中執行指令碼",
+      "stopped": "已停止在應用程式中執行指令碼"
+    },
+    "browserClick": {
+      "running": "正在網頁上點按",
+      "done": "已在網頁上點按",
+      "failed": "無法在網頁上點按",
+      "declined": "已拒絕在網頁上點按",
+      "stopped": "已停止在網頁上點按"
+    },
+    "browserType": {
+      "running": "正在網頁上輸入",
+      "done": "已在網頁上輸入",
+      "failed": "無法在網頁上輸入",
+      "declined": "已拒絕在網頁上輸入",
+      "stopped": "已停止在網頁上輸入"
+    },
+    "browserSelect": {
+      "running": "正在網頁上選擇選項",
+      "done": "已在網頁上選擇選項",
+      "failed": "無法在網頁上選擇選項",
+      "declined": "已拒絕在網頁上選擇選項",
+      "stopped": "已停止在網頁上選擇選項"
+    }
+  },
+  "group": {
+    "read_other": "讀取了 {{count}} 個檔案",
+    "changed_other": "變更了 {{count}} 個檔案",
+    "ran_other": "執行了 {{count}} 個指令",
+    "searched_other": "搜尋了 {{count}} 次",
+    "listed": "列出了檔案",
+    "web_other": "在網路上搜尋了 {{count}} 次",
+    "opened_other": "開啟了 {{count}} 個網頁",
+    "tools_other": "使用了 {{count}} 個工具",
+    "integration": "使用了 {{server}} 整合",
+    "integrations": "使用了 {{servers}} 整合",
+    "apps": "使用了 {{apps}}",
+    "other_other": "執行了其他 {{count}} 個動作",
+    "thought": "已思考",
+    "thoughts": "已思考（×{{count}}）"
+  },
+  "approval": {
+    "resolved": "已處理核准請求",
+    "outcome": {
+      "approved": "已核准",
+      "approvedProject": "已為這個專案核准",
+      "approvedAlways": "一律允許",
+      "declined": "已拒絕",
+      "declinedAlways": "一律拒絕",
+      "dismissed": "已關閉"
+    }
+  },
+  "body": {
+    "noOutput": "沒有輸出。",
+    "outputCut": "輸出已截斷",
+    "lines": "第 {{start}} 至 {{end}} 行",
+    "fileContents": "檔案內容",
+    "matches_other": "{{count}} 個符合項目"
+  },
+  "compaction": {
+    "running": "正在摘要較早的上下文",
+    "done": "已摘要較早的上下文",
+    "failed": "無法摘要較早的上下文"
+  },
+  "summary": {
+    "exitCode": "結束代碼 {{code}}",
+    "timedOut": "已逾時",
+    "stopped": "已停止",
+    "declined": "已拒絕",
+    "line": "第 {{line}} 行",
+    "folder": "資料夾"
+  },
+  "subject": {
+    "more": "{{path}} 及另外 {{count}} 個"
+  }
+}

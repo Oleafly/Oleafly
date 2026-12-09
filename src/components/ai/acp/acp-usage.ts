@@ -79,11 +79,3 @@ export function toUsageSnapshot(usage: AcpSessionUsage | null | undefined): Usag
 export function canRefreshPlan(session: AcpSession): boolean {
   return (session.availableCommands ?? []).some((command) => command.name === "usage" || command.name === "status");
 }
-
-export function usageTooltip(snapshot: UsageSnapshot): string {
-  if (snapshot.context && snapshot.context.size > 0) {
-    const percent = Math.round((snapshot.context.used / snapshot.context.size) * 100);
-    return i18n.t(($) => $.ai.acp.usage.contextShare, { percent });
-  }
-  return i18n.t(($) => $.ai.acp.usage.tooltip);
-}

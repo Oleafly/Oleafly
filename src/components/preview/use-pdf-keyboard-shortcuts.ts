@@ -4,6 +4,8 @@ import type { PdfRotation } from "@/components/pdf/PdfViewer";
 export interface PdfKeyboardShortcutOptions {
   rootRef: RefObject<HTMLElement | null>;
   enabled?: boolean;
+  pageHidden?: boolean;
+  showPage?: () => void;
   searchOpen: boolean;
   outlineOpen: boolean;
   searchInputRef: RefObject<HTMLInputElement | null>;
@@ -16,6 +18,8 @@ export interface PdfKeyboardShortcutOptions {
 export function usePdfKeyboardShortcuts({
   rootRef,
   enabled = true,
+  pageHidden = false,
+  showPage,
   searchOpen,
   outlineOpen,
   searchInputRef,
@@ -28,15 +32,20 @@ export function usePdfKeyboardShortcuts({
     const root = rootRef.current;
     if (!root || !enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
       const modifier = event.metaKey || event.ctrlKey;
-      if (modifier && event.key.toLowerCase() === "f") {
+      if (modifier && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "f") {
+        if (target?.matches("textarea") || target?.isContentEditable || (pageHidden && !showPage)) return;
         event.preventDefault();
+        if (pageHidden) showPage?.();
         setSearchOpen(true);
         requestAnimationFrame(() =>
           searchInputRef.current?.focus({ preventScroll: true }),
         );
         return;
       }
+      if (pageHidden) return;
       if (event.key === "Escape") {
         if (searchOpen) {
           setSearchOpen(false);
@@ -46,7 +55,6 @@ export function usePdfKeyboardShortcuts({
         }
         return;
       }
-      const target = event.target as HTMLElement | null;
       if (
         target?.matches("input, textarea, select") ||
         target?.isContentEditable
@@ -85,6 +93,8 @@ export function usePdfKeyboardShortcuts({
     };
   }, [
     enabled,
+    pageHidden,
+    showPage,
     outlineOpen,
     rootRef,
     searchInputRef,

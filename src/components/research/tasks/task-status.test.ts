@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ClipboardCheck } from "lucide-react";
 import enResearchTools from "@/i18n/locales/en/researchTools.json" with { type: "json" };
 import {
   approvalStatusLabel,
   phaseLabel,
   relativeTime,
   runStateLabel,
-  STATUS_ICONS,
-  statusBadgeVariant,
   statusDotClass,
   statusLabel,
 } from "./task-status";
@@ -61,19 +58,11 @@ describe("task status labels", () => {
     expect(statusLabel("plan_ready")).toBe("Plan ready");
   });
 
-  it("shows a ready plan with the clipboard icon and the amber review colours", () => {
-    expect(STATUS_ICONS.plan_ready).toBe(ClipboardCheck);
-    expect(statusBadgeVariant("plan_ready")).toBe(statusBadgeVariant("awaiting_review"));
+  it("shows a ready plan with the amber review dot", () => {
     expect(statusDotClass("plan_ready")).toBe(statusDotClass("awaiting_review"));
-  });
-
-  it("draws every status with a Badge tone from the kit", () => {
-    expect(statusBadgeVariant("queued")).toBe("muted");
-    expect(statusBadgeVariant("running")).toBe("primaryGhost");
-    expect(statusBadgeVariant("awaiting_review")).toBe("warning");
-    expect(statusBadgeVariant("completed")).toBe("success");
-    expect(statusBadgeVariant("failed")).toBe("destructive");
-    expect(statusBadgeVariant("cancelled")).toBe("warning");
+    expect(statusDotClass("running")).toBe("bg-primary");
+    expect(statusDotClass("completed")).toBe("bg-emerald-500");
+    expect(statusDotClass("failed")).toBe("bg-destructive");
   });
 
   it("names every run state", () => {

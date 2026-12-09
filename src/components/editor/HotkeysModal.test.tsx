@@ -61,6 +61,23 @@ describe("HotkeysModal", () => {
     expect(keysOf("app-focusPreviousPart")).toEqual(["Shift", "F6"]);
   });
 
+  it("lists the terminal split shortcuts under Terminal", () => {
+    open();
+    expect(screen.getByTestId("app-splitTerminalSideBySide")).toHaveTextContent(actions.splitTerminalSideBySide.label);
+    expect(keysOf("app-splitTerminalSideBySide")).toEqual(["Ctrl", "Shift", "D"]);
+    expect(keysOf("app-splitTerminalStacked")).toEqual(["Ctrl", "Shift", "Alt", "D"]);
+    const terminal = screen.getByRole("heading", { name: hotkeys.categories.terminal }).parentElement;
+    expect(terminal && within(terminal).getByTestId("app-splitTerminalStacked")).toBeInTheDocument();
+  });
+
+  it("shows Cmd+D and Cmd+Shift+D for the terminal splits on macOS", () => {
+    setPlatform("MacIntel");
+    useShortcutStore.getState().resetAll();
+    open();
+    expect(keysOf("app-splitTerminalSideBySide")).toEqual(["⌘", "D"]);
+    expect(keysOf("app-splitTerminalStacked")).toEqual(["⌘", "⇧", "D"]);
+  });
+
   it("follows a rebound shortcut", () => {
     const { bindings } = useShortcutStore.getState();
     useShortcutStore.setState({ bindings: { ...bindings, forwardSync: { key: "p", mod: true, alt: true } } });

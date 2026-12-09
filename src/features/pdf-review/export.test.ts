@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const invoke = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
-vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ projectName: "My Thesis" }) } }));
 
 import { loadNamespace } from "@/i18n";
 import type { PdfAnnotation } from "@/lib/tauri";
@@ -34,7 +33,8 @@ beforeAll(async () => {
 
 describe("annotated export", () => {
   it("names the file after the project", () => {
-    expect(exportFileName()).toBe("My_Thesis-annotated.pdf");
+    expect(exportFileName("My Thesis")).toBe("My_Thesis-annotated.pdf");
+    expect(exportFileName("")).toBe("document-annotated.pdf");
   });
 
   it("writes what each annotation asks for, with its number and source", () => {

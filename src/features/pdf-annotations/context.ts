@@ -1,3 +1,4 @@
+import { PencilLine } from "lucide-react";
 import { registerComposerContextKind, type ComposerContextItem } from "@/lib/composer-context";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
@@ -48,4 +49,8 @@ function markAnnotationsSent(projectId: string, refIds: readonly string[]): void
   void usePdfAnnotationsStore.getState().update(updates, { quiet: true });
 }
 
-registerComposerContextKind(PDF_ANNOTATION_CONTEXT, { expand: expandAnnotations, sent: markAnnotationsSent });
+registerComposerContextKind(PDF_ANNOTATION_CONTEXT, {
+  expand: expandAnnotations,
+  sent: markAnnotationsSent,
+  icon: PencilLine,
+});

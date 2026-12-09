@@ -132,7 +132,7 @@ describe("SettingsFileCard", () => {
     expect(Object.keys(exported)[0]).toBe("general");
     expect(exported).not.toHaveProperty("oleafly");
     expect(exported).toMatchObject({
-      appearance: { app: { fontSize: 16 }, editor: { fontSize: 13 }, terminal: { fontSize: 14 } },
+      appearance: { app: { fontSize: 16 }, editor: { fontSize: 13 }, terminal: { fontSize: 12 } },
     });
     expect(text.startsWith('{\n  "general": {\n')).toBe(true);
     expect(mocks.toast.success).toHaveBeenCalledWith("Exported oleafly-settings.json to disk");

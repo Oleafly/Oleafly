@@ -364,7 +364,21 @@
       "title": "Modely",
       "unreachable": "Poskytovatele se nepodařilo kontaktovat.",
       "unreadableList": "Poskytovatel vrátil modely, které Oleafly nedokázal přečíst.",
-      "updated": "Aktualizováno {{time}}"
+      "updated": "Aktualizováno {{time}}",
+      "favorites": {
+        "title": "Oblíbené, které v tomto počítači nelze použít",
+        "description": "Jejich poskytovatel nebo agent tu není nastavený, proto je výběr modelu skrývá. Pokud synchronizujete nastavení, odebráním se model odebere i z vašich ostatních počítačů.",
+        "removeAriaLabel": "Odebrat {{model}} z oblíbených",
+        "addAriaLabel": "Přidat {{model}} mezi oblíbené",
+        "removeOrphanAriaLabel": "Odebrat model {{model}} ({{provider}}) z oblíbených"
+      },
+      "enabledAndFavoriteCount_one": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbený",
+      "enabledAndFavoriteCount_few": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbené",
+      "enabledAndFavoriteCount_many": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbeného",
+      "enabledAndFavoriteCount_other": "Zapnuto {{enabled}} z {{total}}, {{count}} oblíbených",
+      "filterLabel": "Filtrovat modely",
+      "noMatch": "Tomuto filtru neodpovídají žádné modely.",
+      "showInPickers": "Zobrazovat {{model}} ve výběru modelů"
     },
     "personas": {
       "addStarter": "Přidat personu",
@@ -2702,6 +2716,22 @@
       "notesForward": {
         "description": "Po návratu zpět znovu přejít vpřed.",
         "label": "Poznámky: vpřed"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Otevřít další terminál vedle toho, do kterého píšete.",
+        "label": "Rozdělit terminál vedle sebe"
+      },
+      "splitTerminalStacked": {
+        "description": "Otevřít další terminál pod tím, do kterého píšete.",
+        "label": "Rozdělit terminál pod sebe"
+      },
+      "toggleDiffPanel": {
+        "label": "Přepnout porovnání",
+        "description": "Zobrazit změny z aktuálního chatu na kartě Porovnání, nebo kartu zavřít, když je zobrazená."
+      },
+      "assistantModelPicker": {
+        "label": "Otevřít výběr modelu",
+        "description": "Otevřít výběr modelu, když je aktivní pole pro zprávu asistentovi."
       }
     },
     "application": {
@@ -2712,7 +2742,8 @@
       "recording": "Nahrává se",
       "resetAriaLabel": "Obnovit {{action}}",
       "recorded": "{{action}}: nová zkratka {{shortcut}}",
-      "resetDone": "{{action}}: obnovena výchozí zkratka {{shortcut}}"
+      "resetDone": "{{action}}: obnovena výchozí zkratka {{shortcut}}",
+      "unbound": "Nenastaveno"
     },
     "builtIn": {
       "labels": {
@@ -2878,6 +2909,15 @@
         "descriptionMac": "Oleafly se po přihlášení otevře na pozadí. Po zavření okna zůstane v řádku nabídek, takže zkratka funguje vždy. Ukončíte ho ikonou v řádku nabídek.",
         "description": "Oleafly se po přihlášení otevře na pozadí. Po zavření okna zůstane v oznamovací oblasti, takže zkratka funguje vždy. Ukončíte ho ikonou v oznamovací oblasti."
       }
+    },
+    "terminalKeys": {
+      "clear": "Vymazat terminál",
+      "menu": "Otevřít nabídku terminálu",
+      "copy": "Kopírovat z terminálu",
+      "paste": "Vložit do terminálu",
+      "undo": "Zpět v terminálu",
+      "move": "Přesunout kurzor v terminálu",
+      "delete": "Smazat text v terminálu"
     }
   },
   "systemIntegration": {
@@ -3026,6 +3066,14 @@
       "today": "Dnes",
       "yesterday": "Včera"
     },
+    "count_one": "{{count}} záznam",
+    "count_few": "{{count}} záznamy",
+    "count_many": "{{count}} záznamu",
+    "count_other": "{{count}} záznamů",
+    "filteredCount_one": "{{shown}} z {{count}} záznamu",
+    "filteredCount_few": "{{shown}} z {{count}} záznamů",
+    "filteredCount_many": "{{shown}} z {{count}} záznamu",
+    "filteredCount_other": "{{shown}} z {{count}} záznamů",
     "newestFirst": "Nejnovější první",
     "privateDetails": "Soukromé, při exportu se vynechá",
     "copyEntry": "Kopírovat záznam",
@@ -3046,11 +3094,11 @@
     },
     "clear": {
       "title": "Vymazat všechny protokoly?",
-      "confirm": "Vymazat protokoly",
+      "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_few": "Tím se v tomto počítači smažou {{count}} záznamy a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_many": "Tím se v tomto počítači smaže {{count}} záznamu a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili."
+      "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
+      "confirm": "Vymazat protokoly"
     },
     "toast": {
       "exported": "Protokoly byly uloženy do souboru {{name}}.",
@@ -3060,15 +3108,7 @@
     },
     "dialog": {
       "filterName": "Archiv ZIP"
-    },
-    "count_few": "{{count}} záznamy",
-    "count_many": "{{count}} záznamu",
-    "count_one": "{{count}} záznam",
-    "count_other": "{{count}} záznamů",
-    "filteredCount_few": "{{shown}} z {{count}} záznamů",
-    "filteredCount_many": "{{shown}} z {{count}} záznamu",
-    "filteredCount_one": "{{shown}} z {{count}} záznamu",
-    "filteredCount_other": "{{shown}} z {{count}} záznamů"
+    }
   },
   "snippets": {
     "switches": {

@@ -1,4 +1,4 @@
-import type { TurnUnit } from "@/lib/agent-turns";
+import type { TurnFileState, TurnUnit } from "@/lib/agent-turns";
 import type { SynctexForwardHit, SynctexRect } from "@/lib/tauri";
 import {
   type ReviewChange,
@@ -73,9 +73,8 @@ interface Placement {
 async function lookup(mapper: SideMapper, path: string, ranges: ([number, number] | null)[]) {
   const wanted = [...new Set(ranges.flatMap((range) => (range ? sampleLines(range) : [])))].sort((a, b) => a - b);
   const boxes = await mapper.lines(path, wanted);
-  const byLine = new Map(wanted.map((line, index) => [line, boxes[index] ?? []]));
-  return (range: [number, number] | null) =>
-    range ? uniqueRects(sampleLines(range).flatMap((line) => byLine.get(line) ?? [])) : [];
+  const byLine: Record<number, SynctexRect[]> = Object.fromEntries(wanted.map((line, index) => [line, boxes[index] ?? []]));
+  return (range: [number, number] | null) => (range ? uniqueRects(sampleLines(range).flatMap((line) => byLine[line])) : []);
 }
 
 function wholeRange(text: string | null, cap: number): [number, number] | null {
@@ -145,12 +144,24 @@ function find(parent: number[], index: number): number {
   return root;
 }
 
-function stateOf(target: ReviewTarget, units: readonly TurnUnit[]): ReviewChange["state"] {
+export function stateOf(target: ReviewTarget, units: readonly TurnUnit[], file: TurnFileState): ReviewChange["state"] {
   if (target.kind === "task") return "proposed";
-  if (units.length === 0) return "applied";
+  if (units.length === 0) return file === "undone" || file === "edited" ? file : "applied";
   if (units.some((unit) => unit.state === "edited")) return "edited";
-  if (units.every((unit) => unit.state === "undone")) return "undone";
-  return "applied";
+  const undone = units.filter((unit) => unit.state === "undone").length;
+  if (undone === units.length) return "undone";
+  return undone > 0 ? "partial" : "applied";
+}
+
+export function withStates(target: ReviewTarget, changes: readonly ReviewChange[], files: readonly ReviewFile[]): ReviewChange[] {
+  return changes.map((change) => {
+    const file = files.find((entry) => entry.key === change.fileKey);
+    if (!file) return change;
+    const units = file.units.filter((unit) => change.unitIds.includes(unit.id));
+    if (units.length < change.unitIds.length) return change;
+    const state = stateOf(target, units, file.state);
+    return state === change.state ? change : { ...change, state };
+  });
 }
 
 function together(a: Placement, b: Placement): boolean {
@@ -213,7 +224,7 @@ function changeOf(target: ReviewTarget, group: readonly Placement[]): ReviewChan
     removedText: "",
     beforeSource: sliceUtf16(file.before, fromA, toA),
     afterSource: sliceUtf16(file.after, fromB, toB),
-    state: stateOf(target, units),
+    state: stateOf(target, units, file.state),
     noWordDifference: false,
     page: anchor?.page ?? 0,
     y: anchor?.y ?? 0,

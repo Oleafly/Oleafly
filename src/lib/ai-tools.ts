@@ -18,6 +18,9 @@ import {
   writeProjectBytes,
   projectMutationGeneration,
   renderTypstSnippet,
+  compileProject,
+  readCompiledPdf,
+  type CompileResult,
 } from "@/lib/tauri";
 import {
   createOleaflyTools as createOleaflyToolsCore,
@@ -36,8 +39,9 @@ import { refreshOpenFilesFromDisk } from "@/lib/external-file-changes";
 import { compileIsBusy, failureOutsideSource, useCompileStore } from "@/store/compile";
 import { agentCompileAllowed } from "@/lib/open-compile";
 import { useIndexStore } from "@/store/project-index";
+import { isPreviewDetached } from "@/store/preview-detached";
 import { useSettingsStore } from "@/store/settings";
-import { agentTodoView, useAgentTodoStore, type AgentTodo } from "@/store/agent-todos";
+import { agentTodoView, useAgentTodoStore, WORKSPACE_TODO_SCOPE, type AgentTodo } from "@/store/agent-todos";
 import { useAgentMemoryStore } from "@/store/agent-memory";
 import { usePdfViewStore } from "@/store/pdf-view";
 import {
@@ -259,7 +263,13 @@ export async function revealEditorLine(path: string, line: number): Promise<bool
   return openProjectLocation({ path, line }, { keepFocus: true, showEditor: false, opener: "assistant" });
 }
 
+function pdfInItsOwnWindow(): string | null {
+  const { projectId } = useFilesStore.getState();
+  return projectId !== null && isPreviewDetached(projectId) ? projectId : null;
+}
+
 async function showPreviewSurfaces(needsEditor: boolean, needsPdf: boolean): Promise<boolean> {
+  if (pdfInItsOwnWindow()) return false;
   const settings = useSettingsStore.getState();
   const mode = settings.viewMode;
   let next: typeof mode | null = null;
@@ -272,7 +282,14 @@ async function showPreviewSurfaces(needsEditor: boolean, needsPdf: boolean): Pro
   return true;
 }
 
+const DETACHED_PAGE_WAIT_MS = 1500;
+
 async function showPdfPage(page: number, waitMs: number): Promise<boolean> {
+  const detached = pdfInItsOwnWindow();
+  if (detached) {
+    const { revealPageInWindow } = await import("@/lib/reveal-preview");
+    return revealPageInWindow(detached, page, Math.max(waitMs, DETACHED_PAGE_WAIT_MS));
+  }
   const { gotoPdfPage } = await import("@/components/pdf/pdfController");
   return gotoPdfPage(page, waitMs);
 }
@@ -292,6 +309,7 @@ async function revealPdfTarget(
   },
   notes: string[],
 ): Promise<boolean> {
+  const detached = pdfInItsOwnWindow() !== null;
   if (state.wantsPage) {
     const pdfRevealed = await showPdfPage(
       page as number,
@@ -299,16 +317,21 @@ async function revealPdfTarget(
     );
     if (!pdfRevealed) {
       notes.push(
-        "The PDF preview is not showing a document, so its page did not change.",
+        detached
+          ? "The PDF is in its own window and is not showing a document there, so its page did not change. The PDF stayed in its own window."
+          : "The PDF preview is not showing a document, so its page did not change.",
       );
+    } else if (detached) {
+      notes.push(`The PDF is in its own window, so page ${page} is shown there. It stayed in its own window.`);
     }
     return pdfRevealed;
   }
   if (state.editorRevealed && state.syncTexReady) {
     try {
       await forwardSyncTexToRevealedLine();
+      if (detached) notes.push("The PDF is in its own window, and it jumps to the same spot there.");
     } catch {
-      notes.push("The PDF preview stayed where it was.");
+      notes.push(detached ? "The PDF in its own window stayed where it was." : "The PDF preview stayed where it was.");
     }
   }
   return false;
@@ -358,6 +381,28 @@ function normalizedTodos(todos: { id: string; content: string; status: string }[
     content: t.content,
     status: (TODO_STATUSES.has(t.status) ? t.status : "pending") as AgentTodo["status"],
   }));
+}
+
+type ScopedAgentState = Pick<AiToolsHost, "getAgentTodos" | "setAgentTodos" | "rememberNote" | "forgetNote" | "listNotes">;
+
+function scopedAgentState(scope: string): ScopedAgentState {
+  return {
+    getAgentTodos: () => agentTodoView(useAgentTodoStore.getState(), scope).todos,
+    setAgentTodos: (todos) => useAgentTodoStore.getState().setTodos(normalizedTodos(todos), scope),
+    rememberNote: (content) => {
+      const note = useAgentMemoryStore.getState().add(content, scope);
+      return note ? { id: note.id, content: note.content } : { error: "No project open or empty note" };
+    },
+    forgetNote: (id) => {
+      useAgentMemoryStore.getState().remove(id, scope);
+      return { success: true };
+    },
+    listNotes: () =>
+      useAgentMemoryStore
+        .getState()
+        .view(scope)
+        .notes.map((n) => ({ id: n.id, content: n.content })),
+  };
 }
 
 const HOST: AiToolsHost = {
@@ -496,8 +541,6 @@ const HOST: AiToolsHost = {
   insertAtCursor: insertAtCursorHost,
   replaceRange: replaceRangeHost,
   insertTargetPath: insertTargetPathHost,
-  getAgentTodos: () => useAgentTodoStore.getState().todos,
-  setAgentTodos: (todos) => useAgentTodoStore.getState().setTodos(normalizedTodos(todos)),
   getAiPdfCaptureEnabled: () => {
     try {
       const v = localStorage.getItem("oleafly:ai_pdf_capture");
@@ -509,16 +552,7 @@ const HOST: AiToolsHost = {
     return true;
   },
   revealLocation: revealLocationHost,
-  rememberNote: (content) => {
-    const note = useAgentMemoryStore.getState().add(content);
-    return note ? { id: note.id, content: note.content } : { error: "No project open or empty note" };
-  },
-  forgetNote: (id) => {
-    useAgentMemoryStore.getState().remove(id);
-    return { success: true };
-  },
-  listNotes: () =>
-    useAgentMemoryStore.getState().notes.map((n) => ({ id: n.id, content: n.content })),
+  ...scopedAgentState(WORKSPACE_TODO_SCOPE),
 };
 
 export function initAiPdfCaptureFlag(): void {
@@ -540,10 +574,14 @@ export interface ProjectToolsHostOptions {
   unavailable: string;
 }
 
+function scopedToolsHost(scope: string | undefined): AiToolsHost {
+  return scope && scope !== WORKSPACE_TODO_SCOPE ? { ...HOST, ...scopedAgentState(scope) } : HOST;
+}
+
 export function createProjectToolsHost(options: ProjectToolsHostOptions): AiToolsHost {
   const refuse = () => Promise.reject(new Error(options.unavailable));
   return {
-    ...HOST,
+    ...scopedToolsHost(options.scope),
     getProjectId: options.projectId,
     setMainDoc: refuse,
     prepareExternalMutation: async (projectId) => {
@@ -565,21 +603,38 @@ export function createProjectToolsHost(options: ProjectToolsHostOptions): AiTool
     replaceRange: () => false,
     insertTargetPath: () => null,
     revealLocation: undefined,
-    getAgentTodos: () => agentTodoView(useAgentTodoStore.getState(), options.scope).todos,
-    setAgentTodos: (todos) => useAgentTodoStore.getState().setTodos(normalizedTodos(todos), options.scope),
-    rememberNote: (content) => {
-      const note = useAgentMemoryStore.getState().add(content, options.scope);
-      return note ? { id: note.id, content: note.content } : { error: "No project open or empty note" };
+  };
+}
+
+export interface TreeToolsHostOptions {
+  projectId: string;
+  scope: string;
+  mainDoc: () => string;
+}
+
+const TREE_TOOL_UNAVAILABLE =
+  "This chat works in its own copy of the project, so this tool is not available here. Edit the files directly instead.";
+
+export function createTreeToolsHost(options: TreeToolsHostOptions): AiToolsHost {
+  let last: CompileResult | null = null;
+  let pdf: Uint8Array | null = null;
+  const base = createProjectToolsHost({
+    projectId: () => options.projectId,
+    scope: options.scope,
+    unavailable: TREE_TOOL_UNAVAILABLE,
+  });
+  return {
+    ...base,
+    recompile: async () => {
+      const document = options.mainDoc();
+      const result = await compileProject(options.projectId, document, useSettingsStore.getState().offline);
+      last = result;
+      pdf = result.has_pdf && !result.stopped ? new Uint8Array(await readCompiledPdf(options.projectId)) : null;
+      return { ...result, has_pdf: pdf !== null, document };
     },
-    forgetNote: (id) => {
-      useAgentMemoryStore.getState().remove(id, options.scope);
-      return { success: true };
-    },
-    listNotes: () =>
-      useAgentMemoryStore
-        .getState()
-        .view(options.scope)
-        .notes.map((n) => ({ id: n.id, content: n.content })),
+    getLastCompileFailure: () => (last && !last.ok ? { reason: null, ran: true } : null),
+    getCompileLog: () => last?.log ?? null,
+    getPdfBytes: () => pdf,
   };
 }
 
@@ -589,16 +644,17 @@ export function createOleaflyTools(opts?: {
   mutationAllowed?: () => boolean;
   runId?: () => string | null;
   host?: AiToolsHost;
+  toolScope?: string;
 }) {
-  return createOleaflyToolsCore(opts?.host ?? HOST, {
+  return createOleaflyToolsCore(opts?.host ?? scopedToolsHost(opts?.toolScope), {
     ...opts,
     resolveExecCwd: agentExecCwd,
-    authorizeExec: async (projectId, command, runIdOverride) => {
+    authorizeExec: async (projectId, command, runIdOverride, callId?: string) => {
       const nativeRunId = runIdOverride ?? opts?.runId?.();
       const runId = nativeRunId ?? `external:${crypto.randomUUID()}`;
       if (!runId) throw new Error("The agent run ended before command approval.");
       if (runId.startsWith("external:")) await agentExecRegisterExternal(runId);
-      const approvalToken = await agentExecAuthorize(projectId, command, runId);
+      const approvalToken = await agentExecAuthorize(projectId, command, runId, callId ?? null);
       return { approvalToken, runId };
     },
     execCommand: (projectId, command, authorization) =>
@@ -611,6 +667,7 @@ export function createFigureTools(opts?: {
   onImage?: (dataUrl: string) => void;
   mutationAllowed?: () => boolean;
   host?: AiToolsHost;
+  toolScope?: string;
 }) {
-  return createFigureToolsCore(opts?.host ?? HOST, opts);
+  return createFigureToolsCore(opts?.host ?? scopedToolsHost(opts?.toolScope), opts);
 }

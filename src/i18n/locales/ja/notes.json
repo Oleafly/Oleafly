@@ -1386,18 +1386,24 @@
   "assistant": {
     "label": "アシスタント",
     "placeholder": "このノートについて質問するか、変更を依頼してください。/ でアクションを表示",
-    "newChat": "新しいチャット",
     "conversation": "アシスタントとの会話",
     "foldConversation": "会話を折りたたむ",
     "showConversation": "会話を表示",
-    "cliAgents": "CLI エージェント",
     "actionHint": "このノートを対象に動作します",
     "agentCanEdit": "このエージェントは、リンク先のプロジェクトのファイルを変更できます。",
     "allowWritesLabel": "エージェントにファイルの変更を許可",
     "allowWritesAsk": "{{agent}} には読み取り専用モードがないため、{{project}} のファイルを変更する可能性があります。Oleafly がこのモードを追加することもできません。それでもメッセージを送信しますか？",
     "allowWrites": "それでも送信",
     "dontSend": "送信しない",
-    "viewOnly": "このノートは閲覧のみのため、アシスタントは変更できません。"
+    "viewOnly": "このノートは閲覧のみのため、アシスタントは変更できません。",
+    "cliPlaceholder": "このノートについて {{agent}} に質問するか、変更を依頼してください。/ でアクションを表示",
+    "connectProvider": "AI プロバイダに接続",
+    "suggested_other": "{{count}} 件の変更を提案しました",
+    "reviewSuggestions": "レビュー",
+    "suggestionsAccepted": "承認済み",
+    "suggestionsRejected": "却下済み",
+    "suggestionsSettled": "{{total}} 件中 {{accepted}} 件を承認",
+    "suggestionsUnplaced_other": "{{count}} 件の提案は配置できませんでした。"
   },
   "saving": {
     "notSaved": "最新の変更は保存されていません。",

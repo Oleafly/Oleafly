@@ -37,6 +37,7 @@ import {
   type ViewState,
   type WorkspaceLayout,
 } from "./layout";
+import { cornerGroup, nodeShown } from "./corners";
 
 function views(...ids: string[]): Record<string, ViewState> {
   return Object.fromEntries(ids.map((id) => [id, { type: "note", params: { id } }]));
@@ -1441,5 +1442,24 @@ describe("evenPair across a hidden group", () => {
     expect(rounded(asSplit(evenPair(layout, "s1", 0, 2).root).weights)).toEqual([0.35, 0.3, 0.35]);
     expect(evenPair(layout, "s1", 1, 1)).toBe(layout);
     expect(evenPair(layout, "s1", 1, 0)).toBe(layout);
+  });
+});
+
+describe("corner groups", () => {
+  const tree = split("s1", "column", [
+    split("s2", "row", [group("g1", ["a"]), group("g2", ["b"]), group("g3", ["c"], "c", { hidden: true })]),
+    group("g4", ["d"]),
+  ]);
+
+  it("finds the top left and the top right shown group", () => {
+    expect(cornerGroup(tree, "left")).toBe("g1");
+    expect(cornerGroup(tree, "right")).toBe("g2");
+    expect(cornerGroup(group("g9", []), "right")).toBe("g9");
+    expect(cornerGroup(group("g9", [], null, { hidden: true }), "left")).toBeNull();
+  });
+
+  it("says whether any group under a node shows", () => {
+    expect(nodeShown(tree)).toBe(true);
+    expect(nodeShown(split("s3", "row", [group("g5", [], null, { hidden: true })]))).toBe(false);
   });
 });

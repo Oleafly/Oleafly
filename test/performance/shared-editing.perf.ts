@@ -7,7 +7,7 @@ import { create } from "zustand";
 import { remoteChange } from "../../packages/editor/src/collaboration";
 import type { RemoteChange } from "../../packages/editor/src/document-session";
 import { type PathViewState, remotePathViewState } from "../../packages/editor/src/path-view-state";
-import { remoteCursors, type RemoteCursor } from "../../src/features/collab/live/remote-cursors";
+import { type RemoteCursor, remoteCursors, remoteCursorsIn } from "../../src/features/collab/live/remote-cursors";
 import { RemoteDocumentSession } from "../../src/features/collab/live/remote-session";
 import type { CollabDocMessage } from "../../src/lib/tauri";
 
@@ -177,7 +177,7 @@ describe("shared document performance", () => {
   it("keeps a 5 MB file in a background tab up to date at the cost of each edit", () => {
     const text = largeBibliography();
     const state = EditorState.create({ doc: text });
-    let saved: PathViewState = { state, scroll: EditorView.scrollIntoView(0) };
+    let saved: PathViewState = { state, scroll: EditorView.scrollIntoView(0), folds: [] };
     const random = randomFrom(11);
     let length = text.length;
     const edits = Array.from({ length: REMOTE_EDITS }, (_, index) => {
@@ -216,7 +216,11 @@ describe("shared document performance", () => {
     const view = new EditorView({
       state: EditorState.create({
         doc: text,
-        extensions: remoteCursors({ cursors: () => cursors, subscribe: () => () => {} }),
+        extensions: remoteCursors({
+          cursors: () => cursors,
+          subscribe: () => () => {},
+          names: { mode: () => "active", subscribe: () => () => {} },
+        }),
       }),
       parent: document.body,
     });
@@ -228,6 +232,7 @@ describe("shared document performance", () => {
       }),
     );
     await settle();
+    expect(remoteCursorsIn(view.state)).toHaveLength(PEERS);
     const messages = remoteEdits(text.length, LONG_DOCUMENT_EDITS, 11);
 
     const started = performance.now();

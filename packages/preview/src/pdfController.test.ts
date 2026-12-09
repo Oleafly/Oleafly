@@ -1,14 +1,20 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { PDFPageProxy } from "pdfjs-dist";
 import {
   clearPdfView,
   gotoPdfPage,
   gotoRect,
   pageClickToBp,
+  pdfClientRect,
+  pdfPageBox,
   pdfPageText,
   pdfPointAt,
   registerPdfView,
+  renderPageClip,
+  renderPdfClip,
+  scrollWithinPane,
   setPdfLogger,
 } from "./pdfController";
 
@@ -69,6 +75,31 @@ describe("gotoPdfPage", () => {
     const pending = gotoPdfPage(1, 1000);
     setTimeout(() => registerPdfView({ pages: mountPages(1), scale: 1 }), 150);
     await expect(pending).resolves.toBe(true);
+  });
+
+  it("misses quietly before anything has set a logger", async () => {
+    vi.resetModules();
+    const fresh = await import("./pdfController");
+    await expect(fresh.gotoPdfPage(1)).resolves.toBe(false);
+  });
+});
+
+describe("the registered document", () => {
+  it("sizes a page from the viewer's geometry", () => {
+    expect(pdfPageBox(1)).toBeNull();
+    const shifted = {
+      viewBox: [10, 20, 622, 812],
+      convertToViewportPoint: (x: number, y: number) => [x, y],
+      convertToPdfPoint: (x: number, y: number) => [x, y],
+    };
+    registerPdfView({
+      pages: mountPages(3),
+      scale: 1,
+      pageGeometry: (page) => (page === 1 ? shifted : page === 2 ? { ...shifted, viewBox: [0, 0, 612] } : undefined),
+    });
+    expect(pdfPageBox(1)).toEqual({ width: 612, height: 792 });
+    expect(pdfPageBox(2)).toBeNull();
+    expect(pdfPageBox(3)).toBeNull();
   });
 });
 
@@ -334,5 +365,168 @@ describe("SyncTeX on rotated pages", () => {
     expect(pageText).toHaveBeenCalledWith(1);
     clearPdfView();
     await expect(pdfPageText(1)).resolves.toBeNull();
+  });
+});
+
+describe("pdfClientRect", () => {
+  const upright = {
+    viewBox: [0, 0, 612, 792],
+    width: 612,
+    convertToViewportPoint: (x: number, y: number) => [x, 792 - y],
+    convertToPdfPoint: (x: number, y: number) => [x, 792 - y],
+  };
+
+  it("places a SyncTeX box on screen at the page's shown size, even while a zoom is still settling", () => {
+    const [page] = mountPages(1);
+    page.el.getBoundingClientRect = () => box(10, 20, 1224, 1584);
+    registerPdfView({ pages: [page], scale: 2, pageGeometry: () => upright });
+    expect(pdfClientRect({ page: 1, x: 100, y: 200, width: 50, height: 10 })).toEqual(new DOMRect(210, 420, 100, 20));
+    page.el.getBoundingClientRect = () => box(10, 20, 1836, 2376);
+    expect(pdfClientRect({ page: 1, x: 100, y: 200, width: 50, height: 10 })).toEqual(new DOMRect(310, 620, 150, 30));
+    expect(pdfClientRect({ page: 2, x: 0, y: 0, width: 1, height: 1 })).toBeNull();
+  });
+
+  it("finds nothing for a page outside the given root, such as another viewer's page", () => {
+    const [page] = mountPages(1);
+    page.el.getBoundingClientRect = () => box(10, 20, 1224, 1584);
+    registerPdfView({ pages: [page], scale: 2, pageGeometry: () => upright });
+    const scroller = page.el.parentElement as HTMLElement;
+    const elsewhere = document.createElement("section");
+    document.body.append(elsewhere);
+    const rect = { page: 1, x: 100, y: 200, width: 50, height: 10 };
+    expect(pdfClientRect(rect, scroller)).toEqual(new DOMRect(210, 420, 100, 20));
+    expect(pdfClientRect(rect, elsewhere)).toBeNull();
+    expect(pdfClientRect(rect, null)).toEqual(new DOMRect(210, 420, 100, 20));
+  });
+
+  it("falls back to the registered scale before the page has a size", () => {
+    const [page] = mountPages(1);
+    page.el.getBoundingClientRect = () => box(0, 0, 0, 0);
+    registerPdfView({ pages: [page], scale: 1.5 });
+    expect(pdfClientRect({ page: 1, x: 10, y: 20, width: 4, height: 2 })).toEqual(new DOMRect(15, 30, 6, 3));
+  });
+});
+
+describe("scrollWithinPane with an anchor", () => {
+  const insets = { top: 48, right: 16, bottom: 84, left: 16 };
+  const zoneTop = 48;
+  const zoneHeight = 1000 - 48 - 84;
+
+  function pane(scrollWidth = 800) {
+    const scroller = document.createElement("section");
+    Object.defineProperties(scroller, {
+      clientHeight: { configurable: true, value: 1000 },
+      clientWidth: { configurable: true, value: 800 },
+      scrollWidth: { configurable: true, value: scrollWidth },
+    });
+    scroller.scrollTop = 400;
+    scroller.getBoundingClientRect = () => box(0, 0, 800, 1000);
+    const scrollTo = vi.fn();
+    scroller.scrollTo = scrollTo as typeof scroller.scrollTo;
+    return { scroller, scrollTo };
+  }
+
+  it("leaves a target alone while it is inside the zone, when asked to scroll only if it is hidden", () => {
+    const { scroller, scrollTo } = pane();
+    scrollWithinPane(new DOMRect(100, 300, 200, 40), { scroller, anchor: 0.25, onlyIfHidden: true, insets });
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("puts the target's top at the anchor, smoothly when it is near and at once when it is far", () => {
+    const { scroller, scrollTo } = pane();
+    scrollWithinPane(new DOMRect(100, 1200, 200, 40), { scroller, anchor: 0.25, onlyIfHidden: true, insets, motion: "near" });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 400 + 1200 - (zoneTop + zoneHeight * 0.25), left: 0, behavior: "smooth" });
+    scrollWithinPane(new DOMRect(100, 9000, 200, 40), { scroller, anchor: 0.25, insets, motion: "near" });
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "auto" }));
+    scrollWithinPane(new DOMRect(100, 1200, 200, 40), { scroller, anchor: 0.25, insets, motion: "instant" });
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "auto" }));
+  });
+
+  it("aligns a target taller than most of the zone with the zone's top", () => {
+    const { scroller, scrollTo } = pane();
+    scrollWithinPane(new DOMRect(100, 1200, 200, 700), { scroller, anchor: 0.25, insets });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 400 + 1200 - zoneTop, left: 0, behavior: "smooth" });
+  });
+
+  it("scrolls sideways only when the content is wider than the pane, centring a narrow target", () => {
+    const narrow = pane();
+    scrollWithinPane(new DOMRect(1500, 300, 100, 20), { scroller: narrow.scroller, anchor: 0.25, onlyIfHidden: true, insets });
+    expect(narrow.scrollTo).not.toHaveBeenCalled();
+    const wide = pane(2000);
+    scrollWithinPane(new DOMRect(1500, 300, 100, 20), { scroller: wide.scroller, anchor: 0.25, onlyIfHidden: true, insets });
+    expect(wide.scrollTo).toHaveBeenCalledWith({ top: 400, left: 1500 - (16 + (768 - 100) / 2), behavior: "smooth" });
+    scrollWithinPane(new DOMRect(1500, 300, 900, 20), { scroller: wide.scroller, anchor: 0.25, onlyIfHidden: true, insets });
+    expect(wide.scrollTo).toHaveBeenLastCalledWith({ top: 400, left: 1500 - 16, behavior: "smooth" });
+  });
+
+  it("does nothing without a pane to scroll", () => {
+    expect(() => scrollWithinPane(new DOMRect(0, 0, 1, 1))).not.toThrow();
+  });
+});
+
+describe("clips of the shown PDF", () => {
+  const context = { drawImage: vi.fn() };
+
+  beforeEach(() => {
+    context.drawImage.mockClear();
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { configurable: true, value: () => context });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLCanvasElement.prototype, "getContext");
+  });
+
+  it("asks the viewer that is on screen, and nothing once it is gone", async () => {
+    const canvas = document.createElement("canvas");
+    const rect = { page: 2, x: 1, y: 2, width: 3, height: 4 };
+    await expect(renderPdfClip(2, rect, canvas, 1, 2)).resolves.toBe(false);
+    const renderClip = vi.fn(async () => true);
+    registerPdfView({ pages: [], scale: 1, renderClip });
+    await expect(renderPdfClip(2, rect, canvas, 1.5, 2)).resolves.toBe(true);
+    expect(renderClip).toHaveBeenCalledWith(2, rect, canvas, 1.5, 2);
+    clearPdfView();
+    await expect(renderPdfClip(2, rect, canvas, 1, 2)).resolves.toBe(false);
+  });
+
+  it("draws the clipped part of a page at the asked scale and drops an older render of the same canvas", async () => {
+    const cancel = vi.fn();
+    const getViewport = vi.fn((params: Record<string, number>) => params);
+    let finish: () => void = () => {};
+    const render = vi
+      .fn()
+      .mockReturnValueOnce({ promise: new Promise<void>((resolve) => (finish = resolve)), cancel })
+      .mockReturnValue({ promise: Promise.resolve(), cancel: vi.fn() });
+    const page = { getViewport, render } as unknown as PDFPageProxy;
+    const canvas = document.createElement("canvas");
+    const rect = { page: 1, x: 10, y: 20, width: 100, height: 30 };
+    const first = renderPageClip(page, rect, canvas, 1.5, 2);
+    const second = renderPageClip(page, rect, canvas, 1.5, 2);
+    expect(cancel).toHaveBeenCalledOnce();
+    await expect(second).resolves.toBe(true);
+    finish();
+    await first;
+    expect(getViewport).toHaveBeenCalledWith({ scale: 3, rotation: 0, offsetX: -30, offsetY: -60 });
+    expect([canvas.width, canvas.height]).toEqual([300, 90]);
+    expect(context.drawImage).toHaveBeenCalled();
+  });
+
+  it("draws nothing when the browser gives no canvas to draw on", async () => {
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { configurable: true, value: () => null });
+    const render = vi.fn();
+    const page = { getViewport: () => ({}), render } as unknown as PDFPageProxy;
+    const canvas = document.createElement("canvas");
+    await expect(renderPageClip(page, { page: 1, x: 0, y: 0, width: 4, height: 4 }, canvas, 1, 1)).resolves.toBe(false);
+    expect(render).not.toHaveBeenCalled();
+    expect([canvas.width, canvas.height]).toEqual([300, 150]);
+  });
+
+  it("reports a render that failed", async () => {
+    const page = {
+      getViewport: () => ({}),
+      render: () => ({ promise: Promise.reject(new Error("cancelled")), cancel: vi.fn() }),
+    } as unknown as PDFPageProxy;
+    await expect(renderPageClip(page, { page: 1, x: 0, y: 0, width: 1, height: 1 }, document.createElement("canvas"), 1, 1)).resolves.toBe(
+      false,
+    );
   });
 });

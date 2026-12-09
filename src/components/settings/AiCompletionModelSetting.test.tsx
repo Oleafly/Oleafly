@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe("AI completion model", () => {
-  it("starts on the default model and saves the model picked for completions", () => {
+  it("starts on the default model and saves the model picked for completions", async () => {
     render(<AiCompletionModelSetting config={CONFIGURED} />);
     const row = screen.getByTestId("settings-ai-completion-model");
     expect(within(row).getByText(copy.completionModelTitle)).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("AI completion model", () => {
     expect(picker).toHaveTextContent("GPT-MAIN");
 
     fireEvent.click(picker);
-    fireEvent.click(screen.getByText("GPT-FAST"));
+    fireEvent.click(await screen.findByText("GPT-FAST"));
     expect(useSettingsStore.getState()).toMatchObject({
       aiCompletionProvider: "openai",
       aiCompletionModel: "gpt-fast",

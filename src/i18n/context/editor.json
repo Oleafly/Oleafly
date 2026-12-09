@@ -50,18 +50,24 @@
     "closeAssistantTabs": "Editor tab right-click menu item that closes every tab the AI assistant opened, leaving the tabs the user opened",
     "closeAssistantTabsCount_one": "Tooltip of the tab bar button that closes the one editor tab the AI assistant opened",
     "closeAssistantTabsCount_other": "Tooltip of the tab bar button that closes every editor tab the AI assistant opened. {{count}} is how many such tabs are open",
-    "htmlPreviewFailed": "Shown in place of an HTML file's rendered page when it cannot be shown; detail is the error"
+    "htmlPreviewFailed": "Shown in place of an HTML file's rendered page when it cannot be shown; detail is the error",
+    "splitRight": "File tab menu item that moves the tab into a new editor group to the right of its group",
+    "splitDown": "File tab menu item that moves the tab into a new editor group below its group",
+    "resizeGroups": "Accessible name of the line between two editor groups that resizes them when dragged"
   },
   "log": {
     "open": "Jumps to the source line of a compile error",
     "info": "Group heading for informational compile log entries",
-    "typesetting": "Group heading for overfull and underfull box warnings"
+    "typesetting": "Group heading for overfull and underfull box warnings",
+    "compiledIn": "Shown in the compile log pane after a successful compile that produced no log output, with the compile time in seconds",
+    "compiledClean": "Shown in the compile log pane after a successful compile that produced no log output, when the compile time is not known"
   },
   "diff": {
     "stagedHeading": "Compares the staged copy with HEAD",
     "workingHeading": "Compares the working copy with the Git index",
     "splitView": "Shows the two versions side by side",
-    "unifiedView": "Shows both versions in one column"
+    "unifiedView": "Shows both versions in one column",
+    "previous": "Button text in a note's review bar that moves to the previous suggested change. Its neighbour reads Next"
   },
   "checkpoints": {
     "justNow": "Relative time for a checkpoint less than a minute old",
@@ -118,7 +124,11 @@
     "reject": "Discards the AI's proposed edit",
     "retry": "Asks the AI for the edit again",
     "dismiss": "Closes the error, or the note about a withdrawn suggestion, without retrying",
-    "withdrawn": "Replaces the inline AI suggestion after a collaborator edits the same text. The suggestion can no longer be accepted"
+    "withdrawn": "Replaces the inline AI suggestion after a collaborator edits the same text. The suggestion can no longer be accepted",
+    "promptPlaceholderShort": "Placeholder of the inline AI request box when the editor is too narrow for the full hint about Shift+Enter",
+    "openInChat": "Button text under an inline AI edit that sends the request and the proposed text to the AI assistant to continue there. Its tooltip explains it in full",
+    "resultLabel": "Accessible name of the row of buttons under an inline AI edit: Accept, Reject, Retry and Open in chat",
+    "noChange": "Shown instead of Accept and Reject when the AI's rewrite of the selected text is identical to the original"
   },
   "citations": {
     "trigger": "Opens a picker that inserts a citation from the project bibliography"
@@ -232,5 +242,10 @@
   },
   "board": {
     "unreadable": "Shown in place of a whiteboard (.excalidraw file) whose JSON could not be parsed; the file name appears below it"
+  },
+  "hotkeys": {
+    "categories": {
+      "assistant": "Heading of a group in the keyboard shortcut reference for the AI assistant's keys"
+    }
   }
 }

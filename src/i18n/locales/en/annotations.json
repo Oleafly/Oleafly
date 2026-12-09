@@ -45,12 +45,14 @@
   "status": {
     "addressed": "Addressed",
     "resolved": "Resolved",
-    "needsPlacing": "Needs placing"
+    "needsPlacing": "Needs placing",
+    "draft": "Draft",
+    "sent": "Sent"
   },
   "panel": {
     "title": "Annotations",
     "close": "Close annotations",
-    "empty": "Select text on the PDF and pick Comment, Delete, Replace or Insert. Or turn on Annotate a region and drag a box around an equation or figure.",
+    "empty": "Select text on the PDF and pick Comment, Delete, Replace or Insert. Or turn on Annotate a region and drag a box around an equation or figure. Review with AI reads your source files and adds an annotation for each problem it finds.",
     "failed": "Annotations couldn't be saved. {{error}}",
     "readOnly": "Saved by a newer Oleafly. Update to change these annotations.",
     "setAside": "The annotations file couldn't be read, so a new one was started.",
@@ -74,15 +76,24 @@
     "clearConfirm": "Delete all annotations in this project? This can't be undone.",
     "send": "Send to assistant ({{n}})",
     "aiReview": "Review with AI",
+    "aiReviewHint": "The assistant reads your source files and adds an annotation for each problem it finds.",
+    "aiReviewing": "Reviewing with {{model}}…",
+    "aiReviewingPlain": "Reviewing your source files…",
     "aiNone": "The AI review found nothing to flag.",
     "aiAdded_one": "Added {{count}} finding.",
     "aiAdded_other": "Added {{count}} findings.",
     "aiDropped_one": "{{count}} finding didn't match the source, so it was left out.",
     "aiDropped_other": "{{count}} findings didn't match the source, so they were left out.",
-    "aiFailed": "The AI review couldn't run.",
+    "aiTimedOut": "The model took too long to answer, so the review stopped. Try again, or pick a faster model in Settings, AI Assistant.",
+    "aiStopped": "The AI review didn't finish. {{reason}}",
+    "aiRetry": "Try again, or pick another model in Settings, AI Assistant.",
     "export": "Export the PDF with annotations",
     "exported": "Exported the PDF with annotations.",
-    "exportFailed": "The PDF couldn't be exported."
+    "exportFailed": "The PDF couldn't be exported.",
+    "loading": "Loading annotations",
+    "resolveButton": "Resolve",
+    "reopenButton": "Reopen",
+    "exportButton": "Export"
   },
   "export": {
     "delete": "Delete “{{quote}}”. {{comment}}",
@@ -92,15 +103,14 @@
   "review": {
     "title": "Changes",
     "titleCount": "Changes ({{n}})",
-    "toolbar": "Changes ({{n}})",
-    "hidePanel": "Hide the changes",
     "end": "End review",
     "phase": {
       "loading": "Loading the changes…",
       "compiling": "Compiling the current version…",
       "building": "Compiling the version from before the changes…",
       "buildingAfter": "Compiling the version with the task's changes…",
-      "mapping": "Finding the changes on the PDF…"
+      "mapping": "Finding the changes on the PDF…",
+      "updating": "Updating the PDF…"
     },
     "failure": {
       "error": "The review couldn't be opened.",
@@ -115,7 +125,6 @@
     "sourceOnly": "This document type can't be matched to the PDF, so changes are listed by file.",
     "empty": "Nothing to review.",
     "groups": {
-      "page": "On the PDF",
       "source": "Not on the PDF",
       "elsewhere": "Also changed elsewhere"
     },
@@ -128,31 +137,35 @@
       "deleted": "Deleted file"
     },
     "state": {
-      "undone": "Undone",
-      "edited": "Edited after this turn"
+      "edited": "Edited after this turn",
+      "partlyReverted": "Partly reverted"
     },
     "decision": {
-      "keep": "Keep",
-      "kept": "Kept",
-      "undo": "Undo",
-      "undone": "Undone",
-      "comment": "Comment"
+      "accept": "Accept",
+      "accepted": "Accepted",
+      "revert": "Revert",
+      "reverted": "Reverted",
+      "comment": "Comment",
+      "original": "Original",
+      "reapply": "Reapply"
     },
     "action": {
-      "keep": "Keep change {{number}}",
-      "undo": "Undo change {{number}}",
-      "comment": "Comment on change {{number}}"
+      "accept": "Accept change {{number}}",
+      "revert": "Revert change {{number}}",
+      "comment": "Comment on change {{number}}",
+      "original": "Show the original of change {{number}}",
+      "reapply": "Reapply change {{number}}"
     },
     "keys": {
-      "keep": "Keep (A)",
-      "undo": "Undo (R)",
+      "accept": "Accept (A)",
+      "revert": "Revert (R)",
       "comment": "Comment (C)",
-      "hint": "J and K move between changes. A keeps, R undoes, C comments, N goes to the next undecided change, U takes back your last decision."
+      "hint": "J and K move between changes, and N goes to the next one you haven't decided. A accepts, R reverts, C comments, O shows the original and U takes back your last decision.",
+      "original": "Original (O)",
+      "reapply": "Reapply (A)"
     },
     "note": "Note {{number}}",
-    "decided": "{{decided}} of {{total}} decided",
-    "apply": "Apply",
-    "applied": "Applied the changes you kept.",
+    "applied": "Applied every change you didn't revert.",
     "applyFailed": "The changes couldn't be applied.",
     "feedback": "Send feedback",
     "feedbackChip": "PDF review",
@@ -164,15 +177,156 @@
     "next": "Next change (J)",
     "position": "{{current}} of {{total}}",
     "barLabel": "Change {{number}}",
-    "showBefore": "Show before",
-    "hideBefore": "Hide before",
-    "beforeTitle": "Before",
-    "beforeLabel": "Change {{number}} before",
-    "beforeUnavailable": "The earlier version of this passage isn't available.",
+    "originalTitle": "Original",
+    "originalLabel": "Original text of change {{number}}",
+    "originalUnavailable": "The original version of this passage isn't available.",
+    "revisedTitle": "Revised",
+    "revisedUnavailable": "The revised passage isn't on the PDF.",
+    "enlarge": "Enlarge the original and revised text",
+    "compareTitle": "Change {{number}}, original and revised",
+    "compareDescription": "Removed words are marked in the original, new words in the revised text.",
     "commentLabel": "Comment on change {{number}}",
     "commentPlaceholder": "What should change here?",
     "editedSince": "That change was edited after this turn, so Oleafly left it alone.",
     "writeFailed": "The file couldn't be changed. Save your work and try again.",
-    "saveFailed": "The decision couldn't be saved."
+    "saveFailed": "The decision couldn't be saved.",
+    "revertEdited": "Edited after this turn, so it can't be reverted here.",
+    "apply_one": "Apply {{count}} change",
+    "apply_other": "Apply {{count}} changes",
+    "applyFiles_one": "Apply {{count}} file",
+    "applyFiles_other": "Apply {{count}} files",
+    "applyWith": "Apply {{changes}} and {{files}}",
+    "applyParts": {
+      "changes_one": "{{count}} change",
+      "changes_other": "{{count}} changes",
+      "files_one": "{{count}} other file",
+      "files_other": "{{count}} other files"
+    },
+    "applyHint": "Reverted changes are left out when you apply.",
+    "allReverted": "Every change from this turn is reverted, so the page shows the text from before the turn.",
+    "allRevertedTask": "Every change is reverted, so there's nothing to apply.",
+    "updateFailed": "The PDF couldn't be updated, so it still shows the earlier text.",
+    "previousButton": "Previous",
+    "nextButton": "Next",
+    "more": "More review actions",
+    "resizePanel": "Resize the changes panel",
+    "announce": {
+      "accepted": "Change {{number}} accepted",
+      "reverted": "Change {{number}} reverted",
+      "acceptedAll_one": "Accepted {{count}} change",
+      "acceptedAll_other": "Accepted {{count}} changes",
+      "revertedAll_one": "Reverted {{count}} change",
+      "revertedAll_other": "Reverted {{count}} changes"
+    },
+    "preparing": "Preparing review",
+    "thisTurn": "This turn",
+    "round": "Round {{number}}",
+    "counts": {
+      "open_one": "{{count}} open",
+      "open_other": "{{count}} open",
+      "accepted_one": "{{count}} accepted",
+      "accepted_other": "{{count}} accepted",
+      "reverted_one": "{{count}} reverted",
+      "reverted_other": "{{count}} reverted"
+    },
+    "acceptAll": "Accept all",
+    "revertAll": "Revert all",
+    "feedbackTitle": "Feedback",
+    "feedbackParts": {
+      "reverted_one": "{{count}} reverted change",
+      "reverted_other": "{{count}} reverted changes",
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments",
+      "notes_one": "{{count}} open annotation",
+      "notes_other": "{{count}} open annotations",
+      "decisions": "Your decisions so far"
+    },
+    "keysLabel": "Review keys",
+    "view": {
+      "label": "Review view",
+      "preview": "Preview",
+      "diff": "Diff",
+      "both": "Both",
+      "narrow": "Widen the pane to see the PDF and its changes side by side"
+    }
+  },
+  "turn": {
+    "label": "Files changed in this turn",
+    "changed_one": "{{count}} changed file",
+    "changed_other": "{{count}} changed files",
+    "buildFiles": "Build files updated",
+    "revertAll": "Revert all",
+    "reapplyAll": "Reapply all",
+    "revert": "Revert",
+    "reapply": "Reapply",
+    "revertFile": "Revert {{path}}",
+    "reapplyFile": "Reapply {{path}}",
+    "revertChange": "Revert change {{number}}, on line {{line}} of {{path}}",
+    "reapplyChange": "Reapply change {{number}}, on line {{line}} of {{path}}",
+    "reverted": "Reverted",
+    "partlyReverted": "Partly reverted",
+    "accepted": "Accepted",
+    "changeEdited": "Edited",
+    "changeEditedLabel": "Change {{number}}, on line {{line}} of {{path}}, was edited after this turn",
+    "alsoEdited": "You also edited this file during the turn",
+    "committed": "Committed in {{commit}}",
+    "moreFiles_one": "{{count}} more file isn't listed.",
+    "moreFiles_other": "{{count}} more files aren't listed.",
+    "skipped_one": "{{count}} file couldn't be copied before the turn, so Revert can't put it back.",
+    "skipped_other": "{{count}} files couldn't be copied before the turn, so Revert can't put them back.",
+    "overlapped": "Another agent changed files at the same time. Revert files one at a time.",
+    "expired": "Revert is no longer available for this turn.",
+    "waitForRun": "You can revert once the agent finishes.",
+    "unavailable": {
+      "tooLarge": "Revert isn't available for this turn. The project is too large to copy.",
+      "tooManyFiles": "Revert isn't available for this turn. The project has too many files.",
+      "timeout": "Revert isn't available for this turn. Copying the project took too long.",
+      "error": "Revert isn't available for this turn. The project couldn't be copied."
+    },
+    "done": {
+      "reverted_one": "Reverted {{count}} file.",
+      "reverted_other": "Reverted {{count}} files.",
+      "reapplied_one": "Reapplied {{count}} file.",
+      "reapplied_other": "Reapplied {{count}} files.",
+      "revertedChanges_one": "Reverted {{count}} change.",
+      "revertedChanges_other": "Reverted {{count}} changes.",
+      "reappliedChanges_one": "Reapplied {{count}} change.",
+      "reappliedChanges_other": "Reapplied {{count}} changes."
+    },
+    "skippedEdited": "Some files were edited after this turn, so Oleafly left them alone.",
+    "skippedFailed": "Some files couldn't be written.",
+    "revertFailed": "Couldn't revert the changes. Save your work and try again.",
+    "reapplyFailed": "Couldn't reapply the changes. Save your work and try again.",
+    "previewFailed": "Couldn't load this change.",
+    "reviewOnPdf": "Review on PDF"
+  },
+  "diff": {
+    "turnPicker": "Turn shown: {{label}}",
+    "latestTurn": "Latest turn",
+    "turnNumber": "Turn {{number}}",
+    "turnsHeading": "Turns",
+    "collapseAll": "Collapse all files",
+    "expandAll": "Expand all files",
+    "wrapOn": "Wrap long lines",
+    "wrapOff": "Stop wrapping long lines",
+    "hideWhitespace": "Hide whitespace changes",
+    "showWhitespace": "Show whitespace changes",
+    "showTree": "Show file tree",
+    "hideTree": "Hide file tree",
+    "maximize": "Maximize",
+    "restore": "Restore size",
+    "expandFile": "Expand {{path}}",
+    "collapseFile": "Collapse {{path}}",
+    "openFile": "Open {{path}}",
+    "treeTitle": "Files",
+    "treeLabel": "Files changed in {{turn}}",
+    "resizeTree": "Resize the file list",
+    "noTurns": "No file changes in this chat yet.",
+    "expired": "The saved copy of this turn is gone, so its diff can't be shown.",
+    "whitespaceOnly": "Only whitespace changed in this file."
+  },
+  "pdfClick": {
+    "starting": "Finding that spot in the source. Typst sync is starting…",
+    "notFound": "Couldn't find that spot in the source yet. Click it again in a moment."
   }
 }

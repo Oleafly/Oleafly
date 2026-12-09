@@ -27,14 +27,14 @@ describe("PDF review commands", () => {
     await pdfReviewForward("p", turn, "main.tex", [1, 2]);
     await synctexForwardLines("p", "main.tex", "ch.tex", [3]);
     await pdfReviewDecisions("p", turn);
-    await pdfReviewDecide("p", turn, [{ id: "u", decision: "keep" }]);
+    await pdfReviewDecide("p", turn, [{ id: "u", decision: "accept" }]);
     expect(invoke.mock.calls).toEqual([
       ["pdf_review_stored", { projectId: "p", review: turn }],
       ["pdf_review_build", { projectId: "p", review: turn, mainDocument: "main.tex" }],
       ["pdf_review_forward", { projectId: "p", review: turn, file: "main.tex", lines: [1, 2] }],
       ["synctex_forward_lines", { projectId: "p", mainDoc: "main.tex", file: "ch.tex", lines: [3] }],
       ["pdf_review_decisions", { projectId: "p", review: turn }],
-      ["pdf_review_decide", { projectId: "p", review: turn, changes: [{ id: "u", decision: "keep" }] }],
+      ["pdf_review_decide", { projectId: "p", review: turn, changes: [{ id: "u", decision: "accept" }] }],
     ]);
   });
 

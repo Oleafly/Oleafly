@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { SkillEntry } from "@/lib/skills";
 import type { StoredChat } from "@/store/chats";
 import { AssistantHome } from "./AssistantHome";
-import { AgentPickerRow } from "./AgentPickerRow";
 import { RecentChats } from "./RecentChats";
 
 function skill(id: string, overrides: Partial<SkillEntry> = {}): SkillEntry {
@@ -110,7 +109,8 @@ describe("AssistantHome", () => {
 
     const chip = screen.getByTestId("assistant-home-chip-zz-quiet-skill");
     expect(chip).toHaveAttribute("data-locked", "true");
-    expect(chip).toHaveAttribute("title", "zz quiet skill is turned off for this project");
+    expect(chip).toHaveAttribute("data-tooltip", "zz quiet skill is turned off for this project");
+    expect(chip).not.toHaveAttribute("title");
     fireEvent.click(chip);
     expect(onOpenSkills).toHaveBeenCalledOnce();
     expect(onPickSkill).not.toHaveBeenCalled();
@@ -301,6 +301,88 @@ describe("AssistantHome", () => {
   });
 });
 
+describe("AssistantHome sections", () => {
+  const skills = [skill("alpha"), skill("beta"), skill("gamma"), skill("delta"), skill("finish", { phase: "review" })];
+
+  it("draws the mascot, headline and subtitle as the lead, without the shelf", () => {
+    render(
+      <AssistantHome
+        section="lead"
+        before={<span data-testid="mascot" />}
+        subtitle="Working on the thesis"
+        skills={skills}
+        onPickSkill={vi.fn()}
+      >
+        <span data-testid="recent" />
+      </AssistantHome>,
+    );
+
+    const lead = screen.getByTestId("assistant-home");
+    expect(lead).toContainElement(screen.getByTestId("mascot"));
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("What would you like to do today?");
+    expect(screen.getByText("Working on the thesis")).toBeInTheDocument();
+    expect(screen.queryByTestId("assistant-home-shelf")).toBeNull();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByTestId("assistant-home-cards")).toBeNull();
+    expect(screen.queryByTestId("recent")).toBeNull();
+  });
+
+  it("draws the skill tabs, cards, chips and extras as the shelf, without the headline", () => {
+    render(
+      <AssistantHome section="shelf" before={<span data-testid="mascot" />} skills={skills} onPickSkill={vi.fn()}>
+        <span data-testid="recent" />
+      </AssistantHome>,
+    );
+
+    const shelf = screen.getByTestId("assistant-home-shelf");
+    expect(screen.queryByTestId("assistant-home")).toBeNull();
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+    expect(screen.queryByTestId("mascot")).toBeNull();
+    expect(shelf).toContainElement(screen.getByRole("tablist"));
+    expect(shelf).toContainElement(screen.getByTestId("assistant-home-cards"));
+    expect(shelf).toContainElement(screen.getByTestId("assistant-home-chips"));
+    expect(shelf).toContainElement(screen.getByTestId("recent"));
+    expect(shelf).not.toHaveClass("py-6");
+  });
+
+  it("draws both halves in one column by default", () => {
+    render(
+      <AssistantHome before={<span data-testid="mascot" />} skills={skills} onPickSkill={vi.fn()}>
+        <span data-testid="recent" />
+      </AssistantHome>,
+    );
+
+    const home = screen.getByTestId("assistant-home");
+    expect(home).toHaveClass("py-6");
+    expect(home).toContainElement(screen.getByTestId("mascot"));
+    expect(home).toContainElement(screen.getByTestId("assistant-home-cards"));
+    expect(home).toContainElement(screen.getByTestId("recent"));
+    expect(screen.queryByTestId("assistant-home-shelf")).toBeNull();
+  });
+
+  it("shows a skill's description in the app tooltip, and no tooltip that repeats a quick start's label", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <AssistantHome
+          skills={skills}
+          onPickSkill={vi.fn()}
+          quickStarts={[{ id: "recompile", label: "Recompile", onSelect: vi.fn() }]}
+        />,
+      );
+      expect(screen.getByTestId("assistant-home-card-alpha")).toHaveAttribute("data-tooltip", "What alpha does.");
+      expect(screen.getByTestId("chat-suggestion")).not.toHaveAttribute("data-tooltip");
+      expect(document.querySelector("[title]")).toBeNull();
+
+      fireEvent.pointerOver(screen.getByTestId("assistant-home-chip-gamma"));
+      act(() => vi.advanceTimersByTime(400));
+      expect(screen.getByRole("tooltip")).toHaveTextContent("What gamma does.");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("RecentChats", () => {
   it("lists the newest chats with counts and marks a stale one", () => {
     const onOpen = vi.fn();
@@ -343,84 +425,41 @@ describe("RecentChats", () => {
   });
 });
 
-describe("AgentPickerRow", () => {
-  it("names the selected agent, dims the unavailable ones, and reports the choice", () => {
-    const onSelect = vi.fn();
-    render(
-      <AgentPickerRow
-        agents={[
-          { id: "claude", name: "Claude Code", available: true },
-          { id: "pi", name: "Pi", available: false, hint: "CLI not found on this computer" },
-        ]}
-        selectedId="claude"
-        onSelect={onSelect}
-      />,
-    );
-    expect(screen.getByTestId("agent-picker-claude")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("agent-picker-claude")).toHaveTextContent("Claude Code");
-    expect(screen.getByTestId("agent-picker-pi")).toHaveAttribute("data-available", "false");
-    fireEvent.click(screen.getByTestId("agent-picker-pi"));
-    expect(onSelect).toHaveBeenCalledWith("pi");
-  });
+describe("RecentChats tooltips", () => {
+  it("shows a row's title, or why it is stale, in the home's one app tooltip", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <AssistantHome section="shelf" skills={[]} onPickSkill={vi.fn()}>
+          <RecentChats
+            chats={[chat("a"), chat("b", { headOid: "older" })]}
+            currentHead="head"
+            defaultOpen
+            onOpen={vi.fn()}
+            onShowAll={vi.fn()}
+          />
+        </AssistantHome>,
+      );
 
-  it("scrolls sideways with a mouse wheel so agents past the edge can be reached", () => {
-    render(
-      <AgentPickerRow
-        agents={[
-          { id: "claude", name: "Claude Code", available: true },
-          { id: "omp", name: "Oh My Pi", available: true },
-        ]}
-        selectedId="claude"
-        onSelect={vi.fn()}
-      />,
-    );
-    const row = screen.getByTestId("agent-picker-row");
-    Object.defineProperties(row, {
-      clientWidth: { configurable: true, value: 465 },
-      scrollLeft: { configurable: true, value: 0, writable: true },
-      scrollWidth: { configurable: true, value: 641 },
-    });
-    const wheel = new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
-    fireEvent(row, wheel);
-    expect(row.scrollLeft).toBe(100);
-    expect(wheel.defaultPrevented).toBe(true);
-  });
-
-  it("brings a newly selected agent into view", async () => {
-    const agents = [
-      { id: "claude", name: "Claude Code", available: true },
-      { id: "omp", name: "Oh My Pi", available: true },
-    ];
-    const { rerender } = render(
-      <AgentPickerRow agents={agents} selectedId="claude" onSelect={vi.fn()} />,
-    );
-    const omp = screen.getByTestId("agent-picker-omp");
-    const scrollIntoView = vi.fn();
-    omp.scrollIntoView = scrollIntoView;
-    rerender(<AgentPickerRow agents={agents} selectedId="omp" onSelect={vi.fn()} />);
-    await waitFor(() =>
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" }),
-    );
+      const stale = screen.getByText("Chat b").closest("button") as HTMLElement;
+      expect(stale).toHaveAttribute("data-tooltip", "Started from an older version of the project");
+      fireEvent.pointerOver(stale);
+      act(() => vi.advanceTimersByTime(400));
+      expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Started from an older version of the project");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
-describe("RecentChats and AgentPickerRow fallbacks", () => {
+describe("RecentChats fallbacks", () => {
   it("calls an untitled chat a new chat in its row and tooltip", () => {
     render(<RecentChats chats={[chat("x", { title: "" })]} currentHead="head" onOpen={vi.fn()} onShowAll={vi.fn()} />);
 
     fireEvent.click(screen.getByTestId("recent-chats-toggle"));
 
-    expect(screen.getByRole("button", { name: /^New chat/u })).toHaveAttribute("title", "New chat");
-  });
-
-  it("renders no picker without agents and says an unavailable agent is not installed", async () => {
-    const { container, rerender } = render(<AgentPickerRow agents={[]} selectedId={null} onSelect={vi.fn()} />);
-    expect(container).toBeEmptyDOMElement();
-
-    rerender(<AgentPickerRow agents={[{ id: "pi", name: "Pi", available: false }]} selectedId={null} onSelect={vi.fn()} />);
-    fireEvent.mouseEnter(screen.getByTestId("agent-picker-pi").parentElement as HTMLElement);
-
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Pi: not installed");
+    expect(screen.getByRole("button", { name: /^New chat/u })).toHaveAttribute("data-tooltip", "New chat");
+    expect(screen.getByRole("button", { name: /^New chat/u })).not.toHaveAttribute("title");
   });
 });
-

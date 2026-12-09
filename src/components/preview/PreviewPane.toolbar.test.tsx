@@ -88,25 +88,27 @@ vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
 
 const annotationHosts = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock("./use-pdf-annotations", () => ({
-  PdfAnnotationsHost: (props: Record<string, unknown>) => {
+  annotationsHostFor: () => (props: Record<string, unknown>) => {
     annotationHosts.props.push(props);
     return <div data-testid="pdf-annotations-host" />;
   },
 }));
+vi.mock("@/features/pdf-annotations/main-port", () => ({ mainAnnotationPort: {} }));
 const reviewHosts = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock("./use-pdf-review", () => ({
-  PdfReviewHost: (props: Record<string, unknown>) => {
+  reviewHostFor: () => (props: Record<string, unknown>) => {
     reviewHosts.props.push(props);
     return <div data-testid="pdf-review-host" />;
   },
 }));
+vi.mock("@/features/pdf-review/store-port", () => ({ storeReviewPort: {} }));
 
 import { useCommentsRail } from "@/components/collab/comments-rail";
 import { useSettingsStore } from "@/store/settings";
 import { PreviewPane } from "./PreviewPane";
-import { sessionZoomByProject } from "./preview-zoom";
 
 const PROJECT = "toolbar-fixture";
+const SWITCH = "Review view";
 
 const zoomTriggerName = (percent: number) =>
   enPreview.zoom.percentLabel.replace("{{percent}}", String(percent));
@@ -168,7 +170,7 @@ beforeEach(() => {
   viewerStub.activateOutlineItem.mockClear();
   viewerStub.gotoPage.mockClear();
   openPreviewWindow.mockClear();
-  sessionZoomByProject.clear();
+  localStorage.clear();
   useTourStore.setState({ activeTourId: null });
   usePdfViewStore.setState({ page: 1 });
 });
@@ -338,8 +340,16 @@ describe("PreviewPane toolbar", () => {
     await renderWithPdf();
     const user = userEvent.setup();
     await user.click(screen.getByLabelText(enPreview.outline.open));
+    const dock = screen.getByTestId("pdf-outline-dock");
+    const page = screen.getByLabelText(enPreview.viewer.scrollArea);
+    expect(dock.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(dock.contains(page)).toBe(false);
+    expect(screen.getByRole("complementary", { name: enPreview.outline.panel })).toHaveAttribute("data-docked", "true");
     await user.click(await screen.findByRole("button", { name: "Method" }));
     expect(viewerStub.activateOutlineItem).toHaveBeenCalledWith("sec-1");
+    expect(screen.getByRole("button", { name: "Method" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: enPreview.outline.close }));
+    expect(screen.queryByTestId("pdf-outline-dock")).toBeNull();
   });
 
   it("keeps the outline after the layout hides the preview and shows it again", async () => {
@@ -435,30 +445,26 @@ describe("PreviewPane PDF review", () => {
     useSettingsStore.setState({ pdfReview: false });
   });
 
-  const lastReview = () => reviewHosts.props.at(-1) as { build: string | null; documentReady: boolean; onView: (view: unknown) => void };
+  const lastReview = () =>
+    reviewHosts.props.at(-1) as { build: string | null; onView: (view: unknown) => void; onPickView: () => void };
 
   it("adds the review's marks to the notes, swaps in a task's PDF and turns off jumping to the source", async () => {
     useSettingsStore.setState({ pdfReview: true });
     await renderWithPdf();
-    await waitFor(() => expect(lastReview()).toMatchObject({ documentReady: true }));
+    await waitFor(() => expect(lastReview()?.build).toBeTruthy());
     const shownBuild = lastReview().build;
     expect(shownBuild).toBeTruthy();
     const note = { id: "n1", label: "1", rects: [] };
     const change = { id: "u1", label: "1", rects: [], tone: "change" };
-    const togglePanel = vi.fn();
+    const pick = vi.fn();
+    const toolbar = { viewSwitch: <button type="button" aria-label={SWITCH} onClick={pick} />, showPage: vi.fn() };
     act(() => {
       (annotationHosts.props.at(-1) as { onView: (view: unknown) => void }).onView({ viewerProps: { marks: [note] }, toolbar: null });
-      lastReview().onView({
-        marks: [change],
-        annotationLayer: null,
-        document: null,
-        panelOpen: false,
-        toolbar: { count: 2, panelOpen: false, togglePanel },
-      });
+      lastReview().onView({ marks: [change], annotationLayer: null, document: null, dock: null, toolbar });
     });
     await waitFor(() => expect(viewerStub.lastProps?.marks).toEqual([note, change]));
-    await userEvent.click(screen.getByRole("button", { name: "Changes (2)" }));
-    expect(togglePanel).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole("button", { name: SWITCH }));
+    expect(pick).toHaveBeenCalledOnce();
 
     const bytes = new Uint8Array([4, 5]);
     act(() =>
@@ -466,17 +472,44 @@ describe("PreviewPane PDF review", () => {
         marks: [change],
         annotationLayer: null,
         document: { bytes, identity: "review:t:1" },
-        panelOpen: true,
-        toolbar: { count: 2, panelOpen: true, togglePanel },
+        dock: null,
+        toolbar,
       }),
     );
     await waitFor(() => expect(viewerStub.lastProps).toMatchObject({ data: bytes, documentIdentity: "review:t:1" }));
     expect(viewerStub.lastProps?.marks).toEqual([change]);
     expect(viewerStub.lastProps?.onInverse).toBeUndefined();
-    await waitFor(() => expect(lastReview()).toMatchObject({ build: "review:t:1", documentReady: true }));
+    await waitFor(() => expect(lastReview()).toMatchObject({ build: "review:t:1" }));
 
     act(() => lastReview().onView(null));
     await waitFor(() => expect(viewerStub.lastProps?.documentIdentity).toBe(shownBuild));
+  });
+
+  it("keeps the switch at the right end of the toolbar in every view and over the compile log, and drops the page tools in Diff", async () => {
+    useSettingsStore.setState({ pdfReview: true });
+    await renderWithPdf();
+    await waitFor(() => expect(lastReview()?.build).toBeTruthy());
+    const toolbar = { viewSwitch: <button type="button" aria-label={SWITCH} />, showPage: vi.fn() };
+    const dock = { fill: false, size: 352, min: "18rem", max: "32rem", pageMin: "30rem", collapsible: true, label: "Resize", onLayout: () => {}, onSeparatorKey: () => {} };
+    const atRightEnd = () => {
+      const slot = screen.getByRole("button", { name: SWITCH }).parentElement;
+      expect(slot?.nextElementSibling).toBeNull();
+      expect(slot).toHaveClass("shrink-0");
+    };
+    act(() => lastReview().onView({ marks: [], annotationLayer: null, document: null, dock, toolbar }));
+    expect(await screen.findByRole("button", { name: SWITCH })).toBeInTheDocument();
+    atRightEnd();
+    expect(screen.getByRole("button", { name: zoomTriggerName(150) })).toBeInTheDocument();
+    act(() => lastReview().onView({ marks: [], annotationLayer: null, document: null, dock: { ...dock, fill: true }, toolbar }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: zoomTriggerName(150) })).toBeNull());
+    atRightEnd();
+    expect(screen.queryByRole("button", { name: enPreview.search.open })).toBeNull();
+    expect(screen.getByRole("button", { name: enPreview.actions.downloadPdf })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    expect(await screen.findByTestId("mock-log-pane")).toBeInTheDocument();
+    atRightEnd();
+    act(() => lastReview().onPickView());
+    await waitFor(() => expect(screen.queryByTestId("mock-log-pane")).toBeNull());
   });
 });
 

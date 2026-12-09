@@ -278,8 +278,14 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
   const terminalOpen = useSettingsStore((s) => s.terminalOpen);
   const setTerminalOpen = useSettingsStore((s) => s.setTerminalOpen);
   const terminalActivity = useTerminalsStore((s) => s.tabs.some((tab) => tab.bell));
+  const runningPrograms = useTerminalsStore((s) => s.tabs.filter((tab) => tab.busy).length);
   const terminalActivityId = useId();
+  const terminalRunningId = useId();
   const showTerminalActivity = terminalActivity && !terminalOpen;
+  const showRunning = runningPrograms > 0 && !terminalOpen;
+  const terminalDescription = [showTerminalActivity && terminalActivityId, showRunning && terminalRunningId]
+    .filter(Boolean)
+    .join(" ");
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
   const setAssistantOpen = useSettingsStore((s) => s.setAssistantOpen);
   const setSettingsOpen = useSettingsStore((s) => s.setSettingsOpen);
@@ -306,11 +312,16 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           aria-label={t(($) => $.shell.regions.terminal)}
           aria-keyshortcuts={ariaKeyShortcuts(terminalKey)}
           aria-pressed={terminalOpen}
-          aria-describedby={showTerminalActivity ? terminalActivityId : undefined}
+          aria-describedby={terminalDescription || undefined}
           onClick={() => setTerminalOpen(!terminalOpen)}
           className={cn(dockBtn(terminalOpen), "relative")}
         >
-          <SquareTerminal className="size-4" aria-hidden />
+          <SquareTerminal className={cn("size-4", showRunning && "motion-safe:animate-pulse")} aria-hidden />
+          {showRunning && (
+            <span id={terminalRunningId} data-testid="rail-terminal-running" className="sr-only">
+              {t(($) => $.workspace.terminal.running, { count: runningPrograms })}
+            </span>
+          )}
           {showTerminalActivity && (
             <>
               <span

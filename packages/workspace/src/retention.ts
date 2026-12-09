@@ -26,3 +26,8 @@ export function keptViews(
   }
   return kept;
 }
+
+export function hiddenViewClass(): string {
+  const supported = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("content-visibility", "hidden");
+  return supported ? "flex invisible [content-visibility:hidden]" : "hidden";
+}

@@ -287,7 +287,7 @@ function RowMenu({
           {busy && project.localId === null ? <Spinner size="sm" /> : <MoreHorizontal aria-hidden className="size-4" />}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[100]">
+      <DropdownMenuContent align="end">
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
           data-testid="cloud-project-remove"

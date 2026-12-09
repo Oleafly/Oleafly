@@ -18,17 +18,26 @@ vi.mock("@/lib/ai-route", async (importOriginal) => ({
 import {
   AgentStreamError,
   CHANNEL_DRAIN_GRACE_MS,
+  agentErrorKind,
   agentSteer,
+  agentSubagentsStop,
   agentThreadArchive,
+  agentThreadClaimPrewarmed,
+  agentThreadDelete,
   agentThreadFork,
+  agentThreadRead,
   agentThreadRollback,
   providerCredit,
   completeText,
   completeViaBackend,
+  reapOrphanAgentRuns,
   runViaBackend,
   streamText,
   streamViaBackend,
+  warmAgentConnection,
   type AgentEvent,
+  type AgentToolCallContext,
+  type AgentToolOutput,
 } from "./agent-backend";
 
 function reply(text: string) {
@@ -177,6 +186,54 @@ describe("cancellation", () => {
     mocks.invoke.mockRejectedValue("The provider returned 401. Incorrect API key provided");
     await expect(completeText({ user: "hi" })).rejects.toThrow(/401/);
   });
+
+  it("keeps the text of a failure the bridge raises as an error object", async () => {
+    mocks.invoke.mockRejectedValue(new Error("IPC channel closed"));
+    await expect(completeText({ user: "hi" })).rejects.toThrow("IPC channel closed");
+  });
+
+  it("still reports the abort when the backend cannot be told to cancel", async () => {
+    const controller = new AbortController();
+    mocks.invoke.mockImplementation((command: string) =>
+      command === "agent_cancel" ? Promise.reject(new Error("backend gone")) : new Promise(() => {}),
+    );
+
+    const pending = completeText({ user: "hi", signal: controller.signal });
+    await vi.waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("agent_complete", expect.anything()));
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(mocks.invoke).toHaveBeenCalledWith("agent_cancel", expect.anything());
+  });
+
+  it("stops every run this window left behind, and shrugs off a backend that cannot", async () => {
+    mocks.invoke.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("backend gone"));
+    await reapOrphanAgentRuns();
+    await expect(reapOrphanAgentRuns()).resolves.toBeUndefined();
+    const [first, second] = mocks.invoke.mock.calls;
+    expect(first).toEqual(["agent_cancel_all", { sessionId: expect.any(String) }]);
+    expect(second).toEqual(first);
+  });
+});
+
+describe("backend failures", () => {
+  it("reads the kind a backend failure is tagged with", () => {
+    expect(agentErrorKind(new Error("[auth] Authentication required"))).toBe("auth");
+    expect(agentErrorKind("  [rate_limit] Slow down")).toBe("rate_limit");
+    expect(agentErrorKind("The provider returned 500")).toBe("");
+  });
+});
+
+describe("connection warm-up", () => {
+  it("warms the assistant's provider, or the one a request overrides", async () => {
+    mocks.invoke.mockResolvedValue(undefined);
+    await warmAgentConnection();
+    await warmAgentConnection({ provider_id: "groq", model_id: "llama-3.1-8b-instant" });
+    expect(mocks.invoke.mock.calls).toEqual([
+      ["agent_warm", { providerOverride: null }],
+      ["agent_warm", { providerOverride: { provider_id: "groq", model_id: "llama-3.1-8b-instant" } }],
+    ]);
+  });
 });
 
 describe("steering", () => {
@@ -265,6 +322,28 @@ describe("0.4.8 thread and account actions", () => {
     expect(mocks.invoke).toHaveBeenCalledWith("agent_provider_credit", { providerId: "openrouter" });
     mocks.invoke.mockRejectedValueOnce(new Error("command agent_provider_credit not found"));
     await expect(providerCredit("openrouter")).resolves.toBeNull();
+    mocks.invoke.mockResolvedValueOnce(undefined);
+    await expect(providerCredit("openrouter")).resolves.toBeNull();
+  });
+
+  it("stops subagents, reads and deletes threads, and claims a warmed-up thread", async () => {
+    const turns = [{ turnId: "turn-1", clientTurnId: null, status: "completed", items: [], usage: { input: 1, output: 2 }, error: null, stoppedAtCap: false }];
+    mocks.invoke
+      .mockResolvedValueOnce(2)
+      .mockResolvedValueOnce(turns)
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce("thread-warm");
+
+    await expect(agentSubagentsStop("run-1")).resolves.toBe(2);
+    await expect(agentThreadRead("thread-1")).resolves.toEqual(turns);
+    await expect(agentThreadDelete("thread-1")).resolves.toBeUndefined();
+    await expect(agentThreadClaimPrewarmed("project-1")).resolves.toBe("thread-warm");
+    expect(mocks.invoke.mock.calls).toEqual([
+      ["agent_subagents_stop", { requestId: "run-1" }],
+      ["agent_thread_read", { threadId: "thread-1" }],
+      ["agent_thread_delete", { threadId: "thread-1" }],
+      ["agent_thread_claim_prewarmed", { projectId: "project-1" }],
+    ]);
   });
 });
 
@@ -290,6 +369,18 @@ describe("streaming", () => {
 
     expect(text).toBe("Hello");
     expect(progress).toEqual(["Hel", "Hello"]);
+  });
+
+  it("streams a completion that has a stall deadline, so the deadline restarts while the model writes or reasons", async () => {
+    playStream([
+      { kind: "reasoningDelta", text: "reading the paper" },
+      { kind: "textDelta", text: "[]" },
+      { kind: "done", stopReason: "stop" },
+    ]);
+    await expect(completeText({ user: "paper", timeoutMs: 900_000, idleTimeoutMs: 120_000 })).resolves.toBe("[]");
+    const [command, args] = mocks.invoke.mock.calls[0];
+    expect(command).toBe("agent_stream");
+    expect(args.request).toMatchObject({ timeout_ms: 900_000, idle_timeout_ms: 120_000 });
   });
 
   it("keeps reasoning out of the answer", async () => {
@@ -378,6 +469,7 @@ describe("streaming", () => {
     await vi.waitFor(() => expect(captured.channel).toBeDefined());
 
     controller.abort();
+    captured.channel?.onmessage?.({ kind: "textDelta", text: "in flight" });
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
     captured.channel?.onmessage?.({ kind: "textDelta", text: "late" });
 
@@ -526,6 +618,233 @@ describe("events that land after the command result", () => {
       warn.mockRestore();
       vi.useRealTimers();
     }
+  });
+});
+
+describe("tool calls the backend hands to the renderer", () => {
+  const toolRequest = { kind: "toolRequest", id: "tool-1-0-call_1", name: "write_file", arguments: "{}" } as const;
+
+  function runWithTools(onToolRequest: Parameters<typeof runViaBackend>[1]["onToolRequest"]) {
+    const captured = resultBeforeEvents("agent_run", runOutcome);
+    const pending = runViaBackend({ messages: [] }, { onEvent: () => {}, onToolRequest });
+    return {
+      pending,
+      emit: (event: unknown) => captured.channel?.onmessage?.(event as AgentEvent),
+      requestId: () => mocks.invoke.mock.calls.find(([command]) => command === "agent_run")?.[1].requestId,
+    };
+  }
+
+  function sent(command: string) {
+    return mocks.invoke.mock.calls.filter(([invoked]) => invoked === command).map(([, args]) => args);
+  }
+
+  function deadlineReports() {
+    return mocks.invoke.mock.calls
+      .map(([command]) => command)
+      .filter((command) => command === "agent_tool_waiting" || command === "agent_tool_started");
+  }
+
+  it("holds the call's deadline while the user is asked, then reports its start", async () => {
+    let context: AgentToolCallContext | undefined;
+    let finish: (output: AgentToolOutput) => void = () => {};
+    const run = runWithTools((_call, ctx) => {
+      context = ctx;
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    await settledResult();
+    run.emit(toolRequest);
+    expect(context?.signal.aborted).toBe(false);
+
+    context?.waiting();
+    context?.waiting();
+    context?.started();
+    context?.started();
+    await settledResult();
+
+    const call = { requestId: run.requestId(), callId: "tool-1-0-call_1" };
+    expect(sent("agent_tool_waiting")).toEqual([call]);
+    expect(sent("agent_tool_started")).toEqual([call]);
+    expect(deadlineReports()).toEqual(["agent_tool_waiting", "agent_tool_started"]);
+    finish({ output: "written" });
+    await settledResult();
+    expect(sent("agent_tool_result")).toEqual([
+      { ...call, output: { output: "written", images: [] } },
+    ]);
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+    expect(context?.signal.aborted).toBe(false);
+  });
+
+  it("reports a start only after the backend took the wait, and a call can wait again", async () => {
+    let context: AgentToolCallContext | undefined;
+    const run = runWithTools((_call, ctx) => {
+      context = ctx;
+      return new Promise<AgentToolOutput>(() => {});
+    });
+    await settledResult();
+    const answered = mocks.invoke.getMockImplementation();
+    let takeWait: () => void = () => {};
+    mocks.invoke.mockImplementation((command: string, args: Record<string, unknown>) =>
+      command === "agent_tool_waiting" && deadlineReports().length === 1
+        ? new Promise<void>((resolve) => {
+            takeWait = resolve;
+          })
+        : answered?.(command, args),
+    );
+    run.emit(toolRequest);
+
+    context?.waiting();
+    context?.started();
+    await settledResult();
+    expect(deadlineReports()).toEqual(["agent_tool_waiting"]);
+
+    takeWait();
+    await settledResult();
+    context?.waiting();
+    context?.started();
+    await settledResult();
+    expect(deadlineReports()).toEqual([
+      "agent_tool_waiting",
+      "agent_tool_started",
+      "agent_tool_waiting",
+      "agent_tool_started",
+    ]);
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+  });
+
+  it("sends nothing for a call that never waited for the user", async () => {
+    let context: AgentToolCallContext | undefined;
+    const run = runWithTools((_call, ctx) => {
+      context = ctx;
+      return Promise.resolve({ output: "read" });
+    });
+    await settledResult();
+    run.emit(toolRequest);
+
+    context?.started();
+    await settledResult();
+
+    expect(deadlineReports()).toEqual([]);
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+  });
+
+  it("ends a withdrawn call with its reason and drops its late result", async () => {
+    const contexts: AgentToolCallContext[] = [];
+    const finishers: ((output: AgentToolOutput) => void)[] = [];
+    const run = runWithTools((_call, ctx) => {
+      contexts.push(ctx);
+      return new Promise((resolve) => {
+        finishers.push(resolve);
+      });
+    });
+    await settledResult();
+    run.emit(toolRequest);
+    run.emit({ ...toolRequest, id: "tool-1-1-call_2" });
+
+    run.emit({ kind: "toolRequestWithdrawn", id: "tool-1-0-call_1", reason: "timedOut" });
+
+    expect(contexts[0].signal.aborted).toBe(true);
+    expect(contexts[0].signal.reason).toBe("timedOut");
+    expect(contexts[1].signal.aborted).toBe(false);
+    contexts[0].waiting();
+    contexts[0].started();
+    finishers[0]({ output: "too late" });
+    finishers[1]({ output: "in time" });
+    await settledResult();
+    expect(deadlineReports()).toEqual([]);
+    expect(sent("agent_tool_result").map((args) => args.callId)).toEqual(["tool-1-1-call_2"]);
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+  });
+
+  it("answers a failed tool call with its error, and shrugs off a backend that cannot take answers", async () => {
+    const run = runWithTools(async (call) => {
+      throw new Error(`${call.name} was refused`);
+    });
+    await settledResult();
+    const answered = mocks.invoke.getMockImplementation();
+    mocks.invoke.mockImplementation((command: string, args: Record<string, unknown>) =>
+      command === "agent_tool_result" ? Promise.reject(new Error("run is gone")) : answered?.(command, args),
+    );
+    run.emit(toolRequest);
+    await settledResult();
+
+    expect(sent("agent_tool_result")).toEqual([{
+      requestId: run.requestId(),
+      callId: "tool-1-0-call_1",
+      output: { output: JSON.stringify({ error: "Error: write_file was refused" }), images: [] },
+    }]);
+    run.emit({ kind: "runEnd" });
+    await expect(run.pending).resolves.toEqual(runOutcome);
+  });
+
+  it("keeps reporting a call's wait after the backend missed one report", async () => {
+    let context: AgentToolCallContext | undefined;
+    const run = runWithTools((_call, ctx) => {
+      context = ctx;
+      return new Promise<AgentToolOutput>(() => {});
+    });
+    await settledResult();
+    const answered = mocks.invoke.getMockImplementation();
+    mocks.invoke.mockImplementation((command: string, args: Record<string, unknown>) =>
+      command === "agent_tool_waiting" ? Promise.reject(new Error("call is gone")) : answered?.(command, args),
+    );
+    run.emit(toolRequest);
+
+    context?.waiting();
+    context?.started();
+    await settledResult();
+
+    expect(deadlineReports()).toEqual(["agent_tool_waiting", "agent_tool_started"]);
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+  });
+
+  it("hands the renderer nothing after the run is stopped or over", async () => {
+    const controller = new AbortController();
+    const captured: { channel?: FakeChannel } = {};
+    mocks.invoke.mockImplementation((command: string, args: Record<string, unknown>) => {
+      if (command !== "agent_run") return Promise.resolve();
+      captured.channel = args.onEvent as FakeChannel;
+      return new Promise(() => {});
+    });
+    const onEvent = vi.fn();
+    const onToolRequest = vi.fn(async () => ({ output: "" }));
+    const pending = runViaBackend({ messages: [] }, { onEvent, onToolRequest }, controller.signal);
+    await vi.waitFor(() => expect(captured.channel).toBeDefined());
+
+    controller.abort();
+    captured.channel?.onmessage?.({ kind: "textDelta", text: "in flight" });
+    captured.channel?.onmessage?.(toolRequest as unknown as AgentEvent);
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    captured.channel?.onmessage?.({ kind: "textDelta", text: "late" });
+
+    expect(onEvent).not.toHaveBeenCalled();
+    expect(onToolRequest).not.toHaveBeenCalled();
+  });
+
+  it("ends every open call when the run ends", async () => {
+    let context: AgentToolCallContext | undefined;
+    const run = runWithTools((_call, ctx) => {
+      context = ctx;
+      return new Promise<AgentToolOutput>(() => {});
+    });
+    await settledResult();
+    run.emit(toolRequest);
+
+    run.emit({ kind: "runEnd" });
+    await run.pending;
+
+    expect(context?.signal.aborted).toBe(true);
+    expect(context?.signal.reason).toBe("runEnded");
+    context?.waiting();
+    context?.started();
+    await settledResult();
+    expect(deadlineReports()).toEqual([]);
   });
 });
 

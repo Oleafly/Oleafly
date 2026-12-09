@@ -428,7 +428,7 @@ export default function SettingsFileCard() {
                 {t(($) => $.settingsFile.import)}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="z-[100]">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem data-testid="settings-file-import-local" onSelect={() => void importSettings()}>
                 <HardDrive aria-hidden className="size-4" />
                 {t(($) => $.settingsFile.importFromLocal)}

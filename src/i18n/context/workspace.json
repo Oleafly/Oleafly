@@ -48,7 +48,6 @@
       "named": "{{process}} is a program name such as python or node; {{title}} is a terminal tab name such as \"Terminal 2\"",
       "quit": "Confirm button of the dialog shown before stopping programs that run in the terminal, when the user quits the app",
       "restart": "Confirm button of the dialog shown before stopping programs that run in the terminal, when the app restarts to install an update",
-      "switchProject": "Confirm button of the dialog shown before stopping programs that run in the terminal, when the user opens another project",
       "unnamed": "{{title}} is a terminal tab name such as \"Terminal 2\"; the program's name is unknown"
     },
     "color": "Submenu that tints a terminal tab",

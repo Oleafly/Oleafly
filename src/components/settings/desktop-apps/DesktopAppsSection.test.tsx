@@ -30,6 +30,7 @@ vi.mock("@/lib/desktop-apps", () => ({
 }));
 vi.mock("@/lib/terminal-launch", () => ({
   openTerminalWith: mocks.openTerminalWith,
+  reportLaunchFailure: vi.fn(),
   TerminalLaunchError: class TerminalLaunchError extends Error {
     constructor(readonly reason = "invalid") {
       super(reason);

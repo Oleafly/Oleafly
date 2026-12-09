@@ -104,7 +104,12 @@ import { useSettingsStore } from "@/store/settings";
 
 type CoreOptions = {
   resolveExecCwd: (projectId: string) => Promise<string>;
-  authorizeExec: (projectId: string, command: string, runId?: string) => Promise<{ approvalToken: string; runId: string }>;
+  authorizeExec: (
+    projectId: string,
+    command: string,
+    runId?: string,
+    callId?: string,
+  ) => Promise<{ approvalToken: string; runId: string }>;
   execCommand: (projectId: string, command: string, authorization: { approvalToken: string; runId: string }) => Promise<unknown>;
 };
 
@@ -469,6 +474,16 @@ describe("tool factories", () => {
     expect(mocks.api.agentExec).toHaveBeenCalledWith("proj", "ls", "run-1", "token");
     await options.resolveExecCwd("proj");
     expect(mocks.api.agentExecCwd).toHaveBeenCalledWith("proj");
+  });
+
+  it("names the tool call a command approval belongs to", async () => {
+    mocks.api.agentExecAuthorize.mockResolvedValue("token");
+    createOleaflyTools({ runId: () => "run-1" });
+    const options = mocks.coreOptions as CoreOptions;
+    await options.authorizeExec("proj", "ls", undefined, "tool-3-0-call_ls");
+    expect(mocks.api.agentExecAuthorize).toHaveBeenCalledWith("proj", "ls", "run-1", "tool-3-0-call_ls");
+    await options.authorizeExec("proj", "ls", undefined);
+    expect(mocks.api.agentExecAuthorize).toHaveBeenLastCalledWith("proj", "ls", "run-1", null);
   });
 
   it("builds figure tools from the same host", () => {

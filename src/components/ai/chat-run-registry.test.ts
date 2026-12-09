@@ -40,8 +40,8 @@ describe("the chat run registry", () => {
     expect(first.chatId).toBeNull();
     expect(activeChatRun("note:a")).toBe(second);
     expect(listener).not.toHaveBeenCalled();
-    updateChatRun(second, { chatId: "chat-1", lastPartAt: 5 });
-    expect(second).toMatchObject({ chatId: "chat-1", lastPartAt: 5 });
+    updateChatRun(second, { chatId: "chat-1" });
+    expect(second).toMatchObject({ chatId: "chat-1" });
     expect(listener).toHaveBeenCalledOnce();
     stop();
     endChatRun(second);

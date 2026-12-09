@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import type { AcpElicitation, AcpElicitationField, AcpFieldKind } from "@/lib/acp";
 import { openInSystemBrowser } from "@/lib/system-browser";
+import { cn } from "@/lib/utils";
 
 type Value = string | number | boolean | string[];
 type Action = "accept" | "decline" | "cancel";
@@ -210,10 +211,12 @@ export function ElicitationCard({
   request,
   agentName,
   onRespond,
+  bare = false,
 }: Readonly<{
   request: AcpElicitation;
   agentName: string;
   onRespond(action: Action, content?: Record<string, unknown>): Promise<boolean>;
+  bare?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const initial = useMemo(
@@ -261,10 +264,12 @@ export function ElicitationCard({
     <fieldset
       data-testid="acp-elicitation"
       aria-label={t(($) => $.ai.acp.elicitation.ariaLabel)}
-      className="space-y-2 rounded-lg border bg-card p-3 text-xs"
+      className={cn("space-y-2 text-xs", !bare && "rounded-lg border bg-card p-3")}
     >
       <legend className="sr-only">{t(($) => $.ai.acp.elicitation.ariaLabel)}</legend>
-      <p className="font-medium text-foreground">{t(($) => $.ai.acp.elicitation.from, { agent: agentName })}</p>
+      {bare ? null : (
+        <p className="font-medium text-foreground">{t(($) => $.ai.acp.elicitation.from, { agent: agentName })}</p>
+      )}
       {request.message && <p className="whitespace-pre-wrap text-muted-foreground">{request.message}</p>}
       {request.mode === "url" ? (
         <div className="flex flex-wrap items-center gap-2">

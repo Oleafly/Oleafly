@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 const { restore } = await vi.hoisted(async () => {
   vi.resetModules();
@@ -12,19 +11,14 @@ vi.mock("@/lib/acp", async (original) => ({
   ...await original<typeof import("@/lib/acp")>(),
   acpCatalog: vi.fn(), acpInstall: vi.fn(),
 }));
-vi.mock("@/components/usage/UsageReport", () => ({
-  UsageReportDialog: ({ trigger }: { trigger: ReactNode }) => trigger,
-}));
 
 import { acpCatalog, acpInstall, acpReadiness, type AcpAgentStatus, type AcpCliStatus } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
-import { AssistantShellAcpActions } from "@/components/ai/AssistantShellAcpActions";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useSettingsStore } from "@/store/settings";
-import { useTerminalsStore } from "@/store/terminals";
 import { bridgeSourceLabel, readinessDetail } from "./agent-copy";
-import { BridgeInstallCard, ReadinessBadge, openAgentSignInTerminal, signInCommandLine } from "./AgentReadiness";
+import { BridgeInstallCard, ReadinessBadge } from "./AgentReadiness";
 import { agent } from "./tests/ui-fixtures";
 
 const setup = enAi.acp.setup;
@@ -47,9 +41,8 @@ function pi(overrides: Partial<AcpAgentStatus> = {}): AcpAgentStatus {
 beforeEach(() => {
   vi.resetAllMocks();
   useSettingsStore.setState({
-    settingsOpen: false, settingsInitialSection: "general", settingsScrollTarget: null, terminalOpen: false,
+    settingsOpen: false, settingsInitialSection: "general", settingsScrollTarget: null,
   });
-  useTerminalsStore.setState({ projectId: null, tabs: [], activeId: null, counters: {} });
   useAcpSessionsStore.setState({ catalog: [] });
   vi.mocked(acpCatalog).mockResolvedValue([]);
 });
@@ -137,32 +130,19 @@ describe("assistant readiness card", () => {
     expect(ui.getByTestId("acp-bridge-card-pi")).not.toHaveTextContent("sign in with /login");
   });
 
-  it("opens the general agent setup from the gear button", async () => {
-    const ui = render(<AssistantShellAcpActions />);
-    expect(await ui.findByRole("button", { name: enAi.acp.usageReport })).toBeInTheDocument();
-    fireEvent.click(ui.getByRole("button", { name: enAi.acp.agentSetup }));
-    const settings = useSettingsStore.getState();
-    expect(settings.settingsOpen).toBe(true);
-    expect(settings.settingsScrollTarget).toBe("ai-agents");
-  });
-});
-
-describe("terminal sign-in", () => {
-  it("quotes the CLI path for the platform shell", () => {
-    expect(signInCommandLine("/Users/ada/.local/bin/pi", false)).toBe("'/Users/ada/.local/bin/pi'");
-    expect(signInCommandLine("/Users/o'brien/bin/pi", false)).toBe("'/Users/o'\\''brien/bin/pi'");
-    expect(signInCommandLine("C:\\Program Files\\nodejs\\pi.cmd", true)).toBe("& 'C:\\Program Files\\nodejs\\pi.cmd'");
-    expect(signInCommandLine("D:\\O'Brien\\pi.exe", true)).toBe("& 'D:\\O''Brien\\pi.exe'");
-  });
-
-  it("opens a project terminal that runs the CLI and shows the dock", async () => {
-    expect(await openAgentSignInTerminal("paper", "/usr/local/bin/pi")).toBe(true);
-    const terminals = useTerminalsStore.getState();
-    expect(terminals.projectId).toBe("paper");
-    const tab = terminals.tabs.find((value) => value.id === terminals.activeId);
-    expect(tab?.launch).toEqual({ command: "/usr/local/bin/pi", args: [] });
-    expect(tab?.title).toBe("pi");
-    expect(useSettingsStore.getState().terminalOpen).toBe(true);
+  it("shows only the readiness detail and its action inside a notice", () => {
+    const claude = agent("claude", {
+      definition: { ...agent().definition, id: "claude", name: "Claude Code", builtin: true },
+      installed: false, executable: null, canInstall: true,
+      cli: { command: "claude", displayName: "Claude Code", path: "/usr/local/bin/claude", version: "2.1.258", signInCommand: "claude auth login" },
+    });
+    const ui = render(<BridgeInstallCard agent={claude} bare />);
+    const card = ui.getByTestId("acp-bridge-card-claude");
+    expect(card).toHaveTextContent(readinessDetail(claude));
+    expect(card).not.toHaveTextContent(enCore.acp.readiness.bridgeMissing);
+    expect(card).not.toHaveClass("border");
+    expect(ui.getAllByRole("button").map((button) => button.textContent)).toEqual([enAi.acp.installBridge]);
+    expect(ui.queryByText("Claude Code", { exact: true })).toBeNull();
   });
 });
 
@@ -171,6 +151,13 @@ describe("readiness states on the card", () => {
     const ui = render(<ReadinessBadge readiness="ready" />);
 
     expect(ui.container).toHaveTextContent(enCore.acp.readiness.ready);
+  });
+
+  it("calls an agent that starts but needs a sign-in signed out, not ready", () => {
+    const ui = render(<ReadinessBadge readiness="ready" signedOut />);
+
+    expect(ui.container).toHaveTextContent(enCore.acp.readiness.signedOut);
+    expect(ui.container).not.toHaveTextContent(enCore.acp.readiness.ready);
   });
 
   it("reports a failed bridge install and lets the user try again", async () => {

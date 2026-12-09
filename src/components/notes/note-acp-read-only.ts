@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { currentModeId, groupControls, modeChoices, type ModeControl } from "@/components/ai/acp/acp-controls";
 import { acpAgentPreferences, acpSetAgentPreference, acpSetConfigOption, acpSetMode, type AcpSession } from "@/lib/acp";
 import { logError } from "@/lib/log";
@@ -150,6 +150,8 @@ export function useNoteAcpWriteGuard(projectId: string, slot: string, enabled: b
       settle(false);
     };
   }, [enabled, projectId, settle, slot]);
-  if (!shown) return null;
-  return { ...shown, allow: () => settle(true), decline: () => settle(false) };
+  return useMemo(
+    () => (shown ? { ...shown, allow: () => settle(true), decline: () => settle(false) } : null),
+    [settle, shown],
+  );
 }

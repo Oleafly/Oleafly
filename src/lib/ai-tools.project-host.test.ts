@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   hosts: [] as unknown[],
   figureHosts: [] as unknown[],
   projectMutationGeneration: vi.fn(async () => 7),
+  compileProject: vi.fn(),
+  readCompiledPdf: vi.fn(),
 }));
 
 vi.mock("@oleafly/ai-tools", () => ({
@@ -21,12 +23,14 @@ vi.mock("@oleafly/ai-tools", () => ({
 vi.mock("@/lib/tauri", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/tauri")>()),
   projectMutationGeneration: mocks.projectMutationGeneration,
+  compileProject: mocks.compileProject,
+  readCompiledPdf: mocks.readCompiledPdf,
 }));
 vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ projectId: "paper", files: {} }) } }));
 
 import { useAgentMemoryStore } from "@/store/agent-memory";
 import { agentTodoView, useAgentTodoStore } from "@/store/agent-todos";
-import { createFigureTools, createOleaflyTools, createProjectToolsHost } from "./ai-tools";
+import { createFigureTools, createOleaflyTools, createProjectToolsHost, createTreeToolsHost } from "./ai-tools";
 
 const SCOPE = "note:note-1";
 
@@ -68,6 +72,27 @@ describe("a tools host for another project", () => {
     expect(tools.getPdfCursorPage?.()).toBeNull();
     expect(tools.getLastCompileFailure?.()).toBeNull();
     await expect(tools.getProjectIndex()).resolves.toBeNull();
+  });
+
+  it("compiles a chat's tree on its own and keeps its PDF and log away from the preview", async () => {
+    mocks.compileProject.mockResolvedValue({ ok: false, has_pdf: true, log: "! Undefined control sequence", errors: [{ line: 3 }] });
+    mocks.readCompiledPdf.mockResolvedValue(new Uint8Array([37, 80, 68, 70]).buffer);
+    const tools = createTreeToolsHost({ projectId: "paper~0123456789ab", scope: "workspace:t1", mainDoc: () => "main.tex" });
+    expect(tools.getProjectId()).toBe("paper~0123456789ab");
+    expect(tools.getPdfBytes()).toBeNull();
+
+    const outcome = await tools.recompile();
+
+    expect(mocks.compileProject).toHaveBeenCalledWith("paper~0123456789ab", "main.tex", false);
+    expect(mocks.readCompiledPdf).toHaveBeenCalledWith("paper~0123456789ab");
+    expect(outcome).toMatchObject({ ok: false, has_pdf: true, document: "main.tex", errors: [{ line: 3 }] });
+    expect(tools.getCompileLog()).toBe("! Undefined control sequence");
+    expect(tools.getPdfBytes()).toEqual(new Uint8Array([37, 80, 68, 70]));
+    expect(tools.getLastCompileFailure?.()).toEqual({ reason: null, ran: true });
+    expect(tools.applyExternalWrite("paper~0123456789ab", "main.tex", "x")).toBe(true);
+    expect(tools.insertAtCursor("paper~0123456789ab", "x")).toBe(false);
+    expect(tools.revealLocation).toBeUndefined();
+    await expect(tools.setMainDoc("paper~0123456789ab", "main.tex")).rejects.toThrow("its own copy");
   });
 
   it("keeps the checklist and memory in its own scope", () => {

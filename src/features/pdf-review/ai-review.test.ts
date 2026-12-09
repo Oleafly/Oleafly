@@ -5,11 +5,20 @@ const annotations = vi.hoisted(() => ({
   state: { projectId: "p", loaded: true, load: vi.fn(async () => {}), add: vi.fn() },
 }));
 
-vi.mock("@/lib/agent-backend", () => ({ completeText }));
+const config = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+
+vi.mock("@/lib/agent-backend", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/agent-backend")>()),
+  completeText,
+}));
+vi.mock("@/lib/tauri", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/tauri")>()),
+  getConfig: async () => config.value,
+}));
 vi.mock("@/store/pdf-annotations", () => ({
   usePdfAnnotationsStore: { getState: () => annotations.state },
 }));
-vi.mock("@/features/synctex", () => ({
+vi.mock("@/features/synctex-forward", () => ({
   sourceTexts: () => ({
     "main.tex": "\\section{Intro}\nWe show that the method is fast.\nIt is also accurate.\n",
     "chapters/two.tex": "More text here.\n",
@@ -17,7 +26,17 @@ vi.mock("@/features/synctex", () => ({
 }));
 vi.mock("@/lib/tex-root", () => ({ resolveEffectiveMainDoc: () => ({ mainDoc: "main.tex" }) }));
 
-import { checkFinding, findingAnnotation, numberedSources, parseFindings, reviewWithAi } from "./ai-review";
+import { loadNamespace } from "@/i18n";
+import enAnnotations from "@/i18n/locales/en/annotations.json" with { type: "json" };
+import {
+  checkFinding,
+  findingAnnotation,
+  numberedSources,
+  parseFindings,
+  reviewFailure,
+  reviewModelName,
+  reviewWithAi,
+} from "./ai-review";
 
 const texts = { "main.tex": "line one\nThe method is fast\nand accurate.\nlast line\n" };
 
@@ -104,10 +123,40 @@ describe("reviewWithAi", () => {
     expect(annotations.state.load).not.toHaveBeenCalled();
   });
 
+  it("waits as long as the model keeps writing or reasoning, with a long cap on the whole review", async () => {
+    completeText.mockResolvedValue("[]");
+    const controller = new AbortController();
+    await reviewWithAi("p", controller.signal);
+    expect(completeText.mock.calls[0][0]).toMatchObject({
+      timeoutMs: 15 * 60_000,
+      idleTimeoutMs: 2 * 60_000,
+      signal: controller.signal,
+    });
+  });
+
   it("loads the annotations of the project first", async () => {
     completeText.mockResolvedValue("[]");
     annotations.state.loaded = false;
     expect(await reviewWithAi("p")).toEqual({ added: 0, dropped: 0 });
     expect(annotations.state.load).toHaveBeenCalledWith("p");
+  });
+});
+
+describe("what the review says about itself", () => {
+  it("names the model the review runs on, or the CLI agent", async () => {
+    config.value = { ai_provider: "zai", ai_model: "glm-5.3", ai_keys: { zai: "key" } };
+    expect(await reviewModelName()).toBe("GLM-5.3");
+    config.value = { ai_tools_model: { provider: "acp:claude", model: "opus", label: "Claude Code" } };
+    expect(await reviewModelName()).toBe("Claude Code");
+  });
+
+  it("says a slow model ran out of time, and gives other failures with what to do", async () => {
+    await loadNamespace("annotations");
+    const panel = enAnnotations.panel;
+    expect(reviewFailure(new Error("[timeout] The request timed out."))).toBe(panel.aiTimedOut);
+    expect(reviewFailure(new Error("[provider] HTTP 500: upstream exploded"))).toBe(
+      panel.aiStopped.replace("{{reason}}", `HTTP 500: upstream exploded. ${panel.aiRetry}`),
+    );
+    expect(reviewFailure(new Error("[transport] could not reach the provider"))).toContain("Couldn't reach the AI provider.");
   });
 });

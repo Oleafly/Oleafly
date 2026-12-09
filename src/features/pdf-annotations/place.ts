@@ -15,7 +15,7 @@ export interface CompiledText {
 }
 
 export interface PlaceDeps {
-  compiledText: (path: string) => CompiledText | null;
+  compiledText: (path: string) => CompiledText | null | Promise<CompiledText | null>;
   linesOf: (compiledPath: string, startLine: number, endLine: number) => Promise<SynctexRect[] | null>;
   runsOf: (page: number) => Promise<PdfTextRun[] | null>;
   findQuote: (page: number, runs: readonly PdfTextRun[], quote: PdfAnnotationQuote, near?: { y: number }) => SynctexRect[] | null;
@@ -99,7 +99,7 @@ export async function placeAnnotation(
   pageRuns: PageRuns = new Map(),
 ): Promise<PdfAnnotationUpdate> {
   const stored = annotation.source;
-  const compiled = stored ? deps.compiledText(stored.path) : null;
+  const compiled = stored ? await deps.compiledText(stored.path) : null;
   const followed = stored && compiled ? followSource(stored, compiled.text) : null;
   const lines = followed && compiled ? await deps.linesOf(compiled.path, followed.startLine, followed.endLine) : null;
   const keep = followed && compiled?.current && stored && !sameLines(followed, stored) ? followed : undefined;
@@ -116,7 +116,10 @@ export async function placeAnnotation(
       return line ? { y: line.y } : undefined;
     };
     const found = await quoteOn(pages, annotation, deps, pageRuns, near);
-    return placed(annotation, build, found ?? [bounds(onFirstPage)], keep);
+    if (found) return placed(annotation, build, found, keep);
+    const rewritten = !stored || !followed || followed.excerpt !== stored.excerpt;
+    if (rewritten && annotation.quote.text.trim()) return lost(annotation, build);
+    return placed(annotation, build, [bounds(onFirstPage)], keep);
   }
   const found = await quoteOn(nearbyPages(annotation.page), annotation, deps, pageRuns);
   if (!found) return lost(annotation, build);

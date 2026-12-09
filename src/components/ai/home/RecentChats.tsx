@@ -59,7 +59,7 @@ export function RecentChats({
               <button
                 type="button"
                 onClick={() => onOpen(chat)}
-                title={
+                data-tooltip={
                   stale
                     ? t(($) => $.ai.home.recentStaleTitle)
                     : chat.title || t(($) => $.ai.home.recentUntitled)

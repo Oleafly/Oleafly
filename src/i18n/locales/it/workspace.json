@@ -190,21 +190,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Caricamento dell'assistente",
-    "editor": "Caricamento dell'editor",
-    "preview": "Caricamento dell'anteprima",
-    "terminal": "Caricamento del terminale"
-  },
   "terminal": {
     "activity": "Nuova attività",
     "clipboard": {
       "blocked": "Un programma nel terminale vuole copiare del testo."
     },
     "closeCurrent": "Chiudi il corrente",
-    "closeLeft": "Chiudi tutti a sinistra",
     "closeOthers": "Chiudi gli altri",
-    "closeRight": "Chiudi tutti a destra",
     "closeTab": "Chiudi {{title}}",
     "color": "Colore",
     "dropRefused_one": "Il nome di questo file contiene un carattere di controllo, quindi il terminale non lo digiterà.",
@@ -213,7 +205,10 @@
     "errors": {
       "input": "La shell non ha potuto accettare l'input",
       "resize": "Non è stato possibile ridimensionare il terminale",
-      "start": "Impossibile avviare la shell"
+      "start": "Impossibile avviare la shell",
+      "pasteTooLarge": "Il testo incollato è troppo grande. Incolla al massimo 4 MiB alla volta.",
+      "inputBusy": "La shell non accetta input. Attendi o riavvia il terminale.",
+      "closed": "Questo terminale si è chiuso."
     },
     "find": {
       "count": "{{current}} di {{total}}",
@@ -232,7 +227,9 @@
     "links": {
       "openFile": "{{modifier}}-clic per aprire",
       "openUrl": "{{modifier}}-clic per aprire nel tuo browser",
-      "openUrlFailed": "Impossibile aprire il collegamento."
+      "openUrlFailed": "Impossibile aprire il collegamento.",
+      "clickToOpen": "Fai clic per aprire",
+      "clickToOpenInBrowser": "Fai clic per aprire nel tuo browser"
     },
     "newTerminal": "Nuovo terminale",
     "openInTerminal": "Apri nel terminale",
@@ -249,15 +246,48 @@
       "many_other": "Ci sono ancora programmi in esecuzione in {{count}} terminali.",
       "named": "{{process}} è ancora in esecuzione in {{title}}.",
       "quit": "Esci",
-      "reload": "Ricarica",
       "restart": "Riavvia",
-      "switchProject": "Cambia progetto",
       "titleMany": "Fermare i programmi in esecuzione?",
       "titleOne": "Fermare il programma in esecuzione?",
       "unnamed": "Un programma è ancora in esecuzione in {{title}}."
     },
     "tabs": "Terminali",
-    "titleInput": "Titolo del terminale"
+    "titleInput": "Titolo del terminale",
+    "closeAbove": "Chiudi tutti quelli sopra",
+    "closeActive": "Chiudi il terminale",
+    "closeBelow": "Chiudi tutti quelli sotto",
+    "earlyExit": "La shell si è fermata subito dopo l'avvio.",
+    "excerpt_one": "{{title}}, {{count}} riga",
+    "excerpt_many": "{{title}}, {{count}} righe",
+    "excerpt_other": "{{title}}, {{count}} righe",
+    "exited": "{{title}} è terminato",
+    "exitedWithCode": "{{title}} è terminato con codice {{code}}",
+    "stoppedBySignal": "{{title}} è stato fermato dal segnale {{signal}}",
+    "group": {
+      "sideBySide": "Fianco a fianco",
+      "sideBySideLabel_one": "Fianco a fianco, {{count}} terminale",
+      "sideBySideLabel_many": "Fianco a fianco, {{count}} terminali",
+      "sideBySideLabel_other": "Fianco a fianco, {{count}} terminali",
+      "stacked": "Uno sopra l'altro",
+      "stackedLabel_one": "Uno sopra l'altro, {{count}} terminale",
+      "stackedLabel_many": "Uno sopra l'altro, {{count}} terminali",
+      "stackedLabel_other": "Uno sopra l'altro, {{count}} terminali"
+    },
+    "menu": {
+      "addToChat": "Aggiungi alla chat"
+    },
+    "relaid": {
+      "sideBySide": "Ora i terminali sono fianco a fianco",
+      "stacked": "Ora i terminali sono uno sopra l'altro"
+    },
+    "splitLimit": "Una divisione può contenere fino a {{limit}} terminali",
+    "splitSideBySide": "Dividi fianco a fianco",
+    "splitStacked": "Dividi uno sopra l'altro",
+    "switcher": "Cambia terminale",
+    "restart": "Riavvia",
+    "running_one": "{{count}} programma è in esecuzione nel terminale",
+    "running_many": "{{count}} programmi sono in esecuzione nel terminale",
+    "running_other": "{{count}} programmi sono in esecuzione nel terminale"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

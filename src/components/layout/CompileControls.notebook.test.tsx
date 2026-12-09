@@ -30,6 +30,10 @@ import { useToastStore } from "@/store/toast";
 import { useTypstToolchainStore } from "@/store/typst-toolchain";
 import { CompileControls, CompileControlsView, type CompileControlsViewProps } from "./CompileControls";
 
+beforeAll(async () => {
+  await (await import("@/store/preview-workspace")).loadCompileOfferView();
+});
+
 const code = enShell.compile.code;
 const typEngine = enShell.compile.typEngine;
 
@@ -259,10 +263,6 @@ describe("notebook wiring in the main window", () => {
     return { quarto, calepin: { ...quarto, tool: "calepin", pinnedVersion: "0.0.61" }, runtimes: [] };
   }
 
-  beforeAll(async () => {
-    await import("@/components/preview/NotebookToolMissingOffer");
-  });
-
   beforeEach(() => {
     setShellEscape.mockClear();
     recompile.mockClear();
@@ -333,12 +333,14 @@ describe("notebook wiring in the main window", () => {
         .replace("{{size}}", formatDownloadSize(128_000_000)),
     );
     await user.click(install);
-    expect(mocks.installMissingNotebookTool).toHaveBeenCalledExactlyOnceWith("p1", "quarto");
+    await waitFor(() => expect(mocks.installMissingNotebookTool).toHaveBeenCalledExactlyOnceWith("p1", "quarto"));
     await user.click(screen.getByTestId("toolbar-compile-offer-settings"));
-    expect(useSettingsStore.getState()).toMatchObject({
-      settingsOpen: true,
-      settingsScrollTarget: QUARTO_SETTINGS_TARGET,
-    });
+    await waitFor(() =>
+      expect(useSettingsStore.getState()).toMatchObject({
+        settingsOpen: true,
+        settingsScrollTarget: QUARTO_SETTINGS_TARGET,
+      }),
+    );
   });
 
   it("shows the install progress on the offer and holds it", async () => {

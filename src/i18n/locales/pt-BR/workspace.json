@@ -190,21 +190,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Carregando o assistente",
-    "editor": "Carregando o editor",
-    "preview": "Carregando a visualização",
-    "terminal": "Carregando o terminal"
-  },
   "terminal": {
     "activity": "Nova atividade",
     "clipboard": {
       "blocked": "Um programa no terminal quer copiar texto."
     },
     "closeCurrent": "Fechar o atual",
-    "closeLeft": "Fechar todos à esquerda",
     "closeOthers": "Fechar os outros",
-    "closeRight": "Fechar todos à direita",
     "closeTab": "Fechar {{title}}",
     "color": "Cor",
     "dropRefused_one": "O nome deste arquivo tem um caractere de controle, então o terminal não o digita.",
@@ -213,7 +205,10 @@
     "errors": {
       "input": "O shell não conseguiu aceitar entrada",
       "resize": "Não foi possível redimensionar o terminal",
-      "start": "O shell não conseguiu iniciar"
+      "start": "O shell não conseguiu iniciar",
+      "pasteTooLarge": "O texto colado é grande demais. Cole até 4 MiB de cada vez.",
+      "inputBusy": "O shell não está aceitando entrada. Aguarde ou reinicie o terminal.",
+      "closed": "Este terminal foi fechado."
     },
     "find": {
       "count": "{{current}} de {{total}}",
@@ -232,7 +227,9 @@
     "links": {
       "openFile": "{{modifier}}+clique para abrir",
       "openUrl": "{{modifier}}+clique para abrir no navegador",
-      "openUrlFailed": "Não foi possível abrir o link."
+      "openUrlFailed": "Não foi possível abrir o link.",
+      "clickToOpen": "Clique para abrir",
+      "clickToOpenInBrowser": "Clique para abrir no navegador"
     },
     "newTerminal": "Novo terminal",
     "openInTerminal": "Abrir no terminal",
@@ -249,15 +246,48 @@
       "many_other": "Ainda há programas rodando em {{count}} terminais.",
       "named": "{{process}} ainda está rodando em {{title}}.",
       "quit": "Sair",
-      "reload": "Recarregar",
       "restart": "Reiniciar",
-      "switchProject": "Trocar de projeto",
       "titleMany": "Parar os programas em execução?",
       "titleOne": "Parar o programa em execução?",
       "unnamed": "Um programa ainda está rodando em {{title}}."
     },
     "tabs": "Terminais",
-    "titleInput": "Título do terminal"
+    "titleInput": "Título do terminal",
+    "closeAbove": "Fechar todos acima",
+    "closeActive": "Fechar o terminal",
+    "closeBelow": "Fechar todos abaixo",
+    "earlyExit": "O shell parou logo depois de iniciar.",
+    "excerpt_one": "{{title}}, {{count}} linha",
+    "excerpt_many": "{{title}}, {{count}} linhas",
+    "excerpt_other": "{{title}}, {{count}} linhas",
+    "exited": "{{title}} terminou",
+    "exitedWithCode": "{{title}} terminou com o código {{code}}",
+    "stoppedBySignal": "O sinal {{signal}} interrompeu {{title}}",
+    "group": {
+      "sideBySide": "Lado a lado",
+      "sideBySideLabel_one": "Lado a lado, {{count}} terminal",
+      "sideBySideLabel_many": "Lado a lado, {{count}} terminais",
+      "sideBySideLabel_other": "Lado a lado, {{count}} terminais",
+      "stacked": "Empilhados",
+      "stackedLabel_one": "Empilhados, {{count}} terminal",
+      "stackedLabel_many": "Empilhados, {{count}} terminais",
+      "stackedLabel_other": "Empilhados, {{count}} terminais"
+    },
+    "menu": {
+      "addToChat": "Adicionar à conversa"
+    },
+    "relaid": {
+      "sideBySide": "Os terminais agora estão lado a lado",
+      "stacked": "Os terminais agora estão empilhados"
+    },
+    "splitLimit": "Uma divisão comporta até {{limit}} terminais",
+    "splitSideBySide": "Dividir lado a lado",
+    "splitStacked": "Dividir para baixo",
+    "switcher": "Trocar de terminal",
+    "restart": "Reiniciar",
+    "running_one": "{{count}} programa do terminal em execução",
+    "running_many": "{{count}} programas do terminal em execução",
+    "running_other": "{{count}} programas do terminal em execução"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

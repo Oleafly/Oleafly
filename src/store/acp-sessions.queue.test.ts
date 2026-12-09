@@ -389,6 +389,55 @@ describe("sending a prompt", () => {
     expect(useAcpSessionsStore.getState().errors.p).toBeUndefined();
   });
 
+  it("gives the message back when the turn was stopped before the prompt reached the agent", async () => {
+    mocks.acpPrompt.mockResolvedValue(snapshot(session("s", { status: "ready", lastSequence: 3 })));
+    mocks.acpEvents.mockResolvedValue({
+      events: [
+        event(1, "user_message", { text: "Hi" }), event(2, "status", { status: "cancelling" }),
+        event(3, "turn_complete", { stopReason: "cancelled", promptDropped: true }),
+      ],
+      hasMore: false,
+    });
+    await expect(useAcpSessionsStore.getState().sendPrompt("p", "s", draft("Hi"))).resolves.toBe(false);
+    expect(mocks.acpEvents).toHaveBeenLastCalledWith("p", "s", 0, 100);
+    expect(useAcpSessionsStore.getState().sessionErrors.s ?? null).toBeNull();
+  });
+
+  it("keeps the message sent when the user stops the turn before the agent's first output", async () => {
+    mocks.acpPrompt.mockImplementation(async () => {
+      useAcpSessionsStore.getState().ingest([
+        event(1, "user_message", { text: "Hi" }), event(2, "status", { status: "cancelling" }),
+        event(3, "status", { status: "cancelled" }), event(4, "turn_complete", { stopReason: "cancelled" }),
+      ]);
+      return snapshot(session("s", { status: "ready", lastSequence: 4 }));
+    });
+    await expect(useAcpSessionsStore.getState().sendPrompt("p", "s", draft("Hi"))).resolves.toBe(true);
+    expect(mocks.acpEvents).not.toHaveBeenCalled();
+  });
+
+  it("keeps the message sent when the agent had started on it before the stop", async () => {
+    mocks.acpPrompt.mockImplementation(async () => {
+      useAcpSessionsStore.getState().ingest([
+        event(1, "user_message", { text: "Hi" }), event(2, "agent_thought_chunk", { content: { type: "text", text: "Hm" } }),
+        event(3, "turn_complete", { stopReason: "cancelled" }),
+      ]);
+      return snapshot(session("s", { status: "ready", lastSequence: 3 }));
+    });
+    await expect(useAcpSessionsStore.getState().sendPrompt("p", "s", draft("Hi"))).resolves.toBe(true);
+    expect(mocks.acpEvents).not.toHaveBeenCalled();
+  });
+
+  it("marks a queued message as not sent when the agent dropped it, so it can be edited", async () => {
+    mocks.acpPrompt.mockImplementation(async () => {
+      useAcpSessionsStore.getState().ingest([event(1, "user_message", { text: "the conclusion" }), event(2, "status", { status: "disconnected" })]);
+      return snapshot(session("s", { status: "disconnected", lastSequence: 2 }));
+    });
+    const store = useAcpSessionsStore.getState();
+    store.enqueue("s", draft("the conclusion"));
+    await store.dispatchQueued("p", "s");
+    expect(useAcpSessionsStore.getState().queues.s[0]).toMatchObject({ text: "the conclusion", failed: true });
+  });
+
   it("counts a failed turn as sent when the agent already received the message", async () => {
     mocks.acpPrompt.mockRejectedValue(new Error("The agent crashed."));
     mocks.acpSnapshot.mockResolvedValue(snapshot(session("s", { status: "failed", lastSequence: 2 })));
@@ -791,6 +840,54 @@ describe("queued messages that would otherwise wait for nothing", () => {
     useAcpSessionsStore.setState((state) => ({ sessions: { ...state.sessions, s: { ...state.sessions.s, status: "ready" } } }));
     await store.dispatchQueued("p", "s");
     expect(mocks.acpPrompt).toHaveBeenCalledWith("p", "s", input("Also check the figures"));
+  });
+
+  it("keeps a message for the user when the agent's answer to the steer is unclear", async () => {
+    for (const code of ["acp.steer.refused", "acp.steer.unanswered"]) {
+      reset([session("s", { status: "running", capabilities: { ...session("s").capabilities, steering: true } })]);
+      mocks.acpSteer.mockRejectedValueOnce(`@oleafly/error:${JSON.stringify({ code, params: { outcome: "failed" } })}`);
+      const store = useAcpSessionsStore.getState();
+      const id = store.enqueue("s", draft("Also check the figures"));
+      await store.steerQueued("p", "s", id);
+      expect(useAcpSessionsStore.getState().queues.s[0]).toMatchObject({ id, sending: false, failed: true });
+      useAcpSessionsStore.setState((state) => ({ sessions: { ...state.sessions, s: { ...state.sessions.s, status: "ready" } } }));
+      await store.dispatchQueued("p", "s");
+    }
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+  });
+
+  it("holds the rest of the queue while a message is steered into a turn the agent keeps running", async () => {
+    reset([session("s", { status: "running", capabilities: { ...session("s").capabilities, steering: true } })]);
+    let answer: (value: "injected") => void = () => {};
+    mocks.acpSteer.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    mocks.acpSnapshot.mockResolvedValue(snapshot(session("s", { status: "running", lastSequence: 1 })));
+    const store = useAcpSessionsStore.getState();
+    const next = store.enqueue("s", draft("Then update the abstract"));
+    const steered = store.enqueue("s", draft("Also check the figures"));
+    const steering = store.steerQueued("p", "s", steered);
+    useAcpSessionsStore.setState((state) => ({ sessions: { ...state.sessions, s: { ...state.sessions.s, status: "ready" } } }));
+    await store.dispatchQueued("p", "s");
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+    answer("injected");
+    await steering;
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+    expect(useAcpSessionsStore.getState().queues.s.map((item) => item.id)).toEqual([next]);
+  });
+
+  it("sends the rest of the queue once a steered turn has ended", async () => {
+    reset([session("s", { status: "running", capabilities: { ...session("s").capabilities, steering: true } })]);
+    let answer: (value: "injected") => void = () => {};
+    mocks.acpSteer.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    mocks.acpSnapshot.mockResolvedValue(snapshot(session("s", { status: "ready", lastSequence: 1 })));
+    mocks.acpPrompt.mockResolvedValue(snapshot(session("s", { status: "running", lastSequence: 2 })));
+    const store = useAcpSessionsStore.getState();
+    store.enqueue("s", draft("Then update the abstract"));
+    const steered = store.enqueue("s", draft("Also check the figures"));
+    const steering = store.steerQueued("p", "s", steered);
+    useAcpSessionsStore.setState((state) => ({ sessions: { ...state.sessions, s: { ...state.sessions.s, status: "ready" } } }));
+    answer("injected");
+    await steering;
+    expect(mocks.acpPrompt).toHaveBeenCalledWith("p", "s", input("Then update the abstract"));
   });
 });
 

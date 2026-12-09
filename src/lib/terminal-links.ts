@@ -1,5 +1,6 @@
 import { safePdfExternalUrl } from "@oleafly/preview/controller";
 import { compilePathResolver } from "@/lib/compile-file-path";
+import { withoutTrailingSlashes } from "@/lib/path-utils";
 
 export type TerminalLinkMatch =
   | { kind: "file"; start: number; end: number; path: string; line?: number; column?: number }
@@ -35,6 +36,9 @@ const OUTSIDE_PROJECT = /^[@$%]/;
 const LEADING_RELATIVE = /^(?:\.{1,2}[/\\])+/;
 const PARENT = /^(?:\.{1,2}[/\\])*\.\.[/\\]/;
 const SEPARATOR = /[/\\]/;
+const QUOTED = /(["'])([^"'\n]{1,4096})\1(?::(\d{1,8})(?::(\d{1,8}))?)?/y;
+const PAREN_LOCATION = /^([^()\s]+)\((\d{1,8})(?:,(\d{1,8}))?\)(?=[:,;.!?]?$)/;
+const FILE_URL = /^file:\/\/(?:localhost)?/i;
 const TOKEN_OPENERS = "([{<'\"";
 const TOKEN_CLOSERS = ")]}>'\",;:.!?";
 const URL_TRAILERS = ".,;:!?'\"";
@@ -70,26 +74,46 @@ function validLine(value: number): boolean {
   return value >= 1 && value <= MAX_LINE;
 }
 
+function located(path: string, start: number, end: number, line?: string, column?: string): TerminalLinkMatch | null {
+  const row = line === undefined ? undefined : Number(line);
+  if (!looksLikePath(path) || (row !== undefined && !validLine(row))) return null;
+  const col = column === undefined ? 0 : Number(column);
+  return { kind: "file", start, end, path, ...(row === undefined ? {} : { line: row }), ...(col >= 1 ? { column: col } : {}) };
+}
+
 function fileMatch(text: string, start: number): TerminalLinkMatch | null {
   if (!text || text.startsWith("-") || text.includes("://")) return null;
   const location = LOCATION.exec(text);
-  if (!location) {
-    return looksLikePath(text) ? { kind: "file", start, end: start + text.length, path: text } : null;
-  }
-  const path = text.slice(0, location.index);
-  const line = Number(location[1]);
-  if (!looksLikePath(path) || !validLine(line)) return null;
-  const column = location[2] === undefined ? 0 : Number(location[2]);
+  if (!location) return located(text, start, start + text.length);
   const end = start + location.index + location[0].length;
-  return { kind: "file", start, end, path, line, ...(column >= 1 ? { column } : {}) };
+  return located(text.slice(0, location.index), start, end, location[1], location[2]);
 }
 
 function tokenMatch(token: string, offset: number): TerminalLinkMatch | null {
   let from = 0;
   let to = token.length;
   while (from < to && TOKEN_OPENERS.includes(token[from])) from += 1;
+  const paren = PAREN_LOCATION.exec(token.slice(from));
+  if (paren) {
+    const start = offset + from;
+    return located(paren[1], start, start + paren[0].length, paren[2], paren[3]);
+  }
   while (to > from && TOKEN_CLOSERS.includes(token[to - 1])) to -= 1;
   return fileMatch(token.slice(from, to), offset + from);
+}
+
+function quotedPaths(text: string): TerminalLinkMatch[] {
+  const found: TerminalLinkMatch[] = [];
+  let at = 0;
+  while (at < text.length) {
+    QUOTED.lastIndex = at;
+    const match = text[at] === '"' || text[at] === "'" ? QUOTED.exec(text) : null;
+    const link =
+      match && /\s/.test(match[2]) ? located(match[2], at + 1, at + 1 + match[2].length, match[3], match[4]) : null;
+    if (link) found.push(link);
+    at += link && match ? match[0].length : 1;
+  }
+  return found;
 }
 
 function messageLocation(
@@ -135,6 +159,7 @@ export function findTerminalLinks(
     const span = match?.indices?.[1];
     if (match && span) add(fileMatch(match[1], span[0]));
   }
+  for (const match of quotedPaths(text)) add(match);
   add(messageLocation(text, accept));
   for (const match of text.matchAll(TOKEN)) add(tokenMatch(match[0], match.index));
 
@@ -147,12 +172,41 @@ export function isAbsoluteTerminalPath(path: string): boolean {
 
 const RESOLVER_OPTIONS = { implicitTex: false, longerPaths: false };
 
+function plainPath(path: string): string {
+  if (!FILE_URL.test(path)) return path;
+  try {
+    return decodeURIComponent(path.replace(FILE_URL, "")).replace(/^\/(?=[a-z]:\/)/i, "");
+  } catch {
+    return path;
+  }
+}
+
+export function pathInsideRoot(path: string, root: string): string | null {
+  const target = plainPath(path).replaceAll("\\", "/");
+  const base = withoutTrailingSlashes(root.replaceAll("\\", "/"));
+  if (!base) return null;
+  const head = target.slice(0, base.length);
+  const same = /^[a-z]:\//i.test(base) ? head.toLowerCase() === base.toLowerCase() : head === base;
+  if (!same || target[base.length] !== "/") return null;
+  const rest = target.slice(base.length + 1);
+  return rest && !rest.split("/").includes("..") ? rest : null;
+}
+
+function samePath(left: string, right: string): boolean {
+  return left.normalize("NFC").toLowerCase() === right.normalize("NFC").toLowerCase();
+}
+
 export function terminalPathResolver(
   files: readonly string[],
-): (path: string) => string | null {
+): (path: string, root?: string | null) => string | null {
   const resolve = compilePathResolver(files, RESOLVER_OPTIONS);
-  return (path) => {
-    if (isAbsoluteTerminalPath(path) || OUTSIDE_PROJECT.test(path)) return null;
+  return (path, root) => {
+    if (isAbsoluteTerminalPath(path)) {
+      const inside = root ? pathInsideRoot(path, root) : null;
+      const found = inside === null ? null : resolve(inside);
+      return found !== null && inside !== null && samePath(found, inside) ? found : null;
+    }
+    if (OUTSIDE_PROJECT.test(path)) return null;
     const relative = path.replace(LEADING_RELATIVE, "");
     const found = resolve(relative);
     const namesake = found !== null && SEPARATOR.test(found) && !SEPARATOR.test(relative);

@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Läser in assistenten",
-    "editor": "Läser in redigeraren",
-    "preview": "Läser in förhandsvisningen",
-    "terminal": "Läser in terminalen"
-  },
   "terminal": {
     "activity": "Ny aktivitet",
     "clipboard": {
       "blocked": "Ett program i terminalen vill kopiera text."
     },
     "closeCurrent": "Stäng den aktuella",
-    "closeLeft": "Stäng alla till vänster",
     "closeOthers": "Stäng övriga",
-    "closeRight": "Stäng alla till höger",
     "closeTab": "Stäng {{title}}",
     "color": "Färg",
     "dropRefused_one": "Filens namn innehåller ett styrtecken, så terminalen skriver inte in det.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "Det gick inte att skicka indata till shell-sessionen",
       "resize": "Terminalen kunde inte ändra storlek",
-      "start": "Det gick inte att starta shell-sessionen"
+      "start": "Det gick inte att starta shell-sessionen",
+      "pasteTooLarge": "Det du klistrar in är för stort. Klistra in högst 4 MiB åt gången.",
+      "inputBusy": "Det går inte att skicka indata till shell-sessionen just nu. Vänta, eller starta om terminalen.",
+      "closed": "Den här terminalen har stängts."
     },
     "find": {
       "count": "{{current}} av {{total}}",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "{{modifier}}-klicka för att öppna",
       "openUrl": "{{modifier}}-klicka för att öppna i webbläsaren",
-      "openUrlFailed": "Det gick inte att öppna länken."
+      "openUrlFailed": "Det gick inte att öppna länken.",
+      "clickToOpen": "Klicka för att öppna",
+      "clickToOpenInBrowser": "Klicka för att öppna i webbläsaren"
     },
     "newTerminal": "Ny terminal",
     "openInTerminal": "Öppna i terminalen",
@@ -243,15 +240,44 @@
       "many_other": "Program körs fortfarande i {{count}} terminaler.",
       "named": "{{process}} körs fortfarande i {{title}}.",
       "quit": "Avsluta",
-      "reload": "Läs in igen",
       "restart": "Starta om",
-      "switchProject": "Byt projekt",
       "titleMany": "Vill du stoppa programmen som körs?",
       "titleOne": "Vill du stoppa programmet som körs?",
       "unnamed": "Ett program körs fortfarande i {{title}}."
     },
     "tabs": "Terminaler",
-    "titleInput": "Terminalens titel"
+    "titleInput": "Terminalens titel",
+    "closeAbove": "Stäng alla ovanför",
+    "closeActive": "Stäng terminalen",
+    "closeBelow": "Stäng alla nedanför",
+    "earlyExit": "Terminalens shell-session avslutades direkt efter att den startade.",
+    "excerpt_one": "{{title}}, {{count}} rad",
+    "excerpt_other": "{{title}}, {{count}} rader",
+    "exited": "{{title}} avslutades",
+    "exitedWithCode": "{{title}} avslutades med kod {{code}}",
+    "stoppedBySignal": "{{title}} stoppades av {{signal}}",
+    "group": {
+      "sideBySide": "Sida vid sida",
+      "sideBySideLabel_one": "Sida vid sida, {{count}} terminal",
+      "sideBySideLabel_other": "Sida vid sida, {{count}} terminaler",
+      "stacked": "Under varandra",
+      "stackedLabel_one": "Under varandra, {{count}} terminal",
+      "stackedLabel_other": "Under varandra, {{count}} terminaler"
+    },
+    "menu": {
+      "addToChat": "Lägg till i chatten"
+    },
+    "relaid": {
+      "sideBySide": "Terminalerna ligger nu sida vid sida",
+      "stacked": "Terminalerna ligger nu under varandra"
+    },
+    "splitLimit": "En delning rymmer högst {{limit}} terminaler",
+    "splitSideBySide": "Dela sida vid sida",
+    "splitStacked": "Dela under varandra",
+    "switcher": "Byt terminal",
+    "restart": "Starta om",
+    "running_one": "{{count}} terminalprogram körs",
+    "running_other": "{{count}} terminalprogram körs"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

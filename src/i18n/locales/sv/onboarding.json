@@ -184,29 +184,17 @@
       "title": "AI-assistent",
       "content": "Arbeta med en assistent som känner till projektet, utan att något skickas under rundturen."
     },
-    "runtime": {
-      "title": "Två sorters agent",
-      "content": "Oleafly-agenten körs på den modelleverantör du konfigurerar. CLI-agenten styr en kodagent som redan är installerad på den här datorn."
-    },
     "connectProvider": {
       "title": "Anslut en leverantör",
       "content": "Börja här om ingen leverantör är konfigurerad. Rundturen frågar aldrig efter och ändrar aldrig dina uppgifter för inloggning."
     },
     "providerModel": {
-      "title": "Leverantör och modell",
-      "content": "Byt modell för den här konversationen. Ändringen gäller bara den här sessionen. Din standardmodell ställs in i Inställningar. Logotyperna visar vilken leverantör varje modell kommer från."
-    },
-    "prompts": {
-      "title": "Snabbprompter",
-      "content": "Välj en färdig prompt för att lägga in den i chattfältet."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Välj hur assistenten ska arbeta. En aktiv persona ersätter dina standardinstruktioner tills du stänger av den."
+      "title": "Modell och agent",
+      "content": "Välj en Oleafly-modell eller en CLI-agent här. Planläge, webbsökning och personas finns också i den här menyn, och dess verktygstips visar hur mycket av kontexten konversationen använder."
     },
     "input": {
       "title": "Chattfält",
-      "content": "Beskriv vad du behöver. Assistenten kan använda projektets sammanhang, men rundturen skickar aldrig någon förfrågan."
+      "content": "Beskriv vad du behöver. Skriv / för prompter och kommandon, $ för färdigheter eller @ för att nämna en fil. Rundturen skickar aldrig någon förfrågan."
     },
     "attachments": {
       "title": "Bilagor",
@@ -216,13 +204,9 @@
       "title": "Konversationshistorik",
       "content": "Öppna senaste chattar och hela historiken igen, samtidigt som varje konversation hålls kopplad till sitt projekttillstånd."
     },
-    "usage": {
-      "title": "Användning",
-      "content": "Konfigurerade konversationer visar körningar, tokens och uppskattad kostnad här när uppgifterna finns."
-    },
     "restore": {
       "title": "Granska agentens ändringar",
-      "content": "När en tur ändrar filer kan du öppna ”Granska” för att se varje ändring. ”Ångra” sätter tillbaka en fil och ”Gör om” tar tillbaka ändringen."
+      "content": "När en tur ändrar filer kan du öppna en av dem för att se varje ändring. ”Återställ” tar bort ändringarna ur en fil och ”Tillämpa igen” lägger tillbaka dem."
     }
   },
   "diagram": {

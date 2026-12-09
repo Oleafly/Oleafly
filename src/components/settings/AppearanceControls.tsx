@@ -191,7 +191,7 @@ export function AppearancePreviewFrame({
         ref={boxRef}
         data-testid={boxTestId}
         className={cn(
-          "max-h-72 overflow-y-auto rounded-lg border @min-[52rem]:max-h-[calc(var(--settings-height)-5.5625rem)]",
+          "max-h-72 overflow-y-auto rounded-lg border @min-[52rem]:max-h-[calc(var(--settings-height)-9.875rem)]",
           boxClassName,
         )}
       >

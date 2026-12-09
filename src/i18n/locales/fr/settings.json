@@ -362,7 +362,20 @@
       "title": "Modèles",
       "unreachable": "Impossible de joindre le fournisseur.",
       "unreadableList": "Le fournisseur a renvoyé des modèles qu'Oleafly n'a pas su lire.",
-      "updated": "Mis à jour {{time}}"
+      "updated": "Mis à jour {{time}}",
+      "favorites": {
+        "title": "Favoris inutilisables sur cet ordinateur",
+        "description": "Leur fournisseur ou leur agent n'est pas configuré ici, le sélecteur de modèle les masque donc. Si vous synchronisez les paramètres, en retirer un le retire aussi de vos autres ordinateurs.",
+        "removeAriaLabel": "Retirer {{model}} des favoris",
+        "addAriaLabel": "Ajouter {{model}} aux favoris",
+        "removeOrphanAriaLabel": "Retirer des favoris le modèle {{model}} ({{provider}})"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} activés sur {{total}}, {{count}} favori",
+      "enabledAndFavoriteCount_many": "{{enabled}} activés sur {{total}}, {{count}} favoris",
+      "enabledAndFavoriteCount_other": "{{enabled}} activés sur {{total}}, {{count}} favoris",
+      "filterLabel": "Filtrer les modèles",
+      "noMatch": "Aucun modèle ne correspond à ce filtre.",
+      "showInPickers": "Afficher {{model}} dans les sélecteurs de modèle"
     },
     "personas": {
       "addStarter": "Ajouter le persona",
@@ -2681,6 +2694,22 @@
       "notesForward": {
         "description": "Avancer à nouveau après un retour en arrière.",
         "label": "Notes : avancer"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Ouvrir un autre terminal à côté de celui dans lequel vous écrivez.",
+        "label": "Diviser le terminal côte à côte"
+      },
+      "splitTerminalStacked": {
+        "description": "Ouvrir un autre terminal sous celui dans lequel vous écrivez.",
+        "label": "Diviser le terminal en dessous"
+      },
+      "toggleDiffPanel": {
+        "label": "Afficher ou masquer la comparaison",
+        "description": "Afficher les modifications de la discussion en cours dans l'onglet Comparaison, ou fermer l'onglet s'il est affiché."
+      },
+      "assistantModelPicker": {
+        "label": "Ouvrir le sélecteur de modèle",
+        "description": "Ouvrir le sélecteur de modèle quand la zone de message de l'assistant a le focus."
       }
     },
     "application": {
@@ -2691,7 +2720,8 @@
       "recording": "Enregistrement",
       "resetAriaLabel": "Réinitialiser {{action}}",
       "recorded": "{{action}} : nouveau raccourci {{shortcut}}",
-      "resetDone": "{{action}} : retour au raccourci {{shortcut}}"
+      "resetDone": "{{action}} : retour au raccourci {{shortcut}}",
+      "unbound": "Non défini"
     },
     "builtIn": {
       "labels": {
@@ -2857,6 +2887,15 @@
         "descriptionMac": "Oleafly s'ouvre en arrière-plan quand vous vous connectez. Si vous fermez sa fenêtre, il reste dans la barre des menus, et le raccourci fonctionne toujours. Quittez-le depuis l'icône de la barre des menus.",
         "description": "Oleafly s'ouvre en arrière-plan quand vous vous connectez. Si vous fermez sa fenêtre, il reste dans la zone de notification, et le raccourci fonctionne toujours. Quittez-le depuis l'icône de la zone de notification."
       }
+    },
+    "terminalKeys": {
+      "clear": "Effacer le terminal",
+      "menu": "Ouvrir le menu du terminal",
+      "copy": "Copier depuis le terminal",
+      "paste": "Coller dans le terminal",
+      "undo": "Annuler dans le terminal",
+      "move": "Déplacer le curseur dans le terminal",
+      "delete": "Supprimer du texte dans le terminal"
     }
   },
   "systemIntegration": {
@@ -3003,6 +3042,12 @@
       "today": "Aujourd'hui",
       "yesterday": "Hier"
     },
+    "count_one": "{{count}} entrée",
+    "count_many": "{{count}} entrées",
+    "count_other": "{{count}} entrées",
+    "filteredCount_one": "{{shown}} sur {{count}} entrée",
+    "filteredCount_many": "{{shown}} sur {{count}} entrées",
+    "filteredCount_other": "{{shown}} sur {{count}} entrées",
     "newestFirst": "Les plus récentes d'abord",
     "privateDetails": "Privé, omis à l'exportation",
     "copyEntry": "Copier l'entrée",
@@ -3023,10 +3068,10 @@
     },
     "clear": {
       "title": "Effacer tous les journaux ?",
-      "confirm": "Effacer les journaux",
-      "description_many": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
       "description_one": "Cela supprime {{count}} entrée et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
-      "description_other": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés."
+      "description_many": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
+      "description_other": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
+      "confirm": "Effacer les journaux"
     },
     "toast": {
       "exported": "Journaux enregistrés : {{name}}",
@@ -3036,13 +3081,7 @@
     },
     "dialog": {
       "filterName": "Archive Zip"
-    },
-    "count_many": "{{count}} entrées",
-    "count_one": "{{count}} entrée",
-    "count_other": "{{count}} entrées",
-    "filteredCount_many": "{{shown}} sur {{count}} entrées",
-    "filteredCount_one": "{{shown}} sur {{count}} entrée",
-    "filteredCount_other": "{{shown}} sur {{count}} entrées"
+    }
   },
   "snippets": {
     "switches": {

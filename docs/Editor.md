@@ -46,8 +46,21 @@ are exercised by `src/lib/editor-support-contract.test.ts`.
 - File and diff tabs share one strip in open order. Each tab has a context
   menu (Close, Close others, Close all to the left or right, Close all) and
   closes on a middle click. Tabs opened by the assistant, through its writes,
-  reveals or approval cards, are tracked in the files store and marked, so
+  reveals or approval requests, are tracked in the files store and marked, so
   they can be closed together. Opening such a file yourself clears the mark.
+- Tabs can also sit in groups, side by side or stacked. Drop a tab on the left,
+  right, top or bottom of an editor to split that group there. Drop it in the
+  middle of another group's editor, or on that group's strip, to move it in.
+  Drag it along its own strip to reorder. A tab's menu offers Split right and
+  Split down when its group has another tab, and greys one out with its reason
+  when the group has no room for it. A file lives in one group at a
+  time, so opening it again brings up the group that holds it. The focused
+  group is the one you last clicked, typed in or dropped into. Its file is the
+  active file for compiling, the outline, the assistant and everything else,
+  and new files open there. The other groups keep showing their own file, and
+  clicking one focuses it. Closing a group's last tab closes the group. Groups
+  are saved per project and come back when you reopen it, minus any file
+  that's gone.
 - LaTeX structural helpers: Enter continues `\item` lists. A description item
   comes out as `\item[] ` with the caret in the label. An empty item deletes
   its marker. When the inner list closes right below it, the item moves out to

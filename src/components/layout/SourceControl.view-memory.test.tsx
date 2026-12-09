@@ -249,7 +249,7 @@ describe("SourceControl view memory", () => {
     await enter(user, screen.getByTestId("commit-title"), "Tighten the abstract");
     await enter(user, screen.getByTestId("commit-description"), "Cut two paragraphs");
     await user.click(await screen.findByRole("button", { name: "main" }));
-    await user.click(screen.getByRole("menuitem", { name: "Create branch…" }));
+    await user.click(screen.getByRole("menuitem", { name: "Create branch" }));
     await enter(user, screen.getByRole("textbox", { name: "Branch name" }), "analysis/abstract");
     first.unmount();
 

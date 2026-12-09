@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Du redigerar den här anteckningen som Markdown.",
     "openInNotes": "Öppna i Anteckningar",
     "moveIntoProject": "Flytta till projektet",
-    "copyToMyNotes": "Kopiera till mina anteckningar"
+    "copyToMyNotes": "Kopiera till mina anteckningar",
+    "splitRight": "Dela åt höger",
+    "splitDown": "Dela nedåt",
+    "resizeGroups": "Ändra storlek på redigerargrupper"
   },
   "projectInfo": {
     "trigger": "Projektinfo",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} finns i det kostnadsfria typsnittspaketet {{pack}}, men typsnittspaket gäller inte här eftersom det här projektet bara använder projekttypsnitt. Lägg till typsnittets fil i projektets typsnittsmapp.",
     "fontPackAction": "Ladda ned och kompilera",
     "fontPackDownloading": "Laddar ned…",
-    "fontPackFailed": "Typsnittspaketet kunde inte laddas ned. Kontrollera anslutningen och försök igen."
+    "fontPackFailed": "Typsnittspaketet kunde inte laddas ned. Kontrollera anslutningen och försök igen.",
+    "compiledIn": "Kompilerades på {{seconds}} s utan varningar eller fel.",
+    "compiledClean": "Kompilerades utan varningar eller fel."
   },
   "diff": {
     "reloadFailed": "Jämförelsen kunde inte läsas in på nytt. Stäng fliken och öppna den igen.",
@@ -475,13 +480,18 @@
     "workingHeading": "Arbetskopia ↔ Index",
     "previousChange": "Föregående ändring",
     "nextChange": "Nästa ändring",
+    "previous": "Föregående",
     "splitView": "Delad vy",
     "unifiedView": "Sammanslagen vy",
     "loading": "Läser in jämförelsen…",
     "previewTooLarge": "Filen är för stor för att förhandsvisa en jämförelse.",
     "diskHeading": "På disken ↔ Dina ändringar",
     "sharedReadOnly": "I ett delat projekt är jämförelsen skrivskyddad. Redigera filen i redigeraren.",
-    "viewerReadOnly": "Du kan visa det här delade projektet men inte redigera det."
+    "viewerReadOnly": "Du kan visa det här delade projektet men inte redigera det.",
+    "unchangedLines": "{{lines}} oförändrade rader",
+    "showUnchanged": "Visa oförändrade rader",
+    "hideUnchanged": "Dölj oförändrade rader",
+    "layout": "Layout för jämförelsen"
   },
   "hotkeys": {
     "title": "Kortkommandon",
@@ -502,7 +512,8 @@
       "view": "Visa",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beskriv ändringen…  (Shift+Enter för ny rad)",
+    "promptPlaceholderShort": "Beskriv ändringen…",
     "close": "Stäng",
     "thinking": "Tänker…",
     "stop": "Stoppa",
@@ -532,6 +544,9 @@
     "reject": "Avvisa",
     "retry": "Försök igen",
     "openInAgent": "Fortsätt i AI-assistenten med projektets alla verktyg",
+    "openInChat": "Öppna i chatt",
+    "resultLabel": "Föreslagen ändring",
+    "noChange": "Ingen ändring. AI:n returnerade samma text.",
     "generateFailed": "Det gick inte att generera ändringen. {{message}}",
     "dismiss": "Stäng",
     "withdrawn": "Någon annan har redigerat texten, så förslaget kan inte längre användas.",

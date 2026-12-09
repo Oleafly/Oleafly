@@ -5,7 +5,8 @@ import {
   readThemeCustomization,
   writeThemeCustomization,
 } from "@/lib/theme-customization";
-import { getConfig, setConfig, type AppConfig } from "@/lib/tauri";
+import { favoriteChanges } from "@/lib/ai-model-state";
+import { getConfig, setAiModelFavorites, setConfig, type AppConfig } from "@/lib/tauri";
 import { importSnippetSettingsFiles, snippetSettingsFiles, snippetsReady, useSnippetStore } from "@/features/snippets/store";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
@@ -100,6 +101,7 @@ function pickConfig(config: AppConfig): ConfigPreferences {
     ai_reasoning_summaries: config.ai_reasoning_summaries === true,
     ai_personas: config.ai_personas ?? [],
     ai_saved_instructions: config.ai_saved_instructions ?? [],
+    ai_model_favorites: config.ai_model_favorites ?? [],
     checkpoints_enabled: config.checkpoints_enabled !== false,
     checkpoint_notifications: config.checkpoint_notifications !== false,
     research_keep_awake: config.research_keep_awake !== false,
@@ -255,7 +257,8 @@ export function readSettingsFile(text: string, snapshot: SettingsSnapshot): Sett
     setting.write(value, plan);
     const current = setting.read(snapshot);
     const normalized = current === undefined ? null : setting.parse(current);
-    if (!normalized?.ok || !sameSetting(normalized.value, value)) changed.push(setting.path);
+    const same = setting.same ?? sameSetting;
+    if (!normalized?.ok || !same(normalized.value, value)) changed.push(setting.path);
   }
   return { ok: true, plan, changed, ignored };
 }
@@ -283,26 +286,40 @@ function applyCompile(changes: Partial<CompilePreferences>): void {
   }
 }
 
+function announceConfig(saved: AppConfig | null): void {
+  if (!saved) return;
+  window.dispatchEvent(new CustomEvent(AI_CONFIG_CHANGED_EVENT, { detail: saved }));
+  for (const listener of configListeners) listener();
+}
+
 async function applyConfig(changes: Partial<ConfigPreferences>): Promise<void> {
-  const keys = Object.keys(changes) as (keyof ConfigPreferences)[];
-  if (keys.length === 0) return;
+  const { ai_model_favorites: favorites, ...rest } = changes;
+  const keys = Object.keys(rest) as (keyof typeof rest)[];
+  if (keys.length === 0 && favorites === undefined) return;
   const current = await getConfig();
   const next: AppConfig = { ...current };
   let changed = false;
   for (const key of keys) {
-    if (sameSetting(current[key], changes[key])) continue;
-    Object.assign(next, { [key]: changes[key] });
+    if (sameSetting(current[key], rest[key])) continue;
+    Object.assign(next, { [key]: rest[key] });
     changed = true;
   }
-  if (changes.ai_personas && !current.ai_starter_personas_seeded) {
+  if (rest.ai_personas && !current.ai_starter_personas_seeded) {
     next.ai_starter_personas_seeded = true;
     changed = true;
   }
-  if (changes.ai_pdf_capture !== undefined) writeStorage(PDF_CAPTURE_KEY, changes.ai_pdf_capture ? "1" : "0");
-  if (!changed) return;
-  await setConfig(next);
-  window.dispatchEvent(new CustomEvent(AI_CONFIG_CHANGED_EVENT, { detail: next }));
-  for (const listener of configListeners) listener();
+  if (rest.ai_pdf_capture !== undefined) writeStorage(PDF_CAPTURE_KEY, rest.ai_pdf_capture ? "1" : "0");
+  const swap = favorites === undefined ? [] : favoriteChanges(current.ai_model_favorites ?? [], favorites);
+  let saved: AppConfig | null = null;
+  try {
+    if (changed) {
+      await setConfig(next);
+      saved = next;
+    }
+    if (swap.length > 0) saved = await setAiModelFavorites(swap);
+  } finally {
+    announceConfig(saved);
+  }
 }
 
 export interface ThemeControl {

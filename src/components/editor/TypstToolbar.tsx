@@ -32,12 +32,10 @@ import {
 } from "lucide-react";
 import {
   CodeIntelDropdown,
-  Divider,
   HeadingDropdown,
   IconBtn,
   WysiwygModeSwitch,
   btnControl,
-  dividerControl,
 } from "@/components/editor/EditorToolbar";
 import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { ProjectCitationPicker } from "@/components/editor/ProjectCitationPicker";
@@ -48,9 +46,11 @@ import {
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarDivider,
   ToolbarDropdown,
   ToolbarMenuItem,
   ToolbarOverflow,
+  dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
 import { editorFind, editorRedo, editorUndo } from "@/components/editor/cm/controller";
@@ -226,7 +226,7 @@ export function TypstToolbar({
             secondLabel={t(($) => $.editor.toolbar.visual)}
             data-tour="wysiwyg-toggle"
           />
-          <Divider />
+          <ToolbarDivider />
         </>
       ) : null}
       <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
@@ -236,7 +236,7 @@ export function TypstToolbar({
         <Redo2 className="size-4" />
       </IconBtn>
 
-      <Divider />
+      <ToolbarDivider />
 
       {visionReady && (
         <input
@@ -277,7 +277,7 @@ export function TypstToolbar({
         </IconBtn>
         {pdfSyncSupported && (
           <>
-            <Divider />
+            <ToolbarDivider />
             <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdfTypst)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>

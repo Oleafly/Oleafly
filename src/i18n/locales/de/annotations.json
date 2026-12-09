@@ -45,12 +45,14 @@
   "status": {
     "addressed": "Bearbeitet",
     "resolved": "Erledigt",
-    "needsPlacing": "Muss platziert werden"
+    "needsPlacing": "Muss platziert werden",
+    "draft": "Entwurf",
+    "sent": "Gesendet"
   },
   "panel": {
     "title": "Anmerkungen",
     "close": "Anmerkungen schließen",
-    "empty": "Markieren Sie Text im PDF und wählen Sie „Kommentieren“, „Löschen“, „Ersetzen“ oder „Einfügen“. Oder schalten Sie „Bereich anmerken“ ein und ziehen Sie einen Rahmen um eine Formel oder Abbildung.",
+    "empty": "Markieren Sie Text im PDF und wählen Sie „Kommentieren“, „Löschen“, „Ersetzen“ oder „Einfügen“. Oder schalten Sie „Bereich anmerken“ ein und ziehen Sie einen Rahmen um eine Formel oder Abbildung. „Mit KI prüfen“ liest Ihre Quelldateien und fügt für jedes gefundene Problem eine Anmerkung hinzu.",
     "failed": "Anmerkungen konnten nicht gespeichert werden. {{error}}",
     "readOnly": "Mit einer neueren Oleafly-Version gespeichert. Zum Bearbeiten aktualisieren.",
     "setAside": "Die Anmerkungsdatei war nicht lesbar, daher wurde eine neue angelegt.",
@@ -74,15 +76,24 @@
     "clearConfirm": "Alle Anmerkungen in diesem Projekt löschen? Das lässt sich nicht rückgängig machen.",
     "send": "An Assistenten senden ({{n}})",
     "aiReview": "Mit KI prüfen",
+    "aiReviewHint": "Der Assistent liest Ihre Quelldateien und fügt für jedes gefundene Problem eine Anmerkung hinzu.",
+    "aiReviewing": "Prüfung mit {{model}}…",
+    "aiReviewingPlain": "Ihre Quelldateien werden geprüft…",
     "aiNone": "Die KI-Prüfung hat nichts gefunden.",
     "aiAdded_one": "{{count}} Hinweis hinzugefügt.",
     "aiAdded_other": "{{count}} Hinweise hinzugefügt.",
     "aiDropped_one": "{{count}} Hinweis passte nicht zur Quelle und wurde weggelassen.",
     "aiDropped_other": "{{count}} Hinweise passten nicht zur Quelle und wurden weggelassen.",
-    "aiFailed": "Die KI-Prüfung konnte nicht ausgeführt werden.",
+    "aiTimedOut": "Das Modell hat zu lange für die Antwort gebraucht, daher wurde die Prüfung beendet. Versuchen Sie es erneut oder wählen Sie unter Einstellungen, KI-Assistent ein schnelleres Modell.",
+    "aiStopped": "Die KI-Prüfung wurde nicht abgeschlossen. {{reason}}",
+    "aiRetry": "Versuchen Sie es erneut oder wählen Sie unter Einstellungen, KI-Assistent ein anderes Modell.",
     "export": "PDF mit Anmerkungen exportieren",
     "exported": "PDF mit Anmerkungen exportiert.",
-    "exportFailed": "Das PDF konnte nicht exportiert werden."
+    "exportFailed": "Das PDF konnte nicht exportiert werden.",
+    "loading": "Anmerkungen werden geladen",
+    "resolveButton": "Erledigen",
+    "reopenButton": "Wieder öffnen",
+    "exportButton": "Exportieren"
   },
   "export": {
     "delete": "„{{quote}}“ löschen. {{comment}}",
@@ -92,15 +103,14 @@
   "review": {
     "title": "Änderungen",
     "titleCount": "Änderungen ({{n}})",
-    "toolbar": "Änderungen ({{n}})",
-    "hidePanel": "Änderungen ausblenden",
     "end": "Prüfung beenden",
     "phase": {
       "loading": "Änderungen werden geladen…",
       "compiling": "Aktuelle Version wird kompiliert…",
       "building": "Version vor den Änderungen wird kompiliert…",
       "buildingAfter": "Version mit den Änderungen der Aufgabe wird kompiliert…",
-      "mapping": "Änderungen werden im PDF gesucht…"
+      "mapping": "Änderungen werden im PDF gesucht…",
+      "updating": "PDF wird aktualisiert…"
     },
     "failure": {
       "error": "Die Prüfung konnte nicht geöffnet werden.",
@@ -115,7 +125,6 @@
     "sourceOnly": "Dieser Dokumenttyp lässt sich nicht dem PDF zuordnen, daher werden die Änderungen nach Datei aufgelistet.",
     "empty": "Nichts zu prüfen.",
     "groups": {
-      "page": "Im PDF",
       "source": "Nicht im PDF",
       "elsewhere": "Auch an anderer Stelle geändert"
     },
@@ -128,31 +137,35 @@
       "deleted": "Gelöschte Datei"
     },
     "state": {
-      "undone": "Rückgängig gemacht",
-      "edited": "Nach diesem Beitrag bearbeitet"
+      "edited": "Nach diesem Beitrag bearbeitet",
+      "partlyReverted": "Teilweise zurückgesetzt"
     },
     "decision": {
-      "keep": "Behalten",
-      "kept": "Behalten",
-      "undo": "Rückgängig",
-      "undone": "Rückgängig gemacht",
-      "comment": "Kommentar"
+      "accept": "Annehmen",
+      "accepted": "Angenommen",
+      "revert": "Zurücksetzen",
+      "reverted": "Zurückgesetzt",
+      "comment": "Kommentar",
+      "original": "Original",
+      "reapply": "Erneut anwenden"
     },
     "action": {
-      "keep": "Änderung {{number}} behalten",
-      "undo": "Änderung {{number}} rückgängig machen",
-      "comment": "Änderung {{number}} kommentieren"
+      "accept": "Änderung {{number}} annehmen",
+      "revert": "Änderung {{number}} zurücksetzen",
+      "comment": "Änderung {{number}} kommentieren",
+      "original": "Original von Änderung {{number}} anzeigen",
+      "reapply": "Änderung {{number}} erneut anwenden"
     },
     "keys": {
-      "keep": "Behalten (A)",
-      "undo": "Rückgängig (R)",
+      "accept": "Annehmen (A)",
+      "revert": "Zurücksetzen (R)",
       "comment": "Kommentar (C)",
-      "hint": "J und K wechseln zwischen den Änderungen. A behält, R macht rückgängig, C kommentiert, N springt zur nächsten offenen Änderung, U nimmt Ihre letzte Entscheidung zurück."
+      "hint": "J und K wechseln zwischen den Änderungen, N springt zur nächsten, über die Sie noch nicht entschieden haben. A nimmt an, R setzt zurück, C kommentiert, O zeigt das Original und U nimmt Ihre letzte Entscheidung zurück.",
+      "original": "Original (O)",
+      "reapply": "Erneut anwenden (A)"
     },
     "note": "Anmerkung {{number}}",
-    "decided": "{{decided}} von {{total}} entschieden",
-    "apply": "Übernehmen",
-    "applied": "Die behaltenen Änderungen wurden übernommen.",
+    "applied": "Alle Änderungen, die Sie nicht zurückgesetzt haben, wurden übernommen.",
     "applyFailed": "Die Änderungen konnten nicht übernommen werden.",
     "feedback": "Feedback senden",
     "feedbackChip": "PDF-Prüfung",
@@ -164,15 +177,156 @@
     "next": "Nächste Änderung (J)",
     "position": "{{current}} von {{total}}",
     "barLabel": "Änderung {{number}}",
-    "showBefore": "Vorher anzeigen",
-    "hideBefore": "Vorher ausblenden",
-    "beforeTitle": "Vorher",
-    "beforeLabel": "Änderung {{number}} vorher",
-    "beforeUnavailable": "Die frühere Version dieser Passage ist nicht verfügbar.",
+    "originalTitle": "Original",
+    "originalLabel": "Originaltext von Änderung {{number}}",
+    "originalUnavailable": "Die Originalfassung dieser Passage ist nicht verfügbar.",
+    "revisedTitle": "Überarbeitet",
+    "revisedUnavailable": "Die überarbeitete Passage ist nicht im PDF.",
+    "enlarge": "Original und überarbeiteten Text vergrößern",
+    "compareTitle": "Änderung {{number}}, Original und überarbeitete Fassung",
+    "compareDescription": "Entfernte Wörter sind im Original markiert, neue Wörter im überarbeiteten Text.",
     "commentLabel": "Kommentar zu Änderung {{number}}",
     "commentPlaceholder": "Was soll sich hier ändern?",
     "editedSince": "Die Änderung wurde nach diesem Beitrag bearbeitet, daher hat Oleafly sie unverändert gelassen.",
     "writeFailed": "Die Datei konnte nicht geändert werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
-    "saveFailed": "Die Entscheidung konnte nicht gespeichert werden."
+    "saveFailed": "Die Entscheidung konnte nicht gespeichert werden.",
+    "revertEdited": "Nach diesem Beitrag bearbeitet, daher lässt sich die Änderung hier nicht zurücksetzen.",
+    "apply_one": "{{count}} Änderung übernehmen",
+    "apply_other": "{{count}} Änderungen übernehmen",
+    "applyFiles_one": "{{count}} Datei übernehmen",
+    "applyFiles_other": "{{count}} Dateien übernehmen",
+    "applyWith": "{{changes}} und {{files}} übernehmen",
+    "applyParts": {
+      "changes_one": "{{count}} Änderung",
+      "changes_other": "{{count}} Änderungen",
+      "files_one": "{{count}} weitere Datei",
+      "files_other": "{{count}} weitere Dateien"
+    },
+    "applyHint": "Zurückgesetzte Änderungen werden beim Übernehmen ausgelassen.",
+    "allReverted": "Alle Änderungen aus diesem Beitrag sind zurückgesetzt, daher zeigt die Seite den Text wie vor dem Beitrag.",
+    "allRevertedTask": "Alle Änderungen sind zurückgesetzt, daher gibt es nichts zu übernehmen.",
+    "updateFailed": "Das PDF konnte nicht aktualisiert werden, daher zeigt es noch den früheren Text.",
+    "previousButton": "Zurück",
+    "nextButton": "Weiter",
+    "more": "Weitere Prüfaktionen",
+    "resizePanel": "Größe des Änderungsbereichs ändern",
+    "announce": {
+      "accepted": "Änderung {{number}} angenommen",
+      "reverted": "Änderung {{number}} zurückgesetzt",
+      "acceptedAll_one": "{{count}} Änderung angenommen",
+      "acceptedAll_other": "{{count}} Änderungen angenommen",
+      "revertedAll_one": "{{count}} Änderung zurückgesetzt",
+      "revertedAll_other": "{{count}} Änderungen zurückgesetzt"
+    },
+    "preparing": "Prüfung wird vorbereitet",
+    "thisTurn": "Dieser Durchgang",
+    "round": "Runde {{number}}",
+    "counts": {
+      "open_one": "{{count}} offen",
+      "open_other": "{{count}} offen",
+      "accepted_one": "{{count}} angenommen",
+      "accepted_other": "{{count}} angenommen",
+      "reverted_one": "{{count}} zurückgesetzt",
+      "reverted_other": "{{count}} zurückgesetzt"
+    },
+    "acceptAll": "Alle annehmen",
+    "revertAll": "Alle zurücksetzen",
+    "feedbackTitle": "Feedback",
+    "feedbackParts": {
+      "reverted_one": "{{count}} zurückgesetzte Änderung",
+      "reverted_other": "{{count}} zurückgesetzte Änderungen",
+      "comments_one": "{{count}} Kommentar",
+      "comments_other": "{{count}} Kommentare",
+      "notes_one": "{{count}} offene Anmerkung",
+      "notes_other": "{{count}} offene Anmerkungen",
+      "decisions": "Ihre bisherigen Entscheidungen"
+    },
+    "keysLabel": "Tasten für die Prüfung",
+    "view": {
+      "label": "Prüfansicht",
+      "preview": "Vorschau",
+      "diff": "Vergleich",
+      "both": "Beides",
+      "narrow": "Verbreitern Sie den Bereich, um das PDF und seine Änderungen nebeneinander zu sehen"
+    }
+  },
+  "turn": {
+    "label": "In diesem Beitrag geänderte Dateien",
+    "changed_one": "{{count}} geänderte Datei",
+    "changed_other": "{{count}} geänderte Dateien",
+    "buildFiles": "Ausgabedateien aktualisiert",
+    "revertAll": "Alle zurücksetzen",
+    "reapplyAll": "Alle erneut anwenden",
+    "revert": "Zurücksetzen",
+    "reapply": "Erneut anwenden",
+    "revertFile": "{{path}} zurücksetzen",
+    "reapplyFile": "{{path}} erneut anwenden",
+    "revertChange": "Änderung {{number}} in Zeile {{line}} von {{path}} zurücksetzen",
+    "reapplyChange": "Änderung {{number}} in Zeile {{line}} von {{path}} erneut anwenden",
+    "reverted": "Zurückgesetzt",
+    "partlyReverted": "Teilweise zurückgesetzt",
+    "accepted": "Angenommen",
+    "changeEdited": "Bearbeitet",
+    "changeEditedLabel": "Änderung {{number}} in Zeile {{line}} von {{path}} wurde nach diesem Beitrag bearbeitet",
+    "alsoEdited": "Sie haben diese Datei während des Beitrags ebenfalls bearbeitet",
+    "committed": "In {{commit}} committet",
+    "moreFiles_one": "{{count}} weitere Datei ist nicht aufgeführt.",
+    "moreFiles_other": "{{count}} weitere Dateien sind nicht aufgeführt.",
+    "skipped_one": "{{count}} Datei konnte vor dem Beitrag nicht kopiert werden, daher kann „Zurücksetzen“ sie nicht wiederherstellen.",
+    "skipped_other": "{{count}} Dateien konnten vor dem Beitrag nicht kopiert werden, daher kann „Zurücksetzen“ sie nicht wiederherstellen.",
+    "overlapped": "Ein anderer Agent hat gleichzeitig Dateien geändert. Setzen Sie die Dateien einzeln zurück.",
+    "expired": "Zurücksetzen ist für diesen Beitrag nicht mehr möglich.",
+    "waitForRun": "Sie können zurücksetzen, sobald der Agent fertig ist.",
+    "unavailable": {
+      "tooLarge": "Zurücksetzen ist für diesen Beitrag nicht verfügbar. Das Projekt ist zu groß zum Kopieren.",
+      "tooManyFiles": "Zurücksetzen ist für diesen Beitrag nicht verfügbar. Das Projekt hat zu viele Dateien.",
+      "timeout": "Zurücksetzen ist für diesen Beitrag nicht verfügbar. Das Kopieren des Projekts hat zu lange gedauert.",
+      "error": "Zurücksetzen ist für diesen Beitrag nicht verfügbar. Das Projekt konnte nicht kopiert werden."
+    },
+    "done": {
+      "reverted_one": "{{count}} Datei zurückgesetzt.",
+      "reverted_other": "{{count}} Dateien zurückgesetzt.",
+      "reapplied_one": "{{count}} Datei erneut angewendet.",
+      "reapplied_other": "{{count}} Dateien erneut angewendet.",
+      "revertedChanges_one": "{{count}} Änderung zurückgesetzt.",
+      "revertedChanges_other": "{{count}} Änderungen zurückgesetzt.",
+      "reappliedChanges_one": "{{count}} Änderung erneut angewendet.",
+      "reappliedChanges_other": "{{count}} Änderungen erneut angewendet."
+    },
+    "skippedEdited": "Einige Dateien wurden nach diesem Beitrag bearbeitet, daher hat Oleafly sie unverändert gelassen.",
+    "skippedFailed": "Einige Dateien konnten nicht geschrieben werden.",
+    "revertFailed": "Die Änderungen konnten nicht zurückgesetzt werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
+    "reapplyFailed": "Die Änderungen konnten nicht erneut angewendet werden. Speichern Sie Ihre Arbeit und versuchen Sie es erneut.",
+    "previewFailed": "Diese Änderung konnte nicht geladen werden.",
+    "reviewOnPdf": "Im PDF prüfen"
+  },
+  "diff": {
+    "turnPicker": "Angezeigter Beitrag: {{label}}",
+    "latestTurn": "Neuester Beitrag",
+    "turnNumber": "Beitrag {{number}}",
+    "turnsHeading": "Beiträge",
+    "collapseAll": "Alle Dateien zuklappen",
+    "expandAll": "Alle Dateien aufklappen",
+    "wrapOn": "Lange Zeilen umbrechen",
+    "wrapOff": "Lange Zeilen nicht mehr umbrechen",
+    "hideWhitespace": "Leerzeichenänderungen ausblenden",
+    "showWhitespace": "Leerzeichenänderungen anzeigen",
+    "showTree": "Dateibaum anzeigen",
+    "hideTree": "Dateibaum ausblenden",
+    "maximize": "Maximieren",
+    "restore": "Größe wiederherstellen",
+    "expandFile": "{{path}} aufklappen",
+    "collapseFile": "{{path}} zuklappen",
+    "openFile": "{{path}} öffnen",
+    "treeTitle": "Dateien",
+    "treeLabel": "Geänderte Dateien: {{turn}}",
+    "resizeTree": "Größe der Dateiliste ändern",
+    "noTurns": "In diesem Chat gibt es noch keine Dateiänderungen.",
+    "expired": "Die gespeicherte Kopie dieses Beitrags ist nicht mehr vorhanden, daher kann der Vergleich nicht angezeigt werden.",
+    "whitespaceOnly": "In dieser Datei haben sich nur Leerzeichen geändert."
+  },
+  "pdfClick": {
+    "starting": "Die Stelle wird in der Quelle gesucht. Die Typst-Synchronisierung startet…",
+    "notFound": "Die Stelle wurde in der Quelle noch nicht gefunden. Klicken Sie gleich noch einmal darauf."
   }
 }

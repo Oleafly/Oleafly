@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Asistan yükleniyor",
-    "editor": "Düzenleyici yükleniyor",
-    "preview": "Önizleme yükleniyor",
-    "terminal": "Terminal yükleniyor"
-  },
   "terminal": {
     "activity": "Yeni etkinlik",
     "clipboard": {
       "blocked": "Terminaldeki bir program metin kopyalamak istiyor."
     },
     "closeCurrent": "Geçerli olanı kapat",
-    "closeLeft": "Soldakilerin tümünü kapat",
     "closeOthers": "Diğerlerini kapat",
-    "closeRight": "Sağdakilerin tümünü kapat",
     "closeTab": "{{title}} sekmesini kapat",
     "color": "Renk",
     "dropRefused_one": "Bu dosyanın adında bir denetim karakteri var, bu yüzden terminal onu yazmaz.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "Proje shell'i girdiyi kabul edemedi",
       "resize": "Terminal yeniden boyutlandırılamadı",
-      "start": "Proje shell'i başlatılamadı"
+      "start": "Proje shell'i başlatılamadı",
+      "pasteTooLarge": "Bu yapıştırma çok büyük. Tek seferde en fazla 4 MiB yapıştırın.",
+      "inputBusy": "Proje shell'i girdi almıyor. Bekleyin veya terminali yeniden başlatın.",
+      "closed": "Bu terminal kapandı."
     },
     "find": {
       "count": "{{total}} sonuçtan {{current}}.",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "Açmak için {{modifier}}+tıklayın",
       "openUrl": "Tarayıcınızda açmak için {{modifier}}+tıklayın",
-      "openUrlFailed": "Bağlantı açılamadı."
+      "openUrlFailed": "Bağlantı açılamadı.",
+      "clickToOpen": "Açmak için tıklayın",
+      "clickToOpenInBrowser": "Tarayıcınızda açmak için tıklayın"
     },
     "newTerminal": "Yeni terminal",
     "openInTerminal": "Terminalde aç",
@@ -243,15 +240,44 @@
       "many_other": "{{count}} terminalde hâlâ program çalışıyor.",
       "named": "{{process}}, {{title}} içinde hâlâ çalışıyor.",
       "quit": "Çık",
-      "reload": "Yeniden yükle",
       "restart": "Yeniden başlat",
-      "switchProject": "Projeyi değiştir",
       "titleMany": "Çalışan programlar durdurulsun mu?",
       "titleOne": "Çalışan program durdurulsun mu?",
       "unnamed": "{{title}} içinde hâlâ bir program çalışıyor."
     },
     "tabs": "Terminaller",
-    "titleInput": "Terminal başlığı"
+    "titleInput": "Terminal başlığı",
+    "closeAbove": "Yukarıdakilerin tümünü kapat",
+    "closeActive": "Terminali kapat",
+    "closeBelow": "Aşağıdakilerin tümünü kapat",
+    "earlyExit": "Proje shell'i başlar başlamaz durdu.",
+    "excerpt_one": "{{title}}, {{count}} satır",
+    "excerpt_other": "{{title}}, {{count}} satır",
+    "exited": "{{title}} sonlandı",
+    "exitedWithCode": "{{title}}, {{code}} çıkış koduyla sonlandı",
+    "stoppedBySignal": "{{title}}, {{signal}} sinyaliyle durduruldu",
+    "group": {
+      "sideBySide": "Yan yana",
+      "sideBySideLabel_one": "Yan yana, {{count}} terminal",
+      "sideBySideLabel_other": "Yan yana, {{count}} terminal",
+      "stacked": "Alt alta",
+      "stackedLabel_one": "Alt alta, {{count}} terminal",
+      "stackedLabel_other": "Alt alta, {{count}} terminal"
+    },
+    "menu": {
+      "addToChat": "Sohbete ekle"
+    },
+    "relaid": {
+      "sideBySide": "Terminaller artık yan yana",
+      "stacked": "Terminaller artık alt alta"
+    },
+    "splitLimit": "Bir bölmede en fazla {{limit}} terminal olabilir",
+    "splitSideBySide": "Yan yana böl",
+    "splitStacked": "Alt alta böl",
+    "switcher": "Terminal değiştir",
+    "restart": "Yeniden başlat",
+    "running_one": "{{count}} terminal programı çalışıyor",
+    "running_other": "{{count}} terminal programı çalışıyor"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

@@ -157,4 +157,33 @@ test.describe("project pane layout", () => {
     near(after[1] ?? 0, sizes[1] ?? 0);
     expect(errors).toEqual([]);
   });
+
+  for (const arrangement of ["nested", "flat"] as const) {
+    test(`detaching the PDF gives the editor its space and docking it back restores every size, cycle after cycle (${arrangement})`, async ({ page }) => {
+      const errors = await open(page);
+      await run(page, "h.settings.setState({ assistantOpen: false });");
+      if (arrangement === "flat") {
+        await run(
+          page,
+          `h.panes.getState().setLayout({ id: "vertical", direction: "column", sizes: [72, 28], children: [{ id: "horizontal", direction: "row", sizes: [20, 45, 35], children: [{ pane: "sidebar" }, { pane: "editor" }, { pane: "pdf" }] }, { pane: "terminal" }] });`,
+        );
+      }
+      await expect(page.locator("#pdf")).toBeVisible();
+      const separator = arrangement === "flat" ? "sep-sidebar-editor" : "h-tree";
+      await dragSeparator(page, separator, 60, 0);
+      const before = await widths(page, ["sidebar", "editor", "pdf"]);
+      for (let cycle = 0; cycle < 4; cycle += 1) {
+        await run(page, "h.settings.setState({ viewMode: 'editor' });");
+        await expect(page.locator("#pdf")).toHaveCount(0);
+        const [sidebar, editor] = await widths(page, ["sidebar", "editor"]);
+        near(sidebar ?? 0, before[0] ?? 0);
+        near(editor ?? 0, (before[1] ?? 0) + (before[2] ?? 0) + 1);
+        await dragSeparator(page, separator, cycle % 2 === 0 ? 140 : -90, 0);
+        await run(page, "h.settings.setState({ viewMode: 'split' });");
+        await expect(page.locator("#pdf")).toBeVisible();
+        await expect.poll(() => widths(page, ["sidebar", "editor", "pdf"])).toEqual(before);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
 });

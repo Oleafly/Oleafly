@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   acpSnapshot: vi.fn(),
   acpEvents: vi.fn(),
   acpSessions: vi.fn(),
+  acpSessionPage: vi.fn(),
   acpSteer: vi.fn(),
   acpPrompt: vi.fn(),
 }));
@@ -25,7 +26,7 @@ vi.mock("@/components/ai/acp/acp-attachments", () => ({
 }));
 
 import { draftAttachmentRefs, useComposerDrafts } from "./composer-drafts";
-import { acpComposerId, acpSlot, acpSlotProject, useAcpSessionsStore } from "./acp-sessions";
+import { acpComposerId, acpSlot, acpSlotProject, acpSlotSurface, useAcpSessionsStore } from "./acp-sessions";
 
 const SLOT = acpSlot("paper", "note-note-1");
 
@@ -86,15 +87,50 @@ describe("ACP slots", () => {
     expect(acpSlotProject("paper")).toBe("paper");
   });
 
-  it("starts a note session in the project folder without replacing the workspace's session", async () => {
+  it("starts a note session in the project folder, owned by the note, without replacing the workspace's session", async () => {
     useAcpSessionsStore.setState({ sessions: { work: session("work") }, activeByProject: { paper: "work" } });
     mocks.acpStart.mockResolvedValue({ session: session("note-session"), permissions: [] });
     await useAcpSessionsStore.getState().start(SLOT, "agent");
-    expect(mocks.acpStart).toHaveBeenCalledWith("paper", "agent");
+    expect(mocks.acpStart).toHaveBeenCalledExactlyOnceWith("paper", "agent", SLOT, SLOT);
     expect(mocks.acpDisconnect).not.toHaveBeenCalled();
     expect(mocks.acpEvents).toHaveBeenCalledWith("paper", "note-session", 0);
     expect(useAcpSessionsStore.getState().activeByProject).toEqual({ paper: "work", [SLOT]: "note-session" });
     expect(useAcpSessionsStore.getState().starting[SLOT]).toBe(false);
+  });
+
+  it("starts the project's own session with no surface", async () => {
+    mocks.acpStart.mockResolvedValue({ session: session("work"), permissions: [] });
+    await useAcpSessionsStore.getState().start("paper", "agent");
+    expect(mocks.acpStart).toHaveBeenCalledExactlyOnceWith("paper", "agent");
+  });
+
+  it("keeps a note's slot as its surface and files an agent tab's sessions under the project", async () => {
+    const tab = acpSlot("paper", "tab-t1");
+    expect(acpSlotSurface(SLOT)).toBe(SLOT);
+    expect(acpSlotSurface(tab)).toBe("paper");
+    expect(acpSlotSurface("paper")).toBe("paper");
+    expect(acpSlotSurface("note-1")).toBe("note-1");
+
+    mocks.acpStart.mockResolvedValue({ session: session("tab-session"), permissions: [] });
+    await useAcpSessionsStore.getState().start(tab, "agent");
+    expect(mocks.acpStart).toHaveBeenCalledExactlyOnceWith("paper", "agent", undefined, tab);
+    expect(useAcpSessionsStore.getState().activeByProject[tab]).toBe("tab-session");
+
+    mocks.acpSessionPage.mockResolvedValue({ sessions: [], hasMore: false });
+    await useAcpSessionsStore.getState().loadSaved(tab);
+    expect(mocks.acpSessionPage).toHaveBeenLastCalledWith("paper", { surface: "paper", limit: 1 });
+  });
+
+  it("loads a slot's newest saved conversation by its surface, keeping a fresher copy it already has", async () => {
+    const older = { ...session("older"), surface: SLOT };
+    const open = { ...session("open"), surface: SLOT, lastSequence: 9 };
+    useAcpSessionsStore.setState({ sessions: { open } });
+    mocks.acpSessionPage.mockResolvedValue({ sessions: [older, { ...open, lastSequence: 4 }], hasMore: false });
+    await useAcpSessionsStore.getState().loadSaved(SLOT);
+    expect(mocks.acpSessionPage).toHaveBeenCalledExactlyOnceWith("paper", { surface: SLOT, limit: 1 });
+    expect(useAcpSessionsStore.getState().sessions).toEqual({ open, older });
+    await useAcpSessionsStore.getState().loadSaved("paper");
+    expect(mocks.acpSessionPage).toHaveBeenLastCalledWith("paper", { surface: "paper", limit: 1 });
   });
 
   it("opens, loads, pages and resyncs a slot through its project", async () => {

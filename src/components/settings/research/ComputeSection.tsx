@@ -174,7 +174,7 @@ function TargetRow({
                 <MoreHorizontal aria-hidden />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="z-[100]">
+            <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={onEdit}>{t(($) => $.researchTools.compute.targets.edit)}</DropdownMenuItem>
               {target.kind === "cuaSpace" ? null : (
                 <DropdownMenuItem onSelect={onForget}>
@@ -398,7 +398,7 @@ export function ComputeSection() {
                   {t(($) => $.researchTools.compute.targets.add)}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="z-[100]">
+              <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => setEditing(emptyTarget("ssh"))}>
                   <Server aria-hidden className="size-4" />
                   {t(($) => $.researchTools.compute.targets.addSsh)}

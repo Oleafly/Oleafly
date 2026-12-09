@@ -358,7 +358,18 @@
       "title": "模型",
       "unreachable": "無法連上這個供應商。",
       "unreadableList": "供應商回傳了 Oleafly 無法讀取的模型。",
-      "updated": "更新於 {{time}}"
+      "updated": "更新於 {{time}}",
+      "favorites": {
+        "title": "在這台電腦上無法使用的我的最愛",
+        "description": "這些模型的供應商或代理程式沒有在這裡設定，因此模型選擇器不會顯示它們。如果你有同步設定，在這裡移除也會從你的其他電腦上移除。",
+        "removeAriaLabel": "從我的最愛移除 {{model}}",
+        "addAriaLabel": "將 {{model}} 加入我的最愛",
+        "removeOrphanAriaLabel": "從我的最愛移除 {{provider}} 的模型 {{model}}"
+      },
+      "enabledAndFavoriteCount_other": "已啟用 {{enabled}}/{{total}}，我的最愛 {{count}} 個",
+      "filterLabel": "篩選模型",
+      "noMatch": "沒有符合這個篩選條件的模型。",
+      "showInPickers": "在模型選擇器中顯示 {{model}}"
     },
     "personas": {
       "addStarter": "新增角色",
@@ -2639,6 +2650,22 @@
       "notesForward": {
         "description": "返回後再次前進。",
         "label": "筆記：前進"
+      },
+      "splitTerminalSideBySide": {
+        "description": "在你正在輸入的終端機旁邊開啟另一個終端機。",
+        "label": "左右分割終端機"
+      },
+      "splitTerminalStacked": {
+        "description": "在你正在輸入的終端機下方開啟另一個終端機。",
+        "label": "上下分割終端機"
+      },
+      "toggleDiffPanel": {
+        "label": "切換差異",
+        "description": "在「差異」分頁中顯示目前聊天的變更，若分頁已顯示則將它關閉。"
+      },
+      "assistantModelPicker": {
+        "label": "開啟模型選擇器",
+        "description": "在助理的訊息方塊取得焦點時開啟模型選擇器。"
       }
     },
     "application": {
@@ -2649,7 +2676,8 @@
       "recording": "錄製中",
       "resetAriaLabel": "重設 {{action}}",
       "recorded": "{{action}} 的快捷鍵已設為 {{shortcut}}",
-      "resetDone": "{{action}} 的快捷鍵已還原為 {{shortcut}}"
+      "resetDone": "{{action}} 的快捷鍵已還原為 {{shortcut}}",
+      "unbound": "未設定"
     },
     "builtIn": {
       "labels": {
@@ -2815,6 +2843,15 @@
         "descriptionMac": "登入時 Oleafly 會在背景開啟。關閉視窗後它仍留在選單列中，因此快速鍵一律可用。可從選單列圖示結束。",
         "description": "登入時 Oleafly 會在背景開啟。關閉視窗後它仍留在系統匣中，因此快速鍵一律可用。可從系統匣圖示結束。"
       }
+    },
+    "terminalKeys": {
+      "clear": "清除終端機",
+      "menu": "開啟終端機選單",
+      "copy": "從終端機複製",
+      "paste": "貼到終端機",
+      "undo": "在終端機中復原",
+      "move": "在終端機中移動游標",
+      "delete": "在終端機中刪除文字"
     }
   },
   "systemIntegration": {
@@ -2957,6 +2994,8 @@
       "today": "今天",
       "yesterday": "昨天"
     },
+    "count_other": "{{count}} 筆條目",
+    "filteredCount_other": "顯示 {{shown}} / {{count}} 筆條目",
     "newestFirst": "最新的在前",
     "privateDetails": "私密內容，匯出時不會包含",
     "copyEntry": "複製條目",
@@ -2977,8 +3016,8 @@
     },
     "clear": {
       "title": "要清除所有記錄檔嗎？",
-      "confirm": "清除記錄檔",
-      "description_other": "這會刪除這台電腦上的全部 {{count}} 筆條目和記錄檔。已匯出的記錄檔仍會保留在你儲存的位置。"
+      "description_other": "這會刪除這台電腦上的全部 {{count}} 筆條目和記錄檔。已匯出的記錄檔仍會保留在你儲存的位置。",
+      "confirm": "清除記錄檔"
     },
     "toast": {
       "exported": "已將記錄檔儲存到 {{name}}。",
@@ -2988,9 +3027,7 @@
     },
     "dialog": {
       "filterName": "Zip 壓縮檔"
-    },
-    "count_other": "{{count}} 筆條目",
-    "filteredCount_other": "顯示 {{shown}} / {{count}} 筆條目"
+    }
   },
   "snippets": {
     "switches": {

@@ -336,6 +336,14 @@
       "keywords": "pdf プレビュー 表示 非表示 分割 エディタのみ",
       "label": "PDF プレビューの表示を切り替え"
     },
+    "detachPreview": {
+      "keywords": "pdf プレビュー 分離 新しいウィンドウ ポップアウト 2 台目 画面",
+      "label": "PDF を新しいウィンドウで開く"
+    },
+    "dockPreview": {
+      "keywords": "pdf プレビュー ドック 戻す 取り付け ウィンドウ",
+      "label": "PDF をドックに戻す"
+    },
     "swapEditorPreview": {
       "keywords": "入れ替え エディタ プレビュー pdf 左右 ペイン 順序 レイアウト",
       "label": "エディタとプレビューを入れ替え"
@@ -424,6 +432,14 @@
     "saveSnippet": {
       "keywords": "スニペット snippet テンプレート 保存 選択範囲 再利用",
       "label": "選択範囲をスニペットとして保存"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "移動 ターミナル 下 アシスタント チャット 列 重ねる ドック",
+      "label": "ターミナルをアシスタントの下に移動"
+    },
+    "showDiff": {
+      "label": "差分を表示",
+      "keywords": "差分 diff 変更 やり取り 編集 エージェント レビュー 比較"
     }
   },
   "community": {
@@ -549,7 +565,8 @@
   },
   "devMenu": {
     "inspect": "検証",
-    "refreshApp": "アプリを更新"
+    "refreshApp": "アプリを更新",
+    "queryDevtools": "devtools に問い合わせ"
   },
   "dock": {
     "assistant": {
@@ -1238,7 +1255,7 @@
     "continueMerge": "マージを完了",
     "copyCommitId": "コミット ID をコピー",
     "create": "作成",
-    "createBranch": "ブランチを作成…",
+    "createBranch": "ブランチを作成",
     "credentialRemoved": "この Git のリモートから、保存された資格情報を削除しました。",
     "credentialWarning": "以前のバージョンの Oleafly が、この Git のリモートに資格情報を保存していました。",
     "discard": "変更を破棄",
@@ -1321,7 +1338,14 @@
     "unstageAll": "すべてステージから外す",
     "workingChangeCount_other": "作業ツリーの変更 {{count}} 件",
     "useCurrent": "現在のものを使う",
-    "useIncoming": "取り込むものを使う"
+    "useIncoming": "取り込むものを使う",
+    "openChanges": "変更を開く",
+    "searchRefs": "参照を検索",
+    "searchRefsLabel": "参照を検索",
+    "currentBranchTag": "現在",
+    "worktreeBranchTag": "ワークツリー",
+    "noBranchMatch": "一致するブランチはありません",
+    "finishMergeToSwitch": "ブランチを切り替える前にマージを完了してください。"
   },
   "splash": {
     "initializing": "Oleafly を初期化しています",

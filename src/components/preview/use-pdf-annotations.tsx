@@ -2,14 +2,14 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { createPortal } from "react-dom";
 import type { PdfAnnotationLayer, PdfMark, PdfRegionSelectionInfo, PdfTextSelectionInfo } from "@oleafly/preview";
 import type { PdfViewerHandle } from "@/components/pdf/PdfViewer";
-import { gotoRect, pdfPageText } from "@/components/pdf/pdfController";
-import type { PopoverAnchor } from "@/components/ui/popover";
-import { type CommentRequest, requestCommentAt } from "@/components/collab/comments-rail";
-import { ensureAiProviderOrOpenSettings, handoffToAssistant } from "@/features/assistant-handoff";
-import { annotationContextItems } from "@/features/pdf-annotations/context";
-import type { PlaceDeps } from "@/features/pdf-annotations/place";
+import { gotoRect, pdfClientRect, pdfPageText, scrollWithinPane } from "@/components/pdf/pdfController";
+import type { PopoverAnchor } from "@/components/ui/anchored-popover";
+import { dropDraft, type Fractions, type KeptDraft, keepDraft, keptDraft } from "@/features/pdf-annotations/draft";
+import { annotationMarks } from "@/features/pdf-annotations/model";
+import type { CompiledText, PlaceDeps } from "@/features/pdf-annotations/place";
+import type { AnnotationPort } from "@/features/pdf-annotations/port";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
-import { logError, logWarning } from "@/lib/log";
+import { logError } from "@/lib/log";
 import { notifyError, toast } from "@/lib/toast";
 import { lazy } from "@/lib/preloadable";
 import { i18n, loadNamespace } from "@/i18n";
@@ -40,13 +40,6 @@ const PdfAnnotationsPanel = lazy(
   { warm: reviewing },
 );
 
-interface Fractions {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
 interface TextDraft {
   from: "text";
   build: string;
@@ -70,18 +63,19 @@ export interface PdfAnnotationsToolbar {
 }
 
 interface Options {
+  port: AnnotationPort;
   projectId: string;
   annotate: boolean;
   comment: boolean;
   build: string | null;
   documentReady: boolean;
   checkpoint: CompileSuccessCheckpoint | null;
-  syncAvailable: boolean;
   pdfRef: RefObject<PdfViewerHandle | null>;
   containerRef: RefObject<HTMLElement | null>;
 }
 
 const EMPTY_QUOTE: PdfAnnotationQuote = { text: "", before: "", after: "" };
+export const DRAFT_MARK = "annotation-draft";
 
 function pageWrap(container: HTMLElement | null, page: number): HTMLElement | null {
   return container?.querySelector<HTMLElement>(`[data-page="${page}"]`) ?? null;
@@ -90,6 +84,19 @@ function pageWrap(container: HTMLElement | null, page: number): HTMLElement | nu
 function currentRange(): Range | null {
   const selection = document.getSelection();
   return selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
+}
+
+function draftRectsOf(draft: Draft | null): readonly PdfAnnotationBox[] | null {
+  if (draft?.from === "region") return [draft.region.rect];
+  return draft?.from === "text" && draft.kind ? draft.selection.rects : null;
+}
+
+function drawnDraft(container: HTMLElement | null): DOMRect | null {
+  return boundsOf(
+    [...(container?.querySelectorAll(`.pdf-mark[data-mark-id="${DRAFT_MARK}"]`) ?? [])]
+      .map((mark) => mark.getBoundingClientRect())
+      .filter((box) => box.width > 0 || box.height > 0),
+  );
 }
 
 function rectOf(box: { left: number; top: number; width: number; height: number }): DOMRect {
@@ -106,22 +113,39 @@ async function regionQuote(region: PdfRegionSelectionInfo): Promise<PdfAnnotatio
   }
 }
 
-async function textOf(path: string): Promise<string | null> {
-  const { sourceText } = await import("@/features/synctex");
-  return sourceText(path);
-}
-
-async function placeDeps(checkpoint: CompileSuccessCheckpoint | null): Promise<PlaceDeps> {
-  const [{ compiledSourceText, typesetLinesOf }, { findQuoteBoxes }] = await Promise.all([
-    import("@/features/synctex"),
-    import("@oleafly/preview/pdfQuote"),
-  ]);
+async function placeDeps(port: AnnotationPort, projectId: string, checkpoint: CompileSuccessCheckpoint | null): Promise<PlaceDeps> {
+  const { findQuoteBoxes } = await import("@oleafly/preview/pdfQuote");
+  const texts = new Map<string, Promise<CompiledText | null>>();
   return {
-    compiledText: (path) => compiledSourceText(path, checkpoint),
-    linesOf: (path, startLine, endLine) => typesetLinesOf(path, startLine, endLine, checkpoint),
+    compiledText: (path) => {
+      let text = texts.get(path);
+      if (!text) {
+        text = port.compiledText(projectId, path, checkpoint);
+        texts.set(path, text);
+      }
+      return text;
+    },
+    linesOf: (path, startLine, endLine) => port.typesetLines(projectId, path, startLine, endLine, checkpoint),
     runsOf: pdfPageText,
     findQuote: findQuoteBoxes,
   };
+}
+
+function keptOf(draft: Draft, text: string): KeptDraft | null {
+  if (draft.from === "region") return { from: "region", build: draft.build, region: draft.region, fractions: draft.fractions, kind: "region", text };
+  return draft.kind ? { from: "text", build: draft.build, selection: draft.selection, kind: draft.kind, text } : null;
+}
+
+function draftOf(kept: KeptDraft): Draft {
+  if (kept.from === "region") return { from: "region", build: kept.build, region: kept.region, fractions: kept.fractions, kind: "region" };
+  return { from: "text", build: kept.build, selection: kept.selection, range: null, kind: kept.kind };
+}
+
+function boundsOf(boxes: readonly DOMRect[]): DOMRect | null {
+  if (boxes.length === 0) return null;
+  const left = Math.min(...boxes.map((box) => box.left));
+  const top = Math.min(...boxes.map((box) => box.top));
+  return new DOMRect(left, top, Math.max(...boxes.map((box) => box.right)) - left, Math.max(...boxes.map((box) => box.bottom)) - top);
 }
 
 export interface PdfAnnotationsView {
@@ -140,31 +164,39 @@ export interface PdfAnnotationsView {
 const markLabel = (mark: PdfMark) => i18n.t(($) => $.annotations.markBadge, { label: mark.label });
 
 export function usePdfAnnotations({
+  port,
   projectId,
   annotate,
   comment,
   build,
   documentReady,
   checkpoint,
-  syncAvailable,
   pdfRef,
   containerRef,
-}: Options): PdfAnnotationsView & { overlay: ReactNode } {
+}: Options): PdfAnnotationsView & { overlay: ReactNode; panel: ReactNode } {
   const items = usePdfAnnotationsStore((state) => state.items);
   const loaded = usePdfAnnotationsStore((state) => state.loaded);
   const activeId = usePdfAnnotationsStore((state) => state.activeId);
+  const aiReview = port.useAiReview(projectId);
+  const aiDone = port.useAiReviewDone(projectId);
+  const placesHere = port.usePlacesHere(projectId);
   const [panelOpen, setPanelOpen] = useState(false);
   const [regionMode, setRegionMode] = useState(false);
   const [marksShown, setMarksShown] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftText, setDraftText] = useState("");
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [layer, setLayer] = useState<PdfAnnotationLayer | null>(null);
   const [stringsReady, setStringsReady] = useState(false);
   const [commenting, setCommenting] = useState(false);
-  const [aiReviewing, setAiReviewing] = useState(false);
   const attemptedRef = useRef<{ key: string; ids: Set<string> } | null>(null);
   const checkpointRef = useRef(checkpoint);
   checkpointRef.current = checkpoint;
+  const typedRef = useRef("");
+  const keptRef = useRef(false);
+  const seenDoneRef = useRef(aiDone?.seq ?? 0);
+  const watchingRef = useRef(false);
+  if (aiReview?.running) watchingRef.current = true;
 
   useEffect(() => {
     if (annotate) void usePdfAnnotationsStore.getState().load(projectId);
@@ -197,6 +229,38 @@ export function usePdfAnnotations({
   }, [layer]);
 
   useEffect(() => {
+    const kept = draft ? keptOf(draft, typedRef.current) : null;
+    if (kept) {
+      keepDraft(projectId, kept);
+      keptRef.current = true;
+    } else if (keptRef.current) {
+      dropDraft(projectId);
+      keptRef.current = false;
+    }
+    if (draft) return;
+    typedRef.current = "";
+    setDraftText("");
+  }, [draft, projectId]);
+
+  useEffect(() => {
+    if (!annotate || !build) return;
+    const kept = keptDraft(projectId, build);
+    if (!kept) return;
+    typedRef.current = kept.text;
+    setDraftText(kept.text);
+    setDraft((current) => current ?? draftOf(kept));
+  }, [annotate, build, projectId]);
+
+  const keepText = useCallback(
+    (text: string) => {
+      typedRef.current = text;
+      const kept = draft ? keptOf(draft, text) : null;
+      if (kept) keepDraft(projectId, kept);
+    },
+    [draft, projectId],
+  );
+
+  useEffect(() => {
     void build;
     setDraft((current) => (current?.kind ? current : null));
   }, [build]);
@@ -210,7 +274,23 @@ export function usePdfAnnotations({
   }, [annotate]);
 
   useEffect(() => {
-    if (!annotate || !loaded || !build || !documentReady) return;
+    if (!aiDone || aiDone.seq === seenDoneRef.current) return;
+    seenDoneRef.current = aiDone.seq;
+    if (!watchingRef.current) return;
+    watchingRef.current = false;
+    setPanelOpen(true);
+    setMarksShown(true);
+    if (aiDone.added === 0 && aiDone.dropped === 0) {
+      toast.info(i18n.t(($) => $.annotations.panel.aiNone));
+      return;
+    }
+    const parts = [i18n.t(($) => $.annotations.panel.aiAdded, { count: aiDone.added })];
+    if (aiDone.dropped > 0) parts.push(i18n.t(($) => $.annotations.panel.aiDropped, { count: aiDone.dropped }));
+    toast.success(parts.join(" "));
+  }, [aiDone]);
+
+  useEffect(() => {
+    if (!annotate || !loaded || !build || !documentReady || !placesHere) return;
     const key = `${projectId}:${build}`;
     if (attemptedRef.current?.key !== key) attemptedRef.current = { key, ids: new Set() };
     const tried = attemptedRef.current.ids;
@@ -224,7 +304,7 @@ export function usePdfAnnotations({
       try {
         const [{ placeAnnotations }, deps] = await Promise.all([
           import("@/features/pdf-annotations/place"),
-          placeDeps(checkpointRef.current),
+          placeDeps(port, projectId, checkpointRef.current),
         ]);
         if (!current()) return;
         const updates = await placeAnnotations(stale, build, deps);
@@ -233,17 +313,24 @@ export function usePdfAnnotations({
         void logError("place PDF annotations again", error);
       }
     })();
-  }, [annotate, loaded, build, documentReady, projectId, items]);
+  }, [annotate, loaded, build, documentReady, placesHere, projectId, items, port]);
 
-  const marks = useMemo<readonly PdfMark[]>(
-    () =>
-      annotate && marksShown
-        ? items
-            .filter((item) => item.build === build && item.boxes.length > 0 && item.placement !== "needsPlacing")
-            .map((item) => ({ id: item.id, label: String(item.number), rects: item.boxes, active: item.id === activeId }))
-        : [],
-    [annotate, marksShown, items, build, activeId],
-  );
+  const draftRects = useMemo(() => draftRectsOf(draft), [draft]);
+  const marks = useMemo<readonly PdfMark[]>(() => {
+    const saved = annotate && marksShown ? annotationMarks(items, build, activeId) : [];
+    return draftRects ? [...saved, { id: DRAFT_MARK, label: "", rects: draftRects, active: true, badge: false }] : saved;
+  }, [annotate, marksShown, items, build, activeId, draftRects]);
+
+  useEffect(() => {
+    if (!draftRects) return;
+    const frame = requestAnimationFrame(() => {
+      const container = containerRef.current;
+      const drawn = drawnDraft(container);
+      const scroller = container?.querySelector<HTMLElement>("[data-pdf-scroll-root]");
+      if (drawn && scroller) scrollWithinPane(drawn, { scroller, onlyIfHidden: true, motion: "near" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [draftRects, containerRef]);
 
   const onSelectText = useCallback(
     (selection: PdfTextSelectionInfo | null) => {
@@ -309,15 +396,10 @@ export function usePdfAnnotations({
     setMarksShown(true);
     if (madeOn !== build) return true;
     try {
-      const [{ chooseSource, locateSource, regionProbePoints }, { sourceTexts }] = await Promise.all([
-        import("@/features/pdf-annotations/locate"),
-        import("@/features/synctex"),
-      ]);
-      const [start, end] = text
-        ? [current.selection.start, current.selection.end]
-        : regionProbePoints(current.region.rect);
-      const synced = syncAvailable ? await locateSource(start, end, checkpointRef.current, undefined, textOf) : null;
-      const source = chooseSource(quote, synced, !text, sourceTexts);
+      const where = text
+        ? { start: current.selection.start, end: current.selection.end }
+        : { region: current.region.rect };
+      const source = await port.locate(projectId, { quote, checkpoint: checkpointRef.current, ...where });
       if (source) await usePdfAnnotationsStore.getState().update([{ id, source }], { quiet: true });
     } catch (error) {
       void logError("find the source of a PDF annotation", error);
@@ -338,33 +420,18 @@ export function usePdfAnnotations({
     else pdfRef.current?.gotoPage(annotation.page);
   };
 
-  const sourceRangeOf = async (current: TextDraft): Promise<CommentRequest | null> => {
-    try {
-      const { commentRequestOf } = await import("@/features/pdf-annotations/locate");
-      const request = await commentRequestOf(current.selection, checkpointRef.current, syncAvailable);
-      if (!request) {
-        void logWarning("comment on a PDF selection", `no source range for the selection on page ${current.selection.page}`);
-      }
-      return request;
-    } catch (error) {
-      void logError("comment on a PDF selection", error);
-      return null;
-    }
-  };
-
   const commentOn = async (current: TextDraft) => {
     if (commenting) return;
     setCommenting(true);
     try {
-      const request = await sourceRangeOf(current);
-      if (!request) {
+      const { page, text, before, after, start, end } = current.selection;
+      const outcome = await port.commentOn(projectId, { page, text, before, after, start, end }, checkpointRef.current);
+      if (outcome === "noSource") {
         toast.info(i18n.t(($) => $.annotations.composer.noSource));
         return;
       }
       finishDraft(current);
-      if (await requestCommentAt(request)) return;
-      void logWarning("comment on a PDF selection", `comments closed before ${request.path} was ready`);
-      toast.info(i18n.t(($) => $.annotations.composer.commentsClosed));
+      if (outcome === "closed") toast.info(i18n.t(($) => $.annotations.composer.commentsClosed));
     } catch (error) {
       notifyError("comment on a PDF selection", error, i18n.t(($) => $.annotations.composer.commentFailed));
     } finally {
@@ -372,33 +439,14 @@ export function usePdfAnnotations({
     }
   };
 
-  const send = async (annotations: PdfAnnotation[]) => {
+  const send = (annotations: PdfAnnotation[]) => {
     if (annotations.length === 0) return;
-    if (!(await ensureAiProviderOrOpenSettings())) return;
-    handoffToAssistant("", { autoSend: false, context: annotationContextItems(annotations) });
+    port.send(projectId, annotations).catch((error: unknown) => logError("send PDF annotations to the assistant", error));
   };
 
-  const aiReview = async () => {
-    if (aiReviewing) return;
-    if (!(await ensureAiProviderOrOpenSettings())) return;
-    setAiReviewing(true);
-    try {
-      const { reviewWithAi } = await import("@/features/pdf-review/ai-review");
-      const { added, dropped } = await reviewWithAi(projectId);
-      setPanelOpen(true);
-      setMarksShown(true);
-      if (added === 0 && dropped === 0) {
-        toast.info(i18n.t(($) => $.annotations.panel.aiNone));
-        return;
-      }
-      const parts = [i18n.t(($) => $.annotations.panel.aiAdded, { count: added })];
-      if (dropped > 0) parts.push(i18n.t(($) => $.annotations.panel.aiDropped, { count: dropped }));
-      toast.success(parts.join(" "));
-    } catch (error) {
-      notifyError("review the document with AI", error, i18n.t(($) => $.annotations.panel.aiFailed));
-    } finally {
-      setAiReviewing(false);
-    }
+  const reviewWithAi = () => {
+    watchingRef.current = true;
+    port.startAiReview(projectId).catch((error: unknown) => logError("review the document with AI", error));
   };
 
   const exportAnnotated = async () => {
@@ -410,7 +458,7 @@ export function usePdfAnnotations({
         import("@/features/pdf-review/export"),
       ]);
       const dest = await pickSavePath({
-        defaultPath: exportFileName(),
+        defaultPath: exportFileName(port.projectName()),
         filters: [{ name: "PDF", extensions: ["pdf"] }],
       });
       if (!dest) return;
@@ -459,10 +507,14 @@ export function usePdfAnnotations({
   if (draft?.from === "text") {
     const { range, selection } = draft;
     anchor = () => {
+      const drawn = drawnDraft(containerRef.current);
+      if (drawn) return drawn;
       const live = typeof range?.getBoundingClientRect === "function" ? range.getBoundingClientRect() : null;
-      return live && (live.width > 0 || live.height > 0) ? live : rectOf(selection.clientRect);
+      if (live && (live.width > 0 || live.height > 0)) return live;
+      const placed = boundsOf(selection.rects.flatMap((rect) => pdfClientRect(rect) ?? []));
+      return placed ?? rectOf(selection.clientRect);
     };
-    contextElement = range?.startContainer.parentElement ?? null;
+    contextElement = range?.startContainer.parentElement ?? pageWrap(containerRef.current, selection.page);
   } else if (draft?.from === "region") {
     const { region, fractions } = draft;
     contextElement = pageWrap(containerRef.current, region.page);
@@ -498,6 +550,8 @@ export function usePdfAnnotations({
               kind={placingId || draft.kind === "delete" ? null : draft.kind}
               placing={placingId !== null}
               commenting={commenting}
+              initial={draftText}
+              onText={keepText}
               onComment={comment && draft.from === "text" ? () => void commentOn(draft) : undefined}
               onPick={(kind) => {
                 if (kind === "delete") {
@@ -512,37 +566,51 @@ export function usePdfAnnotations({
             />
           </Suspense>
         ) : null}
-        {annotate ? (
-          <Suspense fallback={null}>
-            <PdfAnnotationsPanel
-              id="pdf-annotations-panel"
-              open={panelOpen}
-              placingId={placingId}
-              onClose={() => {
-                setPanelOpen(false);
-                setPlacingId(null);
-              }}
-              onShow={show}
-              onPlaceAgain={(annotation) => setPlacingId(annotation?.id ?? null)}
-              onSend={(annotations) => void send(annotations)}
-              onAiReview={() => void aiReview()}
-              aiReviewing={aiReviewing}
-              onExport={build ? () => void exportAnnotated() : undefined}
-            />
-          </Suspense>
-        ) : null}
       </>
     ),
+    panel: annotate ? (
+      <Suspense fallback={null}>
+        <PdfAnnotationsPanel
+          id="pdf-annotations-panel"
+          open={panelOpen}
+          placingId={placingId}
+          onClose={() => {
+            setPanelOpen(false);
+            setPlacingId(null);
+          }}
+          onShow={show}
+          onPlaceAgain={(annotation) => setPlacingId(annotation?.id ?? null)}
+          onSend={send}
+          onAiReview={reviewWithAi}
+          aiReview={aiReview}
+          onAiReviewStop={() => port.stopAiReview(projectId)}
+          onExport={build ? () => void exportAnnotated() : undefined}
+        />
+      </Suspense>
+    ) : null,
   };
 }
 
-export function PdfAnnotationsHost({
-  slot,
-  onView,
-  ...options
-}: Options & { slot: HTMLElement | null; onView: (view: PdfAnnotationsView | null) => void }) {
-  const { viewerProps, toolbar, overlay } = usePdfAnnotations(options);
+export type PdfAnnotationsHostProps = Omit<Options, "port"> & {
+  slot: HTMLElement | null;
+  dock: HTMLElement | null;
+  onView: (view: PdfAnnotationsView | null) => void;
+};
+
+export function annotationsHostFor(port: AnnotationPort) {
+  return function AnnotationsHost(props: PdfAnnotationsHostProps) {
+    return <PdfAnnotationsHost port={port} {...props} />;
+  };
+}
+
+export function PdfAnnotationsHost({ slot, dock, onView, ...options }: PdfAnnotationsHostProps & { port: AnnotationPort }) {
+  const { viewerProps, toolbar, overlay, panel } = usePdfAnnotations(options);
   useLayoutEffect(() => onView({ viewerProps, toolbar }), [onView, viewerProps, toolbar]);
   useLayoutEffect(() => () => onView(null), [onView]);
-  return slot ? createPortal(overlay, slot) : null;
+  return (
+    <>
+      {slot ? createPortal(overlay, slot) : null}
+      {dock && toolbar?.panelOpen ? createPortal(panel, dock) : null}
+    </>
+  );
 }

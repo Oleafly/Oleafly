@@ -186,21 +186,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Ladataan avustajaa",
-    "editor": "Ladataan editoria",
-    "preview": "Ladataan esikatselua",
-    "terminal": "Ladataan päätettä"
-  },
   "terminal": {
     "activity": "Uutta toimintaa",
     "clipboard": {
       "blocked": "Päätteessä oleva ohjelma haluaa kopioida tekstiä."
     },
     "closeCurrent": "Sulje nykyinen",
-    "closeLeft": "Sulje kaikki vasemmalta",
     "closeOthers": "Sulje muut",
-    "closeRight": "Sulje kaikki oikealta",
     "closeTab": "Sulje {{title}}",
     "color": "Väri",
     "dropRefused_one": "Tämän tiedoston nimessä on ohjausmerkki, joten pääte ei kirjoita sitä.",
@@ -208,7 +200,10 @@
     "errors": {
       "input": "Syötettä ei voitu välittää shell-prosessille",
       "resize": "Päätteen kokoa ei voitu muuttaa",
-      "start": "Päätteen shell-prosessia ei voitu käynnistää"
+      "start": "Päätteen shell-prosessia ei voitu käynnistää",
+      "pasteTooLarge": "Liitettävä sisältö on liian suuri. Liitä enintään 4 MiB kerrallaan.",
+      "inputBusy": "Päätteen shell-prosessi ei ota vastaan syötettä. Odota tai käynnistä pääte uudelleen.",
+      "closed": "Tämä pääte on suljettu."
     },
     "find": {
       "count": "{{current}}/{{total}}",
@@ -227,7 +222,9 @@
     "links": {
       "openFile": "Avaa {{modifier}}-napsautuksella",
       "openUrl": "Avaa selaimessa {{modifier}}-napsautuksella",
-      "openUrlFailed": "Linkkiä ei voitu avata."
+      "openUrlFailed": "Linkkiä ei voitu avata.",
+      "clickToOpen": "Avaa napsauttamalla",
+      "clickToOpenInBrowser": "Avaa selaimessa napsauttamalla"
     },
     "newTerminal": "Uusi pääte",
     "openInTerminal": "Avaa päätteessä",
@@ -243,15 +240,44 @@
       "many_other": "Ohjelmia on yhä käynnissä {{count}} päätteessä.",
       "named": "{{process}} on yhä käynnissä päätteessä {{title}}.",
       "quit": "Lopeta",
-      "reload": "Lataa uudelleen",
       "restart": "Käynnistä uudelleen",
-      "switchProject": "Vaihda projektia",
       "titleMany": "Pysäytetäänkö käynnissä olevat ohjelmat?",
       "titleOne": "Pysäytetäänkö käynnissä oleva ohjelma?",
       "unnamed": "Päätteessä {{title}} on yhä käynnissä ohjelma."
     },
     "tabs": "Päätteet",
-    "titleInput": "Päätteen otsikko"
+    "titleInput": "Päätteen otsikko",
+    "closeAbove": "Sulje kaikki yläpuolelta",
+    "closeActive": "Sulje pääte",
+    "closeBelow": "Sulje kaikki alapuolelta",
+    "earlyExit": "Päätteen shell-prosessi pysähtyi heti käynnistyttyään.",
+    "excerpt_one": "{{title}}, {{count}} rivi",
+    "excerpt_other": "{{title}}, {{count}} riviä",
+    "exited": "{{title}} päättyi",
+    "exitedWithCode": "{{title}} päättyi paluukoodilla {{code}}",
+    "stoppedBySignal": "{{title}} pysäytettiin signaalilla {{signal}}",
+    "group": {
+      "sideBySide": "Vierekkäin",
+      "sideBySideLabel_one": "Vierekkäin, {{count}} pääte",
+      "sideBySideLabel_other": "Vierekkäin, {{count}} päätettä",
+      "stacked": "Allekkain",
+      "stackedLabel_one": "Allekkain, {{count}} pääte",
+      "stackedLabel_other": "Allekkain, {{count}} päätettä"
+    },
+    "menu": {
+      "addToChat": "Lisää keskusteluun"
+    },
+    "relaid": {
+      "sideBySide": "Päätteet ovat nyt vierekkäin",
+      "stacked": "Päätteet ovat nyt allekkain"
+    },
+    "splitLimit": "Jakoon mahtuu enintään {{limit}} päätettä",
+    "splitSideBySide": "Jaa vierekkäin",
+    "splitStacked": "Jaa allekkain",
+    "switcher": "Vaihda päätettä",
+    "restart": "Käynnistä uudelleen",
+    "running_one": "{{count}} pääteohjelma on käynnissä",
+    "running_other": "{{count}} pääteohjelmaa on käynnissä"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

@@ -5,7 +5,7 @@ import { AgentLogo } from "@/components/ai/acp/AgentLogo";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { cn } from "@/lib/utils";
 import type { ResearchTask, ResearchTaskStatus } from "@/lib/research-tasks";
-import { STATUS_ICONS, statusBadgeVariant, statusLabel } from "./task-status";
+import { statusDotClass, statusLabel } from "./task-status";
 
 export function TaskStatusBadge({
   status,
@@ -15,12 +15,15 @@ export function TaskStatusBadge({
   className?: string;
 }>) {
   useTranslation(["common", "researchTools"]);
-  const Icon = STATUS_ICONS[status];
   return (
-    <Badge variant={statusBadgeVariant(status)} className={cn("gap-1", className)}>
-      <Icon
+    <Badge variant="outline" data-status={status} className={cn("gap-1.5 font-normal", className)}>
+      <span
         aria-hidden="true"
-        className={cn("size-3", status === "running" && "animate-spin motion-reduce:animate-none")}
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          statusDotClass(status),
+          status === "running" && "motion-safe:animate-pulse",
+        )}
       />
       {statusLabel(status)}
     </Badge>

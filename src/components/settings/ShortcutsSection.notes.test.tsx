@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import { escapeRegExp } from "@/lib/regexp";
 import { useSettingsStore } from "@/store/settings";
-import { SHORTCUT_DEFINITIONS, sameShortcutBinding, type ShortcutBinding, useShortcutStore } from "@/store/shortcuts";
+import {
+  SHORTCUT_DEFINITIONS,
+  sameShortcutBinding,
+  shortcutScopesOverlap,
+  type ShortcutBinding,
+  useShortcutStore,
+} from "@/store/shortcuts";
 import { ShortcutsSection } from "./ShortcutsSection";
 
 const actions = enSettings.shortcuts.actions;
@@ -88,7 +94,7 @@ describe("Notes shortcuts", () => {
     expect(within(panel).queryByText(commandPalette)).not.toBeInTheDocument();
   });
 
-  it("gives each one a default that clashes with no other action", () => {
+  it("gives each one a default that clashes with no other action that can act beside it", () => {
     const notes = SHORTCUT_DEFINITIONS.filter((definition) => definition.scope === "notes");
     expect(notes.map(({ id }) => id)).toEqual([
       "notesQuickSwitcher",
@@ -109,7 +115,10 @@ describe("Notes shortcuts", () => {
     ]);
     for (const shortcut of notes) {
       const clashes = SHORTCUT_DEFINITIONS.filter(
-        (other) => other.id !== shortcut.id && sameShortcutBinding(other.defaultBinding, shortcut.defaultBinding),
+        (other) =>
+          other.id !== shortcut.id &&
+          shortcutScopesOverlap(other.scope, shortcut.scope) &&
+          sameShortcutBinding(other.defaultBinding, shortcut.defaultBinding),
       );
       expect(clashes).toEqual([]);
     }

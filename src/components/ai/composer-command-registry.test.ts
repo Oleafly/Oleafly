@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
+import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import {
-  createAttachCommands,
   createSkillCommands,
   createSlashCommands,
+  slashMenuId,
+  slashOptionId,
   type ComposerCommandActions,
 } from "./composer-command-registry";
 
 type ActionName =
   | "archive-chat"
-  | "attach-files"
   | "fork-chat"
   | "open-goal"
   | "open-mcp"
@@ -19,7 +20,6 @@ type ActionName =
 function actionLayer(calls: ActionName[]): ComposerCommandActions {
   return {
     archiveChat: () => calls.push("archive-chat"),
-    attachFiles: () => calls.push("attach-files"),
     forkChat: () => calls.push("fork-chat"),
     openGoalEditor: () => calls.push("open-goal"),
     openMcpSettings: () => calls.push("open-mcp"),
@@ -50,7 +50,6 @@ describe("composer command registry", () => {
   it("omits commands whose context-dependent action is unavailable", () => {
     const actions = actionLayer([]);
     actions.archiveChat = undefined;
-    actions.attachFiles = undefined;
     actions.forkChat = undefined;
     actions.openGoalEditor = undefined;
     actions.openModelPicker = undefined;
@@ -58,7 +57,6 @@ describe("composer command registry", () => {
     actions.togglePlanMode = undefined;
 
     expect(createSlashCommands(actions).map((command) => command.id)).toEqual(["mcp"]);
-    expect(createAttachCommands(actions).map((command) => command.id)).toEqual([]);
   });
 
   it("offers one insert command per skill, searchable by id", () => {
@@ -78,6 +76,22 @@ describe("composer command registry", () => {
       keywords: "paper-lookup",
       label: "Paper Lookup",
     });
+    expect(commands[0].action()).toBeUndefined();
+  });
+
+  it("names the plan mode command after what picking it will do", () => {
+    const planCommand = (planMode: boolean) =>
+      createSlashCommands({ ...actionLayer([]), planMode }).find((command) => command.id === "plan-mode")?.label;
+
+    expect(planCommand(false)).toBe(enAi.commands.planMode.enableLabel);
+    expect(planCommand(true)).toBe(enAi.commands.planMode.disableLabel);
+  });
+
+  it("gives the skill menu and its options ids apart from the command menu's", () => {
+    expect(slashMenuId("commands")).toBe("ai-slash-command-menu");
+    expect(slashMenuId("skills")).toBe("ai-skill-menu");
+    expect(slashOptionId("commands", "mcp")).toBe("ai-slash-command-mcp");
+    expect(slashOptionId("skills", "skill:peer-review")).toBe("ai-skill-skill:peer-review");
   });
 
   it("keeps the built-in commands as plain actions", () => {
@@ -85,19 +99,5 @@ describe("composer command registry", () => {
       expect(command.kind, command.id).toBeUndefined();
       expect(command.insertText, command.id).toBeUndefined();
     }
-  });
-
-  it.each([
-    ["files", "attach-files"],
-    ["goal", "open-goal"],
-    ["plan-mode", "toggle-plan"],
-    ["record-skill", "record-skill"],
-  ] as const)("dispatches the %s attach command to its real action", (id, expected) => {
-    const calls: ActionName[] = [];
-    const command = createAttachCommands(actionLayer(calls)).find((item) => item.id === id);
-
-    command?.action();
-
-    expect(calls).toEqual([expected]);
   });
 });

@@ -37,7 +37,6 @@ describe("terminal prompts", () => {
       ["close-tab", 1, stop.closeOne],
       ["close-tab", 2, stop.closeMany],
       ["close-project", 1, stop.closeProject],
-      ["switch-project", 1, stop.switchProject],
       ["quit", 2, stop.quit],
       ["restart", 1, stop.restart],
     ];

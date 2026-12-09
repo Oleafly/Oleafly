@@ -167,6 +167,12 @@
     }
   },
   "sourceControl": {
+    "searchRefs": "Placeholder of the field at the top of the branch list that filters branches by name. Refs means Git branches and tags",
+    "searchRefsLabel": "Screen reader label of the field that filters the branch list",
+    "currentBranchTag": "Short lowercase tag at the right end of the branch that is checked out now",
+    "worktreeBranchTag": "Short lowercase tag at the right end of a branch that is checked out in another Git worktree. Worktree is a Git term",
+    "noBranchMatch": "Shown in the branch list when no branch name contains the search text",
+    "finishMergeToSwitch": "Shown in the branch list while a Git merge is unfinished, so branches cannot be switched",
     "changes": "Heading over files that are modified but not staged",
     "commit": "Button that records the staged changes",
     "gitMissing": {
@@ -216,6 +222,14 @@
       "label": "Command palette entry that shows or hides the PDF preview pane beside the editor.",
       "keywords": "Extra search words for the command, separated by spaces, in the target language."
     },
+    "detachPreview": {
+      "label": "Command palette entry that moves the PDF preview out of the project window into its own window. Shown only while the PDF is in the project window.",
+      "keywords": "Extra search words for the command, separated by spaces, in the target language."
+    },
+    "dockPreview": {
+      "label": "Command palette entry that closes the separate PDF window and shows the PDF in the project window again. Shown only while the PDF is in its own window.",
+      "keywords": "Extra search words for the command, separated by spaces, in the target language."
+    },
     "zoomIn": {
       "label": "Command palette entry that makes the whole app bigger.",
       "keywords": "Extra search words for the command, separated by spaces, in the target language."
@@ -259,5 +273,8 @@
   },
   "regions": {
     "notifications": "Name of the area where pop-up notifications appear, read by screen readers"
+  },
+  "devMenu": {
+    "queryDevtools": "Entry in the right-click menu of development builds only. Opens or closes the data-request inspector for developers. Keep the word devtools."
   }
 }

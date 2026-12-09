@@ -31,6 +31,7 @@ function actionFor(restart: boolean): LeaveAction {
 }
 
 async function terminalsMayStop(action: LeaveAction): Promise<boolean> {
+  if (action === "reload") return true;
   try {
     const { confirmStopTerminals } = await import("@/lib/terminal-lifecycle");
     return await confirmStopTerminals({ reason: action === "close" ? "close-project" : action });
@@ -42,7 +43,7 @@ async function terminalsMayStop(action: LeaveAction): Promise<boolean> {
 
 async function leaveOnceTerminalsMayStop(action: LeaveAction): Promise<void> {
   if (!(await terminalsMayStop(action))) {
-    if (action !== "reload") await stay(action, "stay for running terminals");
+    await stay(action, "stay for running terminals");
     return;
   }
   if (action === "reload") await reloadViews();

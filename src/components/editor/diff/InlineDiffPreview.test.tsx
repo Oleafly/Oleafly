@@ -4,7 +4,9 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { getChunks } from "@codemirror/merge";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { editorColor } from "@oleafly/editor";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
+import { useSettingsStore } from "@/store/settings";
 
 const mocks = vi.hoisted(() => ({ scroll: vi.fn() }));
 
@@ -25,6 +27,7 @@ function previewView(container: HTMLElement): EditorView {
 
 beforeEach(() => {
   mocks.scroll.mockReset();
+  useSettingsStore.setState({ editorLineWrap: true });
 });
 
 function nextFrame() {
@@ -162,6 +165,48 @@ describe("InlineDiffPreview", () => {
       request.mockRestore();
       cancel.mockRestore();
     }
+  });
+
+  it("wraps long lines unless the editor's wrapping is off", () => {
+    const line = "word ".repeat(80);
+    const { container, unmount } = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(previewView(container).contentDOM).toHaveClass("cm-lineWrapping");
+    unmount();
+    useSettingsStore.setState({ editorLineWrap: false });
+    const unwrapped = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(previewView(unwrapped.container).contentDOM).not.toHaveClass("cm-lineWrapping");
+  });
+
+  it("gives the line numbers an opaque gutter when long lines scroll sideways", () => {
+    const line = "word ".repeat(80);
+    const gutterColor = (container: HTMLElement) =>
+      getComputedStyle(container.querySelector(".cm-gutters") as HTMLElement).backgroundColor;
+    const wrapped = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(gutterColor(wrapped.container)).not.toBe(editorColor("background"));
+    wrapped.unmount();
+    useSettingsStore.setState({ editorLineWrap: false });
+    const scrolling = render(<InlineDiffPreview path="main.tex" oldText={line} newText={`${line}!`} />);
+    expect(gutterColor(scrolling.container)).toBe(editorColor("background"));
+  });
+
+  it("folds long unchanged stretches into a band that counts the hidden lines", () => {
+    const lines = Array.from({ length: 30 }, (_, index) => `line ${index}`);
+    const changed = [...lines];
+    changed[15] = "line fifteen";
+    const { container } = render(
+      <InlineDiffPreview path="main.tex" oldText={lines.join("\n")} newText={changed.join("\n")} />,
+    );
+    const bands = [...container.querySelectorAll(".cm-collapsedLines")].map((band) => band.textContent);
+    expect(bands).toEqual(["12 unchanged lines", "11 unchanged lines"]);
+  });
+
+  it("fits its height to the change, within limits, unless the host sets one", () => {
+    const { container, rerender } = render(<InlineDiffPreview path="main.tex" oldText="a" newText="b" />);
+    const host = container.firstElementChild as HTMLElement;
+    expect(host).toHaveClass("flex", "flex-col", "max-h-96", "min-h-24");
+    rerender(<InlineDiffPreview path="main.tex" oldText="a" newText="b" className="h-full" />);
+    expect(host).toHaveClass("h-full");
+    expect(host).not.toHaveClass("max-h-96");
   });
 
   it("removes the editor when it unmounts", () => {

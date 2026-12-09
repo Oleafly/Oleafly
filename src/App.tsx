@@ -1,4 +1,3 @@
-import { startPreviewWorkspaceBridge } from "@/lib/preview-workspace";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { restoreWorkspaceLayout } from "@/lib/workspace-layout";
 import { useTranslation } from "react-i18next";
@@ -10,10 +9,8 @@ import { createPortal } from "react-dom";
 import { RefreshCw } from "lucide-react";
 import { EditorView } from "@codemirror/view";
 import { redo as cmRedo, undo as cmUndo } from "@codemirror/commands";
-import { ThemeProvider, applyAccentColor, currentTheme, subscribeTheme, type Theme } from "@/lib/theme";
-import { applyThemeCustomization, readThemeCustomization } from "@/lib/theme-customization";
-import { findThemePreset } from "@/lib/theme-presets";
-import { applyCommentColor } from "@/lib/comment-color";
+import { ThemeProvider } from "@/lib/theme";
+import { useAppAppearance } from "@/lib/app-appearance";
 import { Contained } from "@/components/Contained";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TopToolbar } from "@/components/layout/TopToolbar";
@@ -46,6 +43,7 @@ import { getWysiwygEditor } from "@/components/editor/wysiwyg/controller";
 import type { Editor as RichTextEditor } from "@tiptap/react";
 import { PreviewPane } from "@/components/preview/PreviewPane";
 import { useKeptAliveHost } from "@/components/layout/KeptAliveSlot";
+import { useAssistantRan } from "@/components/ai/tabs/use-kept-agent-tabs";
 import { PaneReorderProvider } from "@/components/layout/pane-reorder";
 import { PaneTreeGroup, PaneTreeProvider, type PaneTreeConfig } from "@/components/layout/PaneTree";
 import { paneVisibility, recoverPaneLayout, usePaneLayoutStore, type PaneId } from "@/store/pane-layout";
@@ -109,6 +107,7 @@ import { followLeadWindow, isLeadWindow } from "@/lib/lead-window";
 import { useSeparatorHitArea } from "@/lib/panel-layout";
 import { AssistantOutputsBridge } from "@/components/ai/AssistantOutputsBridge";
 import { ExternalToolApprovals } from "@/components/ai/ExternalToolApprovals";
+import { FloatingDock } from "@/components/ui/floating-dock";
 import { ChatPanel } from "@/components/ai/ChatPanel";
 import { AboutModal } from "@/components/layout/AboutModal";
 import { expectEngineChoiceOnOpen, takeEngineChoiceOnOpen } from "@/store/engine-picker";
@@ -131,6 +130,7 @@ import { applyEditorColors } from "@/lib/editor-themes";
 import { attachVisualAppearance } from "@/lib/visual-appearance-style";
 import { useEditorColorKey } from "@/hooks/use-editor-theme";
 import { handleDockShortcut, handleTerminalTabShortcut } from "@/lib/dock-shortcuts";
+import { startProjectTerminal } from "@/lib/terminal-open";
 import { isTerminalTarget } from "@/lib/terminal-keys";
 import { terminalOwnsKey } from "@/lib/terminal-shortcut-guard";
 import {
@@ -180,14 +180,14 @@ const SettingsModal = mountOnFirstOpen(
   }),
   () => useSettingsStore((s) => s.settingsOpen),
   () => useSettingsStore.getState().setSettingsOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="settings" /> },
 );
 const DiagramComposer = mountOnFirstOpen(
   lazy(() =>
     import("@/components/diagram/DiagramComposer").then((m) => ({ default: m.DiagramComposer })), { intent: "diagram-composer" }),
   () => useHomeViewStore((s) => s.page === "diagram-composer"),
   () => useHomeViewStore.getState().goTo("library"),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="diagramComposer" /> },
 );
 const NotesHost = mountOnFirstOpen(
   lazy(() =>
@@ -196,7 +196,7 @@ const NotesHost = mountOnFirstOpen(
     })), { intent: "notes" }),
   () => useHomeViewStore((s) => s.page === "notes"),
   () => useHomeViewStore.getState().goTo("library"),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="notes" /> },
 );
 const DiagramComposerChooserHost = mountOnFirstOpen(
   lazy(() =>
@@ -205,17 +205,25 @@ const DiagramComposerChooserHost = mountOnFirstOpen(
     })), { warm: true }),
   () => useDiagramComposerStore((s) => s.chooserOpen),
   () => useDiagramComposerStore.getState().setChooserOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="diagramComposer" /> },
 );
 const CopilotOverlay = lazy(() =>
   import("@/components/ai/CopilotOverlay").then((m) => ({ default: m.CopilotOverlay })),
+);
+const SubagentApprovalNotice = lazy(
+  () => import("@/components/ai/agent-status").then((m) => ({ default: m.SubagentApprovalNotice })),
+  { warm: true },
+);
+const AgentTabApprovalNotice = lazy(
+  () => import("@/components/ai/tabs/AgentTabApprovalNotice").then((m) => ({ default: m.AgentTabApprovalNotice })),
+  { warm: true },
 );
 const WordCountModal = mountOnFirstOpen(
   lazy(() =>
     import("@/components/editor/WordCountModal").then((m) => ({ default: m.WordCountModal })), { warm: true }),
   () => useSettingsStore((s) => s.wordCountOpen),
   () => useSettingsStore.getState().setWordCountOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="wordCount" /> },
 );
 const VersioningModal = mountOnFirstOpen(
   lazy(() =>
@@ -224,14 +232,14 @@ const VersioningModal = mountOnFirstOpen(
     })), { warm: true }),
   () => useSettingsStore((s) => s.versioningOpen),
   () => useSettingsStore.getState().closeVersioning(),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="versioning" /> },
 );
 const HotkeysModal = mountOnFirstOpen(
   lazy(() =>
     import("@/components/editor/HotkeysModal").then((m) => ({ default: m.HotkeysModal })), { warm: true }),
   () => useSettingsStore((s) => s.hotkeysOpen),
   () => useSettingsStore.getState().setHotkeysOpen(false),
-  { loading: <OpeningIndicator /> },
+  { loading: <OpeningIndicator surface="hotkeys" /> },
 );
 const TourGuide = mountOnFirstOpen(
   lazy(() => import("@/components/tour/TourGuide").then((m) => ({ default: m.TourGuide }))),
@@ -328,20 +336,6 @@ const WorkspaceAssistant = memo(ChatPanel);
 
 function LazyModals({ children }: Readonly<{ children: ReactNode }>) {
   return <Suspense fallback={null}>{children}</Suspense>;
-}
-
-function SurfaceLoading({ label }: Readonly<{ label: string }>) {
-  return (
-    <div className="flex h-full min-h-0 items-center justify-center">
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <span className="ai-shimmer">{label}…</span>
-      </div>
-    </div>
-  );
 }
 
 function PanelLayoutError() {
@@ -470,6 +464,10 @@ function runMenuHistory(redo: boolean): void {
   runDocumentMenuHistory(active, redo);
 }
 
+function loadPreviewWorkspaceBridge(): Promise<() => void> {
+  return import("@/lib/preview-workspace").then((m) => m.startPreviewWorkspaceBridge());
+}
+
 function loadMcpBridge(): Promise<() => void> {
   return import("@/lib/mcp-bridge").then((m) => m.startMcpBridge());
 }
@@ -511,7 +509,6 @@ function documentEditorShown(): boolean {
 }
 
 function AppContent() {
-  const { t } = useTranslation(["workspace"]);
   const [aboutOpen, setAboutOpen] = useState(false);
   const projectId = useFilesStore((s) => s.projectId);
   const refreshProjects = useFilesStore((s) => s.refreshProjects);
@@ -535,10 +532,7 @@ function AppContent() {
   const editorCursorColorDark = useSettingsStore((s) => s.editorCursorColorDark);
   const editorColors = useSettingsStore((s) => s.editorColors);
   const activeEditorColorKey = useEditorColorKey();
-  const accentColor = useSettingsStore((s) => s.accentColor);
-  const appThemeLight = useSettingsStore((s) => s.appThemeLight);
-  const appThemeDark = useSettingsStore((s) => s.appThemeDark);
-  const commentColor = useSettingsStore((s) => s.commentColor);
+  useAppAppearance();
   const chatFloating = useSettingsStore((s) => s.chatFloating);
   const terminalOpen = useSettingsStore((s) => s.terminalOpen);
   const assistantOpen = useSettingsStore((s) => s.assistantOpen);
@@ -567,6 +561,15 @@ function AppContent() {
   useLayoutEffect(() => {
     if (projectId) return restoreWorkspaceLayout(projectId);
   }, [projectId]);
+
+  useLayoutEffect(() => (projectId ? startProjectTerminal(projectId) : undefined), [projectId]);
+
+  const [terminalShownFor, setTerminalShownFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (terminalOpen && projectId) setTerminalShownFor(projectId);
+  }, [projectId, terminalOpen]);
+  const keepTerminal = projectId !== null && terminalShownFor === projectId;
+  const assistantRan = useAssistantRan(projectId);
 
   useEffect(() => {
     if (zenProjectId !== null && zenProjectId !== projectId) exitZenMode({ restoreLayout: false });
@@ -721,20 +724,6 @@ function AppContent() {
   useEffect(() => attachVisualAppearance(document.documentElement), []);
   useEffect(() => startEditorFollowsPdf(), []);
 
-  useEffect(() => {
-    const apply = (theme: Theme) => {
-      const preset = findThemePreset(theme, theme === "dark" ? appThemeDark : appThemeLight);
-      applyThemeCustomization(theme, readThemeCustomization(), preset);
-      applyAccentColor(theme, accentColor, preset);
-    };
-    apply(currentTheme());
-    return subscribeTheme(apply);
-  }, [accentColor, appThemeLight, appThemeDark]);
-
-  useEffect(() => {
-    applyCommentColor(commentColor);
-  }, [commentColor]);
-
   const refreshGitStatus = useGitStatusStore((s) => s.refresh);
   useEffect(() => {
     refreshGitStatus(projectId);
@@ -777,7 +766,7 @@ function AppContent() {
     void import("@/lib/preview-window").then((m) => m.restorePreviewWindow(projectId, useFilesStore.getState().projectName ?? ""));
   }, [projectId]);
 
-  useTauriSubscription(startPreviewWorkspaceBridge, "start the preview workspace bridge");
+  useTauriSubscription(loadPreviewWorkspaceBridge, "start the preview workspace bridge");
 
   useTauriEvent<ExternalFileChangePayload>(
     "project:files-changed",
@@ -881,6 +870,10 @@ function AppContent() {
         if (!togglePreviewPane()) return;
         e.preventDefault();
         e.stopPropagation();
+      } else if (matchesShortcut(e, useShortcutStore.getState().bindings.toggleDiffPanel)) {
+        e.preventDefault();
+        e.stopPropagation();
+        void import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel());
       } else {
         const { focusNextPart, focusPreviousPart } = useShortcutStore.getState().bindings;
         const backwards = matchesShortcut(e, focusPreviousPart);
@@ -996,9 +989,11 @@ function AppContent() {
             {homePage === "tools" && <LatexToolsView />}
           </Suspense>
         </ErrorBoundary>
-        <Contained resetKey={homePage}>
-          <ExternalToolApprovals />
-        </Contained>
+        <FloatingDock>
+          <Contained resetKey={homePage}>
+            <ExternalToolApprovals />
+          </Contained>
+        </FloatingDock>
         <LazyModals>
           <Contained resetKey={homePage}>
             <EnginePickerModal />
@@ -1102,26 +1097,26 @@ function AppContent() {
             {keepEditor &&
               createPortal(
                 <ErrorBoundary surface="editor" resetKey={projectId}>
-                  <Suspense fallback={<SurfaceLoading label={t(($) => $.workspace.surfaces.editor)} />}>
+                  <Suspense fallback={<OpeningIndicator />}>
                     <WorkspaceEditor />
                   </Suspense>
                 </ErrorBoundary>,
                 editorHost,
                 `editor:${projectId}`,
               )}
-            {shownPanes.assistant &&
+            {(shownPanes.assistant || assistantRan) &&
               createPortal(
                 <ErrorBoundary surface="AI assistant" resetKey={projectId}>
-                  <Suspense fallback={<SurfaceLoading label={t(($) => $.workspace.surfaces.assistant)} />}>
+                  <Suspense fallback={<OpeningIndicator />}>
                     <WorkspaceAssistant />
                   </Suspense>
                 </ErrorBoundary>,
                 assistantHost,
                 `assistant:${projectId}`,
               )}
-            {createPortal(
+            {keepTerminal && createPortal(
               <ErrorBoundary surface="terminal dock" resetKey={projectId}>
-                <Suspense fallback={<SurfaceLoading label={t(($) => $.workspace.surfaces.terminal)} />}>
+                <Suspense fallback={<OpeningIndicator />}>
                   <TerminalDock projectId={projectId} visible={terminalOpen} />
                 </Suspense>
               </ErrorBoundary>,
@@ -1132,7 +1127,7 @@ function AppContent() {
           {keepPreview &&
             createPortal(
               <ErrorBoundary surface="PDF preview" resetKey={projectId}>
-                <Suspense fallback={<SurfaceLoading label={t(($) => $.workspace.surfaces.preview)} />}>
+                <Suspense fallback={<OpeningIndicator />}>
                   <WorkspacePreview active={previewShown} />
                 </Suspense>
               </ErrorBoundary>,
@@ -1158,9 +1153,6 @@ function AppContent() {
         </Contained>
         <Contained resetKey={projectId}>
           <AssistantOutputsBridge />
-        </Contained>
-        <Contained resetKey={projectId}>
-          <ExternalToolApprovals />
         </Contained>
         <LazyModals>
           <Contained resetKey={projectId}>
@@ -1232,6 +1224,21 @@ function AppContent() {
             </Suspense>
           </Contained>
         )}
+        <FloatingDock>
+          <Contained resetKey={projectId}>
+            <ExternalToolApprovals />
+          </Contained>
+          <Contained resetKey={projectId}>
+            <Suspense fallback={null}>
+              <SubagentApprovalNotice />
+            </Suspense>
+          </Contained>
+          <Contained resetKey={projectId}>
+            <Suspense fallback={null}>
+              <AgentTabApprovalNotice />
+            </Suspense>
+          </Contained>
+        </FloatingDock>
       </div>
     </ThemeProvider>
   );

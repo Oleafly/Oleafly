@@ -1386,18 +1386,24 @@
   "assistant": {
     "label": "Trợ lý",
     "placeholder": "Hỏi về ghi chú này hoặc yêu cầu thay đổi. Gõ / để xem thao tác",
-    "newChat": "Trò chuyện mới",
     "conversation": "Trò chuyện với trợ lý",
     "foldConversation": "Thu gọn trò chuyện",
     "showConversation": "Hiện trò chuyện",
-    "cliAgents": "CLI agent",
     "actionHint": "Thao tác trên ghi chú này",
     "agentCanEdit": "Agent này có thể thay đổi tệp trong dự án được liên kết.",
     "allowWritesLabel": "Cho phép agent thay đổi tệp",
     "allowWritesAsk": "{{agent}} không có chế độ chỉ đọc, nên có thể thay đổi tệp trong {{project}}. Oleafly không thể thêm chế độ này cho agent. Vẫn gửi tin nhắn này?",
     "allowWrites": "Vẫn gửi",
     "dontSend": "Không gửi",
-    "viewOnly": "Bạn chỉ có thể xem ghi chú này, nên trợ lý không thể thay đổi nó."
+    "viewOnly": "Bạn chỉ có thể xem ghi chú này, nên trợ lý không thể thay đổi nó.",
+    "cliPlaceholder": "Hỏi {{agent}} về ghi chú này hoặc yêu cầu thay đổi. Gõ / để xem thao tác",
+    "connectProvider": "Kết nối nhà cung cấp AI",
+    "suggested_other": "Đã đề xuất {{count}} thay đổi",
+    "reviewSuggestions": "Xem xét",
+    "suggestionsAccepted": "Đã chấp nhận",
+    "suggestionsRejected": "Đã từ chối",
+    "suggestionsSettled": "Đã chấp nhận {{accepted}}/{{total}}",
+    "suggestionsUnplaced_other": "Không thể đặt vị trí cho {{count}} đề xuất."
   },
   "saving": {
     "notSaved": "Những thay đổi mới nhất của bạn chưa được lưu.",

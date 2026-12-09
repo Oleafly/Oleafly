@@ -1,168 +1,293 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, MessageSquarePlus, Undo2 } from "lucide-react";
+import type { TFunction } from "i18next";
+import { Check, ChevronLeft, ChevronRight, Eye, FileDiff, MessageSquarePlus, MoreHorizontal, RotateCw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AnchoredPopover, type PopoverAnchor } from "@/components/ui/popover";
+import { Spinner } from "@/components/ui/spinner";
+import { labelWidth, textWidth, useRootFontSize } from "@/components/ui/text-width";
+import {
+  CONTROL_GAP,
+  DIVIDER_WIDTH,
+  fitToolbar,
+  ToolbarDivider,
+  ToolbarMenuButton,
+  ToolbarMenuItem,
+} from "@/components/ui/toolbar-overflow";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { ReviewDecisionKind } from "@/lib/pdf-review";
 import type { ReviewChange } from "@/features/pdf-review/model";
+import type { ReviewDecisionKind } from "@/lib/pdf-review";
+import { cn } from "@/lib/utils";
 
-export function PdfReviewBar({
-  anchor,
-  contextElement,
-  change,
-  total,
-  decision,
-  busy,
-  showBefore,
-  before,
-  composer,
-  onKeep,
-  onUndo,
-  onComment,
-  onToggleBefore,
-  onStep,
-  onDismiss,
-}: Readonly<{
-  anchor: PopoverAnchor;
-  contextElement: Element | null;
+const KEPT = 3;
+const LEAD_CHROME = 32;
+const QUIET = "gap-1";
+
+interface ReviewDecisionsProps {
   change: ReviewChange;
-  total: number;
   decision: ReviewDecisionKind | null;
+  reapply?: boolean;
   busy: boolean;
-  showBefore: boolean;
-  before: ReactNode;
-  composer: ReactNode;
-  onKeep: () => void;
-  onUndo: () => void;
+  pressing: ReviewDecisionKind | null;
+  onAccept: () => void;
+  onRevert: () => void;
   onComment: () => void;
-  onToggleBefore: () => void;
+}
+
+interface BarProps extends ReviewDecisionsProps {
+  total: number;
+  showOriginal: boolean;
+  original: ((width: number) => ReactNode) | null;
+  composer: ReactNode;
+  onToggleOriginal: () => void;
   onStep: (direction: 1 | -1) => void;
-  onDismiss: () => void;
-}>) {
+}
+
+function hold(event: { preventDefault: () => void }) {
+  event.preventDefault();
+}
+
+function acceptLabel(t: TFunction<["annotations"]>, decision: ReviewDecisionKind | null, reapply: boolean): string {
+  if (reapply) return t(($) => $.annotations.review.decision.reapply);
+  return decision === "accept" ? t(($) => $.annotations.review.decision.accepted) : t(($) => $.annotations.review.decision.accept);
+}
+
+function barLabels(t: TFunction<["annotations"]>, change: ReviewChange, total: number, decision: ReviewDecisionKind | null) {
+  return {
+    accept: acceptLabel(t, decision, false),
+    revert: decision === "revert" ? t(($) => $.annotations.review.decision.reverted) : t(($) => $.annotations.review.decision.revert),
+    comment: t(($) => $.annotations.review.decision.comment),
+    original: t(($) => $.annotations.review.decision.original),
+    previous: t(($) => $.annotations.review.previousButton),
+    next: t(($) => $.annotations.review.nextButton),
+    position: t(($) => $.annotations.review.position, { current: change.number, total }),
+  };
+}
+
+export function ReviewDecisions({
+  change,
+  decision,
+  reapply = false,
+  busy,
+  pressing,
+  onAccept,
+  onRevert,
+  onComment,
+}: Readonly<ReviewDecisionsProps>) {
   const { t } = useTranslation(["annotations"]);
   const where = { number: change.number };
-  const hold = (event: { preventDefault: () => void }) => event.preventDefault();
+  const edited = change.state === "edited";
+  const icon = (kind: ReviewDecisionKind, idle: ReactNode) => (busy && pressing === kind ? <Spinner size="xs" /> : idle);
   return (
-    <AnchoredPopover
-      open
-      onOpenChange={(open) => {
-        if (!open) onDismiss();
-      }}
-      onInteractOutside={(event) => {
-        const target = event.target as Element | null;
-        if (composer || target?.closest?.("[data-review-change], .pdf-mark, [data-page]")) event.preventDefault();
-      }}
-      onEscapeKeyDown={(event) => {
-        if (composer) event.preventDefault();
-      }}
-      anchor={anchor}
-      contextElement={contextElement}
-      side="bottom"
-      align="start"
-      sideOffset={6}
-      hideWhenDetached
-      ariaLabel={t(($) => $.annotations.review.barLabel, where)}
-      className="w-auto max-w-[22rem] p-1"
-      onOpenAutoFocus={(event) => {
-        if (!composer) event.preventDefault();
-      }}
-      onCloseAutoFocus={(event) => event.preventDefault()}
+    <>
+      <Tooltip label={reapply ? t(($) => $.annotations.review.keys.reapply) : t(($) => $.annotations.review.keys.accept)}>
+        <Button
+          type="button"
+          size="xs"
+          variant={decision === "accept" ? "secondary" : "ghost"}
+          className={QUIET}
+          aria-pressed={reapply ? undefined : decision === "accept"}
+          aria-label={
+            reapply ? t(($) => $.annotations.review.action.reapply, where) : t(($) => $.annotations.review.action.accept, where)
+          }
+          aria-keyshortcuts="A"
+          disabled={busy}
+          onMouseDown={hold}
+          onClick={onAccept}
+        >
+          {icon("accept", reapply ? <RotateCw /> : <Check />)}
+          {acceptLabel(t, decision, reapply)}
+        </Button>
+      </Tooltip>
+      <Tooltip label={edited ? t(($) => $.annotations.review.revertEdited) : t(($) => $.annotations.review.keys.revert)}>
+        <Button
+          type="button"
+          size="xs"
+          variant={decision === "revert" ? "secondary" : "ghost"}
+          className={cn(QUIET, edited && "cursor-not-allowed opacity-50")}
+          aria-pressed={decision === "revert"}
+          aria-label={t(($) => $.annotations.review.action.revert, where)}
+          aria-keyshortcuts="R"
+          aria-disabled={edited || undefined}
+          disabled={busy}
+          onMouseDown={hold}
+          onClick={() => {
+            if (!edited) onRevert();
+          }}
+        >
+          {icon("revert", <Undo2 />)}
+          {decision === "revert" ? t(($) => $.annotations.review.decision.reverted) : t(($) => $.annotations.review.decision.revert)}
+        </Button>
+      </Tooltip>
+      <Tooltip label={t(($) => $.annotations.review.keys.comment)}>
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className={QUIET}
+          aria-label={t(($) => $.annotations.review.action.comment, where)}
+          aria-keyshortcuts="C"
+          onMouseDown={hold}
+          onClick={onComment}
+        >
+          <MessageSquarePlus />
+          {t(($) => $.annotations.review.decision.comment)}
+        </Button>
+      </Tooltip>
+    </>
+  );
+}
+
+export function OriginalToggle({
+  change,
+  shown,
+  onToggle,
+  controls,
+}: Readonly<{ change: ReviewChange; shown: boolean; onToggle: () => void; controls?: string }>) {
+  const { t } = useTranslation(["annotations"]);
+  return (
+    <Tooltip label={t(($) => $.annotations.review.keys.original)}>
+      <Button
+        type="button"
+        size="xs"
+        variant={shown ? "secondary" : "ghost"}
+        className={QUIET}
+        aria-pressed={shown}
+        aria-controls={controls}
+        aria-label={t(($) => $.annotations.review.action.original, { number: change.number })}
+        aria-keyshortcuts="O"
+        onMouseDown={hold}
+        onClick={onToggle}
+      >
+        <Eye />
+        {t(($) => $.annotations.review.decision.original)}
+      </Button>
+    </Tooltip>
+  );
+}
+
+function FoldedMenu({
+  folded,
+  hasOriginal,
+  showOriginal,
+  labels,
+  onToggleOriginal,
+  onStep,
+}: Readonly<{
+  folded: ReadonlySet<string>;
+  hasOriginal: boolean;
+  showOriginal: boolean;
+  labels: { readonly original: string; readonly previous: string; readonly next: string };
+  onToggleOriginal: () => void;
+  onStep: (direction: 1 | -1) => void;
+}>) {
+  const { t } = useTranslation(["annotations"]);
+  if (folded.size === 0) return null;
+  return (
+    <ToolbarMenuButton
+      label={t(($) => $.annotations.review.more)}
+      icon={<MoreHorizontal aria-hidden className="size-4" />}
+      chevron={false}
+      align="end"
+      className="ml-auto"
+      contentClassName="min-w-48"
     >
-      <div className="flex items-center gap-0.5">
-        <Tooltip label={t(($) => $.annotations.review.previous)}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6"
-            aria-label={t(($) => $.annotations.review.previous)}
-            onMouseDown={hold}
-            onClick={() => onStep(-1)}
-          >
-            <ChevronLeft className="size-3.5" />
-          </Button>
-        </Tooltip>
-        <span className="min-w-[3.5rem] text-center text-[0.6875rem] tabular-nums text-muted-foreground">
-          {t(($) => $.annotations.review.position, { current: change.number, total })}
+      {hasOriginal && folded.has("original") ? (
+        <ToolbarMenuItem icon={Eye} label={labels.original} keys="O" checked={showOriginal} onSelect={onToggleOriginal} />
+      ) : null}
+      <ToolbarMenuItem icon={ChevronLeft} label={labels.previous} keys="K" onSelect={() => onStep(-1)} />
+      <ToolbarMenuItem icon={ChevronRight} label={labels.next} keys="J" onSelect={() => onStep(1)} />
+    </ToolbarMenuButton>
+  );
+}
+
+function BarBody({ width, ...props }: Readonly<BarProps & { width: number }>) {
+  const { t } = useTranslation(["annotations"]);
+  const { change, total, decision, showOriginal, original, composer } = props;
+  const labels = barLabels(t, change, total, decision);
+  const lead = LEAD_CHROME + textWidth(labels.position) + DIVIDER_WIDTH;
+  const items = [
+    { id: "accept", width: labelWidth(labels.accept) },
+    { id: "revert", width: labelWidth(labels.revert) },
+    { id: "comment", width: labelWidth(labels.comment) },
+    ...(original ? [{ id: "original", width: labelWidth(labels.original) }] : []),
+    { id: "navigate", width: DIVIDER_WIDTH + labelWidth(labels.previous) + labelWidth(labels.next) + 2 * CONTROL_GAP },
+  ];
+  const rem = useRootFontSize();
+  const signature = `${width}|${rem}|${Object.values(labels).join("|")}|${items.length}`;
+  const [trim, setTrim] = useState({ signature, count: 0 });
+  const trimmed = trim.signature === signature ? trim.count : 0;
+  const fitted = width > 0 ? fitToolbar(items, Math.max(0, (width * 16) / rem - lead)).visible : items.length;
+  const visible = Math.max(KEPT, Math.min(items.length, fitted) - trimmed);
+  const folded = new Set(items.slice(visible).map((item) => item.id));
+  const rowRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row || visible <= KEPT || row.scrollWidth <= row.clientWidth + 1) return;
+    setTrim({ signature, count: trimmed + 1 });
+  }, [signature, trimmed, visible]);
+
+  const navigation = (
+    <>
+      <ToolbarDivider />
+      <Tooltip label={t(($) => $.annotations.review.previous)}>
+        <Button type="button" size="xs" variant="ghost" className={QUIET} aria-keyshortcuts="K" onMouseDown={hold} onClick={() => props.onStep(-1)}>
+          <ChevronLeft />
+          {labels.previous}
+        </Button>
+      </Tooltip>
+      <Tooltip label={t(($) => $.annotations.review.next)}>
+        <Button type="button" size="xs" variant="ghost" className={QUIET} aria-keyshortcuts="J" onMouseDown={hold} onClick={() => props.onStep(1)}>
+          {labels.next}
+          <ChevronRight />
+        </Button>
+      </Tooltip>
+    </>
+  );
+
+  return (
+    <div style={width > 0 ? { maxWidth: `${width}px` } : undefined}>
+      <div ref={rowRef} className="flex min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap">
+        <span className="flex h-6 shrink-0 items-center gap-1.5 pl-1.5 pr-1 text-[0.6875rem] tabular-nums text-muted-foreground">
+          <FileDiff aria-hidden className="size-3.5" />
+          {labels.position}
         </span>
-        <Tooltip label={t(($) => $.annotations.review.next)}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-6"
-            aria-label={t(($) => $.annotations.review.next)}
-            onMouseDown={hold}
-            onClick={() => onStep(1)}
-          >
-            <ChevronRight className="size-3.5" />
-          </Button>
-        </Tooltip>
-        <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
-        <Tooltip label={t(($) => $.annotations.review.keys.keep)}>
-          <Button
-            type="button"
-            size="xs"
-            variant={decision === "keep" ? "secondary" : "ghost"}
-            className="gap-1"
-            aria-pressed={decision === "keep"}
-            aria-label={t(($) => $.annotations.review.action.keep, where)}
-            disabled={busy}
-            onMouseDown={hold}
-            onClick={onKeep}
-          >
-            <Check className="size-3.5" />
-            {decision === "keep" ? t(($) => $.annotations.review.decision.kept) : t(($) => $.annotations.review.decision.keep)}
-          </Button>
-        </Tooltip>
-        <Tooltip label={t(($) => $.annotations.review.keys.undo)}>
-          <Button
-            type="button"
-            size="xs"
-            variant={decision === "undo" ? "secondary" : "ghost"}
-            className="gap-1"
-            aria-pressed={decision === "undo"}
-            aria-label={t(($) => $.annotations.review.action.undo, where)}
-            disabled={busy || change.state === "edited"}
-            onMouseDown={hold}
-            onClick={onUndo}
-          >
-            <Undo2 className="size-3.5" />
-            {decision === "undo" ? t(($) => $.annotations.review.decision.undone) : t(($) => $.annotations.review.decision.undo)}
-          </Button>
-        </Tooltip>
-        <Tooltip label={t(($) => $.annotations.review.keys.comment)}>
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            className="gap-1"
-            aria-label={t(($) => $.annotations.review.action.comment, where)}
-            onMouseDown={hold}
-            onClick={onComment}
-          >
-            <MessageSquarePlus className="size-3.5" />
-            {t(($) => $.annotations.review.decision.comment)}
-          </Button>
-        </Tooltip>
-        <Tooltip label={showBefore ? t(($) => $.annotations.review.hideBefore) : t(($) => $.annotations.review.showBefore)}>
-          <Button
-            type="button"
-            variant={showBefore ? "secondary" : "ghost"}
-            size="icon"
-            className="size-6"
-            aria-pressed={showBefore}
-            aria-label={t(($) => $.annotations.review.showBefore)}
-            onMouseDown={hold}
-            onClick={onToggleBefore}
-          >
-            {showBefore ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-          </Button>
-        </Tooltip>
+        <ToolbarDivider />
+        <ReviewDecisions {...props} />
+        {original && !folded.has("original") ? (
+          <OriginalToggle change={change} shown={showOriginal} onToggle={props.onToggleOriginal} />
+        ) : null}
+        {folded.has("navigate") ? null : navigation}
+        <FoldedMenu
+          folded={folded}
+          hasOriginal={original !== null}
+          showOriginal={showOriginal}
+          labels={labels}
+          onToggleOriginal={props.onToggleOriginal}
+          onStep={props.onStep}
+        />
       </div>
-      {showBefore ? <div className="px-1 pb-1">{before}</div> : null}
-      {composer ? <div className="w-72 p-1">{composer}</div> : null}
-    </AnchoredPopover>
+      {showOriginal && original ? <div className="px-1 pb-1">{original(width - 2)}</div> : null}
+      {composer ? <div className="w-80 max-w-full p-1">{composer}</div> : null}
+    </div>
+  );
+}
+
+export function PdfReviewBar({
+  width,
+  footer,
+  ...props
+}: Readonly<Omit<BarProps, "change"> & { change: ReviewChange | null; width: number; footer: ReactNode }>) {
+  const { t } = useTranslation(["annotations"]);
+  const { change } = props;
+  if (!change && !footer) return null;
+  return (
+    <section
+      data-testid="pdf-review-bar"
+      aria-label={change ? t(($) => $.annotations.review.barLabel, { number: change.number }) : t(($) => $.annotations.review.feedbackTitle)}
+      className="flex shrink-0 flex-col gap-1 border-t bg-background p-1"
+    >
+      {change ? <BarBody width={width} {...props} change={change} /> : null}
+      {footer ? <div className="flex min-w-0">{footer}</div> : null}
+    </section>
   );
 }

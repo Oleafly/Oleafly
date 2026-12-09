@@ -53,10 +53,12 @@ export interface CommentComposerProps {
   sending?: Promise<void>;
   autoFocus?: boolean;
   compact?: boolean;
+  look?: "field" | "message";
   mentionButton?: boolean;
   onSubmit: (body: string) => Promise<void>;
   onCancel?: () => void;
   onActivity?: (active: boolean) => void;
+  onChange?: (body: string) => void;
 }
 
 function useActivity(onActivity: ((active: boolean) => void) | undefined, body: string, initial: string): () => void {
@@ -174,10 +176,12 @@ export function CommentComposer({
   sending,
   autoFocus = false,
   compact = false,
+  look = "field",
   mentionButton = false,
   onSubmit,
   onCancel,
   onActivity,
+  onChange,
 }: Readonly<CommentComposerProps>) {
   const { labels, describeError, canRetry, maxLength, members, self, hue, markdown } = useCommentKit();
   const formatting = markdown !== false;
@@ -193,6 +197,11 @@ export function CommentComposer({
   const placeSelection = useRef<{ start: number; end: number } | null>(null);
   const listId = useId();
   const errorId = useId();
+  const reportBody = useRef(onChange);
+  reportBody.current = onChange;
+  useEffect(() => {
+    reportBody.current?.(body);
+  }, [body]);
 
   const query = mentionQuery(body, caret);
   const start = query?.start ?? null;
@@ -335,7 +344,8 @@ export function CommentComposer({
         ref={shell}
         data-composer-state={busy ? "sending" : failure ? "failed" : "idle"}
         className={cn(
-          "relative rounded-lg border bg-background transition-colors focus-within:border-ring",
+          "relative border transition-colors focus-within:border-ring",
+          look === "message" ? "rounded-composer bg-surface-raised shadow-xs dark:shadow-none" : "rounded-lg bg-background",
           failure && "border-destructive/40",
           busy && "bg-muted/40",
         )}

@@ -15,6 +15,7 @@ export type {
   PdfOutlineState,
   PdfOutlineItem,
   PdfPageColors,
+  PdfViewPosition,
 } from "@oleafly/preview";
 
 const PdfViewerCore = lazy(() =>

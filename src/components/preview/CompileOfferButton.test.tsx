@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import enSettings from "@/i18n/locales/en/settings.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
@@ -31,6 +31,10 @@ import { useSettingsStore } from "@/store/settings";
 import { useTypstToolchainStore } from "@/store/typst-toolchain";
 import { useNotebookToolchainStore } from "@/store/notebook-toolchain";
 import { CompileOfferButton } from "./CompileOfferButton";
+
+beforeAll(async () => {
+  await (await import("@/store/preview-workspace")).loadCompileOfferView();
+});
 
 const copy = enPreview.actions;
 
@@ -88,7 +92,7 @@ describe("CompileOfferButton runtime setup", () => {
       copy.installToolSize.replace("{{tool}}", "R").replace("{{version}}", "4.6.2").replace("{{size}}", "105 MB"),
     );
     fireEvent.click(button);
-    expect(runtime.acceptRuntimeNeed).toHaveBeenCalledWith("paper", need);
+    await waitFor(() => expect(runtime.acceptRuntimeNeed).toHaveBeenCalledWith("paper", need));
     act(() => useNotebookToolchainStore.setState({ awaitingInstaller: ["r"] }));
     expect(button).toHaveTextContent(copy.checkAgain);
   });
@@ -126,7 +130,7 @@ describe("CompileOfferButton", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("offers an engine choice for the bundled engine", () => {
+  it("offers an engine choice for the bundled engine", async () => {
     const offer = { kind: "engine-gap" as const, projectId: "paper", findings: [] };
     useCompileStore.setState({ offer });
     render(<CompileOfferButton placement="toolbar" />);
@@ -134,10 +138,10 @@ describe("CompileOfferButton", () => {
     fireEvent.click(screen.getByTestId("toolbar-compile-offer"));
 
     expect(screen.getByTestId("toolbar-compile-offer")).toHaveTextContent(copy.chooseEngine);
-    expect(actions.acceptCompileOffer).toHaveBeenCalledWith(offer);
+    await waitFor(() => expect(actions.acceptCompileOffer).toHaveBeenCalledWith(offer));
   });
 
-  it("offers Japanese support on a TeX that can install it", () => {
+  it("offers Japanese support on a TeX that can install it", async () => {
     useEngine("latexmk");
     const offer = {
       kind: "tex-packages",
@@ -148,10 +152,10 @@ describe("CompileOfferButton", () => {
     render(<CompileOfferButton placement="preview" />);
     fireEvent.click(screen.getByTestId("preview-compile-offer"));
     expect(screen.getByTestId("preview-compile-offer")).toHaveTextContent(copy.installJapanese);
-    expect(actions.acceptCompileOffer).toHaveBeenCalled();
+    await waitFor(() => expect(actions.acceptCompileOffer).toHaveBeenCalled());
   });
 
-  it("names the compiler an Auto build should switch to", () => {
+  it("names the compiler an Auto build should switch to", async () => {
     useEngine("latexmk");
     useCompileStore.setState({
       offer: { kind: "switch-compiler", projectId: "paper", compiler: "lualatex", label: "LuaLaTeX" },
@@ -161,7 +165,7 @@ describe("CompileOfferButton", () => {
     expect(screen.getByTestId("log-compile-offer")).toHaveTextContent(
       copy.useCompiler.replace("{{compiler}}", "LuaLaTeX"),
     );
-    expect(actions.acceptCompileOffer).toHaveBeenCalled();
+    await waitFor(() => expect(actions.acceptCompileOffer).toHaveBeenCalled());
   });
 
   it("offers to install the missing packages for a system TeX", () => {
@@ -179,7 +183,7 @@ describe("CompileOfferButton", () => {
     );
   });
 
-  it("downloads a pinned Typst version or switches to the default one", () => {
+  it("downloads a pinned Typst version or switches to the default one", async () => {
     useEngine("typst", "0.13.1");
     render(<CompileOfferButton placement="preview" />);
 
@@ -187,9 +191,9 @@ describe("CompileOfferButton", () => {
     fireEvent.click(screen.getByTestId("preview-compile-offer-default"));
 
     expect(screen.getByTestId("preview-compile-offer")).toHaveTextContent(copy.downloadTypst.replace("{{version}}", "0.13.1"));
-    expect(actions.downloadMissingTypst).toHaveBeenCalledWith("paper", "0.13.1");
-    expect(actions.switchToDefaultTypst).toHaveBeenCalledWith("paper");
-    expect(useTypstToolchainStore.getState().ensureLoaded).toHaveBeenCalled();
+    await waitFor(() => expect(actions.downloadMissingTypst).toHaveBeenCalledWith("paper", "0.13.1"));
+    await waitFor(() => expect(actions.switchToDefaultTypst).toHaveBeenCalledWith("paper"));
+    await waitFor(() => expect(useTypstToolchainStore.getState().ensureLoaded).toHaveBeenCalled());
   });
 
   it("follows a missing-version offer and shows the install progress", () => {
@@ -246,7 +250,7 @@ describe("CompileOfferButton", () => {
       useSettingsStore.setState({ settingsOpen: false, settingsInitialSection: "general" });
     });
 
-    it("installs TinyTeX, goes back to Tectonic or opens the engine settings", () => {
+    it("installs TinyTeX, goes back to Tectonic or opens the engine settings", async () => {
       render(<CompileOfferButton placement="preview" />);
 
       const install = screen.getByTestId("preview-compile-offer");
@@ -255,9 +259,9 @@ describe("CompileOfferButton", () => {
       fireEvent.click(screen.getByTestId("preview-compile-offer-tectonic"));
       fireEvent.click(screen.getByTestId("preview-compile-offer-settings"));
 
-      expect(actions.installMissingTex).toHaveBeenCalledWith("paper");
-      expect(actions.switchToTectonic).toHaveBeenCalledWith("paper");
-      expect(useSettingsStore.getState().settingsOpen).toBe(true);
+      await waitFor(() => expect(actions.installMissingTex).toHaveBeenCalledWith("paper"));
+      await waitFor(() => expect(actions.switchToTectonic).toHaveBeenCalledWith("paper"));
+      await waitFor(() => expect(useSettingsStore.getState().settingsOpen).toBe(true));
       expect(useSettingsStore.getState().settingsInitialSection).toBe("engine");
     });
 
@@ -330,11 +334,11 @@ describe("CompileOfferButton", () => {
       expect(container).toBeEmptyDOMElement();
     });
 
-    it("offers TinyTeX to a Quarto project but not the switch to Tectonic", () => {
+    it("offers TinyTeX to a Quarto project but not the switch to Tectonic", async () => {
       useEngine("quarto");
       render(<CompileOfferButton placement="preview" />);
       fireEvent.click(screen.getByTestId("preview-compile-offer"));
-      expect(actions.installMissingTex).toHaveBeenCalledWith("paper");
+      await waitFor(() => expect(actions.installMissingTex).toHaveBeenCalledWith("paper"));
       expect(screen.queryByTestId("preview-compile-offer-tectonic")).toBeNull();
       expect(screen.getByTestId("preview-compile-offer-settings")).toBeInTheDocument();
     });

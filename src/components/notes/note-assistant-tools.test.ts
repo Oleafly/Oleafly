@@ -12,6 +12,7 @@ vi.mock("@/lib/research-tools", () => research);
 
 import {
   createNoteAssistantTools,
+  editsStat,
   noteExcludedTools,
   NOTE_FILE_MUTATION_TOOLS,
   noteFileRefusal,
@@ -19,7 +20,6 @@ import {
   planNoteEdits,
   type NoteToolDeps,
 } from "./note-assistant-tools";
-import type { NoteEdit } from "./note-edits";
 import type { NoteItem } from "./types";
 
 const SOURCE = "---\ntitle: Masks\n---\n\nThe ratio is 0.75.\n\nMasks are sampled per pixel. Masks repeat.\n";
@@ -28,10 +28,10 @@ function note(id: string, extra: Partial<NoteItem> = {}): NoteItem {
   return { id, title: id, project: "Study", updatedAt: 1, author: "you", summary: `${id} summary`, ...extra };
 }
 
-type Propose = (edits: readonly NoteEdit[]) => number;
+type Propose = NoteToolDeps["propose"];
 
 function deps(overrides: Partial<NoteToolDeps> = {}): NoteToolDeps & { propose: Mock<Propose> } {
-  const propose = vi.fn<Propose>((edits) => edits.length);
+  const propose = vi.fn<Propose>((edits) => ({ suggestions: edits.length, batch: "batch-1" }));
   return {
     noteId: "note-1",
     relatedProjectId: null,
@@ -180,12 +180,23 @@ describe("the note tools", () => {
       summary: "Fix the ratio",
     });
     expect(made.propose).toHaveBeenCalledWith([{ find: "0.75", replace: "0.60" }]);
-    expect(result).toMatchObject({ success: true, suggestions: 1, placed: 1 });
+    expect(result).toMatchObject({ success: true, suggestions: 1, placed: 1, added: 1, removed: 1, batch: "batch-1" });
     expect(result.skipped).toEqual([{ edit: 2, reason: expect.stringMatching(/not in the note/u) }]);
   });
 
+  it("counts the lines the suggested text adds and removes", () => {
+    expect(editsStat([])).toEqual({ added: 0, removed: 0 });
+    expect(
+      editsStat([
+        { find: "The ratio is 0.75.", replace: "The ratio is 0.60.\n\nA new line." },
+        { find: "", replace: "Appended." },
+        { find: "Gone.", replace: "" },
+      ]),
+    ).toEqual({ added: 4, removed: 2 });
+  });
+
   it("says when edits matched but changed nothing visible, and when none fit", async () => {
-    const quiet = tools({ propose: vi.fn<Propose>(() => 0) });
+    const quiet = tools({ propose: vi.fn<Propose>(() => ({ suggestions: 0, batch: "batch-2" })) });
     expect(await quiet.run("propose_note_edits", { edits: [{ find: "0.75", replace: "0.70" }], summary: "" })).toMatchObject({
       suggestions: 0,
       message: expect.stringMatching(/nothing visible/u),

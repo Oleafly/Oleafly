@@ -190,21 +190,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Chargement de l'assistant",
-    "editor": "Chargement de l'éditeur",
-    "preview": "Chargement de l'aperçu",
-    "terminal": "Chargement du terminal"
-  },
   "terminal": {
     "activity": "Nouvelle activité",
     "clipboard": {
       "blocked": "Un programme du terminal veut copier du texte."
     },
     "closeCurrent": "Fermer l'onglet actuel",
-    "closeLeft": "Fermer tout à gauche",
     "closeOthers": "Fermer les autres",
-    "closeRight": "Fermer tout à droite",
     "closeTab": "Fermer {{title}}",
     "color": "Couleur",
     "dropRefused_one": "Le nom de ce fichier contient un caractère de contrôle, le terminal ne le saisira donc pas.",
@@ -213,7 +205,10 @@
     "errors": {
       "input": "Le shell n'a pas pu recevoir la saisie",
       "resize": "Le terminal n'a pas pu être redimensionné",
-      "start": "Le shell n'a pas pu démarrer"
+      "start": "Le shell n'a pas pu démarrer",
+      "pasteTooLarge": "Le contenu collé est trop volumineux. Collez au plus 4 Mio à la fois.",
+      "inputBusy": "Le shell n'accepte pas de saisie pour le moment. Patientez ou redémarrez le terminal.",
+      "closed": "Ce terminal est fermé."
     },
     "find": {
       "count": "{{current}} sur {{total}}",
@@ -232,7 +227,9 @@
     "links": {
       "openFile": "{{modifier}}-clic pour ouvrir",
       "openUrl": "{{modifier}}-clic pour ouvrir dans votre navigateur",
-      "openUrlFailed": "Impossible d'ouvrir le lien."
+      "openUrlFailed": "Impossible d'ouvrir le lien.",
+      "clickToOpen": "Cliquez pour ouvrir",
+      "clickToOpenInBrowser": "Cliquez pour ouvrir dans votre navigateur"
     },
     "newTerminal": "Nouveau terminal",
     "openInTerminal": "Ouvrir dans le terminal",
@@ -249,15 +246,48 @@
       "many_other": "Des programmes tournent encore dans {{count}} terminaux.",
       "named": "{{process}} tourne encore dans {{title}}.",
       "quit": "Quitter",
-      "reload": "Recharger",
       "restart": "Redémarrer",
-      "switchProject": "Changer de projet",
       "titleMany": "Arrêter les programmes en cours ?",
       "titleOne": "Arrêter le programme en cours ?",
       "unnamed": "Un programme tourne encore dans {{title}}."
     },
     "tabs": "Terminaux",
-    "titleInput": "Titre du terminal"
+    "titleInput": "Titre du terminal",
+    "closeAbove": "Fermer les onglets au-dessus",
+    "closeActive": "Fermer le terminal",
+    "closeBelow": "Fermer les onglets en dessous",
+    "earlyExit": "Le shell s'est arrêté juste après son démarrage.",
+    "excerpt_one": "{{title}}, {{count}} ligne",
+    "excerpt_many": "{{title}}, {{count}} lignes",
+    "excerpt_other": "{{title}}, {{count}} lignes",
+    "exited": "{{title}} s'est terminé",
+    "exitedWithCode": "{{title}} s'est terminé avec le code {{code}}",
+    "stoppedBySignal": "{{title}} a été arrêté par {{signal}}",
+    "group": {
+      "sideBySide": "Côte à côte",
+      "sideBySideLabel_one": "Groupe côte à côte, {{count}} terminal",
+      "sideBySideLabel_many": "Groupe côte à côte, {{count}} terminaux",
+      "sideBySideLabel_other": "Groupe côte à côte, {{count}} terminaux",
+      "stacked": "Empilés",
+      "stackedLabel_one": "Groupe empilé, {{count}} terminal",
+      "stackedLabel_many": "Groupe empilé, {{count}} terminaux",
+      "stackedLabel_other": "Groupe empilé, {{count}} terminaux"
+    },
+    "menu": {
+      "addToChat": "Ajouter à la discussion"
+    },
+    "relaid": {
+      "sideBySide": "Les terminaux sont maintenant côte à côte",
+      "stacked": "Les terminaux sont maintenant empilés"
+    },
+    "splitLimit": "Une division peut contenir jusqu'à {{limit}} terminaux",
+    "splitSideBySide": "Diviser côte à côte",
+    "splitStacked": "Diviser en dessous",
+    "switcher": "Changer de terminal",
+    "restart": "Redémarrer",
+    "running_one": "{{count}} programme tourne dans le terminal",
+    "running_many": "{{count}} programmes tournent dans le terminal",
+    "running_other": "{{count}} programmes tournent dans le terminal"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

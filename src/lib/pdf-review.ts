@@ -18,7 +18,7 @@ export interface StoredBuild {
   log: string;
 }
 
-export type ReviewDecisionKind = "keep" | "undo";
+export type ReviewDecisionKind = "accept" | "revert";
 
 export interface ReviewDecisions {
   version: number;
@@ -35,6 +35,14 @@ export const pdfReviewStored = (projectId: string, review: ReviewRef) =>
 
 export const pdfReviewReadStored = (projectId: string, review: ReviewRef) =>
   invoke<ArrayBuffer>("pdf_review_read_stored", { projectId, review }).then((bytes) => new Uint8Array(bytes));
+
+export const pdfReviewKeepBefore = (projectId: string, review: ReviewRef, bytes: Uint8Array) =>
+  invoke<void>("pdf_review_keep_before", bytes, {
+    headers: { "x-oleafly-project": projectId, "x-oleafly-review": JSON.stringify(review) },
+  });
+
+export const pdfReviewReadBefore = (projectId: string, review: ReviewRef) =>
+  invoke<ArrayBuffer>("pdf_review_read_before", { projectId, review }).then((bytes) => new Uint8Array(bytes));
 
 export const pdfReviewBuild = (projectId: string, review: ReviewRef, mainDocument: string) =>
   invoke<StoredBuild>("pdf_review_build", { projectId, review, mainDocument });

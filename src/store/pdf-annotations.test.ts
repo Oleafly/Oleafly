@@ -8,7 +8,16 @@ const ipc = vi.hoisted(() => ({
   pdfAnnotationsDelete: vi.fn(),
 }));
 const toasts = vi.hoisted(() => ({ errorUnique: vi.fn() }));
+const events = vi.hoisted(() => ({
+  changed: null as ((event: { payload: { projectId?: string } }) => void) | null,
+  listen: vi.fn(async (_event: string, handler: (event: { payload: { projectId?: string } }) => void) => {
+    events.changed = handler;
+    return () => {};
+  }),
+}));
 
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: events.listen }));
 vi.mock("@/lib/tauri", () => ipc);
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 vi.mock("@/lib/toast", () => ({ toast: toasts }));
@@ -63,6 +72,25 @@ beforeEach(() => {
 });
 
 describe("usePdfAnnotationsStore", () => {
+  it("reloads when another window changes this project's annotations, and keeps only the newest answer", async () => {
+    ipc.pdfAnnotationsList.mockResolvedValueOnce(listed([note("a", 1)]));
+    await usePdfAnnotationsStore.getState().load("p");
+    usePdfAnnotationsStore.getState().setActive("a");
+    expect(events.listen).toHaveBeenCalledWith("pdf-annotations-changed", expect.any(Function));
+    let late: (list: PdfAnnotationList) => void = () => {};
+    ipc.pdfAnnotationsList.mockImplementationOnce(() => new Promise<PdfAnnotationList>((resolve) => (late = resolve)));
+    events.changed?.({ payload: { projectId: "p" } });
+    ipc.pdfAnnotationsList.mockResolvedValueOnce(listed([note("a", 1), note("b", 2)]));
+    events.changed?.({ payload: { projectId: "p" } });
+    await vi.waitFor(() => expect(usePdfAnnotationsStore.getState().items.map((item) => item.id)).toEqual(["a", "b"]));
+    late(listed([]));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(usePdfAnnotationsStore.getState()).toMatchObject({ activeId: "a" });
+    expect(usePdfAnnotationsStore.getState().items).toHaveLength(2);
+    events.changed?.({ payload: { projectId: "other" } });
+    expect(ipc.pdfAnnotationsList).toHaveBeenCalledTimes(3);
+  });
+
   it("loads a project's annotations from the app", async () => {
     ipc.pdfAnnotationsList.mockResolvedValue(listed([note("a", 1)], { setAside: true }));
     await usePdfAnnotationsStore.getState().load("p1");

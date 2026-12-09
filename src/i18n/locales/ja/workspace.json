@@ -182,28 +182,23 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "アシスタントを読み込み中",
-    "editor": "エディタを読み込み中",
-    "preview": "プレビューを読み込み中",
-    "terminal": "ターミナルを読み込み中"
-  },
   "terminal": {
     "activity": "新しいアクティビティ",
     "clipboard": {
       "blocked": "ターミナル内のプログラムがテキストをコピーしようとしています。"
     },
     "closeCurrent": "現在のタブを閉じる",
-    "closeLeft": "左側をすべて閉じる",
     "closeOthers": "ほかを閉じる",
-    "closeRight": "右側をすべて閉じる",
     "closeTab": "{{title}} を閉じる",
     "color": "色",
     "dropRefused_other": "ファイル名 {{count}} 件に制御文字が含まれているため、ターミナルには入力しません。",
     "errors": {
       "input": "shell が入力を受け付けられませんでした",
       "resize": "ターミナルのサイズを変更できませんでした",
-      "start": "shell を起動できませんでした"
+      "start": "shell を起動できませんでした",
+      "pasteTooLarge": "貼り付ける内容が大きすぎます。一度に貼り付けられるのは 4 MiB までです。",
+      "inputBusy": "shell が入力を受け付けていません。しばらく待つか、ターミナルを再起動してください。",
+      "closed": "このターミナルはすでに終了しています。"
     },
     "find": {
       "count": "{{total}} 件中 {{current}} 件目",
@@ -222,7 +217,9 @@
     "links": {
       "openFile": "{{modifier}}+クリックして開く",
       "openUrl": "{{modifier}}+クリックしてブラウザで開く",
-      "openUrlFailed": "リンクを開けませんでした。"
+      "openUrlFailed": "リンクを開けませんでした。",
+      "clickToOpen": "クリックして開く",
+      "clickToOpenInBrowser": "クリックしてブラウザで開く"
     },
     "newTerminal": "新規ターミナル",
     "openInTerminal": "ターミナルで開く",
@@ -237,15 +234,40 @@
       "many_other": "{{count}} 個のターミナルでプログラムがまだ動いています。",
       "named": "{{title}} で {{process}} がまだ動いています。",
       "quit": "終了",
-      "reload": "再読み込み",
       "restart": "再起動",
-      "switchProject": "プロジェクトを切り替える",
       "titleMany": "実行中のプログラムを停止しますか？",
       "titleOne": "実行中のプログラムを停止しますか？",
       "unnamed": "{{title}} でプログラムがまだ動いています。"
     },
     "tabs": "ターミナル",
-    "titleInput": "ターミナルのタイトル"
+    "titleInput": "ターミナルのタイトル",
+    "closeAbove": "上側をすべて閉じる",
+    "closeActive": "ターミナルを閉じる",
+    "closeBelow": "下側をすべて閉じる",
+    "earlyExit": "shell が起動直後に停止しました。",
+    "excerpt_other": "{{title}}、{{count}} 行",
+    "exited": "{{title}} が終了しました",
+    "exitedWithCode": "{{title}} がコード {{code}} で終了しました",
+    "stoppedBySignal": "{{title}} は {{signal}} で停止しました",
+    "group": {
+      "sideBySide": "左右分割",
+      "sideBySideLabel_other": "左右分割、{{count}} 個のターミナル",
+      "stacked": "上下分割",
+      "stackedLabel_other": "上下分割、{{count}} 個のターミナル"
+    },
+    "menu": {
+      "addToChat": "チャットに追加"
+    },
+    "relaid": {
+      "sideBySide": "ターミナルを左右に並べました",
+      "stacked": "ターミナルを上下に並べました"
+    },
+    "splitLimit": "1 つの分割表示に置けるターミナルは {{limit}} 個までです",
+    "splitSideBySide": "左右に分割",
+    "splitStacked": "上下に分割",
+    "switcher": "ターミナルを切り替え",
+    "restart": "再起動",
+    "running_other": "ターミナルで {{count}} 個のプログラムが実行中です"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}、{{path}}",

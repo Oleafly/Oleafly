@@ -3,18 +3,17 @@ import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { useNoteTabsStore } from "@/store/note-tabs";
 import { useSettingsStore } from "@/store/settings";
+import { closeEditorTabsAround, tabsToClose } from "./editor-tab-actions";
 import {
   closeAllEditorTabs,
   closeEditorTab,
   closeAssistantTabs,
-  closeEditorTabsAround,
   currentEditorTabs,
   editorTabKey,
   editorTabs,
   frontFilePath,
   openAssistantTabs,
   reorderEditorTabs,
-  tabsToClose,
 } from "./editor-tabs";
 
 const CLEAN = { content: "x\n", dirty: false };

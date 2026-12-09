@@ -52,8 +52,9 @@ function visibleTabs(): string[] {
   return STRIP_NAMES.filter((name) => screen.queryByText(name) !== null);
 }
 
-function openMenu(name: string) {
+async function openMenu(name: string) {
   fireEvent.contextMenu(screen.getByText(name));
+  await screen.findByTestId("editor-tab-menu-close");
   return screen.getByTestId("editor-tab-menu");
 }
 
@@ -75,10 +76,10 @@ function stripKeys(): string[] {
 beforeEach(() => seed());
 
 describe("editor tab menu", () => {
-  it("offers every close action on right click", () => {
+  it("offers every close action on right click", async () => {
     renderStrip();
 
-    const menu = openMenu("methods.tex");
+    const menu = await openMenu("methods.tex");
 
     for (const label of [
       "Close",
@@ -96,13 +97,13 @@ describe("editor tab menu", () => {
     renderStrip();
     const files = enWorkspace.files;
 
-    const menu = openMenu("methods.tex");
+    const menu = await openMenu("methods.tex");
     expect(within(menu).getByRole("menuitem", { name: showInFileManagerLabel() })).toBeInTheDocument();
     fireEvent.click(within(menu).getByRole("menuitem", { name: files.copyRelativePath }));
     await waitFor(() => expect(copyFileReference).toHaveBeenCalledWith("methods.tex", "relativePath"));
     await waitFor(() => expect(screen.queryByTestId("editor-tab-menu")).not.toBeInTheDocument());
 
-    const diffMenu = openMenu("refs.bib");
+    const diffMenu = await openMenu("refs.bib");
     expect(within(diffMenu).queryByRole("menuitem", { name: files.copyPath })).not.toBeInTheDocument();
   });
 
@@ -121,10 +122,10 @@ describe("editor tab menu", () => {
     }
   });
 
-  it("closes the other tabs, files and diffs alike, and keeps the clicked one", () => {
+  it("closes the other tabs, files and diffs alike, and keeps the clicked one", async () => {
     renderStrip();
 
-    openMenu("methods.tex");
+    await openMenu("methods.tex");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-others"));
 
     expect(visibleTabs()).toEqual(["methods.tex"]);
@@ -135,39 +136,39 @@ describe("editor tab menu", () => {
     expect(useDiffStore.getState().diffs).toEqual([]);
   });
 
-  it("closes to the left and to the right in the order the strip shows", () => {
+  it("closes to the left and to the right in the order the strip shows", async () => {
     const { unmount } = renderStrip();
-    openMenu("methods.tex");
+    await openMenu("methods.tex");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-left"));
     expect(visibleTabs()).toEqual(["methods.tex", "results.tex"]);
     unmount();
 
     seed();
     renderStrip();
-    openMenu("refs.bib");
+    await openMenu("refs.bib");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-right"));
     expect(visibleTabs()).toEqual(["intro.tex", "refs.bib"]);
   });
 
-  it("closes one diff tab or every tab from a diff tab's menu", () => {
+  it("closes one diff tab or every tab from a diff tab's menu", async () => {
     const { unmount } = renderStrip();
-    openMenu("refs.bib");
+    await openMenu("refs.bib");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close"));
     expect(visibleTabs()).toEqual(["intro.tex", "methods.tex", "results.tex"]);
     unmount();
 
     seed();
     renderStrip();
-    openMenu("refs.bib");
+    await openMenu("refs.bib");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-all"));
     expect(visibleTabs()).toEqual([]);
     expect(screen.getByText(shell.noFileOpenTab)).toBeInTheDocument();
   });
 
-  it("disables the close actions that have nothing to close", () => {
+  it("disables the close actions that have nothing to close", async () => {
     renderStrip();
 
-    openMenu("intro.tex");
+    await openMenu("intro.tex");
 
     expect(screen.getByTestId("editor-tab-menu-close-left")).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByTestId("editor-tab-menu-close-assistant")).toHaveAttribute(
@@ -184,11 +185,11 @@ describe("editor tab menu", () => {
     }
   });
 
-  it("closes the files the assistant opened from any tab's menu", () => {
+  it("closes the files the assistant opened from any tab's menu", async () => {
     seed(["methods.tex", "results.tex"]);
     renderStrip();
 
-    openMenu("intro.tex");
+    await openMenu("intro.tex");
     fireEvent.click(screen.getByTestId("editor-tab-menu-close-assistant"));
 
     expect(visibleTabs()).toEqual(["intro.tex", "refs.bib"]);
@@ -282,7 +283,7 @@ describe("a strip with more tabs than fit", () => {
     fireEvent.scroll(strip);
     expect(strip).toHaveAttribute("data-overflow-end");
     expect(strip).not.toHaveAttribute("data-overflow-start");
-    expect(strip.className).toContain("data-[overflow-end]:[mask-image:");
+    expect(strip).toHaveClass("sideways-fade");
   });
 });
 

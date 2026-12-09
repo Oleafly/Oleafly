@@ -4,13 +4,16 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import type { ComposerCommand } from "./composer-command-registry";
+import { slashMenuId, slashOptionId, type ComposerCommand, type SlashMenuMode } from "./composer-command-registry";
+import { rankMenuItems } from "./composer/menu-rank";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
-import { Listbox, ListboxHeading, ListboxOption } from "@/components/ui/listbox";
+import { Listbox, ListboxHeading, ListboxOption, LISTBOX_CLASS } from "@/components/ui/listbox";
+import { cn } from "@/lib/utils";
 
 interface SlashCommandKeyEvent {
   key: string;
@@ -26,18 +29,14 @@ export interface SlashCommandMenuHandle {
 interface SlashCommandMenuProps {
   commands: ComposerCommand[];
   query: string;
+  mode?: SlashMenuMode;
   onSelect: (command: ComposerCommand) => void;
   onClose: () => void;
   onActiveCommandChange?: (commandId: string | null) => void;
+  onListedChange?: (listed: boolean) => void;
 }
 
-export function isSlashCommandInput(value: string): boolean {
-  return value.startsWith("/") && !value.includes("\n");
-}
-
-export function slashCommandQuery(value: string): string {
-  return isSlashCommandInput(value) ? value.slice(1).trim() : "";
-}
+const MENU_PLACE = "absolute bottom-full left-0 z-50 mb-2 w-full";
 
 export function filterSlashCommands(
   commands: readonly ComposerCommand[],
@@ -53,11 +52,12 @@ export function filterSlashCommands(
 }
 
 export const SlashCommandMenu = forwardRef<SlashCommandMenuHandle, SlashCommandMenuProps>(
-  ({ commands, query, onSelect, onClose, onActiveCommandChange }, ref) => {
+  ({ commands, query, mode = "commands", onSelect, onClose, onActiveCommandChange, onListedChange }, ref) => {
     const { t } = useTranslation(["common", "ai"]);
+    const skills = mode === "skills";
     const filteredCommands = useMemo(
-      () => filterSlashCommands(commands, query),
-      [commands, query],
+      () => (skills ? rankMenuItems(commands, query) : filterSlashCommands(commands, query)),
+      [commands, query, skills],
     );
     const listRef = useScrollTopOnChange(query);
     const [activeCommandId, setActiveCommandId] = useState<string | null>(null);
@@ -71,6 +71,12 @@ export const SlashCommandMenu = forwardRef<SlashCommandMenuHandle, SlashCommandM
       onActiveCommandChange?.(activeCommand?.id ?? null);
     }, [activeCommand?.id, onActiveCommandChange]);
 
+    const listed = filteredCommands.length > 0;
+    useLayoutEffect(() => {
+      onListedChange?.(listed);
+      return () => onListedChange?.(false);
+    }, [listed, onListedChange]);
+
     const select = useCallback(
       (command: ComposerCommand) => {
         command.action();
@@ -83,6 +89,11 @@ export const SlashCommandMenu = forwardRef<SlashCommandMenuHandle, SlashCommandM
       ref,
       () => ({
         handleKeyDown: (event) => {
+          if (skills && filteredCommands.length === 0 && event.key === "Escape") {
+            event.preventDefault();
+            onClose();
+            return true;
+          }
           if (filteredCommands.length === 0) return false;
           if (
             event.nativeEvent?.isComposing ||
@@ -114,26 +125,35 @@ export const SlashCommandMenu = forwardRef<SlashCommandMenuHandle, SlashCommandM
           return false;
         },
       }),
-      [activeCommand, activeIndex, filteredCommands, onClose, select],
+      [activeCommand, activeIndex, filteredCommands, onClose, select, skills],
     );
 
-    if (filteredCommands.length === 0) return null;
+    if (filteredCommands.length === 0) {
+      if (!skills) return null;
+      return (
+        <p role="status" className={cn(LISTBOX_CLASS, MENU_PLACE, "px-5 pb-7 pt-3.5 text-xs text-muted-foreground")}>
+          {t(($) => $.ai.composer.noSkills)}
+        </p>
+      );
+    }
 
     return (
       <Listbox
         ref={listRef}
-        id="ai-slash-command-menu"
-        aria-label={t(($) => $.ai.composer.slashMenuAriaLabel)}
-        className="absolute bottom-full left-0 z-50 mb-2 max-h-72 w-full"
+        id={slashMenuId(mode)}
+        aria-label={
+          skills ? t(($) => $.ai.commands.groups.skills) : t(($) => $.ai.composer.slashMenuAriaLabel)
+        }
+        className={cn(MENU_PLACE, "max-h-72")}
       >
         {filteredCommands.map((command, index) => {
-          const group = command.group ?? "";
+          const group = skills ? "" : (command.group ?? "");
           const heading = group && group !== (filteredCommands[index - 1]?.group ?? "") ? group : null;
           return (
             <Fragment key={command.id}>
               {heading && <ListboxHeading separated>{heading}</ListboxHeading>}
               <ListboxOption
-                id={`ai-slash-command-${command.id}`}
+                id={slashOptionId(mode, command.id)}
                 selected={index === activeIndex}
                 onHighlight={() => setActiveCommandId(command.id)}
                 onChoose={() => select(command)}

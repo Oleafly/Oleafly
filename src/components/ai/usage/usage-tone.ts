@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n";
+import { formatNumber } from "@/lib/intl";
 import type { UsageSnapshot, UsageWindow } from "./types";
 
 export type UsageTone = "normal" | "warning" | "critical";
@@ -31,4 +33,11 @@ export function windowTone(window: UsageWindow): UsageTone {
   if (window.status === "blocked") return "critical";
   if (window.status === "warning") return "warning";
   return usageTone(window.utilization);
+}
+
+export function usageTooltipLine(snapshot: UsageSnapshot): string | null {
+  const share = contextFraction(snapshot);
+  if (share === null) return null;
+  const percent = formatNumber(share, { style: "percent", maximumFractionDigits: 0 });
+  return i18n.t(($) => $.ai.usage.contextShare, { percent });
 }

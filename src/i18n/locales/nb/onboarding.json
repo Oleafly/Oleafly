@@ -184,29 +184,17 @@
       "title": "AI-assistent",
       "content": "Jobb med en assistent som kjenner prosjektet, uten at noe sendes under denne omvisningen."
     },
-    "runtime": {
-      "title": "To slags agenter",
-      "content": "Oleafly-agenten kjører på modelleverandøren du setter opp. CLI-agenten styrer en kodeagent som allerede er installert på denne maskinen."
-    },
     "connectProvider": {
       "title": "Koble til en leverandør",
       "content": "Har du ingen leverandør satt opp, begynner du her. Omvisningen spør aldri om nøkler og endrer dem aldri."
     },
     "providerModel": {
-      "title": "Leverandør og modell",
-      "content": "Bytt modell for denne samtalen. Endringen gjelder bare denne økten. Standardmodellen din settes i Innstillinger. Logoene viser hvilken leverandør hver modell kommer fra."
-    },
-    "prompts": {
-      "title": "Snarveier til ledetekster",
-      "content": "Velg en ferdig ledetekst for å legge den i skrivefeltet."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Velg hvordan assistenten skal jobbe. En aktiv persona erstatter standardinstruksjonene dine til du slår den av."
+      "title": "Modell og agent",
+      "content": "Velg en Oleafly-modell eller en CLI-agent her. Planmodus, nettsøk og personaer finner du også i denne menyen, og verktøytipset viser hvor mye av konteksten samtalen bruker."
     },
     "input": {
       "title": "Skrivefelt",
-      "content": "Beskriv hva du trenger. Assistenten kan bruke konteksten fra prosjektet, men denne omvisningen sender aldri en forespørsel."
+      "content": "Beskriv hva du trenger. Skriv / for ledetekster og kommandoer, $ for ferdigheter eller @ for å nevne en fil. Omvisningen sender aldri en forespørsel."
     },
     "attachments": {
       "title": "Vedlegg",
@@ -216,13 +204,9 @@
       "title": "Samtalehistorikk",
       "content": "Åpne nylige samtaler og hele historikken på nytt, mens hver samtale forblir knyttet til prosjekttilstanden sin."
     },
-    "usage": {
-      "title": "Forbruk",
-      "content": "Samtaler som er satt opp for det, viser kjøringer, tokener og anslått kostnad her når tallene finnes."
-    },
     "restore": {
       "title": "Gå gjennom agentens endringer",
-      "content": "Når et innlegg endrer filer, åpner du Gå gjennom for å se hver endring. Angre setter en fil tilbake, og Gjør om henter endringen tilbake."
+      "content": "Når en runde endrer filer, kan du åpne en av dem for å se hver endring. Tilbakestill setter en fil tilbake, og Gjeninnfør henter endringen tilbake."
     }
   },
   "diagram": {

@@ -88,7 +88,7 @@ vi.mock("@/lib/cross-window", () => ({
   currentCompileProducerId: () => "main-window",
   notifyCompileSucceeded: mocks.notifyCompileSucceeded,
 }));
-vi.mock("@/lib/preview-window", () => ({
+vi.mock("@/lib/preview-refresh", () => ({
   refreshPreviewWindow: mocks.refreshPreviewWindow,
 }));
 

@@ -29,6 +29,7 @@ import { bridgeSourceLabel, readinessDetail } from "@/components/ai/acp/agent-co
 import { SettingsPath, SettingsPathText } from "@/components/settings/SettingsPath";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import { useDisplayText } from "@/lib/display-path";
+import { openNewTerminal } from "@/lib/terminal-open";
 import { cn } from "@/lib/utils";
 import {
   acpError,
@@ -44,8 +45,6 @@ import {
 } from "@/lib/acp";
 import { AgentProgramField, CopyDetailsButton, CopyValue, programPlacement } from "./AgentProgramField";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
-import { useSettingsStore } from "@/store/settings";
-import { useTerminalsStore } from "@/store/terminals";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { CodeBlock } from "@/components/ui/code-block";
@@ -676,10 +675,7 @@ export function AcpAgentsTab({
     });
   const openTerminal = () => {
     if (!projectId) return;
-    const terminals = useTerminalsStore.getState();
-    terminals.setProject(projectId);
-    terminals.addTerminal();
-    useSettingsStore.getState().setTerminalOpen(true);
+    openNewTerminal();
     setNotice(t(($) => $.settings.ai.agents.notice.terminalOpen));
   };
   const packageName =

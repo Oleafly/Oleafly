@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PdfAnnotation } from "@/lib/tauri";
 import {
   annotationLabel,
+  annotationMarks,
   annotationPrompt,
   currentSource,
   followSource,
@@ -191,5 +192,31 @@ describe("annotationPrompt", () => {
     expect(prompt).toContain("Comment: What is this?");
     expect(prompt).toContain("Source lines that hold the region's text");
     expect(prompt).not.toContain("Selected text");
+  });
+});
+
+describe("annotationMarks", () => {
+  const placed = (patch: Partial<PdfAnnotation>): PdfAnnotation => ({
+    ...annotation(),
+    id: "n",
+    number: 3,
+    build: "b1",
+    boxes: [{ page: 1, x: 1, y: 2, width: 3, height: 4 }],
+    placement: "placed",
+    ...patch,
+  });
+
+  it("draws open notes of the shown build and leaves resolved ones off the page unless one is picked", () => {
+    const items = [
+      placed({ id: "open", status: "sent" }),
+      placed({ id: "done", status: "resolved" }),
+      placed({ id: "old", build: "b0" }),
+      placed({ id: "lost", placement: "needsPlacing" }),
+    ];
+    expect(annotationMarks(items, "b1", null).map((mark) => mark.id)).toEqual(["open"]);
+    expect(annotationMarks(items, "b1", "done").map((mark) => [mark.id, mark.active])).toEqual([
+      ["open", false],
+      ["done", true],
+    ]);
   });
 });

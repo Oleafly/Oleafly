@@ -1,5 +1,5 @@
 import { CalendarDays, Code2, FileSearch, Heading, LayoutTemplate, List, Pilcrow, Quote, Settings, Table2, Waypoints, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeText } from "@oleafly/search-query";
 import { ThemeToggleButton } from "@/components/layout/ThemeControls";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { SearchField } from "@/components/ui/search-field";
 import { Tooltip } from "@/components/ui/tooltip";
+import { useOverflowing } from "@/hooks/use-overflowing";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import type { NoteBlockHit, NoteSearchHit } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
@@ -168,15 +169,8 @@ function matchTags(entries: readonly TagEntry[], query: string): readonly TagEnt
 
 function TagBadge({ entry, pressed, onToggle }: Readonly<{ entry: TagEntry; pressed: boolean; onToggle: () => void }>) {
   const { t } = useTranslation(["notes"]);
-  const [clipped, setClipped] = useState(false);
-  const watchName = useCallback((name: HTMLSpanElement | null) => {
-    if (!name) return;
-    const measure = () => setClipped(name.scrollWidth > name.clientWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(name);
-    return () => observer.disconnect();
-  }, []);
+  const label = `#${entry.label}`;
+  const [name, clipped] = useOverflowing<HTMLSpanElement>(label);
   const tone = tagTone(entry.tag);
   const badge = (
     <Badge
@@ -185,16 +179,15 @@ function TagBadge({ entry, pressed, onToggle }: Readonly<{ entry: TagEntry; pres
       className={cn("max-w-full gap-1 transition-colors motion-reduce:transition-none aria-pressed:border-current", tone.tint, tone.text, tone.hover)}
     >
       <button type="button" aria-pressed={pressed} aria-label={t(($) => $.notes.vault.tags.filter, { tag: entry.tag })} onClick={onToggle}>
-        <span ref={watchName} className="min-w-0 truncate">
-          #{entry.label}
+        <span ref={name} className="min-w-0 truncate">
+          {label}
         </span>
         <span className="font-mono text-[0.625rem] tabular-nums opacity-70">{entry.count}</span>
       </button>
     </Badge>
   );
-  if (!clipped) return badge;
   return (
-    <Tooltip label={`#${entry.label}`} className="min-w-0 max-w-full">
+    <Tooltip label={label} suppressed={!clipped} className="min-w-0 max-w-full">
       {badge}
     </Tooltip>
   );

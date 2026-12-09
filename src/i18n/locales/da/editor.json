@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Du redigerer denne note som Markdown.",
     "openInNotes": "Åbn i Noter",
     "moveIntoProject": "Flyt ind i projektet",
-    "copyToMyNotes": "Kopier til mine noter"
+    "copyToMyNotes": "Kopier til mine noter",
+    "splitRight": "Del til højre",
+    "splitDown": "Del nedad",
+    "resizeGroups": "Tilpas størrelsen på editorgrupper"
   },
   "projectInfo": {
     "trigger": "Projektoplysninger",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} findes i den gratis skrifttypepakke {{pack}}, men skrifttypepakker gælder ikke her, fordi dette projekt kun bruger projektets skrifttyper. Læg skrifttypens fil i projektets fonts-mappe.",
     "fontPackAction": "Hent og kompilér",
     "fontPackDownloading": "Henter…",
-    "fontPackFailed": "Skrifttypepakken kunne ikke hentes. Tjek din forbindelse, og prøv igen."
+    "fontPackFailed": "Skrifttypepakken kunne ikke hentes. Tjek din forbindelse, og prøv igen.",
+    "compiledIn": "Kompileret på {{seconds}} s uden advarsler eller fejl.",
+    "compiledClean": "Kompileret uden advarsler eller fejl."
   },
   "diff": {
     "reloadFailed": "Forskellen kunne ikke indlæses igen. Luk denne fane, og åbn den igen.",
@@ -475,13 +480,18 @@
     "workingHeading": "Arbejdstræ ↔ indeks",
     "previousChange": "Forrige ændring",
     "nextChange": "Næste ændring",
+    "previous": "Forrige",
     "splitView": "Delt visning",
     "unifiedView": "Samlet visning",
     "loading": "Indlæser forskellen…",
     "previewTooLarge": "Filen er for stor til at forhåndsvise en forskel.",
     "diskHeading": "På disken ↔ Dine ændringer",
     "sharedReadOnly": "I et delt projekt er forskellen skrivebeskyttet. Rediger filen i editoren.",
-    "viewerReadOnly": "Du kan se dette delte projekt, men ikke redigere det."
+    "viewerReadOnly": "Du kan se dette delte projekt, men ikke redigere det.",
+    "unchangedLines": "{{lines}} uændrede linjer",
+    "showUnchanged": "Vis uændrede linjer",
+    "hideUnchanged": "Skjul uændrede linjer",
+    "layout": "Layout for forskelle"
   },
   "hotkeys": {
     "title": "Tastaturgenveje",
@@ -502,7 +512,8 @@
       "view": "Vis",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beskriv ændringen…  (Shift+Enter for ny linje)",
+    "promptPlaceholderShort": "Beskriv ændringen…",
     "close": "Luk",
     "thinking": "Tænker…",
     "stop": "Stop",
@@ -532,6 +544,9 @@
     "reject": "Afvis",
     "retry": "Prøv igen",
     "openInAgent": "Fortsæt i AI-assistenten med alle projektets værktøjer",
+    "openInChat": "Åbn i chat",
+    "resultLabel": "Foreslået ændring",
+    "noChange": "Ingen ændring. AI'en returnerede den samme tekst.",
     "generateFailed": "Kunne ikke generere ændringen. {{message}}",
     "dismiss": "Luk",
     "withdrawn": "En anden har redigeret teksten, så forslaget kan ikke længere bruges.",

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import {
   type UsageReport as UsageReportData,
   type UsageReportFilter,
 } from "@/lib/usage-report";
+import enUsage from "@/i18n/locales/en/usage.json" with { type: "json" };
 import { useFilesStore } from "@/store/files";
 import { UsageReport, UsageReportDialog } from "./UsageReport";
 
@@ -165,11 +167,14 @@ function project(id: string, name: string): ProjectInfo {
   };
 }
 
-function renderDialog(query: (filter: UsageReportFilter) => Promise<UsageReportData>) {
+function renderDialog(
+  query: (filter: UsageReportFilter) => Promise<UsageReportData>,
+  current?: ComponentProps<typeof UsageReportDialog>["current"],
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <UsageReportDialog trigger={<button type="button">{"Open usage"}</button>} query={query} />
+      <UsageReportDialog trigger={<button type="button">{"Open usage"}</button>} query={query} current={current} />
     </QueryClientProvider>,
   );
 }
@@ -420,5 +425,76 @@ describe("UsageReportDialog", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("database unavailable");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(query).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe("UsageReportDialog opened by its owner", () => {
+  it("opens without a trigger of its own and reports when the reader closes it", async () => {
+    const query = vi.fn(async () => report(0));
+    const onOpenChange = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <UsageReportDialog open={false} onOpenChange={onOpenChange} query={query} />
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(query).not.toHaveBeenCalled();
+
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <UsageReportDialog open onOpenChange={onOpenChange} query={query} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("No usage was recorded for these filters.")).toBeVisible();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("UsageReportDialog with the current chat", () => {
+  it("opens with a This chat section above the report, holding the chat's usage", async () => {
+    const query = vi.fn(async (_filter: UsageReportFilter) => report());
+    renderDialog(query, {
+      snapshot: {
+        context: { used: 150_000, size: 200_000 },
+        lastTurn: { inputTokens: 1200, outputTokens: 340, steps: 2 },
+        session: { inputTokens: 5000, outputTokens: 1000, turns: 3 },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
+    const section = await screen.findByTestId("usage-this-chat");
+    expect(within(section).getByRole("heading", { name: "This chat" })).toBeVisible();
+    expect(within(section).getByTestId("ai-run-usage")).toHaveTextContent("1,200");
+    expect(within(section).getByTestId("usage-context")).toHaveTextContent("150,000");
+    expect(within(section).getByTestId("ai-chat-usage")).toHaveTextContent("6,000");
+    expect(within(section).queryByRole("button", { name: "Refresh plan usage" })).toBeNull();
+    const from = screen.getByRole("button", { name: enUsage.dialog.from });
+    expect(section.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const providers = await screen.findByRole("heading", { name: "Providers" });
+    expect(section.compareDocumentPosition(providers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("offers Refresh plan usage only when the chat can refresh it, and loads the extras", async () => {
+    const onRefreshPlan = vi.fn();
+    const loadExtras = vi.fn(async () => ({ budget: { spentUsd: 2, limitUsd: 10 } }));
+    renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()), {
+      snapshot: { planMarkdown: "**Pro** plan" },
+      loadExtras,
+      onRefreshPlan,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
+    const section = await screen.findByTestId("usage-this-chat");
+    fireEvent.click(within(section).getByRole("button", { name: "Refresh plan usage" }));
+    expect(onRefreshPlan).toHaveBeenCalledOnce();
+    expect(await within(section).findByTestId("usage-budget")).toBeVisible();
+    expect(loadExtras).toHaveBeenCalledOnce();
+  });
+
+  it("keeps today's report alone when there is no current chat", async () => {
+    renderDialog(vi.fn(async (_filter: UsageReportFilter) => report()));
+    fireEvent.click(screen.getByRole("button", { name: "Open usage" }));
+    await screen.findByRole("heading", { name: "Providers" });
+    expect(screen.queryByTestId("usage-this-chat")).toBeNull();
   });
 });

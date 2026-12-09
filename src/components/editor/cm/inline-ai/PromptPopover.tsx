@@ -11,10 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toolbarUnits, useAvailableWidth } from "@/components/ui/toolbar-overflow";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { SavedInstructionChips } from "./SavedInstructionChips";
 
 export const NAMING_SELECTOR = "[data-instruction-naming]";
+
+const NARROW_PROMPT = 320;
 
 function NamingRow({
   initial,
@@ -102,16 +105,18 @@ export function PromptPopover({
   const { t } = useTranslation(["common", "editor"]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [naming, setNaming] = useState(false);
+  const { containerRef, availableWidth } = useAvailableWidth();
+  const narrow = availableWidth > 0 && toolbarUnits(availableWidth) < NARROW_PROMPT;
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
   }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: instruction is the resize trigger, not read in the body.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: instruction and the narrow placeholder are the resize triggers, not read in the body.
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [instruction]);
+  }, [instruction, narrow]);
   useEffect(() => {
     if (!canSave) setNaming(false);
   }, [canSave]);
@@ -125,12 +130,11 @@ export function PromptPopover({
 
   return (
     <AiChrome
-      borderVariant="primary"
       className="w-full"
       contentClassName="ai-surface-elevated p-2 text-popover-foreground"
     >
-      <div className="flex items-start gap-2">
-        <AiMark className="mt-0.5" />
+      <div ref={containerRef} data-narrow={narrow ? "" : undefined} className="flex items-start gap-2">
+        {!narrow && <AiMark className="mt-0.5" />}
         <Textarea
           ref={inputRef}
           value={instruction}
@@ -141,7 +145,9 @@ export function PromptPopover({
               onSubmit();
             }
           }}
-          placeholder={t(($) => $.editor.inlineAi.promptPlaceholder)}
+          placeholder={
+            narrow ? t(($) => $.editor.inlineAi.promptPlaceholderShort) : t(($) => $.editor.inlineAi.promptPlaceholder)
+          }
           disabled={streaming}
           rows={2}
           className="min-h-[2.75rem] min-w-0 flex-1 resize-none border-0 bg-transparent text-sm leading-snug shadow-none placeholder:text-muted-foreground disabled:opacity-60"
@@ -192,7 +198,7 @@ export function PromptPopover({
       {!streaming && (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
           {PRESETS.map((p) => (
-            <Chip key={p.id} onClick={() => onPreset(p.instruction)} className="flex-1">
+            <Chip key={p.id} onClick={() => onPreset(p.instruction)} className="flex-auto">
               {p.label}
             </Chip>
           ))}

@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const recompile = vi.hoisted(() => vi.fn(async () => undefined));
 const reattach = vi.hoisted(() => vi.fn(async () => undefined));
-
 vi.mock("@/lib/preview-window", () => ({ reattachPreviewWindow: reattach }));
 
 vi.mock("@/store/files", async () => {

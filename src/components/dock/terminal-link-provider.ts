@@ -37,12 +37,24 @@ interface CellPosition {
   width: number;
 }
 
-/**
- * Cmd-click on macOS, where Ctrl-click is a right click; Ctrl-click elsewhere.
- * A plain click keeps selecting text and focusing the terminal.
- */
-export function isOpenLinkClick(event: MouseEvent, mac: boolean = isMac): boolean {
-  return event.button === 0 && (mac ? event.metaKey : event.ctrlKey);
+export interface TerminalLinkClicks {
+  plain(): boolean;
+  pressedAt(): { x: number; y: number } | null;
+}
+
+const PLAIN_CLICKS: TerminalLinkClicks = { plain: () => true, pressedAt: () => null };
+const DRAG_PX = 4;
+
+export function isOpenLinkClick(
+  event: MouseEvent,
+  clicks: TerminalLinkClicks = PLAIN_CLICKS,
+  mac: boolean = isMac,
+): boolean {
+  if (event.button !== 0 || event.shiftKey || event.altKey) return false;
+  if (mac ? event.metaKey : event.ctrlKey) return true;
+  if (event.metaKey || event.ctrlKey || !clicks.plain()) return false;
+  const press = clicks.pressedAt();
+  return !press || Math.hypot(event.clientX - press.x, event.clientY - press.y) <= DRAG_PX;
 }
 
 function contentEnd(line: IBufferLine, cell: IBufferCell): number {
@@ -134,6 +146,7 @@ function linkTarget(
 export function createTerminalLinkProvider(
   terminal: Pick<Terminal, "buffer">,
   actions: TerminalLinkActions,
+  clicks: TerminalLinkClicks = PLAIN_CLICKS,
 ): ILinkProvider {
   return {
     provideLinks(y, callback) {
@@ -158,7 +171,7 @@ export function createTerminalLinkProvider(
           text: logical.text.slice(match.start, match.end),
           decorations: { underline: true, pointerCursor: true },
           activate: (event) => {
-            if (isOpenLinkClick(event)) target.open();
+            if (isOpenLinkClick(event, clicks)) target.open();
           },
           hover: (event) => actions.hover(target.info, event),
           leave: () => actions.leave(),
@@ -174,11 +187,14 @@ export function createTerminalLinkProvider(
  * fallback of `confirm()` and `window.open()`. The label is the real target,
  * which can differ from the text the program printed.
  */
-export function createTerminalLinkHandler(actions: TerminalLinkActions): ILinkHandler {
+export function createTerminalLinkHandler(
+  actions: TerminalLinkActions,
+  clicks: TerminalLinkClicks = PLAIN_CLICKS,
+): ILinkHandler {
   return {
     allowNonHttpProtocols: false,
     activate(event, text) {
-      if (!isOpenLinkClick(event)) return;
+      if (!isOpenLinkClick(event, clicks)) return;
       const url = safeTerminalUrl(text);
       if (url) actions.openUrl(url);
     },

@@ -339,6 +339,14 @@
       "keywords": "pdf перегляд показати сховати розділити лише редактор",
       "label": "Перемкнути попередній перегляд PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf перегляд окреме нове вікно відкріпити другий екран",
+      "label": "Відкрити PDF у новому вікні"
+    },
+    "dockPreview": {
+      "keywords": "pdf перегляд закріпити повернути прикріпити вікно",
+      "label": "Повернути PDF у вікно проєкту"
+    },
     "swapEditorPreview": {
       "keywords": "поміняти місцями редактор перегляд pdf сторони порядок панелей макет",
       "label": "Поміняти місцями редактор і перегляд"
@@ -427,6 +435,14 @@
     "saveSnippet": {
       "keywords": "фрагмент сніпет snippet шаблон зберегти виділення повторно використати",
       "label": "Зберегти виділення як фрагмент"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "перемістити термінал під знизу асистент чат стовпець стос закріпити",
+      "label": "Перемістити термінал під асистента"
+    },
+    "showDiff": {
+      "label": "Показати порівняння",
+      "keywords": "порівняння diff зміни хід правки агент перегляд порівняти"
     }
   },
   "community": {
@@ -552,7 +568,8 @@
   },
   "devMenu": {
     "inspect": "Інспектувати",
-    "refreshApp": "Оновити застосунок"
+    "refreshApp": "Оновити застосунок",
+    "queryDevtools": "Devtools запитів"
   },
   "dock": {
     "assistant": {
@@ -1289,7 +1306,7 @@
     "continueMerge": "Завершити злиття",
     "copyCommitId": "Копіювати ID коміту",
     "create": "Створити",
-    "createBranch": "Створити гілку…",
+    "createBranch": "Створити гілку",
     "credentialRemoved": "Збережені облікові дані вилучено з цього віддаленого репозиторію Git.",
     "credentialWarning": "Старіші версії Oleafly зберігали облікові дані в цьому віддаленому репозиторії Git.",
     "discard": "Відкинути зміни",
@@ -1381,7 +1398,14 @@
     "workingChangeCount_many": "{{count}} поточних змін",
     "workingChangeCount_other": "{{count}} поточної зміни",
     "useCurrent": "Узяти поточну",
-    "useIncoming": "Узяти вхідну"
+    "useIncoming": "Узяти вхідну",
+    "openChanges": "Відкрити зміни",
+    "searchRefs": "Пошук посилань",
+    "searchRefsLabel": "Пошук посилань",
+    "currentBranchTag": "поточна",
+    "worktreeBranchTag": "робоче дерево",
+    "noBranchMatch": "Немає відповідних гілок",
+    "finishMergeToSwitch": "Завершіть злиття, перш ніж перемикати гілки."
   },
   "splash": {
     "initializing": "Ініціалізація Oleafly",

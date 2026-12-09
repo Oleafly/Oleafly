@@ -36,6 +36,7 @@ import { useResearchTasksStore, type ResearchTaskComposerDraft } from "@/store/r
 import { i18n } from "@/i18n";
 import { statusLabel } from "./task-status";
 import type { ResearchTaskAgentOption } from "./ResearchTasksPanel";
+import { taskAgentChoices, taskAgentKey } from "./task-agents";
 import { BriefFields, briefErrors, startError, upcomingStart } from "./brief/BriefFields";
 
 const ComputeBriefFields = lazy(() =>
@@ -119,16 +120,12 @@ interface TaskComposerProps {
   onSave: (taskId: string, input: ResearchTaskEdit) => Promise<void>;
 }
 
-function selectedAgentKey(agent: Pick<ResearchTaskAgentOption, "runtimeId" | "agentId" | "modelId">): string {
-  return `${agent.runtimeId}\u0000${agent.agentId}\u0000${agent.modelId}`;
-}
-
 function initialAgentKey(
   editingTask: ResearchTask | null,
   firstAvailable: ResearchTaskAgentOption | undefined,
 ): string {
-  if (editingTask) return selectedAgentKey(editingTask);
-  if (firstAvailable) return selectedAgentKey(firstAvailable);
+  if (editingTask) return taskAgentKey(editingTask);
+  if (firstAvailable) return taskAgentKey(firstAvailable);
   return "";
 }
 
@@ -190,10 +187,10 @@ function TaskComposerDraft({
   const draftId = composerDraftKey(projectId, editingTask?.id ?? null);
   const saveDraft = useResearchTasksStore((state) => state.saveComposerDraft);
   const clearDraft = useResearchTasksStore((state) => state.clearComposerDraft);
-  const firstAvailable = useMemo(
-    () => agents.find((agent) => agent.available !== false) ?? agents[0],
-    [agents],
-  );
+  const [agentQuery, setAgentQuery] = useState("");
+  const [agentListOpen, setAgentListOpen] = useState(false);
+  const choices = useMemo(() => taskAgentChoices(agents, agentQuery), [agents, agentQuery]);
+  const firstAvailable = choices.usable[0];
   const [restored] = useState<ResearchTaskComposerDraft | undefined>(
     () => useResearchTasksStore.getState().composerDrafts[draftId],
   );
@@ -255,7 +252,7 @@ function TaskComposerDraft({
   };
 
   useEffect(() => {
-    if (firstAvailable) setAgentKey((current) => current || selectedAgentKey(firstAvailable));
+    if (firstAvailable) setAgentKey((current) => current || taskAgentKey(firstAvailable));
   }, [firstAvailable]);
 
   const applyStarter = (nextStarterId: string) => {
@@ -302,7 +299,7 @@ function TaskComposerDraft({
   };
 
   const submit = async () => {
-    const agent = agents.find((candidate) => selectedAgentKey(candidate) === agentKey);
+    const agent = agents.find((candidate) => taskAgentKey(candidate) === agentKey);
     if (busy || !agent || agent.available === false || !title.trim() || !prompt.trim()) return;
     const start = upcomingStart(runAfter) ?? (runAfter !== null && Number.isNaN(runAfter) ? runAfter : null);
     if (start !== runAfter) setRunAfter(start);
@@ -367,7 +364,19 @@ function TaskComposerDraft({
       task.status !== "cancelled" &&
       task.status !== "failed",
   );
-  const chosenAgent = agents.find((candidate) => selectedAgentKey(candidate) === agentKey);
+  const chosenAgent = agents.find((candidate) => taskAgentKey(candidate) === agentKey);
+  const chooseAgent = (key: string) => {
+    setAgentKey(key);
+    setAgentListOpen(false);
+    setAgentQuery("");
+  };
+  const hiddenReasons = [
+    ...new Set(
+      choices.hidden
+        .filter((agent) => agent !== chosenAgent)
+        .flatMap((agent) => (agent.unavailableReason ? [agent.unavailableReason] : [])),
+    ),
+  ];
   const canSubmit =
     Boolean(title.trim()) &&
     Boolean(prompt.trim()) &&
@@ -511,8 +520,13 @@ function TaskComposerDraft({
             </label>
             <Select
               value={agentKey}
-              disabled={busy || agents.length === 0}
-              onValueChange={setAgentKey}
+              disabled={busy || choices.usable.length === 0}
+              onValueChange={chooseAgent}
+              open={agentListOpen}
+              onOpenChange={(open) => {
+                setAgentListOpen(open);
+                if (!open) setAgentQuery("");
+              }}
             >
               <SelectTrigger
                 id="research-task-agent"
@@ -521,7 +535,7 @@ function TaskComposerDraft({
               >
                 <SelectValue
                   placeholder={
-                    agents.length === 0
+                    choices.usable.length === 0
                       ? t(($) => $.researchTools.tasks.composer.noAgents)
                       : t(($) => $.researchTools.tasks.composer.chooseAgent)
                   }
@@ -533,23 +547,37 @@ function TaskComposerDraft({
                   )}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent>
-                {agents.map((agent) => (
+              <SelectContent
+                search={{
+                  value: agentQuery,
+                  onChange: setAgentQuery,
+                  label: t(($) => $.researchTools.tasks.composer.searchAgents),
+                  onEnter: () => {
+                    const first = choices.shown[0];
+                    if (first) chooseAgent(taskAgentKey(first));
+                  },
+                }}
+              >
+                {choices.shown.length === 0 ? (
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                    {t(($) => $.researchTools.tasks.composer.noAgentMatch)}
+                  </p>
+                ) : null}
+                {choices.shown.map((agent) => (
                   <SelectItem
-                    key={selectedAgentKey(agent)}
-                    value={selectedAgentKey(agent)}
-                    disabled={agent.available === false}
+                    key={taskAgentKey(agent)}
+                    value={taskAgentKey(agent)}
                     data-label={agent.label}
                     data-agent-id={agent.agentId}
                     data-model-id={agent.modelId}
                     className="py-2"
                   >
-                    <AgentSummary agent={agent} showReason />
+                    <AgentSummary agent={agent} />
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {agents.length === 0 ? (
+            {choices.usable.length === 0 ? (
               <p className="text-xs text-muted-foreground">
                 {t(($) => $.researchTools.tasks.composer.configureAgent)}
               </p>
@@ -557,6 +585,11 @@ function TaskComposerDraft({
             {chosenAgent?.available === false && chosenAgent.unavailableReason ? (
               <p className="text-xs text-destructive">{chosenAgent.unavailableReason}</p>
             ) : null}
+            {hiddenReasons.map((reason) => (
+              <p key={reason} className="text-xs text-muted-foreground" data-testid="research-task-agent-hidden">
+                {reason}
+              </p>
+            ))}
           </div>
 
           {selectableDependencies.length > 0 ? (
@@ -623,11 +656,9 @@ function TaskComposerDraft({
 
 function AgentSummary({
   agent,
-  showReason = false,
   compact = false,
 }: Readonly<{
   agent: ResearchTaskAgentOption;
-  showReason?: boolean;
   compact?: boolean;
 }>) {
   const { t } = useTranslation(["common", "researchTools"]);
@@ -664,11 +695,6 @@ function AgentSummary({
         <span className="block truncate text-sm">{agent.label}</span>
         {detail ? (
           <span className="block truncate text-[0.6875rem] text-muted-foreground">{detail}</span>
-        ) : null}
-        {showReason && agent.available === false && agent.unavailableReason ? (
-          <span className="block truncate text-[0.6875rem] text-destructive">
-            {agent.unavailableReason}
-          </span>
         ) : null}
       </span>
     </span>

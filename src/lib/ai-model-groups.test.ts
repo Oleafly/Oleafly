@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getProvider } from "@/lib/ai-providers";
 import type { CustomProvider, StoredModel } from "@/lib/tauri";
-import { configuredModelGroups, configuredProviders, type ModelGroupSource } from "./ai-model-groups";
+import { configuredModelGroups, configuredProviders, isUnavailableModel, type ModelGroupSource } from "./ai-model-groups";
 
 function stored(id: string, enabled = true, extra: Partial<StoredModel> = {}): StoredModel {
   return { id, name: id.toUpperCase(), enabled, source: "fetched", ...extra };
@@ -89,17 +89,74 @@ describe("configured model groups", () => {
     ]);
   });
 
-  it("keeps the active model listed when its provider no longer lists it", () => {
+  it("keeps the active model listed last, marked unavailable, when its provider no longer lists it", () => {
     const groups = configuredModelGroups(
       source({ keys: { openai: "sk" }, providerModels: { openai: [stored("a")] } }),
       { keep: { providerId: "openai", modelId: "gpt-legacy" } },
     );
-    expect(groups[0].models.at(-1)).toEqual({ id: "gpt-legacy", name: "gpt-legacy" });
+    const kept = groups[0].models.at(-1);
+    expect(kept).toEqual({ id: "gpt-legacy", name: "gpt-legacy", unavailable: true });
+    expect(kept && isUnavailableModel(kept)).toBe(true);
+    expect(isUnavailableModel(groups[0].models[0])).toBe(false);
     const unchanged = configuredModelGroups(
       source({ keys: { openai: "sk" }, providerModels: { openai: [stored("a")] } }),
       { keep: { providerId: "openai", modelId: "a" } },
     );
     expect(unchanged[0].models).toHaveLength(1);
+    expect(isUnavailableModel(unchanged[0].models[0])).toBe(false);
+  });
+
+  it("keeps a hidden active model as a plain row with its stored name and facts", () => {
+    const metadata = {
+      name: "Hidden",
+      inputModalities: ["text"],
+      outputModalities: ["text"],
+      toolCall: true,
+      reasoning: false,
+      attachment: false,
+      structuredOutput: false,
+      status: "active" as const,
+    };
+    const groups = configuredModelGroups(
+      source({
+        keys: { openai: "sk" },
+        providerModels: { openai: [stored("a"), stored("gpt-6-luna", false), stored("quiet", false, { metadata })] },
+      }),
+      {
+        keep: { providerId: "openai", modelId: "quiet" },
+        toModel: (_providerId, model) => ({ id: model.id, name: model.name, metadata: model.metadata }),
+      },
+    );
+    expect(groups[0].models.at(-1)).toEqual({ id: "quiet", name: "QUIET", metadata });
+    const luna = getProvider("openai")?.models.find((model) => model.id === "gpt-6-luna");
+    expect(luna?.name).toBeTruthy();
+    const catalogName = configuredModelGroups(
+      source({ keys: { openai: "sk" }, providerModels: { openai: [stored("gpt-6-luna", false)] } }),
+      { keep: { providerId: "openai", modelId: "gpt-6-luna" } },
+    );
+    expect(catalogName[0].models).toEqual([{ id: "gpt-6-luna", name: luna?.name }]);
+  });
+
+  it("calls a kept model unavailable only when the provider's own list leaves it out", () => {
+    const unlisted = configuredModelGroups(source({ customProviders: [lmStudio] }), {
+      keep: { providerId: "lmstudio", modelId: "typed-by-hand" },
+    });
+    expect(unlisted[0].models).toEqual([{ id: "typed-by-hand", name: "typed-by-hand" }]);
+    const ollama = (modelId: string) =>
+      configuredModelGroups(
+        source({ keys: { ollama: "http://localhost:11434" }, providerModels: { ollama: [stored("llama", false)] } }),
+        { liveOllama: ["qwen:7b"], keep: { providerId: "ollama", modelId } },
+      )[0].models;
+    expect(ollama("llama")).toEqual([
+      { id: "qwen:7b", name: "qwen:7b" },
+      { id: "llama", name: "llama", unavailable: true },
+    ]);
+    expect(
+      configuredModelGroups(
+        source({ keys: { ollama: "http://localhost:11434" } }),
+        { liveOllama: ["qwen:7b"], include: () => false, keep: { providerId: "ollama", modelId: "qwen:7b" } },
+      )[0].models,
+    ).toEqual([{ id: "qwen:7b", name: "qwen:7b" }]);
   });
 
   it("keeps nothing for a blank active model, so no phantom row appears", () => {

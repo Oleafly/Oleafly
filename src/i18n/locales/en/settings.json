@@ -360,7 +360,19 @@
       "title": "Models",
       "unreachable": "Could not reach the provider.",
       "unreadableList": "The provider returned models Oleafly could not read.",
-      "updated": "Updated {{time}}"
+      "updated": "Updated {{time}}",
+      "favorites": {
+        "title": "Favorites you can't use on this computer",
+        "description": "Their provider or agent isn't set up here, so the model picker hides them. If you sync settings, removing one also removes it from your other computers.",
+        "removeAriaLabel": "Remove {{model}} from favorites",
+        "addAriaLabel": "Add {{model}} to favorites",
+        "removeOrphanAriaLabel": "Remove the {{provider}} model {{model}} from favorites"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}} of {{total}} enabled, {{count}} favorite",
+      "enabledAndFavoriteCount_other": "{{enabled}} of {{total}} enabled, {{count}} favorites",
+      "filterLabel": "Filter models",
+      "noMatch": "No models match this filter.",
+      "showInPickers": "Show {{model}} in model pickers"
     },
     "personas": {
       "addStarter": "Add persona",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Go forward again after going back.",
         "label": "Notes: forward"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Open another terminal beside the one you're typing in.",
+        "label": "Split terminal side by side"
+      },
+      "splitTerminalStacked": {
+        "description": "Open another terminal below the one you're typing in.",
+        "label": "Split terminal stacked"
+      },
+      "toggleDiffPanel": {
+        "label": "Toggle diff",
+        "description": "Show the current chat's changes in the Diff tab, or close the tab when it's showing."
+      },
+      "assistantModelPicker": {
+        "label": "Open model picker",
+        "description": "Open the model picker when the assistant's message box has focus."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Recording",
       "resetAriaLabel": "Reset {{action}}",
       "recorded": "{{action}} is now {{shortcut}}",
-      "resetDone": "{{action}} is back to {{shortcut}}"
+      "resetDone": "{{action}} is back to {{shortcut}}",
+      "unbound": "Not set"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly opens in the background when you sign in. Closing its window keeps it in the menu bar, so the shortcut always works. Quit it from the menu bar icon.",
         "description": "Oleafly opens in the background when you sign in. Closing its window keeps it in the system tray, so the shortcut always works. Quit it from the tray icon."
       }
+    },
+    "terminalKeys": {
+      "clear": "Clear terminal",
+      "menu": "Open terminal menu",
+      "copy": "Copy from terminal",
+      "paste": "Paste into terminal",
+      "undo": "Undo in terminal",
+      "move": "Move cursor in terminal",
+      "delete": "Delete text in terminal"
     }
   },
   "systemIntegration": {

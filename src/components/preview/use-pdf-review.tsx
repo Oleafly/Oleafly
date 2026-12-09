@@ -1,52 +1,81 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import type { GroupImperativeHandle } from "react-resizable-panels";
 import type { PdfAnnotationLayer, PdfMark } from "@oleafly/preview";
-import { gotoRect, pageClickToBp } from "@/components/pdf/pdfController";
+import { pageClickToBp } from "@/components/pdf/pdfController";
+import { announce } from "@/components/ui/announcer";
 import { CommentComposer } from "@/components/ui/comments/comment-composer";
-import { commentOn, decide, reviewDecisionOf, taskSelection, undoLastDecision } from "@/features/pdf-review/actions";
-import { sendFeedback } from "@/features/pdf-review/feedback";
+import { useRootFontSize } from "@/components/ui/text-width";
 import type { ElsewhereChange, ReviewChange } from "@/features/pdf-review/model";
-import { usePdfReviewStore } from "@/features/pdf-review/store";
+import type { ReviewNotice, ReviewPort } from "@/features/pdf-review/port";
+import type { ReviewSession, ReviewViewChoice } from "@/features/pdf-review/store";
+import { reviewDecisionOf, showsAllReverted } from "@/features/pdf-review/verdict";
 import { loadNamespace } from "@/i18n";
+import type { ReviewDecisionKind } from "@/lib/pdf-review";
 import { logError } from "@/lib/log";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 import type { PdfAnnotation, SynctexRect } from "@/lib/tauri";
-import { notifyError, toast } from "@/lib/toast";
+import { toast } from "@/lib/toast";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
-import { useResearchTasksStore } from "@/store/research-tasks";
+import { useZenStore } from "@/store/zen";
 import { AnnotationCommentKit } from "./annotation-comment-kit";
-import { PdfBeforeCrop } from "./PdfBeforeCrop";
+import { PdfOriginalCrop } from "./PdfOriginalCrop";
 import { PdfReviewBar } from "./PdfReviewBar";
+import { PdfReviewCompare } from "./PdfReviewCompare";
+import { DOCK_PANEL, DOCK_SEPARATOR, PAGE_PANEL } from "./PdfReviewDock";
 import { PdfReviewMarkers, type ReviewMarker } from "./PdfReviewMarkers";
-import { PdfReviewPanel } from "./PdfReviewPanel";
+import { FeedbackStrip, PdfReviewPanel } from "./PdfReviewPanel";
+import { type PdfReviewDockView, useReviewDock, useSizeOf } from "./pdf-review-dock";
+import { focusReviewView, ReviewViewSwitch } from "./pdf-review-view";
+import {
+  comfortInsets,
+  cropMaxHeight,
+  markIds,
+  rectOnPage,
+  revealRects,
+  targetRects,
+} from "./pdf-review-place";
 
 export interface PdfReviewToolbar {
-  count: number;
-  panelOpen: boolean;
-  togglePanel: () => void;
+  viewSwitch: ReactNode;
+  showPage: () => void;
 }
 
 export interface PdfReviewView {
   marks: readonly PdfMark[];
   annotationLayer: PdfAnnotationLayer | null;
   document: { bytes: Uint8Array; identity: string } | null;
-  panelOpen: boolean;
+  dock: PdfReviewDockView | null;
   toolbar: PdfReviewToolbar | null;
 }
 
+export interface PdfReviewSidePanels {
+  outlineOpen: boolean;
+  closeOutline: () => void;
+  notes: { panelOpen: boolean; togglePanel: () => void } | null;
+}
+
 interface Options {
+  port: ReviewPort;
   projectId: string;
   build: string | null;
   documentReady: boolean;
+  scale: number;
   containerRef: RefObject<HTMLElement | null>;
   rootRef: RefObject<HTMLElement | null>;
-  scrollerRef: RefObject<HTMLElement | null>;
+  scroller: HTMLElement | null;
+  body: HTMLElement | null;
+  groupRef: RefObject<GroupImperativeHandle | null>;
+  sidePanels: PdfReviewSidePanels;
+  onPickView?: () => void;
 }
 
 const NO_MARKS: PdfMark[] = [];
+const NO_ANNOTATIONS: PdfAnnotation[] = [];
 const PANEL_ID = "pdf-review-panel";
-const NARROW_PREVIEW_REM = 60;
-const OFF_SCREEN = new DOMRect(-10_000, -10_000, 0, 0);
+const SETTLE_MS = 150;
 
 function hits(point: { page: number; x: number; y: number }, rects: readonly SynctexRect[], slack = 2): boolean {
   return rects.some(
@@ -67,8 +96,32 @@ function onPage(change: ReviewChange): boolean {
   return change.afterWords.length > 0 || change.afterBoxes.length > 0 || change.removedAt.length > 0;
 }
 
+function reverted(session: ReviewSession, change: ReviewChange): boolean {
+  return reviewDecisionOf(session, change) === "revert";
+}
+
+function noticeText(t: TFunction<["annotations"]>, notice: ReviewNotice): string {
+  switch (notice.key) {
+    case "editedSince":
+      return t(($) => $.annotations.review.editedSince);
+    case "writeFailed":
+      return t(($) => $.annotations.review.writeFailed);
+    case "saveFailed":
+      return t(($) => $.annotations.review.saveFailed);
+    case "feedbackSent":
+      return t(($) => $.annotations.review.feedbackSent);
+    case "feedbackTaskSent":
+      return t(($) => $.annotations.review.feedbackTaskSent);
+    case "feedbackFailed":
+      return t(($) => $.annotations.review.feedbackFailed);
+    case "applied":
+      return t(($) => $.annotations.review.applied);
+    case "applyFailed":
+      return t(($) => $.annotations.review.applyFailed);
+  }
+}
+
 function shownWords(change: ReviewChange): readonly SynctexRect[] {
-  if (change.state === "undone") return [];
   if (change.afterWords.length > 0) return change.afterWords;
   return change.noWordDifference || change.removedAt.length === 0 ? change.afterBoxes : [];
 }
@@ -97,9 +150,12 @@ function elsewhereMarks(entry: ElsewhereChange): PdfMark {
 }
 
 interface ReviewKeys {
+  active: () => string | null;
+  original: () => void;
   step: (direction: 1 | -1, undecided?: boolean) => void;
-  decide: (key: string, decision: "keep" | "undo") => void;
+  decide: (key: string, decision: ReviewDecisionKind) => void;
   comment: (key: string) => void;
+  takeBack: () => void;
 }
 
 function typingIn(target: EventTarget | null): boolean {
@@ -108,7 +164,7 @@ function typingIn(target: EventTarget | null): boolean {
 }
 
 function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
-  const key = usePdfReviewStore.getState().session?.activeKey ?? null;
+  const key = keys.active();
   switch (event.key.toLowerCase()) {
     case "j":
       keys.step(1);
@@ -120,14 +176,17 @@ function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
       keys.step(1, true);
       return true;
     case "u":
-      void undoLastDecision();
+      keys.takeBack();
       return true;
     case "a":
-      if (key) keys.decide(key, "keep");
+      if (key) keys.decide(key, "accept");
       return key !== null;
     case "r":
-      if (key) keys.decide(key, "undo");
+      if (key) keys.decide(key, "revert");
       return key !== null;
+    case "o":
+      keys.original();
+      return true;
     case "c":
       if (key) keys.comment(key);
       return key !== null;
@@ -136,37 +195,60 @@ function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
   }
 }
 
-function narrowPreview(width: number): boolean {
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return width > 0 && width < NARROW_PREVIEW_REM * rem;
+function focusScroller(scroller: HTMLElement | null) {
+  if (!scroller) return;
+  if (!scroller.hasAttribute("tabindex")) scroller.tabIndex = -1;
+  scroller.focus({ preventScroll: true });
 }
 
-function covers(cover: DOMRect, rect: DOMRect): boolean {
-  return rect.left < cover.right && rect.right > cover.left && rect.top < cover.bottom && rect.bottom > cover.top;
+function activePlacement(session: ReviewSession | null, active: ReviewChange | null, build: string | null, documentReady: boolean) {
+  const shownBuild =
+    documentReady &&
+    showsMapped(session?.target.kind ?? null, build, session?.afterDocument?.identity ?? null) &&
+    build !== null &&
+    session?.mappedBuild === build;
+  const decidable = active && session?.phase === "ready" && !reverted(session, active) ? active : null;
+  return { shownBuild, activeOnPage: decidable !== null && shownBuild && onPage(decidable) };
 }
 
-function anchorRect(container: HTMLElement | null, key: string): DOMRect {
-  const removed = `${key}:removed`;
-  const mark =
-    container?.querySelector<HTMLElement>(`.pdf-mark[data-mark-id="${CSS.escape(key)}"]`) ??
-    container?.querySelector<HTMLElement>(`.pdf-mark[data-mark-id="${CSS.escape(removed)}"]`);
-  const rect = mark?.getBoundingClientRect();
-  if (!rect) return OFF_SCREEN;
-  const panel = document.getElementById(PANEL_ID);
-  return panel?.dataset.state === "open" && covers(panel.getBoundingClientRect(), rect) ? OFF_SCREEN : rect;
-}
-
-export function usePdfReview({ projectId, build, documentReady, containerRef, rootRef, scrollerRef }: Options) {
+export function usePdfReview({
+  port,
+  projectId,
+  build,
+  documentReady,
+  scale,
+  containerRef,
+  rootRef,
+  scroller,
+  body,
+  groupRef,
+  sidePanels,
+  onPickView,
+}: Options) {
   const { t } = useTranslation(["annotations"]);
-  const session = usePdfReviewStore((state) => (state.session?.target.projectId === projectId ? state.session : null));
+  const session = port.useSession(projectId);
   const annotations = usePdfAnnotationsStore((state) => (state.projectId === projectId ? state.items : NO_ANNOTATIONS));
+  const zen = useZenStore((state) => state.active);
   const [layer, setLayer] = useState<PdfAnnotationLayer | null>(null);
   const [stringsReady, setStringsReady] = useState(false);
   const [commentKey, setCommentKey] = useState<string | null>(null);
-  const [barHidden, setBarHidden] = useState(false);
   const [applying, setApplying] = useState(false);
-  const revealRef = useRef(false);
+  const [comparing, setComparing] = useState<string | null>(null);
+  const [pressing, setPressing] = useState<ReviewDecisionKind | null>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  const cropRef = useRef<HTMLButtonElement>(null);
+  const revealFor = useRef<string | null>(null);
+  const ownWrite = useRef(false);
+  const noteSaid = useRef(false);
+  const scrollerRef = useRef(scroller);
+  scrollerRef.current = scroller;
+  const rem = useRootFontSize();
+  const scrollerSize = useSizeOf(scroller);
   const active = session?.changes.find((change) => change.key === session.activeKey) ?? null;
+
+  useEffect(() => {
+    setRoot(rootRef.current);
+  }, [rootRef]);
 
   useEffect(() => {
     let live = true;
@@ -185,69 +267,351 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
     };
   }, []);
 
-  const reviewIdentity = session?.afterDocument?.identity ?? null;
-  const phase = session?.phase ?? null;
-  const ready = phase === "ready";
+  const ready = session?.phase === "ready";
   const kind = session?.target.kind ?? null;
-  useEffect(() => {
-    if (!build || !documentReady || (phase !== "waiting" && phase !== "ready")) return;
-    if (!showsMapped(kind, build, reviewIdentity)) return;
-    void usePdfReviewStore.getState().map(build);
-  }, [build, documentReady, phase, kind, reviewIdentity]);
+  const showNotices = useCallback(
+    (notices: readonly ReviewNotice[]) => {
+      for (const notice of notices) toast[notice.tone](noticeText(t, notice));
+    },
+    [t],
+  );
 
   const sessionId = session?.id ?? null;
+  const showPage = useCallback(() => port.setView("preview", false), [port]);
+  const dockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealLater = useRef(() => {});
+  const scheduleDockReveal = useCallback(() => {
+    if (dockTimer.current) clearTimeout(dockTimer.current);
+    dockTimer.current = setTimeout(() => {
+      dockTimer.current = null;
+      revealLater.current();
+    }, SETTLE_MS);
+  }, []);
+  useEffect(
+    () => () => {
+      if (dockTimer.current) clearTimeout(dockTimer.current);
+    },
+    [],
+  );
+  const view = session?.view ?? "preview";
+  const split = session?.split ?? false;
+  const { dock, shown, fits, compact } = useReviewDock({
+    layout: session ? { view, split } : null,
+    ready: stringsReady,
+    zen,
+    body,
+    groupRef,
+    label: t(($) => $.annotations.review.resizePanel),
+    onHide: showPage,
+    onResized: scheduleDockReveal,
+  });
+  const dockShown = shown === "both" || shown === "diff";
+  const pageHidden = dock?.fill === true;
+
+  const sides = useRef(sidePanels);
+  sides.current = sidePanels;
+  const opened = useRef({ dock: false, outline: false, notes: false });
+  const outlineOpen = sidePanels.outlineOpen;
+  const notesOpen = sidePanels.notes?.panelOpen ?? false;
   useEffect(() => {
-    if (sessionId === null) return;
-    if (narrowPreview(scrollerRef.current?.clientWidth ?? 0)) usePdfReviewStore.getState().togglePanel(false);
-  }, [sessionId, scrollerRef]);
+    const before = opened.current;
+    opened.current = { dock: dockShown, outline: outlineOpen, notes: notesOpen };
+    if (dockShown && !before.dock) {
+      if (outlineOpen) sides.current.closeOutline();
+      if (notesOpen) sides.current.notes?.togglePanel();
+      return;
+    }
+    if (!zen && ((outlineOpen && !before.outline) || (notesOpen && !before.notes))) showPage();
+  }, [dockShown, outlineOpen, notesOpen, zen, showPage]);
+
+  const lastFocus = useRef<Element | null>(null);
+  useEffect(() => {
+    if (!root) return;
+    const onFocus = (event: FocusEvent) => {
+      lastFocus.current = event.target as Element;
+    };
+    root.addEventListener("focusin", onFocus);
+    return () => root.removeEventListener("focusin", onFocus);
+  }, [root]);
+  const lastShown = useRef(shown);
+  useLayoutEffect(() => {
+    const before = lastShown.current;
+    lastShown.current = shown;
+    if (!before || !shown || before === shown || shown === "both") return;
+    const hidden = shown === "preview" ? `#${PANEL_ID}, #${DOCK_SEPARATOR}` : `#${PAGE_PANEL}, #${DOCK_SEPARATOR}`;
+    const focused = document.activeElement;
+    const last = lastFocus.current;
+    const lost = (!focused || focused === document.body) && last !== null && (!last.isConnected || last.closest(hidden) !== null);
+    if (lost || focused?.closest(hidden)) focusReviewView(rootRef.current);
+  }, [shown, rootRef]);
 
   const activeKey = session?.activeKey ?? null;
   useEffect(() => {
-    setBarHidden(false);
     setCommentKey((current) => (current === activeKey ? current : null));
   }, [activeKey]);
 
+  const { shownBuild, activeOnPage } = activePlacement(session, active, build, documentReady);
+
+  const cropMax = cropMaxHeight(scrollerSize.height, rem);
+  const latest = useRef({ active, activeOnPage, rem });
+  latest.current = { active, activeOnPage, rem };
+  const stopReveal = useRef<(() => void) | null>(null);
+  const reveal = useCallback(
+    (rects: readonly SynctexRect[], marks: readonly string[]) => {
+      const element = scrollerRef.current;
+      if (!element || rects.length === 0) return;
+      stopReveal.current?.();
+      stopReveal.current = revealRects(
+        element,
+        rects,
+        marks,
+        () => {
+          const search = containerRef.current?.querySelector<HTMLElement>("#pdf-search-panel");
+          const top = element.getBoundingClientRect().top;
+          const searchBottom = search ? search.getBoundingClientRect().bottom - top : null;
+          return comfortInsets(latest.current.rem, searchBottom);
+        },
+        !prefersReducedMotion(),
+      );
+    },
+    [containerRef],
+  );
+  useEffect(() => () => stopReveal.current?.(), []);
+
+  const revealActive = useCallback(() => {
+    const { active: change, activeOnPage: shown } = latest.current;
+    if (change && shown) reveal(targetRects(change), markIds(change));
+  }, [reveal]);
+  revealLater.current = revealActive;
+
+  const originalShown = session?.showOriginal ?? false;
   useEffect(() => {
-    if (!revealRef.current || !active) return;
-    revealRef.current = false;
-    const rect = active.afterWords[0] ?? active.afterBoxes[0] ?? active.removedAt[0];
-    if (rect && showsMapped(kind, build, reviewIdentity)) gotoRect(rect);
-  }, [active, build, kind, reviewIdentity]);
+    if (originalShown) revealActive();
+  }, [originalShown, revealActive]);
 
-  const pick = useCallback((key: string) => {
-    revealRef.current = true;
-    usePdfReviewStore.getState().setActive(key);
-  }, []);
-
-  const step = useCallback((direction: 1 | -1, undecided = false) => {
-    revealRef.current = true;
-    usePdfReviewStore.getState().step(direction, undecided);
-  }, []);
-
-  const decideOn = useCallback((key: string, decision: "keep" | "undo") => {
-    revealRef.current = true;
-    void decide(key, decision);
-  }, []);
-
-  const comment = useCallback((key: string) => {
-    usePdfReviewStore.getState().setActive(key);
-    setBarHidden(false);
-    setCommentKey(key);
-  }, []);
+  const requestReveal = useCallback(
+    (key: string | null) => {
+      revealFor.current = key;
+      const { active: change, activeOnPage: shown } = latest.current;
+      if (key === null || change?.key !== key || !shown) return;
+      revealFor.current = null;
+      reveal(targetRects(change), markIds(change));
+    },
+    [reveal],
+  );
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !ready) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typingIn(event.target)) return;
-      if (handleReviewKey(event, { step, decide: decideOn, comment })) event.preventDefault();
+    if (!active || !activeOnPage || revealFor.current !== active.key) return;
+    revealFor.current = null;
+    reveal(targetRects(active), markIds(active));
+  }, [active, activeOnPage, reveal]);
+
+  const revealedSession = useRef<number | null>(null);
+  useEffect(() => {
+    if (!activeOnPage || sessionId === null || revealedSession.current === sessionId) return;
+    revealedSession.current = sessionId;
+    revealActive();
+  }, [activeOnPage, sessionId, revealActive]);
+
+  const beside = dockShown && !pageHidden;
+  const lastBeside = useRef({ session: sessionId, beside });
+  useEffect(() => {
+    const before = lastBeside.current;
+    lastBeside.current = { session: sessionId, beside };
+    if (before.beside === beside || (before.session !== sessionId && !before.beside)) return;
+    scheduleDockReveal();
+  }, [beside, sessionId, scheduleDockReveal]);
+  useEffect(() => {
+    void scale;
+    if (dockTimer.current) scheduleDockReveal();
+  }, [scale, scheduleDockReveal]);
+
+  const inView = useRef(false);
+  const inViewBefore = useRef<boolean | null>(null);
+  const shownBuildRef = useRef(shownBuild);
+  shownBuildRef.current = shownBuild;
+  const mappedBuild = session?.mappedBuild ?? null;
+  const lastMapped = useRef(mappedBuild);
+  useEffect(() => {
+    if (lastMapped.current === mappedBuild) return;
+    const before = lastMapped.current;
+    lastMapped.current = mappedBuild;
+    const visible = inViewBefore.current ?? inView.current;
+    inViewBefore.current = null;
+    if (before !== null && visible) revealActive();
+  }, [mappedBuild, revealActive]);
+
+  useEffect(() => {
+    if (!shownBuild) inViewBefore.current ??= inView.current;
+  }, [shownBuild]);
+
+  useEffect(() => {
+    if (!scroller) return;
+    const rects = active && activeOnPage ? targetRects(active) : null;
+    const marks = active ? markIds(active) : [];
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (!shownBuildRef.current) return;
+      const target = rects ? rectOnPage(rects, scroller, marks) : null;
+      const box = scroller.getBoundingClientRect();
+      inView.current = target !== null && target.bottom > box.top && target.top < box.bottom;
     };
-    root.addEventListener("keydown", onKey);
-    return () => root.removeEventListener("keydown", onKey);
-  }, [rootRef, ready, step, decideOn, comment]);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      scroller.removeEventListener("scroll", onScroll);
+    };
+  }, [scroller, active, activeOnPage]);
+
+  const pick = useCallback(
+    (key: string) => {
+      port.setActive(key);
+      requestReveal(key);
+    },
+    [port, requestReveal],
+  );
+
+  const step = useCallback(
+    (direction: 1 | -1, undecided = false) => {
+      const before = port.session()?.activeKey ?? null;
+      port.step(direction, undecided);
+      const after = port.session()?.activeKey ?? null;
+      requestReveal(after === before ? null : after);
+    },
+    [port, requestReveal],
+  );
+
+  const allRevertedText = useCallback(
+    (current: ReviewSession) =>
+      current.target.kind === "task"
+        ? t(($) => $.annotations.review.allRevertedTask)
+        : t(($) => $.annotations.review.allReverted),
+    [t],
+  );
+
+  const decideOn = useCallback(
+    (key: string, decision: ReviewDecisionKind) => {
+      const current = port.session();
+      const change = current?.changes.find((entry) => entry.key === key);
+      if (!current || !change || current.pending) return;
+      revealFor.current = null;
+      setPressing(decision);
+      void port.decide(key, decision).then(({ value: done, notices }) => {
+        setPressing(null);
+        showNotices(notices);
+        const after = port.session();
+        requestReveal(after?.activeKey && after.activeKey !== key ? after.activeKey : null);
+        if (!done) return;
+        ownWrite.current = true;
+        const said =
+          decision === "accept"
+            ? t(($) => $.annotations.review.announce.accepted, { number: change.number })
+            : t(($) => $.annotations.review.announce.reverted, { number: change.number });
+        if (after && showsAllReverted(after) && !noteSaid.current) {
+          noteSaid.current = true;
+          ownWrite.current = false;
+          announce(allRevertedText(after));
+        } else {
+          announce(said);
+        }
+      });
+    },
+    [t, port, requestReveal, allRevertedText, showNotices],
+  );
+
+  const takeBack = useCallback(() => {
+    const revision = port.turnRevision();
+    void port.undo().then(({ value: done, notices }) => {
+      showNotices(notices);
+      const after = port.session();
+      if (!done || !after) return;
+      if (showsAllReverted(after) && !noteSaid.current) {
+        noteSaid.current = true;
+        ownWrite.current = false;
+        announce(allRevertedText(after));
+      } else if (port.turnRevision() !== revision) {
+        ownWrite.current = true;
+      }
+    });
+  }, [port, allRevertedText, showNotices]);
+
+  const noteShown = session !== null && showsAllReverted(session);
+  const updating = session?.updating ?? false;
+  useEffect(() => {
+    const current = port.session();
+    if (!noteShown || !current) {
+      noteSaid.current = false;
+      if (!updating && pressing === null) ownWrite.current = false;
+      return;
+    }
+    if (noteSaid.current || pressing !== null || !ownWrite.current) return;
+    noteSaid.current = true;
+    ownWrite.current = false;
+    announce(allRevertedText(current));
+  }, [port, noteShown, updating, pressing, allRevertedText]);
+
+  const decideEvery = useCallback(
+    (decision: ReviewDecisionKind) => {
+      setPressing(decision);
+      void port.decideAll(decision).then(({ value: count, notices }) => {
+        setPressing(null);
+        showNotices(notices);
+        const after = port.session();
+        if (count === 0 || !after) return;
+        ownWrite.current = true;
+        if (showsAllReverted(after) && !noteSaid.current) {
+          noteSaid.current = true;
+          ownWrite.current = false;
+          announce(allRevertedText(after));
+        } else {
+          announce(
+            decision === "accept"
+              ? t(($) => $.annotations.review.announce.acceptedAll, { count })
+              : t(($) => $.annotations.review.announce.revertedAll, { count }),
+          );
+        }
+      });
+    },
+    [t, port, allRevertedText, showNotices],
+  );
+
+  const comment = useCallback(
+    (key: string) => {
+      port.setActive(key);
+      setCommentKey(key);
+      requestReveal(key);
+    },
+    [port, requestReveal],
+  );
+
+  const onReviewKey = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || typingIn(event.target)) return;
+      const keys = {
+        active: () => port.session()?.activeKey ?? null,
+        original: () => port.toggleOriginal(),
+        step,
+        decide: decideOn,
+        comment,
+        takeBack,
+      };
+      if (handleReviewKey(event, keys)) event.preventDefault();
+    },
+    [port, step, decideOn, comment, takeBack],
+  );
 
   useEffect(() => {
-    const scroller = scrollerRef.current;
+    if (!root || !ready) return;
+    root.addEventListener("keydown", onReviewKey);
+    return () => root.removeEventListener("keydown", onReviewKey);
+  }, [root, ready, onReviewKey]);
+
+  useEffect(() => {
     if (!scroller || !ready) return;
     const onClick = (event: MouseEvent) => {
       if (event.metaKey || event.ctrlKey || event.button !== 0) return;
@@ -257,24 +621,29 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
       if (!wrap || !Number.isInteger(page)) return;
       const point = pageClickToBp(wrap, page, event);
       if (!point) return;
-      const changes = usePdfReviewStore.getState().session?.changes ?? [];
-      const found = changes.find((change) =>
-        hits(point, change.afterWords.length > 0 ? [...change.afterWords, ...change.removedAt] : [...change.afterBoxes, ...change.removedAt]),
+      const current = port.session();
+      const found = current?.changes.find(
+        (change) =>
+          !reverted(current, change) &&
+          hits(point, change.afterWords.length > 0 ? [...change.afterWords, ...change.removedAt] : [...change.afterBoxes, ...change.removedAt]),
       );
       if (found) {
-        usePdfReviewStore.getState().setActive(found.key);
-        setBarHidden(false);
+        revealFor.current = null;
+        if (dockTimer.current) clearTimeout(dockTimer.current);
+        dockTimer.current = null;
+        port.setActive(found.key);
       }
     };
     scroller.addEventListener("click", onClick);
     return () => scroller.removeEventListener("click", onClick);
-  }, [scrollerRef, ready]);
+  }, [port, scroller, ready]);
 
-  const shownBuild = showsMapped(kind, build, reviewIdentity);
   const marks = useMemo<readonly PdfMark[]>(() => {
     if (session?.phase !== "ready" || !shownBuild) return NO_MARKS;
     return [
-      ...session.changes.flatMap((change) => marksOf(change, change.key === session.activeKey)),
+      ...session.changes.flatMap((change) =>
+        reverted(session, change) ? [] : marksOf(change, change.key === session.activeKey),
+      ),
       ...session.elsewhere.map(elsewhereMarks),
     ];
   }, [session, shownBuild]);
@@ -283,8 +652,17 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
     if (session?.phase !== "ready" || !shownBuild) return [];
     return [
       ...session.changes
-        .filter((change) => change.page > 0 && change.afterBoxes.length + change.removedAt.length > 0)
-        .map((change) => ({ key: change.key, page: change.page, y: change.y, active: change.key === session.activeKey, elsewhere: false })),
+        .filter(
+          (change) => !reverted(session, change) && change.page > 0 && change.afterBoxes.length + change.removedAt.length > 0,
+        )
+        .map((change) => ({
+          key: change.key,
+          page: change.page,
+          y: change.y,
+          active: change.key === session.activeKey,
+          elsewhere: false,
+          removal: shownWords(change).length === 0,
+        })),
       ...session.elsewhere.map((entry) => ({
         key: entry.key,
         page: entry.page,
@@ -295,27 +673,22 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
     ];
   }, [session, shownBuild]);
 
-  const showNote = useCallback((note: PdfAnnotation) => {
-    usePdfAnnotationsStore.getState().setActive(note.id);
-    const rect = note.boxes[0];
-    if (rect) gotoRect(rect);
-  }, []);
+  const showNote = useCallback(
+    (note: PdfAnnotation) => {
+      usePdfAnnotationsStore.getState().setActive(note.id);
+      reveal(note.boxes.slice(0, 1), [note.id]);
+    },
+    [reveal],
+  );
 
   const apply = useCallback(async () => {
-    const current = usePdfReviewStore.getState().session;
-    if (current?.target.kind !== "task") return;
-    const { paths, units } = taskSelection(current);
     setApplying(true);
     try {
-      await useResearchTasksStore.getState().applyTask(current.target.taskId, [...paths, ...current.extraPaths], units);
-      usePdfReviewStore.getState().close();
-      toast.success(t(($) => $.annotations.review.applied));
-    } catch (error) {
-      notifyError("apply the reviewed task changes", error, t(($) => $.annotations.review.applyFailed));
+      showNotices((await port.apply()).notices);
     } finally {
       setApplying(false);
     }
-  }, [t]);
+  }, [port, showNotices]);
 
   const composerNode = commentKey ? (
     <AnnotationCommentKit>
@@ -325,8 +698,9 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
         submitLabel={t(($) => $.annotations.composer.save)}
         autoFocus
         compact
+        look="message"
         onSubmit={async (body) => {
-          await commentOn(commentKey, body);
+          await port.comment(commentKey, body);
           setCommentKey(null);
         }}
         onCancel={() => setCommentKey(null)}
@@ -334,96 +708,153 @@ export function usePdfReview({ projectId, build, documentReady, containerRef, ro
     </AnnotationCommentKit>
   ) : null;
 
-  const activeOnPage = active !== null && shownBuild && ready && onPage(active);
-  const anchorKey = active?.key ?? "";
-  const anchor = useCallback(() => anchorRect(containerRef.current, anchorKey), [containerRef, anchorKey]);
-
+  const picked = useRef(onPickView);
+  picked.current = onPickView;
+  const pickView = useCallback(
+    (choice: ReviewViewChoice) => {
+      port.setView(choice);
+      picked.current?.();
+    },
+    [port],
+  );
+  const choice = shown ?? view;
+  const reviewing = session !== null;
   const toolbar = useMemo<PdfReviewToolbar | null>(
     () =>
-      session && stringsReady
-        ? {
-            count: session.changes.length,
-            panelOpen: session.panelOpen,
-            togglePanel: () => usePdfReviewStore.getState().togglePanel(),
-          }
+      reviewing && stringsReady && !zen
+        ? { viewSwitch: <ReviewViewSwitch choice={choice} fits={fits} compact={compact} onChoose={pickView} />, showPage }
         : null,
-    [session, stringsReady],
+    [reviewing, stringsReady, zen, choice, fits, compact, pickView, showPage],
   );
 
-  const view = useMemo<PdfReviewView | null>(
+  const reviewView = useMemo<PdfReviewView | null>(
     () =>
       session
         ? {
             marks,
             annotationLayer: layer,
             document: session.afterDocument,
-            panelOpen: session.panelOpen,
+            dock,
             toolbar,
           }
         : null,
-    [session, marks, layer, toolbar],
+    [session, marks, layer, dock, toolbar],
   );
 
+  const before = port.useBefore();
+  const turns = port.useTurns(session?.target ?? null);
+  const original = (change: ReviewChange) => (width: number) => (
+    <PdfOriginalCrop
+      change={change}
+      source={before}
+      scale={scale}
+      maxWidth={width}
+      maxHeight={cropMax}
+      buttonRef={cropRef}
+      onEnlarge={() => setComparing(change.key)}
+    />
+  );
+
+  const onApply = kind === "task" ? () => void apply() : undefined;
+  const sendFeedback = () => void port.sendFeedback().then(({ notices }) => showNotices(notices));
+  const barShown = activeOnPage && active !== null && !pageHidden;
+  const footer =
+    session && stringsReady && !pageHidden && shown === "preview" && session.phase === "ready" ? (
+      <FeedbackStrip session={session} annotations={annotations} applying={applying} onSend={sendFeedback} onApply={onApply} />
+    ) : null;
+  const bar =
+    session && stringsReady && !pageHidden ? (
+      <PdfReviewBar
+        width={scrollerSize.width}
+        footer={footer}
+        change={barShown ? active : null}
+        total={session.changes.length}
+        decision={active ? reviewDecisionOf(session, active) : null}
+        busy={session.pending !== null}
+        pressing={pressing}
+        showOriginal={session.showOriginal}
+        original={active ? original(active) : null}
+        composer={active && commentKey === active.key ? composerNode : null}
+        onAccept={() => active && decideOn(active.key, "accept")}
+        onRevert={() => active && decideOn(active.key, "revert")}
+        onComment={() => active && comment(active.key)}
+        onToggleOriginal={() => port.toggleOriginal()}
+        onStep={(direction) => step(direction)}
+      />
+    ) : null;
+
+  const rowComposer = commentKey && composerNode && !(barShown && active?.key === commentKey) ? { key: commentKey, node: composerNode } : null;
+
+  const panel =
+    session && stringsReady && dock ? (
+      <PdfReviewPanel
+        id={PANEL_ID}
+        session={session}
+        annotations={annotations}
+        composer={rowComposer}
+        fill={dock.fill}
+        applying={applying}
+        pressing={pressing}
+        onEnd={() => port.close()}
+        onPick={pick}
+        onStep={(direction) => step(direction)}
+        onDecide={decideOn}
+        onDecideAll={decideEvery}
+        onComment={comment}
+        onToggleOriginal={() => port.toggleOriginal()}
+        onShowNote={showNote}
+        onShowElsewhere={(entry) => reveal(entry.rects.slice(0, 1), [entry.key])}
+        onSend={sendFeedback}
+        onApply={onApply}
+        turns={turns}
+        onOpenTurn={port.openTurn}
+      />
+    ) : null;
+
+  const compared = comparing ? (session?.changes.find((change) => change.key === comparing) ?? null) : null;
   const overlay =
     session && stringsReady ? (
       <>
-        <PdfReviewPanel
-          id={PANEL_ID}
-          session={session}
-          open={session.panelOpen}
-          annotations={annotations}
-          composer={commentKey && !activeOnPage ? { key: commentKey, node: composerNode } : null}
-          applying={applying}
-          onClose={() => usePdfReviewStore.getState().togglePanel(false)}
-          onEnd={() => usePdfReviewStore.getState().close()}
-          onPick={pick}
-          onDecide={decideOn}
-          onComment={comment}
-          onShowNote={showNote}
-          onShowElsewhere={(entry) => {
-            const rect = entry.rects[0];
-            if (rect) gotoRect(rect);
-          }}
-          onSend={() => void sendFeedback()}
-          onApply={session.target.kind === "task" ? () => void apply() : undefined}
-        />
-        {activeOnPage && active && !barHidden ? (
-          <PdfReviewBar
-            anchor={anchor}
-            contextElement={scrollerRef.current}
-            change={active}
-            total={session.changes.length}
-            decision={reviewDecisionOf(session, active)}
-            busy={session.pending !== null}
-            showBefore={session.showBefore}
-            before={<PdfBeforeCrop change={active} />}
-            composer={commentKey === active.key ? composerNode : null}
-            onKeep={() => decideOn(active.key, "keep")}
-            onUndo={() => decideOn(active.key, "undo")}
-            onComment={() => comment(active.key)}
-            onToggleBefore={() => usePdfReviewStore.getState().toggleBefore()}
-            onStep={(direction) => step(direction)}
-            onDismiss={() => {
-              setCommentKey(null);
-              setBarHidden(true);
+        <PdfReviewMarkers scrollerRef={scrollerRef} markers={markers} />
+        {compared && (
+          <PdfReviewCompare
+            change={compared}
+            original={before}
+            open
+            onOpenChange={(open) => {
+              if (!open) setComparing(null);
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const crop = cropRef.current;
+              if (crop?.isConnected) crop.focus({ preventScroll: true });
+              else focusScroller(scrollerRef.current);
             }}
           />
-        ) : null}
-        <PdfReviewMarkers scrollerRef={scrollerRef} markers={markers} />
+        )}
       </>
     ) : null;
 
-  return { view, overlay };
+  return { view: reviewView, overlay, panel, bar };
 }
 
-const NO_ANNOTATIONS: PdfAnnotation[] = [];
+export type PdfReviewHostProps = Omit<Options, "port"> & {
+  slot: HTMLElement | null;
+  strip: HTMLElement | null;
+  dock: HTMLElement | null;
+  onView: (view: PdfReviewView | null) => void;
+};
 
-export function PdfReviewHost({
-  slot,
-  onView,
-  ...options
-}: Options & { slot: HTMLElement | null; onView: (view: PdfReviewView | null) => void }) {
-  const { view, overlay } = usePdfReview(options);
+export function reviewHostFor(port: ReviewPort) {
+  return function ReviewHost(props: PdfReviewHostProps) {
+    return <PdfReviewHost port={port} {...props} />;
+  };
+}
+
+export function PdfReviewHost({ slot, strip, dock, onView, ...options }: PdfReviewHostProps & { port: ReviewPort }) {
+  const { view, overlay, panel, bar } = usePdfReview(options);
+  const { scroller, body } = options;
+  const pageHidden = view?.dock?.fill === true;
   useLayoutEffect(() => {
     onView(view);
   }, [onView, view]);
@@ -433,5 +864,22 @@ export function PdfReviewHost({
     },
     [onView],
   );
-  return slot ? createPortal(overlay, slot) : null;
+  useEffect(() => {
+    if (!body) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || typingIn(event.target)) return;
+      if (pageHidden || !(event.target as Element | null)?.closest?.(`#${DOCK_PANEL}, #${DOCK_SEPARATOR}`)) return;
+      event.preventDefault();
+      focusScroller(scroller);
+    };
+    body.addEventListener("keydown", onKey);
+    return () => body.removeEventListener("keydown", onKey);
+  }, [body, scroller, pageHidden]);
+  return (
+    <>
+      {dock ? createPortal(panel, dock) : null}
+      {slot ? createPortal(overlay, slot) : null}
+      {strip ? createPortal(bar, strip) : null}
+    </>
+  );
 }

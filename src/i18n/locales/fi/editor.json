@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Muokkaat tätä muistiinpanoa Markdownina.",
     "openInNotes": "Avaa Muistiinpanoissa",
     "moveIntoProject": "Siirrä projektiin",
-    "copyToMyNotes": "Kopioi omiin muistiinpanoihin"
+    "copyToMyNotes": "Kopioi omiin muistiinpanoihin",
+    "splitRight": "Jaa oikealle",
+    "splitDown": "Jaa alas",
+    "resizeGroups": "Muuta editoriryhmien kokoa"
   },
   "projectInfo": {
     "trigger": "Projektin tiedot",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} kuuluu ilmaiseen fonttipakettiin {{pack}}, mutta fonttipaketit eivät toimi täällä, koska tämä projekti käyttää vain projektin fontteja. Lisää fontin tiedosto projektin fonts-kansioon.",
     "fontPackAction": "Lataa ja käännä",
     "fontPackDownloading": "Ladataan…",
-    "fontPackFailed": "Fonttipakettia ei voitu ladata. Tarkista yhteys ja yritä uudelleen."
+    "fontPackFailed": "Fonttipakettia ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
+    "compiledIn": "Käännetty {{seconds}} sekunnissa ilman varoituksia tai virheitä.",
+    "compiledClean": "Käännetty ilman varoituksia tai virheitä."
   },
   "diff": {
     "reloadFailed": "Vertailua ei voitu ladata uudelleen. Sulje tämä välilehti ja avaa se uudestaan.",
@@ -475,13 +480,18 @@
     "workingHeading": "Työhakemisto ↔ Indeksi",
     "previousChange": "Edellinen muutos",
     "nextChange": "Seuraava muutos",
+    "previous": "Edellinen",
     "splitView": "Rinnakkaisnäkymä",
     "unifiedView": "Yhdistetty näkymä",
     "loading": "Ladataan vertailua…",
     "previewTooLarge": "Tiedosto on liian suuri vertailun esikatseluun.",
     "diskHeading": "Levyllä ↔ Omat muutoksesi",
     "sharedReadOnly": "Jaetussa projektissa tämä vertailu on vain luettavissa. Muokkaa tiedostoa editorissa.",
-    "viewerReadOnly": "Voit katsoa tätä jaettua projektia, mutta et muokata sitä."
+    "viewerReadOnly": "Voit katsoa tätä jaettua projektia, mutta et muokata sitä.",
+    "unchangedLines": "Muuttumattomia rivejä: {{lines}}",
+    "showUnchanged": "Näytä muuttumattomat rivit",
+    "hideUnchanged": "Piilota muuttumattomat rivit",
+    "layout": "Vertailun asettelu"
   },
   "hotkeys": {
     "title": "Pikanäppäimet",
@@ -502,7 +512,8 @@
       "view": "Näkymä",
       "terminal": "Pääte",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Avustaja"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Kuvaile muutos…  (Shift+Enter lisää rivinvaihdon)",
+    "promptPlaceholderShort": "Kuvaile muutos…",
     "close": "Sulje",
     "thinking": "Ajattelee…",
     "stop": "Pysäytä",
@@ -532,6 +544,9 @@
     "reject": "Hylkää",
     "retry": "Yritä uudelleen",
     "openInAgent": "Jatka tekoälyavustajassa, jossa on käytössä kaikki projektityökalut",
+    "openInChat": "Avaa keskustelussa",
+    "resultLabel": "Ehdotettu muokkaus",
+    "noChange": "Ei muutosta. Tekoäly palautti saman tekstin.",
     "generateFailed": "Muokkausta ei voitu luoda. {{message}}",
     "dismiss": "Sulje",
     "withdrawn": "Joku muu muokkasi tätä tekstiä, joten ehdotusta ei voi enää käyttää.",

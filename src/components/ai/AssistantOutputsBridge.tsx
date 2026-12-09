@@ -6,7 +6,7 @@ import {
 import { useAssistantOutputsStore, type AssistantFileOpen } from "@/store/assistant-outputs";
 import { useFilesStore } from "@/store/files";
 
-export const EDITOR_BUSY_WINDOW_MS = 2000;
+const EDITOR_BUSY_WINDOW_MS = 2000;
 
 export function firstChangedLine(before: string, after: string): number {
   const a = before.split("\n");
@@ -27,7 +27,7 @@ export function editorIsBusy(
   return now - lastEditorActivityAt < EDITOR_BUSY_WINDOW_MS;
 }
 
-export function writtenFileLine(projectId: string, path: string): number {
+function writtenFileLine(projectId: string, path: string): number {
   const turn = activeAgentFileChangeTurnForProject(useAgentFileChangesStore.getState(), projectId);
   const change = turn?.changedFiles[path];
   if (!change || (!change.beforeContent && !change.afterContent)) return 1;
@@ -36,11 +36,11 @@ export function writtenFileLine(projectId: string, path: string): number {
 
 let revealsInFlight = 0;
 
-export function revealInProgress(): boolean {
+function revealInProgress(): boolean {
   return revealsInFlight > 0;
 }
 
-export async function revealAssistantWrite(
+async function revealAssistantWrite(
   open: AssistantFileOpen,
   lastEditorActivityAt: number,
 ): Promise<boolean> {

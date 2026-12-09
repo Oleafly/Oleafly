@@ -46,7 +46,7 @@ describe("EvidenceChecklist", () => {
     const section = screen.getByTestId("research-evidence");
     expect(within(section).getByRole("heading", { name: evidence.title })).toBeInTheDocument();
     expect(section).toHaveTextContent(evidence.hint);
-    const rows = within(section).getAllByRole("listitem").filter((row) => row.parentElement?.classList.contains("divide-y"));
+    const rows = within(section).getAllByRole("listitem").filter((row) => row.parentElement?.dataset.testid === "research-evidence-checks");
     expect(rows).toHaveLength(5);
     expect(rows[0]).toHaveTextContent(evidence.checks.build);
     expect(rows[0]).toHaveTextContent(evidence.status.warn);

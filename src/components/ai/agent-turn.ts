@@ -12,6 +12,7 @@ import {
   type AgentMessage,
   type AgentRunConfig,
   type AgentRunOutcome,
+  type AgentToolCallContext,
   type AgentToolSchema,
 } from "@/lib/agent-backend";
 
@@ -21,19 +22,26 @@ export interface HarnessToolCall {
   args: unknown;
 }
 
+interface HarnessToolRun {
+  readonly row: HarnessToolCall;
+  local: boolean;
+  reported: boolean;
+  started?: Promise<void>;
+}
+
 export interface UsageExtras {
   lastStep?: AgentUsage;
   contextWindow?: number;
 }
 
 export interface HarnessHandlers {
-  onActivity(): void;
   onThinking(label: string | null): void;
   onText(full: string): void;
   onReasoningStart(): void;
   onReasoningDelta(chunk: string): void;
   onReasoningEnd(): void;
   onToolCall(call: HarnessToolCall): void | Promise<void>;
+  onToolRequest?(call: HarnessToolCall, context: AgentToolCallContext): void;
   onToolResult(result: { id: string; name: string; output: unknown }): void;
   onUsage(usage: AgentUsage, extras?: UsageExtras): void;
   onStep(step: number): void;
@@ -207,9 +215,44 @@ export async function runAgentHarness(args: {
 }): Promise<AgentRunOutcome> {
   const { handlers } = args;
   const names = new Map<string, string>();
-  const locallyExecuted = new Set<string>();
-  const callArguments = new Map<string, unknown>();
+  const open = new Map<string, HarnessToolRun[]>();
+  const uses = new Map<string, number>();
   let reasoningOpen = false;
+  const thinking = () => handlers.onThinking(i18n.t(($) => $.ai.chat.timeline.thinking));
+
+  const createRun = (id: string, name: string, callArgs: unknown): HarnessToolRun => {
+    const count = (uses.get(id) ?? 0) + 1;
+    uses.set(id, count);
+    const row = { id: count === 1 ? id : `${id}#${count}`, name, args: callArgs };
+    return { row, local: false, reported: false };
+  };
+
+  const queueRun = (id: string, run: HarnessToolRun): HarnessToolRun => {
+    open.set(id, [...(open.get(id) ?? []), run]);
+    return run;
+  };
+
+  const takeRun = (id: string): HarnessToolRun | undefined => {
+    const runs = open.get(id);
+    const run = runs?.shift();
+    if (runs?.length === 0) open.delete(id);
+    return run;
+  };
+
+  const startRun = (run: HarnessToolRun): Promise<void> => {
+    run.started ??= Promise.resolve(handlers.onToolCall(run.row));
+    return run.started;
+  };
+
+  const startLogged = (run: HarnessToolRun) => {
+    startRun(run).catch((error) => void logError("agent tool call", error));
+  };
+
+  const reportRun = (run: HarnessToolRun, output: unknown) => {
+    if (run.reported) return;
+    run.reported = true;
+    handlers.onToolResult({ id: run.row.id, name: run.row.name, output });
+  };
 
   const parseJson = (raw: string): unknown => {
     try {
@@ -239,15 +282,10 @@ export async function runAgentHarness(args: {
       onEvent: (event) => {
         if (args.signal.aborted) return;
         args.onRawEvent?.(event);
-        handlers.onActivity();
         switch (event.kind) {
           case "stepStart":
             handlers.onStep(event.step);
-            handlers.onThinking(
-              event.step === 0
-                ? i18n.t(($) => $.ai.turn.thinking)
-                : i18n.t(($) => $.ai.turn.continuing),
-            );
+            thinking();
             break;
           case "retry":
             handlers.onRetry(event.attempt, event.max);
@@ -262,33 +300,24 @@ export async function runAgentHarness(args: {
               reasoningOpen = true;
               handlers.onReasoningStart();
             }
-            handlers.onThinking(i18n.t(($) => $.ai.turn.reasoning));
+            thinking();
             handlers.onReasoningDelta(event.text);
             break;
           case "toolCallStart":
             endReasoning();
             names.set(event.id, event.name);
-            handlers.onThinking(i18n.t(($) => $.ai.turn.runningTool, { name: event.name }));
+            thinking();
             break;
-          case "toolCallEnd":
-            callArguments.set(event.id, parseJson(event.arguments));
-            break;
-          case "toolOutcome": {
-            if (locallyExecuted.has(event.id)) break;
+          case "toolCallEnd": {
             const name = names.get(event.id) ?? "tool";
-            void Promise.resolve(
-              handlers.onToolCall({
-                id: event.id,
-                name,
-                args: callArguments.get(event.id) ?? {},
-              }),
-            ).catch((error) => void logError("agent tool call", error));
-            handlers.onToolResult({
-              id: event.id,
-              name,
-              output: parseJson(event.output),
-            });
-            handlers.onThinking(i18n.t(($) => $.ai.turn.processingResult));
+            startLogged(queueRun(event.id, createRun(event.id, name, parseJson(event.arguments))));
+            break;
+          }
+          case "toolOutcome": {
+            const run = takeRun(event.id) ?? createRun(event.id, names.get(event.id) ?? "tool", {});
+            if (run.reported) break;
+            startLogged(run);
+            reportRun(run, parseJson(event.output));
             break;
           }
           case "usage":
@@ -301,14 +330,12 @@ export async function runAgentHarness(args: {
             handlers.onNotice?.(event.code, event.detail ?? null);
             break;
           case "subagentUpdate":
-            handlers.onActivity();
             handlers.onSubagentUpdate(event);
             break;
           case "compacted":
             handlers.onThinking(i18n.t(($) => $.ai.turn.summarizing));
             break;
           case "steered":
-            handlers.onActivity();
             handlers.onSteered?.(event.text);
             break;
           case "done":
@@ -318,23 +345,30 @@ export async function runAgentHarness(args: {
             break;
         }
       },
-      onToolRequest: async (call) => {
+      onToolRequest: async (call, context) => {
         if (args.signal.aborted) return { output: "" };
         endReasoning();
-        locallyExecuted.add(call.id);
-        locallyExecuted.add(providerCallIdFromToolReplyId(call.id));
-        names.set(call.id, call.name);
+        const providerId = providerCallIdFromToolReplyId(call.id);
         let parsed: unknown = {};
         try {
           parsed = call.arguments ? JSON.parse(call.arguments) : {};
         } catch {
           parsed = {};
         }
-        await handlers.onToolCall({ id: call.id, name: call.name, args: parsed });
-        handlers.onThinking(i18n.t(($) => $.ai.turn.runningTool, { name: call.name }));
+        const run =
+          open.get(providerId)?.find((candidate) => !candidate.local) ??
+          queueRun(providerId, createRun(providerId, call.name, parsed));
+        run.local = true;
+        await startRun(run);
+        if (args.signal.aborted || context.signal.aborted) return { output: "" };
 
         const tool = args.tools[call.name] as
-          | { execute?: (input: unknown) => Promise<unknown> }
+          | {
+              execute?: (
+                input: unknown,
+                options: { toolCallId: string; abortSignal: AbortSignal },
+              ) => Promise<unknown>;
+            }
           | undefined;
 
         const refusal = args.guardToolCall?.({ id: call.id, name: call.name, args: parsed });
@@ -344,16 +378,19 @@ export async function runAgentHarness(args: {
         } else if (!tool?.execute) {
           output = { error: `Unknown tool: ${call.name}` };
         } else {
+          handlers.onToolRequest?.({ id: run.row.id, name: call.name, args: parsed }, context);
           try {
-            output = await tool.execute(parsed as Record<string, unknown>);
+            output = await tool.execute(parsed as Record<string, unknown>, {
+              toolCallId: call.id,
+              abortSignal: context.signal,
+            });
           } catch (error) {
             output = { error: error instanceof Error ? error.message : String(error) };
           }
         }
 
-        if (args.signal.aborted) return { output: "" };
-        handlers.onToolResult({ id: call.id, name: call.name, output });
-        handlers.onThinking(i18n.t(($) => $.ai.turn.processingResult));
+        if (args.signal.aborted || context.signal.aborted) return { output: "" };
+        reportRun(run, output);
         const images = args.takePendingImages?.() ?? [];
         let packed = packToolOutputText(output);
         if (images.length && args.imageInstruction) {

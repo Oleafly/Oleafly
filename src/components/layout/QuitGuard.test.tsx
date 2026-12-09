@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
   events: new Map<string, (event: { payload: unknown }) => void>(),
@@ -64,6 +65,7 @@ beforeEach(() => {
     return () => mocks.events.delete(name);
   });
   mocks.invoke.mockClear();
+  mocks.isTauri.mockReset().mockReturnValue(true);
   mocks.confirmQuitFlush.mockClear().mockResolvedValue(undefined);
   mocks.cancelQuitFlush.mockClear().mockResolvedValue(undefined);
   mocks.reloadViews.mockClear().mockResolvedValue(undefined);
@@ -237,27 +239,15 @@ describe("QuitGuard", () => {
     expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
   });
 
-  it("saves and asks about running terminals before Reload Views reloads", async () => {
+  it("saves and reloads the views without asking about terminals, which keep running", async () => {
     render(<QuitGuard />);
     await waitFor(() => expect(mocks.events.has("menu://reload-views")).toBe(true));
     mocks.events.get("menu://reload-views")?.({ payload: null });
 
     await waitFor(() => expect(mocks.reloadViews).toHaveBeenCalledTimes(1));
-    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "reload" });
-    expect(mocks.flushForQuit.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.confirmStopTerminals.mock.invocationCallOrder[0],
-    );
+    expect(mocks.flushForQuit).toHaveBeenCalled();
+    expect(mocks.confirmStopTerminals).not.toHaveBeenCalled();
     expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
-  });
-
-  it("keeps the views when the user keeps the running programs", async () => {
-    mocks.confirmStopTerminals.mockResolvedValue(false);
-    render(<QuitGuard />);
-    await waitFor(() => expect(mocks.events.has("menu://reload-views")).toBe(true));
-    mocks.events.get("menu://reload-views")?.({ payload: null });
-
-    await waitFor(() => expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "reload" }));
-    expect(mocks.reloadViews).not.toHaveBeenCalled();
     expect(mocks.cancelQuitFlush).not.toHaveBeenCalled();
   });
 
@@ -273,6 +263,29 @@ describe("QuitGuard", () => {
     await waitFor(() => expect(mocks.reloadViews).toHaveBeenCalledTimes(1));
     expect(mocks.cancelQuitFlush).not.toHaveBeenCalled();
     expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
+  });
+
+  it("stays after a failed reload without holding a quit or a close", async () => {
+    mocks.flushForQuit.mockRejectedValue(new Error("disk full"));
+    render(<QuitGuard />);
+    await waitFor(() => expect(mocks.events.has("menu://reload-views")).toBe(true));
+    mocks.events.get("menu://reload-views")?.({ payload: null });
+
+    await screen.findByText(/reload anyway and lose them/);
+    fireEvent.click(screen.getByRole("button", { name: /stay/i }));
+
+    await waitFor(() => expect(screen.queryByText(/reload anyway and lose them/)).toBeNull());
+    expect(mocks.cancelQuitFlush).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalledWith("cancel_window_close");
+    expect(mocks.reloadViews).not.toHaveBeenCalled();
+  });
+
+  it("listens for nothing outside the desktop app", async () => {
+    mocks.isTauri.mockReturnValue(false);
+    render(<QuitGuard />);
+    await act(async () => {});
+    expect(mocks.listen).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("ignores a repeated quit request while a flush is already running", async () => {
@@ -378,5 +391,32 @@ describe("QuitGuard restarts and update installs", () => {
 
     act(() => mocks.events.get("update-install-finished")?.({ payload: "token-1" }));
     await waitFor(() => expect(screen.queryByText("Preparing to restart")).toBeNull());
+  });
+
+  it("ignores a window close and a reload of the views while the install runs", async () => {
+    render(<QuitGuard />);
+    await waitFor(() => expect(mocks.events.has("update-install-prepare")).toBe(true));
+    act(() => mocks.events.get("update-install-prepare")?.({ payload: "token-1" }));
+    expect(await screen.findByText("Preparing to restart")).toBeInTheDocument();
+
+    mocks.flushForQuit.mockClear();
+    mocks.events.get("window-close-requested")?.({ payload: null });
+    mocks.events.get("menu://reload-views")?.({ payload: null });
+
+    expect(mocks.flushForQuit).not.toHaveBeenCalled();
+    expect(mocks.reloadViews).not.toHaveBeenCalled();
+  });
+
+  it("keeps the install notice up against Escape and a click outside it", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(<QuitGuard />);
+    await waitFor(() => expect(mocks.events.has("update-install-prepare")).toBe(true));
+    act(() => mocks.events.get("update-install-prepare")?.({ payload: "token-1" }));
+    await screen.findByText("Preparing to restart");
+
+    await user.keyboard("{Escape}");
+    await user.click(document.body);
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Preparing to restart");
   });
 });

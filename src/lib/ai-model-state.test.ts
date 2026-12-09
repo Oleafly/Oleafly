@@ -1,4 +1,3 @@
-import enCore from "@/i18n/locales/en/core.json" with { type: "json" };
 import { beforeEach, describe, it, expect } from "vitest";
 import { effortChoicesFor } from "@oleafly/ai-core";
 import type { ModelMetadata, StoredModel } from "@/lib/tauri";
@@ -9,17 +8,19 @@ import {
   claimModelListAutoRefresh,
   clearModelListThrottle,
   deleteModel,
-  describeModelListChange,
   diffModelLists,
   effortMetadata,
   enabledModels,
+  favoriteChanges,
+  favoriteModelKeys,
   formatContextWindow,
-  formatRelativeTime,
   mergeFetchedModels,
   mergeModelProbes,
   modelCapabilityChips,
   modelIsChatOnly,
+  modelKey,
   modelListThrottledUntil,
+  modelMatchesQuery,
   pickActiveModel,
   probeKey,
   reconcileActiveModel,
@@ -181,10 +182,6 @@ describe("model list refresh helpers", () => {
     const before = [stored("a"), stored("b")];
     const after = [stored("b"), stored("c"), stored("d")];
     expect(diffModelLists(before, after)).toEqual({ added: 2, removed: 1 });
-    expect(describeModelListChange({ added: 2, removed: 1 })).toBe(
-      enCore.models.listChange.summary.replace("{{added}}", "2").replace("{{removed}}", "1"),
-    );
-    expect(describeModelListChange({ added: 0, removed: 0 })).toBe(enCore.models.listChange.none);
   });
 
   it("asks for an automatic refresh only once a day", () => {
@@ -193,17 +190,32 @@ describe("model list refresh helpers", () => {
     expect(shouldAutoRefreshModels(now - 60 * 60 * 1000, now)).toBe(false);
     expect(shouldAutoRefreshModels(now - 25 * 60 * 60 * 1000, now)).toBe(true);
   });
+});
 
-  it("describes when a list was last updated", () => {
-    const now = 1_700_000_000_000;
-    expect(formatRelativeTime(now - 5_000, now)).toBe("just now");
-    expect(formatRelativeTime(now - 60_000, now)).toBe("1 minute ago");
-    expect(formatRelativeTime(now - 5 * 60_000, now)).toBe("5 minutes ago");
-    expect(formatRelativeTime(now - 3 * 60 * 60_000, now)).toBe("3 hours ago");
-    expect(formatRelativeTime(now - 2 * 24 * 60 * 60_000, now)).toBe("2 days ago");
-    expect(formatRelativeTime(now - 40 * 24 * 60 * 60_000, now)).toBe(
-      new Date(now - 40 * 24 * 60 * 60_000).toLocaleDateString(),
+describe("favorite models", () => {
+  it("keys a model by provider and id so no pair of ids can collide", () => {
+    expect(modelKey("acp:codex", "gpt")).not.toBe(modelKey("acp", "codex:gpt"));
+    expect(favoriteModelKeys([{ provider: "openai", model: "gpt-6-luna" }])).toEqual(
+      new Set([modelKey("openai", "gpt-6-luna")]),
     );
+    expect(favoriteModelKeys(undefined).size).toBe(0);
+  });
+
+  it("asks for the wanted list in one batch, removals first, and for nothing when only the order differs", () => {
+    const luna = { provider: "openai", model: "gpt-6-luna" };
+    const opus = { provider: "anthropic", model: "claude-opus-5-5" };
+    const codex = { provider: "acp:codex", model: "gpt-6.1-sol" };
+    expect(favoriteChanges([luna, opus], [codex, luna])).toEqual([
+      { ...opus, favorite: false },
+      { ...codex, favorite: true },
+      { ...luna, favorite: true },
+    ]);
+    expect(favoriteChanges([luna, opus], [])).toEqual([
+      { ...luna, favorite: false },
+      { ...opus, favorite: false },
+    ]);
+    expect(favoriteChanges([luna, opus], [opus, luna])).toEqual([]);
+    expect(favoriteChanges([], [])).toEqual([]);
   });
 });
 
@@ -319,6 +331,14 @@ describe("capability chips", () => {
 });
 
 describe("model list edits", () => {
+  it("matches a filter against the joined fields, ignoring case, spaces at the ends and missing fields", () => {
+    expect(modelMatchesQuery("", ["GPT-6 Luna"])).toBe(true);
+    expect(modelMatchesQuery("  luna ", ["GPT-6 Luna", "gpt-6-luna"])).toBe(true);
+    expect(modelMatchesQuery("LUNA GPT-6", ["GPT-6 Luna", "gpt-6-luna"])).toBe(true);
+    expect(modelMatchesQuery("openai gpt", [undefined, "OpenAI", null, "GPT-6 Luna"])).toBe(true);
+    expect(modelMatchesQuery("sol", ["GPT-6 Luna", "gpt-6-luna"])).toBe(false);
+  });
+
   it("enabledModels filters disabled entries", () => {
     expect(enabledModels([stored("a", false), stored("b")])).toEqual([stored("b")]);
   });

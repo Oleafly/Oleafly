@@ -24,6 +24,7 @@ import type shell from "./locales/en/shell.json";
 import type symbols from "./locales/en/symbols.json";
 import type templates from "./locales/en/templates.json";
 import type usage from "./locales/en/usage.json";
+import type worklog from "./locales/en/worklog.json";
 import type workspace from "./locales/en/workspace.json";
 
 export interface Resources {
@@ -52,7 +53,8 @@ export interface Resources {
   "symbols": typeof symbols;
   "templates": typeof templates;
   "usage": typeof usage;
+  "worklog": typeof worklog;
   "workspace": typeof workspace;
 }
 
-export const NAMESPACE_NAMES = ["ai","annotations","catalog","cloud","collab","common","core","diagram","editor","errors","intelligence","library","native","notes","onboarding","preflight","preview","references","researchTools","settings","settingsFile","shell","symbols","templates","usage","workspace"] as const;
+export const NAMESPACE_NAMES = ["ai","annotations","catalog","cloud","collab","common","core","diagram","editor","errors","intelligence","library","native","notes","onboarding","preflight","preview","references","researchTools","settings","settingsFile","shell","symbols","templates","usage","worklog","workspace"] as const;

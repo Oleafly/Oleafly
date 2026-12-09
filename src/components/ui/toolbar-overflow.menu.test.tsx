@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Bold, Italic, Type } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Popover } from "./popover";
+import { TooltipIconButton } from "./tooltip-icon-button";
 import {
+  CONTROL_GAP,
   ICON_BUTTON_WIDTH,
+  MORE_BUTTON_WIDTH,
   type ToolbarControl,
   ToolbarDropdown,
   ToolbarMenuButton,
@@ -211,5 +214,207 @@ describe("focus after a ToolbarMenuButton closes", () => {
     await timers();
     nextFrame();
     expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe("ToolbarOverflow layout", () => {
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+
+  function measure(bar: number) {
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.testid === "bar" ? bar : 0;
+      },
+    });
+  }
+
+  afterEach(() => {
+    if (original) Object.defineProperty(HTMLElement.prototype, "clientWidth", original);
+    else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+  });
+
+  function button(id: string, foldOrder?: number): ToolbarControl {
+    return {
+      id,
+      width: ICON_BUTTON_WIDTH,
+      foldOrder,
+      render: () => (
+        <TooltipIconButton label={id} onClick={() => {}}>
+          <Bold aria-hidden />
+        </TooltipIconButton>
+      ),
+      renderMenu: () => <ToolbarMenuItem key={id} icon={Bold} label={id} onSelect={() => {}} />,
+    };
+  }
+
+  const ROW = [button("a", 3), button("b", 2), button("c"), button("d"), button("e", 1)];
+  const children = () => [...(screen.getByTestId("bar").children as HTMLCollectionOf<HTMLElement>)];
+  const names = () =>
+    children().map((child) => child.querySelector("button")?.getAttribute("aria-label") ?? child.dataset.testid);
+  const room = (count: number) => count * ICON_BUTTON_WIDTH + count * CONTROL_GAP + MORE_BUTTON_WIDTH;
+
+  it("folds the controls with the lowest fold order first and keeps the rest in display order", () => {
+    measure(room(3));
+    render(<ToolbarOverflow label={MORE} controls={ROW} data-testid="bar" />);
+
+    expect(names()).toEqual(["a", "c", "d", MORE]);
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["b", "e"]);
+  });
+
+  it("folds from the end when no control has a fold order", () => {
+    measure(room(3));
+    render(<ToolbarOverflow label={MORE} controls={ROW.map((control) => ({ ...control, foldOrder: undefined }))} data-testid="bar" />);
+
+    expect(names()).toEqual(["a", "b", "c", MORE]);
+  });
+
+  it("opens More above the row when asked", () => {
+    measure(room(1));
+    render(<ToolbarOverflow label={MORE} controls={ROW} side="top" data-testid="bar" />);
+
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    expect(screen.getByRole("menu")).toHaveAttribute("data-side", "top");
+  });
+
+  it("opens More below the row by default", () => {
+    measure(room(1));
+    render(<ToolbarOverflow label={MORE} controls={ROW} data-testid="bar" />);
+
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    expect(screen.getByRole("menu")).toHaveAttribute("data-side", "bottom");
+  });
+});
+
+describe("a menu item that waits for something", () => {
+  const WAIT = "wait-reason";
+  const REASON = "Wait for the agent to finish";
+
+  function setup(checked?: boolean) {
+    const revert = vi.fn();
+    const items: ToolbarControl = {
+      id: "revert",
+      width: ICON_BUTTON_WIDTH,
+      render: () => null,
+      renderMenu: () => <ToolbarMenuItem icon={Bold} label={BOLD} checked={checked} waiting describedBy={WAIT} onSelect={revert} />,
+    };
+    render(
+      <>
+        <span id={WAIT}>{REASON}</span>
+        <ToolbarOverflow label={MORE} controls={[items]} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    return revert;
+  }
+
+  it("stays focusable, says it is unavailable and why, and keeps the menu open without running", () => {
+    const revert = setup();
+    const item = screen.getByRole("menuitem", { name: BOLD });
+
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item).not.toHaveAttribute("data-disabled");
+    expect(item).toHaveAccessibleDescription(REASON);
+    item.focus();
+    expect(document.activeElement).toBe(item);
+    fireEvent.click(item);
+    fireEvent.keyDown(item, { key: "Enter" });
+    expect(revert).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("does the same for a check item", () => {
+    const revert = setup(false);
+    const item = screen.getByRole("menuitemcheckbox", { name: BOLD });
+
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item).not.toHaveAttribute("data-disabled");
+    fireEvent.click(item);
+    expect(revert).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("shows the reason in a tooltip to someone pointing at it", () => {
+    vi.useFakeTimers();
+    try {
+      setup();
+      fireEvent.mouseEnter(screen.getByRole("menuitem", { name: BOLD }).parentElement as HTMLElement);
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(screen.getByRole("tooltip")).toHaveTextContent(REASON);
+      expect(screen.getByRole("menuitem", { name: BOLD }).parentElement).toHaveClass("block");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reads the reason once while its tooltip shows", () => {
+    vi.useFakeTimers();
+    try {
+      setup();
+      const item = screen.getByRole("menuitem", { name: BOLD });
+      fireEvent.mouseEnter(item.parentElement as HTMLElement);
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(screen.getByRole("tooltip")).toHaveTextContent(REASON);
+      expect(item).toHaveAttribute("aria-describedby", WAIT);
+      expect(item).toHaveAccessibleDescription(REASON);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the same item, with focus on it, when it stops waiting, and then runs", () => {
+    const pick = vi.fn();
+    function Row({ waiting }: Readonly<{ waiting: boolean }>) {
+      const items: ToolbarControl = {
+        id: "revert",
+        width: ICON_BUTTON_WIDTH,
+        render: () => null,
+        renderMenu: () => (
+          <ToolbarMenuItem
+            icon={Bold}
+            label={BOLD}
+            waiting={waiting}
+            describedBy={waiting ? WAIT : undefined}
+            onSelect={pick}
+          />
+        ),
+      };
+      return (
+        <>
+          {waiting && <span id={WAIT}>{REASON}</span>}
+          <ToolbarOverflow label={MORE} controls={[items]} />
+        </>
+      );
+    }
+    const { rerender } = render(<Row waiting />);
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    const item = screen.getByRole("menuitem", { name: BOLD });
+    item.focus();
+
+    rerender(<Row waiting={false} />);
+
+    expect(screen.getByRole("menuitem", { name: BOLD })).toBe(item);
+    expect(document.activeElement).toBe(item);
+    expect(item).not.toHaveAttribute("aria-disabled");
+    expect(item).not.toHaveAttribute("aria-describedby");
+    fireEvent.click(item);
+    expect(pick).toHaveBeenCalledOnce();
+  });
+
+  it("draws a plain item when it never waits", () => {
+    const plain: ToolbarControl = {
+      id: "bold",
+      width: ICON_BUTTON_WIDTH,
+      render: () => null,
+      renderMenu: () => <ToolbarMenuItem icon={Bold} label={BOLD} onSelect={() => {}} />,
+    };
+    render(<ToolbarOverflow label={MORE} controls={[plain]} />);
+    fireEvent.click(screen.getByRole("button", { name: MORE }));
+    expect(screen.getByRole("menuitem", { name: BOLD }).parentElement).toHaveAttribute("role", "menu");
   });
 });

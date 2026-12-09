@@ -358,7 +358,18 @@
       "title": "Mô hình",
       "unreachable": "Không thể kết nối tới nhà cung cấp.",
       "unreadableList": "Nhà cung cấp trả về danh sách mô hình mà Oleafly không đọc được.",
-      "updated": "Đã cập nhật {{time}}"
+      "updated": "Đã cập nhật {{time}}",
+      "favorites": {
+        "title": "Mục yêu thích không dùng được trên máy tính này",
+        "description": "Nhà cung cấp hoặc agent của các mục này chưa được thiết lập ở đây, nên bộ chọn mô hình ẩn chúng. Nếu bạn đồng bộ cài đặt, gỡ một mục ở đây cũng gỡ nó khỏi các máy tính khác của bạn.",
+        "removeAriaLabel": "Bỏ {{model}} khỏi yêu thích",
+        "addAriaLabel": "Thêm {{model}} vào yêu thích",
+        "removeOrphanAriaLabel": "Bỏ mô hình {{model}} của {{provider}} khỏi yêu thích"
+      },
+      "enabledAndFavoriteCount_other": "Đã bật {{enabled}} trên {{total}}, {{count}} mục yêu thích",
+      "filterLabel": "Lọc mô hình",
+      "noMatch": "Không có mô hình nào khớp bộ lọc này.",
+      "showInPickers": "Hiện {{model}} trong bộ chọn mô hình"
     },
     "personas": {
       "addStarter": "Thêm phong cách",
@@ -2639,6 +2650,22 @@
       "notesForward": {
         "description": "Tiến tới lại sau khi đã quay lại.",
         "label": "Ghi chú: tiến tới"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Mở thêm một terminal bên cạnh terminal bạn đang nhập.",
+        "label": "Chia terminal cạnh nhau"
+      },
+      "splitTerminalStacked": {
+        "description": "Mở thêm một terminal bên dưới terminal bạn đang nhập.",
+        "label": "Chia terminal xếp chồng"
+      },
+      "toggleDiffPanel": {
+        "label": "Bật/tắt diff",
+        "description": "Hiện các thay đổi của trò chuyện hiện tại trong tab Diff, hoặc đóng tab khi nó đang hiển thị."
+      },
+      "assistantModelPicker": {
+        "label": "Mở bộ chọn mô hình",
+        "description": "Mở bộ chọn mô hình khi hộp tin nhắn của trợ lý đang có tiêu điểm."
       }
     },
     "application": {
@@ -2649,7 +2676,8 @@
       "recording": "Đang ghi",
       "resetAriaLabel": "Đặt lại {{action}}",
       "recorded": "{{action}} đã đổi thành {{shortcut}}",
-      "resetDone": "{{action}} đã được đặt lại thành {{shortcut}}"
+      "resetDone": "{{action}} đã được đặt lại thành {{shortcut}}",
+      "unbound": "Chưa đặt"
     },
     "builtIn": {
       "labels": {
@@ -2815,6 +2843,15 @@
         "descriptionMac": "Oleafly mở ở chế độ nền khi bạn đăng nhập. Khi đóng cửa sổ, ứng dụng vẫn ở trên thanh menu nên phím tắt luôn hoạt động. Thoát ứng dụng từ biểu tượng trên thanh menu.",
         "description": "Oleafly mở ở chế độ nền khi bạn đăng nhập. Khi đóng cửa sổ, ứng dụng vẫn ở trong khay hệ thống nên phím tắt luôn hoạt động. Thoát ứng dụng từ biểu tượng trong khay."
       }
+    },
+    "terminalKeys": {
+      "clear": "Xoá màn hình terminal",
+      "menu": "Mở menu terminal",
+      "copy": "Sao chép từ terminal",
+      "paste": "Dán vào terminal",
+      "undo": "Hoàn tác trong terminal",
+      "move": "Di chuyển con trỏ trong terminal",
+      "delete": "Xoá văn bản trong terminal"
     }
   },
   "systemIntegration": {
@@ -2957,6 +2994,8 @@
       "today": "Hôm nay",
       "yesterday": "Hôm qua"
     },
+    "count_other": "{{count}} mục",
+    "filteredCount_other": "{{shown}} / {{count}} mục",
     "newestFirst": "Mới nhất trước",
     "privateDetails": "Riêng tư, không đưa vào khi xuất",
     "copyEntry": "Sao chép mục",
@@ -2977,8 +3016,8 @@
     },
     "clear": {
       "title": "Xoá toàn bộ nhật ký?",
-      "confirm": "Xoá nhật ký",
-      "description_other": "Thao tác này xoá toàn bộ {{count}} mục và tệp nhật ký trên máy tính này. Nhật ký bạn đã xuất vẫn nằm ở nơi bạn đã lưu."
+      "description_other": "Thao tác này xoá toàn bộ {{count}} mục và tệp nhật ký trên máy tính này. Nhật ký bạn đã xuất vẫn nằm ở nơi bạn đã lưu.",
+      "confirm": "Xoá nhật ký"
     },
     "toast": {
       "exported": "Đã lưu nhật ký vào: {{name}}",
@@ -2988,9 +3027,7 @@
     },
     "dialog": {
       "filterName": "Tệp zip"
-    },
-    "count_other": "{{count}} mục",
-    "filteredCount_other": "{{shown}} / {{count}} mục"
+    }
   },
   "snippets": {
     "switches": {

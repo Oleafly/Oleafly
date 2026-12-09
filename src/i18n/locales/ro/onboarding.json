@@ -184,29 +184,17 @@
       "title": "Asistentul AI",
       "content": "Lucrează cu un asistent care îți cunoaște proiectul, fără să trimiți nimic în timpul acestui tur."
     },
-    "runtime": {
-      "title": "Două feluri de agent",
-      "content": "Agentul Oleafly rulează pe furnizorul de modele pe care îl configurezi. Agentul din linia de comandă folosește un agent de programare instalat deja pe acest computer."
-    },
     "connectProvider": {
       "title": "Conectează un furnizor",
       "content": "Dacă nu ai niciun furnizor configurat, începe de aici. Turul nu cere și nu schimbă niciodată credențiale."
     },
     "providerModel": {
-      "title": "Furnizor și model",
-      "content": "Schimbă modelele pentru această conversație. Modificările se aplică doar acestei sesiuni. Modelul tău implicit se stabilește în Setări. Siglele arată furnizorul fiecărui model."
-    },
-    "prompts": {
-      "title": "Scurtături de prompturi",
-      "content": "Alege un prompt gata făcut ca să îl pui în câmpul de discuție."
-    },
-    "persona": {
-      "title": "Personaj",
-      "content": "Alege felul în care ar trebui să lucreze asistentul. Un personaj activ îți înlocuiește instrucțiunile implicite până când îl dezactivezi."
+      "title": "Model și agent",
+      "content": "Alege aici un model Oleafly sau un agent din linia de comandă. Modul Plan, căutarea pe web și personajele se află tot în acest meniu, iar indicația lui arată cât din context folosește conversația."
     },
     "input": {
       "title": "Câmpul de discuție",
-      "content": "Descrie ce îți trebuie. Asistentul poate folosi contextul proiectului, dar turul acesta nu trimite nicio cerere."
+      "content": "Descrie ce îți trebuie. Tastează / pentru prompturi și comenzi, $ pentru abilități sau @ ca să menționezi un fișier. Turul nu trimite nicio cerere."
     },
     "attachments": {
       "title": "Atașamente",
@@ -216,13 +204,9 @@
       "title": "Istoricul conversațiilor",
       "content": "Redeschide conversațiile recente și istoricul complet, păstrând fiecare conversație legată de starea proiectului ei."
     },
-    "usage": {
-      "title": "Utilizare",
-      "content": "Conversațiile configurate arată aici rulările, tokenurile și costul estimat, atunci când sunt disponibile."
-    },
     "restore": {
       "title": "Verifică modificările agentului",
-      "content": "Când un schimb modifică fișiere, deschide Verifică ca să vezi fiecare modificare. Anulează readuce un fișier la forma anterioară, iar Refă aduce modificarea înapoi."
+      "content": "Când un schimb modifică fișiere, deschide unul ca să vezi fiecare modificare. „Revocă” readuce un fișier la forma anterioară, iar „Reaplică” aduce modificarea înapoi."
     }
   },
   "diagram": {

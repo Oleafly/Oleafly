@@ -16,6 +16,8 @@ export const TERMINAL_APP_SHORTCUTS: readonly ShortcutId[] = [
   "closeTerminal",
   "nextTerminal",
   "previousTerminal",
+  "splitTerminalSideBySide",
+  "splitTerminalStacked",
   "focusNextPart",
   "focusPreviousPart",
 ];

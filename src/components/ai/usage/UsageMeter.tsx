@@ -1,40 +1,38 @@
 import { Suspense } from "react";
-import { lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { LoadingState } from "@/components/ui/empty";
 import { Popover } from "@/components/ui/popover";
 import { Tooltip } from "@/components/ui/tooltip";
+import { lazy } from "@/lib/preloadable";
 import { ContextRing } from "./ContextRing";
 import type { UsageSnapshot } from "./types";
+import { usageTooltipLine } from "./usage-tone";
 
-const UsagePopover = lazy(() => import("./UsagePopover"), { warm: true });
+const UsagePopover = lazy(() => import("./UsagePopover").then((module) => ({ default: module.UsagePopover })), {
+  warm: true,
+});
 
 export function UsageMeter({
   snapshot,
-  tooltip,
-  ariaLabel,
   loadExtras,
   onRefreshPlan,
   refreshing,
-  dataTour,
 }: Readonly<{
   snapshot: UsageSnapshot;
-  tooltip: string;
-  ariaLabel?: string;
   loadExtras?: () => Promise<Partial<UsageSnapshot>>;
   onRefreshPlan?: () => void;
   refreshing?: boolean;
-  dataTour?: string;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   return (
-    <span data-tour={dataTour} className="inline-flex shrink-0">
-      <Tooltip label={tooltip}>
+    <span data-testid="ai-usage-meter" className="inline-flex shrink-0">
+      <Tooltip label={usageTooltipLine(snapshot) ?? t(($) => $.ai.usage.tooltip)} side="top">
         <Popover
           align="right"
+          side="top"
           closeOnClick={false}
-          ariaLabel={ariaLabel ?? t(($) => $.ai.header.usageAriaLabel)}
-          triggerClassName="ai-composer-usage h-7 w-7 shrink-0 justify-center px-0"
+          ariaLabel={t(($) => $.ai.usage.ariaLabel)}
+          triggerClassName="size-7 shrink-0 justify-center rounded-full px-0"
           className="w-72 p-0"
           trigger={<ContextRing snapshot={snapshot} />}
         >

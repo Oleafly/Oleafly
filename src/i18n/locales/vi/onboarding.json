@@ -184,29 +184,17 @@
       "title": "Trợ lý AI",
       "content": "Làm việc với trợ lý hiểu dự án mà không gửi gì trong chuyến tham quan này."
     },
-    "runtime": {
-      "title": "Hai loại agent",
-      "content": "Agent của Oleafly chạy trên nhà cung cấp mô hình bạn cấu hình. Agent CLI điều khiển một coding agent đã cài trên máy tính này."
-    },
     "connectProvider": {
       "title": "Kết nối nhà cung cấp",
       "content": "Nếu chưa cấu hình nhà cung cấp, hãy bắt đầu ở đây. Chuyến tham quan không bao giờ hỏi hay thay đổi thông tin xác thực."
     },
     "providerModel": {
-      "title": "Nhà cung cấp và mô hình",
-      "content": "Đổi mô hình cho cuộc trò chuyện này. Thay đổi chỉ áp dụng cho phiên này. Mô hình mặc định được đặt trong Cài đặt. Logo cho biết nhà cung cấp của từng mô hình."
-    },
-    "prompts": {
-      "title": "Lối tắt câu lệnh",
-      "content": "Chọn một câu lệnh có sẵn để đặt vào ô nhập trò chuyện."
-    },
-    "persona": {
-      "title": "Phong cách",
-      "content": "Chọn cách trợ lý nên làm việc. Phong cách đang bật sẽ thay thế hướng dẫn mặc định của bạn cho tới khi bạn tắt nó."
+      "title": "Mô hình và agent",
+      "content": "Chọn mô hình Oleafly hoặc CLI agent tại đây. Chế độ kế hoạch, tìm kiếm web và phong cách cũng nằm trong menu này, và chú thích của menu cho biết cuộc trò chuyện đang dùng bao nhiêu ngữ cảnh."
     },
     "input": {
       "title": "Ô nhập trò chuyện",
-      "content": "Mô tả điều bạn cần. Trợ lý có thể dùng ngữ cảnh dự án, nhưng chuyến tham quan này không bao giờ gửi yêu cầu."
+      "content": "Mô tả điều bạn cần. Gõ / để dùng lời nhắc và lệnh, $ để dùng kỹ năng, hoặc @ để nhắc tới một tệp. Chuyến tham quan không bao giờ gửi yêu cầu."
     },
     "attachments": {
       "title": "Tệp đính kèm",
@@ -216,13 +204,9 @@
       "title": "Lịch sử trò chuyện",
       "content": "Mở lại lịch sử trò chuyện gần đây và đầy đủ, đồng thời giữ mỗi cuộc trò chuyện gắn với trạng thái dự án của nó."
     },
-    "usage": {
-      "title": "Mức sử dụng",
-      "content": "Cuộc trò chuyện đã cấu hình hiển thị số lần chạy, token và chi phí ước tính ở đây khi có."
-    },
     "restore": {
       "title": "Xem lại thay đổi của agent",
-      "content": "Khi một lượt thay đổi tệp, mở Xem lại để xem từng thay đổi. Hoàn tác đưa tệp về trước, Làm lại đưa thay đổi trở lại."
+      "content": "Khi một lượt thay đổi tệp, hãy mở một tệp để xem từng thay đổi. Hoàn nguyên đưa tệp về như cũ, còn Áp dụng lại đưa thay đổi trở lại."
     }
   },
   "diagram": {

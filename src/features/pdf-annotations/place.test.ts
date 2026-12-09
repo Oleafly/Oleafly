@@ -102,6 +102,17 @@ describe("placeAnnotation", () => {
     expect(await placeAnnotation(note(), "new", failing)).toMatchObject(onLines);
   });
 
+  it("shows a note as needing placing instead of widening it over the whole line once its passage was rewritten", async () => {
+    const rewritten = deps({
+      compiledText: () => ({ path: "main.tex", text: "intro\nthe result clearly holds here and later sentences follow\n", current: true }),
+      linesOf: vi.fn(async () => [line, { ...line, y: 112 }, { ...line, y: 124 }]),
+      findQuote: () => null,
+    });
+    const update = await placeAnnotation(note(), "new", rewritten);
+    expect(rewritten.linesOf).toHaveBeenCalled();
+    expect(update).toEqual({ id: "a", expectedUpdatedAt: 7, build: "new", boxes: [], placement: "needsPlacing" });
+  });
+
   it("keeps a drawn region box while its lines are unchanged, and covers the new lines otherwise", async () => {
     const lines = [{ ...line, page: 2 }, { ...line, page: 2, y: 112 }, { ...line, page: 4 }];
     const region = note({

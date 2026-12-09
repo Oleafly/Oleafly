@@ -39,6 +39,19 @@ describe("InlineAlert", () => {
     expect(screen.getByRole("alert").querySelector("svg")).toHaveClass("size-4");
   });
 
+  it("leaves out the live role for a note that is already on screen", () => {
+    const { container } = render(
+      <InlineAlert tone="warning" live={false}>
+        {"You also edited this file"}
+      </InlineAlert>,
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    const note = container.firstElementChild;
+    expect(note).not.toHaveAttribute("role");
+    expect(note).toHaveTextContent("You also edited this file");
+    expect(note).toHaveClass("bg-amber-500/10", "text-amber-700");
+  });
+
   it("takes the amber warning tone, framed or not", () => {
     const { rerender } = render(<InlineAlert tone="warning">{"1 problem"}</InlineAlert>);
     expect(screen.getByRole("alert")).toHaveClass("bg-amber-500/10", "text-amber-700");

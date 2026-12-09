@@ -2,7 +2,7 @@ import { mergeWordRects, pageLines, type PdfLine, type PdfWord, wordInRects } fr
 import type { PdfTextRun } from "@/components/pdf/pdfController";
 import type { SynctexRect } from "@/lib/tauri";
 import type { AlignLine, AlignResult } from "./align";
-import type { ElsewhereChange, ReviewChange } from "./model";
+import type { ElsewhereChange, ReviewChange, WordRun } from "./model";
 
 export interface WordSource {
   pages: number;
@@ -80,6 +80,23 @@ function textOf(words: readonly PdfWord[]): string {
     .map((word) => word.text)
     .join(" ")
     .replaceAll(/-\s(\p{Ll})/gu, "$1");
+}
+
+function passage(words: readonly PdfWord[], region: readonly number[], changed: ArrayLike<number>): WordRun[] {
+  const flags = region.map((index) => changed[index] === 1);
+  region.forEach((index, at) => {
+    if (words[index].joinsNext && region[at + 1] === index + 1 && flags[at] !== flags[at + 1]) {
+      flags[at] = true;
+      flags[at + 1] = true;
+    }
+  });
+  const groups: { words: PdfWord[]; changed: boolean }[] = [];
+  region.forEach((index, at) => {
+    const last = groups.at(-1);
+    if (last?.changed === flags[at]) last.words.push(words[index]);
+    else groups.push({ words: [words[index]], changed: flags[at] });
+  });
+  return groups.map((group) => ({ text: textOf(group.words), changed: group.changed }));
 }
 
 function runsOf(indices: readonly number[]): number[][] {
@@ -191,6 +208,51 @@ function regions(
   };
 }
 
+function gapOnLine(word: PdfWord, boxes: readonly SynctexRect[]): number {
+  const middle = word.y + word.height / 2;
+  let gap = Number.POSITIVE_INFINITY;
+  for (const box of boxes) {
+    if (box.page !== word.page || middle < box.y - 1 || middle > box.y + box.height + 1) continue;
+    gap = Math.min(gap, Math.max(0, box.x - (word.x + word.width), word.x - (box.x + box.width)));
+  }
+  return gap;
+}
+
+function claimed(
+  region: readonly number[],
+  words: readonly PdfWord[],
+  changed: ArrayLike<number>,
+  boxes: readonly SynctexRect[],
+  others: readonly SynctexRect[],
+): number[] {
+  const free = (index: number) => {
+    const word = words[index];
+    if (changed[index] !== 1 || wordInRects(word, others, 2)) return false;
+    const other = gapOnLine(word, others);
+    return other === Number.POSITIVE_INFINITY || gapOnLine(word, boxes) <= other;
+  };
+  const taken = new Set(region);
+  words.forEach((word, index) => {
+    if (!taken.has(index) && free(index) && gapOnLine(word, boxes) < Number.POSITIVE_INFINITY) taken.add(index);
+  });
+  for (const index of [...taken]) {
+    if (changed[index] !== 1) continue;
+    for (let next = index + 1; next < words.length && !taken.has(next) && free(next); next += 1) taken.add(next);
+    for (let previous = index - 1; previous >= 0 && !taken.has(previous) && free(previous); previous -= 1) taken.add(previous);
+  }
+  return [...taken].sort((a, b) => a - b);
+}
+
+interface OtherBoxes {
+  after: readonly SynctexRect[];
+  before: readonly SynctexRect[];
+}
+
+function otherBoxes(changes: readonly ReviewChange[], key: string): OtherBoxes {
+  const others = changes.filter((change) => change.key !== key);
+  return { after: others.flatMap((change) => change.afterBoxes), before: others.flatMap((change) => change.beforeBoxes) };
+}
+
 function attribute(
   change: ReviewChange,
   before: SideText,
@@ -198,8 +260,11 @@ function attribute(
   result: AlignResult,
   inverse: Map<number, number>,
   deriveAfter: boolean,
+  others: OtherBoxes,
 ): ReviewChange {
-  const { afterRegion, beforeRegion } = regions(change, before, after, result, inverse, deriveAfter);
+  const found = regions(change, before, after, result, inverse, deriveAfter);
+  const afterRegion = claimed(found.afterRegion, after.words, result.afterChanged, change.afterBoxes, others.after);
+  const beforeRegion = claimed(found.beforeRegion, before.words, result.beforeChanged, change.beforeBoxes, others.before);
   const removedIndices = beforeRegion.filter((index) => result.beforeChanged[index] === 1);
   const added = afterRegion.filter((index) => result.afterChanged[index] === 1).map((index) => after.words[index]);
   const removed = removedIndices.map((index) => before.words[index]);
@@ -216,6 +281,8 @@ function attribute(
     removedAt: added.length > 0 ? removedAt.filter((caret) => !added.some((word) => word.page === caret.page && Math.abs(word.x - caret.x) < 1)) : removedAt,
     addedText: textOf(added),
     removedText: textOf(removed),
+    beforeRuns: passage(before.words, beforeRegion, result.beforeChanged),
+    afterRuns: passage(after.words, afterRegion, result.afterChanged),
     noWordDifference: (afterBoxes.length > 0 || beforeBoxes.length > 0) && added.length === 0 && removed.length === 0,
     page: anchor?.page ?? change.page,
     y: anchor?.y ?? change.y,
@@ -261,7 +328,8 @@ export async function attachWords(
         for (const change of changes) {
           const range = pagesOf(change);
           if (!range || range[0] < from || range[1] > to) continue;
-          updated.set(change.key, attribute(change, aligned.beforeText, aligned.afterText, aligned.result, aligned.inverse, deriveAfter));
+          const others = otherBoxes(changes, change.key);
+          updated.set(change.key, attribute(change, aligned.beforeText, aligned.afterText, aligned.result, aligned.inverse, deriveAfter, others));
         }
       }),
     Promise.resolve(),
@@ -271,7 +339,9 @@ export async function attachWords(
 }
 
 function covered(word: PdfWord, changes: readonly ReviewChange[], side: "after" | "before"): boolean {
-  return changes.some((change) => wordInRects(word, side === "after" ? change.afterBoxes : change.beforeBoxes, 2));
+  return changes.some((change) =>
+    wordInRects(word, side === "after" ? [...change.afterBoxes, ...change.afterWords] : [...change.beforeBoxes, ...change.beforeWords], 2),
+  );
 }
 
 interface ElsewhereGroup {
@@ -282,10 +352,13 @@ interface ElsewhereGroup {
 
 function changedOutside(text: SideText, changed: Uint8Array, changes: readonly ReviewChange[], side: "after" | "before", to: number): number[] {
   const indices: number[] = [];
-  text.words.forEach((word, index) => {
-    if (word.page <= to && changed[index] === 1 && !covered(word, changes, side)) indices.push(index);
+  text.words.forEach((_, index) => {
+    if (changed[index] === 1) indices.push(index);
   });
-  return indices;
+  return runsOf(indices)
+    .filter((run) => !run.some((index) => covered(text.words[index], changes, side)))
+    .flat()
+    .filter((index) => text.words[index].page <= to);
 }
 
 function elsewhereIn(

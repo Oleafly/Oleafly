@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, Circle, CircleDot } from "lucide-react";
+import { Coins, Play, Terminal, Timer, TrendingUp } from "lucide-react";
+import { TodoRows } from "@/components/ai/work/TodoRows";
+import { WORK_LINE } from "@/components/ai/work/work-line";
+import { WORK_TRAILING, WorkIcon } from "@/components/ai/work/work-row";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { ErrorState, LoadingState } from "@/components/ui/empty";
+import { SECTION_HEADING_CLASS } from "@/components/ui/section-heading";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { i18n } from "@/i18n";
 import { describeError } from "@/lib/app-error";
@@ -17,8 +21,9 @@ import {
   type ResearchTask,
   type RunRecord,
   type TaskProgress,
-  type TodoItem,
 } from "@/lib/research-tasks";
+import { cn } from "@/lib/utils";
+import type { AgentTodo } from "@/store/agent-todos";
 import { durationLabel } from "../brief/BriefFields";
 import { relativeTime, runStateLabel } from "../task-status";
 import { Sparkline } from "./Sparkline";
@@ -60,20 +65,17 @@ function money(value: number): string {
   });
 }
 
-function keyedPlan(items: PlanItem[]): Array<PlanItem & { key: string }> {
+function planTodos(items: readonly PlanItem[], todos: TaskProgress["todos"]): AgentTodo[] {
   const seen = new Map<string, number>();
-  return items.map((item) => {
+  const plan = items.map((item): AgentTodo => {
     const count = seen.get(item.text) ?? 0;
     seen.set(item.text, count + 1);
-    return { ...item, key: `plan-${item.text}-${count}` };
+    return { id: `plan-${item.text}-${count}`, content: item.text, status: item.done ? "completed" : "pending" };
   });
+  return [...plan, ...todos.map((todo) => ({ ...todo, id: `todo-${todo.id}` }))];
 }
 
-function TodoIcon({ status }: Readonly<{ status: TodoItem["status"] }>) {
-  if (status === "completed") return <CheckCircle2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />;
-  if (status === "in_progress") return <CircleDot aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />;
-  return <Circle aria-hidden className="mt-0.5 size-3.5 shrink-0" />;
-}
+const ROW_ACTION = "text-muted-foreground hover:text-foreground";
 
 export function TaskProgressTab({ task }: Readonly<{ task: ResearchTask }>) {
   const { t } = useTranslation(["common", "researchTools"]);
@@ -167,7 +169,7 @@ export function TaskProgressTab({ task }: Readonly<{ task: ResearchTask }>) {
   const finishedRuns = progress.recentRuns
     .filter((run) => !progress.runsInFlight.some((live) => live.runId === run.runId))
     .slice(0, 8);
-  const planRows = keyedPlan(progress.plan);
+  const planRows = planTodos(progress.plan, progress.todos);
   const costText = () => {
     if (budget.spentUsd === null) return t(($) => $.researchTools.tasks.progress.costUnknown);
     if (budget.usdCap !== null) {
@@ -187,102 +189,107 @@ export function TaskProgressTab({ task }: Readonly<{ task: ResearchTask }>) {
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {best ? (
-          <section className="rounded-md border p-3" aria-labelledby="research-progress-best">
-            <h4 id="research-progress-best" className="text-xs font-medium text-muted-foreground">
-              {t(($) => $.researchTools.tasks.progress.best, { metric: best.name })}
-            </h4>
-            <div className="mt-1 flex items-end justify-between gap-3">
-              <p className="text-sm tabular-nums">
+      <section aria-labelledby="research-progress-budget">
+        <h4 id="research-progress-budget" className={SECTION_HEADING_CLASS}>
+          {t(($) => $.researchTools.tasks.progress.budget)}
+        </h4>
+        <ul className="mt-1 flex flex-col tabular-nums">
+          {best ? (
+            <li className={WORK_LINE}>
+              <WorkIcon icon={TrendingUp} />
+              <h5 className="min-w-0 truncate font-normal text-muted-foreground">
+                {t(($) => $.researchTools.tasks.progress.best, { metric: best.name })}
+              </h5>
+              <span className="min-w-0 truncate">
                 {t(($) => $.researchTools.tasks.progress.bestValue, {
                   value: formatValue(best.value),
                   run: best.runId,
                 })}
-              </p>
+              </span>
               <Sparkline
                 values={best.series}
-                className="shrink-0 text-primary"
+                className="ml-auto shrink-0 text-primary"
                 label={t(($) => $.researchTools.tasks.progress.best, { metric: best.name })}
               />
-            </div>
-          </section>
-        ) : null}
-        <section className="rounded-md border p-3" aria-labelledby="research-progress-budget">
-          <h4 id="research-progress-budget" className="text-xs font-medium text-muted-foreground">
-            {t(($) => $.researchTools.tasks.progress.budget)}
-          </h4>
-          <ul className="mt-1 space-y-0.5 text-sm tabular-nums">
-            <li>
+            </li>
+          ) : null}
+          <li className={WORK_LINE}>
+            <WorkIcon icon={Timer} />
+            <span className="min-w-0 truncate">
               {t(($) => $.researchTools.tasks.progress.timeUsed, {
                 used: durationLabel(Math.round(budget.activeMinutes)),
                 total: durationLabel(budget.limitMinutes),
               })}
-            </li>
-            <li>{costText()}</li>
-            <li>
+            </span>
+          </li>
+          <li className={WORK_LINE}>
+            <WorkIcon icon={Coins} />
+            <span className="min-w-0 truncate">{costText()}</span>
+          </li>
+          <li className={WORK_LINE}>
+            <WorkIcon icon={Play} />
+            <span className="min-w-0 truncate">
               {budget.maxRuns !== null
                 ? t(($) => $.researchTools.tasks.progress.runsUsed, {
                     used: budget.runsStarted,
                     limit: budget.maxRuns,
                   })
                 : t(($) => $.researchTools.tasks.progress.runsUsedNoLimit, { used: budget.runsStarted })}
-            </li>
-          </ul>
-        </section>
-      </div>
+            </span>
+          </li>
+        </ul>
+      </section>
 
-      <section aria-labelledby="research-progress-runs" className="space-y-2">
-        <h4 id="research-progress-runs" className="text-sm font-medium">
+      <section aria-labelledby="research-progress-runs">
+        <h4 id="research-progress-runs" className={SECTION_HEADING_CLASS}>
           {t(($) => $.researchTools.tasks.progress.runsInFlight)}
         </h4>
-        {progress.runsInFlight.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t(($) => $.researchTools.tasks.progress.noRuns)}</p>
-        ) : (
-          <ul className="divide-y rounded-md border">
-            {progress.runsInFlight.map((run) => (
-              <li key={run.runId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm">
-                <span className="font-mono text-xs text-muted-foreground">{run.runId}</span>
-                <span className="min-w-0 flex-1 truncate">{run.name}</span>
-                <span className="text-xs text-muted-foreground">{runStateLabel(run.state)}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">{relativeTime(run.startedAt)}</span>
-                <Button size="xs" variant="outline" onClick={() => void viewLog(run)}>
-                  {t(($) => $.researchTools.tasks.progress.viewLog)}
-                </Button>
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  disabled={stopping === run.runId}
-                  onClick={() => setConfirmRun(run)}
-                >
-                  {t(($) => $.researchTools.tasks.progress.stopRun)}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {finishedRuns.length > 0 ? (
-          <ul className="space-y-1 text-xs text-muted-foreground">
-            {finishedRuns.map((run) => (
-              <li key={run.runId} className="flex flex-wrap items-center gap-x-3">
-                <span className="font-mono">{run.runId}</span>
-                <span className="min-w-0 flex-1 truncate">{run.name}</span>
-                <span>{runStateLabel(run.state)}</span>
-                {Object.keys(run.metrics).length > 0 ? (
-                  <span className="truncate font-mono">{metricsText(run.metrics)}</span>
-                ) : null}
-                <Button size="xs" variant="link" className="h-auto p-0" onClick={() => void viewLog(run)}>
-                  {t(($) => $.researchTools.tasks.progress.viewLog)}
-                </Button>
-              </li>
-            ))}
-          </ul>
+        {progress.runsInFlight.length === 0 && finishedRuns.length === 0 ? (
+          <p className="mt-1 px-0.5 text-sm text-muted-foreground">{t(($) => $.researchTools.tasks.progress.noRuns)}</p>
         ) : null}
+        <ul className="mt-1 flex flex-col">
+          {progress.runsInFlight.map((run) => (
+            <li key={run.runId} className={cn(WORK_LINE, "flex-wrap")}>
+              <WorkIcon icon={Terminal} className="text-primary opacity-100" />
+              <span className="min-w-0 truncate">{run.name}</span>
+              <span className="font-mono text-xs text-muted-foreground">{run.runId}</span>
+              <span className={cn(WORK_TRAILING, "ml-auto")}>
+                {runStateLabel(run.state)} · {relativeTime(run.startedAt)}
+              </span>
+              <Button size="xs" variant="ghost" className={ROW_ACTION} onClick={() => void viewLog(run)}>
+                {t(($) => $.researchTools.tasks.progress.viewLog)}
+              </Button>
+              <Button
+                size="xs"
+                variant="ghost"
+                className={ROW_ACTION}
+                disabled={stopping === run.runId}
+                onClick={() => setConfirmRun(run)}
+              >
+                {t(($) => $.researchTools.tasks.progress.stopRun)}
+              </Button>
+            </li>
+          ))}
+          {finishedRuns.map((run) => (
+            <li key={run.runId} className={cn(WORK_LINE, "flex-wrap text-muted-foreground")}>
+              <WorkIcon icon={Terminal} />
+              <span className="min-w-0 truncate">{run.name}</span>
+              <span className="font-mono text-xs">{run.runId}</span>
+              {Object.keys(run.metrics).length > 0 ? (
+                <span className="min-w-0 truncate font-mono text-xs">{metricsText(run.metrics)}</span>
+              ) : null}
+              <span className={cn(WORK_TRAILING, "ml-auto")}>{runStateLabel(run.state)}</span>
+              <Button size="xs" variant="ghost" className={ROW_ACTION} onClick={() => void viewLog(run)}>
+                {t(($) => $.researchTools.tasks.progress.viewLog)}
+              </Button>
+            </li>
+          ))}
+        </ul>
         {log ? (
-          <section aria-label={log.runId}>
+          <section aria-label={log.runId} className="ml-7 mt-1">
             <pre
               data-select-all-scope
-              className="max-h-72 select-text overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/30 p-3 text-xs"
+              className="max-h-72 select-text overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted/45 px-2.5 py-1.5 font-mono text-xs leading-relaxed text-muted-foreground"
             >
               {log.text}
             </pre>
@@ -290,36 +297,21 @@ export function TaskProgressTab({ task }: Readonly<{ task: ResearchTask }>) {
         ) : null}
       </section>
 
-      <section aria-labelledby="research-progress-plan" className="space-y-2">
-        <h4 id="research-progress-plan" className="text-sm font-medium">
+      <section aria-labelledby="research-progress-plan">
+        <h4 id="research-progress-plan" className={SECTION_HEADING_CLASS}>
           {t(($) => $.researchTools.tasks.progress.plan)}
         </h4>
-        {progress.plan.length === 0 && progress.todos.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t(($) => $.researchTools.tasks.progress.noPlan)}</p>
+        {planRows.length === 0 ? (
+          <p className="mt-1 px-0.5 text-sm text-muted-foreground">{t(($) => $.researchTools.tasks.progress.noPlan)}</p>
         ) : (
-          <ul className="space-y-1 text-sm">
-            {planRows.map((item) => (
-              <li key={item.key} className="flex items-start gap-2">
-                {item.done ? (
-                  <CheckCircle2 aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                ) : (
-                  <Circle aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-                )}
-                <span className={item.done ? "text-muted-foreground line-through" : undefined}>{item.text}</span>
-              </li>
-            ))}
-            {progress.todos.map((todo) => (
-              <li key={`todo-${todo.id}`} className="flex items-start gap-2 text-muted-foreground">
-                <TodoIcon status={todo.status} />
-                <span className={todo.status === "cancelled" ? "line-through" : undefined}>{todo.content}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-1">
+            <TodoRows todos={planRows} />
+          </div>
         )}
       </section>
 
       <section aria-labelledby="research-progress-ledger" className="space-y-2">
-        <h4 id="research-progress-ledger" className="text-sm font-medium">
+        <h4 id="research-progress-ledger" className={SECTION_HEADING_CLASS}>
           {t(($) => $.researchTools.tasks.progress.ledger)}
         </h4>
         {progress.ledger.length >= LEDGER_ROWS ? (

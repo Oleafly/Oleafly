@@ -1,6 +1,6 @@
 const BASE_APP_FONT_SIZE = 16;
 export const ASSISTANT_MIN_WIDTH = 480;
-const SIDEBAR_HANDLE_WIDTH_REM = 0.75;
+const SIDEBAR_HANDLES_PX = 2;
 const RAIL_SLOTS = 7;
 const RAIL_BAR_PADDING_REM = 0.75;
 const RAIL_ICON_REM = 1.75;
@@ -29,14 +29,8 @@ export function fileSidebarWidth(appFontSize: number): number {
   return Math.ceil(width + extraSlots * RAIL_DIVIDER_PX + RAIL_SLACK_PX);
 }
 
-export function sidebarPanelGroupWidth(
-  panelAreaWidth: number,
-  appFontSize: number,
-): number {
-  return Math.max(
-    0,
-    panelAreaWidth - SIDEBAR_HANDLE_WIDTH_REM * normalizedFontSize(appFontSize),
-  );
+export function sidebarPanelGroupWidth(panelAreaWidth: number): number {
+  return Math.max(0, panelAreaWidth - SIDEBAR_HANDLES_PX);
 }
 
 export function sidebarMinimumPercent(

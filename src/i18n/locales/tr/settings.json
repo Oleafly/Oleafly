@@ -360,7 +360,19 @@
       "title": "Modeller",
       "unreachable": "Sağlayıcıya ulaşılamadı.",
       "unreadableList": "Sağlayıcı, Oleafly'nin okuyamadığı modeller döndürdü.",
-      "updated": "{{time}} tarihinde güncellendi"
+      "updated": "{{time}} tarihinde güncellendi",
+      "favorites": {
+        "title": "Bu bilgisayarda kullanamayacağınız favoriler",
+        "description": "Sağlayıcıları veya ajanları burada ayarlanmadığı için model seçici bunları gizler. Ayarları eşitliyorsanız birini kaldırmak onu diğer bilgisayarlarınızdan da kaldırır.",
+        "removeAriaLabel": "{{model}} modelini favorilerden kaldır",
+        "addAriaLabel": "{{model}} modelini favorilere ekle",
+        "removeOrphanAriaLabel": "{{provider}} sağlayıcısının {{model}} modelini favorilerden kaldır"
+      },
+      "enabledAndFavoriteCount_one": "{{total}} modelden {{enabled}} tanesi açık, {{count}} favori",
+      "enabledAndFavoriteCount_other": "{{total}} modelden {{enabled}} tanesi açık, {{count}} favori",
+      "filterLabel": "Modelleri filtrele",
+      "noMatch": "Bu filtreyle eşleşen model yok.",
+      "showInPickers": "{{model}} modelini model seçicilerde göster"
     },
     "personas": {
       "addStarter": "Persona ekle",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Geri döndükten sonra yeniden ileri gidin.",
         "label": "Notlar: ileri"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Yazdığınız terminalin yanında başka bir terminal açar.",
+        "label": "Terminali yan yana böl"
+      },
+      "splitTerminalStacked": {
+        "description": "Yazdığınız terminalin altında başka bir terminal açar.",
+        "label": "Terminali alt alta böl"
+      },
+      "toggleDiffPanel": {
+        "label": "Farkı aç/kapat",
+        "description": "Geçerli sohbetin değişikliklerini Fark sekmesinde gösterir veya sekme açıksa onu kapatır."
+      },
+      "assistantModelPicker": {
+        "label": "Model seçiciyi aç",
+        "description": "Asistanın ileti kutusu odaktayken model seçiciyi açar."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Kaydediliyor",
       "resetAriaLabel": "{{action}} kısayolunu sıfırla",
       "recorded": "{{action}} kısayolu artık {{shortcut}}",
-      "resetDone": "{{action}} kısayolu varsayılana döndü: {{shortcut}}"
+      "resetDone": "{{action}} kısayolu varsayılana döndü: {{shortcut}}",
+      "unbound": "Atanmadı"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly, oturum açtığınızda arka planda açılır. Penceresini kapattığınızda menü çubuğunda kalır, böylece kısayol her zaman çalışır. Menü çubuğu simgesinden çıkabilirsiniz.",
         "description": "Oleafly, oturum açtığınızda arka planda açılır. Penceresini kapattığınızda sistem tepsisinde kalır, böylece kısayol her zaman çalışır. Tepsi simgesinden çıkabilirsiniz."
       }
+    },
+    "terminalKeys": {
+      "clear": "Terminali temizle",
+      "menu": "Terminal menüsünü aç",
+      "copy": "Terminalden kopyala",
+      "paste": "Terminale yapıştır",
+      "undo": "Terminalde geri al",
+      "move": "Terminalde imleci taşı",
+      "delete": "Terminalde metin sil"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "Bugün",
       "yesterday": "Dün"
     },
+    "count_one": "{{count}} kayıt",
+    "count_other": "{{count}} kayıt",
+    "filteredCount_one": "{{shown}} / {{count}} kayıt",
+    "filteredCount_other": "{{shown}} / {{count}} kayıt",
     "newestFirst": "En yeniler önce",
     "privateDetails": "Gizli, dışa aktarırken dahil edilmez",
     "copyEntry": "Kaydı kopyala",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Tüm günlükler temizlensin mi?",
-      "confirm": "Günlükleri temizle",
       "description_one": "Bu işlem bu bilgisayardaki {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
-      "description_other": "Bu işlem bu bilgisayardaki tüm {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır."
+      "description_other": "Bu işlem bu bilgisayardaki tüm {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
+      "confirm": "Günlükleri temizle"
     },
     "toast": {
       "exported": "Günlükler kaydedildi: {{name}}",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "Zip arşivi"
-    },
-    "count_one": "{{count}} kayıt",
-    "count_other": "{{count}} kayıt",
-    "filteredCount_one": "{{shown}} / {{count}} kayıt",
-    "filteredCount_other": "{{shown}} / {{count}} kayıt"
+    }
   },
   "snippets": {
     "switches": {

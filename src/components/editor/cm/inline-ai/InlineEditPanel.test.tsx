@@ -171,7 +171,7 @@ describe("InlineEditPanel", () => {
     fireEvent.change(promptBox(), { target: { value: "  Make it friendlier  " } });
     expect(useInlineEditStore.getState().session?.instruction).toBe("  Make it friendlier  ");
     fireEvent.click(screen.getByLabelText(inlineAi.submit));
-    await screen.findByLabelText(inlineAi.accept);
+    await screen.findByRole("button", { name: inlineAi.accept });
     expect(inline.runInlineCompletion).toHaveBeenCalledWith(
       expect.objectContaining({ instruction: "Make it friendlier", selection: "hello", engine: undefined }),
     );
@@ -180,6 +180,22 @@ describe("InlineEditPanel", () => {
       instruction: "Make it friendlier",
       proposed: "Hello there",
     });
+  });
+
+  it("says there is no change, with nothing to accept, when the AI returns the same text", async () => {
+    useFilesStore.setState({ engineLoaded: false });
+    openSession();
+    await renderPanel();
+    inline.runInlineCompletion.mockImplementation(async ({ onToken }) => {
+      onToken("hello\n");
+    });
+    fireEvent.change(promptBox(), { target: { value: "Fix the grammar" } });
+    fireEvent.click(screen.getByLabelText(inlineAi.submit));
+    expect(await screen.findByText(inlineAi.noChange)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: inlineAi.accept })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.dismiss }));
+    expect(useInlineEditStore.getState().session).toBeNull();
+    expect(view?.state.doc.toString().startsWith("hello")).toBe(true);
   });
 
   it("asks about the text as it is when the run starts, after someone changed it", async () => {
@@ -200,7 +216,7 @@ describe("InlineEditPanel", () => {
     openSession();
     await renderPanel();
     fireEvent.click(screen.getByText(core.inlineAi.grammar));
-    await screen.findByLabelText(inlineAi.accept);
+    await screen.findByRole("button", { name: inlineAi.accept });
     expect(inline.runInlineCompletion).toHaveBeenCalledWith(
       expect.objectContaining({
         instruction: "Fix any spelling and grammar mistakes in the selected text.",
@@ -265,7 +281,7 @@ describe("InlineEditPanel", () => {
     openSession({ instruction: "Capitalise" });
     await renderPanel();
     setPhase("reviewing", { proposed: "HELLO" });
-    fireEvent.click(screen.getByLabelText(inlineAi.accept));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.accept }));
     expect(view?.state.doc.toString()).toBe("HELLO world");
     expect(useInlineEditStore.getState().session).toBeNull();
   });
@@ -274,7 +290,7 @@ describe("InlineEditPanel", () => {
     openSession({ instruction: "Capitalise" });
     await renderPanel();
     setPhase("reviewing", { proposed: "HELLO" });
-    fireEvent.click(screen.getByLabelText(inlineAi.reject));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.reject }));
     expect(view?.state.doc.toString()).toBe("hello world");
     expect(useInlineEditStore.getState().session).toBeNull();
   });
@@ -284,8 +300,8 @@ describe("InlineEditPanel", () => {
     openSession({ instruction: "Capitalise" });
     await renderPanel();
     setPhase("reviewing", { proposed: "HELLO" });
-    fireEvent.click(screen.getByLabelText(inlineAi.accept));
-    fireEvent.click(screen.getByLabelText(inlineAi.reject));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.accept }));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.reject }));
     expect(useInlineEditStore.getState().session?.phase).toBe("reviewing");
   });
 
@@ -293,7 +309,7 @@ describe("InlineEditPanel", () => {
     openSession({ instruction: "Capitalise" });
     await renderPanel();
     setPhase("reviewing", { proposed: "HELLO" });
-    fireEvent.click(screen.getByLabelText(inlineAi.openInAgent));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.openInChat }));
     const [prompt, options] = handoff.handoffToAssistant.mock.calls[0];
     expect(prompt).toContain("Instruction: Capitalise");
     expect(prompt).toContain("Original selection:\n```\nhello\n```");
@@ -306,7 +322,7 @@ describe("InlineEditPanel", () => {
     openSession();
     await renderPanel();
     setPhase("reviewing", { proposed: "" });
-    fireEvent.click(screen.getByLabelText(inlineAi.openInAgent));
+    fireEvent.click(screen.getByRole("button", { name: inlineAi.openInChat }));
     const [prompt] = handoff.handoffToAssistant.mock.calls[0];
     expect(prompt).toContain("Instruction: (no instruction)");
     expect(prompt).not.toContain("Proposed rewrite so far");
@@ -323,7 +339,7 @@ describe("InlineEditPanel", () => {
       setPhase("reviewing", { proposed: "HELLO" });
       withdraw();
       expect(screen.getByText(inlineAi.withdrawn)).toBeInTheDocument();
-      expect(screen.queryByLabelText(inlineAi.accept)).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: inlineAi.accept })).not.toBeInTheDocument();
       expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([inlineAi.dismiss]);
       fireEvent.click(screen.getByRole("button", { name: inlineAi.dismiss }));
       expect(useInlineEditStore.getState().session).toBeNull();
@@ -429,7 +445,7 @@ describe("InlineEditPanel", () => {
     it("runs the chosen instruction once the provider is known", async () => {
       openSession({ instruction: "Translate it", autoRun: true });
       await renderPanel();
-      await screen.findByLabelText(inlineAi.accept);
+      await screen.findByRole("button", { name: inlineAi.accept });
       expect(inline.runInlineCompletion).toHaveBeenCalledOnce();
       expect(inline.runInlineCompletion.mock.calls[0][0].instruction).toBe("Translate it");
       expect(useInlineEditStore.getState().session?.autoRun).toBe(false);
@@ -589,7 +605,7 @@ describe("InlineEditPanel", () => {
       expect(useInlineEditStore.getState().picked).toEqual(["quotes"]);
       fireEvent.change(promptBox(), { target: { value: "Shorten" } });
       fireEvent.click(screen.getByLabelText(inlineAi.submit));
-      await screen.findByLabelText(inlineAi.accept);
+      await screen.findByRole("button", { name: inlineAi.accept });
 
       expect(inline.runInlineCompletion).toHaveBeenCalledWith(
         expect.objectContaining({ instruction: "Shorten", saved: [QUOTES.text] }),
@@ -608,12 +624,12 @@ describe("InlineEditPanel", () => {
       await renderPanel();
       expect(screen.getByRole("button", { name: "Keep formatting" })).toHaveAttribute("aria-pressed", "true");
       fireEvent.click(screen.getByLabelText(inlineAi.submit));
-      await screen.findByLabelText(inlineAi.accept);
+      await screen.findByRole("button", { name: inlineAi.accept });
 
       expect(inline.runInlineCompletion).toHaveBeenCalledWith(
         expect.objectContaining({ instruction: "", saved: [KEEP.text] }),
       );
-      fireEvent.click(screen.getByLabelText(inlineAi.accept));
+      fireEvent.click(screen.getByRole("button", { name: inlineAi.accept }));
       expect(useInlineEditStore.getState().picked).toEqual(["keep", "deleted"]);
     });
 
@@ -622,7 +638,7 @@ describe("InlineEditPanel", () => {
       openSession({ instruction: "Shorten" });
       await renderPanel();
       fireEvent.click(screen.getByLabelText(inlineAi.submit));
-      await screen.findByLabelText(inlineAi.accept);
+      await screen.findByRole("button", { name: inlineAi.accept });
       expect(inline.runInlineCompletion).toHaveBeenCalledWith(
         expect.objectContaining({ preferences: "Use British English." }),
       );
@@ -633,7 +649,7 @@ describe("InlineEditPanel", () => {
       await renderPanel();
       fireEvent.change(promptBox(), { target: { value: "Keep the citations" } });
       fireEvent.click(screen.getByText(core.inlineAi.grammar));
-      await screen.findByLabelText(inlineAi.accept);
+      await screen.findByRole("button", { name: inlineAi.accept });
       expect(inline.runInlineCompletion.mock.calls[0][0].instruction).toBe(
         "Fix any spelling and grammar mistakes in the selected text.\nKeep the citations",
       );
@@ -685,7 +701,7 @@ describe("InlineEditPanel", () => {
       openSession();
       await renderPanel();
       setPhase("reviewing", { proposed: "HELLO" });
-      fireEvent.click(screen.getByLabelText(inlineAi.openInAgent));
+      fireEvent.click(screen.getByRole("button", { name: inlineAi.openInChat }));
       const [prompt] = handoff.handoffToAssistant.mock.calls[0];
       expect(prompt).toContain(`Instructions:\n- ${KEEP.text}`);
       expect(prompt).not.toContain("(no instruction)");

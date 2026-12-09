@@ -103,37 +103,57 @@ describe("buildTaskTimeline", () => {
     expect(items[1]).toMatchObject({ tool: { status: "done", output: '{"content":"b"}' } });
   });
 
-  it("merges an ACP update into the call it belongs to", () => {
+  it("merges a CLI agent's update into the call it belongs to, as the assistant builds it", () => {
     const { items } = buildTaskTimeline(
       transcript([
         {
           kind: "tool",
           callId: "tool-9",
-          name: "Read file",
+          name: "read",
           phase: "request",
-          detail: '{"kind":"read","rawInput":{"path":"main.tex"}}',
+          detail: '{"kind":"read","status":"pending","rawInput":{"filePath":"/work/main.tex"},"locations":[{"path":"/work/main.tex"}]}',
           status: "running",
         },
         {
           kind: "tool",
           callId: "tool-9",
-          name: "Read file",
+          name: "Agent tool",
           phase: "update",
-          detail: '{"status":"completed","rawOutput":{"content":"body"}}',
+          detail: '{"kind":null,"status":"completed","content":[{"type":"content","content":{"type":"text","text":"body"}}]}',
           status: "done",
         },
       ]),
+      false,
+      { runtime: "acp", root: "/work" },
     );
 
     expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({
-      tool: {
-        id: "tool-9",
-        name: "Read file",
-        status: "done",
-        output: '{"status":"completed","rawOutput":{"content":"body"}}',
-      },
-    });
+    expect(items[0]).toMatchObject({ tool: { id: "tool-9", name: "read", kind: "read", status: "done", output: "body" } });
+    const input = items[0].kind === "tool" ? JSON.parse(items[0].tool.input ?? "{}") : null;
+    expect(input).toMatchObject({ path: "main.tex", locations: ["main.tex"] });
+  });
+
+  it("keeps the leading fields of a CLI tool row whose stored detail was cut short", () => {
+    const cut = `{"kind":"execute","status":"completed","rawInput":{"command":"ls -la /work"},"locations":null,"rawOutput":null,"content":[{"type":"content","content":{"type":"text","text":"${"x".repeat(40)}\n[output truncated]`;
+    const { items } = buildTaskTimeline(
+      transcript([{ kind: "tool", callId: "c1", name: "bash", phase: "request", detail: cut, status: "done" }]),
+      false,
+      { runtime: "acp", root: "/work" },
+    );
+
+    expect(items[0]).toMatchObject({ tool: { kind: "execute", status: "done" } });
+    const input = items[0].kind === "tool" ? JSON.parse(items[0].tool.input ?? "{}") : null;
+    expect(input).toMatchObject({ command: "ls -la /work" });
+  });
+
+  it("settles a CLI agent's call still running when the task stopped", () => {
+    const { items } = buildTaskTimeline(
+      transcript([{ kind: "tool", callId: "c1", name: "bash", phase: "request", detail: '{"kind":"execute","status":"in_progress"}', status: "running" }]),
+      false,
+      { runtime: "acp" },
+    );
+
+    expect(items[0]).toMatchObject({ tool: { status: "done", interrupted: true } });
   });
 
   it("pairs legacy rows where the result carries the call id as its name", () => {
@@ -495,6 +515,49 @@ describe("buildTaskTimelineIncremental", () => {
     expect(built.cache.rows).toHaveLength(0);
     expect(built.timeline).toEqual(buildTaskTimeline(waiting, false));
     expect(built.timeline.items[0]).toMatchObject({ kind: "tool", tool: { interrupted: true } });
+  });
+});
+
+describe("a window cut from a longer transcript", () => {
+  const head: TaskRuntimeEvent[] = [
+    { kind: "tool", callId: "call_old", name: "", phase: "result", detail: '{"ok":true}', status: "done" },
+    { kind: "tool", name: "call_legacy", detail: "legacy output" },
+    { kind: "text", text: "Reading the paper." },
+    { kind: "tool", callId: "call_new", name: "read_file", phase: "request", detail: '{"path":"a.tex"}' },
+    { kind: "tool", callId: "call_new", name: "", phase: "result", detail: "done", status: "done" },
+  ];
+  const page = transcript(head);
+
+  it("leaves out results whose call is on a page not loaded yet", () => {
+    const items = buildTaskTimeline(page, false, undefined, true).items;
+    expect(items.map((item) => item.kind)).toEqual(["message", "tool"]);
+    expect(items[1]).toMatchObject({ tool: { id: "call_new", name: "read_file", status: "done" } });
+    expect(JSON.stringify(items)).not.toContain(enResearchTools.tasks.timeline.toolCall);
+  });
+
+  it("keeps such a result once the whole transcript is loaded", () => {
+    expect(buildTaskTimeline(page, false).items.map((item) => item.kind)).toEqual(["tool", "tool", "message", "tool"]);
+  });
+
+  it("does the same while building row by row", () => {
+    const rows = transcript([
+      ...head,
+      ...Array.from({ length: 3 * TIMELINE_LIVE_ROWS }, (_, index): TaskRuntimeEvent => ({ kind: "status", message: `Row ${index}` })),
+      { kind: "tool", callId: "call_older", name: "", phase: "result", detail: "late", status: "done" },
+    ]);
+    expect(buildTaskTimelineIncremental(rows, true, null, undefined, true).timeline).toEqual(
+      buildTaskTimeline(rows, true, undefined, true),
+    );
+  });
+
+  it("leaves out a CLI agent's update whose call started on an earlier page", () => {
+    const acp = transcript([
+      { kind: "tool", callId: "t1", name: "Read paper.tex", phase: "update", detail: '{"status":"completed"}', status: "done" },
+      { kind: "tool", callId: "t2", name: "Read notes.tex", phase: "request", detail: '{"kind":"read"}', status: "running" },
+    ]);
+    const items = buildTaskTimeline(acp, true, { runtime: "acp" }, true).items;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ tool: { id: "t2" } });
   });
 });
 

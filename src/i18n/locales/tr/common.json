@@ -50,7 +50,8 @@
     "status": "Durum",
     "description": "Açıklama",
     "optional": "İsteğe bağlı",
-    "required": "Zorunlu"
+    "required": "Zorunlu",
+    "about": "{{title}} hakkında"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -111,5 +112,30 @@
   "remoteImage": {
     "blocked": "{{host}} kaynaklı görsel",
     "load": "Görseli yükle"
+  },
+  "diffStat": {
+    "added": "Eklenen satırlar: {{lines}}.",
+    "removed": "Kaldırılan satırlar: {{lines}}."
+  },
+  "paneSplit": {
+    "needsWidth": "Bölmek için paneli genişletin",
+    "needsHeight": "Bölmek için paneli uzatın"
+  },
+  "opening": {
+    "notes": "Oleafly Notes hazırlanıyor…",
+    "settings": "Ayarlar hazırlanıyor…",
+    "diagramComposer": "Diyagram Oluşturucu hazırlanıyor…",
+    "wordCount": "Sözcük sayısı hazırlanıyor…",
+    "versioning": "Sürüm yönetimi hazırlanıyor…",
+    "hotkeys": "Klavye kısayolları hazırlanıyor…",
+    "renameSymbol": "Sembolü yeniden adlandırma hazırlanıyor…",
+    "renameFile": "Dosyayı yeniden adlandırma hazırlanıyor…",
+    "addCitation": "Atıf ekleme hazırlanıyor…",
+    "zotero": "Zotero hazırlanıyor…",
+    "tableImport": "Tablo içe aktarma hazırlanıyor…",
+    "chapterImport": "Bölüm içe aktarma hazırlanıyor…",
+    "styleRule": "Üslup kuralı düzenleyicisi hazırlanıyor…",
+    "figure": "Şekil ekleme hazırlanıyor…",
+    "saveSnippet": "Parçacık olarak kaydetme hazırlanıyor…"
   }
 }

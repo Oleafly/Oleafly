@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { MessageItem, ReasoningBlock } from "./chat-parts";
+import { MessageItem } from "./chat-parts";
 
 const REPLY = "The bibliography needs a `\\printbibliography` call.";
 
@@ -30,13 +30,13 @@ describe("assistant message text selection", () => {
     const time = document.querySelector("time");
 
     expect(time?.closest(".select-text")).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy message" }).closest("[data-select-all-scope]")).toBeNull();
   });
 
-  it("lets the reader select an open reasoning trace", () => {
-    render(<ReasoningBlock text="Check the log for undefined references." />);
+  it("keeps a user message's footer outside its selectable bubble", () => {
+    render(<MessageItem msg={{ role: "user", content: "Why?", createdAt: Date.UTC(2026, 9, 7, 12) }} />);
 
-    fireEvent.click(screen.getByRole("button"));
-
-    expect(screen.getByText("Check the log for undefined references.").closest(".select-text")).not.toBeNull();
+    expect(document.querySelector("time")?.closest("[data-select-all-scope]")).toBeNull();
+    expect(screen.getByText("Why?").closest("[data-select-all-scope]")).toHaveAttribute("data-message-bubble");
   });
 });

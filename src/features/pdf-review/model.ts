@@ -1,4 +1,4 @@
-import type { TurnUnit } from "@/lib/agent-turns";
+import type { TurnFileState, TurnUnit } from "@/lib/agent-turns";
 import type { ReviewDecisionKind, ReviewRef } from "@/lib/pdf-review";
 import type { PdfAnnotation, SynctexRect } from "@/lib/tauri";
 
@@ -18,9 +18,17 @@ export interface ReviewFile {
   units: TurnUnit[];
   before: string | null;
   after: string | null;
+  state: TurnFileState;
+  added: number | null;
+  removed: number | null;
 }
 
-export type ReviewChangeState = "applied" | "undone" | "edited" | "proposed";
+export type ReviewChangeState = "applied" | "undone" | "partial" | "edited" | "proposed";
+
+export interface WordRun {
+  text: string;
+  changed: boolean;
+}
 
 export interface ReviewChange {
   key: string;
@@ -39,6 +47,8 @@ export interface ReviewChange {
   removedAt: SynctexRect[];
   addedText: string;
   removedText: string;
+  beforeRuns?: WordRun[];
+  afterRuns?: WordRun[];
   beforeSource: string;
   afterSource: string;
   state: ReviewChangeState;
@@ -139,6 +149,23 @@ export function spanLines(a: [number, number] | null, b: [number, number] | null
   if (!a) return b;
   if (!b) return a;
   return [Math.min(a[0], b[0]), Math.max(a[1], b[1])];
+}
+
+export function withLastWords(changes: readonly ReviewChange[], previous: readonly ReviewChange[]): ReviewChange[] {
+  const last = new Map(previous.map((change) => [change.key, change]));
+  return changes.map((change) => {
+    if (change.state !== "undone") return change;
+    const known = last.get(change.key);
+    if (!known || (!known.addedText && !known.removedText)) return { ...change, noWordDifference: false };
+    return {
+      ...change,
+      addedText: known.addedText,
+      removedText: known.removedText,
+      beforeRuns: known.beforeRuns,
+      afterRuns: known.afterRuns,
+      noWordDifference: false,
+    };
+  });
 }
 
 export function readingOrder(changes: ReviewChange[]): ReviewChange[] {

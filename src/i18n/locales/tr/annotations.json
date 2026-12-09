@@ -45,12 +45,14 @@
   "status": {
     "addressed": "Ele alındı",
     "resolved": "Çözüldü",
-    "needsPlacing": "Yerleştirilmeli"
+    "needsPlacing": "Yerleştirilmeli",
+    "draft": "Taslak",
+    "sent": "Gönderildi"
   },
   "panel": {
     "title": "Notlar",
     "close": "Notları kapat",
-    "empty": "PDF'te metin seçip Yorum, Sil, Değiştir veya Araya ekle'yi seçin. Ya da Bir alana not ekle'yi açıp bir denklemin veya şeklin çevresine kutu çizin.",
+    "empty": "PDF'te metin seçip Yorum, Sil, Değiştir veya Araya ekle'yi seçin. Ya da Bir alana not ekle'yi açıp bir denklemin veya şeklin çevresine kutu çizin. Yapay zekâ ile incele, kaynak dosyalarınızı okur ve bulduğu her sorun için bir not ekler.",
     "failed": "Notlar kaydedilemedi. {{error}}",
     "readOnly": "Daha yeni bir Oleafly ile kaydedildi. Düzenlemek için güncelleyin.",
     "setAside": "Not dosyası okunamadı, bu yüzden yeni bir dosya başlatıldı.",
@@ -74,15 +76,24 @@
     "clearConfirm": "Bu projedeki tüm notlar silinsin mi? Bu işlem geri alınamaz.",
     "send": "Asistana gönder ({{n}})",
     "aiReview": "Yapay zekâ ile incele",
+    "aiReviewHint": "Asistan kaynak dosyalarınızı okur ve bulduğu her sorun için bir not ekler.",
+    "aiReviewing": "{{model}} ile inceleniyor…",
+    "aiReviewingPlain": "Kaynak dosyalarınız inceleniyor…",
     "aiNone": "Yapay zekâ incelemesi işaretlenecek bir şey bulmadı.",
     "aiAdded_one": "{{count}} bulgu eklendi.",
     "aiAdded_other": "{{count}} bulgu eklendi.",
     "aiDropped_one": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
     "aiDropped_other": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
-    "aiFailed": "Yapay zekâ incelemesi çalıştırılamadı.",
+    "aiTimedOut": "Model yanıt vermekte çok geciktiği için inceleme durdu. Yeniden deneyin ya da Ayarlar'daki Yapay zeka asistanı bölümünden daha hızlı bir model seçin.",
+    "aiStopped": "Yapay zekâ incelemesi tamamlanmadı. {{reason}}",
+    "aiRetry": "Yeniden deneyin ya da Ayarlar'daki Yapay zeka asistanı bölümünden başka bir model seçin.",
     "export": "PDF'yi notlarla dışa aktar",
     "exported": "PDF notlarla birlikte dışa aktarıldı.",
-    "exportFailed": "PDF dışa aktarılamadı."
+    "exportFailed": "PDF dışa aktarılamadı.",
+    "loading": "Notlar yükleniyor",
+    "resolveButton": "Çöz",
+    "reopenButton": "Yeniden aç",
+    "exportButton": "Dışa aktar"
   },
   "export": {
     "delete": "“{{quote}}” silinsin. {{comment}}",
@@ -92,15 +103,14 @@
   "review": {
     "title": "Değişiklikler",
     "titleCount": "Değişiklikler ({{n}})",
-    "toolbar": "Değişiklikler ({{n}})",
-    "hidePanel": "Değişiklikleri gizle",
     "end": "İncelemeyi bitir",
     "phase": {
       "loading": "Değişiklikler yükleniyor…",
       "compiling": "Güncel sürüm derleniyor…",
       "building": "Değişikliklerden önceki sürüm derleniyor…",
       "buildingAfter": "Görevin değişikliklerini içeren sürüm derleniyor…",
-      "mapping": "Değişiklikler PDF'de aranıyor…"
+      "mapping": "Değişiklikler PDF'de aranıyor…",
+      "updating": "PDF güncelleniyor…"
     },
     "failure": {
       "error": "İnceleme açılamadı.",
@@ -115,7 +125,6 @@
     "sourceOnly": "Bu belge türü PDF ile eşleştirilemiyor, bu yüzden değişiklikler dosyaya göre listeleniyor.",
     "empty": "İncelenecek bir şey yok.",
     "groups": {
-      "page": "PDF'de",
       "source": "PDF dışında",
       "elsewhere": "Başka yerlerde de değişti"
     },
@@ -128,31 +137,35 @@
       "deleted": "Silinen dosya"
     },
     "state": {
-      "undone": "Geri alındı",
-      "edited": "Bu turdan sonra düzenlendi"
+      "edited": "Bu turdan sonra düzenlendi",
+      "partlyReverted": "Kısmen geri döndürüldü"
     },
     "decision": {
-      "keep": "Koru",
-      "kept": "Korundu",
-      "undo": "Geri al",
-      "undone": "Geri alındı",
-      "comment": "Yorum yap"
+      "accept": "Kabul et",
+      "accepted": "Kabul edildi",
+      "revert": "Geri döndür",
+      "reverted": "Geri döndürüldü",
+      "comment": "Yorum yap",
+      "original": "Özgün",
+      "reapply": "Yeniden uygula"
     },
     "action": {
-      "keep": "{{number}}. değişikliği koru",
-      "undo": "{{number}}. değişikliği geri al",
-      "comment": "{{number}}. değişikliğe yorum yap"
+      "accept": "{{number}}. değişikliği kabul et",
+      "revert": "{{number}}. değişikliği geri döndür",
+      "comment": "{{number}}. değişikliğe yorum yap",
+      "original": "{{number}}. değişikliğin özgün metnini göster",
+      "reapply": "{{number}}. değişikliği yeniden uygula"
     },
     "keys": {
-      "keep": "Koru (A)",
-      "undo": "Geri al (R)",
+      "accept": "Kabul et (A)",
+      "revert": "Geri döndür (R)",
       "comment": "Yorum yap (C)",
-      "hint": "J ve K değişiklikler arasında gezinir. A korur, R geri alır, C yorum ekler, N karar verilmemiş sonraki değişikliğe gider, U son kararınızı geri çeker."
+      "hint": "J ve K değişiklikler arasında gezinir, N ise karar vermediğiniz sonraki değişikliğe gider. A kabul eder, R geri döndürür, C yorum ekler, O özgün metni gösterir, U ise son kararınızı geri çeker.",
+      "original": "Özgün (O)",
+      "reapply": "Yeniden uygula (A)"
     },
     "note": "Not {{number}}",
-    "decided": "{{total}} değişiklikten {{decided}} tanesine karar verildi",
-    "apply": "Uygula",
-    "applied": "Koruduğunuz değişiklikler uygulandı.",
+    "applied": "Geri döndürmediğiniz tüm değişiklikler uygulandı.",
     "applyFailed": "Değişiklikler uygulanamadı.",
     "feedback": "Geri bildirim gönder",
     "feedbackChip": "PDF incelemesi",
@@ -164,15 +177,156 @@
     "next": "Sonraki değişiklik (J)",
     "position": "{{current}}/{{total}}",
     "barLabel": "{{number}}. değişiklik",
-    "showBefore": "Öncesini göster",
-    "hideBefore": "Öncesini gizle",
-    "beforeTitle": "Öncesi",
-    "beforeLabel": "{{number}}. değişikliğin öncesi",
-    "beforeUnavailable": "Bu bölümün önceki sürümü kullanılamıyor.",
+    "originalTitle": "Özgün",
+    "originalLabel": "{{number}}. değişikliğin özgün metni",
+    "originalUnavailable": "Bu bölümün özgün sürümü kullanılamıyor.",
+    "revisedTitle": "Düzeltilmiş",
+    "revisedUnavailable": "Düzeltilmiş bölüm PDF'de yok.",
+    "enlarge": "Özgün ve düzeltilmiş metni büyüt",
+    "compareTitle": "{{number}}. değişiklik, özgün ve düzeltilmiş",
+    "compareDescription": "Kaldırılan sözcükler özgün metinde, yeni sözcükler düzeltilmiş metinde işaretlenir.",
     "commentLabel": "{{number}}. değişikliğe yorum",
     "commentPlaceholder": "Burada ne değişmeli?",
     "editedSince": "Bu değişiklik bu turdan sonra düzenlendiği için Oleafly ona dokunmadı.",
     "writeFailed": "Dosya değiştirilemedi. Çalışmanızı kaydedip yeniden deneyin.",
-    "saveFailed": "Karar kaydedilemedi."
+    "saveFailed": "Karar kaydedilemedi.",
+    "revertEdited": "Bu turdan sonra düzenlendiği için burada geri döndürülemez.",
+    "apply_one": "{{count}} değişikliği uygula",
+    "apply_other": "{{count}} değişikliği uygula",
+    "applyFiles_one": "{{count}} dosyayı uygula",
+    "applyFiles_other": "{{count}} dosyayı uygula",
+    "applyWith": "Uygula: {{changes}} ve {{files}}",
+    "applyParts": {
+      "changes_one": "{{count}} değişiklik",
+      "changes_other": "{{count}} değişiklik",
+      "files_one": "{{count}} başka dosya",
+      "files_other": "{{count}} başka dosya"
+    },
+    "applyHint": "Uyguladığınızda geri döndürülen değişiklikler dışarıda bırakılır.",
+    "allReverted": "Bu turdaki tüm değişiklikler geri döndürüldü, bu yüzden sayfa turdan önceki metni gösteriyor.",
+    "allRevertedTask": "Tüm değişiklikler geri döndürüldü, bu yüzden uygulanacak bir şey yok.",
+    "updateFailed": "PDF güncellenemedi, bu yüzden hâlâ önceki metni gösteriyor.",
+    "previousButton": "Önceki",
+    "nextButton": "Sonraki",
+    "more": "Diğer inceleme eylemleri",
+    "resizePanel": "Değişiklikler panelini yeniden boyutlandır",
+    "announce": {
+      "accepted": "{{number}}. değişiklik kabul edildi",
+      "reverted": "{{number}}. değişiklik geri döndürüldü",
+      "acceptedAll_one": "{{count}} değişiklik kabul edildi",
+      "acceptedAll_other": "{{count}} değişiklik kabul edildi",
+      "revertedAll_one": "{{count}} değişiklik geri döndürüldü",
+      "revertedAll_other": "{{count}} değişiklik geri döndürüldü"
+    },
+    "preparing": "İnceleme hazırlanıyor",
+    "thisTurn": "Bu tur",
+    "round": "{{number}}. tur",
+    "counts": {
+      "open_one": "{{count}} açık",
+      "open_other": "{{count}} açık",
+      "accepted_one": "{{count}} kabul edildi",
+      "accepted_other": "{{count}} kabul edildi",
+      "reverted_one": "{{count}} geri döndürüldü",
+      "reverted_other": "{{count}} geri döndürüldü"
+    },
+    "acceptAll": "Tümünü kabul et",
+    "revertAll": "Tümünü geri döndür",
+    "feedbackTitle": "Geri bildirim",
+    "feedbackParts": {
+      "reverted_one": "{{count}} geri döndürülen değişiklik",
+      "reverted_other": "{{count}} geri döndürülen değişiklik",
+      "comments_one": "{{count}} yorum",
+      "comments_other": "{{count}} yorum",
+      "notes_one": "{{count}} açık not",
+      "notes_other": "{{count}} açık not",
+      "decisions": "Şimdiye kadarki kararlarınız"
+    },
+    "keysLabel": "İnceleme tuşları",
+    "view": {
+      "label": "İnceleme görünümü",
+      "preview": "Önizle",
+      "diff": "Fark",
+      "both": "İkisi de",
+      "narrow": "PDF'yi ve değişikliklerini yan yana görmek için paneli genişletin"
+    }
+  },
+  "turn": {
+    "label": "Bu turda değişen dosyalar",
+    "changed_one": "Değişen {{count}} dosya",
+    "changed_other": "Değişen {{count}} dosya",
+    "buildFiles": "Derleme dosyaları güncellendi",
+    "revertAll": "Tümünü geri döndür",
+    "reapplyAll": "Tümünü yeniden uygula",
+    "revert": "Geri döndür",
+    "reapply": "Yeniden uygula",
+    "revertFile": "{{path}} dosyasını geri döndür",
+    "reapplyFile": "{{path}} dosyasındaki değişiklikleri yeniden uygula",
+    "revertChange": "{{path}} dosyasındaki {{number}}. değişikliği ({{line}}. satır) geri döndür",
+    "reapplyChange": "{{path}} dosyasındaki {{number}}. değişikliği ({{line}}. satır) yeniden uygula",
+    "reverted": "Geri döndürüldü",
+    "partlyReverted": "Kısmen geri döndürüldü",
+    "accepted": "Kabul edildi",
+    "changeEdited": "Düzenlendi",
+    "changeEditedLabel": "{{path}} dosyasındaki {{number}}. değişiklik ({{line}}. satır) bu turdan sonra düzenlendi",
+    "alsoEdited": "Bu dosyayı tur sırasında siz de düzenlediniz",
+    "committed": "{{commit}} olarak işlendi",
+    "moreFiles_one": "{{count}} dosya daha listelenmedi.",
+    "moreFiles_other": "{{count}} dosya daha listelenmedi.",
+    "skipped_one": "{{count}} dosya turdan önce kopyalanamadı, bu yüzden Geri döndür ile eski hâline getirilemez.",
+    "skipped_other": "{{count}} dosya turdan önce kopyalanamadı, bu yüzden Geri döndür ile eski hâllerine getirilemez.",
+    "overlapped": "Başka bir ajan aynı anda dosyaları değiştirdi. Dosyaları tek tek geri döndürün.",
+    "expired": "Bu tur artık geri döndürülemez.",
+    "waitForRun": "Ajan işini bitirince geri döndürebilirsiniz.",
+    "unavailable": {
+      "tooLarge": "Bu tur için geri döndürme kullanılamıyor. Proje kopyalanamayacak kadar büyük.",
+      "tooManyFiles": "Bu tur için geri döndürme kullanılamıyor. Projede çok fazla dosya var.",
+      "timeout": "Bu tur için geri döndürme kullanılamıyor. Projenin kopyalanması çok uzun sürdü.",
+      "error": "Bu tur için geri döndürme kullanılamıyor. Proje kopyalanamadı."
+    },
+    "done": {
+      "reverted_one": "{{count}} dosya geri döndürüldü.",
+      "reverted_other": "{{count}} dosya geri döndürüldü.",
+      "reapplied_one": "{{count}} dosyadaki değişiklikler yeniden uygulandı.",
+      "reapplied_other": "{{count}} dosyadaki değişiklikler yeniden uygulandı.",
+      "revertedChanges_one": "{{count}} değişiklik geri döndürüldü.",
+      "revertedChanges_other": "{{count}} değişiklik geri döndürüldü.",
+      "reappliedChanges_one": "{{count}} değişiklik yeniden uygulandı.",
+      "reappliedChanges_other": "{{count}} değişiklik yeniden uygulandı."
+    },
+    "skippedEdited": "Bazı dosyalar bu turdan sonra düzenlendiği için Oleafly onlara dokunmadı.",
+    "skippedFailed": "Bazı dosyalar yazılamadı.",
+    "revertFailed": "Değişiklikler geri döndürülemedi. Çalışmanızı kaydedip yeniden deneyin.",
+    "reapplyFailed": "Değişiklikler yeniden uygulanamadı. Çalışmanızı kaydedip yeniden deneyin.",
+    "previewFailed": "Bu değişiklik yüklenemedi.",
+    "reviewOnPdf": "PDF'de incele"
+  },
+  "diff": {
+    "turnPicker": "Gösterilen tur: {{label}}",
+    "latestTurn": "Son tur",
+    "turnNumber": "{{number}}. tur",
+    "turnsHeading": "Turlar",
+    "collapseAll": "Tüm dosyaları daralt",
+    "expandAll": "Tüm dosyaları genişlet",
+    "wrapOn": "Uzun satırları kaydır",
+    "wrapOff": "Uzun satırları kaydırmayı kapat",
+    "hideWhitespace": "Boşluk değişikliklerini gizle",
+    "showWhitespace": "Boşluk değişikliklerini göster",
+    "showTree": "Dosya ağacını göster",
+    "hideTree": "Dosya ağacını gizle",
+    "maximize": "Büyüt",
+    "restore": "Boyutu geri yükle",
+    "expandFile": "{{path}} dosyasını genişlet",
+    "collapseFile": "{{path}} dosyasını daralt",
+    "openFile": "{{path}} dosyasını aç",
+    "treeTitle": "Dosyalar",
+    "treeLabel": "{{turn}} sırasında değişen dosyalar",
+    "resizeTree": "Dosya listesini yeniden boyutlandır",
+    "noTurns": "Bu sohbette henüz dosya değişikliği yok.",
+    "expired": "Bu turun kayıtlı kopyası artık yok, bu yüzden farkı gösterilemiyor.",
+    "whitespaceOnly": "Bu dosyada yalnızca boşluklar değişti."
+  },
+  "pdfClick": {
+    "starting": "Kaynakta o nokta aranıyor. Typst eşitlemesi başlatılıyor…",
+    "notFound": "O nokta kaynakta henüz bulunamadı. Biraz sonra yeniden tıklayın."
   }
 }

@@ -53,10 +53,12 @@ const MARK_COLORS = {
 } as const;
 const CHANGE_COLORS = {
   fill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 42%, transparent)",
-  activeFill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 72%, transparent)",
   line: "var(--diff-insert-strong, #7fdfa2)",
-  activeLine: "var(--comment-active-underline, #4f46e5)",
+  activeLine: "var(--diff-insert-text, #047857)",
   removal: "var(--diff-delete-strong, #f79ba6)",
+  activeRemoval: "var(--diff-delete-text, #b91c1c)",
+  badge: "var(--primary, #171717)",
+  badgeInk: "var(--primary-foreground, #fafafa)",
 } as const;
 
 function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaration> {
@@ -67,11 +69,10 @@ function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaratio
       width: mark.active ? "3px" : "2px",
       marginLeft: "-1px",
       borderRadius: "1px",
-      background: mark.active ? CHANGE_COLORS.activeLine : CHANGE_COLORS.removal,
+      background: mark.active ? CHANGE_COLORS.activeRemoval : CHANGE_COLORS.removal,
     };
   }
-  const change = mark.tone === "change";
-  const colors = change ? CHANGE_COLORS : MARK_COLORS;
+  const colors = mark.tone === "change" ? { ...CHANGE_COLORS, activeFill: CHANGE_COLORS.fill } : MARK_COLORS;
   return {
     ...place,
     width: percent(box.width),
@@ -80,9 +81,25 @@ function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaratio
     borderBottom: mark.active ? `2px solid ${colors.activeLine}` : `1px solid ${colors.line}`,
   };
 }
+
+function badgeColors(mark: PdfMark): { resting: string; focused: string; ink: string } {
+  if (mark.tone === "change" || mark.tone === "removal") {
+    return { resting: CHANGE_COLORS.badge, focused: CHANGE_COLORS.activeLine, ink: CHANGE_COLORS.badgeInk };
+  }
+  const resting = mark.active ? MARK_COLORS.activeBadge : MARK_COLORS.badge;
+  return { resting, focused: mark.active ? MARK_COLORS.badge : MARK_COLORS.activeBadge, ink: "white" };
+}
+
 export const MARK_BADGE_CLASS = "pdf-mark-badge";
 const PAGE_WRAP_SELECTOR = "[data-page]";
 const MIN_MARK_HEIGHT = 4;
+const BADGE_EDGE = 0.012;
+const BADGE_STEP_REM = 1.125;
+const BADGE_ROW = 0.018;
+
+export function badgeSlot(placed: readonly number[], middle: number): number {
+  return placed.filter((other) => Math.abs(other - middle) < BADGE_ROW).length;
+}
 const MAX_SELECTION_RECTS = 400;
 const MAX_SELECTION_CHARS = 4_000;
 export const QUOTE_CONTEXT_LENGTH = 32;
@@ -128,6 +145,7 @@ export function paintPdfMarks(
     pointerEvents: "none",
     zIndex: "3",
   } as Partial<CSSStyleDeclaration>);
+  const badgeRows: number[] = [];
   for (const mark of onPage) {
     let badgePlaced = false;
     for (const rect of mark.rects) {
@@ -149,18 +167,22 @@ export function paintPdfMarks(
       badge.dataset.markId = mark.id;
       badge.textContent = mark.label;
       badge.setAttribute("aria-label", options.badgeLabel(mark));
+      const colors = badgeColors(mark);
+      const middle = box.top + box.height / 2;
+      const slot = badgeSlot(badgeRows, middle);
+      badgeRows.push(middle);
       Object.assign(badge.style, {
         position: "absolute",
-        left: percent(box.left),
-        top: percent(box.top),
-        transform: "translate(-60%, -70%)",
+        left: `calc(${percent(BADGE_EDGE)} + ${slot * BADGE_STEP_REM}rem)`,
+        top: percent(middle),
+        transform: "translateY(-50%)",
         minWidth: "1rem",
         height: "1rem",
         padding: "0 0.25rem",
         borderRadius: "0.5rem",
         border: "1px solid rgba(255, 255, 255, 0.9)",
-        background: mark.active ? MARK_COLORS.activeBadge : MARK_COLORS.badge,
-        color: "white",
+        background: colors.resting,
+        color: colors.ink,
         font: "500 0.625rem/0.875rem system-ui, sans-serif",
         textAlign: "center",
         cursor: "pointer",
@@ -174,12 +196,11 @@ export function paintPdfMarks(
       badge.addEventListener("pointerdown", (event) => event.stopPropagation());
       badge.addEventListener("mousedown", (event) => event.stopPropagation());
       badge.addEventListener("click", activate);
-      const resting = mark.active ? MARK_COLORS.activeBadge : MARK_COLORS.badge;
       badge.addEventListener("focus", () => {
-        badge.style.background = mark.active ? MARK_COLORS.badge : MARK_COLORS.activeBadge;
+        badge.style.background = colors.focused;
       });
       badge.addEventListener("blur", () => {
-        badge.style.background = resting;
+        badge.style.background = colors.resting;
       });
       layer.appendChild(badge);
     }

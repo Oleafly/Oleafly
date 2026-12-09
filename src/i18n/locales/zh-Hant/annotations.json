@@ -45,12 +45,14 @@
   "status": {
     "addressed": "已處理",
     "resolved": "已解決",
-    "needsPlacing": "待放置"
+    "needsPlacing": "待放置",
+    "draft": "草稿",
+    "sent": "已傳送"
   },
   "panel": {
     "title": "註解",
     "close": "關閉註解",
-    "empty": "在 PDF 上選取文字，然後選擇「意見」「刪除」「取代」或「插入」。也可以開啟「註解區域」，在數學式或圖片周圍拖出一個框。",
+    "empty": "在 PDF 上選取文字，然後選擇「意見」「刪除」「取代」或「插入」。也可以開啟「註解區域」，在數學式或圖片周圍拖出一個框。「用 AI 審閱」會讀取你的原始檔，並為找到的每個問題新增一則註解。",
     "failed": "無法儲存註解。{{error}}",
     "readOnly": "由較新版本的 Oleafly 儲存，更新後才能編輯。",
     "setAside": "無法讀取註解檔案，已新建一個。",
@@ -74,13 +76,22 @@
     "clearConfirm": "要刪除這個專案中的所有註解嗎？此動作無法復原。",
     "send": "傳送給助理（{{n}}）",
     "aiReview": "用 AI 審閱",
+    "aiReviewHint": "助理會讀取你的原始檔，並為找到的每個問題新增一則註解。",
+    "aiReviewing": "正在用 {{model}} 審閱…",
+    "aiReviewingPlain": "正在審閱你的原始檔…",
     "aiNone": "AI 審閱沒有發現需要指出的問題。",
     "aiAdded_other": "已新增 {{count}} 則意見。",
     "aiDropped_other": "{{count}} 則意見與原始檔對不上，已略過。",
-    "aiFailed": "AI 審閱無法執行。",
+    "aiTimedOut": "模型回應太久，因此審閱已停止。請再試一次，或在設定的 AI 助理中選擇速度更快的模型。",
+    "aiStopped": "AI 審閱沒有完成。{{reason}}",
+    "aiRetry": "請再試一次，或在設定的 AI 助理中選擇其他模型。",
     "export": "匯出含註解的 PDF",
     "exported": "已匯出含註解的 PDF。",
-    "exportFailed": "無法匯出 PDF。"
+    "exportFailed": "無法匯出 PDF。",
+    "loading": "正在載入註解",
+    "resolveButton": "解決",
+    "reopenButton": "重新開啟",
+    "exportButton": "匯出"
   },
   "export": {
     "delete": "刪除「{{quote}}」。{{comment}}",
@@ -90,15 +101,14 @@
   "review": {
     "title": "變更",
     "titleCount": "變更（{{n}}）",
-    "toolbar": "變更（{{n}}）",
-    "hidePanel": "隱藏變更",
     "end": "結束審閱",
     "phase": {
       "loading": "正在載入變更…",
       "compiling": "正在編譯目前的版本…",
       "building": "正在編譯變更前的版本…",
       "buildingAfter": "正在編譯包含任務變更的版本…",
-      "mapping": "正在 PDF 中尋找變更…"
+      "mapping": "正在 PDF 中尋找變更…",
+      "updating": "正在更新 PDF…"
     },
     "failure": {
       "error": "無法開啟審閱。",
@@ -113,7 +123,6 @@
     "sourceOnly": "這種文件類型無法與 PDF 對應，因此變更依檔案列出。",
     "empty": "沒有需要審閱的內容。",
     "groups": {
-      "page": "在 PDF 中",
       "source": "不在 PDF 中",
       "elsewhere": "其他位置也有變更"
     },
@@ -126,31 +135,35 @@
       "deleted": "已刪除的檔案"
     },
     "state": {
-      "undone": "已復原",
-      "edited": "這一輪之後被編輯過"
+      "edited": "這一輪之後被編輯過",
+      "partlyReverted": "已部分還原"
     },
     "decision": {
-      "keep": "保留",
-      "kept": "已保留",
-      "undo": "復原",
-      "undone": "已復原",
-      "comment": "留言"
+      "accept": "接受",
+      "accepted": "已接受",
+      "revert": "還原",
+      "reverted": "已還原",
+      "comment": "留言",
+      "original": "原文",
+      "reapply": "重新套用"
     },
     "action": {
-      "keep": "保留變更 {{number}}",
-      "undo": "復原變更 {{number}}",
-      "comment": "對變更 {{number}} 留言"
+      "accept": "接受變更 {{number}}",
+      "revert": "還原變更 {{number}}",
+      "comment": "對變更 {{number}} 留言",
+      "original": "顯示變更 {{number}} 的原文",
+      "reapply": "重新套用變更 {{number}}"
     },
     "keys": {
-      "keep": "保留 (A)",
-      "undo": "復原 (R)",
+      "accept": "接受 (A)",
+      "revert": "還原 (R)",
       "comment": "留言 (C)",
-      "hint": "J 和 K 在變更之間切換。A 保留，R 復原，C 留言，N 跳到下一處尚未決定的變更，U 收回你上一個決定。"
+      "hint": "J 和 K 在變更之間切換，N 跳到下一處尚未決定的變更。A 接受，R 還原，C 留言，O 顯示原文，U 收回你上一個決定。",
+      "original": "原文 (O)",
+      "reapply": "重新套用 (A)"
     },
     "note": "註解 {{number}}",
-    "decided": "已決定 {{decided}}/{{total}}",
-    "apply": "套用",
-    "applied": "已套用你保留的變更。",
+    "applied": "已套用你沒有還原的所有變更。",
     "applyFailed": "無法套用這些變更。",
     "feedback": "傳送意見",
     "feedbackChip": "PDF 審閱",
@@ -162,15 +175,137 @@
     "next": "下一處變更 (J)",
     "position": "{{current}}/{{total}}",
     "barLabel": "變更 {{number}}",
-    "showBefore": "顯示變更前",
-    "hideBefore": "隱藏變更前",
-    "beforeTitle": "變更前",
-    "beforeLabel": "變更 {{number}} 的變更前",
-    "beforeUnavailable": "這段文字的較早版本無法使用。",
+    "originalTitle": "原文",
+    "originalLabel": "變更 {{number}} 的原文",
+    "originalUnavailable": "無法取得這段內容的原文。",
+    "revisedTitle": "修訂後",
+    "revisedUnavailable": "修訂後的段落不在 PDF 中。",
+    "enlarge": "放大原文與修訂後的文字",
+    "compareTitle": "變更 {{number}}：原文與修訂後",
+    "compareDescription": "原文中標出被移除的字詞，修訂後的文字中標出新增的字詞。",
     "commentLabel": "對變更 {{number}} 的留言",
     "commentPlaceholder": "這裡應該怎麼改？",
     "editedSince": "這處變更在這一輪之後被編輯過，因此 Oleafly 沒有更動它。",
     "writeFailed": "無法變更檔案。請儲存你的工作，然後再試一次。",
-    "saveFailed": "無法儲存這個決定。"
+    "saveFailed": "無法儲存這個決定。",
+    "revertEdited": "這一輪之後已被編輯過，因此無法在這裡還原。",
+    "apply_other": "套用 {{count}} 項變更",
+    "applyFiles_other": "套用 {{count}} 個檔案",
+    "applyWith": "套用 {{changes}}和{{files}}",
+    "applyParts": {
+      "changes_other": "{{count}} 項變更",
+      "files_other": "其他 {{count}} 個檔案"
+    },
+    "applyHint": "套用時會略過已還原的變更。",
+    "allReverted": "這一輪的所有變更都已還原，因此頁面顯示的是這一輪之前的文字。",
+    "allRevertedTask": "所有變更都已還原，因此沒有可套用的內容。",
+    "updateFailed": "無法更新 PDF，因此仍顯示先前的文字。",
+    "previousButton": "上一個",
+    "nextButton": "下一個",
+    "more": "更多審閱動作",
+    "resizePanel": "調整變更面板大小",
+    "announce": {
+      "accepted": "已接受變更 {{number}}",
+      "reverted": "已還原變更 {{number}}",
+      "acceptedAll_other": "已接受 {{count}} 項變更",
+      "revertedAll_other": "已還原 {{count}} 項變更"
+    },
+    "preparing": "正在準備審閱",
+    "thisTurn": "這一輪",
+    "round": "第 {{number}} 輪",
+    "counts": {
+      "open_other": "{{count}} 項待決定",
+      "accepted_other": "{{count}} 項已接受",
+      "reverted_other": "{{count}} 項已還原"
+    },
+    "acceptAll": "全部接受",
+    "revertAll": "全部還原",
+    "feedbackTitle": "意見回饋",
+    "feedbackParts": {
+      "reverted_other": "{{count}} 項已還原的變更",
+      "comments_other": "{{count}} 則意見",
+      "notes_other": "{{count}} 則未解決的註解",
+      "decisions": "你目前的決定"
+    },
+    "keysLabel": "審閱快速鍵",
+    "view": {
+      "label": "審閱檢視",
+      "preview": "預覽",
+      "diff": "差異",
+      "both": "兩者",
+      "narrow": "加寬面板即可並排檢視 PDF 與它的變更"
+    }
+  },
+  "turn": {
+    "label": "這一輪變更的檔案",
+    "changed_other": "{{count}} 個已變更的檔案",
+    "buildFiles": "已更新建置檔案",
+    "revertAll": "全部還原",
+    "reapplyAll": "全部重新套用",
+    "revert": "還原",
+    "reapply": "重新套用",
+    "revertFile": "還原 {{path}}",
+    "reapplyFile": "重新套用 {{path}}",
+    "revertChange": "還原 {{path}} 中的第 {{number}} 處變更（第 {{line}} 行）",
+    "reapplyChange": "重新套用 {{path}} 中的第 {{number}} 處變更（第 {{line}} 行）",
+    "reverted": "已還原",
+    "partlyReverted": "已部分還原",
+    "accepted": "已接受",
+    "changeEdited": "已編輯",
+    "changeEditedLabel": "{{path}} 中的第 {{number}} 處變更（第 {{line}} 行）在這一輪之後被編輯過",
+    "alsoEdited": "你在這一輪進行期間也編輯了這個檔案",
+    "committed": "已在 {{commit}} 中提交",
+    "moreFiles_other": "另有 {{count}} 個檔案未列出。",
+    "skipped_other": "有 {{count}} 個檔案在這一輪之前無法複製，因此「還原」無法將它們改回原樣。",
+    "overlapped": "另一個代理程式同時變更了檔案。請逐一還原檔案。",
+    "expired": "這一輪已無法再還原。",
+    "waitForRun": "代理程式完成後即可還原。",
+    "unavailable": {
+      "tooLarge": "這一輪無法還原。專案太大，無法複製。",
+      "tooManyFiles": "這一輪無法還原。專案的檔案太多。",
+      "timeout": "這一輪無法還原。複製專案花費的時間太長。",
+      "error": "這一輪無法還原。無法複製專案。"
+    },
+    "done": {
+      "reverted_other": "已還原 {{count}} 個檔案。",
+      "reapplied_other": "已重新套用 {{count}} 個檔案。",
+      "revertedChanges_other": "已還原 {{count}} 項變更。",
+      "reappliedChanges_other": "已重新套用 {{count}} 項變更。"
+    },
+    "skippedEdited": "部分檔案在這一輪之後被編輯過，因此 Oleafly 沒有更動它們。",
+    "skippedFailed": "部分檔案無法寫入。",
+    "revertFailed": "無法還原這些變更。請儲存你的工作，然後再試一次。",
+    "reapplyFailed": "無法重新套用這些變更。請儲存你的工作，然後再試一次。",
+    "previewFailed": "無法載入這項變更。",
+    "reviewOnPdf": "在 PDF 中審閱"
+  },
+  "diff": {
+    "turnPicker": "顯示的輪次：{{label}}",
+    "latestTurn": "最新一輪",
+    "turnNumber": "第 {{number}} 輪",
+    "turnsHeading": "輪次",
+    "collapseAll": "收合所有檔案",
+    "expandAll": "展開所有檔案",
+    "wrapOn": "長行自動換行",
+    "wrapOff": "取消長行自動換行",
+    "hideWhitespace": "隱藏空白字元變更",
+    "showWhitespace": "顯示空白字元變更",
+    "showTree": "顯示檔案樹",
+    "hideTree": "隱藏檔案樹",
+    "maximize": "最大化",
+    "restore": "恢復原本大小",
+    "expandFile": "展開 {{path}}",
+    "collapseFile": "收合 {{path}}",
+    "openFile": "開啟 {{path}}",
+    "treeTitle": "檔案",
+    "treeLabel": "{{turn}}中變更的檔案",
+    "resizeTree": "調整檔案清單大小",
+    "noTurns": "這個聊天中還沒有檔案變更。",
+    "expired": "這一輪保存的副本已不存在，因此無法顯示差異。",
+    "whitespaceOnly": "這個檔案只有空白字元變更。"
+  },
+  "pdfClick": {
+    "starting": "正在原始檔中尋找該位置。Typst 同步正在啟動…",
+    "notFound": "暫時還無法在原始檔中找到該位置。請稍後再點一次。"
   }
 }

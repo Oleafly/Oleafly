@@ -193,6 +193,27 @@ describe("ElicitationCard", () => {
   });
 });
 
+describe("ElicitationCard inside a notice", () => {
+  it("leaves the agent's name to the notice and keeps the question, fields and answers", async () => {
+    const onRespond = vi.fn(async () => true);
+    render(
+      <ElicitationCard
+        request={request({ message: "Which section first?", fields: [field("section", text(), { title: "Section", required: true })] })}
+        agentName="Codex"
+        onRespond={onRespond}
+        bare
+      />,
+    );
+    const body = screen.getByRole("group", { name: "Agent request" });
+    expect(body).not.toHaveClass("border");
+    expect(body).not.toHaveTextContent("Codex asks:");
+    expect(body).toHaveTextContent("Which section first?");
+    fireEvent.change(screen.getByLabelText(/Section/), { target: { value: "Methods" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(onRespond).toHaveBeenCalledWith("accept", { section: "Methods" }));
+  });
+});
+
 describe("field checks", () => {
   it("accepts an empty optional field and refuses an empty required one", () => {
     expect(fieldProblem(field("a", text()), undefined)).toBe(false);

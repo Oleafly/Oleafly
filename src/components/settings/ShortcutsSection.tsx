@@ -29,14 +29,17 @@ import {
   useNativeShortcutsPaused,
   usesNativeDockMenu,
 } from "@/lib/native-dock-shortcuts";
+import { type TerminalChordAction, terminalChordAction, terminalPlatform } from "@/lib/terminal-keys";
 import {
   bindingFromEvent,
   bindingKey,
+  bindingModifiers,
   reservedShortcutAction,
   sameShortcutBinding,
   SHORTCUT_DEFINITIONS,
   shortcutDefinitionsInEffect,
   shortcutLabel,
+  shortcutScopesOverlap,
   shortcutsDifferFromDefaults,
   type ShortcutBinding,
   type ShortcutDefinition,
@@ -70,6 +73,10 @@ function chordBindings(key: string): ShortcutBinding[] {
   }));
 }
 
+function terminalKeyTaken(next: ShortcutBinding): TerminalChordAction | null {
+  return terminalChordAction({ key: next.key, ...bindingModifiers(next) }, terminalPlatform());
+}
+
 const BUILT_IN_TABS: readonly BuiltInKeyCategory[] = ["editor", "codeIntelligence", "pdf", "notes"];
 
 function builtInLabel(id: BuiltInKeyId): string {
@@ -98,7 +105,7 @@ function EditorKeyRows() {
 
   const conflictLabel = (candidate: string, current: EditorKeyId): string => {
     const app = SHORTCUT_DEFINITIONS.find(
-      ({ id, scope }) => scope !== "notes" && sameEditorKey(bindingKey(appBindings[id]), candidate),
+      ({ id, scope }) => scope === undefined && sameEditorKey(bindingKey(appBindings[id]), candidate),
     );
     if (app) return t(($) => $.settings.shortcuts.actions[app.id].label);
     const editor = EDITOR_KEY_DEFINITIONS.find(
@@ -246,7 +253,7 @@ function ApplicationShortcutRow({
   id,
   inEffect,
 }: Readonly<{ id: ShortcutId; inEffect: readonly ShortcutDefinition[] }>) {
-  const { t } = useTranslation(["common", "settings"]);
+  const { t } = useTranslation(["common", "settings", "workspace"]);
   const bindings = useShortcutStore((state) => state.bindings);
   const setBinding = useShortcutStore((state) => state.setBinding);
   const resetBinding = useShortcutStore((state) => state.resetBinding);
@@ -264,15 +271,23 @@ function ApplicationShortcutRow({
   useDismiss(recording, [captureRef], stopRecording);
 
   const conflictLabel = (next: ShortcutBinding): string => {
+    const scope = SHORTCUT_DEFINITIONS.find((definition) => definition.id === id)?.scope;
     const app = inEffect.find(
-      (definition) => definition.id !== id && sameShortcutBinding(bindings[definition.id], next),
+      (definition) =>
+        definition.id !== id &&
+        shortcutScopesOverlap(definition.scope, scope) &&
+        sameShortcutBinding(bindings[definition.id], next),
     );
     if (app) return t(($) => $.settings.shortcuts.actions[app.id].label);
-    const notesOnly = SHORTCUT_DEFINITIONS.find((definition) => definition.id === id)?.scope === "notes";
+    if (scope === "dock") {
+      const terminal = terminalKeyTaken(next);
+      if (terminal === "find") return t(($) => $.workspace.terminal.find.label);
+      return terminal ? t(($) => $.settings.shortcuts.terminalKeys[terminal]) : "";
+    }
     const builtIn = BUILT_IN_KEY_IDS.find((builtInId) => {
       const { category }: { category: BuiltInKeyCategory } = BUILT_IN_KEYS[builtInId];
       return (
-        (notesOnly ? category === "notes" : category !== "notes") &&
+        (scope === "notes" ? category === "notes" : category !== "notes") &&
         builtInKeys(builtInId).some((key) => chordBindings(key).some((binding) => sameShortcutBinding(binding, next)))
       );
     });
@@ -356,7 +371,7 @@ function ApplicationShortcutRow({
             {recording ? (
               <RecordingChip label={t(($) => $.settings.shortcuts.application.recording)} />
             ) : (
-              <KbdShortcut keys={bindingKey(bindings[id])} size="lg" />
+              <BindingChip binding={bindings[id]} />
             )}
           </button>
           <Button
@@ -394,6 +409,11 @@ function RecordingChip({ label }: Readonly<{ label: string }>) {
   return (
     <Kbd className="h-8 min-w-32 rounded-md border border-primary bg-primary/10 px-3 text-sm text-primary">{label}</Kbd>
   );
+}
+
+function BindingChip({ binding }: Readonly<{ binding: ShortcutBinding }>) {
+  if (binding.key) return <KbdShortcut keys={bindingKey(binding)} size="lg" />;
+  return <span className="px-1 text-xs text-muted-foreground">{shortcutLabel(binding)}</span>;
 }
 
 function builtInIdsFor(category: BuiltInKeyCategory): BuiltInKeyId[] {

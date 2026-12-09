@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
+import { cornerGroup, nodeShown } from "./corners";
+import { bodyDrop, DROP_BAR_PX, stripDrop, type BodyProbe, type StripProbe } from "./dock";
 import { trackPointerDrag } from "./drag";
 import {
   BAR_PX,
@@ -23,13 +25,10 @@ import {
   relativeRect,
   sameRects,
   shiftPair,
-  slotAlong,
-  zoneAt,
-  zoneRect,
   type Rect,
 } from "./geometry";
 import { Maximize, Minimize, Plus, X } from "lucide-react";
-import { keptViews, promoteShown } from "./retention";
+import { hiddenViewClass, keptViews, promoteShown } from "./retention";
 import {
   activate,
   closeGroup,
@@ -54,6 +53,7 @@ import {
   type ViewState,
   type WorkspaceLayout,
 } from "./layout";
+import { elementRegistry } from "./registry";
 import { Splitter } from "./Splitter";
 import { StackBody } from "./Stack";
 import { IconTab, Tab } from "./Tabs";
@@ -107,37 +107,6 @@ interface Placement {
   labelledBy: string;
 }
 
-const BAR_WIDTH_PX = 2;
-
-type ElementRef = (element: HTMLElement | null) => void;
-
-interface ElementRegistry {
-  elements: Map<string, HTMLElement>;
-  ref: (key: string) => ElementRef;
-}
-
-function elementRegistry(watch?: (previous: HTMLElement | undefined, next: HTMLElement | null) => void): ElementRegistry {
-  const elements = new Map<string, HTMLElement>();
-  const refs = new Map<string, ElementRef>();
-  return {
-    elements,
-    ref(key) {
-      let callback = refs.get(key);
-      if (!callback) {
-        callback = (element) => {
-          const previous = elements.get(key);
-          if (previous === (element ?? undefined)) return;
-          watch?.(previous, element);
-          if (element) elements.set(key, element);
-          else elements.delete(key);
-        };
-        refs.set(key, callback);
-      }
-      return callback;
-    },
-  };
-}
-
 function cyclesPanels(event: KeyboardEvent): boolean {
   if (event.key === "F6") return true;
   return event.key === "Tab" && event.ctrlKey && !event.metaKey && !event.altKey;
@@ -145,17 +114,6 @@ function cyclesPanels(event: KeyboardEvent): boolean {
 
 const groupKey = (id: string) => `g:${id}`;
 const sectionKey = (id: string) => `s:${id}`;
-
-function nodeShown(node: LayoutNode): boolean {
-  return node.kind === "group" ? node.hidden !== true : node.children.some(nodeShown);
-}
-
-function cornerGroup(node: LayoutNode, side: "left" | "right"): string | null {
-  if (node.kind === "group") return node.hidden === true ? null : node.id;
-  const shown = node.children.filter(nodeShown);
-  const pick = node.direction === "row" && side === "right" ? shown.at(-1) : shown[0];
-  return pick ? cornerGroup(pick, side) : null;
-}
 
 function topRow(node: LayoutNode): string[] {
   if (node.kind === "group") return node.hidden === true ? [] : [node.id];
@@ -210,11 +168,6 @@ function layoutStructure(layout: WorkspaceLayout): string {
   return JSON.stringify([layout.maximized, walk(layout.root)]);
 }
 
-function hiddenViewClass(): string {
-  const supported = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("content-visibility", "hidden");
-  return supported ? "flex invisible [content-visibility:hidden]" : "hidden";
-}
-
 interface SectionProbe {
   box: Rect;
   headers: Rect[];
@@ -227,17 +180,11 @@ interface StackProbe {
   sections: SectionProbe[] | null;
 }
 
-interface StripProbe {
-  groupId: string;
-  box: Rect;
-  tabs: Rect[];
-}
-
 interface DropProbes {
   origin: DOMRect;
   stacks: StackProbe[];
   strips: StripProbe[];
-  groups: { groupId: string; box: Rect }[];
+  groups: BodyProbe[];
 }
 
 function stackDrop(probe: StackProbe, px: number, py: number): Found | null {
@@ -249,7 +196,7 @@ function stackDrop(probe: StackProbe, px: number, py: number): Found | null {
     const edge = before ? box.top : box.top + box.height;
     return {
       target: { stackId, index: before ? 0 : count },
-      indicator: { left: box.left, top: clamp(edge - BAR_WIDTH_PX / 2, box.top, box.top + box.height - BAR_WIDTH_PX), width: box.width, height: BAR_WIDTH_PX },
+      indicator: { left: box.left, top: clamp(edge - DROP_BAR_PX / 2, box.top, box.top + box.height - DROP_BAR_PX), width: box.width, height: DROP_BAR_PX },
       bar: true,
     };
   }
@@ -274,15 +221,9 @@ function stackDrop(probe: StackProbe, px: number, py: number): Found | null {
   if (gap === null) return null;
   return {
     target: { stackId, index: gap },
-    indicator: { left: box.left, top: clamp(edges[gap] - BAR_WIDTH_PX / 2, box.top, box.top + box.height - BAR_WIDTH_PX), width: box.width, height: BAR_WIDTH_PX },
+    indicator: { left: box.left, top: clamp(edges[gap] - DROP_BAR_PX / 2, box.top, box.top + box.height - DROP_BAR_PX), width: box.width, height: DROP_BAR_PX },
     bar: true,
   };
-}
-
-function tabInsertEdge(tabs: readonly Rect[], index: number, box: Rect): number {
-  if (index < tabs.length) return tabs[index].left;
-  const lastTab = tabs.at(-1);
-  return lastTab ? lastTab.left + lastTab.width : box.left;
 }
 
 function findDrop(probes: DropProbes, x: number, y: number): Found | null {
@@ -292,20 +233,13 @@ function findDrop(probes: DropProbes, x: number, y: number): Found | null {
     const found = stackDrop(probe, px, py);
     if (found) return found;
   }
-  for (const { groupId, box, tabs } of probes.strips) {
-    if (!contains(box, px, py)) continue;
-    const index = slotAlong(tabs, px, "x");
-    const at = tabInsertEdge(tabs, index, box);
-    return {
-      target: { groupId, zone: "center", index },
-      indicator: { left: clamp(at - BAR_WIDTH_PX / 2, box.left, box.left + box.width - BAR_WIDTH_PX), top: box.top, width: BAR_WIDTH_PX, height: box.height },
-      bar: true,
-    };
+  for (const probe of probes.strips) {
+    const found = stripDrop(probe, px, py);
+    if (found) return { ...found, bar: true };
   }
-  for (const { groupId, box } of probes.groups) {
-    if (!contains(box, px, py)) continue;
-    const zone = zoneAt(box, px, py);
-    return { target: { groupId, zone }, indicator: zoneRect(box, zone), bar: false };
+  for (const probe of probes.groups) {
+    const found = bodyDrop(probe, px, py);
+    if (found) return { ...found, bar: false };
   }
   return null;
 }

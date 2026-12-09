@@ -218,33 +218,55 @@ describe("PDF review controls", () => {
     await loadNamespace("annotations");
   });
 
-  it("puts the changes list before the annotation tools and toggles each one", async () => {
+  const annotations = () => ({
+    count: 2,
+    panelOpen: false,
+    togglePanel: vi.fn(),
+    regionMode: true,
+    toggleRegionMode: vi.fn(),
+    marksShown: false,
+    toggleMarks: vi.fn(),
+  });
+
+  it("toggles each annotation tool", async () => {
     width.value = 10_000;
-    const annotations = {
-      count: 2,
-      panelOpen: false,
-      togglePanel: vi.fn(),
-      regionMode: true,
-      toggleRegionMode: vi.fn(),
-      marksShown: false,
-      toggleMarks: vi.fn(),
-    };
-    const review = { count: 3, panelOpen: true, togglePanel: vi.fn() };
-    render(<PdfToolbarControls {...props({ annotations, review })} />);
+    const notes = annotations();
+    render(<PdfToolbarControls {...props({ annotations: notes })} />);
     const user = userEvent.setup();
-    const changes = screen.getByRole("button", { name: "Changes (3)" });
-    const list = screen.getByRole("button", { name: "Annotations (2)" });
-    expect(changes.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(changes).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Annotate a region" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Hide annotations" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(changes);
-    await user.click(list);
+    await user.click(screen.getByRole("button", { name: "Annotations (2)" }));
     await user.click(screen.getByRole("button", { name: "Annotate a region" }));
     await user.click(screen.getByRole("button", { name: "Hide annotations" }));
-    expect(review.togglePanel).toHaveBeenCalledOnce();
-    expect(annotations.togglePanel).toHaveBeenCalledOnce();
-    expect(annotations.toggleRegionMode).toHaveBeenCalledOnce();
-    expect(annotations.toggleMarks).toHaveBeenCalledOnce();
+    expect(notes.togglePanel).toHaveBeenCalledOnce();
+    expect(notes.toggleRegionMode).toHaveBeenCalledOnce();
+    expect(notes.toggleMarks).toHaveBeenCalledOnce();
+  });
+
+  it("keeps only the file actions and the window tools while the changes cover the page", () => {
+    width.value = 10_000;
+    render(<PdfToolbarControls {...props({ annotations: annotations(), onCopyPath: () => {}, pageHidden: true })} />);
+    for (const name of ["Download", copy.actions.savePdf, copy.actions.copyPath, copy.actions.openWindow, copy.actions.settings]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    for (const name of [
+      copy.outline.open,
+      copy.search.open,
+      "Annotate a region",
+      "Annotations (2)",
+      "Hide annotations",
+      copy.actions.fullscreen,
+      copy.presentation.present,
+      copy.zoom.in,
+      copy.zoom.out,
+      copy.pages.next,
+      copy.pageLayout.double,
+      copy.actions.invert,
+      copy.actions.readerView,
+      copy.actions.rotate,
+    ]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(screen.queryByRole("textbox", { name: copy.pages.number })).toBeNull();
   });
 });

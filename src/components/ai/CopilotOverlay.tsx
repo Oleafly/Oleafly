@@ -2,20 +2,27 @@ import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEven
 import { createPortal } from "react-dom";
 import { PanelBottomClose, GripVertical } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ResearchAssistant } from "@/components/ai/ResearchAssistant";
+import { AgentTabsHost } from "@/components/ai/tabs/AgentTabsHost";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
+import { logError } from "@/lib/log";
 import { useSettingsStore } from "@/store/settings";
 import { clampRect, type Rect } from "@/lib/overlay-rect";
 import { assistantMinimumWidth } from "@/lib/assistant-layout";
 
 const KEY = "oleafly.ai.overlay.rect";
 
-function loadRect(): Rect {
+function savedRect(): Rect | null {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as Rect;
+    return raw ? (JSON.parse(raw) as Rect) : null;
   } catch {
-    /* ignore */
+    return null;
   }
+}
+
+function loadRect(): Rect {
+  const saved = savedRect();
+  if (saved) return saved;
   const w = Math.max(440, Math.round(window.innerWidth * 0.32));
   const h = Math.min(720, window.innerHeight - 80);
   return { x: window.innerWidth - w - 24, y: 64, w, h };
@@ -38,8 +45,8 @@ export function CopilotOverlay() {
   const persist = useCallback((r: Rect) => {
     try {
       localStorage.setItem(KEY, JSON.stringify(r));
-    } catch {
-      /* ignore */
+    } catch (error) {
+      void logError("save the assistant overlay position", error);
     }
   }, []);
 
@@ -106,18 +113,18 @@ export function CopilotOverlay() {
         <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <GripVertical className="size-3.5" /> {t(($) => $.ai.shell.overlayTitle)}
         </span>
-        <button
-          type="button"
-          aria-label={t(($) => $.ai.shell.dockAriaLabel)}
+        <TooltipIconButton
+          label={t(($) => $.ai.shell.dockAriaLabel)}
+          tone="muted"
           data-testid="copilot-overlay-dock"
           onClick={() => setFloating(false)}
-          className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="size-6 [&_svg]:size-3.5"
         >
-          <PanelBottomClose className="size-3.5" />
-        </button>
+          <PanelBottomClose />
+        </TooltipIconButton>
       </div>
       <div className="min-h-0 flex-1">
-        <ResearchAssistant />
+        <AgentTabsHost />
       </div>
       <div
         data-testid="copilot-overlay-resize"

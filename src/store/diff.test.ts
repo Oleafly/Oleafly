@@ -3,13 +3,18 @@ import { activeDiff, diffKey, useDiffStore } from "./diff";
 
 beforeEach(() => {
   localStorage.clear();
-  useDiffStore.setState({ diffs: [], activeKey: null, mode: "split" });
+  useDiffStore.setState({ diffs: [], activeKey: null, mode: "split", maximized: null });
 });
 
 describe("diff tabs", () => {
   it("keys a diff by side and path so one file can show both sides", () => {
     expect(diffKey({ path: "main.tex", side: "working" })).toBe("working:main.tex");
     expect(diffKey({ path: "main.tex", side: "staged" })).toBe("staged:main.tex");
+  });
+
+  it("starts unified for people who never chose a layout", async () => {
+    vi.resetModules();
+    expect((await import("./diff")).useDiffStore.getState().mode).toBe("unified");
   });
 
   it("opens a diff once and focuses it again when reopened", () => {

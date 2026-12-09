@@ -2,12 +2,14 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Crosshair, Eraser, MessageSquarePlus, MessagesSquare, Replace, TextCursorInput } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AnchoredPopover, type PopoverAnchor } from "@/components/ui/popover";
+import { AnchoredPopover, type PopoverAnchor, type PopoverSide } from "@/components/ui/anchored-popover";
 import { CommentComposer } from "@/components/ui/comments/comment-composer";
 import type { PdfAnnotationKind } from "@/lib/tauri";
 import { AnnotationCommentKit } from "./annotation-comment-kit";
 
 export type TextAnnotationKind = Exclude<PdfAnnotationKind, "region">;
+
+const BESIDE_THE_PASSAGE: readonly PopoverSide[] = ["bottom", "top", "right", "left"];
 
 const ACTIONS: readonly { kind: TextAnnotationKind; icon: typeof Eraser }[] = [
   { kind: "comment", icon: MessageSquarePlus },
@@ -23,6 +25,8 @@ export function PdfAnnotationComposer({
   kind,
   placing,
   commenting = false,
+  initial = "",
+  onText,
   onComment,
   onPick,
   onSave,
@@ -35,6 +39,8 @@ export function PdfAnnotationComposer({
   kind: Exclude<PdfAnnotationKind, "delete"> | null;
   placing: boolean;
   commenting?: boolean;
+  initial?: string;
+  onText?: (text: string) => void;
   onComment?: () => void;
   onPick: (kind: TextAnnotationKind) => void;
   onSave: (comment: string) => Promise<void>;
@@ -43,8 +49,9 @@ export function PdfAnnotationComposer({
 }>) {
   const { t } = useTranslation(["annotations"]);
   const typed = useRef(false);
+  const written = useRef(false);
   const keep = (event: Event) => {
-    if (typed.current) event.preventDefault();
+    if (written.current) event.preventDefault();
   };
   return (
     <AnchoredPopover
@@ -58,12 +65,12 @@ export function PdfAnnotationComposer({
       onInteractOutside={keep}
       anchor={anchor}
       contextElement={contextElement}
-      side="bottom"
+      sides={BESIDE_THE_PASSAGE}
       align="start"
       sideOffset={6}
       ariaLabel={t(($) => $.annotations.composer.title)}
       bare={kind !== null}
-      className={kind ? "w-72" : "w-auto p-1"}
+      className={kind ? "w-80 rounded-composer" : "w-auto p-1"}
       onOpenAutoFocus={(event) => {
         if (!kind) event.preventDefault();
       }}
@@ -75,9 +82,13 @@ export function PdfAnnotationComposer({
             label={t(($) => $.annotations.composer.label[kind])}
             placeholder={t(($) => $.annotations.composer.placeholder[kind])}
             submitLabel={t(($) => $.annotations.composer.save)}
+            initial={initial}
             autoFocus
+            look="message"
+            onChange={onText}
             onActivity={(active) => {
               typed.current = active;
+              if (active) written.current = true;
             }}
             onSubmit={onSave}
             onCancel={onCancel}

@@ -12,6 +12,11 @@ export interface OpenDiff {
   order: number;
 }
 
+export interface DiffMaximized {
+  key: string;
+  restore: () => void;
+}
+
 export function diffKey(d: Pick<OpenDiff, "path" | "side">): string {
   return `${d.side}:${d.path}`;
 }
@@ -20,33 +25,34 @@ interface DiffState {
   diffs: OpenDiff[];
   activeKey: string | null;
   mode: DiffMode;
+  maximized: DiffMaximized | null;
   openDiff: (path: string, side: DiffSide) => void;
   closeDiff: (key: string) => void;
   closeDiffs: (keys: readonly string[]) => void;
   setActiveDiff: (key: string) => void;
   clearActiveDiff: () => void;
   setMode: (mode: DiffMode) => void;
+  setMaximized: (maximized: DiffMaximized | null) => void;
 }
 
 const MODE_KEY = "oleafly.diffMode";
 
 function loadMode(): DiffMode {
-  return readString(MODE_KEY) === "unified" ? "unified" : "split";
+  return readString(MODE_KEY) === "split" ? "split" : "unified";
+}
+
+function opened(s: DiffState, entry: Omit<OpenDiff, "order">): Partial<DiffState> {
+  const key = diffKey(entry);
+  if (s.diffs.some((d) => diffKey(d) === key)) return { activeKey: key };
+  return { diffs: [...s.diffs, { ...entry, order: nextTabSeq() }], activeKey: key };
 }
 
 export const useDiffStore = create<DiffState>((set) => ({
   diffs: [],
   activeKey: null,
   mode: loadMode(),
-  openDiff: (path, side) =>
-    set((s) => {
-      const key = diffKey({ path, side });
-      const exists = s.diffs.some((d) => diffKey(d) === key);
-      return {
-        diffs: exists ? s.diffs : [...s.diffs, { path, side, order: nextTabSeq() }],
-        activeKey: key,
-      };
-    }),
+  maximized: null,
+  openDiff: (path, side) => set((s) => opened(s, { path, side })),
   closeDiff: (key) =>
     set((s) => ({
       diffs: s.diffs.filter((d) => diffKey(d) !== key),
@@ -66,10 +72,11 @@ export const useDiffStore = create<DiffState>((set) => ({
     writeString(MODE_KEY, mode);
     set({ mode });
   },
+  setMaximized: (maximized) => set({ maximized }),
 }));
 
 followStorage([MODE_KEY], () => useDiffStore.setState({ mode: loadMode() }));
 
-export function activeDiff(s: DiffState): OpenDiff | null {
+export function activeDiff(s: Pick<DiffState, "diffs" | "activeKey">): OpenDiff | null {
   return s.diffs.find((d) => diffKey(d) === s.activeKey) ?? null;
 }

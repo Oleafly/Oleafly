@@ -27,6 +27,7 @@ import { DEFAULT_OLLAMA_HOST } from "@/lib/ollama";
 import { cn } from "@/lib/utils";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { ModelManager, ModelMetadataStatusLine } from "./ModelManager";
+import { OrphanedFavorites } from "./OrphanedFavorites";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { CheckBadge } from "@/components/ui/check-badge";
@@ -664,6 +665,8 @@ export function ProvidersTab({
           );
         })}
       </div>
+
+      <OrphanedFavorites />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ModelMetadataStatusLine />

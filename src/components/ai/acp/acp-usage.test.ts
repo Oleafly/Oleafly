@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { initTestI18n, session } from "./tests/ui-fixtures";
-import { canRefreshPlan, rateLimitLabel, toUsageSnapshot, usageTooltip } from "./acp-usage";
+import { canRefreshPlan, rateLimitLabel, toUsageSnapshot } from "./acp-usage";
 
 beforeAll(async () => {
   await initTestI18n();
@@ -101,11 +101,5 @@ describe("CLI agent usage", () => {
     expect(canRefreshPlan(session("s", { availableCommands: [{ name: "status", description: "", hint: null }] }))).toBe(true);
     expect(canRefreshPlan(session("s", { availableCommands: [{ name: "plan", description: "", hint: null }] }))).toBe(false);
     expect(canRefreshPlan(session("s"))).toBe(false);
-  });
-
-  it("says how much of the context is used in the tooltip", () => {
-    expect(usageTooltip({ context: { used: 50, size: 200 } })).toBe("25% of the context window used");
-    expect(usageTooltip({ context: { used: 50, size: 0 } })).toBe("Usage for this conversation");
-    expect(usageTooltip({})).toBe("Usage for this conversation");
   });
 });

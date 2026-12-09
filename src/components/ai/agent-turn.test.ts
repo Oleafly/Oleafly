@@ -13,7 +13,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke, Channel: mocks.Ch
 const log = vi.hoisted(() => ({ logError: vi.fn(async () => {}) }));
 vi.mock("@/lib/log", () => log);
 
-import type { AgentEvent } from "@/lib/agent-backend";
+import type { AgentEvent, AgentToolCallContext } from "@/lib/agent-backend";
 import {
   appendStepText,
   fileAttachmentText,
@@ -22,6 +22,7 @@ import {
   runAgentHarness,
   toAgentMessages,
   toolSchemasFor,
+  type HarnessToolCall,
 } from "./agent-turn";
 
 beforeEach(() => {
@@ -217,7 +218,6 @@ function harness(
 
   const calls: string[] = [];
   const handlers = {
-    onActivity: vi.fn(),
     onThinking: vi.fn(),
     onText: vi.fn(),
     onReasoningStart: vi.fn(),
@@ -291,7 +291,10 @@ describe("harness", () => {
     );
     await h.run();
 
-    expect(execute).toHaveBeenCalledWith({ path: "main.tex" });
+    expect(execute).toHaveBeenCalledWith(
+      { path: "main.tex" },
+      { toolCallId: "c1", abortSignal: expect.any(AbortSignal) },
+    );
     expect(h.posted).toEqual([
       { callId: "c1", output: { output: '{"ok":true}', images: [] } },
     ]);
@@ -452,7 +455,7 @@ describe("harness", () => {
       t: { execute },
     } as unknown as ToolSet);
     await h.run();
-    expect(execute).toHaveBeenCalledWith({});
+    expect(execute).toHaveBeenCalledWith({}, expect.objectContaining({ toolCallId: "c1" }));
   });
 
   it("passes queued vision images along with the tool output", async () => {
@@ -476,7 +479,6 @@ describe("harness", () => {
       signal: new AbortController().signal,
       takePendingImages: () => ["data:image/png;base64,AA"],
       handlers: {
-        onActivity: vi.fn(),
         onThinking: vi.fn(),
         onText: vi.fn(),
         onReasoningStart: vi.fn(),
@@ -504,8 +506,83 @@ describe("harness", () => {
     await h.run();
     expect(h.handlers.onStep.mock.calls.map((c) => c[0])).toEqual([0, 1]);
     expect(h.handlers.onRetry).toHaveBeenCalledWith(1, 2);
-    expect(h.handlers.onThinking).toHaveBeenCalledWith("Thinking…");
-    expect(h.handlers.onThinking).toHaveBeenCalledWith("Continuing…");
+    expect(h.handlers.onThinking.mock.calls).toEqual([["Thinking"], ["Thinking"]]);
+  });
+
+  it("starts a natively executed call's row when its arguments arrive, before its result", async () => {
+    const order: string[] = [];
+    const h = harness([
+      { kind: "toolCallStart", id: "n1", name: "web_search" },
+      { kind: "toolCallEnd", id: "n1", arguments: '{"query":"lensing"}' },
+      { kind: "textDelta", text: "Searching." },
+      { kind: "toolOutcome", id: "n1", output: '{"results":[]}' },
+    ]);
+    h.handlers.onToolCall.mockImplementation((call: { name: string }) => {
+      order.push(`call:${"id" in call ? String(call.id) : ""}`);
+    });
+    h.handlers.onText.mockImplementation(() => order.push("text"));
+    h.handlers.onToolResult.mockImplementation((result: { id: string }) => order.push(`result:${result.id}`));
+    await h.run();
+    expect(order).toEqual(["call:n1", "text", "result:n1"]);
+    expect(h.handlers.onToolCall).toHaveBeenCalledWith({ id: "n1", name: "web_search", args: { query: "lensing" } });
+  });
+
+  it("adds a webview call once and settles it by the provider's call id", async () => {
+    const execute = vi.fn(async () => ({ ok: true }));
+    const h = harness(
+      [
+        { kind: "toolCallStart", id: "c1", name: "write_file" },
+        { kind: "toolCallEnd", id: "c1", arguments: '{"path":"a.tex"}' },
+        { kind: "toolRequest", id: "tool-1-0-c1", name: "write_file", arguments: '{"path":"a.tex"}' },
+        { kind: "toolOutcome", id: "c1", output: '{"ok":true}' },
+      ],
+      { write_file: { execute } } as unknown as ToolSet,
+    );
+    await h.run();
+    expect(h.handlers.onToolCall).toHaveBeenCalledTimes(1);
+    expect(h.handlers.onToolCall).toHaveBeenCalledWith({ id: "c1", name: "write_file", args: { path: "a.tex" } });
+    expect(h.handlers.onToolResult).toHaveBeenCalledTimes(1);
+    expect(h.handlers.onToolResult).toHaveBeenCalledWith({ id: "c1", name: "write_file", output: { ok: true } });
+    expect(h.posted).toEqual([{ callId: "tool-1-0-c1", output: { output: '{"ok":true}', images: [] } }]);
+  });
+
+  it("waits for the row the arguments started before running a webview call", async () => {
+    let release!: () => void;
+    const beforeTool = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const execute = vi.fn(async () => ({ ok: true }));
+    const h = harness(
+      [
+        { kind: "toolCallStart", id: "c1", name: "write_file" },
+        { kind: "toolCallEnd", id: "c1", arguments: "{}" },
+        { kind: "toolRequest", id: "tool-1-0-c1", name: "write_file", arguments: "{}" },
+      ],
+      { write_file: { execute } } as unknown as ToolSet,
+    );
+    h.handlers.onToolCall.mockImplementationOnce(() => beforeTool);
+    const pending = h.run();
+    await vi.waitFor(() => expect(h.handlers.onToolCall).toHaveBeenCalledOnce());
+    expect(execute).not.toHaveBeenCalled();
+    release();
+    await pending;
+    expect(execute).toHaveBeenCalledOnce();
+    expect(h.handlers.onToolCall).toHaveBeenCalledOnce();
+  });
+
+  it("says Thinking at a tool's start and while reasoning, clears it for text, and never names a tool", async () => {
+    const h = harness([
+      { kind: "reasoningDelta", text: "plan" },
+      { kind: "toolCallStart", id: "n1", name: "secret_tool_name" },
+      { kind: "toolCallEnd", id: "n1", arguments: "{}" },
+      { kind: "toolOutcome", id: "n1", output: "{}" },
+      { kind: "textDelta", text: "Done." },
+      { kind: "done", stopReason: null },
+    ]);
+    await h.run();
+    const labels = h.handlers.onThinking.mock.calls.map((call) => call[0]);
+    expect(labels).toEqual(["Thinking", "Thinking", null]);
+    expect(labels.some((label) => typeof label === "string" && label.includes("secret_tool_name"))).toBe(false);
   });
 
   it("sends effort and web only when they are set", async () => {
@@ -577,7 +654,6 @@ describe("harness", () => {
     );
     const takePendingImages = vi.fn(() => ["data:image/png;base64,AA"]);
     const handlers = {
-      onActivity: vi.fn(),
       onThinking: vi.fn(),
       onText: vi.fn(),
       onReasoningStart: vi.fn(),
@@ -617,6 +693,220 @@ describe("harness", () => {
     expect(handlers.onThinking).not.toHaveBeenCalledWith("Processing result…");
     expect(takePendingImages).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalledWith("agent_tool_result", expect.anything());
+  });
+
+  it("gives a provider id that a later step repeats its own row", async () => {
+    const h = harness([
+      { kind: "toolCallStart", id: "call_read_file_1", name: "read_file" },
+      { kind: "toolCallEnd", id: "call_read_file_1", arguments: '{"path":"a.tex"}' },
+      { kind: "toolOutcome", id: "call_read_file_1", output: '{"content":"a"}' },
+      { kind: "stepStart", step: 1 },
+      { kind: "toolCallStart", id: "call_read_file_1", name: "read_file" },
+      { kind: "toolCallEnd", id: "call_read_file_1", arguments: '{"path":"b.tex"}' },
+      { kind: "toolOutcome", id: "call_read_file_1", output: '{"content":"b"}' },
+    ]);
+    await h.run();
+    expect(h.handlers.onToolCall.mock.calls.map(([call]) => call)).toEqual([
+      { id: "call_read_file_1", name: "read_file", args: { path: "a.tex" } },
+      { id: "call_read_file_1#2", name: "read_file", args: { path: "b.tex" } },
+    ]);
+    expect(h.handlers.onToolResult.mock.calls.map(([result]) => result)).toEqual([
+      { id: "call_read_file_1", name: "read_file", output: { content: "a" } },
+      { id: "call_read_file_1#2", name: "read_file", output: { content: "b" } },
+    ]);
+  });
+
+  it("settles calls that share an id within one step in the order they were made", async () => {
+    const h = harness([
+      { kind: "toolCallStart", id: "x", name: "grep" },
+      { kind: "toolCallEnd", id: "x", arguments: '{"q":1}' },
+      { kind: "toolCallStart", id: "x", name: "grep" },
+      { kind: "toolCallEnd", id: "x", arguments: '{"q":2}' },
+      { kind: "toolOutcome", id: "x", output: "one" },
+      { kind: "toolOutcome", id: "x", output: "two" },
+    ]);
+    await h.run();
+    expect(h.handlers.onToolResult.mock.calls.map(([result]) => result)).toEqual([
+      { id: "x", name: "grep", output: "one" },
+      { id: "x#2", name: "grep", output: "two" },
+    ]);
+  });
+});
+
+function staged(tools: ToolSet, extra: Partial<Parameters<typeof runAgentHarness>[0]> = {}) {
+  const posted: { callId: string; output: unknown }[] = [];
+  const link: { channel?: { onmessage: ((event: unknown) => void) | null }; end?: () => void } = {};
+  mocks.invoke.mockImplementation(async (command: string, args: Record<string, unknown>) => {
+    if (command === "agent_tool_result") {
+      posted.push({ callId: args.callId as string, output: args.output });
+      return;
+    }
+    if (command !== "agent_run") return;
+    link.channel = args.onEvent as typeof link.channel;
+    await new Promise<void>((resolve) => {
+      link.end = resolve;
+    });
+    link.channel?.onmessage?.({ kind: "runEnd" });
+    return { text: "", usage: { input: 0, output: 0 }, steps: 1, stopped_at_cap: false, error: null };
+  });
+  const handlers = {
+    onThinking: vi.fn(),
+    onText: vi.fn(),
+    onReasoningStart: vi.fn(),
+    onReasoningDelta: vi.fn(),
+    onReasoningEnd: vi.fn(),
+    onToolCall: vi.fn((_call: HarnessToolCall): void | Promise<void> => undefined),
+    onToolRequest: vi.fn((_call: HarnessToolCall, _context: AgentToolCallContext) => undefined),
+    onToolResult: vi.fn(),
+    onUsage: vi.fn(),
+    onStep: vi.fn(),
+    onRetry: vi.fn(),
+    onSubagentUpdate: vi.fn(),
+  };
+  const pending = runAgentHarness({
+    system: "sys",
+    messages: [{ role: "user", content: "hi" }],
+    tools,
+    signal: new AbortController().signal,
+    handlers,
+    ...extra,
+  });
+  return {
+    posted,
+    handlers,
+    ready: () => vi.waitFor(() => expect(link.channel).toBeDefined()),
+    send: (...events: unknown[]) => {
+      for (const event of events) link.channel?.onmessage?.(event);
+    },
+    end: async () => {
+      link.end?.();
+      await pending;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    },
+  };
+}
+
+const writeCall = [
+  { kind: "toolCallStart", id: "c1", name: "write_file" },
+  { kind: "toolCallEnd", id: "c1", arguments: '{"path":"a.tex"}' },
+  { kind: "toolRequest", id: "tool-1-0-c1", name: "write_file", arguments: '{"path":"a.tex"}' },
+] as const;
+const timedOut = { kind: "toolOutcome", id: "c1", output: '{"error":"the tool execution timed out"}' } as const;
+
+describe("harness tool requests", () => {
+  it("hands each request and its context to the caller under the row's id before the tool runs", async () => {
+    const order: string[] = [];
+    const execute = vi.fn(async () => {
+      order.push("execute");
+      return { ok: true };
+    });
+    const h = staged({ write_file: { execute } } as unknown as ToolSet);
+    h.handlers.onToolRequest.mockImplementation(() => {
+      order.push("request");
+    });
+    await h.ready();
+    h.send(...writeCall);
+    await vi.waitFor(() => expect(h.posted).toHaveLength(1));
+    await h.end();
+
+    expect(order).toEqual(["request", "execute"]);
+    const [call, context] = h.handlers.onToolRequest.mock.calls[0];
+    expect(call).toEqual({ id: "c1", name: "write_file", args: { path: "a.tex" } });
+    expect(context.signal.aborted).toBe(false);
+    expect(h.handlers.onToolResult).toHaveBeenCalledWith({ id: "c1", name: "write_file", output: { ok: true } });
+  });
+
+  it("keeps a refused or unknown call's context from the caller", async () => {
+    const h = staged({} as ToolSet, { guardToolCall: (call: HarnessToolCall) => (call.name === "write_file" ? "Plan mode" : null) });
+    await h.ready();
+    h.send(...writeCall, { kind: "toolRequest", id: "tool-1-1-c2", name: "nope", arguments: "{}" });
+    await vi.waitFor(() => expect(h.posted).toHaveLength(2));
+    await h.end();
+
+    expect(h.handlers.onToolRequest).not.toHaveBeenCalled();
+    expect(h.handlers.onToolResult).toHaveBeenCalledWith({ id: "c1", name: "write_file", output: { error: "Plan mode" } });
+    expect(h.handlers.onToolResult).toHaveBeenCalledWith({ id: "c2", name: "nope", output: { error: "Unknown tool: nope" } });
+  });
+
+  it("never runs a request the backend withdrew while its row was starting, and shows the backend's outcome", async () => {
+    let release!: () => void;
+    const execute = vi.fn(async () => ({ ok: true }));
+    const h = staged({ write_file: { execute } } as unknown as ToolSet);
+    h.handlers.onToolCall.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    await h.ready();
+    h.send(...writeCall, { kind: "toolRequestWithdrawn", id: "tool-1-0-c1", reason: "timedOut" }, timedOut);
+    release();
+    await h.end();
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(h.handlers.onToolResult.mock.calls).toEqual([
+      [{ id: "c1", name: "write_file", output: { error: "the tool execution timed out" } }],
+    ]);
+    expect(h.posted).toEqual([]);
+  });
+
+  it("drops the late result of a withdrawn request that was waiting for approval", async () => {
+    let finish!: (value: unknown) => void;
+    const execute = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const takePendingImages = vi.fn(() => []);
+    const h = staged({ write_file: { execute } } as unknown as ToolSet, { takePendingImages });
+    await h.ready();
+    h.send(...writeCall);
+    await vi.waitFor(() => expect(execute).toHaveBeenCalledOnce());
+    h.send({ kind: "toolRequestWithdrawn", id: "tool-1-0-c1", reason: "timedOut" });
+    expect(h.handlers.onToolRequest.mock.calls[0][1].signal.aborted).toBe(true);
+    h.send(timedOut);
+    finish({ ok: true });
+    await h.end();
+
+    expect(h.handlers.onToolResult.mock.calls).toEqual([
+      [{ id: "c1", name: "write_file", output: { error: "the tool execution timed out" } }],
+    ]);
+    expect(takePendingImages).not.toHaveBeenCalled();
+    expect(h.posted).toEqual([]);
+  });
+
+  it("runs a webview call again under a new row when a later step repeats its provider id", async () => {
+    const execute = vi.fn(async (input: { path: string }) => ({ content: input.path }));
+    const h = staged({ read_file: { execute } } as unknown as ToolSet);
+    await h.ready();
+    h.send(
+      { kind: "toolCallStart", id: "call_read_file_1", name: "read_file" },
+      { kind: "toolCallEnd", id: "call_read_file_1", arguments: '{"path":"a.tex"}' },
+      { kind: "toolRequest", id: "tool-1-0-call_read_file_1", name: "read_file", arguments: '{"path":"a.tex"}' },
+    );
+    await vi.waitFor(() => expect(h.posted).toHaveLength(1));
+    h.send(
+      { kind: "toolOutcome", id: "call_read_file_1", output: '{"content":"a.tex"}' },
+      { kind: "stepStart", step: 1 },
+      { kind: "toolCallStart", id: "call_read_file_1", name: "read_file" },
+      { kind: "toolCallEnd", id: "call_read_file_1", arguments: '{"path":"b.tex"}' },
+      { kind: "toolRequest", id: "tool-1-1-call_read_file_1", name: "read_file", arguments: '{"path":"b.tex"}' },
+    );
+    await vi.waitFor(() => expect(h.posted).toHaveLength(2));
+    h.send({ kind: "toolOutcome", id: "call_read_file_1", output: '{"content":"b.tex"}' });
+    await h.end();
+
+    expect(h.handlers.onToolCall.mock.calls.map(([call]) => call.id)).toEqual(["call_read_file_1", "call_read_file_1#2"]);
+    expect(h.handlers.onToolRequest.mock.calls.map(([call]) => call.id)).toEqual([
+      "call_read_file_1",
+      "call_read_file_1#2",
+    ]);
+    expect(h.handlers.onToolResult.mock.calls.map(([result]) => result)).toEqual([
+      { id: "call_read_file_1", name: "read_file", output: { content: "a.tex" } },
+      { id: "call_read_file_1#2", name: "read_file", output: { content: "b.tex" } },
+    ]);
+    expect(h.posted.map((post) => post.callId)).toEqual(["tool-1-0-call_read_file_1", "tool-1-1-call_read_file_1"]);
   });
 });
 
@@ -744,7 +1034,6 @@ describe("run scoping pass-through", () => {
       onRequestId: (id) => requestIds.push(id),
       onRawEvent: (event) => raw.push(event),
       handlers: {
-        onActivity: () => {},
         onThinking: () => {},
         onText: () => {},
         onReasoningStart: () => {},

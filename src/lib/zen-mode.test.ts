@@ -13,6 +13,7 @@ const host = vi.hoisted(() => ({
     host.fullscreen = value;
   }),
   reattach: vi.fn(async () => {}),
+  shown: vi.fn(async (_projectId: string, _tab: string, _focus: boolean) => {}),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => host.tauri }));
@@ -23,6 +24,7 @@ vi.mock("@tauri-apps/api/window", () => ({
   }),
 }));
 vi.mock("@/lib/preview-window", () => ({ reattachPreviewWindow: host.reattach }));
+vi.mock("@/lib/reveal-preview", () => ({ showInPreviewWindow: host.shown }));
 vi.mock("@/store/files", async () => {
   const { create } = await import("zustand");
   return { useFilesStore: create(() => ({ projectId: "p1" as string | null })) };
@@ -76,6 +78,7 @@ beforeEach(() => {
   host.isFullscreen.mockClear();
   host.setFullscreen.mockClear();
   host.reattach.mockClear();
+  host.shown.mockClear();
   useFilesStore.setState({ projectId: "p1" });
   useTourStore.setState({ activeTourId: null });
   usePreviewDetachedStore.setState({ projectId: null });
@@ -320,11 +323,16 @@ describe("the compile log", () => {
     expect(useZenStore.getState().logsOpen).toBe(true);
   });
 
-  it("brings a detached preview window back first", async () => {
+  it("opens the log in the detached PDF window and leaves the PDF there", async () => {
     usePreviewDetachedStore.setState({ projectId: "p1" });
     openZenCompileLog();
-    await vi.waitFor(() => expect(host.reattach).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(host.shown).toHaveBeenCalledExactlyOnceWith("p1", "logs", true));
     expect(useZenStore.getState().logsOpen).toBe(true);
+    toggleZenCompileLog();
+    await vi.waitFor(() => expect(host.shown).toHaveBeenLastCalledWith("p1", "pdf", false));
+    expect(useZenStore.getState().logsOpen).toBe(false);
+    expect(host.reattach).not.toHaveBeenCalled();
+    usePreviewDetachedStore.setState({ projectId: null });
   });
 
   it("toggles the log closed again", () => {

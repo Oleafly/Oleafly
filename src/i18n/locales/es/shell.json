@@ -338,6 +338,14 @@
       "keywords": "pdf vista previa mostrar ocultar dividir solo editor",
       "label": "Alternar la vista previa del PDF"
     },
+    "detachPreview": {
+      "keywords": "pdf vista previa separar nueva ventana desacoplar segunda pantalla",
+      "label": "Abrir el PDF en una ventana nueva"
+    },
+    "dockPreview": {
+      "keywords": "pdf vista previa acoplar volver adjuntar ventana",
+      "label": "Volver a acoplar el PDF"
+    },
     "swapEditorPreview": {
       "keywords": "intercambiar editor vista previa pdf lados panel orden disposición",
       "label": "Intercambiar el editor y la vista previa"
@@ -426,6 +434,14 @@
     "saveSnippet": {
       "keywords": "fragmento snippet plantilla guardar selección reutilizar",
       "label": "Guardar la selección como fragmento"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "mover terminal debajo bajo asistente chat columna apilar acoplar move terminal under below assistant chat column stack dock",
+      "label": "Mover el terminal debajo del asistente"
+    },
+    "showDiff": {
+      "label": "Mostrar la comparación",
+      "keywords": "comparación diferencias cambios turno ediciones agente revisar comparar diff changes turn edits agent review compare"
     }
   },
   "community": {
@@ -551,7 +567,8 @@
   },
   "devMenu": {
     "inspect": "Inspeccionar",
-    "refreshApp": "Refrescar la aplicación"
+    "refreshApp": "Refrescar la aplicación",
+    "queryDevtools": "Devtools de consultas"
   },
   "dock": {
     "assistant": {
@@ -1272,7 +1289,7 @@
     "continueMerge": "Completar la fusión",
     "copyCommitId": "Copiar el ID del commit",
     "create": "Crear",
-    "createBranch": "Crear una rama…",
+    "createBranch": "Crear rama",
     "credentialRemoved": "Se quitó la credencial guardada de este remoto de Git.",
     "credentialWarning": "Versiones antiguas de Oleafly guardaron una credencial en este remoto de Git.",
     "discard": "Descartar los cambios",
@@ -1361,7 +1378,14 @@
     "workingChangeCount_many": "{{count}} cambios en el árbol de trabajo",
     "workingChangeCount_other": "{{count}} cambios en el árbol de trabajo",
     "useCurrent": "Usar la actual",
-    "useIncoming": "Usar la entrante"
+    "useIncoming": "Usar la entrante",
+    "openChanges": "Abrir los cambios",
+    "searchRefs": "Buscar refs",
+    "searchRefsLabel": "Buscar refs",
+    "currentBranchTag": "actual",
+    "worktreeBranchTag": "árbol de trabajo",
+    "noBranchMatch": "No hay ramas que coincidan",
+    "finishMergeToSwitch": "Termina la fusión antes de cambiar de rama."
   },
   "splash": {
     "initializing": "Iniciando Oleafly",

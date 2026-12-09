@@ -1,5 +1,5 @@
 import { test, expect, reloadNativePage } from "../fixtures";
-import { createBlankProject, PANEL_SIZE_SCRIPT, panelLayoutStorageKey, waitLong } from "../helpers";
+import { closeAssistant, createBlankProject, PANEL_SIZE_SCRIPT, panelLayoutStorageKey, waitLong } from "../helpers";
 import { scriptValue } from "../script-value";
 
 async function toolbarGeometry(page: Parameters<typeof createBlankProject>[0]) {
@@ -123,7 +123,7 @@ test("detached preview shares compilation and keeps logs in its window", async (
   await preview.click('[data-testid="compile-button"]');
   await expect.poll(async () => page.evaluate(`import("/src/store/compile.ts").then(m=>{const s=m.useCompileStore.getState();return s.status==='success' && s.lastAttemptIdentity.requestGeneration > ${before};})`), { timeout: 30_000 }).toBe(true);
   await preview.click('[data-tour="project-compile-logs"] button');
-  await expect.poll(async () => preview.evaluate(`document.querySelector('[data-testid="detached-compile-log"]')?.textContent.length ?? 0`)).toBeGreaterThan(0);
+  await expect.poll(async () => preview.evaluate(`document.querySelector('[data-testid="compile-log-scroll"]')?.textContent.length ?? 0`)).toBeGreaterThan(0);
   await expect.poll(async () => preview.evaluate(`document.querySelectorAll('[data-page]').length`), { timeout: 20_000 }).toBeGreaterThan(0);
   const projectId = await page.evaluate<string>(`import("/src/store/files.ts").then(m=>m.useFilesStore.getState().projectId)`);
   const geometry = await preview.evaluate(`({ width: innerWidth, height: innerHeight })`);
@@ -187,7 +187,7 @@ test("the file tree keeps its width while the window is resized", async ({ tauri
   await expect.poll(async () => Math.abs((await sidebarWidth()) - start)).toBeLessThanOrEqual(1);
 });
 
-test("grouped layouts open the assistant and its sidebar button hides it", async ({ tauriPage: page }) => {
+test("grouped layouts open the assistant and the title bar toggle hides it", async ({ tauriPage: page }) => {
   await page.evaluate(`import("/src/lib/e2e-probe.ts").then(w => w.resizeCurrentWindow(900, 700))`);
   await page.evaluate(`import("/src/store/settings.ts").then(s => {
     s.useSettingsStore.getState().setAppFontSize(22);
@@ -198,8 +198,8 @@ test("grouped layouts open the assistant and its sidebar button hides it", async
   await page.getByText('Layout', { exact: true }).click();
   await page.getByText('AI Only', { exact: true }).click();
   await expect.poll(async () => page.evaluate(`import("/src/store/settings.ts").then(m=>({open:m.useSettingsStore.getState().assistantOpen,hidden:m.useSettingsStore.getState().workspaceHidden}))`)).toEqual({open:true,hidden:true});
-  await expect(page.locator('[data-testid="assistant-hide"]')).toBeVisible({ timeout: 20_000 });
-  await page.click('[data-testid="assistant-hide"]');
+  await expect(page.locator('[data-testid="rail-assistant-toggle"][aria-pressed="true"]')).toBeVisible({ timeout: 20_000 });
+  await closeAssistant(page);
   await expect.poll(async () => page.evaluate(`import("/src/store/settings.ts").then(m=>({open:m.useSettingsStore.getState().assistantOpen,hidden:m.useSettingsStore.getState().workspaceHidden}))`)).toEqual({open:false,hidden:false});
 });
 

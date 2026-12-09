@@ -3,22 +3,46 @@ import { usePreviewDetachedStore, setPreviewDetached, wantsDetachedPreview } fro
 import { geometryOnScreen, readPreviewGeometry } from "@/lib/preview-geometry";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { i18n } from "@/i18n";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { emitTo } from "@tauri-apps/api/event";
 import {
   isCompileSuccessCheckpoint,
   type CompileSuccessCheckpoint,
 } from "@/lib/compile-checkpoint";
 import type { CompileRequestIdentity } from "@/store/compile";
-import { currentProjectStateRevision } from "@/lib/project-state-revision";
+import { stampProjectStateRevision } from "@/lib/preview-refresh";
 import { logError } from "@/lib/log";
 import { childWindowLabel, ownerWindowLabel } from "@/lib/child-windows";
+import { listenHere } from "@/lib/window-events";
+
+export const CHILD_WINDOW_CLOSING = "child-window:closing";
 
 let trackedPreview: WebviewWindow | null = null;
 let trackedProject: string | null = null;
 let projectGeneration = 0;
+let opening: Promise<void> = Promise.resolve();
+let closingFollowed = false;
+
+function forgetPreview(): void {
+  const projectId = trackedProject;
+  trackedPreview = null;
+  trackedProject = null;
+  if (projectId !== null) setPreviewDetached(projectId, false);
+}
+
+function followClosing(): void {
+  if (closingFollowed) return;
+  closingFollowed = true;
+  void listenHere<string>(CHILD_WINDOW_CLOSING, ({ payload }) => {
+    if (trackedPreview !== null && payload === childWindowLabel("preview")) forgetPreview();
+  }).catch((error: unknown) => {
+    closingFollowed = false;
+    void logError("follow the detached PDF window closing", error);
+  });
+}
 
 function trackPreview(preview: WebviewWindow, projectId: string, created: boolean) {
+  followClosing();
   trackedPreview = preview;
   trackedProject = projectId;
   const markOpen = () => {
@@ -27,10 +51,7 @@ function trackPreview(preview: WebviewWindow, projectId: string, created: boolea
   if (created) markOpen();
   else void preview.once("tauri://created", markOpen);
   void preview.once("tauri://destroyed", () => {
-    if (trackedPreview !== preview) return;
-    trackedPreview = null;
-    trackedProject = null;
-    setPreviewDetached(projectId, false);
+    if (trackedPreview === preview) forgetPreview();
   });
 }
 
@@ -44,10 +65,18 @@ export async function restorePreviewWindow(projectId: string | null, title: stri
   trackedPreview = null;
   trackedProject = null;
   usePreviewDetachedStore.setState({ projectId: null });
-  if (existing) await existing.destroy();
-  if (generation === projectGeneration && projectId && wantsDetachedPreview(projectId)) {
-    await openPreviewWindow(projectId, title);
+  const wanted = projectId !== null && wantsDetachedPreview(projectId);
+  if (existing && !wanted) await existing.close();
+  if (generation === projectGeneration && projectId && wanted) {
+    await openPreviewWindow(projectId, title).catch((error: unknown) => logError("reopen the detached PDF window", error));
   }
+}
+
+type ChildState = "open" | "parked" | "closed";
+
+async function settledPreview(label: string): Promise<{ state: ChildState; preview: WebviewWindow | null }> {
+  const state = await invoke<ChildState>("child_window_settle", { label });
+  return { state, preview: state === "closed" ? null : await WebviewWindow.getByLabel(label) };
 }
 
 export async function reattachPreviewWindow(): Promise<void> {
@@ -65,6 +94,7 @@ export type PreviewCompileStatus =
 export interface PreviewWindowState {
   projectStateRevision: number;
   identity: CompileRequestIdentity;
+  attempt?: CompileRequestIdentity;
   status: PreviewCompileStatus;
   checkpoint: CompileSuccessCheckpoint | null;
   message?: string;
@@ -126,6 +156,11 @@ export function isPreviewWindowState(
       candidate.message === undefined ||
       (typeof candidate.message === "string" &&
         candidate.message.length <= 4_096)
+    ) ||
+    !(
+      candidate.attempt === undefined ||
+      (isCompileRequestIdentity(candidate.attempt) &&
+        candidate.attempt.projectId === candidate.identity.projectId)
     )
   ) {
     return false;
@@ -145,31 +180,32 @@ export function isPreviewWindowState(
     : checkpoint === null || exactCheckpoint;
 }
 
-function stampProjectStateRevision(
-  state: PreviewWindowStateInput,
-): PreviewWindowState {
-  return {
-    ...state,
-    projectStateRevision:
-      state.projectStateRevision ?? currentProjectStateRevision(),
-  };
-}
-
-export async function openPreviewWindow(
+export function openPreviewWindow(
   projectId: string,
   title: string,
   initialState?: PreviewWindowStateInput,
 ): Promise<void> {
-  if (!isTauri()) return;
+  if (!isTauri()) return Promise.resolve();
   const generation = projectGeneration;
+  const run = opening.then(() => openPreviewWindowNow(projectId, title, generation, initialState));
+  opening = run.catch(() => {});
+  return run;
+}
+
+async function openPreviewWindowNow(
+  projectId: string,
+  title: string,
+  generation: number,
+  initialState?: PreviewWindowStateInput,
+): Promise<void> {
   const stampedState = initialState
     ? stampProjectStateRevision(initialState)
     : undefined;
   const owner = ownerWindowLabel();
   const label = childWindowLabel("preview", owner);
-  const existing = await WebviewWindow.getByLabel(label);
+  const { state, preview: existing } = await settledPreview(label);
   if (generation !== projectGeneration) return;
-  if (existing) {
+  if (existing && state === "open") {
     await emitTo(label, "preview:project", { projectId });
     if (stampedState) await emitTo(label, "preview:refresh", stampedState);
     if (trackedProject !== projectId) trackPreview(existing, projectId, true);
@@ -188,15 +224,29 @@ export async function openPreviewWindow(
   const monitors = geometry ? await availableMonitors().catch(() => []) : [];
   if (generation !== projectGeneration) return;
   const onScreen = geometry && geometryOnScreen(geometry, monitors);
+  const windowTitle = i18n.t(($) => $.shell.windows.preview, { title: title || "Oleafly" });
+  if (existing && state === "parked") {
+    const reopened = await invoke<boolean>("preview_window_reopen", {
+      query: query.toString(),
+      title: windowTitle,
+      placement: onScreen ? geometry : null,
+    });
+    if (generation !== projectGeneration) return;
+    if (reopened) {
+      trackPreview(existing, projectId, true);
+      return;
+    }
+  }
   const preview = new WebviewWindow(label, {
     url: `index.html?${query.toString()}`,
-    title: i18n.t(($) => $.shell.windows.preview, { title: title || "Oleafly" }),
+    title: windowTitle,
     width: geometry?.width ?? 720,
     height: geometry?.height ?? 960,
     ...(onScreen && geometry ? { x: geometry.x, y: geometry.y } : {}),
     resizable: true,
     center: !onScreen,
     focus: true,
+    acceptFirstMouse: true,
   });
   trackPreview(preview, projectId, false);
   void preview.once("tauri://error", (event) => {
@@ -204,11 +254,4 @@ export async function openPreviewWindow(
   });
 }
 
-export function refreshPreviewWindow(state?: PreviewWindowStateInput): void {
-  if (!isTauri()) return;
-  void emitTo(
-    childWindowLabel("preview"),
-    "preview:refresh",
-    state ? stampProjectStateRevision(state) : undefined,
-  ).catch(() => {});
-}
+export { refreshPreviewWindow } from "@/lib/preview-refresh";

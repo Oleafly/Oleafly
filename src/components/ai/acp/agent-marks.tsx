@@ -1,3 +1,4 @@
+import { Bot } from "lucide-react";
 import { useId, type ReactElement, type SVGProps } from "react";
 
 type MarkProps = { size: number; title?: string };
@@ -210,3 +211,9 @@ export const AGENT_MARKS: Record<string, (props: MarkProps) => ReactElement> = {
 };
 
 export const AGENT_MARK_IDS = Object.keys(AGENT_MARKS);
+
+export function AgentMark({ agentId, size, title }: Readonly<MarkProps & { agentId: string }>) {
+  const Mark = AGENT_MARKS[agentId];
+  if (Mark) return <Mark size={size} title={title} />;
+  return <Bot aria-hidden className="shrink-0 text-muted-foreground" style={{ width: size, height: size }} />;
+}

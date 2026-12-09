@@ -337,6 +337,14 @@
       "keywords": "pdf voorbeeld tonen verbergen splitsen alleen editor",
       "label": "PDF-voorbeeld tonen of verbergen"
     },
+    "detachPreview": {
+      "keywords": "pdf voorbeeld apart nieuw venster losmaken tweede scherm",
+      "label": "De PDF in een nieuw venster openen"
+    },
+    "dockPreview": {
+      "keywords": "pdf voorbeeld terugzetten vastzetten koppelen venster",
+      "label": "De PDF terugzetten"
+    },
     "swapEditorPreview": {
       "keywords": "wisselen editor voorbeeld pdf zijden paneel volgorde indeling",
       "label": "Editor en voorbeeld wisselen"
@@ -425,6 +433,14 @@
     "saveSnippet": {
       "keywords": "fragment snippet sjabloon opslaan selectie hergebruiken",
       "label": "Selectie opslaan als fragment"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "terminal verplaatsen onder onderaan assistent chat kolom stapelen vastzetten",
+      "label": "Terminal onder de assistent plaatsen"
+    },
+    "showDiff": {
+      "label": "Diff tonen",
+      "keywords": "diff wijzigingen beurt bewerkingen agent controleren vergelijken"
     }
   },
   "community": {
@@ -550,7 +566,8 @@
   },
   "devMenu": {
     "inspect": "Inspecteren",
-    "refreshApp": "App vernieuwen"
+    "refreshApp": "App vernieuwen",
+    "queryDevtools": "Query-devtools"
   },
   "dock": {
     "assistant": {
@@ -1255,7 +1272,7 @@
     "continueMerge": "Merge voltooien",
     "copyCommitId": "Commit-ID kopiëren",
     "create": "Aanmaken",
-    "createBranch": "Branch aanmaken…",
+    "createBranch": "Branch aanmaken",
     "credentialRemoved": "De opgeslagen inloggegevens zijn uit deze Git-remote verwijderd.",
     "credentialWarning": "Oudere Oleafly-versies sloegen inloggegevens op in deze Git-remote.",
     "discard": "Wijzigingen verwerpen",
@@ -1341,7 +1358,14 @@
     "workingChangeCount_one": "{{count}} wijziging in de werkmap",
     "workingChangeCount_other": "{{count}} wijzigingen in de werkmap",
     "useCurrent": "Huidige gebruiken",
-    "useIncoming": "Binnenkomende gebruiken"
+    "useIncoming": "Binnenkomende gebruiken",
+    "openChanges": "Wijzigingen openen",
+    "searchRefs": "Refs zoeken",
+    "searchRefsLabel": "Refs zoeken",
+    "currentBranchTag": "huidig",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "Geen overeenkomende branches",
+    "finishMergeToSwitch": "Rond de merge af voordat je van branch wisselt."
   },
   "splash": {
     "initializing": "Oleafly initialiseren",

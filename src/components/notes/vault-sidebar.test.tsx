@@ -268,11 +268,19 @@ describe("tag pane", () => {
     vi.stubGlobal(
       "ResizeObserver",
       class {
-        constructor(callback: () => void) {
-          watchers.push(callback);
+        private readonly targets = new Set<Element>();
+        constructor(callback: (entries: { target: Element }[]) => void) {
+          watchers.push(() => callback([...this.targets].map((target) => ({ target }))));
         }
-        observe() {}
-        disconnect() {}
+        observe(target: Element) {
+          this.targets.add(target);
+        }
+        unobserve(target: Element) {
+          this.targets.delete(target);
+        }
+        disconnect() {
+          this.targets.clear();
+        }
       },
     );
     let width = 120;

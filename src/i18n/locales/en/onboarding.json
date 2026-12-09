@@ -184,29 +184,17 @@
       "title": "AI Assistant",
       "content": "Work with a project-aware assistant without sending anything during this tour."
     },
-    "runtime": {
-      "title": "Two kinds of agent",
-      "content": "The Oleafly agent runs on the model provider you configure. The CLI agent drives a coding agent already installed on this computer."
-    },
     "connectProvider": {
       "title": "Connect a provider",
       "content": "If no provider is configured, start here. The tour never asks for or changes credentials."
     },
     "providerModel": {
-      "title": "Provider and model",
-      "content": "Switch models for this conversation. Changes apply to this session only. Your default model is set in Settings. Logos identify each model's provider."
-    },
-    "prompts": {
-      "title": "Prompt shortcuts",
-      "content": "Choose a ready-made prompt to place it in the chat input."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Choose how the assistant should work. An active persona replaces your default instructions until you turn it off."
+      "title": "Model and agent",
+      "content": "Pick an Oleafly model or a CLI agent here. Plan mode, web search and personas live in this menu too, and its tooltip shows how much of the context the chat uses."
     },
     "input": {
       "title": "Chat input",
-      "content": "Describe what you need. The assistant can use project context, but this tour never sends a request."
+      "content": "Describe what you need. Type / for prompts and commands, $ for skills, or @ to mention a file. The tour never sends a request."
     },
     "attachments": {
       "title": "Attachments",
@@ -216,13 +204,9 @@
       "title": "Conversation history",
       "content": "Reopen recent and full chat history while keeping each conversation tied to its project state."
     },
-    "usage": {
-      "title": "Usage",
-      "content": "Configured conversations show run, token, and estimated-cost usage here when available."
-    },
     "restore": {
       "title": "Review agent changes",
-      "content": "When a turn changes files, open Review to see each change. Undo puts a file back, and Redo brings the change back."
+      "content": "When a turn changes files, open one to see each change. Revert puts a file back, and Reapply brings the change back."
     }
   },
   "diagram": {

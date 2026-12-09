@@ -380,10 +380,6 @@
         "label": "Bilder",
         "title": "Tar imot bilder"
       }
-    },
-    "listChange": {
-      "none": "Ingen endringer",
-      "summary": "{{added}} lagt til, {{removed}} fjernet"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "Fjernet TinyTeX."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Les artikkelen",
-      "alphaxivSearch": "Søk i artikler",
-      "compile": "Kompiler dokumentet",
-      "getLog": "Les kompileringsloggen",
-      "insertFigure": "Sett inn figur",
-      "listFiles": "List opp prosjektfilene",
-      "literatureSearch": "Søk i litteraturen",
-      "previewFigure": "Forhåndsvis figuren",
-      "projectLibrarySearch": "Søk i prosjektkildene",
-      "projectMap": "Kartlegg prosjektet",
-      "readFile": "Les fil",
-      "readLinkedFile": "Les lenket fil",
-      "readPdfText": "Les den kompilerte PDF-en",
-      "readResearchRootFile": "Les lenket fil",
-      "runCommand": "Kjør kommando",
-      "searchProject": "Søk i prosjektet",
-      "sendMessage": "Oppdater delegert oppgave",
-      "spawnAgent": "Start delegert oppgave",
-      "verifyCitation": "Sjekk siteringen",
-      "verifyPdfPages": "Sjekk sidene i PDF-en",
-      "waitAgent": "Vent på delegert oppgave"
-    },
     "skillsBudgetNotice": "Codex klarte ikke å liste opp alle ferdighetene sine. Den holder av 2 % av konteksten til ferdighetsbeskrivelser, så rydd i ferdighetsmappen eller be om en ferdighet ved navn.",
     "status": {
       "cancelled": "Stoppet",
-      "declined": "Avslått",
-      "done": "Ferdig",
-      "failed": "Mislyktes",
-      "failedWithCode": "Mislyktes med sluttkode {{code}}",
-      "interrupted": "Avbrutt",
-      "running": "Kjører",
       "timedOut": "Tidsavbrudd"
     },
     "summary": {
       "citationUnverified": "Fant ingen oppføring som passer",
       "citationVerified": "Bekreftet av siteringstjenesten",
       "compileFailed": "Kompileringen mislyktes",
+      "compileSkipped": "Kompilering hoppet over",
       "compileSucceeded": "Kompilert uten problemer",
       "diagnostics_one": "{{count}} diagnosemelding",
       "diagnostics_other": "{{count}} diagnosemeldinger",

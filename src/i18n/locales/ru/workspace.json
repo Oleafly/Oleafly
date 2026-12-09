@@ -194,21 +194,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Загрузка ассистента",
-    "editor": "Загрузка редактора",
-    "preview": "Загрузка просмотра",
-    "terminal": "Загрузка терминала"
-  },
   "terminal": {
     "activity": "Новая активность",
     "clipboard": {
       "blocked": "Программа в терминале хочет скопировать текст."
     },
     "closeCurrent": "Закрыть текущий",
-    "closeLeft": "Закрыть все слева",
     "closeOthers": "Закрыть остальные",
-    "closeRight": "Закрыть все справа",
     "closeTab": "Закрыть {{title}}",
     "color": "Цвет",
     "dropRefused_one": "В имени этого файла есть управляющий символ, поэтому терминал его не введёт.",
@@ -218,7 +210,10 @@
     "errors": {
       "input": "shell не смог принять ввод",
       "resize": "Не удалось изменить размер терминала",
-      "start": "Не удалось запустить shell"
+      "start": "Не удалось запустить shell",
+      "pasteTooLarge": "Вставляемый текст слишком большой. Вставляйте не больше 4 МиБ за раз.",
+      "inputBusy": "Сейчас shell не принимает ввод. Подождите или перезапустите терминал.",
+      "closed": "Этот терминал закрыт."
     },
     "find": {
       "count": "{{current}} из {{total}}",
@@ -237,7 +232,9 @@
     "links": {
       "openFile": "Щёлкните с нажатой клавишей {{modifier}}, чтобы открыть",
       "openUrl": "Щёлкните с нажатой клавишей {{modifier}}, чтобы открыть в браузере",
-      "openUrlFailed": "Не удалось открыть ссылку."
+      "openUrlFailed": "Не удалось открыть ссылку.",
+      "clickToOpen": "Щёлкните, чтобы открыть",
+      "clickToOpenInBrowser": "Щёлкните, чтобы открыть в браузере"
     },
     "newTerminal": "Новый терминал",
     "openInTerminal": "Открыть в терминале",
@@ -255,15 +252,52 @@
       "many_other": "Программы ещё работают в {{count}} терминала.",
       "named": "{{process}} ещё работает в {{title}}.",
       "quit": "Выйти",
-      "reload": "Перезагрузить",
       "restart": "Перезапустить",
-      "switchProject": "Сменить проект",
       "titleMany": "Остановить работающие программы?",
       "titleOne": "Остановить работающую программу?",
       "unnamed": "В {{title}} ещё работает программа."
     },
     "tabs": "Терминалы",
-    "titleInput": "Название терминала"
+    "titleInput": "Название терминала",
+    "closeAbove": "Закрыть все выше",
+    "closeActive": "Закрыть терминал",
+    "closeBelow": "Закрыть все ниже",
+    "earlyExit": "Процесс shell завершился сразу после запуска.",
+    "excerpt_one": "{{title}}, {{count}} строка",
+    "excerpt_few": "{{title}}, {{count}} строки",
+    "excerpt_many": "{{title}}, {{count}} строк",
+    "excerpt_other": "{{title}}, {{count}} строки",
+    "exited": "{{title}}: процесс завершён",
+    "exitedWithCode": "{{title}}: процесс завершён с кодом {{code}}",
+    "stoppedBySignal": "{{title}}: процесс остановлен сигналом {{signal}}",
+    "group": {
+      "sideBySide": "Рядом",
+      "sideBySideLabel_one": "Рядом, {{count}} терминал",
+      "sideBySideLabel_few": "Рядом, {{count}} терминала",
+      "sideBySideLabel_many": "Рядом, {{count}} терминалов",
+      "sideBySideLabel_other": "Рядом, {{count}} терминала",
+      "stacked": "Друг под другом",
+      "stackedLabel_one": "Друг под другом, {{count}} терминал",
+      "stackedLabel_few": "Друг под другом, {{count}} терминала",
+      "stackedLabel_many": "Друг под другом, {{count}} терминалов",
+      "stackedLabel_other": "Друг под другом, {{count}} терминала"
+    },
+    "menu": {
+      "addToChat": "Добавить в чат"
+    },
+    "relaid": {
+      "sideBySide": "Терминалы теперь расположены рядом",
+      "stacked": "Терминалы теперь расположены друг под другом"
+    },
+    "splitLimit": "Максимум терминалов в разделении: {{limit}}",
+    "splitSideBySide": "Разделить: рядом",
+    "splitStacked": "Разделить: друг под другом",
+    "switcher": "Переключить терминал",
+    "restart": "Перезапустить",
+    "running_one": "В терминале работает {{count}} программа",
+    "running_few": "В терминале работают {{count}} программы",
+    "running_many": "В терминале работает {{count}} программ",
+    "running_other": "В терминале работает {{count}} программы"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

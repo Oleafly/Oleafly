@@ -32,6 +32,10 @@ describe("tokenizeComposer", () => {
       "skill:proof-review",
       "text: check table 2",
     ]);
+    expect(kinds("$proof-review check table 2", { skillIds: ["proof-review"] })).toEqual([
+      "skill:proof-review",
+      "text: check table 2",
+    ]);
   });
 
   it("prefers the longest matching skill id", () => {

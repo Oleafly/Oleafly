@@ -1,4 +1,5 @@
 import type { AcpConfigOption, AcpModeOption, AcpSession } from "@/lib/acp";
+import { modelConfigOption } from "./acp-picker-source";
 
 export type ModelControl =
   | { kind: "config"; option: AcpConfigOption }
@@ -15,14 +16,14 @@ export interface ControlGroups {
   more: AcpConfigOption[];
 }
 
-/** The agent's options by category, never by id (effort is `effort` for Claude and `reasoning_effort` for Codex). */
 export function groupControls(controls: AcpSession["controls"]): ControlGroups {
-  const options = (controls.options ?? []).filter((option) => option.kind.type !== "unsupported");
+  const model = modelConfigOption(controls);
   const groups: ControlGroups = { model: null, modelConfig: [], effort: null, mode: null, more: [] };
-  for (const option of options) placeOption(groups, option);
-  if (!groups.model && controls.models.length > 0) {
-    groups.model = { kind: "legacy", models: controls.models, current: controls.modelId };
+  for (const option of controls.options ?? []) {
+    if (option !== model && option.kind.type !== "unsupported") placeOption(groups, option);
   }
+  if (model) groups.model = { kind: "config", option: model };
+  else if (controls.models.length > 0) groups.model = { kind: "legacy", models: controls.models, current: controls.modelId };
   if (!groups.mode && (controls.modes?.length ?? 0) > 0) {
     groups.mode = { kind: "legacy", modes: controls.modes ?? [], current: controls.modeId ?? null };
   }
@@ -31,9 +32,7 @@ export function groupControls(controls: AcpSession["controls"]): ControlGroups {
 }
 
 function placeOption(groups: ControlGroups, option: AcpConfigOption) {
-  if (option.category === "model" && option.kind.type === "select" && !groups.model) {
-    groups.model = { kind: "config", option };
-  } else if (option.category === "model_config") {
+  if (option.category === "model_config") {
     groups.modelConfig.push(option);
   } else if (option.category === "thought_level" && !groups.effort) {
     groups.effort = option;
@@ -62,85 +61,27 @@ export function currentName(option: AcpConfigOption): string | null {
   return null;
 }
 
-export interface ModelChoice {
-  id: string;
-  name: string;
-  group: string | null;
-  blocked: boolean;
-}
-
-export function modelChoices(model: ModelControl | null): ModelChoice[] {
-  if (model?.kind === "config" && model.option.kind.type === "select") {
-    return model.option.kind.options.map((choice) => ({
-      id: choice.value,
-      name: choice.name,
-      group: choice.group,
-      blocked: choice.blocked,
-    }));
-  }
-  if (model?.kind === "legacy") {
-    return model.models.map((entry) => ({ id: entry.modelId, name: entry.name, group: null, blocked: false }));
-  }
-  return [];
-}
-
 export function currentModelId(model: ModelControl | null): string | null {
   if (model?.kind === "config" && model.option.kind.type === "select") return model.option.kind.currentValue;
   return model?.kind === "legacy" ? model.current : null;
 }
 
-export function groupHeadings(choices: readonly Pick<ModelChoice, "group">[]): (string | null)[] {
-  let lastGroup: string | null = null;
-  return choices.map((choice) => {
-    const heading = choice.group && choice.group !== lastGroup ? choice.group : null;
-    lastGroup = choice.group ?? lastGroup;
-    return heading;
-  });
-}
-
-export function entryChoiceId(choices: readonly ModelChoice[], current: string | null): string | undefined {
-  const entry = choices.find((choice) => choice.id === current && !choice.blocked)
-    ?? choices.find((choice) => !choice.blocked);
-  return entry?.id;
-}
-
 export interface ModeChoice {
   id: string;
   name: string;
+  description: string | null;
   blocked: boolean;
 }
 
 export function modeChoices(mode: ModeControl): ModeChoice[] {
   if (mode.kind === "legacy") return mode.modes;
   if (mode.option.kind.type !== "select") return [];
-  return mode.option.kind.options.map((choice) => ({ id: choice.value, name: choice.name, blocked: choice.blocked }));
+  return mode.option.kind.options.map((choice) => ({
+    id: choice.value, name: choice.name, description: choice.description, blocked: choice.blocked,
+  }));
 }
 
 export function currentModeId(mode: ModeControl): string | null {
   if (mode.kind === "legacy") return mode.current;
   return mode.option.kind.type === "select" ? mode.option.kind.currentValue : null;
-}
-
-export function listboxFocusTarget(labels: readonly (string | null)[], active: number, key: string): number | null {
-  const enabled = labels.flatMap((label, index) => (label === null ? [] : [index]));
-  if (enabled.length === 0) return null;
-  const position = enabled.indexOf(active);
-  switch (key) {
-    case "ArrowDown":
-      return enabled[position < 0 ? 0 : Math.min(enabled.length - 1, position + 1)];
-    case "ArrowUp":
-      return enabled[position < 0 ? enabled.length - 1 : Math.max(0, position - 1)];
-    case "Home":
-      return enabled[0];
-    case "End":
-      return enabled.at(-1) ?? null;
-  }
-  if (key.length !== 1 || key === " ") return null;
-  const typed = key.toLowerCase();
-  const start = position < 0 ? 0 : position + 1;
-  for (let step = 0; step < enabled.length; step++) {
-    const index = enabled[(start + step) % enabled.length];
-    if (labels[index]?.toLowerCase().startsWith(typed)) return index;
-  }
-  return null;
 }

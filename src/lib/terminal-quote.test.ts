@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  absoluteTerminalPath,
   hasControlCharacters,
   quoteShellArg,
   relativeTerminalPath,
@@ -61,6 +62,14 @@ describe("terminal quoting", () => {
     expect(terminalPathArg("posix", "windows", "figures/a b.png")).toBe("'figures/a b.png'");
     expect(terminalPathArg("posix", "linux", "figures/a.png")).toBe("figures/a.png");
     expect(terminalPathArg("powershell", "linux", "figures/a.png")).toBe("figures/a.png");
+  });
+
+  it("joins a project path onto the folder's own path without doubling its trailing separators", () => {
+    expect(absoluteTerminalPath("/Users/ana/paper//", "main.tex", "mac", false)).toBe("/Users/ana/paper/main.tex");
+    expect(absoluteTerminalPath("/", "main.tex", "linux", false)).toBe("/main.tex");
+    expect(absoluteTerminalPath("C:\\Papers\\One\\", "figures/a.png", "windows", false)).toBe("C:/Papers/One/figures/a.png");
+    expect(absoluteTerminalPath("C:\\Papers\\One\\", "main.tex", "windows", true)).toBe("/mnt/c/Papers/One/main.tex");
+    expect(absoluteTerminalPath("\\\\server\\share\\", "main.tex", "windows", true)).toBeNull();
   });
 
   it("makes project paths relative to the terminal's start folder", () => {

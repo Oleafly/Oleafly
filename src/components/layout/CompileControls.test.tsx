@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { importCompatFinding } from "@oleafly/latex";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enPreview from "@/i18n/locales/en/preview.json" with { type: "json" };
 import { useCompileStore, type CompileOffer } from "@/store/compile";
 import { useEnginePickerStore } from "@/store/engine-picker";
@@ -11,6 +11,10 @@ import { usePreviewDetachedStore } from "@/store/preview-detached";
 import { useSettingsStore } from "@/store/settings";
 
 import { CompileControls } from "./CompileControls";
+
+beforeAll(async () => {
+  await (await import("@/store/preview-workspace")).loadCompileOfferView();
+});
 
 describe("compile button focus", () => {
   beforeEach(() => {
@@ -74,7 +78,7 @@ describe("compile offer while the preview is hidden", () => {
     usePreviewDetachedStore.setState({ projectId: null });
   });
 
-  it("puts the engine choice from an automatic compile next to Compile in editor-only view", () => {
+  it("puts the engine choice from an automatic compile next to Compile in editor-only view", async () => {
     failWithOffer("latex", engineGap);
     render(<CompileControls />);
 
@@ -82,8 +86,8 @@ describe("compile offer while the preview is hidden", () => {
     expect(offer).toHaveTextContent(enPreview.actions.chooseEngine);
     fireEvent.click(offer);
 
+    await waitFor(() => expect(useEnginePickerStore.getState().open).toBe(true));
     const picker = useEnginePickerStore.getState();
-    expect(picker.open).toBe(true);
     expect(picker.source).toBe("compile-failure");
     expect(picker.findings.map((finding) => finding.id)).toEqual(["minted"]);
   });

@@ -1,37 +1,57 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Check, MessageSquareShare, RotateCcw, X } from "lucide-react";
-import { AiChrome } from "@/components/ai/AiChrome";
+import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+
+const DIFF_BAR = "flex flex-wrap items-center gap-1 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md";
+
+export function DiffBar({
+  label,
+  className,
+  children,
+}: Readonly<{ label?: string; className?: string; children: ReactNode }>) {
+  if (!label) return <div className={cn(DIFF_BAR, className)}>{children}</div>;
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a row of buttons is a named group, not a set of form fields
+    <div role="group" aria-label={label} className={cn(DIFF_BAR, className)}>
+      {children}
+    </div>
+  );
+}
 
 export function DiffAction({
   icon: Icon,
   label,
+  tooltip,
   keyShortcut,
+  primary = false,
+  testId,
   onClick,
 }: Readonly<{
-  icon: ComponentType<{ className?: string }>;
+  icon?: ComponentType<{ className?: string }>;
   label: string;
+  tooltip?: string;
   keyShortcut?: string;
+  primary?: boolean;
+  testId?: string;
   onClick: () => void;
 }>) {
-  return (
-    <Tooltip label={label}>
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        aria-keyshortcuts={keyShortcut}
-        className={cn(
-          "inline-flex size-7 items-center justify-center text-primary transition-colors",
-          "hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground",
-        )}
-      >
-        <Icon className="size-4" />
-      </button>
-    </Tooltip>
+  const button = (
+    <Button
+      type="button"
+      variant={primary ? "default" : "ghost"}
+      size="xs"
+      aria-keyshortcuts={keyShortcut}
+      data-testid={testId}
+      onClick={onClick}
+    >
+      {Icon && <Icon aria-hidden />}
+      {label}
+    </Button>
   );
+  return tooltip ? <Tooltip label={tooltip}>{button}</Tooltip> : button;
 }
 
 export function DiffActionBar({
@@ -47,39 +67,32 @@ export function DiffActionBar({
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   return (
-    <AiChrome
-      borderVariant="animated"
-      className="w-fit"
-      contentClassName="ai-surface-elevated flex items-center gap-1 p-1 text-popover-foreground"
-    >
-      <div className="flex items-center divide-x divide-primary/20 overflow-hidden rounded-md bg-primary/10">
-        <DiffAction
-          icon={Check}
-          label={t(($) => $.editor.inlineAi.accept)}
-          keyShortcut="Enter"
-          onClick={onAccept}
-        />
-        <DiffAction
-          icon={X}
-          label={t(($) => $.editor.inlineAi.reject)}
-          keyShortcut="Escape"
-          onClick={onReject}
-        />
-        <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} onClick={onRetry} />
-      </div>
+    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-fit max-w-full">
+      <DiffAction
+        icon={Check}
+        label={t(($) => $.editor.inlineAi.accept)}
+        keyShortcut="Enter"
+        primary
+        testId="inline-ai-accept"
+        onClick={onAccept}
+      />
+      <DiffAction
+        icon={X}
+        label={t(($) => $.editor.inlineAi.reject)}
+        keyShortcut="Escape"
+        testId="inline-ai-reject"
+        onClick={onReject}
+      />
+      <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} onClick={onRetry} />
       {onOpenInAgent && (
-        <Tooltip label={t(($) => $.editor.inlineAi.openInAgent)}>
-          <button
-            type="button"
-            onClick={onOpenInAgent}
-            aria-label={t(($) => $.editor.inlineAi.openInAgent)}
-            className="inline-flex size-7 items-center justify-center rounded-md text-primary transition-colors hover:bg-primary/15 focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            <MessageSquareShare className="size-4" />
-          </button>
-        </Tooltip>
+        <DiffAction
+          icon={MessageSquareShare}
+          label={t(($) => $.editor.inlineAi.openInChat)}
+          tooltip={t(($) => $.editor.inlineAi.openInAgent)}
+          onClick={onOpenInAgent}
+        />
       )}
-    </AiChrome>
+    </DiffBar>
   );
 }
 
@@ -94,55 +107,32 @@ export function DiffErrorBar({
 }>) {
   const { t } = useTranslation(["common", "editor"]);
   return (
-    <AiChrome
-      borderVariant="primary"
-      className="w-full"
-      contentClassName="ai-surface-elevated p-2 text-popover-foreground"
-    >
+    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-full flex-col items-stretch p-2">
       <p className="flex items-start gap-1.5 text-xs text-destructive">
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 break-words">
           {t(($) => $.editor.inlineAi.generateFailed, { message })}
         </span>
       </p>
-      <div className="mt-2 flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          <RotateCcw className="size-3.5" /> {t(($) => $.editor.inlineAi.retry)}
-        </button>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          {t(($) => $.editor.inlineAi.dismiss)}
-        </button>
+      <div className="mt-1 flex flex-wrap items-center gap-1">
+        <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} primary onClick={onRetry} />
+        <DiffAction icon={X} label={t(($) => $.editor.inlineAi.dismiss)} onClick={onDismiss} />
       </div>
-    </AiChrome>
+    </DiffBar>
   );
 }
 
-export function DiffWithdrawnBar({ onDismiss }: Readonly<{ onDismiss: () => void }>) {
+export function DiffNoticeBar({
+  message,
+  onRetry,
+  onDismiss,
+}: Readonly<{ message: string; onRetry?: () => void; onDismiss: () => void }>) {
   const { t } = useTranslation(["common", "editor"]);
   return (
-    <AiChrome
-      borderVariant="primary"
-      className="w-full"
-      contentClassName="ai-surface-elevated flex items-center gap-2 p-2 text-popover-foreground"
-    >
-      <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-        {t(($) => $.editor.inlineAi.withdrawn)}
-      </p>
-      <button
-        type="button"
-        onClick={onDismiss}
-        className="shrink-0 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-      >
-        {t(($) => $.editor.inlineAi.dismiss)}
-      </button>
-    </AiChrome>
+    <DiffBar label={t(($) => $.editor.inlineAi.resultLabel)} className="w-full p-2">
+      <p className="min-w-40 flex-1 text-xs text-muted-foreground">{message}</p>
+      {onRetry && <DiffAction icon={RotateCcw} label={t(($) => $.editor.inlineAi.retry)} onClick={onRetry} />}
+      <DiffAction icon={X} label={t(($) => $.editor.inlineAi.dismiss)} onClick={onDismiss} />
+    </DiffBar>
   );
 }

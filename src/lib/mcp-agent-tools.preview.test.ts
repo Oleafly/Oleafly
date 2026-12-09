@@ -40,11 +40,13 @@ describe("createMcpArgumentPreview", () => {
     const preview = JSON.parse(
       createMcpArgumentPreview({
         list: Array.from({ length: 15 }, (_, index) => index),
+        authors: ["Ada", "Grace"],
         wide,
         deep: { level1: { level2: { level3: "hidden" } } },
       }),
     );
     expect(preview.list).toEqual([...Array.from({ length: 12 }, (_, index) => index), "[truncated]"]);
+    expect(preview.authors).toEqual(["Ada", "Grace"]);
     expect(Object.keys(preview.wide)).toHaveLength(13);
     expect(preview.wide["..."]).toBe("[truncated]");
     expect(preview.deep).toEqual({ level1: { level2: "[truncated]" } });
@@ -86,7 +88,7 @@ describe("createMcpRuntimeToolsets edge cases", () => {
     );
     const tool = toolset.tools.mcp__papers__x as { execute: (input: unknown) => Promise<unknown> };
     const result = await tool.execute("not an object");
-    expect(mcpAgentToolAuthorize).toHaveBeenCalledWith("project", "Papers", "x", {}, "run");
+    expect(mcpAgentToolAuthorize).toHaveBeenCalledWith("project", "Papers", "x", {}, "run", undefined);
     expect(mcpAgentToolCall).toHaveBeenCalledWith("project", "Papers", "x", {}, "run", "approval");
     expect(options.onImage).toHaveBeenCalledWith("data:image/png;base64,AA");
     expect(result).toEqual({ content: [{ type: "text", text: "The MCP server returned an image." }, "plain"] });

@@ -1,6 +1,6 @@
 import type { ExecutionStatus, RecordedStoreItem, TurnRecord } from "@oleafly/ai-core";
 import type { ChatMessage, SubagentEntry, ToolEntry } from "@/store/chats";
-import type { RenderedMessage } from "@/components/ai/MessageList";
+import type { RenderedMessage } from "@/components/ai/message-list-types";
 
 function toolStatus(status: ExecutionStatus): ToolEntry["status"] {
   if (status === "inProgress") return "running";

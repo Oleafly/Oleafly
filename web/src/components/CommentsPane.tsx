@@ -22,6 +22,7 @@ import {
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { peerHue } from "@/features/collab/live/peer-hue";
 import { cn } from "@/lib/utils";
+import { ADD_COMMENT_KEY } from "../editor/extensions";
 import type { OutboxItem } from "../outbox";
 import type { CollabSuggestion } from "../protocol";
 import { abilitiesFor, canWithdraw } from "../roles";
@@ -474,7 +475,7 @@ export function CommentsPane() {
                 quiet
                   ? undefined
                   : canComment
-                    ? withKeys(t(($) => $.web.comments.emptyHint), <CommentKeys />)
+                    ? withKeys(t(($) => $.web.comments.emptyHint), <CommentKeys keys={ADD_COMMENT_KEY} />)
                     : t(($) => $.web.comments.emptyReadOnly)
               }
             />

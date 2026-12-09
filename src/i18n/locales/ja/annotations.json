@@ -45,12 +45,14 @@
   "status": {
     "addressed": "対応済み",
     "resolved": "解決済み",
-    "needsPlacing": "未配置"
+    "needsPlacing": "未配置",
+    "draft": "下書き",
+    "sent": "送信済み"
   },
   "panel": {
     "title": "注釈",
     "close": "注釈を閉じる",
-    "empty": "PDF のテキストを選択して「コメント」「削除」「置換」「挿入」のいずれかを選んでください。または「範囲に注釈を付ける」をオンにして数式や図を枠で囲んでください。",
+    "empty": "PDF のテキストを選択して「コメント」「削除」「置換」「挿入」のいずれかを選んでください。または「範囲に注釈を付ける」をオンにして数式や図を枠で囲んでください。「AI でレビュー」はソースファイルを読み、見つけた問題ごとに注釈を追加します。",
     "failed": "注釈を保存できませんでした。{{error}}",
     "readOnly": "新しい Oleafly で保存されています。編集するには更新してください。",
     "setAside": "注釈ファイルを読み込めなかったため、新しいファイルを作成しました。",
@@ -74,13 +76,22 @@
     "clearConfirm": "このプロジェクトの注釈をすべて削除しますか？この操作は元に戻せません。",
     "send": "アシスタントに送信 ({{n}})",
     "aiReview": "AI でレビュー",
+    "aiReviewHint": "アシスタントがソースファイルを読み、見つけた問題ごとに注釈を追加します。",
+    "aiReviewing": "{{model}} でレビューしています…",
+    "aiReviewingPlain": "ソースファイルをレビューしています…",
     "aiNone": "AI のレビューでは指摘事項は見つかりませんでした。",
     "aiAdded_other": "{{count}} 件の指摘を追加しました。",
     "aiDropped_other": "{{count}} 件の指摘はソースと一致しなかったため除外しました。",
-    "aiFailed": "AI のレビューを実行できませんでした。",
+    "aiTimedOut": "モデルの応答に時間がかかりすぎたため、レビューを中止しました。もう一度試すか、設定の「AI アシスタント」でより速いモデルを選んでください。",
+    "aiStopped": "AI のレビューは完了しませんでした。{{reason}}",
+    "aiRetry": "もう一度試すか、設定の「AI アシスタント」で別のモデルを選んでください。",
     "export": "注釈付きで PDF を書き出す",
     "exported": "注釈付きの PDF を書き出しました。",
-    "exportFailed": "PDF を書き出せませんでした。"
+    "exportFailed": "PDF を書き出せませんでした。",
+    "loading": "注釈を読み込んでいます",
+    "resolveButton": "解決",
+    "reopenButton": "再開",
+    "exportButton": "書き出し"
   },
   "export": {
     "delete": "「{{quote}}」を削除。{{comment}}",
@@ -90,15 +101,14 @@
   "review": {
     "title": "変更",
     "titleCount": "変更 ({{n}})",
-    "toolbar": "変更 ({{n}})",
-    "hidePanel": "変更を隠す",
     "end": "レビューを終了",
     "phase": {
       "loading": "変更を読み込んでいます…",
       "compiling": "現在の版をコンパイルしています…",
       "building": "変更前の版をコンパイルしています…",
       "buildingAfter": "タスクの変更を含む版をコンパイルしています…",
-      "mapping": "PDF 上の変更を探しています…"
+      "mapping": "PDF 上の変更を探しています…",
+      "updating": "PDF を更新しています…"
     },
     "failure": {
       "error": "レビューを開けませんでした。",
@@ -113,7 +123,6 @@
     "sourceOnly": "この種類の文書は PDF と対応付けられないため、変更はファイルごとに一覧表示しています。",
     "empty": "レビューするものはありません。",
     "groups": {
-      "page": "PDF 上",
       "source": "PDF 以外",
       "elsewhere": "ほかの箇所の変更"
     },
@@ -126,31 +135,35 @@
       "deleted": "削除されたファイル"
     },
     "state": {
-      "undone": "元に戻しました",
-      "edited": "このやり取りのあとに編集されました"
+      "edited": "このやり取りのあとに編集されました",
+      "partlyReverted": "一部を元に戻し済み"
     },
     "decision": {
-      "keep": "残す",
-      "kept": "残しました",
-      "undo": "元に戻す",
-      "undone": "元に戻しました",
-      "comment": "コメント"
+      "accept": "採用",
+      "accepted": "採用済み",
+      "revert": "元に戻す",
+      "reverted": "元に戻し済み",
+      "comment": "コメント",
+      "original": "変更前",
+      "reapply": "再適用"
     },
     "action": {
-      "keep": "変更 {{number}} を残す",
-      "undo": "変更 {{number}} を元に戻す",
-      "comment": "変更 {{number}} にコメント"
+      "accept": "変更 {{number}} を採用",
+      "revert": "変更 {{number}} を元に戻す",
+      "comment": "変更 {{number}} にコメント",
+      "original": "変更 {{number}} の変更前を表示",
+      "reapply": "変更 {{number}} を再適用"
     },
     "keys": {
-      "keep": "残す (A)",
-      "undo": "元に戻す (R)",
+      "accept": "採用 (A)",
+      "revert": "元に戻す (R)",
       "comment": "コメント (C)",
-      "hint": "J と K で変更を移動します。A で残し、R で元に戻し、C でコメントし、N で次の未決定の変更へ移り、U で直前の判断を取り消します。"
+      "hint": "J と K で前後の変更に移動し、N でまだ決めていない次の変更に移ります。A で採用し、R で元に戻し、C でコメントし、O で変更前を表示し、U で直前の判断を取り消します。",
+      "original": "変更前 (O)",
+      "reapply": "再適用 (A)"
     },
     "note": "注釈 {{number}}",
-    "decided": "{{total}} 件中 {{decided}} 件を決定",
-    "apply": "適用",
-    "applied": "残した変更を適用しました。",
+    "applied": "元に戻さなかった変更をすべて適用しました。",
     "applyFailed": "変更を適用できませんでした。",
     "feedback": "フィードバックを送信",
     "feedbackChip": "PDF レビュー",
@@ -162,15 +175,137 @@
     "next": "次の変更 (J)",
     "position": "{{current}} / {{total}}",
     "barLabel": "変更 {{number}}",
-    "showBefore": "変更前を表示",
-    "hideBefore": "変更前を隠す",
-    "beforeTitle": "変更前",
-    "beforeLabel": "変更 {{number}} の変更前",
-    "beforeUnavailable": "この箇所の以前の版は利用できません。",
+    "originalTitle": "変更前",
+    "originalLabel": "変更 {{number}} の変更前のテキスト",
+    "originalUnavailable": "この箇所の変更前のテキストはありません。",
+    "revisedTitle": "変更後",
+    "revisedUnavailable": "変更後の箇所は PDF 上にありません。",
+    "enlarge": "変更前と変更後のテキストを拡大",
+    "compareTitle": "変更 {{number}}、変更前と変更後",
+    "compareDescription": "削除された語は変更前のテキストに、新しい語は変更後のテキストに印を付けています。",
     "commentLabel": "変更 {{number}} へのコメント",
     "commentPlaceholder": "ここで何を変えるべきですか？",
     "editedSince": "この変更はこのやり取りのあとに編集されていたため、Oleafly はそのままにしました。",
     "writeFailed": "ファイルを変更できませんでした。作業内容を保存してから、もう一度お試しください。",
-    "saveFailed": "判断を保存できませんでした。"
+    "saveFailed": "判断を保存できませんでした。",
+    "revertEdited": "このやり取りのあとに編集されたため、ここでは元に戻せません。",
+    "apply_other": "{{count}} 件の変更を適用",
+    "applyFiles_other": "{{count}} 件のファイルを適用",
+    "applyWith": "{{changes}} と {{files}} を適用",
+    "applyParts": {
+      "changes_other": "{{count}} 件の変更",
+      "files_other": "ほかの {{count}} 件のファイル"
+    },
+    "applyHint": "元に戻した変更は、適用するときに除外されます。",
+    "allReverted": "このやり取りの変更はすべて元に戻されたため、ページにはやり取りの前のテキストが表示されています。",
+    "allRevertedTask": "すべての変更が元に戻されたため、適用するものはありません。",
+    "updateFailed": "PDF を更新できなかったため、以前のテキストが表示されたままです。",
+    "previousButton": "前へ",
+    "nextButton": "次へ",
+    "more": "その他のレビュー操作",
+    "resizePanel": "変更パネルのサイズを変更",
+    "announce": {
+      "accepted": "変更 {{number}} を採用しました",
+      "reverted": "変更 {{number}} を元に戻しました",
+      "acceptedAll_other": "{{count}} 件の変更を採用しました",
+      "revertedAll_other": "{{count}} 件の変更を元に戻しました"
+    },
+    "preparing": "レビューを準備しています",
+    "thisTurn": "このやり取り",
+    "round": "ラウンド {{number}}",
+    "counts": {
+      "open_other": "未対応 {{count}} 件",
+      "accepted_other": "採用 {{count}} 件",
+      "reverted_other": "元に戻し {{count}} 件"
+    },
+    "acceptAll": "すべて採用",
+    "revertAll": "すべて元に戻す",
+    "feedbackTitle": "フィードバック",
+    "feedbackParts": {
+      "reverted_other": "元に戻した変更 {{count}} 件",
+      "comments_other": "コメント {{count}} 件",
+      "notes_other": "未解決の注釈 {{count}} 件",
+      "decisions": "ここまでの判断"
+    },
+    "keysLabel": "レビューのキー",
+    "view": {
+      "label": "レビューの表示",
+      "preview": "プレビュー",
+      "diff": "差分",
+      "both": "両方",
+      "narrow": "PDF と変更を並べて見るには、ペインを広げてください"
+    }
+  },
+  "turn": {
+    "label": "このやり取りで変更されたファイル",
+    "changed_other": "変更されたファイル {{count}} 件",
+    "buildFiles": "ビルドファイルが更新されました",
+    "revertAll": "すべて元に戻す",
+    "reapplyAll": "すべて再適用",
+    "revert": "元に戻す",
+    "reapply": "再適用",
+    "revertFile": "{{path}} を元に戻す",
+    "reapplyFile": "{{path}} を再適用",
+    "revertChange": "{{path}} の変更 {{number}}（{{line}} 行目）を元に戻す",
+    "reapplyChange": "{{path}} の変更 {{number}}（{{line}} 行目）を再適用",
+    "reverted": "元に戻し済み",
+    "partlyReverted": "一部を元に戻し済み",
+    "accepted": "採用済み",
+    "changeEdited": "編集済み",
+    "changeEditedLabel": "{{path}} の変更 {{number}}（{{line}} 行目）は、このやり取りのあとに編集されました",
+    "alsoEdited": "このやり取りの間に、あなたもこのファイルを編集しました",
+    "committed": "{{commit}} でコミット済み",
+    "moreFiles_other": "ほか {{count}} 件のファイルは一覧に表示していません。",
+    "skipped_other": "{{count}} 件のファイルはやり取りの前にコピーできなかったため、元に戻すことはできません。",
+    "overlapped": "別のエージェントが同時にファイルを変更しました。ファイルは 1 件ずつ元に戻してください。",
+    "expired": "このやり取りは、もう元に戻せません。",
+    "waitForRun": "エージェントが終わったら元に戻せます。",
+    "unavailable": {
+      "tooLarge": "このやり取りは元に戻せません。プロジェクトが大きすぎてコピーできません。",
+      "tooManyFiles": "このやり取りは元に戻せません。プロジェクトのファイルが多すぎます。",
+      "timeout": "このやり取りは元に戻せません。プロジェクトのコピーに時間がかかりすぎました。",
+      "error": "このやり取りは元に戻せません。プロジェクトをコピーできませんでした。"
+    },
+    "done": {
+      "reverted_other": "{{count}} 件のファイルを元に戻しました。",
+      "reapplied_other": "{{count}} 件のファイルを再適用しました。",
+      "revertedChanges_other": "{{count}} 件の変更を元に戻しました。",
+      "reappliedChanges_other": "{{count}} 件の変更を再適用しました。"
+    },
+    "skippedEdited": "一部のファイルはこのやり取りのあとに編集されていたため、Oleafly はそのままにしました。",
+    "skippedFailed": "一部のファイルを書き込めませんでした。",
+    "revertFailed": "変更を元に戻せませんでした。作業内容を保存してから、もう一度お試しください。",
+    "reapplyFailed": "変更を再適用できませんでした。作業内容を保存してから、もう一度お試しください。",
+    "previewFailed": "この変更を読み込めませんでした。",
+    "reviewOnPdf": "PDF でレビュー"
+  },
+  "diff": {
+    "turnPicker": "表示中のやり取り: {{label}}",
+    "latestTurn": "最新のやり取り",
+    "turnNumber": "やり取り {{number}}",
+    "turnsHeading": "やり取り",
+    "collapseAll": "すべてのファイルを折りたたむ",
+    "expandAll": "すべてのファイルを展開",
+    "wrapOn": "長い行を折り返す",
+    "wrapOff": "長い行を折り返さない",
+    "hideWhitespace": "空白の変更を隠す",
+    "showWhitespace": "空白の変更を表示",
+    "showTree": "ファイルツリーを表示",
+    "hideTree": "ファイルツリーを隠す",
+    "maximize": "最大化",
+    "restore": "元のサイズに戻す",
+    "expandFile": "{{path}} を展開",
+    "collapseFile": "{{path}} を折りたたむ",
+    "openFile": "{{path}} を開く",
+    "treeTitle": "ファイル",
+    "treeLabel": "{{turn}} で変更されたファイル",
+    "resizeTree": "ファイル一覧のサイズを変更",
+    "noTurns": "このチャットではまだファイルが変更されていません。",
+    "expired": "このやり取りの保存済みのコピーがなくなったため、差分を表示できません。",
+    "whitespaceOnly": "このファイルでは空白だけが変更されました。"
+  },
+  "pdfClick": {
+    "starting": "ソースの該当箇所を探しています。Typst の同期を開始しています…",
+    "notFound": "ソースの該当箇所がまだ見つかりません。少ししてからもう一度クリックしてください。"
   }
 }

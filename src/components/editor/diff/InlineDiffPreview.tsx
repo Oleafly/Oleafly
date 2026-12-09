@@ -1,21 +1,19 @@
 import { useEffect, useRef } from "react";
-import { EditorState, type Extension } from "@codemirror/state";
+import { EditorState } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
-import { type DiffConfig, getChunks, unifiedMergeView } from "@codemirror/merge";
+import { getChunks, unifiedMergeView } from "@codemirror/merge";
 import { scrollEditorPositionLocally } from "@oleafly/editor";
 import { editorTheme } from "../cm/theme";
 import { languageForPath } from "../cm/languages";
 import { i18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { useSettingsStore } from "@/store/settings";
 import { MERGE_DIFF_CONFIG } from "./diff-config";
+import { COLLAPSE_UNCHANGED, OPAQUE_GUTTER, unchangedLinesPhrase } from "./merge-views";
 
 const MAX = 400_000;
 
-export interface DiffSetup {
-  diffConfig: DiffConfig;
-  extension: Extension;
-  mounted(view: EditorView | null): void;
-}
+const FIT_CONTENT = "max-h-96 min-h-24";
 
 export function InlineDiffPreview({
   path,
@@ -24,7 +22,6 @@ export function InlineDiffPreview({
   className,
   scrollToLine,
   ariaLabel,
-  setup,
 }: Readonly<{
   path: string;
   oldText: string;
@@ -32,9 +29,9 @@ export function InlineDiffPreview({
   className?: string;
   scrollToLine?: number;
   ariaLabel?: string;
-  setup?: DiffSetup;
 }>) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const wrap = useSettingsStore((state) => state.editorLineWrap);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -48,20 +45,24 @@ export function InlineDiffPreview({
       return;
     }
     const lang = languageForPath(path);
-    // Height must live on the EditorView so .cm-scroller is the scroll container.
-    // If the host grows with the full doc and a parent overflows, scrollIntoView is a no-op.
     const view = new EditorView({
       doc: newText,
       extensions: [
-        unifiedMergeView({ original: oldText, mergeControls: false, diffConfig: setup?.diffConfig ?? MERGE_DIFF_CONFIG }),
-        setup?.extension ?? [],
+        unifiedMergeView({
+          original: oldText,
+          mergeControls: false,
+          diffConfig: MERGE_DIFF_CONFIG,
+          collapseUnchanged: COLLAPSE_UNCHANGED,
+        }),
         lineNumbers(),
         editorTheme(),
+        unchangedLinesPhrase(),
         ...(lang ? [lang] : []),
         EditorState.readOnly.of(true),
         EditorView.editable.of(false),
+        wrap ? EditorView.lineWrapping : OPAQUE_GUTTER,
         EditorView.theme({
-          "&": { height: "100%", fontSize: "0.75rem" },
+          "&": { flex: "1 1 auto", minHeight: "0", fontSize: "0.75rem" },
           ".cm-scroller": {
             overflow: "auto",
             fontFamily: "var(--cm-font-family, ui-monospace, monospace)",
@@ -79,7 +80,6 @@ export function InlineDiffPreview({
       view.scrollDOM.tabIndex = 0;
       view.scrollDOM.setAttribute("aria-label", ariaLabel);
     }
-    setup?.mounted(view);
 
     const scrollToChange = () => {
       const chunks = getChunks(view.state)?.chunks;
@@ -109,16 +109,15 @@ export function InlineDiffPreview({
 
     return () => {
       cancelAnimationFrame(frame);
-      setup?.mounted(null);
       view.destroy();
       host.innerHTML = "";
     };
-  }, [path, oldText, newText, scrollToLine, ariaLabel, setup]);
+  }, [path, oldText, newText, scrollToLine, ariaLabel, wrap]);
 
   return (
     <div
       ref={hostRef}
-      className={cn("h-64 min-h-[12rem] w-full select-text overflow-hidden", className)}
+      className={cn("flex w-full select-text flex-col overflow-hidden", className ?? FIT_CONTENT)}
     />
   );
 }

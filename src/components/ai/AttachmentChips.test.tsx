@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/ai.json" with { type: "json" };
+import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import type { ComposerAttachment } from "@/components/ai/composer/types";
 
 const mocks = vi.hoisted(() => ({ attachmentObjectUrl: vi.fn(), release: vi.fn() }));
@@ -22,7 +24,7 @@ describe("AttachmentChips", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows thumbnails, file icons, sizes and page counts", () => {
+  it("shows images as tiles that preview on click and other files as rows with their size and pages", async () => {
     const { container } = render(
       <AttachmentChips
         items={[
@@ -40,7 +42,59 @@ describe("AttachmentChips", () => {
         en.attachments.pagesLimited.replace("{{limit}}", "100").replace("{{count}}", "240"),
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
+
+    const tile = screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "plot.png") });
+    expect(tile).toHaveClass("cursor-zoom-in", "rounded-lg", "border-border/80");
+    expect(tile.parentElement).toHaveClass("size-16");
+    fireEvent.click(tile);
+    expect(await screen.findByTestId("attachment-preview")).toBeInTheDocument();
+  });
+
+  it("closes the preview and leaves the tile in place", async () => {
+    render(<AttachmentChips items={[item({ thumbnailUrl: "data:image/jpeg;base64,AA" })]} />);
+    fireEvent.click(screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "plot.png") }));
+    const preview = await screen.findByTestId("attachment-preview");
+
+    fireEvent.click(within(preview).getByRole("button", { name: enCommon.actions.close }));
+
+    expect(screen.queryByTestId("attachment-preview")).toBeNull();
+    expect(screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "plot.png") })).toBeInTheDocument();
+  });
+
+  it("gives a PDF without a page count only its size", () => {
+    render(<AttachmentChips items={[item({ id: "s", name: "scan.pdf", mime: "application/pdf", size: 4096 })]} />);
+
+    expect(screen.getByText("4 KB")).toBeInTheDocument();
+    expect(screen.queryByText(/pages?/)).toBeNull();
+  });
+
+  it("shows a file being prepared with a spinner and no size, and a failed one in red with its message", async () => {
+    render(
+      <AttachmentChips
+        items={[
+          item({ id: "n", name: "notes.txt", mime: "text/plain", size: 10, status: "processing" }),
+          item({ id: "d", name: "data.csv", mime: "text/csv", size: 10, status: "error", error: "Cannot read it." }),
+        ]}
+      />,
+    );
+    const [preparing, failed] = screen.getAllByTestId("composer-attachment");
+
+    expect(preparing).toHaveAttribute("aria-busy", "true");
+    expect(preparing).toHaveTextContent(en.attachments.processing.replace("{{name}}", "notes.txt"));
+    expect(preparing).not.toHaveTextContent("10 B");
+    expect(failed).toHaveClass("text-destructive");
+    expect(failed).toHaveTextContent("10 B");
+    await userEvent.setup().hover(failed);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Cannot read it.");
+  });
+
+  it("cuts a long file name in the middle and keeps its end", () => {
+    const name = "results-for-every-condition-and-every-participant-final.csv";
+    render(<AttachmentChips items={[item({ id: "f", name, mime: "text/csv" })]} />);
+    const shown = screen.getByText(/…/);
+    expect([...(shown.textContent ?? "")]).toHaveLength(36);
+    expect(shown.textContent?.endsWith(name.slice(-14))).toBe(true);
   });
 
   it("shows a stored image without a thumbnail from the store, for as long as it is shown", async () => {
@@ -53,7 +107,7 @@ describe("AttachmentChips", () => {
     expect(mocks.release).toHaveBeenCalled();
   });
 
-  it("marks a preparing attachment busy and an errored one with its message", () => {
+  it("marks a preparing attachment busy and an errored one with its message", async () => {
     render(
       <AttachmentChips
         items={[
@@ -68,7 +122,10 @@ describe("AttachmentChips", () => {
     expect(chips[0]).toHaveAttribute("aria-busy", "true");
     expect(chips[0]).toHaveTextContent(en.attachments.processing.replace("{{name}}", "plot.png"));
     expect(chips[1]).toHaveAttribute("data-status", "error");
-    expect(chips[1].className).toContain("border-destructive/50");
+    const broken = screen.getByRole("button", { name: en.attachments.preview.replace("{{name}}", "photo.heic") });
+    expect(broken).toHaveClass("border-destructive/50");
+    await userEvent.setup().hover(broken);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Cannot read it.");
   });
 
   it("removes the one clicked", () => {
@@ -89,5 +146,6 @@ describe("AttachmentChips", () => {
     expect(button.className).toContain("size-6");
     expect(button.className).toContain("focus-visible:bg-focus");
     expect(button.className).not.toMatch(/outline|ring/);
+    expect(button).toHaveClass("absolute", "right-1", "top-1", "bg-black/65", "text-white");
   });
 });

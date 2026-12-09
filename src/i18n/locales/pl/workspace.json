@@ -194,21 +194,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Wczytywanie asystenta",
-    "editor": "Wczytywanie edytora",
-    "preview": "Wczytywanie podglądu",
-    "terminal": "Wczytywanie terminala"
-  },
   "terminal": {
     "activity": "Nowa aktywność",
     "clipboard": {
       "blocked": "Program w terminalu chce skopiować tekst."
     },
     "closeCurrent": "Zamknij bieżącą",
-    "closeLeft": "Zamknij wszystkie po lewej",
     "closeOthers": "Zamknij pozostałe",
-    "closeRight": "Zamknij wszystkie po prawej",
     "closeTab": "Zamknij {{title}}",
     "color": "Kolor",
     "dropRefused_one": "Nazwa tego pliku zawiera znak sterujący, więc terminal go nie wpisze.",
@@ -218,7 +210,10 @@
     "errors": {
       "input": "Powłoka shell nie przyjęła danych wejściowych",
       "resize": "Nie udało się zmienić rozmiaru terminala",
-      "start": "Nie udało się uruchomić powłoki shell"
+      "start": "Nie udało się uruchomić powłoki shell",
+      "pasteTooLarge": "Wklejany tekst jest za duży. Wklejaj najwyżej 4 MiB naraz.",
+      "inputBusy": "Powłoka shell nie przyjmuje danych wejściowych. Zaczekaj albo uruchom terminal ponownie.",
+      "closed": "Ten terminal został zamknięty."
     },
     "find": {
       "count": "{{current}} z {{total}}",
@@ -237,7 +232,9 @@
     "links": {
       "openFile": "Kliknij z klawiszem {{modifier}}, aby otworzyć",
       "openUrl": "Kliknij z klawiszem {{modifier}}, aby otworzyć w przeglądarce",
-      "openUrlFailed": "Nie udało się otworzyć linku."
+      "openUrlFailed": "Nie udało się otworzyć linku.",
+      "clickToOpen": "Kliknij, aby otworzyć",
+      "clickToOpenInBrowser": "Kliknij, aby otworzyć w przeglądarce"
     },
     "newTerminal": "Nowy terminal",
     "openInTerminal": "Otwórz w terminalu",
@@ -255,15 +252,52 @@
       "many_other": "Programy nadal działają w {{count}} terminala.",
       "named": "{{process}} nadal działa w {{title}}.",
       "quit": "Zakończ",
-      "reload": "Wczytaj ponownie",
       "restart": "Uruchom ponownie",
-      "switchProject": "Przełącz projekt",
       "titleMany": "Zatrzymać działające programy?",
       "titleOne": "Zatrzymać działający program?",
       "unnamed": "W {{title}} nadal działa program."
     },
     "tabs": "Terminale",
-    "titleInput": "Tytuł terminala"
+    "titleInput": "Tytuł terminala",
+    "closeAbove": "Zamknij wszystkie powyżej",
+    "closeActive": "Zamknij terminal",
+    "closeBelow": "Zamknij wszystkie poniżej",
+    "earlyExit": "Powłoka shell zatrzymała się zaraz po uruchomieniu.",
+    "excerpt_one": "{{title}}, {{count}} wiersz",
+    "excerpt_few": "{{title}}, {{count}} wiersze",
+    "excerpt_many": "{{title}}, {{count}} wierszy",
+    "excerpt_other": "{{title}}, {{count}} wiersza",
+    "exited": "{{title}} zakończył działanie",
+    "exitedWithCode": "{{title}} zakończył działanie z kodem {{code}}",
+    "stoppedBySignal": "{{title}} został zatrzymany sygnałem {{signal}}",
+    "group": {
+      "sideBySide": "Obok siebie",
+      "sideBySideLabel_one": "Obok siebie, {{count}} terminal",
+      "sideBySideLabel_few": "Obok siebie, {{count}} terminale",
+      "sideBySideLabel_many": "Obok siebie, {{count}} terminali",
+      "sideBySideLabel_other": "Obok siebie, {{count}} terminala",
+      "stacked": "Jeden nad drugim",
+      "stackedLabel_one": "Jeden nad drugim, {{count}} terminal",
+      "stackedLabel_few": "Jeden nad drugim, {{count}} terminale",
+      "stackedLabel_many": "Jeden nad drugim, {{count}} terminali",
+      "stackedLabel_other": "Jeden nad drugim, {{count}} terminala"
+    },
+    "menu": {
+      "addToChat": "Dodaj do czatu"
+    },
+    "relaid": {
+      "sideBySide": "Terminale są teraz obok siebie",
+      "stacked": "Terminale są teraz jeden nad drugim"
+    },
+    "splitLimit": "Maksymalna liczba terminali w podziale: {{limit}}",
+    "splitSideBySide": "Podziel: obok siebie",
+    "splitStacked": "Podziel: jeden nad drugim",
+    "switcher": "Wybierz terminal",
+    "restart": "Uruchom ponownie",
+    "running_one": "Działa {{count}} program w terminalu",
+    "running_few": "Działają {{count}} programy w terminalach",
+    "running_many": "Działa {{count}} programów w terminalach",
+    "running_other": "Działa {{count}} programu w terminalach"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

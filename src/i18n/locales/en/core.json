@@ -380,10 +380,6 @@
         "label": "Vision",
         "title": "Accepts images"
       }
-    },
-    "listChange": {
-      "none": "No changes",
-      "summary": "{{added}} added, {{removed}} removed"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX removed."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Read paper",
-      "alphaxivSearch": "Search papers",
-      "compile": "Compile document",
-      "getLog": "Read compile log",
-      "insertFigure": "Insert figure",
-      "listFiles": "List project files",
-      "literatureSearch": "Search literature",
-      "previewFigure": "Preview figure",
-      "projectLibrarySearch": "Search project sources",
-      "projectMap": "Map project",
-      "readFile": "Read file",
-      "readLinkedFile": "Read linked file",
-      "readPdfText": "Read compiled PDF",
-      "readResearchRootFile": "Read linked file",
-      "runCommand": "Run command",
-      "searchProject": "Search project",
-      "sendMessage": "Update delegated task",
-      "spawnAgent": "Start delegated task",
-      "verifyCitation": "Check citation",
-      "verifyPdfPages": "Check PDF pages",
-      "waitAgent": "Wait for delegated task"
-    },
     "skillsBudgetNotice": "Codex could not list all of its skills. It keeps a 2% context budget for skill descriptions, so trim the skills folder or ask for a skill by name.",
     "status": {
       "cancelled": "Stopped",
-      "declined": "Declined",
-      "done": "Done",
-      "failed": "Failed",
-      "failedWithCode": "Failed with exit code {{code}}",
-      "interrupted": "Interrupted",
-      "running": "Running",
       "timedOut": "Timed out"
     },
     "summary": {
       "citationUnverified": "No matching record found",
       "citationVerified": "Verified by the citation service",
       "compileFailed": "Compilation failed",
+      "compileSkipped": "Compile skipped",
       "compileSucceeded": "Compiled successfully",
       "diagnostics_one": "{{count}} diagnostic",
       "diagnostics_other": "{{count}} diagnostics",

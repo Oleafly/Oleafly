@@ -1,0 +1,48 @@
+import { recompileWithPreview, togglePreviewPane } from "@/lib/compile-preview";
+import { cyclePaneFocus } from "@/lib/pane-focus";
+import { projectCovered } from "@/lib/project-covered";
+import type { MainShortcut } from "@/lib/preview-shortcuts";
+import { useSettingsStore } from "@/store/settings";
+import { useTourStore } from "@/store/tours";
+
+const settings = () => useSettingsStore.getState();
+
+async function onFrontFile(id: "copyPath" | "copyRelativePath" | "revealInFileManager"): Promise<void> {
+  const [{ frontFilePath }, { FILE_PATH_ACTIONS }] = await Promise.all([
+    import("@/components/editor/editor-tabs"),
+    import("@/components/files/file-path-actions"),
+  ]);
+  const path = frontFilePath();
+  if (path) FILE_PATH_ACTIONS[id](path);
+}
+
+const ACTIONS: Readonly<Record<MainShortcut, () => unknown>> = {
+  recompile: () => recompileWithPreview(),
+  forwardSync: () => import("@/features/synctex").then((synctex) => synctex.forwardFromCursor()),
+  commandPalette: () => settings().setPaletteOpen(!settings().paletteOpen),
+  searchDocuments: () => settings().setSearchOpen(!settings().searchOpen),
+  shortcutReference: () => settings().setHotkeysOpen(true),
+  openSettings: () => settings().setSettingsOpen(true),
+  toggleTerminal: () => settings().setTerminalOpen(!settings().terminalOpen),
+  newTerminal: () => import("@/lib/terminal-open").then((terminals) => terminals.openNewTerminal()),
+  toggleSidebar: () => settings().toggleTree(),
+  togglePreview: () => togglePreviewPane(),
+  toggleDiffPanel: () => import("@/components/editor/diff/turn-diff").then((diff) => diff.toggleDiffPanel()),
+  toggleZenMode: () => import("@/lib/zen-mode").then((zen) => zen.toggleZenMode()),
+  openFolder: () => import("@/features/open-folder").then((folders) => folders.openFolderWithPicker()),
+  newWindow: () => import("@/features/open-folder").then((folders) => folders.openNewWindow()),
+  copyPath: () => onFrontFile("copyPath"),
+  copyRelativePath: () => onFrontFile("copyRelativePath"),
+  revealInFileManager: () => onFrontFile("revealInFileManager"),
+  focusNextPart: () => cyclePaneFocus(false),
+  focusPreviousPart: () => cyclePaneFocus(true),
+};
+
+const ANYWHERE: ReadonlySet<MainShortcut> = new Set(["openSettings", "openFolder", "newWindow", "commandPalette", "searchDocuments", "shortcutReference"]);
+
+export async function runMainShortcut(id: MainShortcut): Promise<boolean> {
+  if (useTourStore.getState().activeTourId) return false;
+  if (!ANYWHERE.has(id) && projectCovered()) return false;
+  await ACTIONS[id]();
+  return true;
+}

@@ -73,7 +73,7 @@ test("connect an AI provider through the settings UI", async ({ tauriPage }) => 
   await expect(
     tauriPage.locator('[data-tour="ai-assistant"][data-tour-configured="true"]'),
   ).toBeVisible({ timeout: 10_000 });
-  await expect(tauriPage.locator('textarea[placeholder*="Ask AI"]')).toBeVisible({
+  await expect(tauriPage.locator('[data-testid="ai-composer-input"]')).toBeVisible({
     timeout: 10_000,
   });
 });
@@ -163,7 +163,7 @@ test("a real conversation round-trip", async ({ tauriPage }) => {
   await pickModel(tauriPage, "GLM-5.2");
   await newChat(tauriPage);
 
-  const ta = 'textarea[placeholder*="Ask AI"]';
+  const ta = '[data-testid="ai-composer-input"]';
   await expect(tauriPage.locator(ta)).toBeVisible({ timeout: 10_000 });
   await fillTextarea(
     tauriPage,
@@ -188,7 +188,7 @@ test("the assistant can use a real project tool", async ({ tauriPage }) => {
   await ensureAiConnected(tauriPage);
   await newChat(tauriPage);
 
-  const ta = 'textarea[placeholder*="Ask AI"]';
+  const ta = '[data-testid="ai-composer-input"]';
   await expect(tauriPage.locator(ta)).toBeVisible({ timeout: 10_000 });
   await fillTextarea(
     tauriPage,

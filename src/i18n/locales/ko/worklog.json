@@ -1,0 +1,1108 @@
+{
+  "tool": {
+    "readFile": {
+      "running": "{{path}} 읽는 중",
+      "done": "{{path}} 읽음",
+      "failed": "{{path}} 읽기 실패",
+      "declined": "{{path}} 읽기 거부됨",
+      "stopped": "{{path}} 읽기 중지됨"
+    },
+    "listFiles": {
+      "running": "프로젝트 파일 목록 확인 중",
+      "done": "프로젝트 파일 목록 확인함",
+      "failed": "프로젝트 파일 목록 확인 실패",
+      "declined": "프로젝트 파일 목록 확인 거부됨",
+      "stopped": "프로젝트 파일 목록 확인 중지됨"
+    },
+    "listFolder": {
+      "running": "{{path}} 폴더 내용 확인 중",
+      "done": "{{path}} 폴더 내용 확인함",
+      "failed": "{{path}} 폴더 내용 확인 실패",
+      "declined": "{{path}} 폴더 내용 확인 거부됨",
+      "stopped": "{{path}} 폴더 내용 확인 중지됨"
+    },
+    "searchProject": {
+      "running": "{{query}} 검색 중",
+      "done": "{{query}} 검색함",
+      "failed": "{{query}} 검색 실패",
+      "declined": "{{query}} 검색 거부됨",
+      "stopped": "{{query}} 검색 중지됨"
+    },
+    "searchIn": {
+      "running": "{{folder}}에서 {{query}} 검색 중",
+      "done": "{{folder}}에서 {{query}} 검색함",
+      "failed": "{{query}} 검색 실패",
+      "declined": "{{query}} 검색 거부됨",
+      "stopped": "{{folder}}에서 {{query}} 검색 중지됨"
+    },
+    "projectMap": {
+      "running": "프로젝트 구조 파악 중",
+      "done": "프로젝트 구조 파악함",
+      "failed": "프로젝트 구조 파악 실패",
+      "declined": "프로젝트 구조 파악 거부됨",
+      "stopped": "프로젝트 구조 파악 중지됨"
+    },
+    "showLocation": {
+      "running": "{{path}} 표시 중",
+      "done": "{{path}} 표시함",
+      "failed": "{{path}} 표시 실패",
+      "declined": "{{path}} 표시 거부됨",
+      "stopped": "{{path}} 표시 중지됨"
+    },
+    "changeFile": {
+      "running": "{{path}} 변경 중",
+      "done": "{{path}} 변경함",
+      "failed": "{{path}} 변경 실패",
+      "declined": "{{path}} 변경 거부됨",
+      "stopped": "{{path}} 변경 중지됨"
+    },
+    "createFile": {
+      "running": "{{path}} 만드는 중",
+      "done": "{{path}} 만듦",
+      "failed": "{{path}} 만들기 실패",
+      "declined": "{{path}} 만들기 거부됨",
+      "stopped": "{{path}} 만들기 중지됨"
+    },
+    "renameFile": {
+      "running": "{{from}} 이름을 {{to}}(으)로 바꾸는 중",
+      "done": "{{from}} 이름을 {{to}}(으)로 바꿈",
+      "failed": "{{from}} 이름 바꾸기 실패",
+      "declined": "{{from}} 이름 바꾸기 거부됨",
+      "stopped": "{{from}} 이름을 {{to}}(으)로 바꾸기 중지됨"
+    },
+    "moveFile": {
+      "running": "{{from}}을(를) {{to}}(으)로 이동 중",
+      "done": "{{from}}을(를) {{to}}(으)로 이동함",
+      "failed": "{{from}} 이동 실패",
+      "declined": "{{from}} 이동 거부됨",
+      "stopped": "{{from}}을(를) {{to}}(으)로 이동 중지됨"
+    },
+    "deleteFile": {
+      "running": "{{path}} 삭제 중",
+      "done": "{{path}} 삭제함",
+      "failed": "{{path}} 삭제 실패",
+      "declined": "{{path}} 삭제 거부됨",
+      "stopped": "{{path}} 삭제 중지됨"
+    },
+    "setMainDoc": {
+      "running": "주 문서를 {{path}}(으)로 설정 중",
+      "done": "주 문서를 {{path}}(으)로 설정함",
+      "failed": "주 문서 설정 실패",
+      "declined": "주 문서 설정 거부됨",
+      "stopped": "주 문서 설정 중지됨"
+    },
+    "compile": {
+      "running": "{{document}} 컴파일 중",
+      "done": "{{document}} 컴파일함",
+      "failed": "{{document}} 컴파일 실패",
+      "declined": "{{document}} 컴파일 거부됨",
+      "stopped": "{{document}} 컴파일 중지됨",
+      "skipped": "{{document}} 컴파일 건너뜀"
+    },
+    "getLog": {
+      "running": "컴파일 로그 읽는 중",
+      "done": "컴파일 로그 읽음",
+      "failed": "컴파일 로그 읽기 실패",
+      "declined": "컴파일 로그 읽기 거부됨",
+      "stopped": "컴파일 로그 읽기 중지됨"
+    },
+    "getPdfText": {
+      "running": "PDF 텍스트 읽는 중",
+      "done": "PDF 텍스트 읽음",
+      "failed": "PDF 텍스트 읽기 실패",
+      "declined": "PDF 텍스트 읽기 거부됨",
+      "stopped": "PDF 텍스트 읽기 중지됨"
+    },
+    "verifyPdfPages": {
+      "running": "PDF 페이지 {{pages}} 확인 중",
+      "done": "PDF 페이지 {{pages}} 확인함",
+      "failed": "PDF 페이지 확인 실패",
+      "declined": "PDF 페이지 확인 거부됨",
+      "stopped": "PDF 페이지 {{pages}} 확인 중지됨"
+    },
+    "toggleTheme": {
+      "running": "테마 전환 중",
+      "done": "테마 전환함",
+      "failed": "테마 전환 실패",
+      "declined": "테마 전환 거부됨",
+      "stopped": "테마 전환 중지됨"
+    },
+    "updateTodos": {
+      "running": "할 일 목록 업데이트 중",
+      "done": "할 일 목록 업데이트함",
+      "failed": "할 일 목록 업데이트 실패",
+      "declined": "할 일 목록 업데이트 거부됨",
+      "stopped": "할 일 목록 업데이트 중지됨"
+    },
+    "getTodos": {
+      "running": "할 일 목록 읽는 중",
+      "done": "할 일 목록 읽음",
+      "failed": "할 일 목록 읽기 실패",
+      "declined": "할 일 목록 읽기 거부됨",
+      "stopped": "할 일 목록 읽기 중지됨"
+    },
+    "rememberNote": {
+      "running": "프로젝트 기억에 저장 중",
+      "done": "프로젝트 기억에 저장함",
+      "failed": "프로젝트 기억에 저장 실패",
+      "declined": "프로젝트 기억에 저장 거부됨",
+      "stopped": "프로젝트 기억에 저장 중지됨"
+    },
+    "forgetNote": {
+      "running": "프로젝트 기억 항목 제거 중",
+      "done": "프로젝트 기억 항목 제거함",
+      "failed": "프로젝트 기억 항목 제거 실패",
+      "declined": "프로젝트 기억 항목 제거 거부됨",
+      "stopped": "프로젝트 기억 항목 제거 중지됨"
+    },
+    "listNotes": {
+      "running": "프로젝트 기억 읽는 중",
+      "done": "프로젝트 기억 읽음",
+      "failed": "프로젝트 기억 읽기 실패",
+      "declined": "프로젝트 기억 읽기 거부됨",
+      "stopped": "프로젝트 기억 읽기 중지됨"
+    },
+    "command": {
+      "running": "{{program}} 실행 중",
+      "done": "{{program}} 실행함",
+      "failed": "{{program}} 실패",
+      "declined": "{{program}} 실행 거부됨",
+      "stopped": "{{program}} 실행 중지됨"
+    },
+    "startAgent": {
+      "running": "{{agent}} 시작 중",
+      "done": "{{agent}} 시작함",
+      "failed": "{{agent}} 시작 실패",
+      "declined": "{{agent}} 시작 거부됨",
+      "stopped": "{{agent}} 시작 중지됨"
+    },
+    "sendMessage": {
+      "running": "{{agent}}에게 메시지 보내는 중",
+      "done": "{{agent}}에게 메시지 보냄",
+      "failed": "{{agent}}에게 메시지 보내기 실패",
+      "declined": "{{agent}}에게 메시지 보내기 거부됨",
+      "stopped": "{{agent}}에게 메시지 보내기 중지됨"
+    },
+    "followupTask": {
+      "running": "{{agent}}에게 후속 요청 보내는 중",
+      "done": "{{agent}}에게 후속 요청 보냄",
+      "failed": "{{agent}}에게 후속 요청 보내기 실패",
+      "declined": "{{agent}}에게 후속 요청 보내기 거부됨",
+      "stopped": "{{agent}}에게 후속 요청 보내기 중지됨"
+    },
+    "waitAgent": {
+      "running": "{{agent}} 기다리는 중",
+      "done": "{{agent}} 기다림",
+      "failed": "{{agent}} 대기 실패",
+      "declined": "{{agent}} 대기 거부됨",
+      "stopped": "{{agent}} 대기 중지됨"
+    },
+    "interruptAgent": {
+      "running": "{{agent}} 중지하는 중",
+      "done": "{{agent}} 중지함",
+      "failed": "{{agent}} 중지 실패",
+      "declined": "{{agent}} 중지 거부됨",
+      "stopped": "{{agent}} 중지를 마치지 못함"
+    },
+    "listAgents": {
+      "running": "에이전트 목록 확인 중",
+      "done": "에이전트 목록 확인함",
+      "failed": "에이전트 목록 확인 실패",
+      "declined": "에이전트 목록 확인 거부됨",
+      "stopped": "에이전트 목록 확인 중지됨"
+    },
+    "closeAgent": {
+      "running": "{{agent}} 종료 중",
+      "done": "{{agent}} 종료함",
+      "failed": "{{agent}} 종료 실패",
+      "declined": "{{agent}} 종료 거부됨",
+      "stopped": "{{agent}} 종료 중지됨"
+    },
+    "spawnSubagents": {
+      "running": "에이전트 시작 중",
+      "done": "에이전트 시작함",
+      "failed": "에이전트 시작 실패",
+      "declined": "에이전트 시작 거부됨",
+      "stopped": "에이전트 시작 중지됨"
+    },
+    "previewFigure": {
+      "running": "그림 미리 보는 중",
+      "done": "그림 미리 봄",
+      "failed": "그림 미리보기 실패",
+      "declined": "그림 미리보기 거부됨",
+      "stopped": "그림 미리보기 중지됨"
+    },
+    "insertFigure": {
+      "running": "{{path}}에 그림 삽입 중",
+      "done": "{{path}}에 그림 삽입함",
+      "failed": "그림 삽입 실패",
+      "declined": "그림 삽입 거부됨",
+      "stopped": "그림 삽입 중지됨"
+    },
+    "loadImage": {
+      "running": "{{path}} 살펴보는 중",
+      "done": "{{path}} 살펴봄",
+      "failed": "{{path}} 살펴보기 실패",
+      "declined": "{{path}} 살펴보기 거부됨",
+      "stopped": "{{path}} 살펴보기 중지됨"
+    },
+    "literatureSearch": {
+      "running": "{{query}} 관련 논문 검색 중",
+      "done": "{{query}} 관련 논문 검색함",
+      "failed": "{{query}} 관련 논문 검색 실패",
+      "declined": "{{query}} 관련 논문 검색 거부됨",
+      "stopped": "{{query}} 관련 논문 검색 중지됨"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv에서 {{query}} 검색 중",
+      "done": "alphaXiv에서 {{query}} 검색함",
+      "failed": "alphaXiv에서 {{query}} 검색 실패",
+      "declined": "alphaXiv에서 {{query}} 검색 거부됨",
+      "stopped": "alphaXiv에서 {{query}} 검색 중지됨"
+    },
+    "verifyCitation": {
+      "running": "인용 {{citation}} 확인 중",
+      "done": "인용 {{citation}} 확인함",
+      "failed": "인용 확인 실패",
+      "declined": "인용 확인 거부됨",
+      "stopped": "인용 확인 중지됨"
+    },
+    "projectLibrarySearch": {
+      "running": "자료에서 {{query}} 검색 중",
+      "done": "자료에서 {{query}} 검색함",
+      "failed": "자료에서 {{query}} 검색 실패",
+      "declined": "자료에서 {{query}} 검색 거부됨",
+      "stopped": "자료에서 {{query}} 검색 중지됨"
+    },
+    "researchTaskCreate": {
+      "running": "{{title}} 작업 만드는 중",
+      "done": "{{title}} 작업 만듦",
+      "failed": "{{title}} 작업 만들기 실패",
+      "declined": "{{title}} 작업 만들기 거부됨",
+      "stopped": "{{title}} 작업 만들기 중지됨"
+    },
+    "researchTaskStatus": {
+      "running": "{{title}} 작업 확인 중",
+      "done": "{{title}} 작업 확인함",
+      "failed": "작업 확인 실패",
+      "declined": "작업 확인 거부됨",
+      "stopped": "{{title}} 작업 확인 중지됨"
+    },
+    "listOverleafProjects": {
+      "running": "온라인 프로젝트 목록 확인 중",
+      "done": "온라인 프로젝트 목록 확인함",
+      "failed": "온라인 프로젝트 목록 확인 실패",
+      "declined": "온라인 프로젝트 목록 확인 거부됨",
+      "stopped": "온라인 프로젝트 목록 확인 중지됨"
+    },
+    "importOverleafProjects": {
+      "running": "프로젝트 가져오는 중",
+      "done": "프로젝트 가져옴",
+      "failed": "프로젝트 가져오기 실패",
+      "declined": "프로젝트 가져오기 거부됨",
+      "stopped": "프로젝트 가져오기 중지됨"
+    },
+    "openOverleafLive": {
+      "running": "{{project}}을(를) 실시간 편집용으로 여는 중",
+      "done": "{{project}}이(가) 실시간 편집용으로 열림",
+      "failed": "{{project}} 열기 실패",
+      "declined": "{{project}} 열기 거부됨",
+      "stopped": "{{project}}을(를) 실시간 편집용으로 열기 중지됨"
+    },
+    "desktopApps": {
+      "running": "{{app}} 사용 중",
+      "done": "{{app}} 사용함",
+      "failed": "{{app}} 사용 실패",
+      "declined": "{{app}} 사용 거부됨",
+      "stopped": "{{app}} 사용 중지됨"
+    },
+    "loadSkill": {
+      "running": "{{skill}} 스킬 불러오는 중",
+      "done": "{{skill}} 스킬 불러옴",
+      "failed": "{{skill}} 스킬 불러오기 실패",
+      "declined": "{{skill}} 스킬 불러오기 거부됨",
+      "stopped": "{{skill}} 스킬 불러오기 중지됨"
+    },
+    "listResearchRoots": {
+      "running": "연결된 폴더 목록 확인 중",
+      "done": "연결된 폴더 목록 확인함",
+      "failed": "연결된 폴더 목록 확인 실패",
+      "declined": "연결된 폴더 목록 확인 거부됨",
+      "stopped": "연결된 폴더 목록 확인 중지됨"
+    },
+    "generic": {
+      "running": "{{tool}} 사용 중",
+      "done": "{{tool}} 사용함",
+      "failed": "{{tool}} 사용 실패",
+      "declined": "{{tool}} 사용 거부됨",
+      "stopped": "{{tool}} 사용 중지됨"
+    },
+    "readNote": {
+      "running": "이 노트 읽는 중",
+      "done": "이 노트 읽음",
+      "failed": "이 노트 읽기 실패",
+      "declined": "이 노트 읽기 거부됨",
+      "stopped": "이 노트 읽기 중지됨"
+    },
+    "proposeNoteEdits": {
+      "running": "편집 제안 중",
+      "done": "편집 제안함",
+      "failed": "편집 제안 실패",
+      "declined": "편집 제안 거부됨",
+      "stopped": "편집 제안 중지됨"
+    },
+    "searchNotes": {
+      "running": "노트에서 {{query}} 검색 중",
+      "done": "노트에서 {{query}} 검색함",
+      "failed": "노트에서 {{query}} 검색 실패",
+      "declined": "노트에서 {{query}} 검색 거부됨",
+      "stopped": "노트에서 {{query}} 검색 중지됨"
+    },
+    "listKnowledgeNotes": {
+      "running": "{{tag}} 태그가 달린 노트 목록 확인 중",
+      "done": "{{tag}} 태그가 달린 노트 목록 확인함",
+      "failed": "노트 목록 확인 실패",
+      "declined": "노트 목록 확인 거부됨",
+      "stopped": "{{tag}} 태그가 달린 노트 목록 확인 중지됨"
+    },
+    "readNoteById": {
+      "running": "{{title}} 노트 읽는 중",
+      "done": "{{title}} 노트 읽음",
+      "failed": "노트 읽기 실패",
+      "declined": "노트 읽기 거부됨",
+      "stopped": "{{title}} 노트 읽기 중지됨"
+    },
+    "createNote": {
+      "running": "{{title}} 노트 만드는 중",
+      "done": "{{title}} 노트 만듦",
+      "failed": "{{title}} 노트 만들기 실패",
+      "declined": "{{title}} 노트 만들기 거부됨",
+      "stopped": "{{title}} 노트 만들기 중지됨"
+    },
+    "relatedProjectFiles": {
+      "running": "연결된 프로젝트의 파일 목록 확인 중",
+      "done": "연결된 프로젝트의 파일 목록 확인함",
+      "failed": "연결된 프로젝트의 파일 목록 확인 실패",
+      "declined": "연결된 프로젝트의 파일 목록 확인 거부됨",
+      "stopped": "연결된 프로젝트의 파일 목록 확인 중지됨"
+    },
+    "searchRelatedProject": {
+      "running": "연결된 프로젝트에서 {{query}} 검색 중",
+      "done": "연결된 프로젝트에서 {{query}} 검색함",
+      "failed": "연결된 프로젝트 검색 실패",
+      "declined": "연결된 프로젝트 검색 거부됨",
+      "stopped": "연결된 프로젝트에서 {{query}} 검색 중지됨"
+    },
+    "webSearch": {
+      "running": "웹에서 {{query}} 검색 중",
+      "done": "웹에서 {{query}} 검색함",
+      "failed": "웹에서 {{query}} 검색 실패",
+      "declined": "웹에서 {{query}} 검색 거부됨",
+      "stopped": "웹에서 {{query}} 검색 중지됨"
+    },
+    "webFetch": {
+      "running": "{{address}} 여는 중",
+      "done": "{{address}} 열림",
+      "failed": "{{address}} 열기 실패",
+      "declined": "{{address}} 열기 거부됨",
+      "stopped": "{{address}} 열기 중지됨"
+    },
+    "researchContext": {
+      "running": "연구 맥락 읽는 중",
+      "done": "연구 맥락 읽음",
+      "failed": "연구 맥락 읽기 실패",
+      "declined": "연구 맥락 읽기 거부됨",
+      "stopped": "연구 맥락 읽기 중지됨"
+    },
+    "listLinkedFiles": {
+      "running": "연결된 파일 목록 확인 중",
+      "done": "연결된 파일 목록 확인함",
+      "failed": "연결된 파일 목록 확인 실패",
+      "declined": "연결된 파일 목록 확인 거부됨",
+      "stopped": "연결된 파일 목록 확인 중지됨"
+    },
+    "arxivLookup": {
+      "running": "arXiv에서 {{id}} 조회 중",
+      "done": "arXiv에서 {{id}} 조회함",
+      "failed": "{{id}} 조회 실패",
+      "declined": "{{id}} 조회 거부됨",
+      "stopped": "arXiv에서 {{id}} 조회 중지됨"
+    },
+    "fetchBibtex": {
+      "running": "{{doi}}의 BibTeX 가져오는 중",
+      "done": "{{doi}}의 BibTeX 가져옴",
+      "failed": "{{doi}}의 BibTeX 가져오기 실패",
+      "declined": "{{doi}}의 BibTeX 가져오기 거부됨",
+      "stopped": "{{doi}}의 BibTeX 가져오기 중지됨"
+    },
+    "fetchArxiv": {
+      "running": "arXiv 논문 {{id}} 가져오는 중",
+      "done": "arXiv 논문 {{id}} 가져옴",
+      "failed": "arXiv 논문 {{id}} 가져오기 실패",
+      "declined": "arXiv 논문 {{id}} 가져오기 거부됨",
+      "stopped": "arXiv 논문 {{id}} 가져오기 중지됨"
+    },
+    "crossrefSearch": {
+      "running": "Crossref에서 {{query}} 검색 중",
+      "done": "Crossref에서 {{query}} 검색함",
+      "failed": "Crossref 검색 실패",
+      "declined": "Crossref 검색 거부됨",
+      "stopped": "Crossref에서 {{query}} 검색 중지됨"
+    },
+    "listSkills": {
+      "running": "스킬 목록 확인 중",
+      "done": "스킬 목록 확인함",
+      "failed": "스킬 목록 확인 실패",
+      "declined": "스킬 목록 확인 거부됨",
+      "stopped": "스킬 목록 확인 중지됨"
+    },
+    "startRun": {
+      "running": "실행 {{name}} 시작 중",
+      "done": "실행 {{name}} 시작함",
+      "failed": "실행 {{name}} 시작 실패",
+      "declined": "실행 {{name}} 시작 거부됨",
+      "stopped": "실행 {{name}} 시작 중지됨"
+    },
+    "waitRuns": {
+      "running": "실행 완료 기다리는 중",
+      "done": "실행 완료 기다림",
+      "failed": "실행 완료 대기 실패",
+      "declined": "실행 완료 대기 거부됨",
+      "stopped": "실행 완료 대기 중지됨"
+    },
+    "runStatus": {
+      "running": "실행 {{id}} 확인 중",
+      "done": "실행 {{id}} 확인함",
+      "failed": "실행 {{id}} 확인 실패",
+      "declined": "실행 {{id}} 확인 거부됨",
+      "stopped": "실행 {{id}} 확인 중지됨"
+    },
+    "readRunLog": {
+      "running": "실행 {{id}} 로그 읽는 중",
+      "done": "실행 {{id}} 로그 읽음",
+      "failed": "실행 {{id}} 로그 읽기 실패",
+      "declined": "실행 {{id}} 로그 읽기 거부됨",
+      "stopped": "실행 {{id}} 로그 읽기 중지됨"
+    },
+    "cancelRun": {
+      "running": "실행 {{id}} 중지하는 중",
+      "done": "실행 {{id}} 중지함",
+      "failed": "실행 {{id}} 중지 실패",
+      "declined": "실행 {{id}} 중지 거부됨",
+      "stopped": "실행 {{id}} 중지를 마치지 못함"
+    },
+    "ledgerAppend": {
+      "running": "결과 기록에 추가 중",
+      "done": "결과 기록에 추가함",
+      "failed": "결과 기록에 추가 실패",
+      "declined": "결과 기록에 추가 거부됨",
+      "stopped": "결과 기록에 추가 중지됨"
+    },
+    "resultsTable": {
+      "running": "결과 표 만드는 중",
+      "done": "결과 표 만듦",
+      "failed": "결과 표 만들기 실패",
+      "declined": "결과 표 만들기 거부됨",
+      "stopped": "결과 표 만들기 중지됨"
+    },
+    "readPaper": {
+      "running": "{{paper}} 논문 읽는 중",
+      "done": "{{paper}} 논문 읽음",
+      "failed": "논문 읽기 실패",
+      "declined": "논문 읽기 거부됨",
+      "stopped": "논문 읽기 중지됨"
+    },
+    "desktopStart": {
+      "running": "데스크톱 제어 시작 중",
+      "done": "데스크톱 제어 시작함",
+      "failed": "데스크톱 제어 시작 실패",
+      "declined": "데스크톱 제어 시작 거부됨",
+      "stopped": "데스크톱 제어 시작 중지됨"
+    },
+    "desktopEnd": {
+      "running": "데스크톱 제어 종료 중",
+      "done": "데스크톱 제어 종료함",
+      "failed": "데스크톱 제어 종료 실패",
+      "declined": "데스크톱 제어 종료 거부됨",
+      "stopped": "데스크톱 제어 종료 중지됨"
+    },
+    "desktopListApps": {
+      "running": "앱 목록 확인 중",
+      "done": "앱 목록 확인함",
+      "failed": "앱 목록 확인 실패",
+      "declined": "앱 목록 확인 거부됨",
+      "stopped": "앱 목록 확인 중지됨"
+    },
+    "desktopListWindows": {
+      "running": "창 목록 확인 중",
+      "done": "창 목록 확인함",
+      "failed": "창 목록 확인 실패",
+      "declined": "창 목록 확인 거부됨",
+      "stopped": "창 목록 확인 중지됨"
+    },
+    "browserReadPage": {
+      "running": "브라우저 페이지 읽는 중",
+      "done": "브라우저 페이지 읽음",
+      "failed": "브라우저 페이지 읽기 실패",
+      "declined": "브라우저 페이지 읽기 거부됨",
+      "stopped": "브라우저 페이지 읽기 중지됨"
+    },
+    "browserPrepare": {
+      "running": "브라우저 준비 중",
+      "done": "브라우저 준비함",
+      "failed": "브라우저 준비 실패",
+      "declined": "브라우저 준비 거부됨",
+      "stopped": "브라우저 준비 중지됨"
+    },
+    "desktopReadWindow": {
+      "running": "{{app}} 창 읽는 중",
+      "done": "{{app}} 창 읽음",
+      "failed": "{{app}} 창 읽기 실패",
+      "declined": "{{app}} 창 읽기 거부됨",
+      "stopped": "{{app}} 창 읽기 중지됨"
+    },
+    "desktopOpenApp": {
+      "running": "{{app}} 여는 중",
+      "done": "{{app}} 열림",
+      "failed": "{{app}} 열기 실패",
+      "declined": "{{app}} 열기 거부됨",
+      "stopped": "{{app}} 열기 중지됨"
+    },
+    "desktopClick": {
+      "running": "{{app}}에서 클릭 중",
+      "done": "{{app}}에서 클릭함",
+      "failed": "{{app}}에서 클릭 실패",
+      "declined": "{{app}}에서 클릭 거부됨",
+      "stopped": "{{app}}에서 클릭 중지됨"
+    },
+    "desktopType": {
+      "running": "{{app}}에 입력 중",
+      "done": "{{app}}에 입력함",
+      "failed": "{{app}}에 입력 실패",
+      "declined": "{{app}}에 입력 거부됨",
+      "stopped": "{{app}}에 입력 중지됨"
+    },
+    "desktopKeys": {
+      "running": "{{app}}에서 키 누르는 중",
+      "done": "{{app}}에서 키 누름",
+      "failed": "{{app}}에서 키 누르기 실패",
+      "declined": "{{app}}에서 키 누르기 거부됨",
+      "stopped": "{{app}}에서 키 누르기 중지됨"
+    },
+    "desktopScroll": {
+      "running": "{{app}}에서 스크롤 중",
+      "done": "{{app}}에서 스크롤함",
+      "failed": "{{app}}에서 스크롤 실패",
+      "declined": "{{app}}에서 스크롤 거부됨",
+      "stopped": "{{app}}에서 스크롤 중지됨"
+    },
+    "desktopSetValue": {
+      "running": "{{app}}에서 값 설정 중",
+      "done": "{{app}}에서 값 설정함",
+      "failed": "{{app}}에서 값 설정 실패",
+      "declined": "{{app}}에서 값 설정 거부됨",
+      "stopped": "{{app}}에서 값 설정 중지됨"
+    },
+    "desktopSteps": {
+      "running": "{{app}}에서 단계 실행 중",
+      "done": "{{app}}에서 단계 실행함",
+      "failed": "{{app}}에서 단계 실행 실패",
+      "declined": "{{app}}에서 단계 실행 거부됨",
+      "stopped": "{{app}}에서 단계 실행 중지됨"
+    },
+    "desktopScript": {
+      "running": "{{app}}에서 스크립트 실행 중",
+      "done": "{{app}}에서 스크립트 실행함",
+      "failed": "{{app}}에서 스크립트 실행 실패",
+      "declined": "{{app}}에서 스크립트 실행 거부됨",
+      "stopped": "{{app}}에서 스크립트 실행 중지됨"
+    },
+    "browserClick": {
+      "running": "{{site}}에서 클릭 중",
+      "done": "{{site}}에서 클릭함",
+      "failed": "{{site}}에서 클릭 실패",
+      "declined": "{{site}}에서 클릭 거부됨",
+      "stopped": "{{site}}에서 클릭 중지됨"
+    },
+    "browserType": {
+      "running": "{{site}}에 입력 중",
+      "done": "{{site}}에 입력함",
+      "failed": "{{site}}에 입력 실패",
+      "declined": "{{site}}에 입력 거부됨",
+      "stopped": "{{site}}에 입력 중지됨"
+    },
+    "browserSelect": {
+      "running": "{{site}}에서 옵션 선택 중",
+      "done": "{{site}}에서 옵션 선택함",
+      "failed": "{{site}}에서 옵션 선택 실패",
+      "declined": "{{site}}에서 옵션 선택 거부됨",
+      "stopped": "{{site}}에서 옵션 선택 중지됨"
+    }
+  },
+  "bare": {
+    "readFile": {
+      "running": "파일 읽는 중",
+      "done": "파일 읽음",
+      "failed": "파일 읽기 실패",
+      "declined": "파일 읽기 거부됨",
+      "stopped": "파일 읽기 중지됨"
+    },
+    "listFolder": {
+      "running": "폴더 내용 확인 중",
+      "done": "폴더 내용 확인함",
+      "failed": "폴더 내용 확인 실패",
+      "declined": "폴더 내용 확인 거부됨",
+      "stopped": "폴더 내용 확인 중지됨"
+    },
+    "searchProject": {
+      "running": "프로젝트 검색 중",
+      "done": "프로젝트 검색함",
+      "failed": "프로젝트 검색 실패",
+      "declined": "프로젝트 검색 거부됨",
+      "stopped": "프로젝트 검색 중지됨"
+    },
+    "showLocation": {
+      "running": "위치 표시 중",
+      "done": "위치 표시함",
+      "failed": "위치 표시 실패",
+      "declined": "위치 표시 거부됨",
+      "stopped": "위치 표시 중지됨"
+    },
+    "changeFile": {
+      "running": "파일 변경 중",
+      "done": "파일 변경함",
+      "failed": "파일 변경 실패",
+      "declined": "파일 변경 거부됨",
+      "stopped": "파일 변경 중지됨"
+    },
+    "createFile": {
+      "running": "파일 만드는 중",
+      "done": "파일 만듦",
+      "failed": "파일 만들기 실패",
+      "declined": "파일 만들기 거부됨",
+      "stopped": "파일 만들기 중지됨"
+    },
+    "renameFile": {
+      "running": "파일 이름 바꾸는 중",
+      "done": "파일 이름 바꿈",
+      "failed": "파일 이름 바꾸기 실패",
+      "declined": "파일 이름 바꾸기 거부됨",
+      "stopped": "파일 이름 바꾸기 중지됨"
+    },
+    "moveFile": {
+      "running": "파일 이동 중",
+      "done": "파일 이동함",
+      "failed": "파일 이동 실패",
+      "declined": "파일 이동 거부됨",
+      "stopped": "파일 이동 중지됨"
+    },
+    "deleteFile": {
+      "running": "파일 삭제 중",
+      "done": "파일 삭제함",
+      "failed": "파일 삭제 실패",
+      "declined": "파일 삭제 거부됨",
+      "stopped": "파일 삭제 중지됨"
+    },
+    "setMainDoc": {
+      "running": "주 문서 설정 중",
+      "done": "주 문서 설정함",
+      "failed": "주 문서 설정 실패",
+      "declined": "주 문서 설정 거부됨",
+      "stopped": "주 문서 설정 중지됨"
+    },
+    "compile": {
+      "running": "문서 컴파일 중",
+      "done": "문서 컴파일함",
+      "failed": "문서 컴파일 실패",
+      "declined": "문서 컴파일 거부됨",
+      "stopped": "문서 컴파일 중지됨",
+      "skipped": "문서 컴파일 건너뜀"
+    },
+    "verifyPdfPages": {
+      "running": "PDF 페이지 확인 중",
+      "done": "PDF 페이지 확인함",
+      "failed": "PDF 페이지 확인 실패",
+      "declined": "PDF 페이지 확인 거부됨",
+      "stopped": "PDF 페이지 확인 중지됨"
+    },
+    "command": {
+      "running": "명령 실행 중",
+      "done": "명령 실행함",
+      "failed": "명령 실패",
+      "declined": "명령 실행 거부됨",
+      "stopped": "명령 실행 중지됨"
+    },
+    "startAgent": {
+      "running": "에이전트 시작 중",
+      "done": "에이전트 시작함",
+      "failed": "에이전트 시작 실패",
+      "declined": "에이전트 시작 거부됨",
+      "stopped": "에이전트 시작 중지됨"
+    },
+    "sendMessage": {
+      "running": "에이전트에게 메시지 보내는 중",
+      "done": "에이전트에게 메시지 보냄",
+      "failed": "에이전트에게 메시지 보내기 실패",
+      "declined": "에이전트에게 메시지 보내기 거부됨",
+      "stopped": "에이전트에게 메시지 보내기 중지됨"
+    },
+    "followupTask": {
+      "running": "에이전트에게 후속 요청 보내는 중",
+      "done": "에이전트에게 후속 요청 보냄",
+      "failed": "에이전트에게 후속 요청 보내기 실패",
+      "declined": "에이전트에게 후속 요청 보내기 거부됨",
+      "stopped": "에이전트에게 후속 요청 보내기 중지됨"
+    },
+    "waitAgent": {
+      "running": "에이전트 기다리는 중",
+      "done": "에이전트 기다림",
+      "failed": "에이전트 대기 실패",
+      "declined": "에이전트 대기 거부됨",
+      "stopped": "에이전트 대기 중지됨"
+    },
+    "interruptAgent": {
+      "running": "에이전트 중지하는 중",
+      "done": "에이전트 중지함",
+      "failed": "에이전트 중지 실패",
+      "declined": "에이전트 중지 거부됨",
+      "stopped": "에이전트 중지를 마치지 못함"
+    },
+    "closeAgent": {
+      "running": "에이전트 종료 중",
+      "done": "에이전트 종료함",
+      "failed": "에이전트 종료 실패",
+      "declined": "에이전트 종료 거부됨",
+      "stopped": "에이전트 종료 중지됨"
+    },
+    "insertFigure": {
+      "running": "그림 삽입 중",
+      "done": "그림 삽입함",
+      "failed": "그림 삽입 실패",
+      "declined": "그림 삽입 거부됨",
+      "stopped": "그림 삽입 중지됨"
+    },
+    "loadImage": {
+      "running": "이미지 살펴보는 중",
+      "done": "이미지 살펴봄",
+      "failed": "이미지 살펴보기 실패",
+      "declined": "이미지 살펴보기 거부됨",
+      "stopped": "이미지 살펴보기 중지됨"
+    },
+    "literatureSearch": {
+      "running": "논문 검색 중",
+      "done": "논문 검색함",
+      "failed": "논문 검색 실패",
+      "declined": "논문 검색 거부됨",
+      "stopped": "논문 검색 중지됨"
+    },
+    "alphaxivSearch": {
+      "running": "alphaXiv 검색 중",
+      "done": "alphaXiv 검색함",
+      "failed": "alphaXiv 검색 실패",
+      "declined": "alphaXiv 검색 거부됨",
+      "stopped": "alphaXiv 검색 중지됨"
+    },
+    "verifyCitation": {
+      "running": "인용 확인 중",
+      "done": "인용 확인함",
+      "failed": "인용 확인 실패",
+      "declined": "인용 확인 거부됨",
+      "stopped": "인용 확인 중지됨"
+    },
+    "projectLibrarySearch": {
+      "running": "자료 검색 중",
+      "done": "자료 검색함",
+      "failed": "자료 검색 실패",
+      "declined": "자료 검색 거부됨",
+      "stopped": "자료 검색 중지됨"
+    },
+    "researchTaskCreate": {
+      "running": "작업 만드는 중",
+      "done": "작업 만듦",
+      "failed": "작업 만들기 실패",
+      "declined": "작업 만들기 거부됨",
+      "stopped": "작업 만들기 중지됨"
+    },
+    "researchTaskStatus": {
+      "running": "작업 확인 중",
+      "done": "작업 확인함",
+      "failed": "작업 확인 실패",
+      "declined": "작업 확인 거부됨",
+      "stopped": "작업 확인 중지됨"
+    },
+    "openOverleafLive": {
+      "running": "프로젝트를 실시간 편집용으로 여는 중",
+      "done": "프로젝트가 실시간 편집용으로 열림",
+      "failed": "프로젝트 열기 실패",
+      "declined": "프로젝트 열기 거부됨",
+      "stopped": "프로젝트를 실시간 편집용으로 열기 중지됨"
+    },
+    "desktopApps": {
+      "running": "데스크톱 앱 사용 중",
+      "done": "데스크톱 앱 사용함",
+      "failed": "데스크톱 앱 사용 실패",
+      "declined": "데스크톱 앱 사용 거부됨",
+      "stopped": "데스크톱 앱 사용 중지됨"
+    },
+    "loadSkill": {
+      "running": "스킬 불러오는 중",
+      "done": "스킬 불러옴",
+      "failed": "스킬 불러오기 실패",
+      "declined": "스킬 불러오기 거부됨",
+      "stopped": "스킬 불러오기 중지됨"
+    },
+    "generic": {
+      "running": "도구 사용 중",
+      "done": "도구 사용함",
+      "failed": "도구 사용 실패",
+      "declined": "도구 사용 거부됨",
+      "stopped": "도구 사용 중지됨"
+    },
+    "searchNotes": {
+      "running": "노트 검색 중",
+      "done": "노트 검색함",
+      "failed": "노트 검색 실패",
+      "declined": "노트 검색 거부됨",
+      "stopped": "노트 검색 중지됨"
+    },
+    "listKnowledgeNotes": {
+      "running": "노트 목록 확인 중",
+      "done": "노트 목록 확인함",
+      "failed": "노트 목록 확인 실패",
+      "declined": "노트 목록 확인 거부됨",
+      "stopped": "노트 목록 확인 중지됨"
+    },
+    "readNoteById": {
+      "running": "노트 읽는 중",
+      "done": "노트 읽음",
+      "failed": "노트 읽기 실패",
+      "declined": "노트 읽기 거부됨",
+      "stopped": "노트 읽기 중지됨"
+    },
+    "createNote": {
+      "running": "노트 만드는 중",
+      "done": "노트 만듦",
+      "failed": "노트 만들기 실패",
+      "declined": "노트 만들기 거부됨",
+      "stopped": "노트 만들기 중지됨"
+    },
+    "searchRelatedProject": {
+      "running": "연결된 프로젝트 검색 중",
+      "done": "연결된 프로젝트 검색함",
+      "failed": "연결된 프로젝트 검색 실패",
+      "declined": "연결된 프로젝트 검색 거부됨",
+      "stopped": "연결된 프로젝트 검색 중지됨"
+    },
+    "webSearch": {
+      "running": "웹 검색 중",
+      "done": "웹 검색함",
+      "failed": "웹 검색 실패",
+      "declined": "웹 검색 거부됨",
+      "stopped": "웹 검색 중지됨"
+    },
+    "webFetch": {
+      "running": "페이지 여는 중",
+      "done": "페이지 열림",
+      "failed": "페이지 열기 실패",
+      "declined": "페이지 열기 거부됨",
+      "stopped": "페이지 열기 중지됨"
+    },
+    "arxivLookup": {
+      "running": "arXiv에서 논문 조회 중",
+      "done": "arXiv에서 논문 조회함",
+      "failed": "논문 조회 실패",
+      "declined": "논문 조회 거부됨",
+      "stopped": "arXiv에서 논문 조회 중지됨"
+    },
+    "fetchBibtex": {
+      "running": "BibTeX 가져오는 중",
+      "done": "BibTeX 가져옴",
+      "failed": "BibTeX 가져오기 실패",
+      "declined": "BibTeX 가져오기 거부됨",
+      "stopped": "BibTeX 가져오기 중지됨"
+    },
+    "fetchArxiv": {
+      "running": "arXiv 논문 가져오는 중",
+      "done": "arXiv 논문 가져옴",
+      "failed": "arXiv 논문 가져오기 실패",
+      "declined": "arXiv 논문 가져오기 거부됨",
+      "stopped": "arXiv 논문 가져오기 중지됨"
+    },
+    "crossrefSearch": {
+      "running": "Crossref 검색 중",
+      "done": "Crossref 검색함",
+      "failed": "Crossref 검색 실패",
+      "declined": "Crossref 검색 거부됨",
+      "stopped": "Crossref 검색 중지됨"
+    },
+    "startRun": {
+      "running": "실행 시작 중",
+      "done": "실행 시작함",
+      "failed": "실행 시작 실패",
+      "declined": "실행 시작 거부됨",
+      "stopped": "실행 시작 중지됨"
+    },
+    "runStatus": {
+      "running": "실행 확인 중",
+      "done": "실행 확인함",
+      "failed": "실행 확인 실패",
+      "declined": "실행 확인 거부됨",
+      "stopped": "실행 확인 중지됨"
+    },
+    "readRunLog": {
+      "running": "실행 로그 읽는 중",
+      "done": "실행 로그 읽음",
+      "failed": "실행 로그 읽기 실패",
+      "declined": "실행 로그 읽기 거부됨",
+      "stopped": "실행 로그 읽기 중지됨"
+    },
+    "cancelRun": {
+      "running": "실행 중지하는 중",
+      "done": "실행 중지함",
+      "failed": "실행 중지 실패",
+      "declined": "실행 중지 거부됨",
+      "stopped": "실행 중지를 마치지 못함"
+    },
+    "readPaper": {
+      "running": "논문 읽는 중",
+      "done": "논문 읽음",
+      "failed": "논문 읽기 실패",
+      "declined": "논문 읽기 거부됨",
+      "stopped": "논문 읽기 중지됨"
+    },
+    "desktopReadWindow": {
+      "running": "창 읽는 중",
+      "done": "창 읽음",
+      "failed": "창 읽기 실패",
+      "declined": "창 읽기 거부됨",
+      "stopped": "창 읽기 중지됨"
+    },
+    "desktopOpenApp": {
+      "running": "앱 여는 중",
+      "done": "앱 열림",
+      "failed": "앱 열기 실패",
+      "declined": "앱 열기 거부됨",
+      "stopped": "앱 열기 중지됨"
+    },
+    "desktopClick": {
+      "running": "앱에서 클릭 중",
+      "done": "앱에서 클릭함",
+      "failed": "앱에서 클릭 실패",
+      "declined": "앱에서 클릭 거부됨",
+      "stopped": "앱에서 클릭 중지됨"
+    },
+    "desktopType": {
+      "running": "앱에 입력 중",
+      "done": "앱에 입력함",
+      "failed": "앱에 입력 실패",
+      "declined": "앱에 입력 거부됨",
+      "stopped": "앱에 입력 중지됨"
+    },
+    "desktopKeys": {
+      "running": "앱에서 키 누르는 중",
+      "done": "앱에서 키 누름",
+      "failed": "앱에서 키 누르기 실패",
+      "declined": "앱에서 키 누르기 거부됨",
+      "stopped": "앱에서 키 누르기 중지됨"
+    },
+    "desktopScroll": {
+      "running": "앱에서 스크롤 중",
+      "done": "앱에서 스크롤함",
+      "failed": "앱에서 스크롤 실패",
+      "declined": "앱에서 스크롤 거부됨",
+      "stopped": "앱에서 스크롤 중지됨"
+    },
+    "desktopSetValue": {
+      "running": "앱에서 값 설정 중",
+      "done": "앱에서 값 설정함",
+      "failed": "앱에서 값 설정 실패",
+      "declined": "앱에서 값 설정 거부됨",
+      "stopped": "앱에서 값 설정 중지됨"
+    },
+    "desktopSteps": {
+      "running": "앱에서 단계 실행 중",
+      "done": "앱에서 단계 실행함",
+      "failed": "앱에서 단계 실행 실패",
+      "declined": "앱에서 단계 실행 거부됨",
+      "stopped": "앱에서 단계 실행 중지됨"
+    },
+    "desktopScript": {
+      "running": "앱에서 스크립트 실행 중",
+      "done": "앱에서 스크립트 실행함",
+      "failed": "앱에서 스크립트 실행 실패",
+      "declined": "앱에서 스크립트 실행 거부됨",
+      "stopped": "앱에서 스크립트 실행 중지됨"
+    },
+    "browserClick": {
+      "running": "페이지에서 클릭 중",
+      "done": "페이지에서 클릭함",
+      "failed": "페이지에서 클릭 실패",
+      "declined": "페이지에서 클릭 거부됨",
+      "stopped": "페이지에서 클릭 중지됨"
+    },
+    "browserType": {
+      "running": "페이지에 입력 중",
+      "done": "페이지에 입력함",
+      "failed": "페이지에 입력 실패",
+      "declined": "페이지에 입력 거부됨",
+      "stopped": "페이지에 입력 중지됨"
+    },
+    "browserSelect": {
+      "running": "페이지에서 옵션 선택 중",
+      "done": "페이지에서 옵션 선택함",
+      "failed": "페이지에서 옵션 선택 실패",
+      "declined": "페이지에서 옵션 선택 거부됨",
+      "stopped": "페이지에서 옵션 선택 중지됨"
+    }
+  },
+  "group": {
+    "read_other": "파일 {{count}}개 읽음",
+    "changed_other": "파일 {{count}}개 변경함",
+    "ran_other": "명령 {{count}}개 실행함",
+    "searched_other": "{{count}}번 검색함",
+    "listed": "파일 목록 확인함",
+    "web_other": "웹에서 {{count}}번 검색함",
+    "opened_other": "페이지 {{count}}개 열림",
+    "tools_other": "도구 {{count}}개 사용함",
+    "integration": "{{server}} 연동 사용함",
+    "integrations": "{{servers}} 연동 사용함",
+    "apps": "{{apps}} 사용함",
+    "other_other": "기타 작업 {{count}}개 수행함",
+    "thought": "생각함",
+    "thoughts": "생각함 (×{{count}})"
+  },
+  "approval": {
+    "resolved": "승인 요청 처리됨",
+    "outcome": {
+      "approved": "승인됨",
+      "approvedProject": "이 프로젝트에서 승인됨",
+      "approvedAlways": "항상 허용됨",
+      "declined": "거부됨",
+      "declinedAlways": "항상 거부됨",
+      "dismissed": "취소됨"
+    }
+  },
+  "body": {
+    "noOutput": "출력이 없습니다.",
+    "outputCut": "출력이 잘렸습니다",
+    "lines": "{{start}}~{{end}}번째 줄",
+    "fileContents": "파일 내용",
+    "matches_other": "일치 항목 {{count}}개"
+  },
+  "compaction": {
+    "running": "이전 컨텍스트를 요약하는 중",
+    "done": "이전 컨텍스트를 요약함",
+    "failed": "이전 컨텍스트를 요약하지 못함"
+  },
+  "summary": {
+    "exitCode": "종료 코드 {{code}}",
+    "timedOut": "시간 초과",
+    "stopped": "중지됨",
+    "declined": "거부됨",
+    "line": "{{line}}번째 줄",
+    "folder": "폴더"
+  },
+  "subject": {
+    "more": "{{path}} 외 {{count}}개"
+  }
+}

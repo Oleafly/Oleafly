@@ -1,7 +1,8 @@
 import type { AttachmentKind, MentionItem, SlashItem } from "@/components/ai/composer/types";
-import type { MentionEntry } from "@/components/ai/MentionMenu";
-import { filterMentionEntries } from "@/components/ai/MentionMenu";
+import { filterMentionEntries, type MentionEntry } from "@/components/ai/mention-entries";
+import { createSkillCommands } from "@/components/ai/composer-command-registry";
 import type { AcpCommand, AcpSession } from "@/lib/acp";
+import { enabledSkills, type SkillEntry } from "@/lib/skills";
 import { trimTrailingCharacter } from "@/lib/trim-character";
 
 export type AcpComposerMode = "send" | "queue" | "start" | "blocked";
@@ -24,39 +25,29 @@ export function composerMode(
   }
 }
 
-export interface SkillChoice {
-  id: string;
-  name: string;
-  description?: string;
-  valid?: boolean;
-  available?: boolean;
-}
-
-export function acpSlashItems(
-  commands: readonly AcpCommand[],
-  skills: readonly SkillChoice[],
-  groups: { commands: string; skills: string },
-): SlashItem[] {
-  const items: SlashItem[] = commands.map((command) => ({
+export function acpSlashItems(commands: readonly AcpCommand[], group: string): SlashItem[] {
+  return commands.map((command) => ({
     id: `command:${command.name}`,
     label: `/${command.name}`,
     description: command.description || undefined,
     hint: command.hint ?? undefined,
     insertText: `/${command.name} `,
     command: command.name,
-    group: groups.commands,
+    group,
   }));
-  for (const skill of skills) {
-    if (skill.valid === false || skill.available === false) continue;
-    items.push({
-      id: `skill:${skill.id}`,
-      label: skill.name,
-      description: skill.description,
-      insertText: "",
-      group: groups.skills,
-    });
-  }
-  return items;
+}
+
+export function acpSkillItems(skills: readonly SkillEntry[]): SlashItem[] {
+  return createSkillCommands(enabledSkills(skills)).map((command) => ({
+    id: command.id,
+    label: command.label,
+    description: command.description,
+    icon: command.icon,
+    group: command.group,
+    keywords: command.keywords,
+    insertText: command.insertText,
+    command: command.insertText?.slice(1).trim(),
+  }));
 }
 
 function basename(path: string): string {

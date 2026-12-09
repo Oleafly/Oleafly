@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CloudUpload, ShieldCheck } from "lucide-react";
 import { ModelSelector, type ModelSelectorGroup } from "@/components/ai/ModelSelector";
+import { refreshAcpCatalog, useAcpCatalog } from "@/components/ai/use-agent-targets";
 import { estimateScan, type PageSize } from "@/features/tools-ai/scan-estimate";
 import {
   choiceFromSelection,
@@ -17,7 +18,7 @@ import {
 } from "@/features/tools-ai/tools-choice";
 import { toolsModelGroups } from "@/features/tools-ai/tools-groups";
 import { editorImageFallback, type ToolsSettingsTarget } from "@/features/tools-ai/tools-model";
-import { acpCatalog, acpCheckAgent, acpUsable, type AcpAgentStatus } from "@/lib/acp";
+import { acpCheckAgent, acpUsable, type AcpAgentStatus } from "@/lib/acp";
 import { describeError } from "@/lib/app-error";
 import { formatNumber } from "@/lib/intl";
 import { mathpixKeyStatus } from "@/lib/mathpix";
@@ -48,7 +49,6 @@ function useOllamaModels(config: AppConfig | null, enabled = true) {
   });
 }
 
-const AGENTS_QUERY_KEY = ["tools-cli-agents"] as const;
 const askedForModels = new Set<string>();
 
 function agentNeedsModels(agent: AcpAgentStatus): boolean {
@@ -77,22 +77,10 @@ async function learnAgentModels(catalog: readonly AcpAgentStatus[], from = 0): P
 
 function useToolsAgents() {
   const queryClient = useQueryClient();
-  const agents = useQuery({
-    queryKey: AGENTS_QUERY_KEY,
-    queryFn: () => acpCatalog(),
-    staleTime: 60_000,
-    retry: false,
-    meta: { silent: true },
-  });
-  const catalog = agents.data;
-  useEffect(() => {
-    const refresh = () => void queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
-    window.addEventListener("oleafly:acp-catalog-changed", refresh);
-    return () => window.removeEventListener("oleafly:acp-catalog-changed", refresh);
-  }, [queryClient]);
+  const catalog = useAcpCatalog(true).data;
   useEffect(() => {
     void learnAgentModels(catalog ?? []).then((learned) => {
-      if (learned) void queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+      if (learned) void refreshAcpCatalog(queryClient);
     });
   }, [catalog, queryClient]);
   return catalog ?? null;

@@ -37,6 +37,16 @@ export function promptErrorMessage(error: unknown): string | null {
   return error instanceof AcpPromptError ? PROBLEM_TEXT[error.reason]() : null;
 }
 
+export function isDraftProblem(message: string | null): boolean {
+  if (!message) return false;
+  const drafted = [
+    ...Object.values(PROBLEM_TEXT).map((text) => text()),
+    i18n.t(($) => $.ai.composer.contextFailed),
+    i18n.t(($) => $.ai.composer.contextTooLarge),
+  ];
+  return drafted.includes(message);
+}
+
 const encoder = new TextEncoder();
 const byteLength = (text: string) => encoder.encode(text).length;
 
@@ -117,7 +127,7 @@ export async function toPromptInput(
   };
 }
 
-export function selectionLabel(doc: Text, from: number, to: number, name: string): string {
+function selectionLabel(doc: Text, from: number, to: number, name: string): string {
   const fromLine = doc.lineAt(from).number;
   const end = doc.lineAt(to);
   const toLine = to > from && to === end.from && end.number > fromLine ? end.number - 1 : end.number;

@@ -55,6 +55,7 @@ import type { ProjectInfo } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { CheckBadge } from "@/components/ui/check-badge";
+import { ProjectCoverMark } from "@/components/ui/project-cover-mark";
 import { LIBRARY_ITEM, LIBRARY_ITEM_LOCKED } from "@/components/library/marquee-selection";
 import { isSelectionModifier, useLibrarySelectionStore } from "@/store/library-selection";
 
@@ -535,16 +536,9 @@ function RowThumbnail({
 }: Readonly<{ color: string; faded: boolean; thumb: string | null | undefined; selected: boolean }>) {
   return (
     <span className="relative shrink-0">
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative block h-12 w-9 overflow-hidden rounded-[4px] border border-black/10 shadow-sm",
-          faded && "opacity-60 grayscale",
-        )}
-        style={{ backgroundColor: color }}
-      >
+      <ProjectCoverMark color={color} size="lg" className={cn("shadow-sm", faded && "opacity-60 grayscale")}>
         {thumb ? <img src={thumb} alt="" draggable={false} className="size-full object-cover object-top" /> : null}
-      </span>
+      </ProjectCoverMark>
       {selected ? <CheckBadge className="absolute -right-1.5 -top-1.5 shadow-sm" /> : null}
     </span>
   );

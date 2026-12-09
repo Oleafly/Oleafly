@@ -78,6 +78,17 @@ describe("comment composer", () => {
     expect(avatar(options()[0])).toHaveStyle({ backgroundColor: "hsl(89 55% 45%)" });
   });
 
+  it("draws a field by default and the message box look when asked", () => {
+    const field = compose();
+    expect(field.closest("[data-composer-state]")).toHaveClass("rounded-lg", "bg-background");
+    const view = render(
+      <CommentComposer label={copy.editLabel} submitLabel={copy.reply} look="message" onSubmit={vi.fn(async () => undefined)} />,
+    );
+    const message = within(view.container).getByRole("textbox", { name: copy.editLabel }).closest("[data-composer-state]");
+    expect(message).toHaveClass("rounded-composer", "bg-surface-raised", "border");
+    expect(message).not.toHaveClass("rounded-lg");
+  });
+
   it("keeps typed text on Escape and leaves discarding it to Cancel", async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();

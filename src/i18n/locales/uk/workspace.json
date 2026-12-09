@@ -194,21 +194,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Завантаження асистента",
-    "editor": "Завантаження редактора",
-    "preview": "Завантаження перегляду",
-    "terminal": "Завантаження термінала"
-  },
   "terminal": {
     "activity": "Нова активність",
     "clipboard": {
       "blocked": "Програма в терміналі хоче скопіювати текст."
     },
     "closeCurrent": "Закрити поточний",
-    "closeLeft": "Закрити всі ліворуч",
     "closeOthers": "Закрити інші",
-    "closeRight": "Закрити всі праворуч",
     "closeTab": "Закрити {{title}}",
     "color": "Колір",
     "dropRefused_one": "В імені цього файлу є керівний символ, тож термінал його не введе.",
@@ -218,7 +210,10 @@
     "errors": {
       "input": "Не вдалося передати введення в shell",
       "resize": "Не вдалося змінити розмір термінала",
-      "start": "Не вдалося запустити shell"
+      "start": "Не вдалося запустити shell",
+      "pasteTooLarge": "Вставлений текст завеликий. Вставляйте не більше 4 МіБ за раз.",
+      "inputBusy": "Зараз shell не приймає введення. Зачекайте або перезапустіть термінал.",
+      "closed": "Цей термінал закрито."
     },
     "find": {
       "count": "{{current}} з {{total}}",
@@ -237,7 +232,9 @@
     "links": {
       "openFile": "{{modifier}}-клік, щоб відкрити",
       "openUrl": "{{modifier}}-клік, щоб відкрити в браузері",
-      "openUrlFailed": "Не вдалося відкрити посилання."
+      "openUrlFailed": "Не вдалося відкрити посилання.",
+      "clickToOpen": "Клацніть, щоб відкрити",
+      "clickToOpenInBrowser": "Клацніть, щоб відкрити в браузері"
     },
     "newTerminal": "Новий термінал",
     "openInTerminal": "Відкрити в терміналі",
@@ -255,15 +252,52 @@
       "many_other": "Програми ще працюють у {{count}} термінала.",
       "named": "{{process}} ще працює в {{title}}.",
       "quit": "Вийти",
-      "reload": "Перезавантажити",
       "restart": "Перезапустити",
-      "switchProject": "Змінити проєкт",
       "titleMany": "Зупинити запущені програми?",
       "titleOne": "Зупинити запущену програму?",
       "unnamed": "У {{title}} ще працює програма."
     },
     "tabs": "Термінали",
-    "titleInput": "Назва термінала"
+    "titleInput": "Назва термінала",
+    "closeAbove": "Закрити всі вище",
+    "closeActive": "Закрити термінал",
+    "closeBelow": "Закрити всі нижче",
+    "earlyExit": "Процес shell зупинився одразу після запуску.",
+    "excerpt_one": "{{title}}, {{count}} рядок",
+    "excerpt_few": "{{title}}, {{count}} рядки",
+    "excerpt_many": "{{title}}, {{count}} рядків",
+    "excerpt_other": "{{title}}, {{count}} рядка",
+    "exited": "{{title}}: роботу завершено",
+    "exitedWithCode": "{{title}}: роботу завершено з кодом {{code}}",
+    "stoppedBySignal": "{{title}}: зупинено сигналом {{signal}}",
+    "group": {
+      "sideBySide": "Поруч",
+      "sideBySideLabel_one": "Поруч, {{count}} термінал",
+      "sideBySideLabel_few": "Поруч, {{count}} термінали",
+      "sideBySideLabel_many": "Поруч, {{count}} терміналів",
+      "sideBySideLabel_other": "Поруч, {{count}} термінала",
+      "stacked": "Один під одним",
+      "stackedLabel_one": "Один під одним, {{count}} термінал",
+      "stackedLabel_few": "Один під одним, {{count}} термінали",
+      "stackedLabel_many": "Один під одним, {{count}} терміналів",
+      "stackedLabel_other": "Один під одним, {{count}} термінала"
+    },
+    "menu": {
+      "addToChat": "Додати до чату"
+    },
+    "relaid": {
+      "sideBySide": "Термінали тепер розташовано поруч",
+      "stacked": "Термінали тепер розташовано один під одним"
+    },
+    "splitLimit": "Розділення вміщує до {{limit}} терміналів",
+    "splitSideBySide": "Розділити поруч",
+    "splitStacked": "Розділити один під одним",
+    "switcher": "Перемкнути термінал",
+    "restart": "Перезапустити",
+    "running_one": "Працює {{count}} програма в терміналі",
+    "running_few": "Працюють {{count}} програми в терміналі",
+    "running_many": "Працює {{count}} програм у терміналі",
+    "running_other": "Працює {{count}} програми в терміналі"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

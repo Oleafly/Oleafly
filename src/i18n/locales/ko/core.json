@@ -371,10 +371,6 @@
         "label": "비전",
         "title": "이미지를 받을 수 있음"
       }
-    },
-    "listChange": {
-      "none": "변경 없음",
-      "summary": "{{added}}개 추가, {{removed}}개 제거"
     }
   },
   "navigation": {
@@ -562,44 +558,16 @@
     "removed": "TinyTeX를 제거했습니다."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "논문 읽기",
-      "alphaxivSearch": "논문 검색",
-      "compile": "문서 컴파일",
-      "getLog": "컴파일 로그 읽기",
-      "insertFigure": "그림 삽입",
-      "listFiles": "프로젝트 파일 목록",
-      "literatureSearch": "문헌 검색",
-      "previewFigure": "그림 미리보기",
-      "projectLibrarySearch": "프로젝트 자료 검색",
-      "projectMap": "프로젝트 구조 파악",
-      "readFile": "파일 읽기",
-      "readLinkedFile": "연결된 파일 읽기",
-      "readPdfText": "컴파일된 PDF 읽기",
-      "readResearchRootFile": "연결된 파일 읽기",
-      "runCommand": "명령 실행",
-      "searchProject": "프로젝트 검색",
-      "sendMessage": "위임한 작업 업데이트",
-      "spawnAgent": "위임 작업 시작",
-      "verifyCitation": "인용 확인",
-      "verifyPdfPages": "PDF 페이지 확인",
-      "waitAgent": "위임한 작업 대기"
-    },
     "skillsBudgetNotice": "Codex가 모든 스킬을 나열하지 못했습니다. 스킬 설명에 컨텍스트의 2%만 배정하므로, 스킬 폴더를 줄이거나 스킬을 이름으로 지정해 요청하세요.",
     "status": {
       "cancelled": "중지됨",
-      "declined": "거부됨",
-      "done": "완료",
-      "failed": "실패",
-      "failedWithCode": "종료 코드 {{code}}(으)로 실패",
-      "interrupted": "중단됨",
-      "running": "실행 중",
       "timedOut": "시간 초과"
     },
     "summary": {
       "citationUnverified": "일치하는 기록을 찾지 못함",
       "citationVerified": "인용 서비스에서 확인함",
       "compileFailed": "컴파일 실패",
+      "compileSkipped": "컴파일 건너뜀",
       "compileSucceeded": "컴파일 성공",
       "diagnostics_other": "진단 {{count}}건",
       "papers_other": "논문 {{count}}편",

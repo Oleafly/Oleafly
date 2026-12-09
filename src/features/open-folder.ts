@@ -1,5 +1,5 @@
 import { i18n } from "@/i18n";
-import { activeChatRuns, WORKSPACE_ASSISTANT_SCOPE } from "@/components/ai/chat-run-registry";
+import { activeChatRuns, isWorkspaceScope } from "@/components/ai/chat-run-registry";
 import { decodeAppError, describeError } from "@/lib/app-error";
 import { holdBootSplash, releaseBootSplash } from "@/lib/boot-telemetry";
 import { offerQuickActionOnce } from "@/features/quick-action-offer";
@@ -343,7 +343,7 @@ function presentFolder(folder: OpenedFolder): void {
 }
 
 function projectRuns(projectId: string) {
-  return activeChatRuns().filter((run) => run.scope === WORKSPACE_ASSISTANT_SCOPE || run.projectId === projectId);
+  return activeChatRuns().filter((run) => isWorkspaceScope(run.scope) || run.projectId === projectId);
 }
 
 function runningWork(): RunningWork | null {

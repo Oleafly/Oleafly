@@ -3,7 +3,6 @@ import { lineSpan } from "@/features/pdf-annotations/label";
 import { i18n } from "@/i18n";
 import { exportFileStem } from "@/lib/path-utils";
 import type { PdfAnnotation } from "@/lib/tauri";
-import { useFilesStore } from "@/store/files";
 
 export interface ExportedAnnotation {
   number: number;
@@ -13,8 +12,8 @@ export interface ExportedAnnotation {
   boxes: PdfAnnotation["boxes"];
 }
 
-export function exportFileName(): string {
-  return `${exportFileStem(useFilesStore.getState().projectName, "document")}-annotated.pdf`;
+export function exportFileName(projectName: string): string {
+  return `${exportFileStem(projectName, "document")}-annotated.pdf`;
 }
 
 export function exportText(annotation: PdfAnnotation): string {

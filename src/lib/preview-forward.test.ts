@@ -11,6 +11,7 @@ vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: sta
 vi.mock("@tauri-apps/api/event", () => ({ emitTo: state.emitTo }));
 
 import { PREVIEW_FORWARD_EVENT, sendPreviewForward } from "./preview-forward";
+import { PREVIEW_PROTOCOL } from "@/lib/preview-protocol";
 
 const jump = {
   projectId: "thesis",
@@ -28,13 +29,18 @@ beforeEach(() => {
 describe("forward search to the preview window", () => {
   it("sends the jump to the preview of the first project window", async () => {
     await sendPreviewForward(jump);
-    expect(state.emitTo).toHaveBeenCalledWith("preview", PREVIEW_FORWARD_EVENT, jump);
+    expect(state.emitTo).toHaveBeenCalledWith("preview", PREVIEW_FORWARD_EVENT, {
+      ...jump,
+      v: PREVIEW_PROTOCOL,
+      epoch: expect.any(String),
+      seq: expect.any(Number),
+    });
   });
 
   it("sends the jump only to the preview this project window owns", async () => {
     state.label = "project-3";
     await sendPreviewForward(jump);
-    expect(state.emitTo).toHaveBeenCalledWith("preview-project-3", PREVIEW_FORWARD_EVENT, jump);
+    expect(state.emitTo).toHaveBeenCalledWith("preview-project-3", PREVIEW_FORWARD_EVENT, expect.objectContaining(jump));
   });
 
   it("passes a failed send back to the caller", async () => {

@@ -4,10 +4,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 
-const mocks = vi.hoisted(() => ({ read: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), acpEvents: vi.fn() }));
 
 vi.mock("@/lib/agent-backend", () => ({
   agentThreadRead: (id: string) => mocks.read(id),
+}));
+
+vi.mock("@/lib/acp", () => ({
+  acpEvents: (...args: unknown[]) => mocks.acpEvents(...args),
 }));
 
 import { SessionTranscriptDialog } from "./SessionTranscriptDialog";
@@ -20,7 +24,12 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mocks.read.mockReset();
+  mocks.acpEvents.mockReset();
 });
+
+function acpEvent(sequence: number, kind: string, data: Record<string, unknown>) {
+  return { sequence, kind, data, turnId: "turn-1", sessionId: "record-7", projectId: "p1", agentId: "opencode", modelId: null, taskId: "t1", timestamp: sequence };
+}
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -107,6 +116,26 @@ describe("SessionTranscriptDialog", () => {
     await Promise.resolve();
     expect(screen.queryByText(copy.empty)).toBeNull();
     expect(screen.getByText(copy.loading)).toBeInTheDocument();
+  });
+
+  it("pages through a saved CLI agent session and shows it read only", async () => {
+    mocks.acpEvents
+      .mockResolvedValueOnce({ events: [acpEvent(1, "agent_message_chunk", { content: { type: "text", text: "Found three " } })], hasMore: true })
+      .mockResolvedValueOnce({ events: [acpEvent(2, "agent_message_chunk", { content: { type: "text", text: "papers." } })], hasMore: false });
+    render(<SessionTranscriptDialog acp={{ projectId: "p1", sessionId: "record-7" }} onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Found three papers.")).toBeInTheDocument();
+    expect(mocks.acpEvents).toHaveBeenNthCalledWith(1, "p1", "record-7", 0, 300);
+    expect(mocks.acpEvents).toHaveBeenNthCalledWith(2, "p1", "record-7", 1, 300);
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("ai-composer-input")).toBeNull();
+  });
+
+  it("says when a saved CLI agent session cannot be read", async () => {
+    mocks.acpEvents.mockRejectedValue(new Error("This ACP session was not found."));
+    render(<SessionTranscriptDialog acp={{ projectId: "p1", sessionId: "record-7" }} onClose={vi.fn()} />);
+
+    expect(await screen.findByText(copy.failed)).toBeInTheDocument();
   });
 
   it("closes from the dialog's own controls", async () => {

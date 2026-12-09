@@ -7,8 +7,11 @@ import {
   isTerminalTarget,
   routeTerminalKey,
   TERMINAL_DOCK_ATTRIBUTE,
+  terminalChordAction,
   terminalClaimsKey,
   terminalPlatform,
+  type TerminalChordAction,
+  type TerminalKeyAction,
   type TerminalKeyContext,
   type TerminalKeyEvent,
   type TerminalPlatform,
@@ -232,6 +235,12 @@ describe("terminal key router", () => {
     });
   });
 
+  it("leaves Shift+F10 to the app, where it opens the terminal's menu", () => {
+    expect(routeTerminalKey(key("F10", { shift: true }), ctx("linux"))).toEqual({ kind: "app" });
+    expect(routeTerminalKey(key("F10"), ctx("linux"))).toEqual({ kind: "default" });
+    expect(terminalClaimsKey(key("F10", { shift: true }), ctx("windows"))).toBe(false);
+  });
+
   it("routes only keydown", () => {
     expect(routeTerminalKey(key("Enter", { shift: true, type: "keyup" }), ctx("linux"))).toEqual({ kind: "default" });
     expect(routeTerminalKey(key("Enter", { shift: true, type: "keypress" }), ctx("windows"))).toEqual({
@@ -288,6 +297,117 @@ describe("terminal key router", () => {
     expect(isTerminalTarget(null)).toBe(false);
     expect(isTerminalTarget(window)).toBe(false);
     dock.remove();
+  });
+});
+
+const PLATFORMS: readonly TerminalPlatform[] = ["mac", "windows", "linux"];
+
+const GRID_KEYS = [
+  "a",
+  "c",
+  "f",
+  "k",
+  "v",
+  "/",
+  "F10",
+  "Enter",
+  "Backspace",
+  "Delete",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "PageDown",
+];
+
+const MODIFIER_GRID: readonly KeyOptions[] = Array.from({ length: 16 }, (_, bits) => ({
+  ctrl: Boolean(bits & 1),
+  shift: Boolean(bits & 2),
+  alt: Boolean(bits & 4),
+  meta: Boolean(bits & 8),
+}));
+
+const ROUTED_AS: Readonly<Record<TerminalChordAction, TerminalKeyAction["kind"]>> = {
+  clear: "clear",
+  menu: "app",
+  find: "find",
+  copy: "copy",
+  paste: "paste",
+  undo: "send",
+  move: "send",
+  delete: "send",
+};
+
+function routedWithoutChord(platform: TerminalPlatform, name: string, options: KeyOptions): TerminalKeyAction["kind"] {
+  if (name === "Enter" && options.shift && !options.ctrl && !options.alt && !options.meta) return "send";
+  return platform === "mac" && options.meta ? "app" : "default";
+}
+
+describe("terminal chord classification", () => {
+  it.each<[TerminalPlatform, string, KeyOptions, TerminalChordAction | null]>([
+    ["mac", "k", { meta: true }, "clear"],
+    ["mac", "F10", { shift: true }, "menu"],
+    ["mac", "f", { meta: true }, "find"],
+    ["mac", "/", { ctrl: true }, "undo"],
+    ["mac", "ArrowLeft", { alt: true }, "move"],
+    ["mac", "ArrowDown", { alt: true }, "move"],
+    ["mac", "ArrowLeft", { meta: true }, "move"],
+    ["mac", "ArrowRight", { meta: true }, "move"],
+    ["mac", "Backspace", { meta: true }, "delete"],
+    ["mac", "C", { ctrl: true, shift: true }, null],
+    ["mac", "V", { ctrl: true, shift: true }, null],
+    ["mac", "c", { meta: true }, null],
+    ["mac", "F", { ctrl: true, shift: true }, null],
+    ["mac", "Delete", { ctrl: true }, null],
+    ["mac", "Backspace", { ctrl: true }, null],
+    ["mac", "k", { ctrl: true }, null],
+    ["mac", "ArrowLeft", { meta: true, shift: true }, null],
+    ["windows", "F10", { shift: true }, "menu"],
+    ["windows", "F", { ctrl: true, shift: true }, "find"],
+    ["windows", "C", { ctrl: true, shift: true }, "copy"],
+    ["windows", "V", { ctrl: true, shift: true }, "paste"],
+    ["windows", "c", { ctrl: true }, "copy"],
+    ["windows", "v", { ctrl: true }, "paste"],
+    ["windows", "/", { ctrl: true }, "undo"],
+    ["windows", "ArrowLeft", { alt: true }, "move"],
+    ["windows", "ArrowUp", { alt: true }, "move"],
+    ["windows", "Delete", { ctrl: true }, "delete"],
+    ["windows", "k", { meta: true }, null],
+    ["windows", "f", { ctrl: true }, null],
+    ["windows", "Backspace", { ctrl: true }, null],
+    ["windows", "ArrowLeft", { meta: true }, null],
+    ["windows", "ArrowLeft", { ctrl: true, alt: true }, null],
+    ["linux", "F10", { shift: true }, "menu"],
+    ["linux", "F", { ctrl: true, shift: true }, "find"],
+    ["linux", "C", { ctrl: true, shift: true }, "copy"],
+    ["linux", "V", { ctrl: true, shift: true }, "paste"],
+    ["linux", "/", { ctrl: true, shift: true }, "undo"],
+    ["linux", "ArrowRight", { alt: true }, "move"],
+    ["linux", "Backspace", { ctrl: true }, "delete"],
+    ["linux", "Delete", { ctrl: true }, "delete"],
+    ["linux", "c", { ctrl: true }, null],
+    ["linux", "v", { ctrl: true }, null],
+    ["linux", "k", { meta: true }, null],
+    ["linux", "ArrowLeft", { alt: true, shift: true }, null],
+    ["linux", "PageDown", { ctrl: true }, null],
+  ])("names what the terminal does with %s %s %j", (platform, name, options, action) => {
+    expect(terminalChordAction(key(name, options), platform)).toBe(action);
+  });
+
+  it("routes exactly the chords it names, and lets an app shortcut take every one but clear and menu", () => {
+    for (const platform of PLATFORMS) {
+      for (const name of GRID_KEYS) {
+        for (const options of MODIFIER_GRID) {
+          const event = key(name, options);
+          const label = `${platform} ${name} ${JSON.stringify(options)}`;
+          const action = terminalChordAction(event, platform);
+          const routed = routeTerminalKey(event, ctx(platform, { hasSelection: true })).kind;
+          const taken = routeTerminalKey(event, ctx(platform, { hasSelection: true, isAppShortcut: () => true })).kind;
+          expect(routed, label).toBe(action ? ROUTED_AS[action] : routedWithoutChord(platform, name, options));
+          expect(taken, label).toBe(action === "clear" ? "clear" : "app");
+        }
+      }
+    }
   });
 });
 

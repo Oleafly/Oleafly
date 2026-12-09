@@ -105,4 +105,30 @@ describe("UsagePopover", () => {
     expect(await screen.findByTestId("usage-budget")).toBeInTheDocument();
     expect(loadExtras).toHaveBeenCalledOnce();
   });
+
+  it("puts the chat totals first without their own heading when it sits inside a This chat section", () => {
+    render(
+      <UsagePopover
+        embedded
+        snapshot={{
+          context: { used: 160_000, size: 200_000 },
+          lastTurn: { inputTokens: 1200, outputTokens: 340 },
+          session: { inputTokens: 5000, outputTokens: 1000, turns: 2 },
+        }}
+        onRefreshPlan={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("ai-usage-popover")).toBeNull();
+    const totals = screen.getByTestId("ai-chat-usage");
+    expect(totals).not.toHaveTextContent(en.usage.thisChat);
+    expect(totals).toHaveTextContent("6,000");
+    const order = [...document.querySelectorAll("[data-testid]")].map((node) => node.getAttribute("data-testid"));
+    expect(order.indexOf("ai-chat-usage")).toBeLessThan(order.indexOf("usage-context"));
+    expect(screen.getByRole("button", { name: en.usage.refreshPlan })).not.toHaveClass("w-full");
+  });
+
+  it("titles the chat totals inside the popover", () => {
+    render(<UsagePopover snapshot={{ session: { inputTokens: 10, outputTokens: 5 } }} />);
+    expect(screen.getByTestId("ai-chat-usage")).toHaveTextContent(en.usage.thisChat);
+  });
 });

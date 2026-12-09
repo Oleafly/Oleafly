@@ -1386,18 +1386,24 @@
   "assistant": {
     "label": "어시스턴트",
     "placeholder": "이 노트에 대해 묻거나 변경을 요청하세요. /를 입력하면 작업 목록이 열립니다",
-    "newChat": "새 채팅",
     "conversation": "어시스턴트와의 대화",
     "foldConversation": "대화 접기",
     "showConversation": "대화 표시",
-    "cliAgents": "CLI 에이전트",
     "actionHint": "이 노트를 대상으로 작동합니다",
     "agentCanEdit": "이 에이전트는 연결된 프로젝트의 파일을 바꿀 수 있습니다.",
     "allowWritesLabel": "에이전트가 파일을 바꾸도록 허용",
     "allowWritesAsk": "{{agent}}에는 읽기 전용 모드가 없어서 {{project}}의 파일을 바꿀 수 있습니다. Oleafly가 대신 읽기 전용 모드를 추가할 수는 없습니다. 그래도 메시지를 보낼까요?",
     "allowWrites": "그래도 보내기",
     "dontSend": "보내지 않기",
-    "viewOnly": "이 노트는 보기만 할 수 있어서 어시스턴트가 바꿀 수 없습니다."
+    "viewOnly": "이 노트는 보기만 할 수 있어서 어시스턴트가 바꿀 수 없습니다.",
+    "cliPlaceholder": "{{agent}}에게 이 노트에 대해 묻거나 변경을 요청하세요. /를 입력하면 작업 목록이 열립니다",
+    "connectProvider": "AI 제공자 연결",
+    "suggested_other": "변경 사항 {{count}}개 제안함",
+    "reviewSuggestions": "검토",
+    "suggestionsAccepted": "수락됨",
+    "suggestionsRejected": "거부됨",
+    "suggestionsSettled": "{{total}}개 중 {{accepted}}개 수락됨",
+    "suggestionsUnplaced_other": "제안 {{count}}개는 넣을 위치를 찾지 못했습니다."
   },
   "saving": {
     "notSaved": "최근 변경 사항이 저장되지 않았습니다.",

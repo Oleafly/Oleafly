@@ -30,7 +30,7 @@ import { useFilesStore } from "@/store/files";
 import { useTourStore } from "@/store/tours";
 import { acceptInlineEdit, rejectInlineEdit } from "./plugin";
 import { NAMING_SELECTOR, PromptPopover } from "./PromptPopover";
-import { DiffActionBar, DiffErrorBar, DiffWithdrawnBar } from "./DiffActionBar";
+import { DiffActionBar, DiffErrorBar, DiffNoticeBar } from "./DiffActionBar";
 
 const ELSEWHERE = `${NAMING_SELECTOR}, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]`;
 
@@ -49,7 +49,6 @@ function SetUpProviderCard({ onOpenSettings }: Readonly<{ onOpenSettings: () => 
   }, []);
   return (
     <AiChrome
-      borderVariant="primary"
       className="w-full"
       contentClassName="ai-surface-elevated p-3 text-popover-foreground"
     >
@@ -301,13 +300,16 @@ export function InlineEditPanel() {
 
   const renderPanel = () => {
     if (session.phase === "withdrawn") {
-      return <DiffWithdrawnBar onDismiss={close} />;
+      return <DiffNoticeBar message={t(($) => $.editor.inlineAi.withdrawn)} onDismiss={close} />;
     }
     if (!providerReady) {
       return <SetUpProviderCard onOpenSettings={() => openSettings(null)} />;
     }
     if (session.phase === "error") {
       return <DiffErrorBar message={session.error ?? ""} onRetry={retry} onDismiss={close} />;
+    }
+    if (session.phase === "reviewing" && session.proposed.trim() === session.original.trim()) {
+      return <DiffNoticeBar message={t(($) => $.editor.inlineAi.noChange)} onRetry={retry} onDismiss={reject} />;
     }
     if (session.phase === "reviewing") {
       return (

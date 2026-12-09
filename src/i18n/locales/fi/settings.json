@@ -360,7 +360,19 @@
       "title": "Mallit",
       "unreachable": "Palveluun ei saatu yhteyttä.",
       "unreadableList": "Palvelu palautti malleja, joita Oleafly ei voinut lukea.",
-      "updated": "Päivitetty {{time}}"
+      "updated": "Päivitetty {{time}}",
+      "favorites": {
+        "title": "Suosikit, joita et voi käyttää tällä koneella",
+        "description": "Niiden palvelua tai agenttia ei ole määritetty tällä koneella, joten mallinvalitsin piilottaa ne. Jos synkronoit asetukset, suosikin poistaminen poistaa sen myös muilta koneiltasi.",
+        "removeAriaLabel": "Poista {{model}} suosikeista",
+        "addAriaLabel": "Lisää {{model}} suosikkeihin",
+        "removeOrphanAriaLabel": "Poista palvelun {{provider}} malli {{model}} suosikeista"
+      },
+      "enabledAndFavoriteCount_one": "{{enabled}}/{{total}} käytössä, {{count}} suosikki",
+      "enabledAndFavoriteCount_other": "{{enabled}}/{{total}} käytössä, {{count}} suosikkia",
+      "filterLabel": "Suodata malleja",
+      "noMatch": "Mikään malli ei vastaa suodatinta.",
+      "showInPickers": "Näytä {{model}} mallinvalitsimissa"
     },
     "personas": {
       "addStarter": "Lisää persoona",
@@ -2660,6 +2672,22 @@
       "notesForward": {
         "description": "Siirry taas eteenpäin, kun olet palannut takaisin.",
         "label": "Muistiinpanot: eteenpäin"
+      },
+      "splitTerminalSideBySide": {
+        "description": "Avaa uusi pääte sen päätteen viereen, jossa kirjoitat.",
+        "label": "Jaa pääte vierekkäin"
+      },
+      "splitTerminalStacked": {
+        "description": "Avaa uusi pääte sen päätteen alle, jossa kirjoitat.",
+        "label": "Jaa pääte allekkain"
+      },
+      "toggleDiffPanel": {
+        "label": "Näytä tai piilota vertailu",
+        "description": "Näytä nykyisen keskustelun muutokset Vertailu-välilehdellä tai sulje välilehti, kun se on näkyvissä."
+      },
+      "assistantModelPicker": {
+        "label": "Avaa mallinvalitsin",
+        "description": "Avaa mallinvalitsin, kun avustajan viestikenttä on aktiivinen."
       }
     },
     "application": {
@@ -2670,7 +2698,8 @@
       "recording": "Tallennetaan",
       "resetAriaLabel": "Palauta {{action}}",
       "recorded": "{{action}}: pikanäppäin on nyt {{shortcut}}",
-      "resetDone": "{{action}}: pikanäppäin on taas {{shortcut}}"
+      "resetDone": "{{action}}: pikanäppäin on taas {{shortcut}}",
+      "unbound": "Ei asetettu"
     },
     "builtIn": {
       "labels": {
@@ -2836,6 +2865,15 @@
         "descriptionMac": "Oleafly avautuu taustalle, kun kirjaudut sisään. Kun suljet ikkunan, Oleafly jää valikkoriville, joten pikanäppäin toimii aina. Lopeta se valikkorivin kuvakkeesta.",
         "description": "Oleafly avautuu taustalle, kun kirjaudut sisään. Kun suljet ikkunan, Oleafly jää ilmoitusalueelle, joten pikanäppäin toimii aina. Lopeta se ilmoitusalueen kuvakkeesta."
       }
+    },
+    "terminalKeys": {
+      "clear": "Tyhjennä pääte",
+      "menu": "Avaa päätteen valikko",
+      "copy": "Kopioi päätteestä",
+      "paste": "Liitä päätteeseen",
+      "undo": "Kumoa päätteessä",
+      "move": "Siirrä kohdistinta päätteessä",
+      "delete": "Poista tekstiä päätteessä"
     }
   },
   "systemIntegration": {
@@ -2980,6 +3018,10 @@
       "today": "Tänään",
       "yesterday": "Eilen"
     },
+    "count_one": "{{count}} merkintä",
+    "count_other": "{{count}} merkintää",
+    "filteredCount_one": "{{shown}} / {{count}} merkintä",
+    "filteredCount_other": "{{shown}} / {{count}} merkintää",
     "newestFirst": "Uusimmat ensin",
     "privateDetails": "Yksityinen, jätetään pois viennistä",
     "copyEntry": "Kopioi merkintä",
@@ -3000,9 +3042,9 @@
     },
     "clear": {
       "title": "Tyhjennetäänkö kaikki lokit?",
-      "confirm": "Tyhjennä lokit",
       "description_one": "Tämä poistaa {{count}} merkinnän ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
-      "description_other": "Tämä poistaa kaikki {{count}} merkintää ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit."
+      "description_other": "Tämä poistaa kaikki {{count}} merkintää ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
+      "confirm": "Tyhjennä lokit"
     },
     "toast": {
       "exported": "Lokit tallennettu: {{name}}",
@@ -3012,11 +3054,7 @@
     },
     "dialog": {
       "filterName": "Zip-arkisto"
-    },
-    "count_one": "{{count}} merkintä",
-    "count_other": "{{count}} merkintää",
-    "filteredCount_one": "{{shown}} / {{count}} merkintä",
-    "filteredCount_other": "{{shown}} / {{count}} merkintää"
+    }
   },
   "snippets": {
     "switches": {

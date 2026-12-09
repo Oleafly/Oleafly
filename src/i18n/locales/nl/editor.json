@@ -275,7 +275,10 @@
     "noteAsMarkdown": "Je bewerkt deze notitie als Markdown.",
     "openInNotes": "Openen in Notities",
     "moveIntoProject": "Naar het project verplaatsen",
-    "copyToMyNotes": "Naar mijn notities kopiëren"
+    "copyToMyNotes": "Naar mijn notities kopiëren",
+    "splitRight": "Rechts splitsen",
+    "splitDown": "Onder splitsen",
+    "resizeGroups": "Grootte van editorgroepen aanpassen"
   },
   "projectInfo": {
     "trigger": "Projectinfo",
@@ -465,7 +468,9 @@
     "fontPackSealed": "{{family}} zit in het gratis lettertypepakket {{pack}}, maar lettertypepakketten werken hier niet omdat dit project alleen projectlettertypen gebruikt. Zet het bestand van het lettertype in de map fonts van het project.",
     "fontPackAction": "Downloaden en compileren",
     "fontPackDownloading": "Downloaden…",
-    "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw."
+    "fontPackFailed": "Het lettertypepakket kon niet worden gedownload. Controleer je verbinding en probeer het opnieuw.",
+    "compiledIn": "Gecompileerd in {{seconds}} s zonder waarschuwingen of fouten.",
+    "compiledClean": "Gecompileerd zonder waarschuwingen of fouten."
   },
   "diff": {
     "reloadFailed": "De diff kon niet opnieuw worden geladen. Sluit dit tabblad en open het opnieuw.",
@@ -475,13 +480,18 @@
     "workingHeading": "Werkmap ↔ Index",
     "previousChange": "Vorige wijziging",
     "nextChange": "Volgende wijziging",
+    "previous": "Vorige",
     "splitView": "Gesplitste weergave",
     "unifiedView": "Gecombineerde weergave",
     "loading": "Diff laden…",
     "previewTooLarge": "Het bestand is te groot voor een diffvoorbeeld.",
     "diskHeading": "Op schijf ↔ Jouw wijzigingen",
     "sharedReadOnly": "In een gedeeld project is deze diff alleen-lezen. Bewerk het bestand in de editor.",
-    "viewerReadOnly": "Je kunt dit gedeelde project bekijken, maar niet bewerken."
+    "viewerReadOnly": "Je kunt dit gedeelde project bekijken, maar niet bewerken.",
+    "unchangedLines": "{{lines}} ongewijzigde regels",
+    "showUnchanged": "Ongewijzigde regels tonen",
+    "hideUnchanged": "Ongewijzigde regels verbergen",
+    "layout": "Indeling van de diff"
   },
   "hotkeys": {
     "title": "Sneltoetsen",
@@ -502,7 +512,8 @@
       "view": "Beeld",
       "terminal": "Terminal",
       "latex": "LaTeX",
-      "markdown": "Markdown"
+      "markdown": "Markdown",
+      "assistant": "Assistent"
     }
   },
   "citations": {
@@ -524,6 +535,7 @@
   },
   "inlineAi": {
     "promptPlaceholder": "Beschrijf de wijziging…  (Shift+Enter voor een nieuwe regel)",
+    "promptPlaceholderShort": "Beschrijf de wijziging…",
     "close": "Sluiten",
     "thinking": "Aan het denken…",
     "stop": "Stoppen",
@@ -532,6 +544,9 @@
     "reject": "Weigeren",
     "retry": "Opnieuw proberen",
     "openInAgent": "Verdergaan in de AI-assistent met alle projecttools",
+    "openInChat": "Openen in chat",
+    "resultLabel": "Voorgestelde bewerking",
+    "noChange": "Geen wijziging. De AI gaf dezelfde tekst terug.",
     "generateFailed": "Kon de bewerking niet genereren. {{message}}",
     "dismiss": "Sluiten",
     "withdrawn": "Iemand anders heeft deze tekst bewerkt, dus deze suggestie kan niet meer worden toegepast.",

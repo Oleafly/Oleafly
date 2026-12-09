@@ -184,29 +184,17 @@
       "title": "AI-assistent",
       "content": "Arbejd med en assistent, der kender dit projekt, uden at der bliver sendt noget under denne rundvisning."
     },
-    "runtime": {
-      "title": "To slags agenter",
-      "content": "Oleafly-agenten kører hos den modeludbyder, du konfigurerer. CLI-agenten styrer en kodeagent, der allerede er installeret på denne computer."
-    },
     "connectProvider": {
       "title": "Forbind en udbyder",
       "content": "Start her, hvis der ikke er konfigureret nogen udbyder. Rundvisningen beder aldrig om og ændrer aldrig adgangsoplysninger."
     },
     "providerModel": {
-      "title": "Udbyder og model",
-      "content": "Skift model for denne samtale. Ændringerne gælder kun denne session. Din standardmodel vælges under Indstillinger. Logoerne viser, hvilken udbyder hver model kommer fra."
-    },
-    "prompts": {
-      "title": "Genveje til prompter",
-      "content": "Vælg en færdig prompt for at lægge den i chatfeltet."
-    },
-    "persona": {
-      "title": "Persona",
-      "content": "Vælg, hvordan assistenten skal arbejde. En aktiv persona erstatter dine standardinstruktioner, indtil du slår den fra."
+      "title": "Model og agent",
+      "content": "Vælg en Oleafly-model eller en CLI-agent her. Plantilstand, websøgning og personaer finder du også i denne menu, og dens værktøjstip viser, hvor meget af konteksten samtalen bruger."
     },
     "input": {
       "title": "Chatfelt",
-      "content": "Beskriv, hvad du har brug for. Assistenten kan bruge projektets kontekst, men denne rundvisning sender aldrig en forespørgsel."
+      "content": "Beskriv, hvad du har brug for. Skriv / for prompter og kommandoer, $ for færdigheder eller @ for at nævne en fil. Rundvisningen sender aldrig en forespørgsel."
     },
     "attachments": {
       "title": "Vedhæftede filer",
@@ -216,13 +204,9 @@
       "title": "Samtalehistorik",
       "content": "Åbn de seneste chats og hele historikken igen, mens hver samtale bliver ved med at høre til sin projekttilstand."
     },
-    "usage": {
-      "title": "Forbrug",
-      "content": "Konfigurerede samtaler viser her forbrug af kørsler og tokens samt anslåede omkostninger, når tallene findes."
-    },
     "restore": {
       "title": "Gennemgå agentens ændringer",
-      "content": "Når en tur ændrer filer, kan du åbne »Gennemgå« og se hver ændring. »Fortryd« sætter en fil tilbage, og »Gentag« bringer ændringen tilbage."
+      "content": "Når en tur ændrer filer, kan du åbne en af dem og se hver ændring. »Tilbagefør« sætter en fil tilbage, og »Anvend igen« bringer ændringen tilbage."
     }
   },
   "diagram": {

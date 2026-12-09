@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { Dialog, DialogContent, DialogTitle } from "./dialog";
 import { MODAL_PANEL_SURFACE, ModalShell, modalOverlayClassName } from "./modal-shell";
 
 const CLOSE = "Close dialog";
 const TITLE = "Dialog title";
 const ACTION = "Primary action";
 const FIRST = "First";
+const OPENER = "Opener";
+const NESTED = "Nested";
 
 function overlayOf(panel: HTMLElement): HTMLElement {
   return panel.parentElement as HTMLElement;
@@ -144,6 +147,56 @@ describe("ModalShell", () => {
     expect(overlayOf(panel).parentElement).toBe(document.body);
     expect(overlayOf(panel)).toHaveClass("animate-in", "fade-in");
     expect(panel).toHaveClass("animate-in", "zoom-in-95");
+  });
+
+  it("lifts a nested modal opened beside its opener onto the page body, above a portaled dialog", () => {
+    const { container } = render(
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={OPENER} portal>
+          <p>{TITLE}</p>
+        </ModalShell>
+        <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={NESTED} role="alertdialog" layer="nested">
+          <p>{ACTION}</p>
+        </ModalShell>
+      </div>,
+    );
+
+    const confirm = screen.getByRole("alertdialog", { name: NESTED });
+    expect(container).not.toContainElement(confirm);
+    expect(overlayOf(confirm).parentElement).toBe(document.body);
+    expect(overlayOf(confirm)).toHaveClass("z-[120]");
+    const history = screen.getByRole("dialog", { name: OPENER });
+    expect(overlayOf(history)).toHaveClass("z-[80]");
+    expect(overlayOf(history).compareDocumentPosition(overlayOf(confirm)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps a nested modal inside the shell that renders it", () => {
+    render(
+      <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={OPENER}>
+        <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={NESTED} role="alertdialog" layer="nested">
+          <p>{ACTION}</p>
+        </ModalShell>
+      </ModalShell>,
+    );
+
+    expect(screen.getByRole("dialog", { name: OPENER })).toContainElement(
+      screen.getByRole("alertdialog", { name: NESTED }),
+    );
+  });
+
+  it("keeps a nested modal inside the kit dialog that renders it, inside its focus trap", () => {
+    render(
+      <Dialog open>
+        <DialogContent aria-describedby={undefined}>
+          <DialogTitle>{OPENER}</DialogTitle>
+          <ModalShell open onClose={vi.fn()} closeLabel={CLOSE} label={NESTED} role="alertdialog" layer="nested">
+            <p>{FIRST}</p>
+          </ModalShell>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("dialog", { name: OPENER })).toContainElement(screen.getByRole("alertdialog", { name: NESTED }));
   });
 
   it("renders a bare native dialog when the content brings its own surface", () => {

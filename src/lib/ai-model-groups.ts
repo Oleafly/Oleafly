@@ -27,7 +27,34 @@ function plainModel(_providerId: string, stored: StoredModel): ModelSelectorMode
   return { id: stored.id, name: stored.name };
 }
 
-export function catalogFirst(provider: AIProvider, stored: StoredModel[]): StoredModel[] {
+export function isUnavailableModel(model: { readonly id: string; readonly unavailable?: boolean }): boolean {
+  return model.unavailable === true;
+}
+
+function retainedModel(modelId: string): ModelSelectorModel {
+  return { id: modelId, name: modelId, unavailable: true };
+}
+
+function liveModelIds(providerId: string, live: readonly string[] | undefined): readonly string[] | null {
+  return providerId === "ollama" && live && live.length > 0 ? live : null;
+}
+
+function keptModel(
+  provider: AIProvider,
+  modelId: string,
+  stored: readonly StoredModel[] | undefined,
+  live: readonly string[] | null,
+  toModel: (providerId: string, stored: StoredModel) => ModelSelectorModel,
+): ModelSelectorModel {
+  if (live) return live.includes(modelId) ? { id: modelId, name: modelId } : retainedModel(modelId);
+  if (stored === undefined) {
+    return { id: modelId, name: provider.models.find((model) => model.id === modelId)?.name ?? modelId };
+  }
+  const known = stored.find((model) => model.id === modelId);
+  return known ? toModel(provider.id, catalogFirst(provider, [known])[0]) : retainedModel(modelId);
+}
+
+function catalogFirst(provider: AIProvider, stored: StoredModel[]): StoredModel[] {
   const rank = new Map(provider.models.map((model, index) => [model.id, index]));
   const last = provider.models.length;
   return stored
@@ -50,16 +77,15 @@ export function configuredModelGroups(
       stored !== undefined
         ? catalogFirst(provider, enabledModels(stored)).map((model) => toModel(provider.id, model))
         : provider.models.map((model) => ({ id: model.id, name: model.name }));
-    if (provider.id === "ollama" && options.liveOllama && options.liveOllama.length > 0) {
-      models = options.liveOllama.map((id) => ({ id, name: id }));
-    }
+    const live = liveModelIds(provider.id, options.liveOllama);
+    if (live) models = live.map((id) => ({ id, name: id }));
     if (options.include) {
       const include = options.include;
       models = models.filter((model) => include(provider.id, model));
     }
     const keep = options.keep;
     if (keep?.providerId === provider.id && keep.modelId.trim() && !models.some((model) => model.id === keep.modelId)) {
-      models = [...models, { id: keep.modelId, name: keep.modelId }];
+      models = [...models, keptModel(provider, keep.modelId, stored, live, toModel)];
     }
     if (models.length === 0 && options.dropEmpty !== false) continue;
     groups.push({ id: provider.id, name: provider.name, models });

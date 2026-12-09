@@ -50,7 +50,8 @@
     "status": "状态",
     "description": "描述",
     "optional": "可选",
-    "required": "必填"
+    "required": "必填",
+    "about": "关于 {{title}}"
   },
   "toast": {
     "repeatCount": "×{{count}}"
@@ -110,5 +111,30 @@
   "remoteImage": {
     "blocked": "来自 {{host}} 的图片",
     "load": "加载图片"
+  },
+  "diffStat": {
+    "added": "新增行数：{{lines}}。",
+    "removed": "删除行数：{{lines}}。"
+  },
+  "paneSplit": {
+    "needsWidth": "加宽面板才能拆分",
+    "needsHeight": "增加面板高度才能拆分"
+  },
+  "opening": {
+    "notes": "正在初始化 Oleafly 笔记…",
+    "settings": "正在初始化设置…",
+    "diagramComposer": "正在初始化图表编排器…",
+    "wordCount": "正在初始化字数统计…",
+    "versioning": "正在初始化版本管理…",
+    "hotkeys": "正在初始化键盘快捷键…",
+    "renameSymbol": "正在初始化重命名符号…",
+    "renameFile": "正在初始化重命名文件…",
+    "addCitation": "正在初始化添加引用…",
+    "zotero": "正在初始化 Zotero…",
+    "tableImport": "正在初始化表格导入…",
+    "chapterImport": "正在初始化章节导入…",
+    "styleRule": "正在初始化样式规则编辑器…",
+    "figure": "正在初始化插入图片…",
+    "saveSnippet": "正在初始化保存为代码片段…"
   }
 }

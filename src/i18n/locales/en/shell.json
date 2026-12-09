@@ -337,6 +337,14 @@
       "keywords": "pdf preview show hide split editor only",
       "label": "Toggle PDF Preview"
     },
+    "detachPreview": {
+      "keywords": "pdf preview separate new window pop out second screen",
+      "label": "Open the PDF in a new window"
+    },
+    "dockPreview": {
+      "keywords": "pdf preview dock back attach window",
+      "label": "Dock the PDF back"
+    },
     "swapEditorPreview": {
       "keywords": "swap editor preview pdf sides pane order layout",
       "label": "Swap editor and preview"
@@ -425,6 +433,14 @@
     "saveSnippet": {
       "keywords": "snippet template save selection reuse",
       "label": "Save selection as snippet"
+    },
+    "moveTerminalUnderAssistant": {
+      "keywords": "move terminal under below assistant chat column stack dock",
+      "label": "Move the terminal under the assistant"
+    },
+    "showDiff": {
+      "label": "Show diff",
+      "keywords": "diff changes turn edits agent review compare"
     }
   },
   "community": {
@@ -550,7 +566,8 @@
   },
   "devMenu": {
     "inspect": "Inspect",
-    "refreshApp": "Refresh App"
+    "refreshApp": "Refresh App",
+    "queryDevtools": "Query devtools"
   },
   "dock": {
     "assistant": {
@@ -1255,7 +1272,7 @@
     "continueMerge": "Complete merge",
     "copyCommitId": "Copy commit ID",
     "create": "Create",
-    "createBranch": "Create branch…",
+    "createBranch": "Create branch",
     "credentialRemoved": "Removed the saved credential from this Git remote.",
     "credentialWarning": "Older Oleafly versions saved a credential in this Git remote.",
     "discard": "Discard changes",
@@ -1341,7 +1358,14 @@
     "workingChangeCount_one": "{{count}} working change",
     "workingChangeCount_other": "{{count}} working changes",
     "useCurrent": "Use current",
-    "useIncoming": "Use incoming"
+    "useIncoming": "Use incoming",
+    "openChanges": "Open changes",
+    "searchRefs": "Search refs",
+    "searchRefsLabel": "Search refs",
+    "currentBranchTag": "current",
+    "worktreeBranchTag": "worktree",
+    "noBranchMatch": "No matching branches",
+    "finishMergeToSwitch": "Complete the merge before switching branches."
   },
   "splash": {
     "initializing": "Initializing Oleafly",

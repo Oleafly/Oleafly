@@ -57,6 +57,33 @@ describe("SearchField", () => {
     }
   });
 
+  it("hands its keys to the caller first and points assistive technology at the list it drives", () => {
+    const onChange = vi.fn();
+    const keys = vi.fn((event: { key: string; preventDefault: () => void }) => {
+      if (event.key === "Escape") event.preventDefault();
+    });
+    render(
+      <SearchField
+        value="a"
+        onChange={onChange}
+        label={LABEL}
+        clearOnEscape
+        onKeyDown={keys}
+        aria-controls="model-list"
+        aria-activedescendant="model-list-row-2"
+      />,
+    );
+    const input = screen.getByRole("searchbox", { name: LABEL });
+    expect(input).toHaveAttribute("aria-controls", "model-list");
+    expect(input).toHaveAttribute("aria-activedescendant", "model-list-row-2");
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Escape" });
+
+    expect(keys.mock.calls.map(([event]) => event.key)).toEqual(["ArrowDown", "Escape"]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("keeps the dialog around it open while Escape still has text to clear", () => {
     const close = vi.fn();
     function Filter({ clearOnEscape }: Readonly<{ clearOnEscape: boolean }>) {

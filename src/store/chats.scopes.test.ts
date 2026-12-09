@@ -15,7 +15,7 @@ vi.mock("@/lib/attachments", () => ({ attachmentGc: vi.fn(async () => 0) }));
 vi.mock("@/lib/log", () => ({ logError: vi.fn() }));
 vi.mock("@/lib/agent-backend", () => ({ agentThreadDelete: vi.fn(async () => {}) }));
 
-import { shownChats, useChatsStore, WORKSPACE_CHAT_SCOPE, type StoredChat } from "./chats";
+import { chatsShownElsewhere, shownChats, useChatsStore, WORKSPACE_CHAT_SCOPE, type StoredChat } from "./chats";
 
 const NOTE = "note:note-1";
 
@@ -183,5 +183,22 @@ describe("chats shown per scope", () => {
     release({ json: JSON.stringify([stored("note-1", "late")]), skipped: 0 });
     await slow;
     expect(shownChats(useChatsStore.getState(), NOTE).projectId).toBe("note-2");
+  });
+
+  it("names the chats other scopes show, or the scope itself while it shows a new chat", async () => {
+    disk.set("paper", JSON.stringify([stored("paper", "a"), stored("paper", "b")]));
+    const store = useChatsStore.getState();
+    await store.load("paper", "workspace:t1");
+    await store.load("paper", "workspace:t2");
+    await store.load("paper", "workspace:t3");
+    store.setActive("a", "workspace:t1");
+    store.setActive("b", "workspace:t2");
+    store.setActive(null, "workspace:t3");
+
+    const others = chatsShownElsewhere(useChatsStore.getState(), "workspace:t1");
+    expect(others.has("a")).toBe(false);
+    expect(others.has("b")).toBe(true);
+    expect(others.has("workspace:t3")).toBe(true);
+    expect(others.has(WORKSPACE_CHAT_SCOPE)).toBe(true);
   });
 });

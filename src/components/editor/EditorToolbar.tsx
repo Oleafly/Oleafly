@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -79,15 +79,15 @@ import { SymbolPicker } from "@/components/editor/SymbolPicker";
 import { TableSizePicker } from "@/components/editor/TableSizePicker";
 import { ProjectCitationPicker } from "@/components/editor/ProjectCitationPicker";
 import {
-  CONTROL_GAP,
-  DIVIDER_WIDTH,
   DROPDOWN_TRIGGER_WIDTH,
   ICON_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarDivider,
   ToolbarDropdown,
   type ToolbarDropdownItem,
   ToolbarMenuItem,
   ToolbarOverflow,
+  dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
 
@@ -96,10 +96,6 @@ function withProjectSymbol(
 ) {
   const v = getEditorView();
   if (v) sourceAction(v);
-}
-
-export function Divider() {
-  return <span className="mx-1 h-5 w-px shrink-0 bg-border" />;
 }
 
 export function IconBtn({
@@ -259,40 +255,6 @@ export function btnControl(
         checked={extra.active}
         onSelect={onClick}
       />
-    ),
-  };
-}
-
-export function dividerControl(id: string): ToolbarControl {
-  return {
-    id,
-    width: DIVIDER_WIDTH,
-    render: () => <Divider />,
-    renderMenu: () => null,
-  };
-}
-
-export function groupControl(id: string, controls: readonly ToolbarControl[], divided: boolean): ToolbarControl {
-  const widths = [...(divided ? [DIVIDER_WIDTH] : []), ...controls.map((control) => control.width)];
-  return {
-    id,
-    width: widths.reduce((sum, width) => sum + width, 0) + CONTROL_GAP * Math.max(0, widths.length - 1),
-    tools: controls.reduce((sum, control) => sum + (control.tools ?? 1), 0),
-    active: controls.some((control) => control.active),
-    render: () => (
-      <>
-        {divided && <Divider />}
-        {controls.map((control) => (
-          <Fragment key={control.id}>{control.render()}</Fragment>
-        ))}
-      </>
-    ),
-    renderMenu: () => (
-      <Fragment key={id}>
-        {controls.map((control) => (
-          <Fragment key={control.id}>{control.renderMenu()}</Fragment>
-        ))}
-      </Fragment>
     ),
   };
 }
@@ -512,7 +474,7 @@ export function EditorToolbar({
         }
         data-tour="wysiwyg-toggle"
       />
-      <Divider />
+      <ToolbarDivider />
 
       <IconBtn onClick={editorUndo} disabled={!history.canUndo} title={t(($) => $.editor.toolbar.undo)} keys={builtInKey("undo")}>
         <Undo2 className="size-4" />
@@ -521,7 +483,7 @@ export function EditorToolbar({
         <Redo2 className="size-4" />
       </IconBtn>
 
-      <Divider />
+      <ToolbarDivider />
 
       {visionReady && (
         <input
@@ -576,7 +538,7 @@ export function EditorToolbar({
         </IconBtn>
         {syncTexSupported && (
           <>
-            <Divider />
+            <ToolbarDivider />
             <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdf)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>

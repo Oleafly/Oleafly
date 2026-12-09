@@ -16,6 +16,7 @@ const TRAILING_PUNCTUATION = /(?<![.,;:!?)\]}'"])[.,;:!?)\]}'"]+$/u;
 const TRAILING_SLASHES = /(?<!\/)\/+$/u;
 const WHITESPACE = /\s/u;
 const MENTION_LOOKBACK = 256;
+export const SKILL_LEAD = /^[/\p{Sc}]$/u;
 
 export function normalizeMentionPath(value: string): string {
   return value.trim().replace(TRAILING_SLASHES, "");
@@ -36,11 +37,12 @@ function skillTokenAt(
   skillIds: readonly string[],
 ): { start: number; end: number; value: string } | null {
   const start = text.length - text.trimStart().length;
-  if (text.charAt(start) !== "/") return null;
+  const lead = text.charAt(start);
+  if (!SKILL_LEAD.test(lead)) return null;
   let best: string | null = null;
   for (const id of skillIds) {
     if (!id) continue;
-    const token = `/${id}`;
+    const token = `${lead}${id}`;
     if (!text.startsWith(token, start)) continue;
     const next = text.charAt(start + token.length);
     if (next !== "" && !WHITESPACE.test(next)) continue;

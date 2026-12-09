@@ -1,5 +1,13 @@
 import { test, expect } from "../fixtures";
-import { fillTextarea, openProject, openRailTab, waitLong, type Page } from "../helpers";
+import {
+  closeChatUsage,
+  fillTextarea,
+  openChatUsage,
+  openProject,
+  openRailTab,
+  waitLong,
+  type Page,
+} from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 
 let server: MockAiServer;
@@ -11,7 +19,7 @@ test.afterAll(async () => {
   await server?.close();
 });
 
-const TA = 'textarea[placeholder*="Ask AI"]';
+const TA = '[data-testid="ai-composer-input"]';
 
 async function connectAndOpenChat(page: Page) {
   await openProject(page, "E2E Doc");
@@ -39,11 +47,10 @@ test("a real streamed conversation round-trips and records usage", async ({ taur
     30_000,
   );
   await expect(tauriPage.getByTestId("ai-chat-usage")).not.toBeVisible();
-  const usageButton = tauriPage.locator('button[aria-label="View AI usage"]');
-  await expect(usageButton).toBeVisible({ timeout: 10_000 });
-  await usageButton.click();
+  await openChatUsage(tauriPage);
   await expect(tauriPage.getByTestId("ai-run-usage")).toBeVisible({ timeout: 5_000 });
   await expect(tauriPage.getByTestId("ai-chat-usage")).toBeVisible();
+  await closeChatUsage(tauriPage);
 });
 
 test("the assistant runs a real tool call end to end", async ({ tauriPage }) => {
@@ -72,7 +79,7 @@ test("agent handoff delivers the prompt into the live composer", async ({ tauriP
     .poll(
       async () =>
         tauriPage.evaluate<string>(
-          `document.querySelector('textarea[placeholder*="Ask AI"], textarea[placeholder*="Describe a figure"]')?.value ?? ""`,
+          `document.querySelector('[data-testid="ai-composer-input"], textarea[placeholder*="Describe a figure"]')?.value ?? ""`,
         ),
       { timeout: 8_000 },
     )

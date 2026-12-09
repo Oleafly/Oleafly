@@ -1,0 +1,186 @@
+import type { TauriPage } from "@srsholmes/tauri-playwright";
+import { test, expect } from "../fixtures";
+import {
+  createBlankProject,
+  fillTextarea,
+  openProject,
+  openRailTab,
+  readProjectText,
+  waitLong,
+  type Page,
+} from "../helpers";
+import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
+import { activatePreviewControl } from "../preview-menu";
+
+const PROJECT = "Detached Cycle";
+const TA = '[data-testid="ai-composer-input"]';
+const PREVIEW = '[data-testid="detached-preview-window"]';
+
+const COMPOSER = '[role="dialog"][aria-label="New annotation"]';
+
+let server: MockAiServer;
+
+test.beforeAll(async () => {
+  server = await startMockAiServer();
+});
+
+test.afterAll(async () => {
+  await server?.close();
+});
+
+async function openCycleProject(page: TauriPage) {
+  await expect(page.locator('[data-testid="library"][data-projects-loaded="true"]')).toBeVisible({ timeout: 30_000 });
+  const exists = await page.evaluate<boolean>(`document.body.innerText.includes(${JSON.stringify(PROJECT)})`);
+  if (exists) await openProject(page, PROJECT);
+  else await createBlankProject(page, PROJECT);
+  await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
+  const connected = await page.evaluate<boolean>(
+    `window.__aiConnect?.("ollama", ${JSON.stringify(server.url)}, "llama3.2") ?? false`,
+  );
+  expect(connected, "__aiConnect devtools hook must be present").toBe(true);
+  await page.evaluate(`import("/src/store/settings.ts").then(({ useSettingsStore }) => useSettingsStore.getState().setPdfReview(true))`);
+}
+
+async function detach(page: TauriPage): Promise<TauriPage> {
+  await activatePreviewControl(page, "Open the PDF in a new window");
+  const preview = await page.waitForWindow((window) => window.label === "preview", { timeout: 20_000 });
+  await preview.waitForFunction(`document.querySelector('[data-testid="pdf-renderer"]')?.dataset.pdfState === "ready"`, 60_000);
+  return preview;
+}
+
+async function dockBack(page: TauriPage, preview: TauriPage) {
+  await preview.evaluate(`setTimeout(() => document.querySelector('[data-testid="preview-reattach"]')?.click(), 0)`);
+  await expect.poll(async () => (await page.listWindows()).some((window) => window.label === "preview")).toBe(false);
+  await page.waitForFunction(`document.querySelector('[data-testid="pdf-renderer"]')?.dataset.pdfState === "ready"`, 60_000);
+}
+
+async function ask(page: Page, text: string, marker: string) {
+  await openRailTab(page, "Research Assistant");
+  await expect(page.locator(TA)).toBeVisible({ timeout: 10_000 });
+  await fillTextarea(page, TA, text);
+  await page.press(TA, "Enter");
+  await waitLong(
+    page,
+    `document.body.innerText.includes(${JSON.stringify(marker)}) && !document.querySelector('[aria-label="Stop"]')`,
+    60_000,
+  );
+}
+
+function shows(target: TauriPage, selector: string): Promise<boolean> {
+  return target.evaluate<boolean>(`!!document.querySelector(${JSON.stringify(selector)})`);
+}
+
+async function draftIn(target: TauriPage): Promise<string | null> {
+  return target.evaluate<string | null>(`document.querySelector('${COMPOSER} textarea')?.value ?? null`);
+}
+
+async function press(target: TauriPage, scope: string, label: string) {
+  await target.evaluate(`(() => {
+    const button = Array.from(document.querySelector(${JSON.stringify(scope)})?.querySelectorAll("button") ?? []).find(
+      (candidate) => candidate.textContent?.trim() === ${JSON.stringify(label)},
+    );
+    if (!button) throw new Error("no " + ${JSON.stringify(label)} + " button");
+    button.click();
+  })()`);
+}
+
+async function selectInPdf(target: TauriPage, wanted: string) {
+  await target.waitForFunction(
+    `Array.from(document.querySelectorAll('.textLayer span')).some((span) => (span.textContent || '').includes(${JSON.stringify(wanted)}))`,
+    30_000,
+  );
+  await target.evaluate(`(() => {
+    const span = Array.from(document.querySelectorAll('.textLayer span')).find((candidate) => (candidate.textContent || '').includes(${JSON.stringify(wanted)}));
+    const node = span.firstChild;
+    const start = node.textContent.indexOf(${JSON.stringify(wanted)});
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, start + ${wanted.length});
+    document.getSelection().removeAllRanges();
+    document.getSelection().addRange(range);
+    span.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  })()`);
+}
+
+test("the assistant's page reveal goes to the PDF in its own window, which stays there, and the reply says where", async ({ tauriPage }) => {
+  test.setTimeout(180_000);
+  const page = tauriPage as TauriPage;
+  await openCycleProject(page);
+  const preview = await detach(page);
+  try {
+    server.resetRequests();
+    server.setToolCall({ name: "show_location", args: { page: 1 }, then: "REVEALSHOWN31" });
+    await ask(page, "Show me the first page of the PDF.", "REVEALSHOWN31");
+    expect(server.requestCount(), "the agent must take a second turn with the tool result").toBeGreaterThan(1);
+    expect(server.requestBodies().some((body) => body.includes("The PDF is in its own window, so page 1 is shown there."))).toBe(true);
+    await expect
+      .poll(() => preview.evaluate<string | null>(`document.querySelector('${PREVIEW}')?.getAttribute("data-preview-page") ?? null`))
+      .toBe("1");
+    expect((await page.listWindows()).some((window) => window.label === "preview")).toBe(true);
+    expect(await shows(page, '[data-testid="preview-pane"]')).toBe(false);
+  } finally {
+    server.setToolCall(null);
+    await dockBack(page, preview);
+  }
+});
+
+test("a review, a half-written annotation and an AI review run all survive a full detach and dock-back cycle", async ({ tauriPage }) => {
+  test.setTimeout(360_000);
+  const page = tauriPage as TauriPage;
+  await openCycleProject(page);
+  const source = await readProjectText(page, "main.tex");
+  const changed = source.replace(/Write your[^\n]*/u, "Write your introduction here, and cite the 1971 hypothesis.");
+  expect(changed).not.toBe(source);
+  server.setToolCall({ name: "write_file", args: { path: "main.tex", content: changed }, then: "TURNWROTE58" });
+  await openRailTab(page, "Research Assistant");
+  await fillTextarea(page, TA, "Rewrite the first sentence of the introduction.");
+  await page.press(TA, "Enter");
+  const approve = page.getByTestId("approval-approve");
+  await expect(approve).toBeVisible({ timeout: 30_000 });
+  await approve.click();
+  await waitLong(page, `document.body.innerText.includes("TURNWROTE58") && !document.querySelector('[aria-label="Stop"]')`, 60_000);
+  server.setToolCall(null);
+  await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
+
+  await page.getByTestId("turn-changes-review-pdf").click();
+  await expect(page.getByTestId("pdf-review-view-trigger")).toBeVisible({ timeout: 30_000 });
+  await page.waitForFunction(`document.querySelectorAll(".pdf-mark").length > 0`, 30_000);
+
+  let preview = await detach(page);
+  try {
+    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await preview.waitForFunction(`document.querySelectorAll(".pdf-mark").length > 0`, 30_000);
+    expect(await shows(page, '[data-testid="preview-pane"]')).toBe(false);
+
+    await selectInPdf(preview, "Introduction");
+    await press(preview, COMPOSER, "Comment");
+    await preview.locator(`${COMPOSER} textarea`).fill("Say which introduction.");
+    expect(await draftIn(preview)).toBe("Say which introduction.");
+
+    server.setStreamDelay(3_000);
+    server.setReply(
+      JSON.stringify([{ path: "main.tex", line: 1, quote: "Introduction", comment: "Name the field here.", replacement: "" }]),
+    );
+    await preview.locator('button[aria-label^="Annotations ("]').click();
+    await press(preview, "#pdf-annotations-panel", "Review with AI");
+    await preview.waitForFunction(`!!document.querySelector('[data-testid="ai-review-status"]')`, 15_000);
+
+    await dockBack(page, preview);
+    await page.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await expect.poll(() => draftIn(page), { timeout: 15_000 }).toBe("Say which introduction.");
+    await page.locator('button[aria-label^="Annotations ("]').click();
+    expect(await shows(page, '[data-testid="ai-review-status"]')).toBe(true);
+
+    preview = await detach(page);
+    await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
+    await expect.poll(() => draftIn(preview), { timeout: 15_000 }).toBe("Say which introduction.");
+    await preview.locator('button[aria-label^="Annotations ("]').click();
+    await preview.waitForFunction(`document.body.innerText.includes("Name the field here.")`, 60_000);
+    expect((await page.listWindows()).filter((window) => window.label === "preview")).toHaveLength(1);
+  } finally {
+    server.setStreamDelay(0);
+    server.setReply("MOCKREPLY");
+    await dockBack(page, preview);
+  }
+});

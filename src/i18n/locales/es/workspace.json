@@ -190,21 +190,13 @@
       }
     }
   },
-  "surfaces": {
-    "assistant": "Cargando el asistente",
-    "editor": "Cargando el editor",
-    "preview": "Cargando la vista previa",
-    "terminal": "Cargando el terminal"
-  },
   "terminal": {
     "activity": "Actividad nueva",
     "clipboard": {
       "blocked": "Un programa del terminal quiere copiar texto."
     },
     "closeCurrent": "Cerrar el actual",
-    "closeLeft": "Cerrar todos los de la izquierda",
     "closeOthers": "Cerrar los demás",
-    "closeRight": "Cerrar todos los de la derecha",
     "closeTab": "Cerrar {{title}}",
     "color": "Color",
     "dropRefused_one": "El nombre de este archivo tiene un carácter de control, así que el terminal no lo escribirá.",
@@ -213,7 +205,10 @@
     "errors": {
       "input": "El shell no pudo aceptar la entrada",
       "resize": "No se pudo redimensionar el terminal",
-      "start": "El shell no pudo iniciarse"
+      "start": "El shell no pudo iniciarse",
+      "pasteTooLarge": "Lo que intentas pegar es demasiado grande. Pega 4 MiB o menos cada vez.",
+      "inputBusy": "El shell no acepta entrada ahora mismo. Espera o reinicia el terminal.",
+      "closed": "Este terminal se cerró."
     },
     "find": {
       "count": "{{current}} de {{total}}",
@@ -232,7 +227,9 @@
     "links": {
       "openFile": "{{modifier}}+clic para abrir",
       "openUrl": "{{modifier}}+clic para abrir en el navegador",
-      "openUrlFailed": "No se pudo abrir el enlace."
+      "openUrlFailed": "No se pudo abrir el enlace.",
+      "clickToOpen": "Haz clic para abrir",
+      "clickToOpenInBrowser": "Haz clic para abrir en el navegador"
     },
     "newTerminal": "Terminal nuevo",
     "openInTerminal": "Abrir en el terminal",
@@ -249,15 +246,48 @@
       "many_other": "Hay programas que siguen ejecutándose en {{count}} terminales.",
       "named": "{{process}} sigue ejecutándose en {{title}}.",
       "quit": "Salir",
-      "reload": "Recargar",
       "restart": "Reiniciar",
-      "switchProject": "Cambiar de proyecto",
       "titleMany": "¿Detener los programas en ejecución?",
       "titleOne": "¿Detener el programa en ejecución?",
       "unnamed": "Un programa sigue ejecutándose en {{title}}."
     },
     "tabs": "Terminales",
-    "titleInput": "Título del terminal"
+    "titleInput": "Título del terminal",
+    "closeAbove": "Cerrar todos los de arriba",
+    "closeActive": "Cerrar el terminal",
+    "closeBelow": "Cerrar todos los de abajo",
+    "earlyExit": "El shell se detuvo justo después de iniciarse.",
+    "excerpt_one": "{{title}}, {{count}} línea",
+    "excerpt_many": "{{title}}, {{count}} líneas",
+    "excerpt_other": "{{title}}, {{count}} líneas",
+    "exited": "{{title}} terminó",
+    "exitedWithCode": "{{title}} terminó con el código {{code}}",
+    "stoppedBySignal": "{{title}} se detuvo por la señal {{signal}}",
+    "group": {
+      "sideBySide": "En columnas",
+      "sideBySideLabel_one": "En columnas, {{count}} terminal",
+      "sideBySideLabel_many": "En columnas, {{count}} terminales",
+      "sideBySideLabel_other": "En columnas, {{count}} terminales",
+      "stacked": "En filas",
+      "stackedLabel_one": "En filas, {{count}} terminal",
+      "stackedLabel_many": "En filas, {{count}} terminales",
+      "stackedLabel_other": "En filas, {{count}} terminales"
+    },
+    "menu": {
+      "addToChat": "Añadir al chat"
+    },
+    "relaid": {
+      "sideBySide": "Ahora los terminales están en columnas",
+      "stacked": "Ahora los terminales están en filas"
+    },
+    "splitLimit": "Una división admite hasta {{limit}} terminales",
+    "splitSideBySide": "Dividir en columnas",
+    "splitStacked": "Dividir en filas",
+    "switcher": "Cambiar de terminal",
+    "restart": "Reiniciar",
+    "running_one": "{{count}} programa del terminal en ejecución",
+    "running_many": "{{count}} programas del terminal en ejecución",
+    "running_other": "{{count}} programas del terminal en ejecución"
   },
   "tree": {
     "breadcrumbWithProject": "{{project}}, {{path}}",

@@ -97,3 +97,31 @@ describe("useNearViewport", () => {
     expect(stub.observed()).toHaveLength(0);
   });
 });
+
+describe("watchVisibility inside a scroller", () => {
+  it("gives each root and margin its own observer, clipped by that root", () => {
+    const made: IntersectionObserverInit[] = [];
+    stub = installIntersectionObserverStub(() => false);
+    const Stub = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class extends Stub {
+      constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit = {}) {
+        super(callback, options);
+        made.push(options);
+      }
+    };
+    const root = document.createElement("div");
+    const stops = [
+      watchVisibility(document.createElement("div"), () => {}, "100% 0px", root),
+      watchVisibility(document.createElement("div"), () => {}, "100% 0px", root),
+      watchVisibility(document.createElement("div"), () => {}, "300% 0px", root),
+      watchVisibility(document.createElement("div"), () => {}, "100% 0px"),
+    ];
+    expect(made).toEqual([
+      { root, rootMargin: "100% 0px" },
+      { root, rootMargin: "300% 0px" },
+      { root: null, rootMargin: "100% 0px" },
+    ]);
+    for (const stop of stops) stop();
+    expect(stub.observed()).toEqual([]);
+  });
+});

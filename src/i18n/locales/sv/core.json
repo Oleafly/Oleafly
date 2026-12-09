@@ -380,10 +380,6 @@
         "label": "Bilder",
         "title": "Tar emot bilder"
       }
-    },
-    "listChange": {
-      "none": "Inga ändringar",
-      "summary": "{{added}} tillagda, {{removed}} borttagna"
     }
   },
   "navigation": {
@@ -579,44 +575,16 @@
     "removed": "TinyTeX borttaget."
   },
   "toolActivity": {
-    "labels": {
-      "alphaxivPaperContent": "Läs artikel",
-      "alphaxivSearch": "Sök artiklar",
-      "compile": "Kompilera dokument",
-      "getLog": "Läs kompileringsloggen",
-      "insertFigure": "Infoga figur",
-      "listFiles": "Lista projektfiler",
-      "literatureSearch": "Sök litteratur",
-      "previewFigure": "Förhandsvisa figur",
-      "projectLibrarySearch": "Sök i projektets källor",
-      "projectMap": "Kartlägg projektet",
-      "readFile": "Läs fil",
-      "readLinkedFile": "Läs länkad fil",
-      "readPdfText": "Läs kompilerad PDF",
-      "readResearchRootFile": "Läs länkad fil",
-      "runCommand": "Kör kommando",
-      "searchProject": "Sök i projektet",
-      "sendMessage": "Uppdatera delegerad uppgift",
-      "spawnAgent": "Starta delegerad uppgift",
-      "verifyCitation": "Kontrollera citering",
-      "verifyPdfPages": "Kontrollera PDF-sidor",
-      "waitAgent": "Vänta på delegerad uppgift"
-    },
     "skillsBudgetNotice": "Codex kunde inte lista alla sina färdigheter. Den håller 2 % av kontexten för färdighetsbeskrivningar, så rensa i färdighetsmappen eller be om en färdighet vid namn.",
     "status": {
       "cancelled": "Stoppad",
-      "declined": "Avböjd",
-      "done": "Klar",
-      "failed": "Misslyckades",
-      "failedWithCode": "Misslyckades med slutkod {{code}}",
-      "interrupted": "Avbruten",
-      "running": "Körs",
       "timedOut": "Tidsgränsen överskreds"
     },
     "summary": {
       "citationUnverified": "Ingen matchande post hittades",
       "citationVerified": "Verifierad av citeringstjänsten",
       "compileFailed": "Kompileringen misslyckades",
+      "compileSkipped": "Kompileringen hoppades över",
       "compileSucceeded": "Kompilerad utan problem",
       "diagnostics_one": "{{count}} diagnostikmeddelande",
       "diagnostics_other": "{{count}} diagnostikmeddelanden",

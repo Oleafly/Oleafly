@@ -1,7 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { scanFences } from "@/lib/code-fences";
-import { isSeparator, withoutVerbatimPrefix } from "@/lib/path-utils";
+import { isSeparator, trimTrailingSeparators, withoutVerbatimPrefix } from "@/lib/path-utils";
 import { escapeRegExp } from "@/lib/regexp";
 import { createEmitter } from "@/lib/emitter";
 import { displayHomes } from "@/lib/tauri";
@@ -21,12 +21,6 @@ import { trimTrailingCharacters } from "@/lib/trim-character";
  * in src-tauri, which the backend uses for linked folders and the CLI row.
  */
 
-function trimTrailingSeparators(path: string): string {
-  let end = path.length;
-  while (end > 1 && isSeparator(path[end - 1])) end -= 1;
-  return path.slice(0, end);
-}
-
 // Windows paths compare without regard to case or slash direction; POSIX paths
 // compare exactly, as Rust's `Path::strip_prefix` does.
 function isWindowsPath(path: string): boolean {
@@ -35,7 +29,7 @@ function isWindowsPath(path: string): boolean {
 
 function normalizedHome(home: string | null | undefined): string | null {
   if (typeof home !== "string" || home.length === 0) return null;
-  const plain = trimTrailingSeparators(withoutVerbatimPrefix(home));
+  const plain = trimTrailingSeparators(withoutVerbatimPrefix(home), { keepRoot: true });
   return plain.length > 0 ? plain : null;
 }
 
@@ -55,7 +49,8 @@ export function homeRelativePath(path: string, home: string | null | undefined):
   const rest = shown.slice(root.length);
   if (rest.length === 0) return "~";
   if (!isSeparator(rest[0])) return shown;
-  return trimTrailingSeparators(rest).length <= 1 ? "~" : `~${trimTrailingSeparators(rest)}`;
+  const tail = trimTrailingSeparators(rest);
+  return tail ? `~${tail}` : "~";
 }
 
 const NAME_CHAR = String.raw`\p{L}\p{N}_\-`;

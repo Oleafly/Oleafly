@@ -372,9 +372,6 @@ export function isAiStepApplicable(stepId: string, root: HTMLElement) {
   const configured = root.dataset.tourConfigured === "true";
   if (stepId === "ai-connect-provider") return !configured;
   if (stepId === "ai-history") return configured;
-  if (stepId === "ai-usage") {
-    return configured && root.dataset.tourHasUsage === "true";
-  }
   if (stepId === "ai-restore") {
     return configured && root.dataset.tourHasRestore === "true";
   }
@@ -1306,9 +1303,8 @@ export function TourGuide() {
       : focused;
     let id: symbol | null = null;
     const register = () => {
-      const portal = document.getElementById("react-joyride-portal");
-      if (!portal || id) return;
-      id = modalCoordinator.add(restorationTarget, portal);
+      if (!document.getElementById("react-joyride-portal") || id) return;
+      id = modalCoordinator.add(restorationTarget);
     };
     register();
     const observer = new MutationObserver(register);

@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { currentLocale } from "@/i18n";
 import { formatUsd } from "@/lib/ai-pricing";
 import { formatNumber, formatRelativeTime } from "@/lib/intl";
+import { cn } from "@/lib/utils";
 import type { UsageSnapshot, UsageWindow } from "./types";
 import { contextFraction, USAGE_TONE_BAR, usageTone, windowTone } from "./usage-tone";
 
@@ -66,10 +67,10 @@ function Section({
   testId,
   title,
   children,
-}: Readonly<{ testId: string; title: string; children: ReactNode }>) {
+}: Readonly<{ testId: string; title?: string; children: ReactNode }>) {
   return (
     <section data-testid={testId} className="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
-      <div className="font-medium text-foreground">{title}</div>
+      {title && <div className="font-medium text-foreground">{title}</div>}
       {children}
     </section>
   );
@@ -177,11 +178,11 @@ function sessionRows(session: SessionUsage, t: Translate): [string, ReactNode][]
   return rows;
 }
 
-function sessionSection(usage: UsageSnapshot, t: Translate): ReactNode {
+function sessionSection(usage: UsageSnapshot, t: Translate, titled: boolean): ReactNode {
   const { session } = usage;
   if (!session || !sessionHasUsage(session)) return null;
   return (
-    <Section key="session" testId="ai-chat-usage" title={t(($) => $.ai.usage.thisChat)}>
+    <Section key="session" testId="ai-chat-usage" title={titled ? t(($) => $.ai.usage.thisChat) : undefined}>
       <Rows rows={sessionRows(session, t)} />
     </Section>
   );
@@ -271,20 +272,24 @@ export function UsagePopover({
   loadExtras,
   onRefreshPlan,
   refreshing = false,
+  embedded = false,
 }: Readonly<{
   snapshot: UsageSnapshot;
   loadExtras?: () => Promise<Partial<UsageSnapshot>>;
   onRefreshPlan?: () => void;
   refreshing?: boolean;
+  embedded?: boolean;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
   const extras = useUsageExtras(loadExtras);
   const usage = merge(snapshot, extras);
   const now = Date.now();
+  const session = sessionSection(usage, t, !embedded);
   const sections = [
+    embedded ? session : null,
     contextSection(usage, t),
     lastRunSection(usage, t),
-    sessionSection(usage, t),
+    embedded ? null : session,
     planSection(usage, t, now),
     creditSection(usage, t),
     budgetSection(usage, t),
@@ -292,14 +297,14 @@ export function UsagePopover({
   ].filter((section) => section !== null);
 
   return (
-    <div data-testid="ai-usage-popover" className="space-y-3 p-3 text-xs">
+    <div data-testid={embedded ? undefined : "ai-usage-popover"} className={cn("space-y-3 text-xs", !embedded && "p-3")}>
       {sections.length > 0 ? sections : <p className="text-muted-foreground">{t(($) => $.ai.usage.empty)}</p>}
       {onRefreshPlan && (
         <Button
           type="button"
           variant="outline"
           size="xs"
-          className="w-full"
+          className={embedded ? undefined : "w-full"}
           disabled={refreshing}
           onClick={onRefreshPlan}
         >
@@ -319,5 +324,3 @@ export function UsagePopover({
     </div>
   );
 }
-
-export default UsagePopover;

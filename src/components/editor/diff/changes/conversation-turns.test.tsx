@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+import { renderHook, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { event } from "@/components/ai/acp/tests/ui-fixtures";
+import type { TurnChange } from "@/lib/agent-turns";
+import { useAcpSessionsStore } from "@/store/acp-sessions";
+import { type ChatMessage, type ChatTurnChanges, useChatsStore } from "@/store/chats";
+import { turnsFromMessages, useConversationTurns } from "./conversation-turns";
+
+function file(index: number, path: string, build = false): TurnChange {
+  return { index, path, change: "modified", beforeSize: 1, afterSize: 1, added: 1, removed: 0, alsoEditedHere: false, build };
+}
+
+function changes(snapshotId: string | null, files: TurnChange[] = [file(0, "main.tex")]): ChatTurnChanges {
+  return { snapshotId, files, moreFiles: 0, skipped: [], overlapped: false, unavailable: null };
+}
+
+const user = (content: string): ChatMessage => ({ role: "user", content });
+const reply = (turnChanges?: ChatTurnChanges, createdAt?: number): ChatMessage => ({
+  role: "assistant",
+  content: "done",
+  turnChanges,
+  createdAt,
+});
+
+const realLoadChatBody = useChatsStore.getState().loadChatBody;
+
+afterEach(() => {
+  useChatsStore.setState({ chats: [], live: {}, shownByScope: {}, loadChatBody: realLoadChatBody });
+  useAcpSessionsStore.setState({ events: {}, sessions: {}, watched: {} });
+});
+
+describe("turnsFromMessages", () => {
+  it("numbers turns by the prompt that started them, newest first, and skips turns without files", () => {
+    const turns = turnsFromMessages([
+      user("one"),
+      reply(changes("s1"), 10),
+      user("two"),
+      reply(changes("s2", [])),
+      user("three"),
+      reply(changes(null)),
+      user("four"),
+      reply(changes("s4", [file(0, "main.aux", true)]), 40),
+    ]);
+    expect(turns.map((turn) => [turn.snapshotId, turn.number, turn.createdAt])).toEqual([
+      ["s4", 4, 40],
+      ["s1", 1, 10],
+    ]);
+  });
+
+  it("lists a turn once even when two replies carry it", () => {
+    expect(turnsFromMessages([user("a"), reply(changes("s1")), reply(changes("s1"))])).toHaveLength(1);
+  });
+});
+
+describe("useConversationTurns", () => {
+  it("reads a built-in chat's live messages before its saved ones", () => {
+    useChatsStore.setState({
+      chats: [{ id: "c1", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [user("a"), reply(changes("s1"))], headOid: null }],
+    });
+    const { result, rerender } = renderHook(() =>
+      useConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c1" } }),
+    );
+    expect(result.current.map((turn) => turn.snapshotId)).toEqual(["s1"]);
+    useChatsStore.setState({ live: { c1: [user("a"), reply(changes("s1")), user("b"), reply(changes("s2"))] } });
+    rerender();
+    expect(result.current.map((turn) => [turn.snapshotId, turn.number])).toEqual([
+      ["s2", 2],
+      ["s1", 1],
+    ]);
+  });
+
+  it("finds a chat shown in another scope and loads the body of a chat that is only listed", async () => {
+    const loadChatBody = vi.fn(async () => null);
+    const listed = { id: "c2", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [], headOid: null, stub: true };
+    useChatsStore.setState({
+      loadChatBody,
+      shownByScope: {
+        note: {
+          projectId: "paper",
+          activeId: "c1",
+          skippedOnLoad: 0,
+          chats: [
+            { id: "c1", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [user("a"), reply(changes("s1"))], headOid: null },
+            listed,
+          ],
+        },
+      },
+    });
+    const shown = renderHook(() => useConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c1" } }));
+    expect(shown.result.current.map((turn) => turn.snapshotId)).toEqual(["s1"]);
+    expect(loadChatBody).not.toHaveBeenCalled();
+    const stub = renderHook(() => useConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c2" } }));
+    expect(stub.result.current).toEqual([]);
+    await waitFor(() => expect(loadChatBody).toHaveBeenCalledWith("c2"));
+  });
+
+  it("has no turns for a tab that shows no conversation yet", () => {
+    const { result } = renderHook(() => useConversationTurns({ projectId: "paper", conversation: null }));
+    expect(result.current).toEqual([]);
+  });
+
+  it("reads a CLI session's turns from its projected messages and watches the session while open", () => {
+    useAcpSessionsStore.setState({
+      events: {
+        saved: [
+          event(1, "user_message", { text: "edit it" }),
+          event(2, "agent_message_chunk", { content: { type: "text", text: "Edited." } }),
+          event(3, "turn_changes", { turnId: "turn", ...changes("acp-1") }),
+          event(4, "turn_complete", { stopReason: "end_turn" }),
+        ],
+      },
+    });
+    const { result, unmount } = renderHook(() =>
+      useConversationTurns({ projectId: "paper", conversation: { kind: "acp", sessionId: "saved" } }),
+    );
+    expect(result.current.map((turn) => [turn.snapshotId, turn.number])).toEqual([["acp-1", 1]]);
+    expect(useAcpSessionsStore.getState().watched.saved).toBe(1);
+    unmount();
+    expect(useAcpSessionsStore.getState().watched.saved).toBeUndefined();
+  });
+});
