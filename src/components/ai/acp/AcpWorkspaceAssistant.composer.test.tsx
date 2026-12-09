@@ -54,6 +54,7 @@ import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { gitIsInitialized } from "@/lib/tauri";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { registerComposerContextKind } from "@/lib/composer-context";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
@@ -101,6 +102,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   skillState.data = [];
   snapshots = { saved: { session: session(), permissions: [] } };

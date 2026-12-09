@@ -30,6 +30,7 @@ import {
 } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { registerTerminalPromptHost, useTerminalPromptStore } from "@/lib/terminal-lifecycle";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
@@ -71,6 +72,7 @@ function activeTerminal() {
 }
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   snapshots = {};
   useAcpSessionsStore.setState({ catalog: [], sessions: {}, events: {}, permissions: {}, activeByProject: {}, composers: {}, errors: {} });

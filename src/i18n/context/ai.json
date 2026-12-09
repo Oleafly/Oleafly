@@ -63,7 +63,6 @@
     "elicitation": {
       "openFailed": "Shown on an agent's request card when the system browser could not open the site it asked to visit"
     },
-    "modeDefault": "Option that keeps the CLI agent's own default mode",
     "stopStuck": "Shown when a CLI agent ignores Stop; {{agent}} is the agent name",
     "stopDisconnect": "Ends the CLI agent process after it ignored Stop",
     "useBuiltIn": "Switches the panel from a CLI agent to Oleafly's own assistant; Oleafly Agent is a product name",
@@ -367,11 +366,8 @@
     "view": {
       "label": "Accessible name of the switch at the top of a chat tab that shows either the chat or its diff",
       "chat": "Option of the switch at the top of a chat tab: show the conversation",
-      "diff": "Option of the switch at the top of a chat tab: show the files the conversation changed, as a diff. Turned off until the conversation has changes",
-      "both": "Option of the switch at the top of a chat tab: show the conversation and its diff in two columns at once",
-      "noChanges": "Tooltip on the Diff and Both options of the switch while the conversation has changed no files yet, so they are turned off"
+      "diff": "Option of the switch at the top of a chat tab: show the files the conversation changed, as a diff. Turned off until the conversation has changes"
     },
-    "sideBySideNarrow": "Tooltip on the Both option of the switch while the pane is too narrow for two columns",
     "approvalNotice": "Floating notice when a chat in a hidden tab waits for the user's approval; {{title}} is the tab's label",
     "splitRight": "Item in a chat tab's right-click menu that moves the tab into a new group of chats to the right of its group, so two chats show side by side. Shown only when the group has another tab",
     "splitDown": "Item in a chat tab's right-click menu that moves the tab into a new group of chats below its group, so two chats show one above the other. Shown only when the group has another tab",

@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Mallit tulevat näkyviin, kun {{agent}} on käynnissä."
     },
-    "modeDefault": "Agentin oletus",
     "useBuiltIn": "Käytä Oleafly-agenttia"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Näytä",
       "chat": "Keskustelu",
-      "diff": "Vertailu",
-      "both": "Molemmat",
-      "noChanges": "Tässä keskustelussa ei ole vielä muutoksia"
+      "diff": "Vertailu"
     },
-    "sideBySideNarrow": "Levennä paneelia, niin näet keskustelun ja sen vertailun rinnakkain",
     "approvalNotice": "{{title}} odottaa hyväksyntääsi",
     "splitRight": "Jaa oikealle",
     "splitDown": "Jaa alas",

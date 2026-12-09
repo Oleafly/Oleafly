@@ -124,6 +124,7 @@ interface AcpState {
   open: (projectId: string, id: string) => Promise<void>;
   start: (projectId: string, agentId: string, workProjectId?: string | null) => Promise<void>;
   starting: Record<string, boolean>;
+  warm: Record<string, string>;
   loadEarlier: (projectId: string, id: string) => Promise<void>;
   resync: (projectId: string, id: string) => Promise<void>;
   setSnapshot: (snapshot: AcpSnapshot) => void;
@@ -413,6 +414,19 @@ async function promptContext(
   return { context: kept, selections: [...draft.selections, selection] };
 }
 
+export function acpStartInSlot(slot: string, workspace: string, agentId: string): Promise<AcpSnapshot> {
+  const project = acpSlotProject(slot);
+  if (slot === project) return acpStart(workspace, agentId);
+  const surface = acpSlotSurface(slot);
+  return acpStart(workspace, agentId, surface === project ? undefined : surface, slot);
+}
+
+let promptPrep: ((sessionId: string) => Promise<void>) | null = null;
+
+export function setAcpPromptPrep(prep: (sessionId: string) => Promise<void>): void {
+  promptPrep = prep;
+}
+
 const startsUnderWay = new Map<string, { agentId: string; done: Promise<void> }>();
 
 function singleStart(projectId: string, agentId: string, launch: () => Promise<void>): Promise<void> {
@@ -433,7 +447,7 @@ const savedReads = sharedReads<Awaited<ReturnType<typeof acpSessionPage>>>();
 
 export const useAcpSessionsStore = create<AcpState>((set, get) => ({
   catalog: [], sessions: {}, activeByProject: {}, events: {}, permissions: {}, elicitations: {}, composers: {},
-  queues: {}, watched: {}, sending: {}, earlierLoaded: {}, errors: {}, sessionErrors: {}, starting: {},
+  queues: {}, watched: {}, sending: {}, earlierLoaded: {}, errors: {}, sessionErrors: {}, starting: {}, warm: {},
   setError: (projectId, message) => set((state) => state.errors[projectId] === message ? state : ({ errors: { ...state.errors, [projectId]: message } })),
   setSessionError: (sessionId, message) => set((state) => (state.sessionErrors[sessionId] ?? null) === message
     ? state
@@ -485,11 +499,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       if (openId && open && ["ready", "auth_required"].includes(open.status)) {
         await acpDisconnect(project, openId);
       }
-      const surface = acpSlotSurface(projectId);
-      const snapshot =
-        projectId === project
-          ? await acpStart(workspace, agentId)
-          : await acpStart(workspace, agentId, surface === project ? undefined : surface, projectId);
+      const snapshot = await acpStartInSlot(projectId, workspace, agentId);
       get().setSnapshot(snapshot);
       const id = snapshot.session.id;
       get().setActive(projectId, id);
@@ -613,6 +623,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
         sending: drop(state.sending),
         watched: drop(state.watched),
         sessionErrors: drop(state.sessionErrors),
+        warm: drop(state.warm),
         ...withoutEvents(state, sessionId),
         activeByProject: Object.values(state.activeByProject).includes(sessionId)
           ? Object.fromEntries(
@@ -650,6 +661,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
         throw error;
       }
       if (!get().sessions[sessionId] || !(await passesPromptGates(sessionId, required))) return false;
+      await promptPrep?.(sessionId);
       const session = get().sessions[sessionId];
       if (!session) return false;
       await syncPdfReviewFlag();

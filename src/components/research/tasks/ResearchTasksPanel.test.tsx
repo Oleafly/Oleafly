@@ -105,6 +105,10 @@ function page() {
   return within(document.body);
 }
 
+function applyReferences() {
+  return page().findByRole("checkbox", { name: "Apply references.bib" }, { timeout: 5_000 });
+}
+
 function selectTab(name: RegExp) {
   fireEvent.mouseDown(page().getByRole("tab", { name }), { button: 0 });
 }
@@ -235,7 +239,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
     await page().findByRole("heading", { name: current.title });
-    fireEvent.click(await page().findByRole("checkbox", { name: "Apply references.bib" }));
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     await waitFor(() => expect(onApplied).toHaveBeenCalledWith(completed));
@@ -294,7 +298,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     render(<ResearchTasksPanel projectId="paper" agents={agents} onApplied={onApplied} />);
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
-    fireEvent.click(await page().findByRole("checkbox", { name: "Apply references.bib" }));
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     expect(await page().findByRole("alert")).toHaveTextContent("The project changed since this task started");
@@ -571,7 +575,7 @@ describe("ResearchTasksPanel lifecycle", () => {
     const view = render(<ResearchTasksPanel projectId="paper" agents={agents} onApplied={onApplied} />);
     await page().findByRole("button", { name: new RegExp(current.title) });
     openTask(current.title);
-    fireEvent.click(await page().findByRole("checkbox", { name: "Apply references.bib" }));
+    fireEvent.click(await applyReferences());
     await page().findByText("before -> main.tex");
     fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     await waitFor(() => expect(api.applyResearchTask).toHaveBeenCalledOnce());

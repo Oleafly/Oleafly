@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modellene vises når {{agent}} kjører."
     },
-    "modeDefault": "Agentens standard",
     "useBuiltIn": "Bruk Oleafly-agent"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Vis",
       "chat": "Samtale",
-      "diff": "Diff",
-      "both": "Begge",
-      "noChanges": "Ingen endringer i denne samtalen ennå"
+      "diff": "Diff"
     },
-    "sideBySideNarrow": "Gjør ruten bredere for å se samtalen og diffen side om side",
     "approvalNotice": "{{title}} venter på godkjenningen din",
     "splitRight": "Del til høyre",
     "splitDown": "Del nedover",

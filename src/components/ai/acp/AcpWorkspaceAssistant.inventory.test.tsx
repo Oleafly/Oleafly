@@ -34,6 +34,7 @@ import { gitIsInitialized } from "@/lib/tauri";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
 import { preloadConversation } from "@/components/ai/conversation-lazy";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore, type AcpQueuedPrompt } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
@@ -93,6 +94,7 @@ function status(ui: ReturnType<typeof renderPanel>, tone: string) {
 beforeAll(() => Promise.all([preloadConversation(), preloadComposerParts()]), 60_000);
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   snapshot = snapshotOf(session());
   history = [];
@@ -135,7 +137,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-usage-report",
@@ -165,7 +166,6 @@ describe("CLI panel markup inventory", () => {
         'button "Assistant MCP settings"',
         'button "Agent setup"',
         ...QUICK_STARTS,
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',
@@ -195,7 +195,6 @@ describe("CLI panel markup inventory", () => {
         "acp-connecting",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-starting",
@@ -226,7 +225,6 @@ describe("CLI panel markup inventory", () => {
         'button "Agent setup"',
         'button "Cancel"',
         ...QUICK_STARTS,
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',
@@ -250,7 +248,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-usage-report",
@@ -280,7 +277,6 @@ describe("CLI panel markup inventory", () => {
         'button "Assistant MCP settings"',
         'button "Agent setup"',
         ...QUICK_STARTS,
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',
@@ -314,7 +310,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-queued",
         "acp-queued-remove",
@@ -348,7 +343,6 @@ describe("CLI panel markup inventory", () => {
         'button "Copy message"',
         'button "Read sections/methods.tex"',
         'button "Remove queued message"',
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Stop"',
         'combobox "Message Research CLI"',
@@ -398,7 +392,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-usage-report",
         "ai-chat-float",
@@ -442,7 +435,6 @@ describe("CLI panel markup inventory", () => {
         'button "Copy message"',
         'button "Remove Note on page 2"',
         'button "Remove paper.pdf"',
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',
@@ -482,7 +474,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-usage-report",
@@ -522,7 +513,6 @@ describe("CLI panel markup inventory", () => {
         'button "More approval options"',
         'button "Copy"',
         'button "sections/intro.tex"',
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Stop"',
         'combobox "Message Research CLI"',
@@ -555,7 +545,6 @@ describe("CLI panel markup inventory", () => {
         "acp-elicitation-notice",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-usage-report",
@@ -588,7 +577,6 @@ describe("CLI panel markup inventory", () => {
         'button "Send"',
         'button "Decline"',
         'button "Cancel"',
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Stop"',
         'combobox "Message Research CLI"',
@@ -618,7 +606,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-sign-in",
@@ -653,7 +640,6 @@ describe("CLI panel markup inventory", () => {
         ...QUICK_STARTS,
         'button "Sign in in browser"',
         'button "Reconnect after sign-in"',
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',
@@ -683,7 +669,6 @@ describe("CLI panel markup inventory", () => {
         "acp-composer-controls",
         "acp-history-picker",
         "acp-mcp-servers",
-        "acp-mode-picker",
         "acp-new-conversation",
         "acp-quick-start",
         "acp-reconnect",
@@ -717,7 +702,6 @@ describe("CLI panel markup inventory", () => {
         'button "Agent setup"',
         'button "Reconnect to conversation"',
         ...QUICK_STARTS,
-        'button "Approval mode. Agent default"',
         'button "Attach files"',
         'button "Send"',
         'combobox "Message Research CLI"',

@@ -7,16 +7,17 @@ import {
   acpSetConfigOption, acpSetMode,
   type AcpConfigOption, type AcpConfigValue, type AcpSession, type AcpSessionStatus, type AcpSnapshot,
 } from "@/lib/acp";
+import type { AcpControls } from "@/store/acp-agent-memory";
 import { currentModeId, currentModelId, currentName, groupControls, modeChoices } from "./acp-controls";
 import { acpEntryId, sessionModelName } from "./acp-picker-source";
 
 type SetOption = (option: AcpConfigOption, value: AcpConfigValue) => void;
+type Shown = AcpControls | null | undefined;
 
 interface AcpAccessItems {
   readonly items: readonly ChoiceItem[];
   readonly value: string | null;
   readonly footer?: string;
-  readonly fallback?: string;
 }
 
 interface AcpPickerModelContext {
@@ -83,23 +84,27 @@ function choiceItem(choice: Choice, testId: string): ChoiceItem {
   };
 }
 
-function effortOption(session: AcpSession | undefined): AcpConfigOption | null {
-  return session ? groupControls(session.controls).effort : null;
+function effortOption(controls: Shown): AcpConfigOption | null {
+  return controls ? groupControls(controls).effort : null;
 }
 
-export function acpEffortValue(session: AcpSession | undefined): string | null {
-  const effort = effortOption(session);
+export function acpEffortId(controls: Shown): string | null {
+  return effortOption(controls)?.id ?? null;
+}
+
+export function acpEffortValue(controls: Shown): string | null {
+  const effort = effortOption(controls);
   return effort?.kind.type === "select" ? effort.kind.currentValue : null;
 }
 
-export function acpEffortItems(session: AcpSession | undefined): readonly ChoiceItem[] {
-  return selectChoices(effortOption(session))
+export function acpEffortItems(controls: Shown): readonly ChoiceItem[] {
+  return selectChoices(effortOption(controls))
     .filter((choice) => !choice.blocked)
     .map((choice) => choiceItem(choice, `acp-effort-${choice.id}`));
 }
 
 export function acpEffortRequest(projectId: string, session: AcpSession, value: string): Promise<AcpSnapshot> | null {
-  const effort = effortOption(session);
+  const effort = effortOption(session.controls);
   if (effort?.kind.type !== "select" || effort.kind.currentValue === value) return null;
   return acpSetConfigOption(projectId, session.id, effort.id, value);
 }
@@ -112,15 +117,14 @@ export function acpModeRequest(projectId: string, session: AcpSession, value: st
     : acpSetMode(projectId, session.id, value);
 }
 
-export function acpAccessItems(session: AcpSession | undefined): AcpAccessItems {
-  const mode = session ? groupControls(session.controls).mode : null;
+export function acpAccessItems(controls: Shown): AcpAccessItems {
+  const mode = controls ? groupControls(controls).mode : null;
   const choices = mode ? modeChoices(mode) : [];
   const items = choices.filter((choice) => !choice.blocked).map((choice) => choiceItem(choice, `acp-mode-${choice.id}`));
   return {
     items,
     value: mode ? currentModeId(mode) : null,
     ...(choices.some((choice) => choice.blocked) ? { footer: i18n.t(($) => $.ai.acp.controls.blockedModeHint) } : {}),
-    ...(items.length === 0 ? { fallback: i18n.t(($) => $.ai.acp.modeDefault) } : {}),
   };
 }
 
@@ -172,9 +176,9 @@ function optionControl(option: AcpConfigOption, set: SetOption, lock: AcpOptionL
   });
 }
 
-export function acpOptionControls(session: AcpSession | undefined, set: SetOption, lock: AcpOptionLock): ToolbarControl[] {
-  if (!session) return [];
-  const groups = groupControls(session.controls);
+export function acpOptionControls(controls: Shown, set: SetOption, lock: AcpOptionLock): ToolbarControl[] {
+  if (!controls) return [];
+  const groups = groupControls(controls);
   return [...groups.modelConfig, ...groups.more].flatMap((option) => {
     const control = optionControl(option, set, lock);
     return control ? [control] : [];
@@ -190,12 +194,16 @@ export function acpStatus(session: AcpSession | undefined, name: string, connect
   };
 }
 
-export function acpPickerModelParts(session: AcpSession | undefined, ctx: AcpPickerModelContext): AcpPickerModelParts {
+export function acpPickerModelParts(
+  session: AcpSession | undefined,
+  controls: Shown,
+  ctx: AcpPickerModelContext,
+): AcpPickerModelParts {
   const own = session && session.agentId === ctx.agentId ? session : undefined;
-  const groups = own ? groupControls(own.controls) : null;
+  const groups = controls ? groupControls(controls) : null;
   let modelId: string | null = null;
-  if (own && groups) modelId = groups.model?.kind === "config" ? currentModelId(groups.model) : own.controls.modelId;
-  const modelName = own ? sessionModelName(own.controls) : null;
+  if (controls && groups) modelId = groups.model?.kind === "config" ? currentModelId(groups.model) : controls.modelId;
+  const modelName = controls ? sessionModelName(controls) : null;
   const effort = groups?.effort ? currentName(groups.effort) : null;
   return {
     runtime: "acp",

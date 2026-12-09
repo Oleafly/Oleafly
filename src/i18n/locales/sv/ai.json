@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modellerna visas när {{agent}} körs."
     },
-    "modeDefault": "Agentens standard",
     "useBuiltIn": "Använd Oleafly-agenten"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Visa",
       "chat": "Chatt",
-      "diff": "Jämförelse",
-      "both": "Båda",
-      "noChanges": "Inga ändringar i den här chatten än"
+      "diff": "Jämförelse"
     },
-    "sideBySideNarrow": "Gör panelen bredare för att se chatten och dess jämförelse sida vid sida",
     "approvalNotice": "{{title}} väntar på ditt godkännande",
     "splitRight": "Dela åt höger",
     "splitDown": "Dela nedåt",

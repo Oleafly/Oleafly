@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Models appear once {{agent}} is running."
     },
-    "modeDefault": "Agent default",
     "useBuiltIn": "Use Oleafly Agent"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Show",
       "chat": "Chat",
-      "diff": "Diff",
-      "both": "Both",
-      "noChanges": "No changes in this chat yet"
+      "diff": "Diff"
     },
-    "sideBySideNarrow": "Widen the pane to see the chat and its diff side by side",
     "approvalNotice": "{{title}} needs your approval",
     "splitRight": "Split right",
     "splitDown": "Split down",

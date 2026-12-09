@@ -732,7 +732,6 @@
     "picker": {
       "afterStart": "Modelele apar după ce pornește {{agent}}."
     },
-    "modeDefault": "Modul implicit al agentului",
     "useBuiltIn": "Folosește Agentul Oleafly"
   },
   "agents": {
@@ -1124,11 +1123,8 @@
     "view": {
       "label": "Afișează",
       "chat": "Conversație",
-      "diff": "Comparație",
-      "both": "Ambele",
-      "noChanges": "Încă nu există modificări în această conversație"
+      "diff": "Comparație"
     },
-    "sideBySideNarrow": "Lărgește panoul ca să vezi conversația și comparația ei alăturate",
     "approvalNotice": "{{title}} așteaptă aprobarea ta",
     "splitRight": "Împarte la dreapta",
     "splitDown": "Împarte în jos",

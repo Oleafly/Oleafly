@@ -27,7 +27,7 @@ export function revealAgentTab(projectId: string | null, tabId: string): void {
   const tab = tabs.tabs(projectId).find((entry) => entry.id === tabId);
   if (!tab) return;
   tabs.activateTab(projectId, tabId);
-  if (!tab.split) tabs.updateTab(projectId, tabId, { view: "chat" });
+  tabs.updateTab(projectId, tabId, { view: "chat" });
   revealWorkspaceAssistant();
 }
 

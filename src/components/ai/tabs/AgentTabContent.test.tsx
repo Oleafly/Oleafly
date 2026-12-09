@@ -34,6 +34,7 @@ vi.mock("@/components/ai/acp/AcpWorkspaceAssistant", () => ({
 
 import { initTestI18n } from "@/components/ai/acp/tests/ui-fixtures";
 import { beginChatRun, endChatRun, focusedAssistantScope, updateChatRun } from "@/components/ai/chat-run-registry";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
@@ -83,6 +84,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   localStorage.clear();
   seen.scopes.length = 0;
   seen.cli.length = 0;

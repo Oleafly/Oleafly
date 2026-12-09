@@ -115,6 +115,18 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap()
 }
 
+fn read_lf(path: &Path) -> String {
+    read(path).replace("\r\n", "\n")
+}
+
+fn lists_worktree(base: &Path, root: &Path) -> bool {
+    let root = root.canonicalize().unwrap();
+    git(base, &["worktree", "list", "--porcelain"])
+        .lines()
+        .filter_map(|line| line.strip_prefix("worktree "))
+        .any(|listed| Path::new(listed.trim()).canonicalize().ok().as_ref() == Some(&root))
+}
+
 fn statuses(tree: &ChatTree) -> Vec<(String, ChatTreeFileStatus)> {
     changes(&tree.id)
         .unwrap()
@@ -691,8 +703,7 @@ fn a_worktree_lives_on_its_own_branch_until_discarded() {
     assert_eq!(branch, format!("oleafly/fix-the-intro-{}", &tree.id[..6]));
     assert_eq!(tree.base_ref.as_deref(), Some(head.as_str()));
     assert!(git(&base, &["branch", "--list", &branch]).contains(&branch));
-    assert!(git(&base, &["worktree", "list", "--porcelain"])
-        .contains(&root.canonicalize().unwrap().to_string_lossy().into_owned()));
+    assert!(lists_worktree(&base, &root));
     assert_eq!(
         crate::project::read_meta(&tree.virtual_project_id)
             .unwrap()
@@ -738,8 +749,7 @@ fn a_worktree_lives_on_its_own_branch_until_discarded() {
     discard(&tree.id).unwrap();
     assert!(!root.exists());
     assert!(!git(&base, &["branch", "--list", &branch]).contains(&branch));
-    assert!(!git(&base, &["worktree", "list", "--porcelain"])
-        .contains(&root.to_string_lossy().into_owned()));
+    assert_eq!(worktrees(&base), 1);
     assert!(list("paper").unwrap().is_empty());
 }
 
@@ -771,10 +781,10 @@ fn a_worktree_starts_from_the_current_files_and_leaves_the_project_alone() {
     let root = PathBuf::from(&tree.root);
 
     assert_eq!(
-        read(&root.join("sections/intro.tex")),
+        read_lf(&root.join("sections/intro.tex")),
         replace_line(&lines(10), 1, "uncommitted")
     );
-    assert_eq!(read(&root.join("draft.tex")), "draft\n");
+    assert_eq!(read_lf(&root.join("draft.tex")), "draft\n");
     assert!(!root.join("old.tex").exists());
     assert!(!root.join(".env").exists());
     assert!(statuses(&tree).is_empty());

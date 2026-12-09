@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,8 +32,12 @@ import {
   useAcpSessionView,
   useAcpSessionsStore,
 } from "./acp-sessions";
+import { useAcpAgentMemory } from "./acp-agent-memory";
 import { acpCatalog, acpEvents, acpPrompt, acpSessions, acpSetModel, acpSnapshot, onAcpEvent, onAcpResync, type AcpAgentStatus, type AcpEvent, type AcpPermission, type AcpSession } from "@/lib/acp";
 import { AcpWorkspaceAssistant } from "@/components/ai/acp/AcpWorkspaceAssistant";
+import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
+import { preloadConversation } from "@/components/ai/conversation-lazy";
+import { preloadModelPicker } from "@/components/ai/model-picker/AssistantModelPicker";
 import { agent, deferred, pickInModelPicker } from "@/components/ai/acp/tests/ui-fixtures";
 import type { DraftAttachment } from "@/components/ai/composer/types";
 import { attachmentRead } from "@/lib/attachments";
@@ -187,6 +191,7 @@ describe("the composer a picked agent writes to", () => {
 
 describe("ACP catalog and session-list request ordering", () => {
   beforeEach(() => {
+    useAcpAgentMemory.setState({ controls: {}, chosen: {} });
     vi.resetAllMocks();
     useAcpSessionsStore.setState({ catalog: [], sessions: {}, events: {}, permissions: {}, activeByProject: {} });
   });
@@ -276,6 +281,11 @@ describe("ACP controlled conversation selectors", () => {
     await new Promise((resolve) => setImmediate(resolve));
     await new Promise((resolve) => setImmediate(resolve));
   };
+  beforeAll(() => Promise.all([
+    preloadConversation(), preloadComposerParts(), preloadModelPicker(), import("@/components/ai/acp/acp-attachments"),
+    import("@/components/ai/acp/acp-choices"), import("@/components/ui/attached-notice"), import("@/lib/external-file-changes"),
+    import("@/store/save-flush-error"),
+  ]), 60_000);
   afterEach(async () => {
     cleanup();
     await drainReactScheduler();
@@ -287,6 +297,7 @@ describe("ACP controlled conversation selectors", () => {
   });
   beforeEach(() => {
     vi.clearAllMocks();
+    useAcpAgentMemory.setState({ controls: {}, chosen: {} });
     const first = savedSession("first");
     const second = savedSession("second", "disconnected");
     useAcpSessionsStore.setState({ catalog: [], sessions: { first, second }, events: {}, permissions: {}, activeByProject: { p: "first" }, composers: {}, errors: {} });
@@ -331,7 +342,7 @@ describe("ACP controlled conversation selectors", () => {
     act(() => useComposerDrafts.getState().setAttachments(shownComposerId(), [storedImage("figure.png")]));
     await waitFor(() => expect(ui.getByRole("button", { name: "Remove figure.png" })).toBeInTheDocument());
     fireEvent.keyDown(message, { key: "Enter" });
-    await waitFor(() => expect(ui.getByTestId("acp-banner-session-error")).toHaveTextContent("The image data is invalid."));
+    expect(await ui.findByTestId("acp-banner-session-error", {}, { timeout: 5000 })).toHaveTextContent("The image data is invalid.");
     await waitFor(() => expect(acpEvents).toHaveBeenCalledTimes(2));
     expect(acpPrompt).toHaveBeenCalledWith("p", "first", expect.objectContaining({
       text: "Keep this unsent question",

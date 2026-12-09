@@ -23,7 +23,9 @@ import { lazy } from "@/lib/preloadable";
 import { cliResearchPresets, type ResearchPreset } from "@/lib/research-presets";
 import { isSkillAvailable, useSkills, type SkillEntry } from "@/lib/skills";
 import type { FileEntry } from "@/lib/tauri";
-import { isDelegatedSession, useAcpSessionView, useAcpSessionsStore, type AcpPromptDraft, type AcpSelection } from "@/store/acp-sessions";
+import {
+  acpPickComposerId, isDelegatedSession, useAcpSessionView, useAcpSessionsStore, type AcpPromptDraft, type AcpSelection,
+} from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
 import { folderIsRestricted, useFolderAccessStore } from "@/store/folder-access";
@@ -34,10 +36,11 @@ import { useAcpComposerControls } from "./acp-composer-controls";
 import { useAcpHeader } from "./acp-conversation-menu";
 import { acpBanners, acpNotices } from "./acp-notices";
 import {
-  useAcpHandoff, useAcpLifecycle, useDefaultAgent, useGitRepository, useStuckCancel, useTurnAnnouncement,
+  useAcpHandoff, useAcpLifecycle, useAcpWarmStart, useDefaultAgent, useGitRepository, useStuckCancel, useTurnAnnouncement,
 } from "./acp-panel-effects";
 import { AcpSessionStatus, AcpStartingRow, acpStatusShown, useAcpQueueViews } from "./acp-panel-sections";
 import { AcpMinimap, AcpTimeline } from "./acp-timeline";
+import { startConversation } from "./acp-warm";
 import { AcpComposer, acpDraftId, restoreDraft, type AcpPlaceholderState } from "./AcpComposer";
 import { AgentLogo } from "./AgentLogo";
 import { useAcpConversation, useAcpHasMessages } from "./conversation";
@@ -76,6 +79,7 @@ export interface AcpWorkspaceAssistantProps {
   replyTransform?: (text: string) => string;
   turnExtras?: (turnId: string) => ReactNode;
   work?: AssistantScopeWork;
+  warm?: boolean;
 }
 
 function homeSubtitle(t: TFunction<["common", "ai"]>, session: AcpSession | undefined, agent: string, project: string | null) {
@@ -98,7 +102,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   const {
     projectId, slot, projectName: scopedName, tree, variant = "workspace", extraSelections, runtimeScope,
     builtInModelMemory, builtInComposerId, acceptsHandoff, composerHandle, composerCornerAction, composerCardWrapper,
-    noteOverrides, replyTransform, turnExtras, work,
+    noteOverrides, replyTransform, turnExtras, work, warm,
   } = props;
   const { t } = useTranslation(["common", "ai"]);
   const key = slot ?? projectId;
@@ -118,6 +122,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   const error = useAcpSessionsStore((state) => state.errors[key] ?? null);
   const sessionError = useAcpSessionsStore((state) => (sessionId ? state.sessionErrors[sessionId] ?? null : null));
   const starting = useAcpSessionsStore((state) => state.starting[key] ?? false);
+  const unstarted = useAcpSessionsStore((state) => (sessionId ? state.warm[sessionId] !== undefined : false));
   const setError = useCallback((message: string | null) => {
     const store = useAcpSessionsStore.getState();
     store.setError(key, message);
@@ -186,6 +191,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
 
   useAcpLifecycle(key, projectId, setError);
   useDefaultAgent(key, agentId, shown?.agentId, catalog);
+  useAcpWarmStart(key, warm, selectedAgent, work?.projectId ?? projectId);
   useTurnAnnouncement(running, conversation, shownName);
 
   const answerPermission = useCallback(async (id: string, option: string | null) => {
@@ -227,7 +233,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     const workProjectId = work ? await work.prepare(null, true) : null;
     if (work && !workProjectId) return;
     const shownDraft = acpDraftId(key, agentId, session);
-    await useAcpSessionsStore.getState().start(key, agentId, workProjectId);
+    await startConversation(key, agentId, workProjectId);
     const state = useAcpSessionsStore.getState();
     const started = state.sessions[state.activeByProject[key] ?? ""];
     if (started) useComposerDrafts.getState().moveDraft(shownDraft, acpDraftId(key, null, started));
@@ -238,13 +244,13 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     void perform(async () => {
       const workProjectId = work ? await work.prepare(draft.text, true) : null;
       if (work && !workProjectId) {
-        restoreDraft(key, acpDraftId(key, agentId, undefined), draft);
+        restoreDraft(key, acpPickComposerId(key, agentId), draft);
         return;
       }
       try {
-        await useAcpSessionsStore.getState().startWithPrompt(key, agentId, draft, workProjectId);
+        await startConversation(key, agentId, workProjectId, draft);
       } catch (error_) {
-        restoreDraft(key, acpDraftId(key, agentId, undefined), draft);
+        restoreDraft(key, acpPickComposerId(key, agentId), draft);
         throw error_;
       }
     });
@@ -256,6 +262,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     agentId,
     selectedAgent,
     session,
+    unstarted,
     focusComposer,
     startWithDraft,
     onError: setError,
@@ -317,6 +324,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     projectId,
     slot: key,
     session,
+    agent: selectedAgent,
     agentId,
     agentName: shownName,
     connecting: connecting || starting,
@@ -464,6 +472,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
         quoteEditor={workspace}
         extraSelections={extraSelections}
         session={session}
+        unstarted={unstarted}
         agent={selectedAgent}
         agentId={agentId}
         agentName={agentName}

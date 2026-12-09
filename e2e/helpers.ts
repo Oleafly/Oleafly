@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "./fixtures";
 import { scriptValue } from "./script-value";
-import type { LocatorLike } from "@srsholmes/tauri-playwright";
+import type { LocatorLike, TauriPage } from "@srsholmes/tauri-playwright";
 import type { E2ePdfProbe } from "../src/lib/e2e-probe";
 
 const SHELL_READY_TIMEOUT_MS = 60_000;
@@ -1306,6 +1306,16 @@ export async function clickAssistantMenuItem(page: Page, label: string) {
     })()`,
     `the assistant's ${label} action`,
   );
+}
+
+export async function shownPreview(page: TauriPage): Promise<TauriPage> {
+  const preview = await page.waitForWindow((window) => window.label === "preview" && window.visible, { timeout: 20_000 });
+  await expect
+    .poll(() => preview.evaluate<boolean>(`location.search.includes("view=preview") && document.readyState === "complete"`).catch(() => false), {
+      timeout: 90_000,
+    })
+    .toBe(true);
+  return preview;
 }
 
 export async function openChatUsage(page: Page) {

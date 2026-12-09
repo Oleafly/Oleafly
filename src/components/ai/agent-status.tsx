@@ -18,7 +18,7 @@ import { FileChangeRow } from "@/components/ui/file-change-row";
 import { Popover } from "@/components/ui/popover";
 import { delegatedAcpSessions, useAcpListeners } from "@/components/ai/approvals/use-delegated-approvals";
 import { activeChatRuns, isWorkspaceScope, subscribeChatRun, tabIdOfScope } from "@/components/ai/chat-run-registry";
-import { selectShownAgentTabIds, useAgentTabs } from "@/components/ai/tabs/agent-tabs";
+import { agentTabStatus, selectShownAgentTabIds, useAgentTabs, useAgentTabStatus } from "@/components/ai/tabs/agent-tabs";
 import { revealWorkspaceAssistant, useAssistantShown } from "@/components/ai/tabs/reveal-agent-tab";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +181,7 @@ function subscribeSubagentRuns(onChange: () => void): () => void {
     useAcpSessionsStore.subscribe(onChange),
     useAssistantRuntimeStore.subscribe(onChange),
     useAgentTabs.subscribe(onChange),
+    useAgentTabStatus.subscribe(onChange),
   ];
   return () => {
     for (const stop of stops) stop();
@@ -192,7 +193,7 @@ function tabOnScreen(projectId: string | null, tabId: string): boolean {
   const state = useAgentTabs.getState();
   const tab = state.tabs(projectId).find((entry) => entry.id === tabId);
   if (!tab || !selectShownAgentTabIds(projectId)(state).includes(tabId)) return false;
-  return tab.runtime === "builtin" && (tab.view === "chat" || tab.split);
+  return tab.runtime === "builtin" && !agentTabStatus(useAgentTabStatus.getState(), tabId).chatHidden;
 }
 
 function chatOnScreen({ scope, chatId, projectId }: WaitingSubagentChat, workspaceShown: boolean): boolean {

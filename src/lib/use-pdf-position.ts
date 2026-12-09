@@ -3,6 +3,7 @@ import type { PdfLoadState, PdfViewerHandle, PdfViewPosition } from "@/component
 import { readJson, writeJson } from "@/lib/local-storage";
 
 const SAVE_DELAY_MS = 200;
+const SAME_SPOT = 0.0001;
 
 interface StoredPosition extends PdfViewPosition {
   at: number;
@@ -50,7 +51,15 @@ export function usePdfPosition(
   const [first] = useState(() => remembered(projectId));
   const position = useRef(first);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { flush, later, goTo } = useRef({
+  const { capture, flush, later, goTo } = useRef({
+    capture() {
+      const shown = position.current.ready ? (viewer.current?.getPosition?.() ?? null) : null;
+      const { saved } = position.current;
+      if (!shown || (shown.page === saved.page && Math.abs(shown.fraction - saved.fraction) < SAME_SPOT)) return false;
+      position.current.saved = { ...shown, at: Date.now() };
+      position.current.unsaved = true;
+      return true;
+    },
     flush() {
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = null;
@@ -77,38 +86,34 @@ export function usePdfPosition(
     position.current = remembered(projectId);
   }
   useEffect(() => {
+    const leave = () => {
+      const box = scrollBox?.current;
+      if (active && (!box || (box.isConnected && box.clientHeight > 0))) capture();
+      flush();
+    };
     const hidden = () => {
       if (document.visibilityState === "hidden") flush();
     };
-    globalThis.addEventListener("pagehide", flush);
+    globalThis.addEventListener("pagehide", leave);
     document.addEventListener("visibilitychange", hidden);
     return () => {
-      globalThis.removeEventListener("pagehide", flush);
+      globalThis.removeEventListener("pagehide", leave);
       document.removeEventListener("visibilitychange", hidden);
     };
-  }, [flush]);
+  }, [active, capture, flush, scrollBox]);
   useEffect(() => {
     if (active && position.current.ready && later()) goTo();
   }, [active, later, goTo]);
   useLayoutEffect(
     () => () => {
       const box = scrollBox?.current;
-      const readable = !box || (box.isConnected && box.clientHeight > 0 && document.visibilityState !== "hidden");
-      const shown = position.current.ready && readable ? (viewer.current?.getPosition?.() ?? null) : null;
-      if (shown) {
-        position.current.saved = { ...shown, at: Date.now() };
-        position.current.unsaved = true;
-      }
+      if (!box || (box.isConnected && box.clientHeight > 0 && document.visibilityState !== "hidden")) capture();
       flush();
     },
-    [flush, scrollBox, viewer],
+    [capture, flush, scrollBox],
   );
   const record = (soon: boolean) => {
-    if (!projectId || !position.current.ready || !active) return;
-    const shown = viewer.current?.getPosition?.() ?? null;
-    if (!shown) return;
-    position.current.saved = { ...shown, at: Date.now() };
-    position.current.unsaved = true;
+    if (!projectId || !active || !capture()) return;
     if (soon) flush();
     else timer.current ??= setTimeout(flush, SAVE_DELAY_MS);
   };

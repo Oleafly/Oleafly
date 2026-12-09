@@ -541,10 +541,11 @@ async function pdfBytes(): Promise<Uint8Array> {
 
 async function pdfView() {
   await import("/packages/preview/src/polyfills");
-  const [{ PdfViewer }, { PdfAnnotationsHost }, { useCommentsRail }, { CommentsPane }, comments, bytes] =
+  const [{ PdfViewer }, { annotationsHostFor }, { mainAnnotationPort }, { useCommentsRail }, { CommentsPane }, comments, bytes] =
     await Promise.all([
       import("/packages/preview/src/PdfViewer"),
       import("/src/components/preview/use-pdf-annotations"),
+      import("/src/features/pdf-annotations/main-port"),
       import("/src/components/collab/comments-rail"),
       import("/src/features/collab/comments/CommentsPane"),
       import("/src/features/collab/comments/comments-store"),
@@ -565,6 +566,7 @@ async function pdfView() {
     bridge.useLiveBackend.setState({ projectId: "project-1", backend: "server", overleaf: null });
   }
   comments.startComments();
+  const PdfAnnotationsHost = annotationsHostFor(mainAnnotationPort);
   function PdfReview() {
     const pdfRef = react.useRef(null);
     const containerRef = react.useRef<HTMLDivElement>(null);

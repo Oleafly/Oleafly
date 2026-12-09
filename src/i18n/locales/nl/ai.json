@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modellen verschijnen zodra {{agent}} draait."
     },
-    "modeDefault": "Standaard van de agent",
     "useBuiltIn": "Oleafly-agent gebruiken"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Weergeven",
       "chat": "Chat",
-      "diff": "Diff",
-      "both": "Beide",
-      "noChanges": "Nog geen wijzigingen in deze chat"
+      "diff": "Diff"
     },
-    "sideBySideNarrow": "Maak het paneel breder om de chat en de diff naast elkaar te zien",
     "approvalNotice": "{{title}} wacht op je goedkeuring",
     "splitRight": "Rechts splitsen",
     "splitDown": "Onder splitsen",

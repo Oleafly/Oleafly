@@ -110,6 +110,7 @@ export interface AcpComposerProps
   quoteEditor?: boolean;
   extraSelections?: () => readonly AcpSelection[];
   session: AcpSession | undefined;
+  unstarted?: boolean;
   agent: AcpAgentStatus | undefined;
   agentId: string | null;
   agentName: string | null;
@@ -132,6 +133,7 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
     quoteEditor = true,
     extraSelections,
     session,
+    unstarted = false,
     agent,
     agentId,
     agentName,
@@ -174,7 +176,7 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
   const tree = scopedTree ?? workspaceTree;
   const skills = useSkills(projectId).data ?? NO_SKILLS;
   const sending = useAcpSessionsStore((state) => (session ? (state.sending[session.id] ?? 0) > 0 : false));
-  const mode = composerMode(session, !!agent && acpUsable(agent), sending);
+  const mode = composerMode(unstarted ? undefined : session, !!agent && acpUsable(agent), sending);
   const running = session?.status === "running" || session?.status === "cancelling";
   const steering = session?.status === "running" && !!session.capabilities.steering;
 

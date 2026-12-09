@@ -14,7 +14,7 @@ const { restore } = await vi.hoisted(async () => {
 vi.mock("@/lib/acp", async (original) => ({
   ...await original<typeof import("@/lib/acp")>(),
   acpCatalog: vi.fn(), acpSessions: vi.fn(), acpSnapshot: vi.fn(), acpEvents: vi.fn(), acpStart: vi.fn(),
-  acpDisconnect: vi.fn(), acpCancel: vi.fn(), acpCancelStart: vi.fn(),
+  acpDisconnect: vi.fn(), acpCancel: vi.fn(), acpCancelStart: vi.fn(), acpSessionDelete: vi.fn(),
   onAcpEvent: vi.fn(), onAcpResync: vi.fn(),
   onAcpSession: vi.fn(async () => () => {}), onAcpBufferRequest: vi.fn(async () => () => {}),
 }));
@@ -50,10 +50,12 @@ import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
 import type { AssistantLayoutParts, AssistantScopeLayout } from "@/components/ai/assistant-scope";
 import { assistantPanelLayout } from "@/components/ai/AssistantPanel";
 import {
-  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpSessions, acpSnapshot, acpStart, onAcpEvent, onAcpResync,
+  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpSessionDelete, acpSessions, acpSnapshot, acpStart, onAcpEvent,
+  onAcpResync,
   type AcpEvent, type AcpSession, type AcpSnapshot,
 } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
@@ -61,7 +63,7 @@ import { useChatsStore } from "@/store/chats";
 import { builtinComposerId, useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
 import { useShortcutStore } from "@/store/shortcuts";
-import { agent, deferred, event, pickInModelPicker, session } from "./tests/ui-fixtures";
+import { agent, claudeOptions, deferred, event, pickInModelPicker, session } from "./tests/ui-fixtures";
 import { AcpWorkspaceAssistant } from "./AcpWorkspaceAssistant";
 
 let snapshot: AcpSnapshot | null;
@@ -125,8 +127,9 @@ beforeEach(() => {
   history = [];
   useAcpSessionsStore.setState({
     catalog: [], sessions: {}, events: {}, permissions: {}, elicitations: {}, activeByProject: { paper: "saved" },
-    composers: {}, queues: {}, sending: {}, errors: {}, sessionErrors: {}, starting: {},
+    composers: {}, queues: {}, sending: {}, errors: {}, sessionErrors: {}, starting: {}, warm: {},
   });
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   useComposerDrafts.setState({ drafts: {} });
   useFilesStore.setState({ projectId: "paper", projectName: "Thesis" });
   useChatsStore.setState({ projectId: null, chats: [], activeId: null });
@@ -141,6 +144,7 @@ beforeEach(() => {
   vi.mocked(onAcpEvent).mockResolvedValue(() => {});
   vi.mocked(onAcpResync).mockResolvedValue(() => {});
   vi.mocked(acpDisconnect).mockResolvedValue();
+  vi.mocked(acpSessionDelete).mockResolvedValue({ agentDeleted: false, agentError: null });
 });
 afterEach(async () => {
   vi.useRealTimers();
@@ -268,18 +272,44 @@ describe("the CLI panel's parts", () => {
     };
     snapshot = null;
     useAcpSessionsStore.setState({ activeByProject: {} });
+    const unknown = panel();
+    await waitFor(() => expect(canStartChat()).toBe(true));
+    expect(unknown.queryByTestId("acp-mode-picker")).toBeNull();
+    unknown.unmount();
+
+    const modes = { models: [], modelId: null, modelConfigId: null, options: claudeOptions().filter((option) => option.category === "mode") };
+    useAcpAgentMemory.setState({ controls: { fixture: modes } });
     const idle = panel();
     await waitFor(() => expect(canStartChat()).toBe(true));
-    expect(idle.getByTestId("acp-mode-picker")).toHaveAttribute("aria-disabled", "true");
+    expect(idle.getByTestId("acp-mode-picker")).not.toHaveAttribute("aria-disabled");
+    expect(idle.getByTestId("acp-mode-picker")).toHaveAccessibleName("Approval mode. Default");
     expect(await hover(idle)).not.toHaveTextContent(enAi.composer.lockedWhileRunning);
     idle.unmount();
 
     history = [event(1, "user_message", { text: "Rebuild" })];
-    opened(session("saved", { status: "running", lastSequence: 1 }));
+    opened(session("saved", { status: "running", lastSequence: 1, controls: modes }));
     useAcpSessionsStore.setState({ activeByProject: { paper: "saved" }, sessions: {} });
     const running = panel();
     await waitFor(() => expect(shown().phase).toBe("working"));
     expect(await hover(running)).toHaveTextContent(enAi.composer.lockedWhileRunning);
+  });
+
+  it("starts the agent in the background for a tab and lists its models before anything is sent", async () => {
+    snapshot = null;
+    useAcpSessionsStore.setState({ activeByProject: {} });
+    const warm = session("warm", { controls: { modelId: "first", modelConfigId: null, models: [{ modelId: "first", name: "First model" }, { modelId: "chosen", name: "Chosen model" }] } });
+    vi.mocked(acpStart).mockResolvedValue({ session: warm, permissions: [] });
+    const ui = panel({ warm: true });
+
+    await waitFor(() => expect(acpStart).toHaveBeenCalledExactlyOnceWith("paper", "fixture"));
+    await waitFor(() => expect(ui.getByTestId("assistant-model-picker")).toHaveTextContent("First model"));
+    expect(useAcpSessionsStore.getState().warm).toEqual({ warm: "paper" });
+    expect(useAcpAgentMemory.getState().controls.fixture?.models).toHaveLength(2);
+    expect(ui.getByTestId("ai-composer-input")).not.toBeDisabled();
+
+    ui.unmount();
+    expect(useAcpSessionsStore.getState().activeByProject.paper).toBeNull();
+    await waitFor(() => expect(acpSessionDelete).toHaveBeenCalledExactlyOnceWith("paper", "warm", false));
   });
 
   it("puts sign-in in the attention notices and a failure in the banners and the status line", async () => {

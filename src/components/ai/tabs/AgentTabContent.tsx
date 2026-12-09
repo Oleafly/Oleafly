@@ -96,7 +96,7 @@ function acpRunState(state: ReturnType<typeof useAcpSessionsStore.getState>, slo
 function shownSession(state: ReturnType<typeof useAcpSessionsStore.getState>, slot: string): string {
   const id = state.activeByProject[slot];
   const session = id ? state.sessions[id] : undefined;
-  if (!session) return "";
+  if (!session || session.id in state.warm) return "";
   const agentId = state.composers[slot]?.agentId;
   return agentId && session.agentId !== agentId ? "" : `${session.id}${FIELD}${session.agentId}`;
 }
@@ -283,7 +283,14 @@ function useAcpTabSync(tab: AgentTab, slot: string): void {
   }, [composerAgent, id, projectId, shown, wantedId]);
 }
 
-function CliTab({ tab, keys, work }: Readonly<{ tab: AgentTab; keys: AgentTabKeys; work: AssistantScopeWork | undefined }>) {
+interface CliTabProps {
+  readonly tab: AgentTab;
+  readonly keys: AgentTabKeys;
+  readonly work: AssistantScopeWork | undefined;
+  readonly visible: boolean;
+}
+
+function CliTab({ tab, keys, work, visible }: CliTabProps) {
   const { id, projectId } = tab;
   const openProject = useFilesStore((state) => state.projectId);
   const handoff = useAgentHandoffStore((state) => handoffWaitsFor(state, id));
@@ -301,6 +308,7 @@ function CliTab({ tab, keys, work }: Readonly<{ tab: AgentTab; keys: AgentTabKey
         builtInComposerId={keys.draftId}
         acceptsHandoff={handoff}
         work={work}
+        warm={tab.conversation === null ? visible : undefined}
       />
     </Suspense>
   );
@@ -316,7 +324,11 @@ export function AgentTabContent({ tab, visible }: Readonly<{ tab: AgentTab; visi
   return (
     <div className="flex h-full min-h-0 flex-col bg-background" data-runtime={assistantRuntimeOf(tab.runtime)}>
       <ErrorBoundary surface="research assistant" resetKey={`${id}:${tab.runtime}`}>
-        {tab.runtime === "acp" ? <CliTab tab={tab} keys={keys} work={work} /> : <BuiltInTab tab={tab} keys={keys} work={work} />}
+        {tab.runtime === "acp" ? (
+          <CliTab tab={tab} keys={keys} work={work} visible={visible} />
+        ) : (
+          <BuiltInTab tab={tab} keys={keys} work={work} />
+        )}
       </ErrorBoundary>
     </div>
   );

@@ -742,7 +742,6 @@
     "picker": {
       "afterStart": "Modely se zobrazí, jakmile {{agent}} poběží."
     },
-    "modeDefault": "Výchozí režim agenta",
     "useBuiltIn": "Použít agenta Oleafly"
   },
   "agents": {
@@ -1138,11 +1137,8 @@
     "view": {
       "label": "Zobrazit",
       "chat": "Chat",
-      "diff": "Porovnání",
-      "both": "Obojí",
-      "noChanges": "V tomto chatu zatím nejsou žádné změny"
+      "diff": "Porovnání"
     },
-    "sideBySideNarrow": "Rozšiřte panel, abyste viděli chat a jeho porovnání vedle sebe",
     "approvalNotice": "{{title}} čeká na vaše schválení",
     "splitRight": "Rozdělit doprava",
     "splitDown": "Rozdělit dolů",

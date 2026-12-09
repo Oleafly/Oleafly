@@ -246,6 +246,8 @@ for line in sys.stdin:
         thread_status("idle")
     elif method == "_session/steering" and late_steer is not None:
         if pending_prompt is not None:
+            if "--late-active" in sys.argv:
+                thread_status("active")
             result(pending_prompt, {"stopReason": "end_turn"})
             pending_prompt = None
             thread_status("idle")

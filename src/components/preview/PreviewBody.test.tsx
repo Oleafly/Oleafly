@@ -173,6 +173,7 @@ import { LATEX_ENGINE } from "@/lib/document-engine";
 import { startPreviewWorkspaceBridge } from "@/lib/preview-workspace";
 import { PreviewPane } from "./PreviewPane";
 import { PreviewWindow } from "./PreviewWindow";
+import { writePreviewZoom } from "./preview-zoom";
 
 const PROJECT = "preview-body-fixture";
 
@@ -647,8 +648,10 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
   });
 
   it("zooms and rotates the document", async () => {
+    writePreviewZoom(PROJECT, { scale: 1, fitMode: null });
     await host.mount();
     const user = userEvent.setup();
+    await waitFor(() => expect(mocks.viewer?.scale).toBe(1));
     const initial = mocks.viewer?.scale as number;
     await user.click(screen.getByLabelText(enPreview.zoom.in));
     await waitFor(() => expect(mocks.viewer?.scale as number).toBeGreaterThan(initial));

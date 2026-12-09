@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modelle erscheinen, sobald {{agent}} läuft."
     },
-    "modeDefault": "Standard des Agenten",
     "useBuiltIn": "Oleafly Agent verwenden"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Anzeigen",
       "chat": "Chat",
-      "diff": "Vergleich",
-      "both": "Beides",
-      "noChanges": "In diesem Chat gibt es noch keine Änderungen"
+      "diff": "Vergleich"
     },
-    "sideBySideNarrow": "Verbreitern Sie den Bereich, um den Chat und seinen Vergleich nebeneinander zu sehen",
     "approvalNotice": "{{title}} wartet auf Ihre Freigabe",
     "splitRight": "Nach rechts teilen",
     "splitDown": "Nach unten teilen",

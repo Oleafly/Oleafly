@@ -293,7 +293,16 @@ test("welcome is modal and Home creates a real project before Workspace starts",
   await tauriPage.getByText("Next", { exact: true }).click();
   await expectTourTooltipInsideViewport(tauriPage, "home-template");
   await tauriPage.getByText("Skip", { exact: true }).click();
-  await expect(tauriPage.getByRole("alertdialog")).toContainText("Quit the tour?");
+  await expect
+    .poll(() =>
+      tauriPage.evaluate(`(() => {
+        const confirm = [...document.querySelectorAll('[role="alertdialog"]')].find((node) => node.textContent?.includes("Quit the tour?"));
+        if (!confirm) return "missing";
+        const box = confirm.getBoundingClientRect();
+        return confirm.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) ? "on top" : "covered";
+      })()`),
+    )
+    .toBe("on top");
   await tauriPage.getByText("Cancel", { exact: true }).click();
   await expectTourTooltipInsideViewport(tauriPage, "home-template");
   const templateList = tauriPage.locator('[data-tour="project-template-list"]');

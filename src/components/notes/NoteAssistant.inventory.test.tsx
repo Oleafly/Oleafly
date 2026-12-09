@@ -7,6 +7,7 @@ import { markupInventory } from "@/components/ai/acp/tests/markup-inventory";
 import { loadNamespace } from "@/i18n";
 import type { AcpAgentStatus, AcpSession } from "@/lib/acp";
 import { beginChatRun, endChatRun } from "@/components/ai/chat-run-registry";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
 import { useChatsStore } from "@/store/chats";
@@ -185,6 +186,7 @@ beforeAll(async () => {
 const initialPrefs = useNotesPrefsStore.getState();
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   useNotesPrefsStore.setState(initialPrefs, true);
   localStorage.clear();
   parts.value = {};

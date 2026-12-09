@@ -5,7 +5,6 @@ import { AttachedNoticeStack, type AttachedNoticeItem } from "@/components/ui/at
 import { useFilesStore } from "@/store/files";
 import { agentTabChrome, useAgentTabChrome } from "./agent-tab-frame";
 import {
-  type AgentTab,
   agentTabStatus,
   selectAgentTabs,
   selectShownAgentTabIds,
@@ -14,8 +13,8 @@ import {
 } from "./agent-tabs";
 import { revealAgentTab, useAssistantShown } from "./reveal-agent-tab";
 
-function chatOnScreen(tab: AgentTab, shown: readonly string[], paneShown: boolean): boolean {
-  return paneShown && shown.includes(tab.id) && (tab.split || tab.view === "chat");
+function chatOnScreen(tabId: string, shown: readonly string[], paneShown: boolean, chatHidden?: boolean): boolean {
+  return paneShown && shown.includes(tabId) && !chatHidden;
 }
 
 export function AgentTabApprovalNotice() {
@@ -27,7 +26,10 @@ export function AgentTabApprovalNotice() {
   const waiting = useAgentTabStatus(
     useShallow((state) =>
       tabs
-        .filter((tab) => agentTabStatus(state, tab.id).approval && !chatOnScreen(tab, shown, paneShown))
+        .filter((tab) => {
+          const status = agentTabStatus(state, tab.id);
+          return status.approval && !chatOnScreen(tab.id, shown, paneShown, status.chatHidden);
+        })
         .map((tab) => tab.id),
     ),
   );

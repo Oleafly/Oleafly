@@ -732,7 +732,6 @@
     "picker": {
       "afterStart": "Les modèles apparaissent une fois l'agent {{agent}} démarré."
     },
-    "modeDefault": "Mode par défaut de l'agent",
     "useBuiltIn": "Utiliser l'Agent Oleafly"
   },
   "agents": {
@@ -1124,11 +1123,8 @@
     "view": {
       "label": "Afficher",
       "chat": "Discussion",
-      "diff": "Comparaison",
-      "both": "Les deux",
-      "noChanges": "Aucune modification dans cette discussion pour l'instant"
+      "diff": "Comparaison"
     },
-    "sideBySideNarrow": "Élargissez le panneau pour voir la discussion et sa comparaison côte à côte",
     "approvalNotice": "{{title}} attend votre autorisation",
     "splitRight": "Diviser à droite",
     "splitDown": "Diviser vers le bas",

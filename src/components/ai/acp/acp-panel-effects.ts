@@ -9,10 +9,13 @@ import { useAgentHandoffStore } from "@/store/agent-handoff";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
 import { promptMentions } from "./acp-attachments";
+import { dropWarm, startWarm } from "./acp-warm";
 import { acpDraftId, restoreDraft } from "./AcpComposer";
 import type { AcpConversation } from "./conversation";
 
 const STUCK_AFTER_MS = 10_000;
+const ENDED: ReadonlySet<string> = new Set(["cancelled", "disconnected", "failed"]);
+const failedWarm = new Set<string>();
 const gitReads = sharedReads<boolean>();
 const catalogRefreshes = sharedReads<boolean>();
 
@@ -83,6 +86,59 @@ export function useDefaultAgent(
   }, [catalog, agentId, shownAgentId, slot]);
 }
 
+export type AcpWarmStep = "start" | "stop" | "keep";
+
+export interface AcpWarmInput {
+  readonly open: boolean;
+  readonly visible: boolean;
+  readonly agent: AcpAgentStatus | undefined;
+  readonly active: AcpSession | undefined;
+  readonly warmIn: string | undefined;
+  readonly workspace: string;
+  readonly failed: boolean;
+}
+
+export function acpWarmStep({ open, visible, agent, active, warmIn, workspace, failed }: AcpWarmInput): AcpWarmStep {
+  if (active && warmIn === undefined) return "keep";
+  if (active) {
+    const kept = open && agent?.definition.id === active.agentId && warmIn === workspace && !ENDED.has(active.status);
+    return kept ? "keep" : "stop";
+  }
+  return open && visible && agent !== undefined && acpUsable(agent) && !failed ? "start" : "keep";
+}
+
+export function useAcpWarmStart(
+  slot: string,
+  warm: boolean | undefined,
+  agent: AcpAgentStatus | undefined,
+  workspace: string,
+): void {
+  const activeId = useAcpSessionsStore((state) => state.activeByProject[slot] ?? null);
+  const active = useAcpSessionsStore((state) => (activeId ? state.sessions[activeId] : undefined));
+  const warmIn = useAcpSessionsStore((state) => (activeId ? state.warm[activeId] : undefined));
+  const agentId = agent?.definition.id ?? null;
+  const key = `${slot}\u0000${agentId}\u0000${workspace}`;
+  const ended = warmIn !== undefined && !!active && ENDED.has(active.status);
+  const step = acpWarmStep({
+    open: warm !== undefined,
+    visible: warm === true,
+    agent,
+    active,
+    warmIn,
+    workspace,
+    failed: failedWarm.has(key),
+  });
+  useEffect(() => {
+    if (step === "stop") {
+      if (ended) failedWarm.add(key);
+      dropWarm(slot);
+    } else if (step === "start" && agentId) {
+      startWarm(slot, agentId, workspace).catch(() => failedWarm.add(key));
+    }
+  }, [agentId, ended, key, slot, step, workspace]);
+  useEffect(() => () => dropWarm(slot), [slot]);
+}
+
 export function useStuckCancel(session: AcpSession | undefined): boolean {
   const [stuck, setStuck] = useState<string | null>(null);
   const cancelling = session?.status === "cancelling" ? session.id : null;
@@ -127,13 +183,14 @@ interface AcpHandoffInput {
   readonly agentId: string | null;
   readonly selectedAgent: AcpAgentStatus | undefined;
   readonly session: AcpSession | undefined;
+  readonly unstarted: boolean;
   readonly focusComposer: () => void;
   readonly startWithDraft: (draft: AcpPromptDraft) => void;
   readonly onError: (message: string | null) => void;
 }
 
 export function useAcpHandoff(input: AcpHandoffInput): void {
-  const { enabled, slot, agentId, selectedAgent, session, focusComposer, startWithDraft, onError } = input;
+  const { enabled, slot, agentId, selectedAgent, session, unstarted, focusComposer, startWithDraft, onError } = input;
   const pending = useAgentHandoffStore((state) => enabled && state.target === "acp" && state.pendingPrompt !== null);
   useEffect(() => {
     if (!pending || !agentId || !selectedAgent) return;
@@ -145,7 +202,7 @@ export function useAcpHandoff(input: AcpHandoffInput): void {
     if (typed.trim()) text = handoff.prompt ? `${typed.trimEnd()}\n\n${handoff.prompt}` : typed;
     const status = session?.status;
     const queued = status === "connecting" || status === "running" || status === "cancelling";
-    const sendable = !session || status === "ready" || queued;
+    const sendable = !session || unstarted || status === "ready" || queued;
     if (!handoff.autoSend || !acpUsable(selectedAgent) || !sendable) {
       useComposerDrafts.getState().setText(draftId, text);
       useComposerDrafts.getState().addContext(draftId, handoff.context);
@@ -160,7 +217,7 @@ export function useAcpHandoff(input: AcpHandoffInput): void {
       skill: null,
       context: [...handoff.context],
     };
-    if (!session) {
+    if (!session || unstarted) {
       startWithDraft(draft);
     } else if (queued) {
       useAcpSessionsStore.getState().enqueue(session.id, draft);
@@ -172,5 +229,5 @@ export function useAcpHandoff(input: AcpHandoffInput): void {
         onError(acpError(error));
       });
     }
-  }, [agentId, focusComposer, onError, pending, selectedAgent, session, slot, startWithDraft]);
+  }, [agentId, focusComposer, onError, pending, selectedAgent, session, slot, startWithDraft, unstarted]);
 }

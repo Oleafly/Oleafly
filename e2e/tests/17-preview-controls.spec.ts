@@ -11,6 +11,7 @@ import {
   readProjectBase64,
   setEditorContent,
   revealLibraryProject,
+  shownPreview,
 } from "../helpers";
 
 const OPEN_OVERFLOW = `(() => {
@@ -501,9 +502,7 @@ test("open-in-window control creates the detached preview window and reattaches 
   tauriPage,
 }) => {
   await activatePreviewControl(tauriPage, "Open the PDF in a new window");
-  const preview = await tauriPage.waitForWindow((window) => window.label === "preview", {
-    timeout: 20_000,
-  });
+  const preview = await shownPreview(tauriPage);
   expect(preview.targetWindow).toBe("preview");
 
   await expect
@@ -513,7 +512,7 @@ test("open-in-window control creates the detached preview window and reattaches 
     `setTimeout(() => document.querySelector('[data-testid="preview-reattach"]').click(), 0)`,
   );
   await expect
-    .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview"))
+    .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible))
     .toBe(false);
   await expect(tauriPage.locator(".pdf-canvas")).toBeVisible({ timeout: 15_000 });
   expect(

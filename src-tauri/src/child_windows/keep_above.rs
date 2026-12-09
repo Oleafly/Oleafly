@@ -11,6 +11,7 @@ const SECOND_LOOK: Duration = Duration::from_millis(120);
 static LEFT_DOWN: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 static COVERED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
+#[cfg(any(target_os = "macos", test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Place {
     Nowhere,
@@ -18,6 +19,7 @@ pub(crate) enum Place {
     AboveOwner,
 }
 
+#[cfg(any(target_os = "macos", test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Stack {
     Keep,
@@ -25,6 +27,7 @@ pub(crate) enum Stack {
     Lower(Place),
 }
 
+#[cfg(any(target_os = "macos", test))]
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Scene {
     pub(crate) keep_above: bool,
@@ -37,6 +40,7 @@ pub(crate) struct Scene {
     pub(crate) shown: bool,
 }
 
+#[cfg(any(target_os = "macos", test))]
 pub(crate) fn restack(scene: Scene) -> Stack {
     let yields = scene.owner_covered && !scene.preview_is_key;
     let wanted =
@@ -61,6 +65,7 @@ pub(crate) fn restack(scene: Scene) -> Stack {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
 pub(crate) fn keeps_above(label: &str) -> bool {
     !LEFT_DOWN
         .lock()
@@ -77,6 +82,7 @@ pub(crate) fn set_keep_above(label: &str, keep: bool) {
     }
 }
 
+#[cfg(any(target_os = "macos", test))]
 pub(crate) fn owner_covered(owner: &str) -> bool {
     COVERED
         .lock()

@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modeller, {{agent}} çalışmaya başlayınca görünür."
     },
-    "modeDefault": "Ajan varsayılanı",
     "useBuiltIn": "Oleafly Ajanı'nı kullan"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Göster",
       "chat": "Sohbet",
-      "diff": "Fark",
-      "both": "İkisi de",
-      "noChanges": "Bu sohbette henüz değişiklik yok"
+      "diff": "Fark"
     },
-    "sideBySideNarrow": "Sohbeti ve farkını yan yana görmek için paneli genişletin",
     "approvalNotice": "{{title}} onayınızı bekliyor",
     "splitRight": "Sağa böl",
     "splitDown": "Aşağı böl",

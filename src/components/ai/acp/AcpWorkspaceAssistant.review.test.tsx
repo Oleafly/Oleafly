@@ -69,6 +69,7 @@ import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { agentTurnStatus } from "@/lib/agent-turns";
 import { gitIsInitialized } from "@/lib/tauri";
 import { toast } from "@/lib/toast";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
@@ -118,6 +119,7 @@ function turnChanges(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   useTurnReviewStore.getState().reset();
   snapshots = { saved: { session: session(), permissions: [] } };

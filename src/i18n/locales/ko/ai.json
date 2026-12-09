@@ -712,7 +712,6 @@
     "picker": {
       "afterStart": "{{agent}}이(가) 실행되면 모델이 표시됩니다."
     },
-    "modeDefault": "에이전트 기본값",
     "useBuiltIn": "Oleafly 에이전트 사용"
   },
   "agents": {
@@ -1096,11 +1095,8 @@
     "view": {
       "label": "표시",
       "chat": "채팅",
-      "diff": "diff",
-      "both": "둘 다",
-      "noChanges": "이 채팅에는 아직 변경 사항이 없습니다"
+      "diff": "diff"
     },
-    "sideBySideNarrow": "채팅과 diff를 나란히 보려면 패널을 넓히세요",
     "approvalNotice": "{{title}}에서 승인이 필요합니다",
     "splitRight": "오른쪽으로 분할",
     "splitDown": "아래로 분할",

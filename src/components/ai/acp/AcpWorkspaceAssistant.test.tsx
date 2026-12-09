@@ -54,6 +54,7 @@ import {
 } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { APP_ERROR_PREFIX } from "@/lib/app-error";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
@@ -75,6 +76,7 @@ const stopEvents = vi.fn();
 const stopResync = vi.fn();
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.resetAllMocks();
   snapshots = { saved: { session: session(), permissions: [] } };
   history = { saved: [] };

@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { CompileControlsView } from "@/components/layout/CompileControls";
 import { Button } from "@/components/ui/button";
-import { startReviewMirror } from "@/features/pdf-review/mirror";
+import { mirrorReviewPort, startReviewMirror } from "@/features/pdf-review/mirror";
 import { i18n, loadNamespace, onLocaleApplied } from "@/i18n";
 import {
   fingerprintCompileOutput,
@@ -46,8 +46,8 @@ import { useKeepAbove } from "./use-keep-above";
 
 const MirrorReviewHost = lazy(
   () =>
-    Promise.all([import("./use-pdf-review"), import("@/features/pdf-review/mirror"), loadNamespace("annotations")]).then(([host, mirror]) => ({
-      default: host.reviewHostFor(mirror.mirrorReviewPort),
+    Promise.all([import("./use-pdf-review"), loadNamespace("annotations")]).then(([host]) => ({
+      default: host.reviewHostFor(mirrorReviewPort),
     })),
   { warm: () => useSettingsStore.getState().pdfReview },
 );

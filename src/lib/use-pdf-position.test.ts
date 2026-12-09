@@ -58,6 +58,45 @@ it("remembers the spot inside the page and returns to it in another mount, as af
   }
 });
 
+it("saves the spot shown when the page goes away before its scroll event arrives, as when a window closes right after a scroll", () => {
+  let shown: PdfViewPosition = { page: 2, fraction: 0.2 };
+  const viewer = { current: { getPosition: () => shown, gotoPosition: vi.fn() } as unknown as PdfViewerHandle };
+  const window = renderHook(() => usePdfPosition("paper", viewer));
+  window.result.current.onLoad({ status: "ready", documentIdentity: "pdf" });
+  shown = { page: 1, fraction: 0.55 };
+  globalThis.dispatchEvent(new Event("pagehide"));
+  expect(readPdfPosition("paper")).toEqual({ page: 1, fraction: 0.55 });
+  window.unmount();
+});
+
+it("keeps a newer spot from another window when a page leaves showing the spot it already saved", () => {
+  vi.useFakeTimers({ now: 1_000 });
+  try {
+    const viewer = { current: { getPosition: () => ({ page: 2, fraction: 0.4 }), gotoPosition: vi.fn() } as unknown as PdfViewerHandle };
+    const window = renderHook(() => usePdfPosition("paper", viewer));
+    window.result.current.onLoad({ status: "ready", documentIdentity: "pdf" });
+    window.result.current.onScroll();
+    vi.advanceTimersByTime(250);
+    localStorage.setItem("oleafly.pdf.page.paper", JSON.stringify({ page: 1, fraction: 0.3, at: 5_000 }));
+    vi.advanceTimersByTime(10_000);
+    globalThis.dispatchEvent(new Event("pagehide"));
+    expect(stored("paper")).toEqual({ page: 1, fraction: 0.3, at: 5_000 });
+    window.unmount();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("leaves the remembered spot alone when a pane that is not showing goes away with its page", () => {
+  localStorage.setItem("oleafly.pdf.page.paper", JSON.stringify({ page: 4, fraction: 0.5, at: Date.now() - 1_000 }));
+  const viewer = { current: { getPosition: () => ({ page: 1, fraction: 0 }), gotoPosition: vi.fn() } as unknown as PdfViewerHandle };
+  const pane = renderHook(() => usePdfPosition("paper", viewer, undefined, false, false));
+  pane.result.current.onLoad({ status: "ready", documentIdentity: "pdf" });
+  globalThis.dispatchEvent(new Event("pagehide"));
+  expect(readPdfPosition("paper")).toEqual({ page: 4, fraction: 0.5 });
+  pane.unmount();
+});
+
 it("ignores a stored position it cannot read", () => {
   localStorage.setItem("oleafly.pdf.page.paper", JSON.stringify({ page: -2, fraction: 3 }));
   expect(readPdfPosition("paper")).toEqual({ page: 1, fraction: 0 });

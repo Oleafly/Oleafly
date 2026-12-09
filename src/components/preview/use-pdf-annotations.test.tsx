@@ -442,6 +442,22 @@ describe("annotations in either window", () => {
     await waitFor(() => expect(localStorage.getItem(key)).toBeNull());
   });
 
+  it("keeps a half-written annotation it gave back when the person clicks elsewhere, as when the PDF moves to its own window", async () => {
+    const first = await mount();
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
+    await userEvent.type(screen.getByRole("textbox"), "a better word");
+    const key = "oleafly.pdf.annotationDraft.project";
+    await waitFor(() => expect(localStorage.getItem(key)).not.toBeNull());
+    first.unmount();
+
+    render(<Harness />);
+    expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("a better word");
+    await userEvent.click(document.body);
+    expect(screen.getByRole("textbox")).toHaveValue("a better word");
+    expect(JSON.parse(localStorage.getItem(key) ?? "{}")).toMatchObject({ kind: "replace", text: "a better word" });
+  });
+
   it("shows a review that runs in the main window, and reports its result only where it was watched", async () => {
     published.setState({ done: { seq: 4, added: 9, dropped: 0 } });
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });

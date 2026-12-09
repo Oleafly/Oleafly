@@ -712,7 +712,6 @@
     "picker": {
       "afterStart": "{{agent}} が起動するとモデルが表示されます。"
     },
-    "modeDefault": "エージェントの既定",
     "useBuiltIn": "Oleafly エージェントを使う"
   },
   "agents": {
@@ -1096,11 +1095,8 @@
     "view": {
       "label": "表示",
       "chat": "チャット",
-      "diff": "差分",
-      "both": "両方",
-      "noChanges": "このチャットにはまだ変更がありません"
+      "diff": "差分"
     },
-    "sideBySideNarrow": "チャットと差分を並べて見るには、ペインを広げてください",
     "approvalNotice": "「{{title}}」で承認が必要です",
     "splitRight": "右に分割",
     "splitDown": "下に分割",

@@ -53,6 +53,7 @@ describe("AgentTabApprovalNotice", () => {
     render(<AgentTabApprovalNotice />);
 
     waitOn(first.id);
+    act(() => useAgentTabStatus.getState().report(first.id, { chatHidden: true }));
 
     const notice = screen.getByTestId("agent-tab-approval-notice");
     expect(notice).toHaveTextContent(enAi.tabs.approvalNotice.replace("{{title}}", "Methods pass"));
@@ -62,6 +63,7 @@ describe("AgentTabApprovalNotice", () => {
     expect(store().activeTabId(PROJECT)).toBe(first.id);
     expect(store().tabs(PROJECT)[0].view).toBe("chat");
     expect(useSettingsStore.getState().assistantOpen).toBe(true);
+    act(() => useAgentTabStatus.getState().report(first.id, { chatHidden: false }));
     expect(screen.queryByTestId("agent-tab-approval-notice")).toBeNull();
   });
 
@@ -71,11 +73,12 @@ describe("AgentTabApprovalNotice", () => {
     waitOn(first.id);
     expect(screen.queryByTestId("agent-tab-approval-notice")).toBeNull();
 
-    act(() => store().updateTab(PROJECT, first.id, { view: "diff" }));
+    act(() => useAgentTabStatus.getState().report(first.id, { chatHidden: true }));
     expect(screen.getByTestId("agent-tab-approval-notice")).toHaveTextContent(enAi.tabs.untitled);
 
-    act(() => store().updateTab(PROJECT, first.id, { split: true }));
+    act(() => useAgentTabStatus.getState().report(first.id, { chatHidden: false }));
     expect(screen.queryByTestId("agent-tab-approval-notice")).toBeNull();
+    act(() => useAgentTabStatus.getState().report(first.id, { chatHidden: true }));
 
     act(() => useHomeViewStore.setState({ page: "notes" }));
     expect(screen.getByTestId("agent-tab-approval-notice")).toBeInTheDocument();

@@ -95,7 +95,7 @@ function useHistorySessions(open: boolean, projectId: string, surface: string | 
         });
         if (id !== request.current) return;
         const last = result.sessions.at(-1);
-        const visible = result.sessions.filter((session) => !isDelegatedSession(session));
+        const visible = result.sessions.filter((session) => !isDelegatedSession(session) && session.messageCount !== 0);
         setPage((current) => ({
           sessions: after ? [...current.sessions, ...visible] : visible,
           hasMore: result.hasMore,

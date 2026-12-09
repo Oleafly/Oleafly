@@ -18,7 +18,6 @@ export interface AgentTab {
   conversation: AgentConversationRef | null;
   title: string | null;
   view: "chat" | "diff";
-  split: boolean;
   tree: AgentTreeRef;
 }
 
@@ -58,7 +57,7 @@ interface AgentTabsState {
     ref: AgentConversationRef,
     opts?: { newTab?: boolean },
   ) => AgentTab;
-  showDiff: (projectId: string | null, tabId: string, opts?: { split?: boolean }) => void;
+  showDiff: (projectId: string | null, tabId: string) => void;
   tabForConversation: (projectId: string | null, ref: AgentConversationRef) => AgentTab | null;
   pruneTabs: (projectId: string | null, alive: (ref: AgentConversationRef) => boolean) => void;
   forgetConversation: (projectId: string | null, ref: AgentConversationRef) => void;
@@ -101,7 +100,6 @@ function createTab(projectId: string | null, init: AgentTabPatch = {}): AgentTab
     conversation,
     title: init.title ?? null,
     view: init.view ?? "chat",
-    split: init.split ?? false,
     tree: init.tree ?? { mode: "checkout" },
   };
 }
@@ -147,7 +145,6 @@ function parseTab(value: unknown, projectId: string): AgentTab | null {
     conversation,
     title: text(raw.title),
     view: raw.view === "diff" ? "diff" : "chat",
-    split: raw.split === true,
     tree: parseTree(raw.tree),
   };
 }
@@ -388,12 +385,12 @@ export const useAgentTabs = create<AgentTabsState>()((_set, get) => {
       commit(projectId, { ...layout, tabs: layout.tabs.map((tab) => (tab.id === active.id ? next : tab)), activeId: active.id });
       return next;
     },
-    showDiff: (projectId, tabId, opts) => {
+    showDiff: (projectId, tabId) => {
       const layout = layoutOf(get(), projectId);
       const tab = layout.tabs.find((entry) => entry.id === tabId);
       if (!tab) return;
-      const next = patched(tab, opts?.split ? { view: "diff", split: true } : { view: "diff" });
-      if (layout.activeId === tabId && samePatch(tab, { view: next.view, split: next.split })) return;
+      const next = patched(tab, { view: "diff" });
+      if (layout.activeId === tabId && tab.view === "diff") return;
       const updated = { ...layout, tabs: layout.tabs.map((entry) => (entry.id === tabId ? next : entry)) };
       commit(projectId, grouped(updated)?.activate(updated, tabId) ?? { ...updated, activeId: tabId });
     },
@@ -440,6 +437,7 @@ interface AgentTabStatus {
   approval: boolean;
   queued: boolean;
   providerId: string | null;
+  chatHidden?: boolean;
 }
 
 export const IDLE_AGENT_TAB: AgentTabStatus = { running: false, approval: false, queued: false, providerId: null };

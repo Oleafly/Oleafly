@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render as renderWithoutProviders, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -52,10 +52,14 @@ vi.mock("@/components/ui/dropdown-menu", async (original) => {
   };
 });
 import type { ReactNode } from "react";
+import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
+import { preloadConversation } from "@/components/ai/conversation-lazy";
+import { preloadModelPicker } from "@/components/ai/model-picker/AssistantModelPicker";
 import {
   acpCatalog, acpDisconnect, acpEvents, acpSessions, acpSnapshot, onAcpEvent, onAcpResync,
   type AcpEvent, type AcpSnapshot,
 } from "@/lib/acp";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { agent, event, session } from "./tests/ui-fixtures";
 import { AcpWorkspaceAssistant } from "./AcpWorkspaceAssistant";
@@ -70,6 +74,7 @@ let history: Record<string, AcpEvent[]>;
 let emit: (value: AcpEvent) => void;
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   vi.clearAllMocks();
   renders.picker = 0;
   renders.menu = 0;
@@ -98,6 +103,7 @@ afterEach(async () => {
   cleanup();
   await new Promise((resolve) => setTimeout(resolve, 0));
 });
+beforeAll(() => Promise.all([preloadConversation(), preloadComposerParts(), preloadModelPicker()]), 60_000);
 afterAll(restore);
 
 async function publish(...events: AcpEvent[]) {
@@ -126,7 +132,7 @@ describe("ACP assistant streaming", () => {
     history.saved = history.saved.slice(0, 1);
     snapshots.saved = { session: session("saved", { status: "running", lastSequence: 1 }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
-    expect(await ui.findByTestId("thinking-row")).toHaveTextContent("Thinking");
+    expect(await ui.findByTestId("thinking-row", {}, { timeout: 5000 })).toHaveTextContent("Thinking");
 
     await publish(event(2, "agent_thought_chunk", { content: { type: "text", text: "Weighing the tables" } }));
     await waitFor(() => expect(ui.queryByTestId("thinking-row")).not.toBeInTheDocument());

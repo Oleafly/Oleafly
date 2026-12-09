@@ -133,13 +133,17 @@ fn counted_copies(copies: &Arc<AtomicUsize>) -> ReviewHooks {
 }
 
 async fn late_steer(outcome: &str) -> LateSteer {
+    late_steer_with(outcome, &[]).await
+}
+
+async fn late_steer_with(outcome: &str, extra: &[&str]) -> LateSteer {
     let temp = fixture_temp();
-    let definition = fixture_definition(
-        ["--caps-v126", "--record-requests", "--late-steer", outcome]
-            .map(String::from)
-            .to_vec(),
-        temp.path(),
-    );
+    let arguments = ["--caps-v126", "--record-requests", "--late-steer", outcome]
+        .iter()
+        .chain(extra)
+        .map(|argument| argument.to_string())
+        .collect();
+    let definition = fixture_definition(arguments, temp.path());
     let copies = Arc::new(AtomicUsize::new(0));
     let (temp, runtime, snapshot) = runtime_for(temp, definition, counted_copies(&copies)).await;
     let id = snapshot.session.id;
@@ -201,6 +205,32 @@ fn deliveries(temp: &tempfile::TempDir) -> Vec<String> {
         .filter(|entry| entry["params"]["prompt"][0]["text"] == STEER_TEXT)
         .map(|entry| entry["method"].as_str().unwrap_or_default().to_owned())
         .collect()
+}
+
+#[tokio::test]
+async fn a_late_steer_keeps_its_turn_open_when_the_running_turn_reports_active_late() {
+    let LateSteer {
+        temp: _temp,
+        runtime,
+        id,
+        steered,
+        ..
+    } = late_steer_with("startedNewTurn", &["--late-active"]).await;
+    assert_eq!(steered, Ok(SteerOutcome::Injected));
+    let own = steer_messages(&runtime, &id)[0].turn_id.clone();
+    assert_eq!(
+        runtime.steer(&id, "Finish up".into()).await,
+        Ok(SteerOutcome::Injected)
+    );
+    until_event(&runtime, &id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "agent_message_chunk"
+        && event.data["content"]["text"] == "Done: Finish up"));
+    assert!(!events.iter().any(|event| event.kind == "notice"));
 }
 
 #[tokio::test]

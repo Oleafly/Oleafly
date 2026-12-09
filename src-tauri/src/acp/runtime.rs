@@ -2411,7 +2411,9 @@ impl AcpRuntime {
         let native = record
             .native_session_id
             .ok_or("The ACP session is not ready.")?;
-        let watch = session.client.watch_turn(&native, own_turn_ends());
+        let watch = session
+            .client
+            .watch_turn(&native, own_turn_ends(Arc::downgrade(&session)));
         let answer = session
             .client
             .steer(&native, vec![json!({"type": "text", "text": text})])
@@ -3696,16 +3698,22 @@ fn open_turn(state: &mut LiveState, skill_folder: Option<PathBuf>) {
     state.skill_folder = skill_folder;
 }
 
-fn own_turn_ends() -> impl FnMut(&Value) -> bool + Send + 'static {
+fn own_turn_ends(session: Weak<LiveSession>) -> impl FnMut(&Value) -> bool + Send + 'static {
     let mut began = false;
     move |update| match update["_meta"]["codex"]["threadStatus"]["type"].as_str() {
         Some("active") => {
-            began = true;
+            began = began || running_turn_closed(&session);
             false
         }
         Some(_) => began,
         None => false,
     }
+}
+
+fn running_turn_closed(session: &Weak<LiveSession>) -> bool {
+    session
+        .upgrade()
+        .is_some_and(|session| session.state.lock().is_ok_and(|state| state.turn_closed))
 }
 
 fn turn_title<'a>(text: &'a str, has_text: bool, skill: Option<&'a PromptSkill>) -> &'a str {

@@ -264,6 +264,23 @@ describe("the assistant dock", () => {
     expect(box()).toHaveFocus();
   });
 
+  it("folds with Mod+J pressed in its own composer, which sits outside the note's scroll area", () => {
+    setup({ shortcutScope: { current: scope } });
+    expect(scope.contains(box())).toBe(false);
+    box().focus();
+    const folded = press({ key: "j", ctrlKey: true }, box());
+    expect(folded.defaultPrevented).toBe(true);
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+    press({ key: "j", ctrlKey: true });
+    expect(root()).toHaveAttribute("data-prompt-state", "expanded");
+  });
+
+  it("toggles once for one press when the note's scroll area holds the prompt", () => {
+    setup({ shortcutScope: { current: document.body } });
+    press({ key: "j", ctrlKey: true }, box());
+    expect(root()).toHaveAttribute("data-prompt-state", "collapsed");
+  });
+
   it("asks the composer whether it is empty rather than reading its text", () => {
     const handle = fakeHandle();
     handle.isEmpty.mockReturnValue(false);

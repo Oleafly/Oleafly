@@ -27,7 +27,6 @@ export function agentTab(overrides: Partial<AgentTab> = {}): AgentTab {
     conversation: null,
     title: null,
     view: "chat",
-    split: false,
     tree: { mode: "checkout" },
     ...overrides,
   };

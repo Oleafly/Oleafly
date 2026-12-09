@@ -49,7 +49,7 @@ export function PdfAnnotationComposer({
 }>) {
   const { t } = useTranslation(["annotations"]);
   const typed = useRef(false);
-  const written = useRef(false);
+  const written = useRef(initial.trim() !== "");
   const keep = (event: Event) => {
     if (written.current) event.preventDefault();
   };

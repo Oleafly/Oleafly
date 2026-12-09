@@ -34,7 +34,6 @@ function tab(conversation: AgentConversationRef | null, projectId: string | null
     conversation,
     title: null,
     view: "diff",
-    split: false,
     tree: { mode: "checkout" },
   };
 }

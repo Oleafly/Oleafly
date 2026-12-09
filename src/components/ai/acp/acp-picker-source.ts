@@ -125,7 +125,7 @@ function agentEntry(agent: AcpAgentStatus, installing: string | null, install: (
 
 const NO_AGENTS: PickerSource = { id: "acp", entries: [], state: "ready", groupsFor: () => [] };
 
-export function useAcpPickerSource(slot: string | null): PickerSource {
+export function useAcpPickerSource(slot: string | null, remembered?: (agent: AcpAgentStatus) => Controls | null): PickerSource {
   const { data, isError, refetch } = useAcpCatalog(slot !== null);
   const sessionId = useAcpSessionsStore((state) => (slot ? (state.activeByProject[slot] ?? null) : null));
   const session = useAcpSessionView(sessionId);
@@ -140,8 +140,12 @@ export function useAcpPickerSource(slot: string | null): PickerSource {
     };
     const catalog = data ?? [];
     const agentOf = (id: string) => catalog.find((agent) => acpEntryId(agent.definition.id) === id);
-    const ownSession = (agent: AcpAgentStatus | undefined) =>
-      agent && session?.agentId === agent.definition.id ? session : undefined;
+    const controlsOf = (agent: AcpAgentStatus | undefined) => {
+      if (!agent || acpReadiness(agent) !== "ready") return null;
+      const own = session?.agentId === agent.definition.id ? session : undefined;
+      if (own && own.status !== "connecting" && own.status !== "auth_required") return own.controls;
+      return remembered?.(agent) ?? own?.controls ?? null;
+    };
     let state: PickerSource["state"] = "loading";
     if (data) state = "ready";
     else if (isError) state = "error";
@@ -154,17 +158,17 @@ export function useAcpPickerSource(slot: string | null): PickerSource {
         : {}),
       groupsFor: (id) => {
         const agent = agentOf(id);
-        const own = ownSession(agent);
-        if (!agent || !own) return "after-start";
-        return modelGroups(agent.definition.id, sessionModelChoices(own.controls).filter((choice) => !choice.blocked));
+        const controls = controlsOf(agent);
+        if (!agent || !controls) return "after-start";
+        return modelGroups(agent.definition.id, sessionModelChoices(controls).filter((choice) => !choice.blocked));
       },
       noteFor: (id) => {
         const agent = agentOf(id);
         if (!agent || acpReadiness(agent) !== "ready") return null;
-        const own = ownSession(agent);
-        if (!own) return i18n.t(($) => $.ai.acp.picker.afterStart, { agent: agent.definition.name });
-        return sessionModelChoices(own.controls).length > 0 ? null : i18n.t(($) => $.ai.acp.modelManaged);
+        const controls = controlsOf(agent);
+        if (!controls) return i18n.t(($) => $.ai.acp.picker.afterStart, { agent: agent.definition.name });
+        return sessionModelChoices(controls).length > 0 ? null : i18n.t(($) => $.ai.acp.modelManaged);
       },
     };
-  }, [slot, data, isError, refetch, session, installing]);
+  }, [slot, data, isError, refetch, session, installing, remembered]);
 }

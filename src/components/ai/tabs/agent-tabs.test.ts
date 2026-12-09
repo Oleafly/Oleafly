@@ -58,7 +58,6 @@ describe("a project's agent tabs", () => {
       conversation: null,
       title: null,
       view: "chat",
-      split: false,
       tree: { mode: "checkout" },
     });
     expect(store().activeTabId(PROJECT)).toBe(tab.id);
@@ -230,18 +229,18 @@ describe("a project's agent tabs", () => {
     }
   });
 
-  it("shows a tab's diff, alone or side by side, and activates the tab", () => {
+  it("opens a tab's diff and activates the tab", () => {
     const [first] = ids();
     const second = store().openTab(PROJECT).id;
 
     store().showDiff(PROJECT, first);
-    expect(store().tabs(PROJECT)[0]).toMatchObject({ view: "diff", split: false });
+    expect(store().tabs(PROJECT)[0]).toMatchObject({ view: "diff" });
     expect(store().activeTabId(PROJECT)).toBe(first);
 
-    store().showDiff(PROJECT, second, { split: true });
-    expect(store().tabs(PROJECT)[1]).toMatchObject({ view: "diff", split: true });
+    store().showDiff(PROJECT, second);
+    expect(store().tabs(PROJECT)[1]).toMatchObject({ view: "diff" });
     const before = useAgentTabs.getState().layouts;
-    store().showDiff(PROJECT, second, { split: true });
+    store().showDiff(PROJECT, second);
     expect(useAgentTabs.getState().layouts).toBe(before);
     store().showDiff(PROJECT, "missing");
     expect(useAgentTabs.getState().layouts).toBe(before);
@@ -302,7 +301,7 @@ describe("a project's agent tabs", () => {
         v: 1,
         active: "nope",
         tabs: [
-          { id: "ta", runtime: "acp", agentId: "codex", conversation: { kind: "acp", sessionId: "s-9", agentId: "claude" }, title: "Kept", view: "diff", split: true, tree: { mode: "worktree", treeId: "tree-1" } },
+          { id: "ta", runtime: "acp", agentId: "codex", conversation: { kind: "acp", sessionId: "s-9", agentId: "claude" }, title: "Kept", view: "diff", tree: { mode: "worktree", treeId: "tree-1" } },
           { id: "ta", runtime: "builtin" },
           { id: "bad id!" },
           { id: "tb", runtime: "nonsense", agentId: "x", conversation: { kind: "builtin" }, title: "", view: "other", tree: { mode: "copy" } },
@@ -322,7 +321,6 @@ describe("a project's agent tabs", () => {
       conversation: { kind: "acp", sessionId: "s-9", agentId: "claude" },
       title: "Kept",
       view: "diff",
-      split: true,
       tree: { mode: "worktree", treeId: "tree-1" },
     });
     expect(tabs[1]).toMatchObject({ runtime: "builtin", agentId: null, conversation: null, title: null, view: "chat", tree: { mode: "copy", treeId: null } });

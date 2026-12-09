@@ -712,7 +712,6 @@
     "picker": {
       "afterStart": "Mô hình sẽ hiện khi {{agent}} đang chạy."
     },
-    "modeDefault": "Mặc định của agent",
     "useBuiltIn": "Dùng Oleafly Agent"
   },
   "agents": {
@@ -1096,11 +1095,8 @@
     "view": {
       "label": "Hiện",
       "chat": "Trò chuyện",
-      "diff": "Diff",
-      "both": "Cả hai",
-      "noChanges": "Cuộc trò chuyện này chưa có thay đổi nào"
+      "diff": "Diff"
     },
-    "sideBySideNarrow": "Mở rộng khung để xem cuộc trò chuyện và diff cạnh nhau",
     "approvalNotice": "{{title}} cần bạn phê duyệt",
     "splitRight": "Chia sang phải",
     "splitDown": "Chia xuống dưới",

@@ -12,13 +12,17 @@ import { type AssistantScopeModelMemory, workspaceSessionMemory } from "@/compon
 import { usageTooltipLine } from "@/components/ai/usage/usage-tone";
 import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
 import {
-  acpError, acpSetConfigOption, type AcpConfigOption, type AcpConfigValue, type AcpSession, type AcpSnapshot,
+  acpError, acpSetConfigOption, type AcpAgentStatus, type AcpConfigOption, type AcpConfigValue, type AcpSession,
+  type AcpSnapshot,
 } from "@/lib/acp";
+import { acpChoicesDeferred, chooseAcpControl, MODE_CHOICE } from "@/store/acp-agent-memory";
 import { acpPickComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
 import { useSettingsStore } from "@/store/settings";
+import { useAcpRememberedControls, useAcpShownControls } from "./acp-choices";
 import {
-  acpAccessItems, acpEffortItems, acpEffortRequest, acpEffortValue, acpModeRequest, acpOptionControls, acpPickerModelParts,
+  acpAccessItems, acpEffortId, acpEffortItems, acpEffortRequest, acpEffortValue, acpModeRequest, acpOptionControls,
+  acpPickerModelParts,
 } from "./acp-picker-controls";
 import { useAcpPickerSource } from "./acp-picker-source";
 import { toUsageSnapshot } from "./acp-usage";
@@ -27,6 +31,7 @@ interface AcpComposerControlsInput {
   readonly projectId: string;
   readonly slot: string;
   readonly session: AcpSession | undefined;
+  readonly agent: AcpAgentStatus | undefined;
   readonly agentId: string | null;
   readonly agentName: string;
   readonly connecting: boolean;
@@ -54,15 +59,18 @@ function openProviderSettings(): void {
 
 export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComposerControls {
   const {
-    projectId, slot, session, agentId, agentName, connecting, running, composerId, runtimeScope, builtInMemory,
+    projectId, slot, session, agent, agentId, agentName, connecting, running, composerId, runtimeScope, builtInMemory,
     builtInComposerId, onError,
   } = input;
   const { t } = useTranslation(["common", "ai"]);
   const builtInSource = useBuiltInPickerSource(useConfiguredBuiltInGroups());
-  const acpSource = useAcpPickerSource(slot);
+  const acpSource = useAcpPickerSource(slot, useAcpRememberedControls(slot));
+  const controls = useAcpShownControls(slot, agent, agentId, session);
   const [pending, setPending] = useState(false);
   const [open, setOpen] = useState(false);
-  const locked = running || pending || session?.status !== "ready";
+  const live = session?.status === "ready";
+  const deferred = acpChoicesDeferred(session);
+  const locked = running || pending || (!live && !deferred);
   const busyReason = running || pending ? t(($) => $.ai.composer.lockedWhileRunning) : undefined;
 
   useEffect(() => {
@@ -79,9 +87,14 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
       .finally(() => setPending(false));
   }, [onError]);
 
+  const choose = useCallback((key: string, value: AcpConfigValue, request: (live: AcpSession) => Promise<AcpSnapshot> | null) => {
+    if (session?.status === "ready") apply(request(session));
+    else if (agentId && acpChoicesDeferred(session)) chooseAcpControl(slot, agentId, key, value);
+  }, [agentId, apply, session, slot]);
+
   const setOption = useCallback((option: AcpConfigOption, value: AcpConfigValue) => {
-    if (session) apply(acpSetConfigOption(projectId, session.id, option.id, value));
-  }, [apply, projectId, session]);
+    choose(option.id, value, (live) => acpSetConfigOption(projectId, live.id, option.id, value));
+  }, [choose, projectId]);
 
   const target = useMemo<RuntimeTarget>(() => ({
     setRuntime: (runtime) =>
@@ -106,12 +119,12 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
     return { snapshot, line: usageTooltipLine(snapshot) };
   }, [session?.usage]);
   const model = useMemo<ModelPickerModel>(() => ({
-    ...acpPickerModelParts(session, { agentId, agentName, connecting, disabled: running }),
+    ...acpPickerModelParts(session, controls, { agentId, agentName, connecting, disabled: running }),
     sources,
     usage,
     onPick,
     onOpenProviderSettings: openProviderSettings,
-  }), [agentId, agentName, connecting, onPick, running, session, sources, usage]);
+  }), [agentId, agentName, connecting, controls, onPick, running, session, sources, usage]);
 
   const leading = useMemo(
     () => <AssistantModelPicker model={model} open={open} onOpenChange={setOpen} />,
@@ -119,15 +132,16 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
   );
 
   const pickers = useMemo(() => {
-    const items = acpEffortItems(session);
-    const value = acpEffortValue(session);
+    const items = acpEffortItems(controls);
+    const value = acpEffortValue(controls);
+    const effortId = acpEffortId(controls);
     const name = t(($) => $.ai.effort.ariaLabel, { level: items.find((item) => item.value === value)?.label ?? "" });
     const effort = choicePickerControl({
       id: "effort",
       items,
       value,
       onChange: (next) => {
-        if (session) apply(acpEffortRequest(projectId, session, next));
+        if (effortId) choose(effortId, next, (live) => acpEffortRequest(projectId, live, next));
       },
       name,
       icon: Gauge,
@@ -138,28 +152,25 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
       testId: "acp-effort-picker",
       foldOrder: EFFORT_FOLD,
     });
-    const access = acpAccessItems(session);
+    const access = acpAccessItems(controls);
     const current = access.items.find((item) => item.value === access.value);
     const modes = choicePickerControl({
       id: "access",
       items: access.items,
       value: access.value,
-      onChange: (next) => {
-        if (session) apply(acpModeRequest(projectId, session, next));
-      },
-      name: t(($) => $.ai.approval.selectorAriaLabel, { mode: current?.label ?? access.fallback ?? "" }),
+      onChange: (next) => choose(MODE_CHOICE, next, (live) => acpModeRequest(projectId, live, next)),
+      name: t(($) => $.ai.approval.selectorAriaLabel, { mode: current?.label ?? "" }),
       icon: Lock,
       showIcon: true,
-      tooltip: [current?.label ?? access.fallback, current?.description].filter((line): line is string => Boolean(line)),
+      tooltip: [current?.label, current?.description].filter((line): line is string => Boolean(line)),
       disabled: locked,
       reason: busyReason,
       footer: access.footer,
-      fallback: access.fallback,
       testId: "acp-mode-picker",
     });
-    const options = acpOptionControls(session, setOption, { locked, reason: busyReason });
+    const options = acpOptionControls(controls, setOption, { locked, reason: busyReason });
     return [effort, modes, ...options].filter((control): control is ToolbarControl => control !== null);
-  }, [apply, busyReason, locked, projectId, session, setOption, t]);
+  }, [busyReason, choose, controls, locked, projectId, setOption, t]);
 
   const openPicker = useCallback(() => setOpen(true), []);
 

@@ -742,7 +742,6 @@
     "picker": {
       "afterStart": "Modele pojawią się, gdy {{agent}} zacznie działać."
     },
-    "modeDefault": "Domyślny tryb agenta",
     "useBuiltIn": "Użyj Agenta Oleafly"
   },
   "agents": {
@@ -1138,11 +1137,8 @@
     "view": {
       "label": "Pokaż",
       "chat": "Czat",
-      "diff": "Porównanie",
-      "both": "Oba",
-      "noChanges": "W tym czacie nie ma jeszcze zmian"
+      "diff": "Porównanie"
     },
-    "sideBySideNarrow": "Poszerz panel, aby zobaczyć czat i jego porównanie obok siebie",
     "approvalNotice": "{{title}} czeka na Twoje zatwierdzenie",
     "splitRight": "Podziel w prawo",
     "splitDown": "Podziel w dół",

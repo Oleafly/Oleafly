@@ -722,7 +722,6 @@
     "picker": {
       "afterStart": "Modellerne vises, når {{agent}} kører."
     },
-    "modeDefault": "Agentens standard",
     "useBuiltIn": "Brug Oleafly Agent"
   },
   "agents": {
@@ -1110,11 +1109,8 @@
     "view": {
       "label": "Vis",
       "chat": "Chat",
-      "diff": "Forskelle",
-      "both": "Begge",
-      "noChanges": "Ingen ændringer i denne chat endnu"
+      "diff": "Forskelle"
     },
-    "sideBySideNarrow": "Gør panelet bredere for at se chatten og dens forskelle side om side",
     "approvalNotice": "{{title}} venter på din godkendelse",
     "splitRight": "Del til højre",
     "splitDown": "Del nedad",

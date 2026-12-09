@@ -10,6 +10,7 @@ import { loadNamespace } from "@/i18n";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enNotes from "@/i18n/locales/en/notes.json" with { type: "json" };
 import type { AcpAgentStatus, AcpEvent, AcpSession } from "@/lib/acp";
+import { useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore, type AcpSelection } from "@/store/acp-sessions";
 import { selectScopeRuntime, useAssistantRuntimeStore } from "@/store/assistant-runtime";
 import { useChatsStore } from "@/store/chats";
@@ -224,6 +225,7 @@ beforeAll(async () => {
 const initialPrefs = useNotesPrefsStore.getState();
 
 beforeEach(() => {
+  useAcpAgentMemory.setState({ controls: {}, chosen: {} });
   useNotesPrefsStore.setState(initialPrefs, true);
   localStorage.clear();
   ui.scope = null;

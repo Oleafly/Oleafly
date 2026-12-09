@@ -10,6 +10,7 @@ import {
   pressGlobal,
   replaceEditorSource,
   revealLibraryProject,
+  shownPreview,
 } from "../helpers";
 
 interface GeometryFixture {
@@ -528,9 +529,7 @@ test("the source and a PDF in its own window stay linked both ways, with Cmd+Shi
     timeout: 90_000,
   });
   await activatePreviewControl(tauriPage, "Open the PDF in a new window");
-  const preview = await tauriPage.waitForWindow((window) => window.label === "preview", {
-    timeout: 20_000,
-  });
+  const preview = await shownPreview(tauriPage);
   try {
     await preview.waitForFunction(
       `Array.from(document.querySelectorAll('.textLayer')).some(t => (t.textContent || '').includes('Introduction'))`,
@@ -573,13 +572,13 @@ test("the source and a PDF in its own window stay linked both ways, with Cmd+Shi
       })
       .toBe(true);
     expect(await tauriPage.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`)).toBe(false);
-    expect((await tauriPage.listWindows()).some((window) => window.label === "preview")).toBe(true);
+    expect((await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible)).toBe(true);
   } finally {
     await preview.evaluate(
       `setTimeout(() => document.querySelector('[data-testid="preview-reattach"]')?.click(), 0)`,
     );
     await expect
-      .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview"))
+      .poll(async () => (await tauriPage.listWindows()).some((window) => window.label === "preview" && window.visible))
       .toBe(false);
   }
 });

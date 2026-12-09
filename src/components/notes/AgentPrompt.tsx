@@ -275,18 +275,19 @@ export function PromptDock({
   );
 
   useEffect(() => {
-    const scope = shortcutScope?.current;
-    if (!scope) return;
+    const targets = [shortcutScope?.current, rootRef.current].filter((node): node is HTMLElement => node != null);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!matchesShortcut(event, useShortcutStore.getState().bindings.notesAskAgent)) return;
+      if (event.defaultPrevented || !matchesShortcut(event, useShortcutStore.getState().bindings.notesAskAgent)) return;
       event.preventDefault();
       const panel = panelRef.current;
       if (collapsedRef.current) change(false, true);
       else if (panel && composerEmpty(panel, composer.current)) change(true, false);
       else focusNow();
     };
-    scope.addEventListener("keydown", onKeyDown);
-    return () => scope.removeEventListener("keydown", onKeyDown);
+    for (const target of targets) target.addEventListener("keydown", onKeyDown);
+    return () => {
+      for (const target of targets) target.removeEventListener("keydown", onKeyDown);
+    };
   }, [change, composer, focusNow, shortcutScope]);
 
   useEffect(() => {
