@@ -144,7 +144,8 @@ export function useAcpPickerSource(slot: string | null, remembered?: (agent: Acp
       if (!agent || acpReadiness(agent) !== "ready") return null;
       const own = session?.agentId === agent.definition.id ? session : undefined;
       if (own && own.status !== "connecting" && own.status !== "auth_required") return own.controls;
-      return remembered?.(agent) ?? own?.controls ?? null;
+      const starting = own && sessionModelChoices(own.controls).length > 0 ? own.controls : null;
+      return remembered?.(agent) ?? starting;
     };
     let state: PickerSource["state"] = "loading";
     if (data) state = "ready";

@@ -150,6 +150,19 @@ describe("the CLI agents in the model picker", () => {
     expect(result.current.groupsFor("missing")).toBe("after-start");
   });
 
+  it("keeps the agent's start row while its own session connects or waits for sign-in with no models yet", async () => {
+    for (const status of ["connecting", "auth_required"] as const) {
+      useAcpSessionsStore.setState({
+        sessions: { warm: session("warm", { status, controls: { models: [], modelId: null, modelConfigId: null } }) },
+        activeByProject: { paper: "warm" },
+      });
+      const { result, unmount } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+      await waitFor(() => expect(result.current.state).toBe("ready"));
+      expect(result.current.groupsFor("acp:fixture")).toBe("after-start");
+      unmount();
+    }
+  });
+
   it("says the models appear once a ready agent runs, and when the agent picks the model itself", async () => {
     useAcpSessionsStore.setState({
       sessions: { saved: session("saved", { controls: { models: [], modelId: null, modelConfigId: null } }) },
