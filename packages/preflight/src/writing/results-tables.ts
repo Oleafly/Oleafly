@@ -3,7 +3,8 @@ import { matchingBrace } from "@oleafly/latex";
 import { message, type PreflightMessageKey } from "../messages";
 import type { Finding, TextEdit } from "../types";
 import { closingBracket, type ProseView } from "./prose";
-import { capped, fix, writingFinding, writingFingerprint, type WritingRule } from "./rules";
+import { findingFingerprint } from "../fingerprint";
+import { capped, fix, writingFinding, type WritingRule } from "./rules";
 
 const ID = "writing-results-best";
 const TABULAR = /\\begin\s*\{(tabular\*?|tabularx|tabulary|NiceTabular)\}/g;
@@ -325,7 +326,7 @@ function resultFinding(view: ProseView, text: string, entry: Entry, targets: rea
   return writingFinding(ID, view, mark.from, mark.to, {
     ...(kind === "second" ? { title: message(`rules.${ID}.titleSecond` as PreflightMessageKey) } : {}),
     detail: message(detailKey(kind, direction), { value, best }),
-    fingerprint: writingFingerprint(ID, `${kind}|${title.trim()}|${value}|${best}`),
+    fingerprint: findingFingerprint(ID, `${kind}|${title.trim()}|${value}|${best}`),
     fix: fix(kind === "best" ? "fixes.boldBest" : "fixes.underlineSecond", [...mark.remove, ...additions], { value: best }),
   });
 }

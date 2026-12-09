@@ -1,6 +1,7 @@
 import type { CheckCoverage, Coverage, Finding, PdfExtractionStatus, PdfFacts, PositionedText, PreflightEngine, PreflightReport, ProjectContext } from "./types";
 import type { StructDoc } from "./structure";
 import { runSourceRules } from "./source-rules";
+import { withoutIgnored } from "./fingerprint";
 import { runPdfRules } from "./pdf-rules";
 import { verifyStructure } from "./structure";
 import { simulateAtsParse, atsParseFindings } from "./ats-parse";
@@ -57,6 +58,7 @@ export interface PreflightInput {
   anonymousReview?: boolean;
   engine?: PreflightEngine;
   writing?: WritingCheck;
+  ignored?: readonly string[];
 }
 
 function dedupeUntaggedFinding(findings: PreflightReport["findings"]) {
@@ -222,6 +224,7 @@ export function runPreflight({
   anonymousReview = false,
   engine = "unknown",
   writing,
+  ignored = [],
 }: PreflightInput): PreflightReport {
   const rules = sourceRulesFor(sourceProfile, sourceRules);
   const supported = rules !== null;
@@ -236,7 +239,7 @@ export function runPreflight({
     ...(typstVersion ? { typstVersion } : {}),
     ...(writing ? { writing } : {}),
   };
-  const sourceFindings = rules ? rules.source(ruleInput) : [];
+  const sourceFindings = rules ? withoutIgnored(rules.source(ruleInput), ignored) : [];
   const refsFindings = rules && refs ? rules.refs(ruleInput, refs) : [];
 
   const findings = dedupeUntaggedFinding([

@@ -4,7 +4,8 @@ import { message } from "../messages";
 import type { Finding } from "../types";
 import type { ProjectWritingFile, ProjectWritingRule } from "./index";
 import { isProse, proseView, type ProseView } from "./prose";
-import { ABBREVIATIONS, writingFingerprint, writingFinding } from "./rules";
+import { findingFingerprint } from "../fingerprint";
+import { ABBREVIATIONS, writingFinding } from "./rules";
 
 export interface TextSpan {
   readonly from: number;
@@ -187,7 +188,7 @@ function filePromises(file: ProjectWritingFile, labels: ReadonlySet<string>): Fi
         detail: message(rebuttal ? "rules.writing-open-promise.detailRebuttal" : "rules.writing-open-promise.detail", {
           sentence: trimQuote(sentence),
         }),
-        fingerprint: writingFingerprint(RULE_ID, sentence),
+        fingerprint: findingFingerprint(RULE_ID, sentence),
       }),
       file: file.path,
     });

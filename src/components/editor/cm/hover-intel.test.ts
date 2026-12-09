@@ -150,6 +150,14 @@ describe("projectHoverCard", () => {
     expect(node.textContent).toContain(hover.unresolvedDetail);
   });
 
+  it("offers no card for a URL or a file target, which have no definitions", () => {
+    for (const kind of ["link", "include", "import", "bibliography"] as const) {
+      expect(
+        card(use({ kind, name: "https://example.com", resolution: "external", definitionIds: [] })),
+      ).toBeNull();
+    }
+  });
+
   it("reports a use with several definitions as duplicated", () => {
     selectors.definitionsForUse.mockReturnValue([definition(), definition({ id: "def:2" })]);
 

@@ -767,6 +767,9 @@
     "fixAll_few": "Repară toate cele {{count}} cu AI",
     "fixAll_other": "Repară toate cele {{count}} cu AI",
     "noProblems": "Nu s-a găsit nicio problemă.",
+    "clearIgnored_one": "Arată din nou {{count}} rezultat ignorat",
+    "clearIgnored_few": "Arată din nou {{count}} rezultate ignorate",
+    "clearIgnored_other": "Arată din nou {{count}} de rezultate ignorate",
     "writing": {
       "profile": "Stil de scriere",
       "underlines": "Arată subliniaturi de stil în editor",
@@ -776,9 +779,6 @@
       "addRule": "Adaugă o regulă",
       "removeRule": "Elimină regula pentru {{find}}",
       "flagOnly": "doar semnalare",
-      "clearIgnored_one": "Arată din nou {{count}} rezultat ignorat",
-      "clearIgnored_few": "Arată din nou {{count}} rezultate ignorate",
-      "clearIgnored_other": "Arată din nou {{count}} de rezultate ignorate",
       "fixAll_one": "Repară {{count}} rezultat",
       "fixAll_few": "Repară toate cele {{count}} rezultate",
       "fixAll_other": "Repară toate cele {{count}} de rezultate",
@@ -800,7 +800,8 @@
     "jumpToSource": "Sari la sursă",
     "fixWithAi": "Repară cu AI",
     "applyFix": "Repară",
-    "ignore": "Ignoră"
+    "ignore": "Ignoră",
+    "ignoreFailed": "Rezultatul nu a putut fi ignorat. Încearcă din nou."
   },
   "score": {
     "notEvaluated": "{{label}} nu a fost evaluat",

@@ -745,6 +745,8 @@
     "fixAll_one": "{{count}} mit KI beheben",
     "fixAll_other": "Alle {{count}} mit KI beheben",
     "noProblems": "Keine Probleme gefunden.",
+    "clearIgnored_one": "{{count}} ignorierten Fund wieder anzeigen",
+    "clearIgnored_other": "{{count}} ignorierte Funde wieder anzeigen",
     "writing": {
       "profile": "Schreibstil",
       "underlines": "Stilunterstreichungen im Editor anzeigen",
@@ -754,8 +756,6 @@
       "addRule": "Regel hinzufügen",
       "removeRule": "Regel für {{find}} entfernen",
       "flagOnly": "nur markieren",
-      "clearIgnored_one": "{{count}} ignorierten Fund wieder anzeigen",
-      "clearIgnored_other": "{{count}} ignorierte Funde wieder anzeigen",
       "fixAll_one": "{{count}} Fund beheben",
       "fixAll_other": "Alle {{count}} Funde beheben",
       "fixed_one": "{{count}} Fund behoben.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Zum Quelltext springen",
     "fixWithAi": "Mit KI beheben",
     "applyFix": "Beheben",
-    "ignore": "Ignorieren"
+    "ignore": "Ignorieren",
+    "ignoreFailed": "Dieser Fund konnte nicht ignoriert werden. Versuchen Sie es erneut."
   },
   "score": {
     "notEvaluated": "{{label}} nicht bewertet",

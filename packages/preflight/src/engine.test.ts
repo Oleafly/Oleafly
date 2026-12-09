@@ -127,6 +127,15 @@ describe("runPreflight", () => {
     }));
   });
 
+  it("leaves ignored source findings out of the report", () => {
+    const main = "\\documentclass{article}\\textcolor{red}{Stable} \\href{https://example.com}{click here}";
+    const all = runPreflight({ source: main });
+    expect(all.findings.map((finding) => finding.id)).toEqual(expect.arrayContaining(["color-only", "link-text"]));
+    const report = runPreflight({ source: main, ignored: ["color-only:\\textcolor{"] });
+    expect(report.findings.map((finding) => finding.id)).not.toContain("color-only");
+    expect(report.findings.map((finding) => finding.id)).toContain("link-text");
+  });
+
   it("runs the writing check only when the caller passes writing settings", () => {
     const main = "\\documentclass{article}\\begin{document}Neural network(CNN) works.\\end{document}";
     const without = runPreflight({ source: main });

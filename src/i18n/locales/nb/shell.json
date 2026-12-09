@@ -1138,6 +1138,10 @@
       "wordChoice": {
         "description": "Foreslå andre ord (for eksempel «too» mot «to»). Slå av for å beholde bare stavemåte og grammatikk.",
         "label": "Forslag om ordvalg"
+      },
+      "preflightHints": {
+        "label": "Forhåndssjekk-hint i editoren",
+        "description": "Markerer forhåndssjekker i LaTeX- og Typst-kilden, for eksempel manglende alternativ tekst eller farge som eneste signal. Når dette er slått av, viser forhåndssjekkpanelet dem fortsatt. Understrekinger av skrivestil har sin egen bryter i det panelet."
       }
     },
     "help": {

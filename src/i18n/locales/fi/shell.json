@@ -1138,6 +1138,10 @@
       "wordChoice": {
         "description": "Ehdota vaihtoehtoisia sanoja (esimerkiksi ”too” ja ”to”). Poista käytöstä, jos haluat vain oikeinkirjoituksen ja kieliopin.",
         "label": "Sanavalintaehdotukset"
+      },
+      "preflightHints": {
+        "label": "Esitarkistuksen vihjeet editorissa",
+        "description": "Merkitsee esitarkistuksen huomiot LaTeX- ja Typst-lähdekoodiin, esimerkiksi puuttuvan vaihtoehtoisen tekstin tai värin ainoana vihjeenä. Kun tämä on pois käytöstä, esitarkistuksen paneeli listaa ne silti. Kirjoitustyylin alleviivauksilla on oma kytkimensä samassa paneelissa."
       }
     },
     "help": {

@@ -12,6 +12,7 @@ export * from "./compile-rules";
 export * from "./submission-rules";
 export * from "./structure";
 export * from "./mask";
+export * from "./fingerprint";
 export * from "./source-rules";
 export * from "./pdf-rules";
 export * from "./pdf-text";

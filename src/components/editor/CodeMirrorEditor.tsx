@@ -60,7 +60,6 @@ import { formatsOnSave, saveTypstDocument } from "./cm/language-service-format";
 import { getEditorView } from "./cm/controller";
 import { createSnippetPort } from "@/features/snippets/port";
 import type { SnippetPort } from "@oleafly/editor";
-import { isOutlineDocument, outlineRailClearance } from "./cm/outline-rail-clearance";
 import { resolveVisualAsset } from "./wysiwyg/asset-url";
 import { openVisualFigureEditor } from "./visual-figure-edit";
 import { referenceKindIn } from "./visual-reference-kind";
@@ -296,6 +295,7 @@ const HOST: EditorHost = {
   useLintRefreshDeps: () => [
     useSettingsStore((s) => s.showRegionalism),
     useSettingsStore((s) => s.showWordChoice),
+    useSettingsStore((s) => s.showPreflightHints),
     useDictionary((s) => s.global),
     useDictionary((s) => s.ignored),
     useCompileStore((s) => s.errors),
@@ -404,10 +404,7 @@ function pathExtensions(path: string | null): Extension[] {
   if (!path || !/\.(?:tex|latex|ltx|sty|cls|md|markdown|qmd|rmd|typ|bib)$/i.test(path)) {
     return [];
   }
-  const pathTools = [
-    ...(isOutlineDocument(path) ? [outlineRailClearance] : []),
-    ...(/\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : []),
-  ];
+  const pathTools = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/i.test(path) ? [aiCompletionExtension] : [];
   if (/\.(?:tex|latex|ltx|sty|cls)$/i.test(path)) {
     return [...LATEX_EXTENSIONS, ...PROJECT_INTELLIGENCE_EXTENSIONS, ...pathTools];
   }

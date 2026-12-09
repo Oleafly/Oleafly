@@ -745,6 +745,8 @@
     "fixAll_one": "Fiks {{count}} med AI",
     "fixAll_other": "Fiks alle {{count}} med AI",
     "noProblems": "Fant ingen problemer.",
+    "clearIgnored_one": "Vis {{count}} funn det er sett bort fra, igjen",
+    "clearIgnored_other": "Vis {{count}} funn det er sett bort fra, igjen",
     "writing": {
       "profile": "Skrivestil",
       "underlines": "Vis stilunderstrekinger i editoren",
@@ -754,8 +756,6 @@
       "addRule": "Legg til en regel",
       "removeRule": "Fjern regelen for {{find}}",
       "flagOnly": "bare markering",
-      "clearIgnored_one": "Vis {{count}} funn det er sett bort fra, igjen",
-      "clearIgnored_other": "Vis {{count}} funn det er sett bort fra, igjen",
       "fixAll_one": "Fiks {{count}} funn",
       "fixAll_other": "Fiks alle {{count}} funn",
       "fixed_one": "Fikset {{count}} funn.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Hopp til kilden",
     "fixWithAi": "Fiks med AI",
     "applyFix": "Fiks",
-    "ignore": "Se bort fra"
+    "ignore": "Se bort fra",
+    "ignoreFailed": "Kunne ikke se bort fra dette funnet. Prøv igjen."
   },
   "score": {
     "notEvaluated": "{{label}} er ikke vurdert",

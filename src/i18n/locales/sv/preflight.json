@@ -745,6 +745,8 @@
     "fixAll_one": "Åtgärda {{count}} med AI",
     "fixAll_other": "Åtgärda alla {{count}} med AI",
     "noProblems": "Inga problem hittades.",
+    "clearIgnored_one": "Visa {{count}} ignorerat fynd igen",
+    "clearIgnored_other": "Visa {{count}} ignorerade fynd igen",
     "writing": {
       "profile": "Skrivstil",
       "underlines": "Visa stilunderstrykningar i redigeraren",
@@ -754,8 +756,6 @@
       "addRule": "Lägg till en regel",
       "removeRule": "Ta bort regeln för {{find}}",
       "flagOnly": "bara flagga",
-      "clearIgnored_one": "Visa {{count}} ignorerat fynd igen",
-      "clearIgnored_other": "Visa {{count}} ignorerade fynd igen",
       "fixAll_one": "Åtgärda {{count}} fynd",
       "fixAll_other": "Åtgärda alla {{count}} fynd",
       "fixed_one": "Åtgärdade {{count}} fynd.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Hoppa till källkoden",
     "fixWithAi": "Åtgärda med AI",
     "applyFix": "Åtgärda",
-    "ignore": "Ignorera"
+    "ignore": "Ignorera",
+    "ignoreFailed": "Det gick inte att ignorera fyndet. Försök igen."
   },
   "score": {
     "notEvaluated": "{{label}} är inte bedömd",

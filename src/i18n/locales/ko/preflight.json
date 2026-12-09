@@ -723,6 +723,7 @@
     "groupOutput": "컴파일된 출력",
     "fixAll_other": "AI로 {{count}}건 모두 고치기",
     "noProblems": "문제를 찾지 못했습니다.",
+    "clearIgnored_other": "무시한 결과 {{count}}건 다시 표시",
     "writing": {
       "profile": "글쓰기 스타일",
       "underlines": "편집기에 스타일 밑줄 표시",
@@ -732,7 +733,6 @@
       "addRule": "규칙 추가",
       "removeRule": "{{find}} 규칙 삭제",
       "flagOnly": "표시만",
-      "clearIgnored_other": "무시한 결과 {{count}}건 다시 표시",
       "fixAll_other": "결과 {{count}}건 모두 수정",
       "fixed_other": "결과 {{count}}건을 수정했습니다.",
       "skipped_other": "수정 {{count}}건이 다른 수정과 같은 텍스트를 건드렸습니다. 검사를 다시 실행해 수정하세요.",
@@ -748,7 +748,8 @@
     "jumpToSource": "소스로 이동",
     "fixWithAi": "AI로 수정",
     "applyFix": "수정",
-    "ignore": "무시"
+    "ignore": "무시",
+    "ignoreFailed": "이 결과를 무시하지 못했습니다. 다시 시도하세요."
   },
   "score": {
     "notEvaluated": "{{label}} 평가 안 됨",

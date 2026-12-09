@@ -13,6 +13,7 @@ describe("Typst figure-alt", () => {
     expect(finding?.lens).toBe("a11y");
     expect(finding?.detail.key).toBe("rules.figure-alt.detailTypstFigure");
     expect(text.slice(finding?.from, finding?.to)).toBe('image("plot.png", width: 80%)');
+    expect(finding?.fingerprint).toBe('figure-alt:image("plot.png", width: 80%)');
     expect(finding?.standards?.length).toBeGreaterThan(0);
   });
 

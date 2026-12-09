@@ -723,6 +723,7 @@
     "groupOutput": "Đầu ra đã biên dịch",
     "fixAll_other": "Sửa tất cả {{count}} bằng AI",
     "noProblems": "Không tìm thấy vấn đề.",
+    "clearIgnored_other": "Hiện lại {{count}} vấn đề đã bỏ qua",
     "writing": {
       "profile": "Văn phong",
       "underlines": "Hiện gạch chân văn phong trong trình soạn thảo",
@@ -732,7 +733,6 @@
       "addRule": "Thêm quy tắc",
       "removeRule": "Xoá quy tắc cho {{find}}",
       "flagOnly": "chỉ đánh dấu",
-      "clearIgnored_other": "Hiện lại {{count}} vấn đề đã bỏ qua",
       "fixAll_other": "Sửa tất cả {{count}} vấn đề",
       "fixed_other": "Đã sửa {{count}} vấn đề.",
       "skipped_other": "{{count}} cách sửa chạm vào cùng đoạn văn bản với cách sửa khác. Hãy chạy lại kiểm tra để sửa chúng.",
@@ -748,7 +748,8 @@
     "jumpToSource": "Nhảy tới nguồn",
     "fixWithAi": "Sửa bằng AI",
     "applyFix": "Sửa",
-    "ignore": "Bỏ qua"
+    "ignore": "Bỏ qua",
+    "ignoreFailed": "Không thể bỏ qua vấn đề này. Hãy thử lại."
   },
   "score": {
     "notEvaluated": "{{label}} chưa được đánh giá",

@@ -1124,6 +1124,10 @@
       "wordChoice": {
         "description": "建议替代用词（例如 “too” 与 “to”）。关闭后仅保留拼写和语法检查。",
         "label": "用词建议"
+      },
+      "preflightHints": {
+        "label": "在编辑器中显示预检提示",
+        "description": "在 LaTeX 和 Typst 源码中标记预检结果，例如缺少替代文本或仅用颜色区分。关闭后，预检面板仍会列出这些结果。写作风格下划线在该面板中有单独的开关。"
       }
     },
     "help": {

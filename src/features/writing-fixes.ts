@@ -90,7 +90,7 @@ export async function updateWritingSettings(change: (current: WritingSettings) =
   return saved;
 }
 
-export function ignoreWritingFinding(finding: Finding): Promise<WritingSettings | null> {
+export function ignoreFinding(finding: Finding): Promise<WritingSettings | null> {
   const fingerprint = finding.fingerprint;
   if (!fingerprint) return Promise.resolve(null);
   return updateWritingSettings((current) =>

@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { simulateAtsParse, type CheckId, type Finding, type PreflightReport } from "@oleafly/preflight";
+import { DEFAULT_WRITING_SETTINGS } from "@oleafly/preflight/writing/settings";
 import enPreflight from "@/i18n/locales/en/preflight.json" with { type: "json" };
 
 const ask = vi.hoisted(() => ({
@@ -12,6 +13,14 @@ const ask = vi.hoisted(() => ({
 }));
 
 vi.mock("@/features/ask-ai-preflight", () => ask);
+
+const writing = vi.hoisted(() => ({
+  fixWritingFindings: vi.fn(async () => {}),
+  ignoreFindingAndRerun: vi.fn(async () => {}),
+  saveWritingSettings: vi.fn(async () => true),
+}));
+
+vi.mock("@/features/writing-actions", () => writing);
 
 import { LATEX_ENGINE } from "@/lib/document-engine";
 import { useCompileStore } from "@/store/compile";
@@ -80,7 +89,9 @@ beforeEach(() => {
   useCompileStore.getState().reset();
   ask.askAiAboutFinding.mockClear();
   ask.askAiAboutFindings.mockClear();
+  writing.saveWritingSettings.mockClear();
   useFilesStore.setState({
+    projectWritingSettings: DEFAULT_WRITING_SETTINGS,
     projectId: "project",
     mainDoc: "main.tex",
     activePath: "main.tex",
@@ -217,6 +228,27 @@ describe("finding rows", () => {
     fireEvent.click(screen.getByRole("button", { name: enPreflight.finding.fixWithAi }));
 
     expect(ask.askAiAboutFinding).toHaveBeenCalledWith(expect.objectContaining({ id: "refs-a" }));
+  });
+});
+
+describe("ignored findings", () => {
+  it("shows ignored findings again from below every check and empties the project list", () => {
+    const settings = { ...DEFAULT_WRITING_SETTINGS, ignored: ["color-only:\\textcolor{", "link-text:click here"] };
+    useFilesStore.setState({ projectWritingSettings: settings });
+    usePreflightStore.setState({ enabled: only("a11y"), open: only("a11y"), ran: flags(false) });
+    render(<PreflightPanel />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Show 2 ignored findings again" }));
+
+    expect(writing.saveWritingSettings).toHaveBeenCalledOnce();
+    const [change] = writing.saveWritingSettings.mock.calls[0] as unknown as [(current: typeof settings) => typeof settings];
+    expect(change(settings)).toEqual({ ...settings, ignored: [] });
+  });
+
+  it("has nothing to show again when no finding is ignored", () => {
+    usePreflightStore.setState({ enabled: only("a11y"), open: only("a11y"), ran: flags(false) });
+    render(<PreflightPanel />);
+    expect(screen.queryByTestId("preflight-clear-ignored")).toBeNull();
   });
 });
 

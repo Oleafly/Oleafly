@@ -3,7 +3,7 @@ import { i18n } from "@/i18n";
 import { notifyError, toast } from "@/lib/toast";
 import { usePreflightStore } from "@/store/preflight";
 import type { WritingSettings } from "@oleafly/preflight/writing/settings";
-import { applyWritingFixes, ignoreWritingFinding, updateWritingSettings } from "./writing-fixes";
+import { applyWritingFixes, ignoreFinding, updateWritingSettings } from "./writing-fixes";
 
 export async function fixWritingFindings(findings: readonly Finding[]): Promise<void> {
   try {
@@ -17,11 +17,11 @@ export async function fixWritingFindings(findings: readonly Finding[]): Promise<
   await usePreflightStore.getState().run();
 }
 
-export async function ignoreWritingFindingAndRerun(finding: Finding): Promise<void> {
+export async function ignoreFindingAndRerun(finding: Finding): Promise<void> {
   try {
-    await ignoreWritingFinding(finding);
+    await ignoreFinding(finding);
   } catch (error) {
-    notifyError("ignore writing finding", error, i18n.t(($) => $.preflight.panel.writing.saveFailed));
+    notifyError("ignore Preflight finding", error, i18n.t(($) => $.preflight.finding.ignoreFailed));
     return;
   }
   await usePreflightStore.getState().run();
