@@ -34,7 +34,16 @@ vi.mock("@/store/files", () => ({
 }));
 
 import type { Update } from "@tauri-apps/plugin-updater";
-import { checkForUpdatesOnStartup, findUpdate, installUpdate, openUpdateWindow, runUpdateCheck } from "./updater";
+import { useUpdatesStore } from "@/store/updates";
+import {
+  checkForUpdatesOnStartup,
+  findUpdate,
+  installUpdate,
+  openSoftwareCenter,
+  openUpdateWindow,
+  runUpdateCheck,
+  updateRoute,
+} from "./updater";
 
 beforeEach(() => {
   flushForQuit.mockReset().mockResolvedValue(undefined);
@@ -46,6 +55,87 @@ beforeEach(() => {
   getByLabel.mockReset();
   once.mockReset();
   setFocus.mockReset();
+  useUpdatesStore.setState({ route: "inPlace" });
+});
+
+describe("updateRoute", () => {
+  beforeEach(() => useUpdatesStore.setState({ route: null }));
+
+  it("asks the backend once and remembers the answer", async () => {
+    invoke.mockResolvedValue("flatpak");
+    expect(await updateRoute()).toBe("flatpak");
+    expect(await updateRoute()).toBe("flatpak");
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith("update_route");
+    expect(useUpdatesStore.getState().route).toBe("flatpak");
+  });
+
+  it("shares one request between callers that ask at the same time", async () => {
+    let answer!: (route: string) => void;
+    invoke.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    const first = updateRoute();
+    const second = updateRoute();
+    answer("releasePage");
+    expect(await Promise.all([first, second])).toEqual(["releasePage", "releasePage"]);
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats a failed answer as an in-place install and asks again next time", async () => {
+    invoke.mockRejectedValueOnce(new Error("command not found")).mockResolvedValueOnce("releasePage");
+    expect(await updateRoute()).toBe("inPlace");
+    expect(useUpdatesStore.getState().route).toBeNull();
+    expect(await updateRoute()).toBe("releasePage");
+  });
+
+  it("reads an unknown answer as an in-place install", async () => {
+    invoke.mockResolvedValue("sideways");
+    expect(await updateRoute()).toBe("inPlace");
+  });
+
+  it("never asks in the browser dev server", async () => {
+    state.tauri = false;
+    expect(await updateRoute()).toBe("inPlace");
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("opens the software center through the backend", async () => {
+    invoke.mockResolvedValue(undefined);
+    await openSoftwareCenter();
+    expect(invoke).toHaveBeenCalledWith("open_software_center");
+  });
+});
+
+describe("a Flatpak", () => {
+  it("never checks GitHub for an update", async () => {
+    useUpdatesStore.setState({ route: "flatpak" });
+    expect(await findUpdate()).toBeNull();
+    expect(await runUpdateCheck({ rethrow: true })).toBeNull();
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it("asks for the route before the first check and then skips it", async () => {
+    useUpdatesStore.setState({ route: null });
+    invoke.mockResolvedValue("flatpak");
+    expect(await findUpdate()).toBeNull();
+    expect(check).not.toHaveBeenCalled();
+  });
+
+  it("does nothing at startup", async () => {
+    vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_E2E_HOOKS", "0");
+    try {
+      useUpdatesStore.setState({ route: null, lastCheckAt: null });
+      invoke.mockResolvedValue("flatpak");
+      checkForUpdatesOnStartup();
+      await vi.waitFor(() => expect(useUpdatesStore.getState().route).toBe("flatpak"));
+      await Promise.resolve();
+      expect(check).not.toHaveBeenCalled();
+      expect(WebviewWindow).not.toHaveBeenCalled();
+      expect(useUpdatesStore.getState().lastCheckAt).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("findUpdate", () => {

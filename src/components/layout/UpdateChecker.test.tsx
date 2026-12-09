@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(async () => {}),
   runUpdateCheck: vi.fn(),
   installUpdate: vi.fn(),
+  updateRoute: vi.fn(() => Promise.resolve("inPlace")),
   logError: vi.fn(async () => {}),
 }));
 
@@ -16,6 +17,7 @@ vi.mock("@tauri-apps/plugin-shell", () => ({ open: mocks.open }));
 vi.mock("@/lib/updater", () => ({
   runUpdateCheck: mocks.runUpdateCheck,
   installUpdate: mocks.installUpdate,
+  updateRoute: mocks.updateRoute,
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 
@@ -31,8 +33,9 @@ beforeEach(() => {
   mocks.open.mockClear();
   mocks.runUpdateCheck.mockReset();
   mocks.installUpdate.mockReset();
+  mocks.updateRoute.mockReset().mockResolvedValue("inPlace");
   mocks.logError.mockClear();
-  useUpdatesStore.setState({ lastCheckFailed: false, lastCheckAt: null });
+  useUpdatesStore.setState({ lastCheckFailed: false, lastCheckAt: null, route: null });
 });
 
 describe("UpdateChecker", () => {
@@ -43,6 +46,31 @@ describe("UpdateChecker", () => {
     expect(
       screen.queryByRole("button", { name: copy.check }),
     ).not.toBeInTheDocument();
+  });
+
+  it("sends a Flatpak to the software center instead of checking GitHub", async () => {
+    mocks.updateRoute.mockImplementation(() => {
+      useUpdatesStore.getState().setRoute("flatpak");
+      return Promise.resolve("flatpak");
+    });
+    render(<UpdateChecker />);
+    expect(await screen.findByText(copy.flatpak)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy.check })).not.toBeInTheDocument();
+    expect(screen.queryByText(copy.lastCheckFailed)).not.toBeInTheDocument();
+    expect(mocks.runUpdateCheck).not.toHaveBeenCalled();
+  });
+
+  it("asks once for the update route and keeps the check button elsewhere", async () => {
+    render(<UpdateChecker />);
+    await waitFor(() => expect(mocks.updateRoute).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("button", { name: copy.check })).toBeInTheDocument();
+    expect(screen.queryByText(copy.flatpak)).not.toBeInTheDocument();
+  });
+
+  it("does not ask for the update route outside the desktop app", () => {
+    mocks.isTauri.mockReturnValue(false);
+    render(<UpdateChecker />);
+    expect(mocks.updateRoute).not.toHaveBeenCalled();
   });
 
   it("reports the app is current and reopens the release notes", async () => {

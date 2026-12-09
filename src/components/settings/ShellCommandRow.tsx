@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Check, Copy, SquareTerminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
+import { INLINE_CODE } from "@/components/ui/inline-token";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { SettingsPathText } from "@/components/settings/SettingsPath";
 import { describeError } from "@/lib/app-error";
@@ -82,6 +83,9 @@ function StateSummary({
       break;
     case "unavailable":
       summary = t(($) => $.settings.shellCommand.state.unavailable);
+      break;
+    case "flatpak":
+      summary = t(($) => $.settings.shellCommand.state.flatpak, { command: path });
       break;
     case "move_app":
       summary = t(($) => $.settings.shellCommand.state.moveApp);
@@ -367,7 +371,7 @@ export function ShellCommandRow() {
               <Trans
                 ns="settings"
                 i18nKey={($) => $.settings.shellCommand.description}
-                components={{ code: <code className="rounded bg-muted px-1 font-mono text-[0.6875rem]" /> }}
+                components={{ code: <code className={INLINE_CODE} /> }}
               />
             </div>
             <StateSummary

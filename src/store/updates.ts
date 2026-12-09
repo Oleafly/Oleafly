@@ -1,16 +1,20 @@
 import { create } from "zustand";
 import type { Update } from "@tauri-apps/plugin-updater";
 
+export type UpdateRoute = "inPlace" | "releasePage" | "flatpak";
+
 interface UpdatesStore {
   available: Update | null;
   version: string | null;
   lastCheckAt: number | null;
   lastCheckFailed: boolean;
   dismissed: string[];
+  route: UpdateRoute | null;
   setAvailable: (update: Update) => void;
   setUpToDate: () => void;
   setFailed: () => void;
   dismiss: () => void;
+  setRoute: (route: UpdateRoute) => void;
 }
 
 export const useUpdatesStore = create<UpdatesStore>((set, get) => ({
@@ -19,6 +23,7 @@ export const useUpdatesStore = create<UpdatesStore>((set, get) => ({
   lastCheckAt: null,
   lastCheckFailed: false,
   dismissed: [],
+  route: null,
 
   setAvailable: (update) => {
     const version = update.version;
@@ -39,4 +44,6 @@ export const useUpdatesStore = create<UpdatesStore>((set, get) => ({
       available: null,
       dismissed: s.version ? [...s.dismissed, s.version] : s.dismissed,
     })),
+
+  setRoute: (route) => set({ route }),
 }));

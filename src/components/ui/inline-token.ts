@@ -15,3 +15,5 @@ export const INLINE_PILL_BLUE = `${INLINE_PILL} bg-blue-500/15 text-blue-700 dar
 export const INLINE_PILL_TEAL = `${INLINE_PILL} bg-teal-500/15 text-teal-700 dark:bg-teal-400/20 dark:text-teal-300`;
 
 export const INLINE_PILL_TEAL_BORDERED = `${INLINE_PILL_TEAL} border border-teal-500/40 dark:border-teal-400/40`;
+
+export const INLINE_CODE = "rounded bg-muted px-1 font-mono text-[0.6875rem]";

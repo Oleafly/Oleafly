@@ -85,6 +85,21 @@ test("offers a way forward when the install or the earlier notes fail", async ({
   await expect.poll(() => timelineVersions(page)).toContain("0.4.2");
 });
 
+test("a Flatpak sends the user to the software center instead of GitHub", async ({ page }) => {
+  await openHarness(page, "state=flatpak&notes=real&installed=0.4.2");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("heading", { name: "Updates come from your software center" })).toBeVisible();
+  await expect(header.getByText("You're on v0.4.3")).toBeVisible();
+  await expect(header.getByRole("button", { name: /v0\.4\.3/ })).toHaveCount(0);
+  await expect(page.getByTestId("update-flatpak")).toContainText("installed with Flatpak");
+  await expect(page.getByTestId("update-flatpak").locator("code")).toHaveText("flatpak update");
+  await expect(page.getByTestId("release-timeline-item")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download from GitHub" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Update now" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Open software center" }).click();
+  await expect(page.getByTestId("harness-events")).toContainText("software center");
+});
+
 test("the changelog shows every release newest first and says where the user is", async ({ page }) => {
   await openHarness(page, "view=changelog&installed=0.4.2", "changelog");
   const status = page.getByTestId("changelog-status");

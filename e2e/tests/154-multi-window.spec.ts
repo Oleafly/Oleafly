@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "../fixtures";
 import { type Page } from "../helpers";
+import { caretAtEnd, createNote, inNote, noteDiffs, noteFile, openNotes, recycleNote, turnNotesOff, turnNotesOn } from "../notes-app";
 import { folderFixtures, openedState, openFolder } from "../open-folder";
 import { scriptValue } from "../script-value";
 
@@ -13,6 +14,7 @@ const THIRD = `Window Three ${fixtures.tag}`;
 test.afterAll(() => fixtures.remove());
 
 interface WindowPage extends Page {
+  keyboard: { insertText(text: string): Promise<void> };
   window(label: string): WindowPage;
   listWindows(): Promise<Array<{ label: string; title: string; visible: boolean }>>;
   waitForWindow(predicate: (window: { label: string }) => boolean, options?: { timeout?: number }): Promise<WindowPage>;
@@ -193,4 +195,74 @@ test("several project windows run side by side without stepping on each other", 
     await waitForProject(library, THIRD);
     expect(await projectWindows(page)).toEqual(["main", created.window].sort());
   });
+});
+
+test("one note open in two windows shows what you type in either window, with no review", async ({ tauriPage }) => {
+  const page = tauriPage as unknown as WindowPage;
+  const turnedOn = await turnNotesOn(page);
+  const opened: string[] = [];
+  let noteId = "";
+  const bodyIn = (window: Page) => window.evaluate<string>(inNote(noteId, `return editor ? editor.getText() : "";`));
+  const typeAtEnd = async (window: Page, text: string) => {
+    await window.evaluate(
+      `window.__TAURI_INTERNALS__.invoke("plugin:window|set_focus", { label: window.__TAURI_INTERNALS__.metadata.currentWindow.label }).then(() => true)`,
+    );
+    await caretAtEnd(window, noteId);
+    await window.keyboard.insertText(text);
+  };
+  const libraryWindow = async (): Promise<WindowPage> => {
+    const created = await invoke<{ window: string; focused: boolean }>(page, "window_open_new", {
+      projectId: null,
+      request: null,
+      session: null,
+    });
+    opened.push(created.window);
+    const window = await page.waitForWindow((candidate) => candidate.label === created.window, { timeout: 30_000 });
+    await waitForBoot(window);
+    await openNotes(window);
+    return window;
+  };
+  try {
+    const first = await libraryWindow();
+    noteId = await createNote(first);
+    const second = await libraryWindow();
+    await second.evaluate(
+      `import("/src/store/notes-view.ts").then(({ useNotesViewStore }) => { useNotesViewStore.getState().request(${scriptValue(noteId)}); return true; })`,
+    );
+    await expect
+      .poll(() => second.evaluate<boolean>(inNote(noteId, `return Boolean(editor && editor.isEditable);`)), { timeout: 30_000 })
+      .toBe(true);
+    const file = await noteFile(first, noteId);
+
+    await test.step("typing in one window shows in the other", async () => {
+      await typeAtEnd(first, "Typed in the first window.");
+      await expect.poll(() => bodyIn(second), { timeout: 10_000 }).toContain("Typed in the first window.");
+    });
+
+    await test.step("that window's save is not offered as a change in the other", async () => {
+      await expect.poll(() => readFileSync(file, "utf8"), { timeout: 15_000 }).toContain("Typed in the first window.");
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      expect(await noteDiffs(second, noteId)).toEqual([]);
+      expect(await bodyIn(second)).toContain("Typed in the first window.");
+    });
+
+    await test.step("typing in the other window comes back, and both edits are saved", async () => {
+      await typeAtEnd(second, " Then the second.");
+      await expect.poll(() => bodyIn(first), { timeout: 10_000 }).toContain("Typed in the first window. Then the second.");
+      await expect.poll(() => readFileSync(file, "utf8"), { timeout: 15_000 }).toContain("Typed in the first window. Then the second.");
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      expect(await noteDiffs(first, noteId)).toEqual([]);
+    });
+  } finally {
+    if (noteId) await recycleNote(page, noteId).catch(() => undefined);
+    for (const label of opened) {
+      await page
+        .evaluate(`window.__TAURI_INTERNALS__.invoke("plugin:window|close", { label: ${scriptValue(label)} }).then(() => true)`)
+        .catch(() => true);
+    }
+    await expect
+      .poll(async () => (await projectWindows(page)).filter((label) => opened.includes(label)), { timeout: 30_000 })
+      .toEqual([]);
+    if (turnedOn) await turnNotesOff(page);
+  }
 });

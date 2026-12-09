@@ -24,6 +24,7 @@ const START_ATTEMPTS: usize = 3;
 pub(super) struct Timeouts {
     pub(super) connect: Duration,
     pub(super) start: Duration,
+    pub(super) recompile: Duration,
     pub(super) compile: Duration,
     pub(super) probe: Duration,
     pub(super) forward_budget: Duration,
@@ -36,6 +37,7 @@ impl Default for Timeouts {
         Self {
             connect: Duration::from_secs(2),
             start: Duration::from_secs(20),
+            recompile: Duration::from_secs(1),
             compile: Duration::from_secs(30),
             probe: Duration::from_millis(400),
             forward_budget: Duration::from_secs(4),
@@ -179,12 +181,15 @@ impl Connection {
     pub(super) async fn sync_memory_files(
         &self,
         files: &BTreeMap<String, String>,
-        timeout: Duration,
+        recompile: Option<(Duration, Duration)>,
     ) -> Result<(), String> {
         let receiver = self.subscribe();
         self.send(Plane::Control, &protocol::sync_memory_files(files))
             .await?;
-        wait_for_compile(receiver, true, timeout).await
+        match recompile {
+            Some((start, finish)) => wait_for_compile(receiver, Some(start), finish).await,
+            None => Ok(()),
+        }
     }
 
     pub(super) async fn forward(
@@ -291,24 +296,47 @@ async fn next_matching<T>(
 }
 
 pub(super) async fn wait_for_compile(
-    receiver: broadcast::Receiver<PreviewEvent>,
-    needs_start: bool,
+    mut receiver: broadcast::Receiver<PreviewEvent>,
+    start: Option<Duration>,
     timeout: Duration,
 ) -> Result<(), String> {
-    let mut started = !needs_start;
-    match next_matching(receiver, timeout, |event| match event {
-        PreviewEvent::Compile(CompileStatus::Compiling) => {
-            started = true;
-            None
+    let now = Instant::now();
+    let finish = now + timeout;
+    let (mut started, mut until) = match start {
+        Some(start) => (false, finish.min(now + start)),
+        None => (true, finish),
+    };
+    loop {
+        let event = match tokio::time::timeout_at(until, receiver.recv()).await {
+            Err(_) => return Ok(()),
+            Ok(Err(broadcast::error::RecvError::Lagged(_))) => continue,
+            Ok(Err(broadcast::error::RecvError::Closed)) | Ok(Ok(PreviewEvent::Closed)) => {
+                return Err("the Typst preview server stopped".into())
+            }
+            Ok(Ok(event)) => event,
+        };
+        match event {
+            PreviewEvent::Compile(CompileStatus::Compiling) => {
+                started = true;
+                until = finish;
+            }
+            PreviewEvent::Compile(CompileStatus::Success | CompileStatus::Error) if started => {
+                return Ok(())
+            }
+            _ => {}
         }
-        PreviewEvent::Compile(CompileStatus::Success | CompileStatus::Error) if started => Some(()),
-        _ => None,
+    }
+}
+
+async fn matches_disk(files: &BTreeMap<String, String>) -> bool {
+    let files = files.clone();
+    tokio::task::spawn_blocking(move || {
+        files.iter().all(|(path, text)| {
+            super::read_disk_source(std::path::Path::new(path)).as_deref() == Some(text.as_str())
+        })
     })
     .await
-    {
-        Wait::Closed => Err("the Typst preview server stopped".into()),
-        Wait::Found(()) | Wait::TimedOut => Ok(()),
-    }
+    .unwrap_or(false)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -335,13 +363,15 @@ pub(super) fn server_args(spec: &ServerSpec, data_port: u16, control_port: u16) 
 }
 
 pub(super) struct KillSwitch {
-    #[cfg(test)]
-    #[cfg_attr(target_os = "windows", allow(dead_code))]
     pid: u32,
     guard: Mutex<Option<ProcessTreeGuard>>,
 }
 
 impl KillSwitch {
+    pub(super) fn pid(&self) -> u32 {
+        self.pid
+    }
+
     pub(super) fn kill_now(&self) {
         let guard = self
             .guard
@@ -398,7 +428,6 @@ impl ServerProcess {
         Ok(Self {
             child,
             kill: Arc::new(KillSwitch {
-                #[cfg(test)]
                 pid,
                 guard: Mutex::new(Some(guard)),
             }),
@@ -486,7 +515,7 @@ impl Session {
             match connect_when_ready(&mut process, data_port, control_port, &events, timeouts).await
             {
                 Ok(connection) => {
-                    if let Err(error) = wait_for_compile(initial, false, timeouts.compile).await {
+                    if let Err(error) = wait_for_compile(initial, None, timeouts.compile).await {
                         last_error = error;
                         process.stop(timeouts.stop).await;
                         continue;
@@ -515,19 +544,25 @@ impl Session {
     #[cfg(test)]
     #[cfg_attr(target_os = "windows", allow(dead_code))]
     pub(super) fn pid(&self) -> u32 {
-        self.process.kill.pid
+        self.process.kill.pid()
     }
 
     pub(super) async fn push_sources(
         &mut self,
         files: &BTreeMap<String, String>,
-        timeout: Duration,
+        timeouts: &Timeouts,
     ) -> Result<(), String> {
         let fingerprint = protocol::sources_fingerprint(files);
         if fingerprint == self.pushed {
             return Ok(());
         }
-        self.connection.sync_memory_files(files, timeout).await?;
+        let recompiles = self.pushed.is_some() || !matches_disk(files).await;
+        self.connection
+            .sync_memory_files(
+                files,
+                recompiles.then_some((timeouts.recompile, timeouts.compile)),
+            )
+            .await?;
         self.pushed = fingerprint;
         Ok(())
     }

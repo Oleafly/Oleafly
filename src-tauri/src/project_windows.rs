@@ -20,6 +20,7 @@ const SESSION_VERSION: u32 = 1;
 const SAVE_DELAY: Duration = Duration::from_millis(750);
 pub(crate) const LEAD_EVENT: &str = "window:lead";
 pub(crate) const OPEN_FILE_EVENT: &str = "window:open-file";
+pub(crate) const CLOSED_EVENT: &str = "window:closed";
 
 pub(crate) fn is_project_window(label: &str) -> bool {
     label == MAIN_WINDOW
@@ -721,6 +722,7 @@ pub(crate) fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEven
             if registry().forget(label) && others {
                 save_soon();
             }
+            let _ = window.app_handle().emit(CLOSED_EVENT, label);
             reelect(window.app_handle());
         }
         _ => {}

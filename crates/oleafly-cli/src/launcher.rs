@@ -905,9 +905,11 @@ mod tests {
             .unwrap();
             std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
         }
-        let text = std::fs::read_to_string(&shim)
-            .unwrap()
-            .replace("/usr/bin/", &format!("{}/", bin.display()));
+        let text = std::fs::read_to_string(&shim).unwrap();
+        assert!(
+            !text.contains("/usr/"),
+            "the command finds the app beside itself, so a Flatpak can keep it under /app"
+        );
         let staged_shim = bin.join("oleafly");
         std::fs::write(&staged_shim, text).unwrap();
         std::fs::set_permissions(&staged_shim, std::fs::Permissions::from_mode(0o755)).unwrap();

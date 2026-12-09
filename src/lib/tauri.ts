@@ -1402,7 +1402,7 @@ export interface SkillCatalog {
   skills: SkillCatalogEntry[];
 }
 
-export type SkillSharePeerAgent = "claude" | "codex" | "agents" | "cursor" | "gemini";
+export type SkillSharePeerAgent = "claude" | "codex" | "agents" | "cursor" | "gemini" | "crush";
 
 export interface SkillShareTarget {
   agent: SkillSharePeerAgent;

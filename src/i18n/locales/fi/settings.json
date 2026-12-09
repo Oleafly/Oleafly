@@ -2499,6 +2499,7 @@
       "removed": "{{path}} poistettiin."
     },
     "state": {
+      "flatpak": "Asennettu Flatpakilla. Suorita päätteessä {{command}}",
       "installed": "Asennettu: {{path}}.",
       "moveApp": "Siirrä Oleafly ensin Ohjelmat-kansioon ja asenna komento sitten täällä.",
       "notInstalled": "Lisää oleafly-komennon kansioon {{directory}}.",

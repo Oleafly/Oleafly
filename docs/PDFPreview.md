@@ -78,6 +78,17 @@ controls stay hidden. Tinymist starts with the first click. That click waits
 for it, with a short note on screen, then jumps. If no line turns up within 15
 seconds, the note says so.
 
+The first sync in a Typst project starts Tinymist's preview server, which takes
+about a second. After that a click answers at once. The server stops after 10
+minutes without a sync, and when Oleafly quits. If Oleafly crashes or is
+force-quit, it stops that leftover server the next time it starts.
+
+A click always points into the PDF on screen, which can be older than the
+editor. In a shared project that happens all the time, because a co-author's
+typing changes the text while you click. Oleafly finds the line in the text
+that built the PDF and follows it through the edits since, so the cursor still
+lands on the word you clicked. Show in PDF works the same way in reverse.
+
 Selecting text in the PDF never jumps to the source, so copying text leaves the
 editor where it is. A single click jumps.
 

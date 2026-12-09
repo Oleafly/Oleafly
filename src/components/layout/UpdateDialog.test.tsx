@@ -27,6 +27,7 @@ function props(overrides: Partial<UpdateDialogProps> = {}): UpdateDialogProps {
     onInstall: vi.fn(),
     onRetry: vi.fn(),
     onOpenRelease: vi.fn(),
+    onOpenSoftwareCenter: vi.fn(),
     onOpenLink: vi.fn(),
     now: () => NOW,
     ...overrides,
@@ -72,6 +73,41 @@ describe("release date helpers", () => {
 });
 
 describe("UpdateDialog", () => {
+  it("explains a Flatpak's updates and opens the software center", () => {
+    const onOpenSoftwareCenter = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <UpdateDialog
+        {...props({
+          phase: "flatpak",
+          nextVersion: undefined,
+          currentVersion: undefined,
+          notes: undefined,
+          installedVersion: "0.4.14",
+          onOpenSoftwareCenter,
+          onClose,
+        })}
+      />,
+    );
+    expect(screen.getByTestId("update-dialog")).toHaveAttribute("data-phase", "flatpak");
+    expect(screen.getByRole("heading", { name: enShell.updateWindow.flatpakTitle })).toBeInTheDocument();
+    expect(screen.getByText("You're on v0.4.14")).toBeInTheDocument();
+    expect(screen.getByTestId("update-flatpak").querySelector("code")).toHaveTextContent("flatpak update");
+    fireEvent.click(screen.getByRole("button", { name: enShell.updateWindow.openSoftwareCenter }));
+    expect(onOpenSoftwareCenter).toHaveBeenCalledOnce();
+    fireEvent.click(within(screen.getByRole("contentinfo")).getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("never offers a version or notes to a Flatpak", () => {
+    render(<UpdateDialog {...props({ phase: "flatpak", installedVersion: "" })} />);
+    expect(screen.queryByText(/You're on/)).not.toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("button", { name: /0\.4\.3/ })).not.toBeInTheDocument();
+    expect(screen.queryByText("The update window lists every release you skipped.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: enShell.updateChecker.updateNow })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: enShell.updateWindow.flatpakTitle })).toBeInTheDocument();
+  });
+
   it("puts the version in one header tag and says when it was released", () => {
     const onOpenRelease = vi.fn();
     render(<UpdateDialog {...props({ onOpenRelease })} />);

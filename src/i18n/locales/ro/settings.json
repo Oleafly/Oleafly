@@ -2521,6 +2521,7 @@
       "removed": "{{path}} a fost eliminat."
     },
     "state": {
+      "flatpak": "Instalat cu Flatpak. Într-un terminal, rulează {{command}}",
       "installed": "Instalată în {{path}}.",
       "moveApp": "Mută mai întâi Oleafly în folderul Aplicații, apoi instalează comanda aici.",
       "notInstalled": "Adaugă oleafly în {{directory}}.",

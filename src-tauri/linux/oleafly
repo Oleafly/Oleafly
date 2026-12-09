@@ -1,5 +1,6 @@
 #!/bin/sh
+dir=$(dirname "$(readlink -f "$0")")
 if [ "$#" -eq 0 ]; then
-  exec /usr/bin/oleafly-desktop
+  exec "$dir/oleafly-desktop"
 fi
-exec /usr/bin/oleafly-cli "$@"
+exec "$dir/oleafly-cli" "$@"

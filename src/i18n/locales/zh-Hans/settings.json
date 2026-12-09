@@ -2477,6 +2477,7 @@
       "removed": "已移除 {{path}}。"
     },
     "state": {
+      "flatpak": "已通过 Flatpak 安装。请在终端中运行 {{command}}",
       "installed": "已安装在 {{path}}。",
       "moveApp": "请先将 Oleafly 移到“应用程序”文件夹，然后在这里安装命令。",
       "notInstalled": "会将 oleafly 添加到 {{directory}}。",

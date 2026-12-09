@@ -522,6 +522,7 @@ struct FakeState {
     control_writer: Option<Arc<tokio::sync::Mutex<OwnedWriteHalf>>>,
     data_writer: Option<Arc<tokio::sync::Mutex<OwnedWriteHalf>>>,
     compile_delay: Duration,
+    silent_syncs: bool,
     close_data_on_src_point: bool,
 }
 
@@ -538,10 +539,18 @@ async fn send_to(writer: &Option<Arc<tokio::sync::Mutex<OwnedWriteHalf>>>, frame
     }
 }
 
-fn compile_frames() -> Vec<u8> {
-    let mut frames = server_frame(
+fn compiling_frame() -> Vec<u8> {
+    server_frame(
         SERVER_TEXT,
         br#"{"event":"compileStatus","kind":"Compiling"}"#,
+        true,
+    )
+}
+
+fn result_frames() -> Vec<u8> {
+    let mut frames = server_frame(
+        SERVER_TEXT,
+        br#"{"event":"compileStatus","kind":"CompileSuccess"}"#,
         true,
     );
     frames.extend(server_frame(
@@ -549,11 +558,12 @@ fn compile_frames() -> Vec<u8> {
         br#"{"event":"compileStatus","kind":"CompileSuccess"}"#,
         true,
     ));
-    frames.extend(server_frame(
-        SERVER_TEXT,
-        br#"{"event":"compileStatus","kind":"CompileSuccess"}"#,
-        true,
-    ));
+    frames
+}
+
+fn compile_frames() -> Vec<u8> {
+    let mut frames = compiling_frame();
+    frames.extend(result_frames());
     frames
 }
 
@@ -672,7 +682,11 @@ async fn serve_control(stream: TcpStream, state: Arc<Mutex<FakeState>>) {
                     let files: BTreeMap<String, String> =
                         serde_json::from_value(value["files"].clone()).unwrap_or_default();
                     state.memory.push(files);
-                    (Some((false, String::new())), state.compile_delay, None)
+                    if state.silent_syncs {
+                        (None, Duration::ZERO, None)
+                    } else {
+                        (Some((false, String::new())), state.compile_delay, None)
+                    }
                 }
                 _ => (None, Duration::ZERO, None),
             }
@@ -686,10 +700,11 @@ async fn serve_control(stream: TcpStream, state: Arc<Mutex<FakeState>>) {
                 .await;
             }
             Some((false, _)) => {
+                let _ = writer.lock().await.write_all(&compiling_frame()).await;
                 let writer = writer.clone();
                 tokio::spawn(async move {
                     tokio::time::sleep(delay).await;
-                    let _ = writer.lock().await.write_all(&compile_frames()).await;
+                    let _ = writer.lock().await.write_all(&result_frames()).await;
                 });
             }
             None => {}
@@ -775,6 +790,7 @@ fn quick_timeouts() -> Timeouts {
     Timeouts {
         connect: Duration::from_millis(500),
         start: Duration::from_secs(3),
+        recompile: Duration::from_millis(300),
         compile: Duration::from_secs(2),
         probe: Duration::from_millis(150),
         forward_budget: Duration::from_secs(2),
@@ -801,7 +817,7 @@ async fn open_connection(server: &FakeServer) -> (Connection, broadcast::Receive
 async fn messages_pushed_with_the_handshake_reach_listeners() {
     let server = FakeServer::start().await;
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     assert!(connection.is_alive());
@@ -875,7 +891,7 @@ async fn forward_sync_probes_until_a_position_lands_in_text() {
     let server = FakeServer::start().await;
     server.hit(4, 6, 2, 70.5, 96.25);
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     let point = connection
@@ -905,7 +921,7 @@ async fn forward_sync_probes_until_a_position_lands_in_text() {
 async fn forward_sync_gives_up_within_its_budget() {
     let server = FakeServer::start().await;
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     let started = std::time::Instant::now();
@@ -929,7 +945,7 @@ async fn inverse_sync_returns_the_first_point_that_hits_text() {
     let server = FakeServer::start().await;
     server.region(1, (95.0, 140.0), (100.0, 106.0), "/p/sections/a.typ", 9, 3);
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     let probes = protocol::inverse_probes(DocumentPoint {
@@ -959,16 +975,58 @@ async fn memory_files_are_pushed_and_awaited_before_queries() {
     let server = FakeServer::start().await;
     server.state.lock().unwrap().compile_delay = Duration::from_millis(300);
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     let files = BTreeMap::from([("/p/main.typ".to_string(), "\n\nHello".to_string())]);
     let started = std::time::Instant::now();
     connection
-        .sync_memory_files(&files, Duration::from_secs(2))
+        .sync_memory_files(
+            &files,
+            Some((Duration::from_secs(1), Duration::from_secs(2))),
+        )
         .await
         .unwrap();
     assert!(started.elapsed() >= Duration::from_millis(250));
+    assert_eq!(server.state.lock().unwrap().memory, vec![files]);
+}
+
+#[tokio::test]
+async fn a_push_the_server_does_not_compile_is_not_waited_out() {
+    let server = FakeServer::start().await;
+    server.state.lock().unwrap().silent_syncs = true;
+    let (connection, initial) = open_connection(&server).await;
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
+        .await
+        .unwrap();
+    let files = BTreeMap::from([("/p/main.typ".to_string(), "Hello".to_string())]);
+    let started = std::time::Instant::now();
+    connection
+        .sync_memory_files(
+            &files,
+            Some((Duration::from_millis(200), Duration::from_secs(20))),
+        )
+        .await
+        .unwrap();
+    let waited = started.elapsed();
+    assert!(waited >= Duration::from_millis(150), "{waited:?}");
+    assert!(waited < Duration::from_secs(5), "{waited:?}");
+    assert_eq!(server.state.lock().unwrap().memory, vec![files]);
+}
+
+#[tokio::test]
+async fn a_push_that_needs_no_compile_is_sent_without_waiting() {
+    let server = FakeServer::start().await;
+    server.state.lock().unwrap().silent_syncs = true;
+    let (connection, initial) = open_connection(&server).await;
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
+        .await
+        .unwrap();
+    let files = BTreeMap::from([("/p/main.typ".to_string(), "Hello".to_string())]);
+    let started = std::time::Instant::now();
+    connection.sync_memory_files(&files, None).await.unwrap();
+    assert!(started.elapsed() < Duration::from_millis(150));
+    tokio::time::sleep(Duration::from_millis(100)).await;
     assert_eq!(server.state.lock().unwrap().memory, vec![files]);
 }
 
@@ -977,7 +1035,7 @@ async fn a_dropped_socket_reports_that_the_server_stopped() {
     let server = FakeServer::start().await;
     server.state.lock().unwrap().close_data_on_src_point = true;
     let (connection, initial) = open_connection(&server).await;
-    session::wait_for_compile(initial, false, Duration::from_secs(2))
+    session::wait_for_compile(initial, None, Duration::from_secs(2))
         .await
         .unwrap();
     let probes = protocol::inverse_probes(DocumentPoint {
@@ -1048,6 +1106,7 @@ mod lifecycle {
             max_sessions: 2,
             max_starts: 3,
             start_window: Duration::from_secs(60),
+            leftovers: None,
         })
     }
 
@@ -1240,6 +1299,7 @@ mod lifecycle {
             max_sessions: 2,
             max_starts: 2,
             start_window: Duration::from_secs(60),
+            leftovers: None,
         });
         let _ = server;
         let target = target(&project, "p1", "main.typ");
@@ -1257,6 +1317,153 @@ mod lifecycle {
             .unwrap();
         assert!(refused.contains("keeps stopping"), "{refused}");
         assert!(started.elapsed() < Duration::from_secs(10));
+    }
+
+    fn patient_registry(server: &FakeServer) -> Registry {
+        let ports = server.ports();
+        Registry::new(Config {
+            timeouts: Timeouts {
+                recompile: Duration::from_millis(300),
+                compile: Duration::from_secs(20),
+                ..quick_timeouts()
+            },
+            ports: Arc::new(move || Ok(ports)),
+            idle: Duration::from_secs(60),
+            max_sessions: 2,
+            max_starts: 3,
+            start_window: Duration::from_secs(60),
+            leftovers: None,
+        })
+    }
+
+    fn inverse_of(sources: BTreeMap<String, String>) -> TypstSyncInverseRequest {
+        TypstSyncInverseRequest {
+            project_id: "p1".into(),
+            main_doc: "main.typ".into(),
+            page: 1,
+            x: 10.0,
+            y: 10.0,
+            sources,
+        }
+    }
+
+    #[tokio::test]
+    async fn the_first_push_of_the_text_on_disk_answers_at_once() {
+        let server = FakeServer::start().await;
+        server.state.lock().unwrap().silent_syncs = true;
+        let project = sleeper();
+        let main = project.root.join("main.typ");
+        server.region(1, (0.0, 600.0), (0.0, 800.0), main.to_str().unwrap(), 1, 2);
+        let registry = patient_registry(&server);
+        let target = target(&project, "p1", "main.typ");
+        let disk = std::fs::read_to_string(&main).unwrap();
+        let request = inverse_of(BTreeMap::from([("main.typ".to_string(), disk)]));
+        let started = std::time::Instant::now();
+        let hit = inverse_with(
+            &registry,
+            &target,
+            &request,
+            resolver(project.program.clone()),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let waited = started.elapsed();
+        assert_eq!(
+            (hit.file.as_str(), hit.line, hit.column),
+            ("main.typ", 2, 2)
+        );
+        assert!(waited < Duration::from_secs(3), "{waited:?}");
+        assert_eq!(server.state.lock().unwrap().memory.len(), 1);
+        registry.stop_all().await;
+    }
+
+    #[tokio::test]
+    async fn a_first_push_that_changes_the_text_waits_for_its_compile() {
+        let server = FakeServer::start().await;
+        server.state.lock().unwrap().compile_delay = Duration::from_millis(400);
+        let project = sleeper();
+        let main = project.root.join("main.typ");
+        server.region(1, (0.0, 600.0), (0.0, 800.0), main.to_str().unwrap(), 0, 1);
+        let registry = patient_registry(&server);
+        let target = target(&project, "p1", "main.typ");
+        let request = inverse_of(BTreeMap::from([(
+            "main.typ".to_string(),
+            "= Title\nHello world, edited.\n".to_string(),
+        )]));
+        let started = std::time::Instant::now();
+        let hit = inverse_with(
+            &registry,
+            &target,
+            &request,
+            resolver(project.program.clone()),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let waited = started.elapsed();
+        assert_eq!((hit.file.as_str(), hit.line), ("main.typ", 1));
+        assert!(waited >= Duration::from_millis(350), "{waited:?}");
+        assert!(waited < Duration::from_secs(3), "{waited:?}");
+        registry.stop_all().await;
+    }
+
+    #[tokio::test]
+    async fn a_changed_push_the_server_never_compiles_costs_only_the_grace_period() {
+        let server = FakeServer::start().await;
+        server.state.lock().unwrap().silent_syncs = true;
+        let project = sleeper();
+        let main = project.root.join("main.typ");
+        server.region(1, (0.0, 600.0), (0.0, 800.0), main.to_str().unwrap(), 0, 1);
+        let registry = patient_registry(&server);
+        let target = target(&project, "p1", "main.typ");
+        let started = std::time::Instant::now();
+        for text in ["= Title\nFirst edit.\n", "= Title\nSecond edit.\n"] {
+            let request = inverse_of(BTreeMap::from([("main.typ".to_string(), text.to_string())]));
+            assert!(inverse_with(
+                &registry,
+                &target,
+                &request,
+                resolver(project.program.clone())
+            )
+            .await
+            .unwrap()
+            .is_some());
+        }
+        let waited = started.elapsed();
+        assert!(waited < Duration::from_secs(4), "{waited:?}");
+        assert_eq!(server.state.lock().unwrap().memory.len(), 2);
+        registry.stop_all().await;
+    }
+
+    #[tokio::test]
+    async fn a_missing_binary_does_not_use_up_the_start_budget() {
+        let server = FakeServer::start().await;
+        let project = sleeper();
+        let ports = server.ports();
+        let registry = Registry::new(Config {
+            timeouts: quick_timeouts(),
+            ports: Arc::new(move || Ok(ports)),
+            idle: Duration::from_secs(60),
+            max_sessions: 2,
+            max_starts: 2,
+            start_window: Duration::from_secs(60),
+            leftovers: None,
+        });
+        let target = target(&project, "p1", "main.typ");
+        for _ in 0..4 {
+            let missing = registry
+                .acquire(&target, || {
+                    std::future::ready(Err::<PathBuf, String>("Tinymist is not installed".into()))
+                })
+                .await
+                .err()
+                .unwrap();
+            assert_eq!(missing, "Tinymist is not installed");
+        }
+        let pid = start(&registry, &target, &project.program).await;
+        assert!(running(pid));
+        registry.stop_all().await;
     }
 
     #[tokio::test]
@@ -1394,6 +1601,24 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
+fn disk_sources(root: &Path, dir: &Path, sources: &mut BTreeMap<String, String>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            disk_sources(root, &path, sources);
+        } else if path
+            .extension()
+            .is_some_and(|extension| extension == "typ" || extension == "bib")
+        {
+            let relative = path.strip_prefix(root).unwrap().to_string_lossy();
+            sources.insert(
+                relative.replace('\\', "/"),
+                std::fs::read_to_string(&path).unwrap(),
+            );
+        }
+    }
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs the real Tinymist binary; set OLEAFLY_TINYMIST_BIN or fetch the bundled build"]
 async fn real_tinymist_syncs_a_research_seed_both_ways() {
@@ -1422,6 +1647,8 @@ async fn real_tinymist_syncs_a_research_seed_both_ways() {
         .iter()
         .position(|line| line.starts_with("Published amplification"))
         .unwrap();
+    let mut compiled = BTreeMap::new();
+    disk_sources(&root, &root, &mut compiled);
     let started = std::time::Instant::now();
     let forward = TypstSyncForwardRequest {
         project_id: "seed".into(),
@@ -1429,28 +1656,32 @@ async fn real_tinymist_syncs_a_research_seed_both_ways() {
         file: file.into(),
         line: line as u32 + 1,
         column: Some(20),
-        sources: BTreeMap::new(),
+        sources: compiled.clone(),
     };
     let rect = forward_with(&registry, &target, &forward, resolve)
         .await
         .unwrap()
         .expect("forward sync lands on the PDF");
+    let first = started.elapsed();
     eprintln!(
-        "forward {file}:{} -> page {} at ({:.1}, {:.1}) in {:?}",
+        "forward {file}:{} -> page {} at ({:.1}, {:.1}) in {first:?}",
         line + 1,
         rect.page,
         rect.x,
         rect.y,
-        started.elapsed()
     );
     assert!(rect.page >= 1);
+    assert!(
+        first < Timeouts::default().compile,
+        "the first sync waited out the compile timeout: {first:?}"
+    );
     let inverse = TypstSyncInverseRequest {
         project_id: "seed".into(),
         main_doc: "main.typ".into(),
         page: rect.page as u32,
         x: rect.x + 12.0,
         y: rect.y + 7.0,
-        sources: BTreeMap::new(),
+        sources: compiled,
     };
     let hit = inverse_with(&registry, &target, &inverse, resolve)
         .await

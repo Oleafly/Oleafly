@@ -173,7 +173,8 @@
   },
   "systemIntegration": {
     "openInOleafly": "Avaa sovelluksessa Oleafly",
-    "openWithOleafly": "Avaa sovelluksella Oleafly"
+    "openWithOleafly": "Avaa sovelluksella Oleafly",
+    "signInFlatpak": "Oleaflyn Flatpak-versio ei voi käynnistyä, kun kirjaudut sisään."
   },
   "collab": {
     "localCopy": "{{name}} (paikallinen kopio)"

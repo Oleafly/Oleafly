@@ -16,13 +16,12 @@ import { resolveEffectiveMainDoc } from "@/lib/tex-root";
 import { compileIsBusy, useCompileStore } from "@/store/compile";
 import { useFilesStore } from "@/store/files";
 import {
-  contextStillValid,
   currentSource,
   currentSyncTexContext,
   cursorColumn,
   mapStaleLine,
   pdfInOwnWindow,
-  type StaleLineMapping,
+  sameOutputShown,
   typstForward,
 } from "./synctex";
 
@@ -107,19 +106,19 @@ async function forwardJump(settled: boolean): Promise<PreviewForwardJump | typeo
     !sameCompileOutput(useCompileStore.getState().lastCompileCheckpoint, context[0]) || (settled && compileIsBusy());
   let compiledPath = activePath;
   let compiledLine = line;
-  let stale: StaleLineMapping | null = null;
   if (context[1]) {
-    stale = await mapStaleLine(context, activePath, line, true);
-    if (!stale) return overtaken() ? OVERTAKEN : null;
-    compiledPath = stale[0];
-    compiledLine = stale[2];
+    const mapped = await mapStaleLine(context[1], activePath, line, true);
+    if (overtaken()) return OVERTAKEN;
+    if (!mapped) return null;
+    compiledPath = mapped[0];
+    compiledLine = mapped[2];
   }
-  const forwardColumn = stale ? null : column;
+  const forwardColumn = context[1] ? null : column;
   const rect = typst
     ? await typstForward(projectId, mainDoc, compiledPath, compiledLine, forwardColumn)
     : await synctexForward(projectId, mainDoc, compiledPath, compiledLine);
   if (overtaken()) return OVERTAKEN;
-  if (!contextStillValid(context) || (stale && currentSource(stale[1]) !== stale[3])) return null;
+  if (!sameOutputShown(context)) return null;
   if (!rect) {
     void logError("synctex forward", `no SyncTeX rect for ${compiledPath}:${compiledLine}`);
     return null;

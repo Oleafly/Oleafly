@@ -1014,8 +1014,15 @@ jobs:
       - name: Test the macOS Rust retry guard
         run: bash scripts/run-macos-shared-rust-tests.test.sh
 
+      - name: Test the macOS crash report printer
+        run: bash scripts/print-macos-crash-reports.test.sh
+
       - name: Run the shared crates' tests
         run: bash scripts/run-macos-shared-rust-tests.sh
+
+      - name: Print macOS crash reports after a failed run
+        if: failure()
+        run: bash scripts/print-macos-crash-reports.sh
 
       - name: Lint the shared crates' macOS code
         run: >-

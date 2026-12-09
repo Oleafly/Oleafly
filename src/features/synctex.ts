@@ -91,10 +91,8 @@ export function currentSyncTexContext(
   return [checkpoint, snapshot];
 }
 
-export function contextStillValid(context: SyncTexContext): boolean {
-  return (
-    currentSyncTexContext(context[0])?.[1] === context[1]
-  );
+export function sameOutputShown(context: SyncTexContext): boolean {
+  return currentSyncTexContext(context[0]) !== null;
 }
 
 export function currentSource(path: string): string | null {
@@ -106,7 +104,7 @@ export function currentSource(path: string): string | null {
   );
 }
 
-export type StaleLineMapping = readonly [
+type StaleLineMapping = readonly [
   compiledPath: string,
   currentPath: string,
   line: number,
@@ -114,13 +112,11 @@ export type StaleLineMapping = readonly [
 ];
 
 export async function mapStaleLine(
-  context: SyncTexContext,
+  snapshot: CompileSourceSnapshot,
   path: string,
   line: number,
   currentToCompiled: boolean,
 ): Promise<StaleLineMapping | null> {
-  const snapshot = context[1];
-  if (!snapshot) return null;
   const compiledPath = resolveCompilePath(path, Object.keys(snapshot.texts));
   const currentPath = compiledPath
     ? resolveCompilePath(compiledPath, currentProjectSourcePaths())
@@ -134,14 +130,7 @@ export async function mapStaleLine(
     line,
     currentToCompiled,
   );
-  if (
-    !mapped ||
-    !contextStillValid(context) ||
-    currentSource(currentPath) !== source
-  ) {
-    return null;
-  }
-  return [compiledPath, currentPath, mapped, source];
+  return mapped ? [compiledPath, currentPath, mapped, source] : null;
 }
 
 export function canUseSyncTexForCheckpoint(
@@ -186,21 +175,27 @@ export async function openFileAndGotoLine(file: string | null, line: number, col
   if (target) await openProjectLocation(column === undefined ? { path: target, line } : { path: target, line, column });
 }
 
+const INVERSE_MAP_ATTEMPTS = 4;
+
 async function resolveInverseTarget(
   context: SyncTexContext,
   hitFile: string,
   hitLine: number,
 ): Promise<{ path: string | null; line: number } | null> {
-  if (!context[1]) {
+  const snapshot = context[1];
+  if (!snapshot) {
     const path = hitFile
       ? resolveCompilePath(hitFile, currentProjectSourcePaths())
       : useFilesStore.getState().activePath;
     if (hitFile && !path) return null;
     return { path, line: hitLine };
   }
-  const mapped = await mapStaleLine(context, hitFile, hitLine, false);
-  if (!mapped) return null;
-  return { path: mapped[1], line: mapped[2] };
+  for (let attempt = 0; attempt < INVERSE_MAP_ATTEMPTS; attempt += 1) {
+    const mapped = await mapStaleLine(snapshot, hitFile, hitLine, false);
+    if (!mapped || !sameOutputShown(context)) return null;
+    if (currentSource(mapped[1]) === mapped[3]) return { path: mapped[1], line: mapped[2] };
+  }
+  return null;
 }
 
 async function focusInverseTarget(
@@ -212,7 +207,7 @@ async function focusInverseTarget(
   if (!targetPath || targetPath === activePath) return true;
   await store.openFile(targetPath);
   await nextFrames(2);
-  return contextStillValid(context);
+  return sameOutputShown(context);
 }
 
 /**
@@ -260,12 +255,13 @@ async function resolveInverse(
   try {
     const click = ++inverseClicks;
     const hit = typst
-      ? await typstInverse(projectId, mainDoc, page, x, y, () => click === inverseClicks && contextStillValid(context))
+      ? await typstInverse(projectId, mainDoc, page, x, y, () => click === inverseClicks && sameOutputShown(context))
       : await synctexInverse(projectId, mainDoc, page, x, y);
-    if (!hit || !contextStillValid(context)) return null;
-    const target = await resolveInverseTarget(context, hit.file, hit.line);
+    const latest = hit && currentSyncTexContext(context[0]);
+    if (!hit || !latest) return null;
+    const target = await resolveInverseTarget(latest, hit.file, hit.line);
     if (!target) return null;
-    return { context, target: { ...target, column: typst && !context[1] ? hit.column : null } };
+    return { context: latest, target: { ...target, column: typst && !latest[1] ? hit.column : null } };
   } catch (e) {
     void logError("synctex inverse", e);
     return null;

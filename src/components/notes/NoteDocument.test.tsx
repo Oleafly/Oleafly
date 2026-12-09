@@ -40,6 +40,65 @@ const assistant = vi.hoisted(() => ({
 const logs = vi.hoisted(() => ({ logError: vi.fn(async () => {}) }));
 vi.mock("@/lib/log", () => logs);
 
+const followHub = vi.hoisted(() => {
+  interface Receiver {
+    receive(message: { note: string }): void;
+    greet(window: string): void;
+  }
+  interface Endpoint {
+    window: string;
+    receivers: Map<string, Set<Receiver>>;
+    shown: Map<string, number>;
+  }
+  const endpoints: Endpoint[] = [];
+  const next: string[] = [];
+  const showing = (note: string, except: string) =>
+    endpoints.filter((endpoint) => endpoint.window !== except && (endpoint.shown.get(note) ?? 0) > 0);
+  const endpoint = (window: string) => {
+    const self: Endpoint = { window, receivers: new Map(), shown: new Map() };
+    endpoints.push(self);
+    return {
+      self: () => window,
+      peers: (note: string) => [...new Set(showing(note, window).map((other) => other.window))],
+      send: (to: readonly string[], message: { note: string }) => {
+        for (const other of endpoints) {
+          if (other === self || !to.includes(other.window)) continue;
+          for (const receiver of other.receivers.get(message.note) ?? []) queueMicrotask(() => receiver.receive(message));
+        }
+      },
+      attach: (note: string, receiver: Receiver) => {
+        const known = self.receivers.get(note) ?? new Set<Receiver>();
+        known.add(receiver);
+        self.receivers.set(note, known);
+        return () => {
+          known.delete(receiver);
+        };
+      },
+      shown: (note: string, visible: boolean) => {
+        const before = self.shown.get(note) ?? 0;
+        const after = Math.max(0, before + (visible ? 1 : -1));
+        self.shown.set(note, after);
+        if (before > 0 || after === 0) return;
+        for (const other of showing(note, window)) {
+          for (const receiver of other.receivers.get(note) ?? []) receiver.greet(window);
+        }
+      },
+    };
+  };
+  return {
+    next,
+    endpoint,
+    reset: () => {
+      endpoints.length = 0;
+      next.length = 0;
+    },
+  };
+});
+vi.mock("./note-window-follow", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./note-window-follow")>()),
+  followTransport: () => followHub.endpoint(followHub.next.shift() ?? "main"),
+}));
+
 const versions = vi.hoisted(() => ({ saveVersionBeforeAccept: vi.fn<(noteId: string, text: string) => void>() }));
 vi.mock("./note-versions", () => versions);
 
@@ -256,6 +315,7 @@ afterEach(async () => {
   localStorage.clear();
   resetPendingSuggestionsForTest();
   resetNoteWritesForTest();
+  followHub.reset();
 });
 
 describe("opening a note", () => {
@@ -1284,6 +1344,186 @@ describe("changes on disk", () => {
     expect(fake.watchNote).toHaveBeenCalledWith("note-1", expect.any(Function));
     unmount();
     expect(fake.stopWatching).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the same note in two windows", () => {
+  async function openInTwoWindows(options: { later?: boolean; text?: string } = {}) {
+    followHub.next.push("main", "project-2");
+    const disk = { text: options.text ?? TEXT, version: 1 };
+    const watchers = new Set<() => void>();
+    const fake = fakeData();
+    fake.loadNote.mockImplementation(async () => ({ text: disk.text, version: `v${disk.version}` }));
+    fake.saveNote.mockImplementation(async (_id, saved) => {
+      disk.text = saved;
+      disk.version += 1;
+      return { text: saved, version: `v${disk.version}` };
+    });
+    fake.watchNote.mockImplementation((_id, onChange) => {
+      watchers.add(onChange);
+      return vi.fn(() => {
+        watchers.delete(onChange);
+      });
+    });
+    const tree = (both: boolean) => (
+      <NotesDataProvider value={fake.data}>
+        <NoteDocument note={NOTE} insertRequest={null} />
+        {both && <NoteDocument note={NOTE} insertRequest={null} />}
+      </NotesDataProvider>
+    );
+    const view = render(tree(!options.later));
+    await screen.findAllByLabelText(enNotes.document.titleLabel);
+    const editorsNow = () =>
+      [...document.querySelectorAll<HTMLElement & { editor?: Editor }>(".ProseMirror")].map((dom) => dom.editor as Editor);
+    const settle = () =>
+      act(async () => {
+        for (let round = 0; round < 4; round += 1) await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    const openSecond = async () => {
+      view.rerender(tree(true));
+      await waitFor(() => expect(editorsNow()).toHaveLength(2));
+      await settle();
+    };
+    const diskChanged = async () => {
+      await act(async () => {
+        for (const watcher of watchers) watcher();
+      });
+      await settle();
+    };
+    const writeOutside = async (text: string) => {
+      disk.text = text;
+      disk.version += 1;
+      await diskChanged();
+    };
+    return { fake, disk, editors: editorsNow, settle, openSecond, diskChanged, writeOutside };
+  }
+
+  function reviewButtons() {
+    return [...screen.queryAllByRole("button", { name: ACCEPT }), ...screen.queryAllByRole("button", { name: REJECT })];
+  }
+
+  it("shows what you type in one window in the other at once, before it saves, and never as a review", async () => {
+    const { fake, disk, editors, settle, diskChanged } = await openInTwoWindows();
+    const [first, second] = editors();
+    typeBefore(first, "trains", "really ");
+    await settle();
+    expect(fake.saveNote).not.toHaveBeenCalled();
+    await waitFor(() => expect(bodyText(second)).toContain("really trains"), { timeout: 3000 });
+    expect(reviewButtons()).toEqual([]);
+
+    await flushSave();
+    await diskChanged();
+    expect(fake.saveNote).toHaveBeenCalledOnce();
+    expect(disk.text).toContain("really trains");
+    expect(bodyText(second)).toContain("really trains");
+    expect(reviewButtons()).toEqual([]);
+
+    typeBefore(second, "Masks", "All ");
+    await settle();
+    await waitFor(() => expect(bodyText(first)).toContain("All Masks"), { timeout: 3000 });
+    await flushSave();
+    await diskChanged();
+    expect(fake.saveNote).toHaveBeenCalledTimes(2);
+    expect(disk.text).toContain("really trains");
+    expect(disk.text).toContain("All Masks");
+    expect(bodyText(first)).toContain("really trains");
+    expect(reviewButtons()).toEqual([]);
+  });
+
+  it("takes the other window's save as known while this window types, with nothing doubled and no review", async () => {
+    const empty = `---\ntitle: Mask ratios\nkind: note\nid: ${ID}\n---\n\n`;
+    const { fake, disk, editors, settle, diskChanged } = await openInTwoWindows({ text: empty });
+    const [first, second] = editors();
+    const typeAtEnd = (editor: Editor, text: string) =>
+      act(() => {
+        editor.view.dispatch(editor.state.tr.insertText(text, editor.state.doc.content.size - 1));
+      });
+    typeAtEnd(first, "First line.");
+    await settle();
+    await flushSave();
+    await diskChanged();
+    typeAtEnd(first, " Live words.");
+    await settle();
+    await waitFor(() => expect(bodyText(second)).toBe("First line. Live words."), { timeout: 3000 });
+    await flushSave();
+    typeAtEnd(second, " And back.");
+    await settle();
+    await diskChanged();
+    expect(reviewButtons()).toEqual([]);
+    expect(bodyText(second)).toBe("First line. Live words. And back.");
+    await flushSave();
+    await diskChanged();
+    expect(fake.saveNote).toHaveBeenCalledTimes(3);
+    expect(disk.text.match(/First line/gu)).toHaveLength(1);
+    expect(disk.text).toContain("First line. Live words. And back.");
+    await waitFor(() => expect(bodyText(first)).toBe("First line. Live words. And back."), { timeout: 3000 });
+    expect(reviewButtons()).toEqual([]);
+  });
+
+  it("keeps the other window's place in the note when text arrives above it", async () => {
+    const { editors, settle } = await openInTwoWindows();
+    const [first, second] = editors();
+    act(() => {
+      second.commands.setTextSelection(positionOf(second, "sampled"));
+    });
+    typeBefore(first, "trains", "really ");
+    await settle();
+    await waitFor(() => expect(bodyText(second)).toContain("really trains"), { timeout: 3000 });
+    const { from } = second.state.selection;
+    expect(second.state.doc.textBetween(from, from + "sampled".length)).toBe("sampled");
+  });
+
+  it("shows a title typed in one window in the other", async () => {
+    const { settle } = await openInTwoWindows();
+    const [firstTitle, secondTitle] = screen.getAllByLabelText<HTMLInputElement>(enNotes.document.titleLabel);
+    fireEvent.focus(firstTitle);
+    fireEvent.change(firstTitle, { target: { value: "Mask ratio study" } });
+    fireEvent.blur(firstTitle);
+    await settle();
+    await waitFor(() => expect(secondTitle.value).toBe("Mask ratio study"), { timeout: 3000 });
+  });
+
+  it("takes a new title into a title field that is focused but unchanged, and keeps one you are typing", async () => {
+    const { fake, settle } = await openInTwoWindows();
+    const [firstTitle, secondTitle] = screen.getAllByLabelText<HTMLInputElement>(enNotes.document.titleLabel);
+    fireEvent.focus(secondTitle);
+    fireEvent.focus(firstTitle);
+    fireEvent.change(firstTitle, { target: { value: "Mask ratio study" } });
+    fireEvent.blur(firstTitle);
+    await settle();
+    await waitFor(() => expect(secondTitle.value).toBe("Mask ratio study"), { timeout: 3000 });
+    fireEvent.blur(secondTitle);
+    await settle();
+    expect(fake.renameNote.mock.calls).toEqual([["note-1", "Mask ratio study"]]);
+
+    fireEvent.focus(secondTitle);
+    fireEvent.change(secondTitle, { target: { value: "Draft title" } });
+    fireEvent.focus(firstTitle);
+    fireEvent.change(firstTitle, { target: { value: "Mask ratio notes" } });
+    fireEvent.blur(firstTitle);
+    await settle();
+    await waitFor(() => expect(firstTitle.value).toBe("Mask ratio notes"), { timeout: 3000 });
+    expect(secondTitle.value).toBe("Draft title");
+  }, 15_000);
+
+  it("gives a window that opens the note later the text the other window hasn't saved yet", async () => {
+    const { fake, editors, settle, openSecond } = await openInTwoWindows({ later: true });
+    const [first] = editors();
+    typeBefore(first, "trains", "really ");
+    await settle();
+    await openSecond();
+    const [, second] = editors();
+    expect(fake.saveNote).not.toHaveBeenCalled();
+    expect(bodyText(second)).toContain("really trains");
+  });
+
+  it("still offers a change made outside the app as a review in each window", async () => {
+    const { editors, writeOutside } = await openInTwoWindows();
+    const [first, second] = editors();
+    await writeOutside(TEXT.replace("per pixel", "per patch"));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: REJECT })).toHaveLength(2), { timeout: 3000 });
+    expect(bodyText(first)).toContain("per pixel");
+    expect(bodyText(second)).toContain("per pixel");
   });
 });
 

@@ -2477,6 +2477,7 @@
       "removed": "{{path}}을(를) 제거했습니다."
     },
     "state": {
+      "flatpak": "Flatpak으로 설치되었습니다. 터미널에서 {{command}}을(를) 실행하세요",
       "installed": "{{path}}에 설치되어 있습니다.",
       "moveApp": "먼저 Oleafly를 응용 프로그램 폴더로 옮긴 다음 여기에서 명령을 설치하세요.",
       "notInstalled": "{{directory}}에 oleafly를 추가합니다.",

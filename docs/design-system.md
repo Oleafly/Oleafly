@@ -593,7 +593,9 @@ from `ui/query-search.tsx`. Give it a schema from `@oleafly/search-query` and
 the analysed query; it brings the highlighting, the suggestion dropdown, the
 keyboard handling and the warnings. Highlighted words inside a text field,
 like the skill and mention chips in the assistant composer, take the classes
-in `ui/inline-token.ts`.
+in `ui/inline-token.ts`. A command or file name inside a translated sentence,
+such as `flatpak update`, is a `<code>` element with `INLINE_CODE` from the
+same file, passed to `Trans` as its `code` component.
 
 `QuerySearch` takes `trailing` for controls at the right end of the box, such
 as the search mode button or a `Kbd` hint. They sit after the clear button and

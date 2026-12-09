@@ -2499,6 +2499,7 @@
       "removed": "{{path}} verwijderd."
     },
     "state": {
+      "flatpak": "Geïnstalleerd met Flatpak. Voer in een terminal {{command}} uit",
       "installed": "Geïnstalleerd in {{path}}.",
       "moveApp": "Verplaats Oleafly eerst naar de map Programma's en installeer de opdracht daarna hier.",
       "notInstalled": "Voegt oleafly toe aan {{directory}}.",

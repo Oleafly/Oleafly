@@ -2543,6 +2543,7 @@
       "removed": "Видалено: {{path}}."
     },
     "state": {
+      "flatpak": "Встановлено через Flatpak. У терміналі виконайте {{command}}",
       "installed": "Встановлено в {{path}}.",
       "moveApp": "Спершу перемістіть Oleafly до теки «Програми», а потім встановіть команду тут.",
       "notInstalled": "Додасть oleafly до {{directory}}.",

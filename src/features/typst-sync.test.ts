@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   logError: vi.fn(),
   compiledSources: null as null | { fsEpoch: number; texts: Record<string, string> },
-  listeners: [] as ((state: { projectId: string | null; engine: { id: string } }) => void)[],
+  listeners: [] as ((state: { projectId: string | null; engine: { id: string }; engineLoaded: boolean }) => void)[],
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
@@ -14,7 +14,7 @@ vi.mock("@/store/compile", () => ({
 }));
 vi.mock("@/store/files", () => ({
   useFilesStore: {
-    subscribe: (listener: (state: { projectId: string | null; engine: { id: string } }) => void) => {
+    subscribe: (listener: (state: { projectId: string | null; engine: { id: string }; engineLoaded: boolean }) => void) => {
       mocks.listeners.push(listener);
       return () => {
         mocks.listeners = mocks.listeners.filter((entry) => entry !== listener);
@@ -25,8 +25,8 @@ vi.mock("@/store/files", () => ({
 
 import { holdUntilAnswered, typstForward, typstInverse, typstInverseHeld, watchTypstSyncProject } from "./typst-sync";
 
-function emit(projectId: string | null, engine = "typst") {
-  for (const listener of [...mocks.listeners]) listener({ projectId, engine: { id: engine } });
+function emit(projectId: string | null, engine = "typst", engineLoaded = true) {
+  for (const listener of [...mocks.listeners]) listener({ projectId, engine: { id: engine }, engineLoaded });
 }
 
 describe("typst sync bridge", () => {
@@ -81,6 +81,17 @@ describe("typst sync bridge", () => {
     watchTypstSyncProject("q");
     emit("q", "latex");
     expect(mocks.invoke).toHaveBeenLastCalledWith("typst_sync_stop", { projectId: "q" });
+  });
+
+  it("keeps the preview server while the project's engine reloads", async () => {
+    watchTypstSyncProject("r");
+    emit("r", "unknown", false);
+    emit("r");
+    expect(mocks.invoke).not.toHaveBeenCalled();
+
+    emit("r", "unknown", false);
+    emit("r", "markdown");
+    expect(mocks.invoke).toHaveBeenCalledWith("typst_sync_stop", { projectId: "r" });
   });
 
   it("logs a failed stop instead of raising it", async () => {
