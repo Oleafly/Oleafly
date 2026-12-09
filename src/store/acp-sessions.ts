@@ -661,6 +661,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
         throw error;
       }
       if (!get().sessions[sessionId] || !(await passesPromptGates(sessionId, required))) return false;
+      get().setSessionError(sessionId, null);
       await promptPrep?.(sessionId);
       const session = get().sessions[sessionId];
       if (!session) return false;
@@ -678,7 +679,6 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
         const files = useFilesStore.getState();
         const input = await toPromptInput({ ...draft, selections }, session, files.projectId === projectId ? files.tree : null);
         get().setSnapshot(await acpPrompt(projectId, sessionId, input));
-        get().setSessionError(sessionId, null);
         for (const [key, id] of Object.entries(get().activeByProject)) {
           if (id === sessionId) get().setError(key, null);
         }

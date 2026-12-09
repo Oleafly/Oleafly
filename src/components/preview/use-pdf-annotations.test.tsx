@@ -458,6 +458,20 @@ describe("annotations in either window", () => {
     expect(JSON.parse(localStorage.getItem(key) ?? "{}")).toMatchObject({ kind: "replace", text: "a better word" });
   });
 
+  it("closes the actions on Escape, and keeps an annotation open on Escape while its text is being typed", async () => {
+    await mount();
+    select();
+    await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("button", { name: strings.composer.action.replace })).toBeNull());
+
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
+    await userEvent.type(screen.getByRole("textbox"), "a better word");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("textbox")).toHaveValue("a better word");
+  });
+
   it("shows a review that runs in the main window, and reports its result only where it was watched", async () => {
     published.setState({ done: { seq: 4, added: 9, dropped: 0 } });
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });

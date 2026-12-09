@@ -132,6 +132,17 @@ describe("starting a CLI agent's session before the first message", () => {
     expect(store().sessions.s1).toBeUndefined();
   });
 
+  it("disconnects a background session the agent would not delete", async () => {
+    await startWarm(SLOT, "claude", "paper");
+    mocks.acpSessionDelete.mockRejectedValueOnce(new Error("busy"));
+
+    dropWarm(SLOT);
+    await flush();
+
+    expect(mocks.acpDisconnect).toHaveBeenCalledExactlyOnceWith("paper", "s1");
+    expect(store().sessions.s1).toBeUndefined();
+  });
+
   it("removes a session that finished starting after the tab stopped wanting it", async () => {
     let finish: () => void = () => {};
     mocks.acpStart.mockImplementation(() => new Promise((resolve) => {
@@ -186,5 +197,17 @@ describe("starting a CLI agent's session before the first message", () => {
     expect(mocks.acpSetModel).toHaveBeenCalledExactlyOnceWith("paper", "s1", "opus");
     expect(order).toEqual(["model", "prompt"]);
     expect(useAcpAgentMemory.getState().chosen).toEqual({});
+  });
+
+  it("still sends the first prompt when the agent refuses a model chosen before it was ready, and says so", async () => {
+    chooseAcpControl(SLOT, "claude", MODEL_CHOICE, "opus");
+    await startWarm(SLOT, "claude", "paper");
+    mocks.acpSetModel.mockRejectedValue(new Error("Opus is not available on this plan."));
+    mocks.acpPrompt.mockResolvedValue({ session: session("s1", { status: "running" }), permissions: [] });
+
+    await startConversation(SLOT, "claude", null, DRAFT);
+
+    expect(mocks.acpPrompt).toHaveBeenCalledOnce();
+    expect(store().sessionErrors.s1).toBe("Opus is not available on this plan.");
   });
 });

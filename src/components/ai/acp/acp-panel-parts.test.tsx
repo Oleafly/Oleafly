@@ -14,7 +14,7 @@ const { restore } = await vi.hoisted(async () => {
 vi.mock("@/lib/acp", async (original) => ({
   ...await original<typeof import("@/lib/acp")>(),
   acpCatalog: vi.fn(), acpSessions: vi.fn(), acpSnapshot: vi.fn(), acpEvents: vi.fn(), acpStart: vi.fn(),
-  acpDisconnect: vi.fn(), acpCancel: vi.fn(), acpCancelStart: vi.fn(), acpSessionDelete: vi.fn(),
+  acpDisconnect: vi.fn(), acpCancel: vi.fn(), acpCancelStart: vi.fn(), acpSessionDelete: vi.fn(), acpSetConfigOption: vi.fn(),
   onAcpEvent: vi.fn(), onAcpResync: vi.fn(),
   onAcpSession: vi.fn(async () => () => {}), onAcpBufferRequest: vi.fn(async () => () => {}),
 }));
@@ -50,12 +50,12 @@ import { preloadComposerParts } from "@/components/ai/composer/composer-lazy";
 import type { AssistantLayoutParts, AssistantScopeLayout } from "@/components/ai/assistant-scope";
 import { assistantPanelLayout } from "@/components/ai/AssistantPanel";
 import {
-  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpSessionDelete, acpSessions, acpSnapshot, acpStart, onAcpEvent,
-  onAcpResync,
+  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpSessionDelete, acpSessions, acpSetConfigOption, acpSnapshot, acpStart,
+  onAcpEvent, onAcpResync,
   type AcpEvent, type AcpSession, type AcpSnapshot,
 } from "@/lib/acp";
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
-import { useAcpAgentMemory } from "@/store/acp-agent-memory";
+import { MODE_CHOICE, useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { acpComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAgentHandoffStore } from "@/store/agent-handoff";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
@@ -292,6 +292,50 @@ describe("the CLI panel's parts", () => {
     const running = panel();
     await waitFor(() => expect(shown().phase).toBe("working"));
     expect(await hover(running)).toHaveTextContent(enAi.composer.lockedWhileRunning);
+  });
+
+  it("changes a ready conversation's effort and approval mode, and shows a change the agent refused", async () => {
+    const controls = { models: [], modelId: null, modelConfigId: null, options: claudeOptions() };
+    opened(session("saved", { controls }));
+    const high = controls.options.map((option) => (
+      option.id === "effort" && option.kind.type === "select" ? { ...option, kind: { ...option.kind, currentValue: "high" } } : option
+    ));
+    vi.mocked(acpSetConfigOption).mockResolvedValueOnce({ session: session("saved", { controls: { ...controls, options: high } }), permissions: [] });
+    const ui = panel();
+    fireEvent.pointerDown(await ui.findByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^High/ }));
+    await waitFor(() => expect(acpSetConfigOption).toHaveBeenCalledExactlyOnceWith("paper", "saved", "effort", "high"));
+    await waitFor(() => expect(useAcpSessionsStore.getState().sessions.saved?.controls.options).toEqual(high));
+
+    vi.mocked(acpSetConfigOption).mockRejectedValueOnce(new Error("Plan mode is not available here."));
+    fireEvent.pointerDown(ui.getByTestId("acp-mode-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^Plan/ }));
+    await waitFor(() => expect(useAcpSessionsStore.getState().errors.paper).toBe("Plan mode is not available here."));
+    expect(acpSetConfigOption).toHaveBeenLastCalledWith("paper", "saved", "mode", "plan");
+    expect(ui.getByTestId("acp-mode-picker")).not.toHaveAttribute("aria-disabled");
+
+    vi.mocked(acpSetConfigOption).mockResolvedValueOnce({ session: session("saved", { controls }), permissions: [] });
+    fireEvent.click(ui.getByTestId("acp-option-fast"));
+    await waitFor(() => expect(acpSetConfigOption).toHaveBeenLastCalledWith("paper", "saved", "fast", { type: "boolean", value: true }));
+  });
+
+  it("keeps the effort and mode picked before the agent's session exists, for that agent", async () => {
+    snapshot = null;
+    useAcpSessionsStore.setState({ activeByProject: {} });
+    useAcpAgentMemory.setState({ controls: { fixture: { models: [], modelId: null, modelConfigId: null, options: claudeOptions() } } });
+    const ui = panel();
+    await waitFor(() => expect(canStartChat()).toBe(true));
+
+    fireEvent.pointerDown(ui.getByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^High/ }));
+    fireEvent.pointerDown(ui.getByTestId("acp-mode-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^Plan/ }));
+
+    await waitFor(() => expect(Object.values(useAcpAgentMemory.getState().chosen)).toEqual([
+      { agentId: "fixture", values: { effort: "high", [MODE_CHOICE]: "plan" } },
+    ]));
+    expect(ui.getByTestId("acp-mode-picker")).toHaveAccessibleName("Approval mode. Plan");
+    expect(acpSetConfigOption).not.toHaveBeenCalled();
   });
 
   it("starts the agent in the background for a tab and lists its models before anything is sent", async () => {

@@ -91,6 +91,7 @@ describe("the remembered controls of each CLI agent", () => {
     expect(shownAcpControls(session(), null, choices)).toEqual(controls());
     expect(shownAcpControls(undefined, null, choices)).toBeNull();
     expect(shownAcpControls(undefined, controls(), null)).toEqual(controls());
+    expect(shownAcpControls(undefined, controls(), { fast: "yes", mode: { type: "boolean", value: true } })?.options).toEqual(controls().options);
   });
 
 });

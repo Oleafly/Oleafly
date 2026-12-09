@@ -12,6 +12,7 @@ import {
 } from "../helpers";
 import { startMockAiServer, type MockAiServer } from "../mock-ai-server";
 import { activatePreviewControl } from "../preview-menu";
+import { scriptValue } from "../script-value";
 
 const PROJECT = "Detached Cycle";
 const TA = '[data-testid="ai-composer-input"]';
@@ -31,14 +32,14 @@ test.afterAll(async () => {
 
 async function openCycleProject(page: TauriPage) {
   await expect(page.locator('[data-testid="library"][data-projects-loaded="true"]')).toBeVisible({ timeout: 30_000 });
-  const exists = await page.evaluate<boolean>(`document.body.innerText.includes(${JSON.stringify(PROJECT)})`);
+  const exists = await page.evaluate<boolean>(`document.body.innerText.includes(${scriptValue(PROJECT)})`);
   if (exists) await openProject(page, PROJECT);
   else await createBlankProject(page, PROJECT);
   await expect(page.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await page.click('[data-testid="toolbar-views"] button[aria-label="Split View"]');
   await expect(page.getByTestId("compile-status")).toHaveAttribute("data-severity", "ok", { timeout: 90_000 });
   const connected = await page.evaluate<boolean>(
-    `window.__aiConnect?.("ollama", ${JSON.stringify(server.url)}, "llama3.2") ?? false`,
+    `window.__aiConnect?.("ollama", ${scriptValue(server.url)}, "llama3.2") ?? false`,
   );
   expect(connected, "__aiConnect devtools hook must be present").toBe(true);
   await page.evaluate(`import("/src/store/settings.ts").then(({ useSettingsStore }) => useSettingsStore.getState().setPdfReview(true))`);
@@ -71,13 +72,13 @@ async function ask(page: Page, text: string, marker: string) {
   await page.press(TA, "Enter");
   await waitLong(
     page,
-    `document.body.innerText.includes(${JSON.stringify(marker)}) && !document.querySelector('[aria-label="Stop"]')`,
+    `document.body.innerText.includes(${scriptValue(marker)}) && !document.querySelector('[aria-label="Stop"]')`,
     60_000,
   );
 }
 
 function shows(target: TauriPage, selector: string): Promise<boolean> {
-  return target.evaluate<boolean>(`!!document.querySelector(${JSON.stringify(selector)})`);
+  return target.evaluate<boolean>(`!!document.querySelector(${scriptValue(selector)})`);
 }
 
 async function draftIn(target: TauriPage): Promise<string | null> {
@@ -85,8 +86,8 @@ async function draftIn(target: TauriPage): Promise<string | null> {
 }
 
 async function press(target: TauriPage, scope: string, label: string) {
-  const button = `Array.from(document.querySelector(${JSON.stringify(scope)})?.querySelectorAll("button") ?? []).find(
-    (candidate) => candidate.textContent?.trim() === ${JSON.stringify(label)},
+  const button = `Array.from(document.querySelector(${scriptValue(scope)})?.querySelectorAll("button") ?? []).find(
+    (candidate) => candidate.textContent?.trim() === ${scriptValue(label)},
   )`;
   await target.waitForFunction(`!!${button}`, 10_000);
   await target.evaluate(`${button}.click()`);
@@ -94,13 +95,13 @@ async function press(target: TauriPage, scope: string, label: string) {
 
 async function selectInPdf(target: TauriPage, wanted: string) {
   await target.waitForFunction(
-    `Array.from(document.querySelectorAll('.textLayer span')).some((span) => (span.textContent || '').includes(${JSON.stringify(wanted)}))`,
+    `Array.from(document.querySelectorAll('.textLayer span')).some((span) => (span.textContent || '').includes(${scriptValue(wanted)}))`,
     30_000,
   );
   await target.evaluate(`(() => {
-    const span = Array.from(document.querySelectorAll('.textLayer span')).find((candidate) => (candidate.textContent || '').includes(${JSON.stringify(wanted)}));
+    const span = Array.from(document.querySelectorAll('.textLayer span')).find((candidate) => (candidate.textContent || '').includes(${scriptValue(wanted)}));
     const node = span.firstChild;
-    const start = node.textContent.indexOf(${JSON.stringify(wanted)});
+    const start = node.textContent.indexOf(${scriptValue(wanted)});
     const range = document.createRange();
     range.setStart(node, start);
     range.setEnd(node, start + ${wanted.length});

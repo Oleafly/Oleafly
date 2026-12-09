@@ -102,8 +102,20 @@ async function pickInPicker(page: Page, rail: string, row: string) {
   await page.waitForFunction(`!document.querySelector(${scriptValue(popupSelector)})`, 20_000);
 }
 
-async function pickAgent(page: Page, agentId: string) {
-  await pickInPicker(page, `agent-${agentId}`, `ai-model-option-acp:${agentId}-default`);
+async function pickAgent(page: Page, agentId: string, name: string) {
+  await openModelPicker(page);
+  await clickWhenReady(page, `${popupSelector} [data-testid=${JSON.stringify(`agent-${agentId}`)}]`);
+  const rows = `${popupSelector} [data-testid="ai-model-option-acp:${agentId}-default"], ${popupSelector} [data-testid^="acp-model-"]:not([data-testid$="-favorite"])`;
+  const row = `[...document.querySelectorAll(${scriptValue(rows)})].find((entry) => entry.getAttribute("data-testid").endsWith("-default") || (entry.textContent ?? "").includes(${scriptValue(name)}))`;
+  await page.waitForFunction(`(() => {
+    const control = ${row};
+    return !!control && !control.disabled && control.getAttribute("aria-disabled") !== "true";
+  })()`, 20_000);
+  await page.evaluate(`(() => {
+    (${row}).click();
+    return true;
+  })()`);
+  await page.waitForFunction(`!document.querySelector(${scriptValue(popupSelector)})`, 20_000);
 }
 
 async function waitAgentStatus(page: Page, tone: string, label: string) {
@@ -256,7 +268,7 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
     await openRailTab(page, "Research Assistant");
     await page.evaluate(acpCall("acpRegister", JSON.stringify(definition)));
     await openAcp(page, fixture.agentId);
-    await pickAgent(page, fixture.agentId);
+    await pickAgent(page, fixture.agentId, definition.name);
     await startConversation(page, fixture.projectId, fixture.agentId);
     await waitAgentStatus(
       page,

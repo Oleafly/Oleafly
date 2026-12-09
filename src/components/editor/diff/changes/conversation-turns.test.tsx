@@ -5,7 +5,7 @@ import { event } from "@/components/ai/acp/tests/ui-fixtures";
 import type { TurnChange } from "@/lib/agent-turns";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { type ChatMessage, type ChatTurnChanges, useChatsStore } from "@/store/chats";
-import { turnsFromMessages, useConversationTurns } from "./conversation-turns";
+import { turnsFromMessages, useConversationTurns, watchConversationTurns } from "./conversation-turns";
 
 function file(index: number, path: string, build = false): TurnChange {
   return { index, path, change: "modified", beforeSize: 1, afterSize: 1, added: 1, removed: 0, alsoEditedHere: false, build };
@@ -118,5 +118,63 @@ describe("useConversationTurns", () => {
     expect(useAcpSessionsStore.getState().watched.saved).toBe(1);
     unmount();
     expect(useAcpSessionsStore.getState().watched.saved).toBeUndefined();
+  });
+});
+
+describe("watchConversationTurns", () => {
+  const acpTurn = (start: number, snapshotId: string, turnId: string) => [
+    event(start, "user_message", { text: "edit it" }, "saved"),
+    event(start + 1, "turn_changes", { turnId, ...changes(snapshotId) }, "saved"),
+    event(start + 2, "turn_complete", { stopReason: "end_turn" }, "saved"),
+  ].map((item) => ({ ...item, turnId }));
+
+  it("follows a built-in chat's messages until it is stopped, and loads a chat that is only listed", async () => {
+    const loadChatBody = vi.fn(async () => null);
+    useChatsStore.setState({
+      loadChatBody,
+      chats: [
+        { id: "c1", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [user("a"), reply(changes("s1"))], headOid: null },
+        { id: "c2", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [], headOid: null, stub: true },
+      ],
+    });
+    const onChange = vi.fn();
+    const watched = watchConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c1" } }, onChange);
+    expect(watched.turns().map((turn) => turn.snapshotId)).toEqual(["s1"]);
+
+    useChatsStore.setState({ live: { c1: [user("a"), reply(changes("s1")), user("b"), reply(changes("s2"))] } });
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(watched.turns().map((turn) => [turn.snapshotId, turn.number])).toEqual([["s2", 2], ["s1", 1]]);
+    useChatsStore.setState({ shownByScope: {} });
+    expect(onChange).toHaveBeenCalledOnce();
+
+    watched.stop();
+    useChatsStore.setState({ live: {} });
+    expect(onChange).toHaveBeenCalledOnce();
+
+    const listed = watchConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c2" } }, vi.fn());
+    expect(listed.turns()).toEqual([]);
+    await waitFor(() => expect(loadChatBody).toHaveBeenCalledWith("c2"));
+    listed.stop();
+  });
+
+  it("follows a CLI session's turns and stops watching the session when stopped", () => {
+    useAcpSessionsStore.setState({ events: { saved: acpTurn(1, "acp-1", "turn-1") } });
+    const onChange = vi.fn();
+    const watched = watchConversationTurns({ projectId: "paper", conversation: { kind: "acp", sessionId: "saved" } }, onChange);
+    expect(watched.turns().map((turn) => [turn.snapshotId, turn.number])).toEqual([["acp-1", 1]]);
+    expect(useAcpSessionsStore.getState().watched.saved).toBe(1);
+
+    useAcpSessionsStore.setState({ events: { saved: [...acpTurn(1, "acp-1", "turn-1"), ...acpTurn(4, "acp-2", "turn-2")] } });
+    expect(onChange).toHaveBeenCalled();
+    expect(watched.turns().map((turn) => turn.snapshotId)).toEqual(["acp-2", "acp-1"]);
+
+    watched.stop();
+    expect(useAcpSessionsStore.getState().watched.saved).toBeUndefined();
+  });
+
+  it("has no turns to follow without a conversation", () => {
+    const watched = watchConversationTurns({ projectId: "paper", conversation: null }, vi.fn());
+    expect(watched.turns()).toEqual([]);
+    watched.stop();
   });
 });
