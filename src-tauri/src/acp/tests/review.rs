@@ -362,6 +362,7 @@ async fn cancelling_while_the_copy_is_taken_never_sends_the_prompt() {
         .rfind(|event| event.kind == "turn_complete")
         .unwrap();
     assert_eq!(complete.data["stopReason"], "cancelled");
+    assert_eq!(complete.data["promptDropped"], true);
     let snapshot = harness.runtime.snapshot(&harness.id()).await.unwrap();
     assert_eq!(snapshot.session.status, SessionStatus::Ready);
     harness.runtime.close(&harness.id()).await.unwrap();

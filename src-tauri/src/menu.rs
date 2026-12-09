@@ -324,10 +324,36 @@ fn edits_a_document(id: &str) -> bool {
     matches!(id, "edit_undo" | "edit_redo")
 }
 
-fn focused_project_window<R: Runtime>(app: &AppHandle<R>) -> Option<String> {
-    app.get_focused_window()
-        .map(|window| window.label().to_owned())
-        .filter(|label| crate::project_windows::is_project_window(label))
+fn window_owner(label: &str) -> Option<(&str, bool)> {
+    if crate::project_windows::is_project_window(label) {
+        return Some((label, false));
+    }
+    crate::child_windows::ChildWindow::of(label).map(|(_, owner)| (owner, true))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Focused {
+    label: String,
+    owner: String,
+    child: bool,
+}
+
+fn focused_window<R: Runtime>(app: &AppHandle<R>) -> Option<Focused> {
+    let focused = app.get_focused_window()?;
+    let label = focused.label();
+    window_owner(label).map(|(owner, child)| Focused {
+        label: label.to_owned(),
+        owner: owner.to_owned(),
+        child,
+    })
+}
+
+fn menu_target(id: &str, focused: Option<Focused>) -> Option<(String, bool)> {
+    let focused = focused?;
+    if focused.child && edits_a_document(id) {
+        return Some((focused.label, false));
+    }
+    Some((focused.owner, focused.child))
 }
 
 fn dock_accelerator_updates<'a>(
@@ -497,13 +523,17 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         return;
     }
     if let Some(event) = frontend_event(id) {
-        let target = if edits_a_document(id) {
-            focused_project_window(app)
-        } else {
-            focused_project_window(app).or_else(|| crate::project_windows::current_label(app))
-        };
-        if let Some(target) = target {
+        let target = menu_target(id, focused_window(app)).or_else(|| {
+            (!edits_a_document(id))
+                .then(|| crate::project_windows::current_label(app))
+                .flatten()
+                .map(|label| (label, false))
+        });
+        if let Some((target, from_child)) = target {
             let _ = app.emit_to(target.as_str(), event, ());
+            if from_child {
+                crate::project_windows::reveal_label(app, &target);
+            }
         }
         return;
     }
@@ -519,10 +549,18 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         "check_updates" => {
             crate::project_windows::emit_to_current(app, "menu://check-updates", ());
         }
-        SETTINGS_ITEM => {
-            crate::project_windows::reveal_current(app);
-            crate::project_windows::emit_to_current(app, SETTINGS_EVENT, ());
-        }
+        SETTINGS_ITEM => match focused_window(app) {
+            Some(Focused {
+                owner, child: true, ..
+            }) => {
+                crate::project_windows::reveal_label(app, &owner);
+                let _ = app.emit_to(owner.as_str(), SETTINGS_EVENT, ());
+            }
+            _ => {
+                crate::project_windows::reveal_current(app);
+                crate::project_windows::emit_to_current(app, SETTINGS_EVENT, ());
+            }
+        },
         "reload_views" => {
             if crate::project_windows::emit_to_all(app, RELOAD_VIEWS_EVENT, ()).is_empty() {
                 reload_views(app);
@@ -720,6 +758,59 @@ mod tests {
             ]
         );
         assert!(items.iter().all(|(_, id, _)| *id != "toggle_browser"));
+    }
+
+    #[test]
+    fn a_menu_key_pressed_in_a_child_window_goes_to_its_project_window() {
+        assert_eq!(window_owner("main"), Some(("main", false)));
+        assert_eq!(window_owner("project-2"), Some(("project-2", false)));
+        assert_eq!(window_owner("preview"), Some(("main", true)));
+        assert_eq!(window_owner("preview-project-2"), Some(("project-2", true)));
+        assert_eq!(
+            window_owner("presenter-project-3"),
+            Some(("project-3", true))
+        );
+        assert_eq!(window_owner("update"), None);
+        let child = Some(Focused {
+            label: "preview-project-2".to_owned(),
+            owner: "project-2".to_owned(),
+            child: true,
+        });
+        assert_eq!(
+            menu_target(TOGGLE_TERMINAL_ITEM, child.clone()),
+            Some(("project-2".to_owned(), true))
+        );
+        assert_eq!(
+            menu_target(TOGGLE_ZEN_ITEM, child.clone()),
+            Some(("project-2".to_owned(), true))
+        );
+        let main = Some(Focused {
+            label: "main".to_owned(),
+            owner: "main".to_owned(),
+            child: false,
+        });
+        assert_eq!(
+            menu_target("edit_undo", main),
+            Some(("main".to_owned(), false))
+        );
+        assert_eq!(menu_target(TOGGLE_TERMINAL_ITEM, None), None);
+        assert_eq!(menu_target("edit_undo", None), None);
+    }
+
+    #[test]
+    fn undo_and_redo_from_the_menu_act_on_the_child_window_that_has_focus() {
+        let preview = Some(Focused {
+            label: "preview-project-2".to_owned(),
+            owner: "project-2".to_owned(),
+            child: true,
+        });
+        for id in ["edit_undo", "edit_redo"] {
+            assert_eq!(
+                menu_target(id, preview.clone()),
+                Some(("preview-project-2".to_owned(), false)),
+                "{id}"
+            );
+        }
     }
 
     #[test]

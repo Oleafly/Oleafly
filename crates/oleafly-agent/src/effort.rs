@@ -99,6 +99,38 @@ pub(crate) fn google_budget_model(model_id: &str, caps: &ModelCaps) -> bool {
     no_metadata && model_id.to_ascii_lowercase().starts_with("gemini-2.5")
 }
 
+pub(crate) fn glm_version(model_id: &str) -> Option<(u32, u32)> {
+    let id = model_id.to_ascii_lowercase();
+    let rest = id.strip_prefix("glm-")?;
+    let version: String = rest
+        .chars()
+        .take_while(|character| character.is_ascii_digit() || *character == '.')
+        .collect();
+    let mut parts = version.split('.');
+    let major = parts.next()?.parse::<u32>().ok()?;
+    let minor = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .unwrap_or(0);
+    Some((major, minor))
+}
+
+pub(crate) fn zai_forces_thinking(model_id: &str) -> bool {
+    glm_version(model_id).is_some_and(|version| version >= (5, 3))
+}
+
+fn zai_levels(id: &str, reasoning: &ReasoningCaps) -> (Vec<Effort>, Vec<Effort>) {
+    match glm_version(id) {
+        Some(version) if version >= (5, 3) => {
+            let wire = vec![Low, High, Max];
+            let base = reasoning.efforts.clone().unwrap_or_else(|| wire.clone());
+            (wire, base)
+        }
+        Some(version) if version >= (4, 5) => (vec![Off], vec![Off]),
+        _ => (Vec::new(), Vec::new()),
+    }
+}
+
 fn anthropic_fallback(id: &str, caps: &ModelCaps) -> Vec<Effort> {
     if caps.reasoning.budget.is_some() {
         return Vec::new();
@@ -139,6 +171,7 @@ pub fn effort_choices(provider_id: &str, model_id: &str, caps: &ModelCaps) -> Ve
         "openrouter" => (all, reasoning.efforts.clone().unwrap_or_default()),
         "ollama" => (all, ollama_base(&id, reasoning)),
         "deepseek" => deepseek_levels(&id, reasoning),
+        "zai" => zai_levels(&id, reasoning),
         custom if catalog_entry(custom).is_none() => {
             (vec![Off, Low, Medium, High], custom_base(reasoning))
         }
@@ -440,7 +473,9 @@ mod tests {
                 reasoning_content: true,
             },
         );
-        assert_eq!(effective_effort(&zai, Some(Effort::High)), None);
+        assert_eq!(effective_effort(&zai, Some(Effort::High)), Some(High));
+        assert_eq!(effective_effort(&zai, Some(Effort::Off)), Some(Low));
+        assert_eq!(effective_effort(&zai, None), None);
         let opus = resolved(
             "anthropic",
             "claude-opus-5-5",
@@ -602,6 +637,59 @@ mod tests {
             explain_turned_down_effort(&openai, Some(High), refused.clone()),
             refused
         );
+    }
+
+    #[test]
+    fn glm_ids_read_as_major_and_minor_versions() {
+        assert_eq!(glm_version("glm-5.3"), Some((5, 3)));
+        assert_eq!(glm_version("GLM-5.3-Flash"), Some((5, 3)));
+        assert_eq!(glm_version("glm-4.5-air"), Some((4, 5)));
+        assert_eq!(glm_version("glm-4.6v"), Some((4, 6)));
+        assert_eq!(glm_version("glm-5-turbo"), Some((5, 0)));
+        assert_eq!(glm_version("glm-5.10"), Some((5, 10)));
+        assert_eq!(glm_version("glm-ocr"), None);
+        assert_eq!(glm_version("codegeex-4"), None);
+        assert!(zai_forces_thinking("glm-5.3"));
+        assert!(zai_forces_thinking("glm-6"));
+        assert!(zai_forces_thinking("glm-5.10"));
+        assert!(!zai_forces_thinking("glm-5.2"));
+        assert!(!zai_forces_thinking("glm-4.6"));
+        assert!(!zai_forces_thinking("codegeex-4"));
+    }
+
+    #[test]
+    fn glm_models_offer_levels_or_an_off_switch_by_version() {
+        let caps = ModelCaps::default();
+        for model in ["glm-5.3", "glm-5.3-flash", "glm-6", "glm-5.10"] {
+            assert_eq!(
+                effort_choices("zai", model, &caps),
+                vec![Low, High, Max],
+                "{model}"
+            );
+        }
+        for model in [
+            "glm-4.5",
+            "glm-4.5-air",
+            "glm-4.6v",
+            "glm-4.7",
+            "glm-5",
+            "glm-5.2",
+        ] {
+            assert_eq!(effort_choices("zai", model, &caps), vec![Off], "{model}");
+        }
+        for model in ["glm-4-plus", "glm-4.1v", "codegeex-4"] {
+            assert!(effort_choices("zai", model, &caps).is_empty(), "{model}");
+        }
+        let older = resolved(
+            "zai",
+            "glm-4.6",
+            Wire::OpenAiChat {
+                base_url: "https://api.z.ai/api/coding/paas/v4".into(),
+                reasoning_content: true,
+            },
+        );
+        assert_eq!(effective_effort(&older, Some(Effort::Off)), Some(Off));
+        assert_eq!(effective_effort(&older, None), None);
     }
 
     #[test]

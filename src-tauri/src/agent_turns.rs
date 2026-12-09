@@ -1,9 +1,12 @@
-mod lines;
+pub(crate) mod lines;
 mod store;
 mod walk;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod accepted_tests;
 
 use oleafly_core::changes::{self, UnitState};
 use serde::{Deserialize, Serialize};
@@ -97,6 +100,7 @@ pub enum TurnFileState {
 pub struct TurnFileStatus {
     pub index: u32,
     pub state: TurnFileState,
+    pub accepted: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -1372,6 +1376,7 @@ pub(crate) fn status(project_id: &str, snapshot_id: &str) -> Result<TurnStatus, 
         .map(|change| TurnFileStatus {
             index: change.index,
             state: file_state(&root, change, &index),
+            accepted: false,
         })
         .collect();
     let unsure: Vec<usize> = (0..files.len())
@@ -1402,6 +1407,116 @@ pub(crate) fn status(project_id: &str, snapshot_id: &str) -> Result<TurnStatus, 
 struct TurnTexts {
     before: String,
     after: String,
+}
+
+fn whole_file_decision(index: u32) -> String {
+    format!("file:{index}")
+}
+
+fn accepted_ids(decisions: crate::pdf_review::ReviewDecisions) -> BTreeSet<String> {
+    decisions
+        .decisions
+        .into_iter()
+        .filter(|(_, entry)| entry.decision == crate::pdf_review::ReviewDecision::Accept)
+        .map(|(id, _)| id)
+        .collect()
+}
+
+fn file_accepted(
+    change: &StoredChange,
+    texts: Option<&TurnTexts>,
+    accepted: &BTreeSet<String>,
+) -> bool {
+    if change.build {
+        return false;
+    }
+    if accepted.contains(&whole_file_decision(change.index)) {
+        return true;
+    }
+    texts.is_some_and(|texts| {
+        let units = changes::split(&change.path, &texts.before, &texts.after).units;
+        !units.is_empty() && units.iter().all(|unit| accepted.contains(&unit.id))
+    })
+}
+
+const ACCEPTED_FILES_KEPT: usize = 16;
+
+struct AcceptedFiles {
+    project_id: String,
+    snapshot_id: String,
+    accepted: BTreeSet<String>,
+    files: BTreeSet<u32>,
+}
+
+static ACCEPTED_FILES: Mutex<Vec<AcceptedFiles>> = Mutex::new(Vec::new());
+
+fn accepted_files(
+    project_id: &str,
+    snapshot_id: &str,
+    accepted: &BTreeSet<String>,
+) -> BTreeSet<u32> {
+    if accepted.is_empty() {
+        return BTreeSet::new();
+    }
+    let same =
+        |entry: &AcceptedFiles| entry.project_id == project_id && entry.snapshot_id == snapshot_id;
+    if let Some(entry) = ACCEPTED_FILES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(|entry| same(entry) && entry.accepted == *accepted)
+    {
+        return entry.files.clone();
+    }
+    let Some(files) = read_accepted_files(project_id, snapshot_id, accepted) else {
+        return BTreeSet::new();
+    };
+    let mut kept = ACCEPTED_FILES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    kept.retain(|entry| !same(entry));
+    if kept.len() >= ACCEPTED_FILES_KEPT {
+        kept.remove(0);
+    }
+    kept.push(AcceptedFiles {
+        project_id: project_id.to_owned(),
+        snapshot_id: snapshot_id.to_owned(),
+        accepted: accepted.clone(),
+        files: files.clone(),
+    });
+    files
+}
+
+fn read_accepted_files(
+    project_id: &str,
+    snapshot_id: &str,
+    accepted: &BTreeSet<String>,
+) -> Option<BTreeSet<u32>> {
+    let read: Vec<(StoredChange, Option<TurnTexts>)> = {
+        let store = lock_store(project_id).ok()??;
+        let record = finished_record(&store, snapshot_id)?;
+        let shown = (record.shown as usize).min(record.changes.len());
+        record
+            .changes
+            .into_iter()
+            .take(shown)
+            .filter(|change| !change.build)
+            .map(|change| {
+                let texts = if accepted.contains(&whole_file_decision(change.index)) {
+                    None
+                } else {
+                    turn_texts(&store, &change)
+                };
+                (change, texts)
+            })
+            .collect()
+    };
+    Some(
+        read.iter()
+            .filter(|(change, texts)| file_accepted(change, texts.as_ref(), accepted))
+            .map(|(change, _)| change.index)
+            .collect(),
+    )
 }
 
 fn turn_texts(store: &Store, change: &StoredChange) -> Option<TurnTexts> {
@@ -2018,7 +2133,22 @@ pub async fn agent_turn_status(
     project_id: String,
     snapshot_id: String,
 ) -> Result<TurnStatus, String> {
-    blocking(move || status(&project_id, &snapshot_id)).await?
+    let review = crate::pdf_review::ReviewRef::Turn {
+        snapshot_id: snapshot_id.clone(),
+    };
+    let accepted = crate::pdf_review::pdf_review_decisions(project_id.clone(), review)
+        .await
+        .map(accepted_ids)
+        .unwrap_or_default();
+    blocking(move || {
+        let mut current = status(&project_id, &snapshot_id)?;
+        let files = accepted_files(&project_id, &snapshot_id, &accepted);
+        for file in &mut current.files {
+            file.accepted = files.contains(&file.index);
+        }
+        Ok(current)
+    })
+    .await?
 }
 
 #[tauri::command]

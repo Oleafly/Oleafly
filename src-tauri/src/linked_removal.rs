@@ -39,6 +39,7 @@ pub(crate) fn remove_folder_project(project_id: &str, now_ms: u64) -> Result<(),
         }
         Membership::Absent => return Err(not_removable()),
     };
+    crate::chat_trees::discard_project(project_id);
     let _worktree = crate::worktree_lock::ProjectWorktreeLock::exclusive(project_id)?;
     let data_root = crate::paths::oleafly_root()?;
     crate::project_grants::reset_project_grants(&data_root, project_id)?;

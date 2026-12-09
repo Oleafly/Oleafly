@@ -523,7 +523,14 @@ pub async fn agent_exec_authorize(
     project_id: String,
     command: String,
     run_id: String,
+    call_id: Option<String>,
 ) -> Result<String, String> {
+    crate::agent::require_pending_command(
+        agent_state.inner(),
+        &run_id,
+        call_id.as_deref(),
+        &command,
+    )?;
     let cwd = crate::paths::project_dir(&project_id)?;
     let root = crate::paths::oleafly_root()?;
     authorize_approved(
@@ -748,6 +755,7 @@ fn shell_command(
     if let Some(exe) = &cli.exe {
         c.env("OLEAFLY_CLI", exe);
     }
+    oleafly_acp::launch::forget_parent_session(c.as_std_mut());
     Ok(c)
 }
 
@@ -955,8 +963,26 @@ mod tests {
         );
 
         let plain = shell_command(script, &crate::terminal::env::CliEnv::default()).unwrap();
-        let envs: Vec<_> = plain.as_std().get_envs().collect();
-        assert!(envs.is_empty(), "{envs:?}");
+        let set: Vec<_> = plain
+            .as_std()
+            .get_envs()
+            .filter(|(_, value)| value.is_some())
+            .collect();
+        assert!(set.is_empty(), "{set:?}");
+    }
+
+    #[test]
+    fn run_command_never_joins_the_session_oleafly_was_started_from() {
+        let command = shell_command("echo hi", &crate::terminal::env::CliEnv::default()).unwrap();
+        let removed: Vec<_> = command
+            .as_std()
+            .get_envs()
+            .filter(|(_, value)| value.is_none())
+            .map(|(name, _)| name.to_string_lossy().into_owned())
+            .collect();
+        for name in oleafly_acp::launch::PARENT_SESSION_ENV {
+            assert!(removed.iter().any(|removed| removed == name), "{name}");
+        }
     }
 
     #[cfg(windows)]

@@ -187,6 +187,27 @@ enum Routed {
 
 type Pending = Mutex<HashMap<u64, oneshot::Sender<Result<Value, RpcError>>>>;
 
+struct Watched {
+    session: String,
+    ends: Box<dyn FnMut(&Value) -> bool + Send>,
+    ended: oneshot::Sender<Value>,
+}
+
+pub struct TurnWatch {
+    shared: Arc<Shared>,
+    token: u64,
+    session: String,
+    ended: oneshot::Receiver<Value>,
+}
+
+impl Drop for TurnWatch {
+    fn drop(&mut self) {
+        if let Ok(mut watches) = self.shared.watches.lock() {
+            watches.remove(&self.token);
+        }
+    }
+}
+
 struct Shared {
     connection: watch::Receiver<Option<ConnectionTo<Agent>>>,
     pending: Pending,
@@ -204,6 +225,7 @@ struct Shared {
     pid: Option<u32>,
     turn_waiters: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     turn_replies: Mutex<HashMap<u64, String>>,
+    watches: Mutex<HashMap<u64, Watched>>,
     translator: Mutex<V2Translator>,
 }
 
@@ -249,12 +271,40 @@ impl Shared {
             "session/update" if self.protocol() == ProtocolVersion::V2 => {
                 self.route_v2_update(host, &params);
             }
-            "session/update" => host.on_update(params),
+            "session/update" => self.deliver_update(host, params),
             DROPPED_UPDATE_METHOD => {
                 host.on_dropped_update(params["bytes"].as_u64().unwrap_or(0) as usize);
             }
             _ => host.on_notification(&method, params),
         }
+    }
+
+    fn deliver_update(&self, host: &dyn ClientHost, params: Value) {
+        let ended = self.ended_turns(&params);
+        host.on_update(params);
+        for (session, ended) in ended {
+            host.on_turn_ended(&session);
+            let _ = ended.send(json!({"stopReason": "end_turn"}));
+        }
+    }
+
+    fn ended_turns(&self, params: &Value) -> Vec<(String, oneshot::Sender<Value>)> {
+        let Some(session) = params["sessionId"].as_str() else {
+            return Vec::new();
+        };
+        let Ok(mut watches) = self.watches.lock() else {
+            return Vec::new();
+        };
+        let ended: Vec<u64> = watches
+            .iter_mut()
+            .filter(|(_, watch)| watch.session == session)
+            .filter_map(|(token, watch)| (watch.ends)(&params["update"]).then_some(*token))
+            .collect();
+        ended
+            .into_iter()
+            .filter_map(|token| watches.remove(&token))
+            .map(|watch| (watch.session, watch.ended))
+            .collect()
     }
 
     fn route_v2_update(&self, host: &dyn ClientHost, params: &Value) {
@@ -265,7 +315,7 @@ impl Shared {
             .unwrap_or_default();
         for item in translated {
             match item {
-                Translated::Update(update) => host.on_update(update),
+                Translated::Update(update) => self.deliver_update(host, update),
                 Translated::TurnEnd {
                     session_id,
                     outcome,
@@ -368,6 +418,9 @@ impl Shared {
         if let Ok(mut turns) = self.turn_replies.lock() {
             turns.clear();
         }
+        if let Ok(mut watches) = self.watches.lock() {
+            watches.clear();
+        }
     }
 }
 
@@ -391,6 +444,7 @@ impl AcpClient {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
+        crate::launch::forget_parent_session(command.as_std_mut());
         isolate_process_tree(&mut command);
         let program = command.as_std().get_program().to_owned();
         let mut child = command.spawn().map_err(|error| {
@@ -499,6 +553,7 @@ impl AcpClient {
             pid,
             turn_waiters: Mutex::new(HashMap::new()),
             turn_replies: Mutex::new(HashMap::new()),
+            watches: Mutex::new(HashMap::new()),
             translator: Mutex::new(V2Translator::default()),
         });
 
@@ -996,7 +1051,59 @@ impl AcpClient {
                 }
             }
         };
-        tokio::pin!(receiver);
+        self.wait_turn(session, receiver, timing, stop_on_timeout)
+            .await
+    }
+
+    pub fn watch_turn(
+        &self,
+        session: &str,
+        ends: impl FnMut(&Value) -> bool + Send + 'static,
+    ) -> TurnWatch {
+        let token = self.shared.next_token.fetch_add(1, Ordering::Relaxed);
+        let (sender, ended) = oneshot::channel();
+        if let Ok(mut watches) = self.shared.watches.lock() {
+            if !self.shared.drained.load(Ordering::Acquire) {
+                watches.insert(
+                    token,
+                    Watched {
+                        session: session.to_owned(),
+                        ends: Box::new(ends),
+                        ended: sender,
+                    },
+                );
+            }
+        }
+        TurnWatch {
+            shared: self.shared.clone(),
+            token,
+            session: session.to_owned(),
+            ended,
+        }
+    }
+
+    pub async fn follow_turn(
+        &self,
+        mut watch: TurnWatch,
+        timing: TurnTiming,
+    ) -> Result<Value, RpcError> {
+        let session = watch.session.clone();
+        let ended = async {
+            (&mut watch.ended)
+                .await
+                .map_err(|_| self.disconnected_before_reply())
+        };
+        self.wait_turn(&session, ended, timing, false).await
+    }
+
+    async fn wait_turn(
+        &self,
+        session: &str,
+        ended: impl Future<Output = Result<Value, RpcError>>,
+        timing: TurnTiming,
+        stop_on_timeout: bool,
+    ) -> Result<Value, RpcError> {
+        tokio::pin!(ended);
         let started = Instant::now();
         let mut activity = self.shared.activity.subscribe();
         let mut hold = timing.hold;
@@ -1034,7 +1141,7 @@ impl AcpClient {
             }
             let sleep = tokio::time::sleep_until(wake.unwrap_or(now + Duration::from_secs(3600)));
             tokio::select! {
-                result = &mut receiver => {
+                result = &mut ended => {
                     return result;
                 }
                 changed = activity.changed() => {

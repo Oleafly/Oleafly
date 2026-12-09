@@ -21,7 +21,7 @@ const RESERVED_NAMES: [&str; 22] = [
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
     "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
-const STUB_FIELDS: [&str; 11] = [
+const STUB_FIELDS: [&str; 12] = [
     "id",
     "projectId",
     "title",
@@ -32,6 +32,7 @@ const STUB_FIELDS: [&str; 11] = [
     "threadId",
     "effort",
     "web",
+    "model",
     "scope",
 ];
 
@@ -195,7 +196,7 @@ fn chats_dir(root: &Path) -> PathBuf {
 
 fn project_dir(root: &Path, project_id: &str) -> Result<PathBuf, String> {
     paths::validate_project_id(project_id)?;
-    Ok(chats_dir(root).join(project_id))
+    Ok(chats_dir(root).join(paths::base_project_id(project_id)))
 }
 
 fn chat_path(root: &Path, project_id: &str, chat_id: &str) -> Result<PathBuf, String> {
@@ -205,11 +206,13 @@ fn chat_path(root: &Path, project_id: &str, chat_id: &str) -> Result<PathBuf, St
 
 fn legacy_path(root: &Path, project_id: &str) -> Result<PathBuf, String> {
     paths::validate_project_id(project_id)?;
+    let project_id = paths::base_project_id(project_id);
     Ok(chats_dir(root).join(format!("{project_id}.json")))
 }
 
 fn backup_path(root: &Path, project_id: &str) -> Result<PathBuf, String> {
     paths::validate_project_id(project_id)?;
+    let project_id = paths::base_project_id(project_id);
     Ok(chats_dir(root).join(format!("{project_id}{MIGRATED_SUFFIX}")))
 }
 

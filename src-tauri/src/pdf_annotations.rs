@@ -547,34 +547,60 @@ pub async fn pdf_annotations_list(project_id: String) -> Result<PdfAnnotationLis
         .map_err(|error| format!("PDF annotations task failed: {error}"))?
 }
 
+const CHANGED_EVENT: &str = "pdf-annotations-changed";
+
+fn announce<R: tauri::Runtime, T>(
+    app: &tauri::AppHandle<R>,
+    project_id: &str,
+    written: Result<T, String>,
+) -> Result<T, String> {
+    use tauri::Emitter as _;
+    if written.is_ok() {
+        let _ = app.emit(
+            CHANGED_EVENT,
+            serde_json::json!({ "projectId": project_id }),
+        );
+    }
+    written
+}
+
 #[tauri::command]
 pub async fn pdf_annotations_add(
+    app: tauri::AppHandle,
     project_id: String,
     annotation: NewPdfAnnotation,
 ) -> Result<PdfAnnotation, String> {
-    tauri::async_runtime::spawn_blocking(move || add(&project_id, annotation))
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || add(&project_id, annotation))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[tauri::command]
 pub async fn pdf_annotations_update(
+    app: tauri::AppHandle,
     project_id: String,
     updates: Vec<PdfAnnotationUpdate>,
 ) -> Result<Vec<PdfAnnotation>, String> {
-    tauri::async_runtime::spawn_blocking(move || update(&project_id, updates))
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || update(&project_id, updates))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[tauri::command]
 pub async fn pdf_annotations_delete(
+    app: tauri::AppHandle,
     project_id: String,
     ids: Vec<String>,
 ) -> Result<Vec<PdfAnnotation>, String> {
-    tauri::async_runtime::spawn_blocking(move || delete(&project_id, &ids))
+    let id = project_id.clone();
+    let written = tauri::async_runtime::spawn_blocking(move || delete(&project_id, &ids))
         .await
-        .map_err(|error| format!("PDF annotations task failed: {error}"))?
+        .map_err(|error| format!("PDF annotations task failed: {error}"))?;
+    announce(&app, &id, written)
 }
 
 #[cfg(test)]
@@ -965,5 +991,28 @@ mod tests {
         assert!(!folder.join(".oleafly").exists());
         assert!(!folder.join(STATE_FILE).exists());
         assert_eq!(numbers(&list(&linked).unwrap().items), vec![1]);
+    }
+
+    #[test]
+    fn every_window_hears_which_project_a_saved_change_belongs_to() {
+        let app = tauri::test::mock_app();
+        let (sender, heard) = std::sync::mpsc::channel();
+        tauri::Listener::listen_any(&app, CHANGED_EVENT, move |event| {
+            let _ = sender.send(event.payload().to_owned());
+        });
+        assert_eq!(announce(app.handle(), "thesis", Ok(1)), Ok(1));
+        assert_eq!(
+            heard
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .unwrap(),
+            r#"{"projectId":"thesis"}"#
+        );
+        assert_eq!(
+            announce::<_, ()>(app.handle(), "thesis", Err("locked".into())),
+            Err("locked".into())
+        );
+        assert!(heard
+            .recv_timeout(std::time::Duration::from_millis(200))
+            .is_err());
     }
 }

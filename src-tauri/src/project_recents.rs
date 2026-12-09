@@ -75,6 +75,9 @@ fn record_library_opened(project_id: &str, opened_at_ms: u64) -> Result<(), Stri
 
 pub(crate) fn record_project_opened(project_id: &str, opened_at_ms: u64) -> Result<(), String> {
     crate::paths::validate_project_id(project_id)?;
+    if crate::paths::split_tree_project_id(project_id).is_some() {
+        return Ok(());
+    }
     if crate::project_location::kind_of(project_id)? == crate::project_location::ProjectKind::Linked
     {
         return crate::linked_registry::update(project_id, |record| {

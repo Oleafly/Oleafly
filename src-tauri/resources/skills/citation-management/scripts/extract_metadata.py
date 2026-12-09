@@ -6,7 +6,6 @@ Extract citation metadata from DOI, PMID, arXiv ID, or URL using various APIs.
 
 import sys
 import os
-import requests
 import argparse
 import time
 import re
@@ -17,6 +16,7 @@ from urllib.parse import urlparse, quote
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 
+import _http as requests  # noqa: E402
 from _common import (  # noqa: E402
     citation_key,
     format_pages,

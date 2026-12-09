@@ -30,6 +30,7 @@ impl AcpRuntime {
     pub fn session_page(
         &self,
         project_id: &str,
+        surface: Option<&str>,
         query: Option<&str>,
         before: Option<u64>,
         before_id: Option<&str>,
@@ -38,8 +39,46 @@ impl AcpRuntime {
         let limit = limit.map_or(50, |limit| limit.clamp(1, 200) as usize);
         let (sessions, has_more) = self
             .store
-            .page(project_id, query, before, before_id, limit)?;
+            .page(project_id, surface, query, before, before_id, limit)?;
         Ok(SessionPage { sessions, has_more })
+    }
+
+    pub async fn release_surfaces(
+        self: &Arc<Self>,
+        project_id: &str,
+        owns: fn(&str, &str) -> bool,
+    ) -> Result<(), String> {
+        let runtime = self.clone();
+        let project = project_id.to_owned();
+        let released = tokio::task::spawn_blocking(move || {
+            runtime.store.surfaces(&project).map(|surfaces| {
+                surfaces
+                    .into_iter()
+                    .filter(|surface| !owns(&project, surface))
+                    .collect::<Vec<_>>()
+            })
+        })
+        .await
+        .map_err(|_| "The saved conversations could not be read.")??;
+        if released.is_empty() {
+            return Ok(());
+        }
+        let sessions: Vec<_> = self.live.lock().await.values().cloned().collect();
+        for session in sessions {
+            let Ok(mut state) = session.state.lock() else {
+                continue;
+            };
+            if state.record.project_id == project_id
+                && state
+                    .record
+                    .surface
+                    .as_ref()
+                    .is_some_and(|surface| released.contains(surface))
+            {
+                state.record.surface = None;
+            }
+        }
+        self.store.release_surfaces(project_id, &released)
     }
 
     pub async fn rename_session(&self, id: &str, title: &str) -> Result<SessionRecord, String> {
@@ -361,8 +400,9 @@ impl AcpRuntime {
             self.list_agent_sessions(project_id, agent_id, None).await?;
         let redactor = oleafly_acp::redact::Redactor::new(&[]);
         super::runtime::add_login_secrets(&redactor);
+        let owner = crate::paths::base_project_id(project_id);
         let known = self
-            .imported_natives(project_id, agent_id, native_ids.clone())
+            .imported_natives(owner, agent_id, native_ids.clone())
             .await?;
         let mut imported = Vec::new();
         for native in native_ids {
@@ -379,7 +419,7 @@ impl AcpRuntime {
             let time = now_ms();
             let record = SessionRecord {
                 id: new_id(),
-                project_id: project_id.to_owned(),
+                project_id: owner.to_owned(),
                 project_path: root.to_string_lossy().into_owned(),
                 agent_id: agent_id.to_owned(),
                 native_session_id: Some(native.clone()),
@@ -521,7 +561,8 @@ impl AcpRuntime {
         if let Some(outside) = paths.iter().find(|path| !turn_files.contains(path)) {
             return Err(format!("{outside} was not changed in this turn."));
         }
-        let project = record.project_id.clone();
+        let project =
+            crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
         let commit_message = message.to_owned();
         let commit_paths = paths.clone();
         let commit = tauri::async_runtime::spawn_blocking(move || {

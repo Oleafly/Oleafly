@@ -44,7 +44,7 @@ fn walks_the_working_tree(args: &[&str]) -> bool {
     match git_subcommand(args) {
         Some(
             "add" | "checkout" | "clean" | "commit" | "gc" | "merge" | "read-tree" | "reset"
-            | "restore" | "rm" | "stash" | "status" | "switch",
+            | "restore" | "rm" | "stash" | "status" | "switch" | "worktree",
         ) => true,
         Some("diff") => !args
             .iter()
@@ -75,11 +75,14 @@ pub(crate) fn null_device() -> &'static str {
     }
 }
 
-fn run_git(root: &PathBuf, args: &[&str]) -> Result<std::process::Output, String> {
+pub(crate) fn run_git(root: &PathBuf, args: &[&str]) -> Result<std::process::Output, String> {
     run_git_with_optional_locks(root, args, true)
 }
 
-fn run_git_read_only(root: &PathBuf, args: &[&str]) -> Result<std::process::Output, String> {
+pub(crate) fn run_git_read_only(
+    root: &PathBuf,
+    args: &[&str],
+) -> Result<std::process::Output, String> {
     let mut hardened: Vec<&str> = vec!["-c", "core.fsmonitor=false"];
     hardened.extend_from_slice(args);
     run_git_with_optional_locks(root, &hardened, false)
@@ -523,6 +526,10 @@ fn ensure_private_exclude(root: &PathBuf, excludes: Excludes) -> Result<(), Stri
         .map_err(|error| format!("could not update repository excludes: {error}"))
 }
 
+pub(crate) fn exclude_state_folder(root: &Path) -> Result<(), String> {
+    ensure_private_exclude(&root.to_path_buf(), Excludes::StateFolder)
+}
+
 const STATE_FOLDER_EXCLUDE: &str = ".oleafly/";
 
 /// What Oleafly keeps out of a repository it creates, through the private
@@ -602,6 +609,115 @@ fn commit_baseline_with_limit(root: &Path, limit: u64) -> Result<Baseline, Strin
         let _ = unstage_all(&root);
     }
     result
+}
+
+const SNAPSHOT_MESSAGE: &str = "Project files when an Oleafly chat started";
+const SNAPSHOT_FILE_LIMIT: u64 = 20 * 1024 * 1024;
+
+pub(crate) fn snapshot_working_tree(root: &Path, head: &str) -> Result<String, String> {
+    snapshot_working_tree_with_limits(root, head, SNAPSHOT_FILE_LIMIT, BASELINE_SIZE_LIMIT)
+}
+
+fn snapshot_working_tree_with_limits(
+    root: &Path,
+    head: &str,
+    file_limit: u64,
+    total_limit: u64,
+) -> Result<String, String> {
+    validate_git_oid(head)?;
+    exclude_state_folder(root)?;
+    let root = root.to_path_buf();
+    let scratch = tempfile::tempdir()
+        .map_err(|error| format!("could not read the project's current files: {error}"))?;
+    let index = scratch.path().join("index");
+    let identity = snapshot_identity(&root);
+    let hooks = format!("core.hooksPath={}", null_device());
+    let settings = [
+        "-c",
+        hooks.as_str(),
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.longpaths=true",
+        "-c",
+        "core.safecrlf=false",
+        "-c",
+        "commit.gpgsign=false",
+    ];
+    let git = |args: &[&str]| {
+        run_configured_git(&root, &[&settings[..], args].concat(), true, |command| {
+            command.env("GIT_INDEX_FILE", &index);
+            command.envs(identity.iter().copied());
+        })
+    };
+    ok_or_err(git(&["read-tree", head])?)?;
+    ok_or_err(git(&["add", "--update"])?)?;
+    let others = git(&["ls-files", "-z", "--others", "--exclude-standard"])?;
+    let listing = others.stdout.clone();
+    ok_or_err(others)?;
+    let mut room = total_limit;
+    let wanted: Vec<&[u8]> = listing
+        .split(|byte| *byte == 0)
+        .filter(|path| !path.is_empty() && !looks_like_secret(&root, path))
+        .filter(|path| {
+            let size = std::fs::symlink_metadata(root.join(path_from_git(path)))
+                .map_or(0, |metadata| metadata.len());
+            if size > file_limit || size > room {
+                return false;
+            }
+            room -= size;
+            true
+        })
+        .collect();
+    if !wanted.is_empty() {
+        let pathspecs = scratch.path().join("pathspecs");
+        std::fs::write(&pathspecs, wanted.join(&0))
+            .map_err(|error| format!("could not read the project's current files: {error}"))?;
+        let pathspecs = pathspecs.to_string_lossy().into_owned();
+        ok_or_err(git(&[
+            "--literal-pathspecs",
+            "add",
+            "--pathspec-from-file",
+            &pathspecs,
+            "--pathspec-file-nul",
+        ])?)?;
+    }
+    let tree = oid_of(git(&["write-tree"])?)?;
+    let head_tree = format!("{head}^{{tree}}");
+    if oid_of(git(&["rev-parse", "--verify", &head_tree])?)? == tree {
+        return Ok(head.to_owned());
+    }
+    oid_of(git(&[
+        "commit-tree",
+        &tree,
+        "-p",
+        head,
+        "-m",
+        SNAPSHOT_MESSAGE,
+    ])?)
+}
+
+fn snapshot_identity(root: &PathBuf) -> Vec<(&'static str, &'static str)> {
+    let configured = |key: &str| {
+        run_git_read_only(root, &["config", key])
+            .is_ok_and(|output| !String::from_utf8_lossy(&output.stdout).trim().is_empty())
+    };
+    if configured("user.name") && configured("user.email") {
+        return Vec::new();
+    }
+    vec![
+        ("GIT_AUTHOR_NAME", "Oleafly"),
+        ("GIT_AUTHOR_EMAIL", "oleafly@local"),
+        ("GIT_COMMITTER_NAME", "Oleafly"),
+        ("GIT_COMMITTER_EMAIL", "oleafly@local"),
+    ]
+}
+
+fn oid_of(output: std::process::Output) -> Result<String, String> {
+    let oid = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+    ok_or_err(output)?;
+    validate_git_oid(&oid)?;
+    Ok(oid)
 }
 
 /// The files `git add -A` would stage in a repository without commits
@@ -886,6 +1002,7 @@ pub struct GitWorkspaceSnapshot {
     pub changes: Vec<GitFileChange>,
     pub conflicts: Vec<GitConflict>,
     pub branches: Vec<String>,
+    pub worktree_branches: Vec<String>,
     pub commits: Vec<GitCommit>,
     pub git_available: bool,
 }
@@ -1180,7 +1297,7 @@ pub async fn git_restore(
     event
 }
 
-fn validate_git_oid(oid: &str) -> Result<(), String> {
+pub(crate) fn validate_git_oid(oid: &str) -> Result<(), String> {
     if (4..=64).contains(&oid.len()) && oid.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         Ok(())
     } else {
@@ -1207,7 +1324,7 @@ fn last_progress_frame(line: &str) -> &str {
     }
 }
 
-fn out_to_string(out: &std::process::Output) -> String {
+pub(crate) fn out_to_string(out: &std::process::Output) -> String {
     let mut s = String::new();
     s.push_str(&String::from_utf8_lossy(&out.stdout));
     if !out.stderr.is_empty() {
@@ -2699,6 +2816,21 @@ fn branches_at(root: &PathBuf) -> Result<Vec<String>, String> {
         .collect())
 }
 
+fn worktree_branches_at(root: &PathBuf) -> Vec<String> {
+    match run_git_read_only(root, &["worktree", "list", "--porcelain"]) {
+        Ok(out) if out.status.success() => worktree_branches(&String::from_utf8_lossy(&out.stdout)),
+        _ => Vec::new(),
+    }
+}
+
+fn worktree_branches(porcelain: &str) -> Vec<String> {
+    porcelain
+        .lines()
+        .filter_map(|line| line.strip_prefix("branch refs/heads/"))
+        .map(ToOwned::to_owned)
+        .collect()
+}
+
 #[tauri::command]
 pub async fn git_workspace_snapshot(project_id: String) -> Result<GitWorkspaceSnapshot, String> {
     tauri::async_runtime::spawn_blocking(move || -> Result<GitWorkspaceSnapshot, String> {
@@ -2722,17 +2854,19 @@ fn workspace_snapshot_at(root: &PathBuf) -> Result<GitWorkspaceSnapshot, String>
             changes: Vec::new(),
             conflicts: Vec::new(),
             branches: Vec::new(),
+            worktree_branches: Vec::new(),
             commits: Vec::new(),
             git_available,
         });
     }
-    let (changes, branch, remote, ahead_behind, merging, branches, commits) =
+    let (changes, branch, remote, ahead_behind, merging, branches, worktrees, commits) =
         std::thread::scope(|scope| {
             let branch = scope.spawn(|| current_branch(root).ok());
             let remote = scope.spawn(|| origin_url(root));
             let ahead_behind = scope.spawn(|| ahead_behind_at(root));
             let merging = scope.spawn(|| merge_in_progress(root));
             let branches = scope.spawn(|| branches_at(root));
+            let worktrees = scope.spawn(|| worktree_branches_at(root));
             let commits = scope.spawn(|| git_log_at(root));
             let changes = status_at(root);
             (
@@ -2742,10 +2876,16 @@ fn workspace_snapshot_at(root: &PathBuf) -> Result<GitWorkspaceSnapshot, String>
                 joined(ahead_behind),
                 joined(merging),
                 joined(branches),
+                joined(worktrees),
                 joined(commits),
             )
         });
     let changes = changes?;
+    let branch = branch?;
+    let worktree_branches = worktrees?
+        .into_iter()
+        .filter(|name| Some(name) != branch.as_ref())
+        .collect();
     let conflicts = changes
         .iter()
         .filter(|change| change.conflict)
@@ -2756,13 +2896,14 @@ fn workspace_snapshot_at(root: &PathBuf) -> Result<GitWorkspaceSnapshot, String>
         .collect();
     Ok(GitWorkspaceSnapshot {
         initialized: true,
-        branch: branch?,
+        branch,
         remote: remote?.map(|remote| remote.map(|value| sanitize_url(&value)))?,
         ahead_behind: ahead_behind??,
         operation: if merging?? { "merge" } else { "idle" }.into(),
         changes,
         conflicts,
         branches: branches??,
+        worktree_branches,
         commits: commits??,
         git_available: true,
     })
@@ -3246,18 +3387,39 @@ pub(crate) fn commit_paths_sync(
     paths: &[String],
     message: &str,
 ) -> Result<String, String> {
+    commit_paths_with(project_id, paths, message, &[], &[])
+}
+
+pub(crate) fn commit_paths_unattended_sync(
+    project_id: &str,
+    paths: &[String],
+    message: &str,
+) -> Result<String, String> {
+    let hooks = format!("core.hooksPath={}", null_device());
+    commit_paths_with(
+        project_id,
+        paths,
+        message,
+        &["-c", &hooks, "-c", "commit.gpgsign=false"],
+        &["--no-verify"],
+    )
+}
+
+fn commit_paths_with(
+    project_id: &str,
+    paths: &[String],
+    message: &str,
+    settings: &[&str],
+    options: &[&str],
+) -> Result<String, String> {
     let _lock = crate::worktree_lock::ProjectWorktreeLock::exclusive(project_id)?;
     let root = existing_repo(project_id)?;
     validate_repo_relative_paths(paths)?;
     stage_paths(&root, paths)?;
-    let mut args = vec![
-        "--literal-pathspecs",
-        "commit",
-        "--quiet",
-        "-m",
-        message,
-        "--",
-    ];
+    let mut args = settings.to_vec();
+    args.extend(["--literal-pathspecs", "commit", "--quiet"]);
+    args.extend_from_slice(options);
+    args.extend(["-m", message, "--"]);
     args.extend(paths.iter().map(String::as_str));
     let out = run_git(&root, &args)?;
     if !out.status.success() {
@@ -3274,7 +3436,7 @@ pub(crate) fn commit_paths_sync(
     Ok(oid)
 }
 
-fn ok_or_err(out: std::process::Output) -> Result<(), String> {
+pub(crate) fn ok_or_err(out: std::process::Output) -> Result<(), String> {
     if out.status.success() {
         Ok(())
     } else {
@@ -4304,6 +4466,45 @@ mod tests {
     }
 
     #[test]
+    fn the_workspace_snapshot_names_branches_checked_out_in_other_worktrees() {
+        let root = temp_repo();
+        write(&root, "main.tex", "draft\n");
+        ok_or_err(run_git(&root, &["add", "main.tex"]).unwrap()).unwrap();
+        ok_or_err(run_git(&root, &["commit", "--quiet", "-m", "Draft"]).unwrap()).unwrap();
+        ok_or_err(run_git(&root, &["branch", "review"]).unwrap()).unwrap();
+        let linked = temp_dir("snapshot-worktree").join("figures");
+        let linked_path = linked.to_string_lossy().into_owned();
+        ok_or_err(
+            run_git(
+                &root,
+                &["worktree", "add", "--quiet", "-b", "figures", &linked_path],
+            )
+            .unwrap(),
+        )
+        .unwrap();
+
+        let snapshot = super::workspace_snapshot_at(&root).unwrap();
+        assert_eq!(snapshot.branch.as_deref(), Some("main"));
+        assert_eq!(snapshot.worktree_branches, vec!["figures".to_string()]);
+        let json = serde_json::to_value(&snapshot).unwrap();
+        assert_eq!(json["worktreeBranches"], serde_json::json!(["figures"]));
+
+        let from_linked = super::workspace_snapshot_at(&linked).unwrap();
+        assert_eq!(from_linked.branch.as_deref(), Some("figures"));
+        assert_eq!(from_linked.worktree_branches, vec!["main".to_string()]);
+    }
+
+    #[test]
+    fn worktree_porcelain_yields_only_checked_out_branches() {
+        let porcelain = "worktree /a\nHEAD 1111\nbranch refs/heads/main\n\nworktree /b\nHEAD 2222\ndetached\n\nworktree /c\nHEAD 3333\nbranch refs/heads/feature/x\nlocked\n";
+        assert_eq!(
+            super::worktree_branches(porcelain),
+            vec!["main", "feature/x"]
+        );
+        assert!(super::worktree_branches("").is_empty());
+    }
+
+    #[test]
     fn head_state_reports_the_commit_and_uncommitted_changes() {
         let root = temp_repo();
         write(&root, "main.tex", "first\n");
@@ -4509,6 +4710,38 @@ mod tests {
                 name.len() == 2 && name != "info" && name != "pack"
             }),
             "nothing was hashed into the object store"
+        );
+    }
+
+    #[test]
+    fn a_chat_snapshot_leaves_out_untracked_files_above_its_size_limits() {
+        let root = temp_dir("snapshot-limits");
+        write(&root, "main.tex", "\\documentclass{article}\n");
+        assert!(ensure_repository(&root).unwrap());
+        without_global_excludes(&root);
+        assert_eq!(
+            super::commit_baseline(&root).unwrap(),
+            super::Baseline::Committed
+        );
+        let head = git_text(&root, &["rev-parse", "HEAD"]);
+        write(&root, "figure.svg", "<svg/>\n");
+        write(
+            &root,
+            "huge.csv",
+            "0123456789012345678901234567890123456789\n",
+        );
+        write(&root, "notes.md", "small\n");
+        write(&root, "second.dat", "0123456789\n");
+
+        let snapshot = super::snapshot_working_tree_with_limits(&root, &head, 16, 20).unwrap();
+
+        assert_eq!(
+            git_text(&root, &["ls-tree", "-r", "--name-only", &snapshot]),
+            "figure.svg\nmain.tex\nnotes.md"
+        );
+        assert_eq!(
+            git_text(&root, &["status", "--porcelain"]).lines().count(),
+            4
         );
     }
 

@@ -46,6 +46,8 @@ authenticated = "--require-login" not in sys.argv
 pending_prompt = None
 pending_kind = None
 ignore_cancel = False
+late_steer = argument("--late-steer")
+own_turn = False
 credential = ""
 pid_file = sys.argv[1] if len(sys.argv) > 1 else ""
 protocol = 1
@@ -143,6 +145,9 @@ def result(request, value):
 def update(session_update, **fields):
     send({"method": "session/update", "params": {"sessionId": native_id, "update": {"sessionUpdate": session_update, **fields}}})
 
+def thread_status(kind):
+    update("session_info_update", _meta={"codex": {"threadStatus": {"type": kind}}})
+
 for line in sys.stdin:
     request = json.loads(line)
     method = request.get("method")
@@ -234,6 +239,20 @@ for line in sys.stdin:
     elif method == "session/set_mode":
         options["mode"] = params.get("modeId")
         result(request, {})
+    elif method == "_session/steering" and late_steer is not None and own_turn:
+        result(request, {"outcome": "injected"})
+        update("agent_message_chunk", content={"type": "text", "text": "Done: " + params["prompt"][0]["text"]})
+        own_turn = False
+        thread_status("idle")
+    elif method == "_session/steering" and late_steer is not None:
+        if pending_prompt is not None:
+            result(pending_prompt, {"stopReason": "end_turn"})
+            pending_prompt = None
+            thread_status("idle")
+        own_turn = late_steer == "startedNewTurn"
+        if own_turn:
+            thread_status("active")
+        result(request, {"outcome": late_steer})
     elif method == "_session/steering":
         if pending_prompt is not None:
             result(request, {"outcome": "injected"})
@@ -454,6 +473,9 @@ for line in sys.stdin:
             pending_prompt = request
             path = "/etc/passwd" if prompt == "outside-permission" else os.path.join(params.get("cwd", os.getcwd()), "paper.tex")
             send({"id": "permission-wire", "method": "session/request_permission", "params": {"sessionId": native_id, "toolCall": {"toolCallId": credential if prompt == "leak-permission-tool" else "write-1", "title": "Update paper", "locations": [{"path": path}]}, "options": [{"optionId": credential if prompt == "leak-permission-option" else "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+        elif prompt == "hold":
+            pending_prompt = request
+            thread_status("active")
         elif prompt in ("hang", "hang-ignore-cancel"):
             child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
             write_pid(child.pid)
@@ -526,6 +548,9 @@ for line in sys.stdin:
             update("usage_update", used=900, size=32000)
             update("agent_message_chunk", content={"type": "text", "text": "Fixture answer: " + prompt})
             result(request, {"stopReason": "end_turn", "usage": {"inputTokens": 11, "outputTokens": 7, "cachedReadTokens": 3, "cachedWriteTokens": 2, "totalTokens": 23}})
+    elif method == "session/cancel" and own_turn:
+        own_turn = False
+        thread_status("idle")
     elif method == "session/cancel":
         if pending_prompt and not ignore_cancel:
             result(pending_prompt, {"stopReason": "cancelled"})

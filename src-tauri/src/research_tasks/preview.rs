@@ -62,6 +62,7 @@ pub(super) fn task_file_preview(
         }
         _ => Vec::new(),
     };
+    let (added, removed) = line_counts(&before, &after).unzip();
     Ok(TaskFilePreview {
         path: path.to_string(),
         change: change.kind,
@@ -71,7 +72,26 @@ pub(super) fn task_file_preview(
         base_is_current,
         merges_with_shared,
         units,
+        added,
+        removed,
     })
+}
+
+fn side_text(content: &TaskPreviewContent) -> Option<&str> {
+    if !content.exists {
+        return Some("");
+    }
+    if content.truncated || content.binary {
+        return None;
+    }
+    content.text.as_deref()
+}
+
+fn line_counts(before: &TaskPreviewContent, after: &TaskPreviewContent) -> Option<(u32, u32)> {
+    crate::agent_turns::lines::line_counts(
+        side_text(before)?.as_bytes(),
+        side_text(after)?.as_bytes(),
+    )
 }
 
 pub(crate) fn artifact_preview(
@@ -471,6 +491,7 @@ mod tests {
         let preview = file_preview(&store, &task.id, "main.tex").unwrap();
         assert_eq!(preview.before.text.as_deref(), Some("before"));
         assert_eq!(preview.after.text.as_deref(), Some("after"));
+        assert_eq!((preview.added, preview.removed), (Some(1), Some(1)));
         assert_eq!(
             artifact_preview(&store, &task.id, "main.tex")
                 .unwrap()
@@ -484,6 +505,35 @@ mod tests {
         assert!(file_preview(&store, &task.id, "main.tex")
             .unwrap_err()
             .contains("changed after"));
+    }
+
+    fn side(text: Option<&str>, binary: bool) -> TaskPreviewContent {
+        TaskPreviewContent {
+            exists: text.is_some() || binary,
+            text: text.map(str::to_owned),
+            base64: None,
+            media_type: None,
+            binary,
+            truncated: false,
+            size: None,
+            sha256: None,
+        }
+    }
+
+    #[test]
+    fn line_counts_treat_a_missing_side_as_empty_and_skip_binary_files() {
+        assert_eq!(
+            line_counts(&side(None, false), &side(Some("one\ntwo\n"), false)),
+            Some((2, 0))
+        );
+        assert_eq!(
+            line_counts(&side(Some("one\n"), false), &side(None, false)),
+            Some((0, 1))
+        );
+        assert_eq!(
+            line_counts(&side(None, true), &side(Some("one\n"), false)),
+            None
+        );
     }
 
     #[test]

@@ -979,6 +979,8 @@ pub struct TaskFilePreview {
     pub base_is_current: bool,
     pub merges_with_shared: bool,
     pub units: Vec<oleafly_core::changes::ReviewUnit>,
+    pub added: Option<u32>,
+    pub removed: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize)]

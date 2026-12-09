@@ -22,8 +22,10 @@ use super::{
         SessionSnapshot, SessionStatus, SessionUsage, StartSession, SteerOutcome, UsageCounters,
     },
 };
+use crate::app_error::AppError;
 use oleafly_acp::{
     AcpClient, ClientInfo, ClientOptions, IncomingRequest, InitializeError, RpcError, TurnTiming,
+    TurnWatch,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -36,10 +38,9 @@ use std::{
     },
     time::{Duration, Instant},
 };
-use tokio::sync::{broadcast, watch, Mutex as AsyncMutex};
+use tokio::sync::{broadcast, oneshot, watch, Mutex as AsyncMutex};
 
 pub(super) const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
-const PERMISSION_TIMEOUT_MS: u64 = 120_000;
 const OPEN_CARD_MS: u64 = 24 * 60 * 60 * 1000;
 const CANCEL_GRACE: Duration = Duration::from_secs(10);
 const RELEASE_WAIT: Duration = Duration::from_secs(25);
@@ -48,6 +49,11 @@ const MAX_LIVE_SESSIONS: usize = 8;
 const SUMMARY_INTERVAL: Duration = Duration::from_millis(250);
 const QUIT_BUDGET: Duration = Duration::from_secs(8);
 const MAX_TITLE: usize = 80;
+const MAX_OUTCOME: usize = 64;
+pub(super) const STEER_REFUSED: &str = "acp.steer.refused";
+pub(super) const STEER_UNANSWERED: &str = "acp.steer.unanswered";
+pub(super) const DISCONNECTED_TURN: &str = "acp.notice.disconnected_turn";
+pub(super) const DISCONNECTED_TURN_ADVICE: &str = "acp.notice.disconnected_turn_advice";
 
 pub(super) struct PendingPermission {
     pub(super) request: PermissionRequest,
@@ -343,8 +349,15 @@ pub struct AcpRuntime {
 struct PendingStart {
     owner: Option<String>,
     project_id: String,
+    slot: Option<String>,
     record_id: String,
     cancelled: watch::Sender<bool>,
+}
+
+struct StartCaller {
+    owner: Option<String>,
+    slot: Option<String>,
+    generation: Option<u64>,
 }
 
 struct StartTracking<'a> {
@@ -532,6 +545,17 @@ impl AcpRuntime {
     pub fn events(&self, id: &str, after: u64, limit: usize) -> Result<EventPage, String> {
         self.store.events(id, after, limit)
     }
+    pub fn task_session_id(
+        &self,
+        task_id: &str,
+        agent_id: &str,
+        native: &str,
+    ) -> Result<Option<String>, String> {
+        Ok(self
+            .store
+            .find_task_session(task_id, agent_id, native)?
+            .map(|record| record.id))
+    }
     pub fn events_all(&self, id: &str) -> Result<Vec<AcpEvent>, String> {
         self.store.events_all(id)
     }
@@ -541,6 +565,10 @@ impl AcpRuntime {
     #[cfg(test)]
     pub fn list(&self, project_id: &str) -> Result<Vec<SessionRecord>, String> {
         self.store.list(Some(project_id), 200)
+    }
+    #[cfg(test)]
+    pub fn save_record(&self, record: &SessionRecord) -> Result<(), String> {
+        self.store.save(record)
     }
     pub fn all_sessions(
         &self,
@@ -912,6 +940,10 @@ impl AcpRuntime {
         } else {
             None
         };
+        let delegated = options.parent_session_id.is_some() || options.task_id.is_some();
+        let surface = options
+            .surface
+            .filter(|surface| !delegated && !surface.is_empty());
         let time = now_ms();
         let record = SessionRecord {
             id: new_id(),
@@ -929,15 +961,19 @@ impl AcpRuntime {
             start_revision,
             start_dirty,
             permission_profile,
+            surface,
             ..SessionRecord::default()
         };
         self.connect(
             record,
-            options.owner,
+            StartCaller {
+                owner: options.owner,
+                slot: options.slot,
+                generation,
+            },
             mcp_servers,
             options.allowed_paths,
             options.task_commands,
-            generation,
         )
         .await
     }
@@ -1008,8 +1044,18 @@ impl AcpRuntime {
         }
         record.status = SessionStatus::Connecting;
         record.error = None;
-        self.connect(record, owner, mcp_servers, None, None, generation)
-            .await
+        self.connect(
+            record,
+            StartCaller {
+                owner,
+                slot: None,
+                generation,
+            },
+            mcp_servers,
+            None,
+            None,
+        )
+        .await
     }
 
     pub async fn resume_task_session(
@@ -1078,11 +1124,14 @@ impl AcpRuntime {
         let result = self
             .connect(
                 record,
-                options.owner,
+                StartCaller {
+                    owner: options.owner,
+                    slot: None,
+                    generation,
+                },
                 mcp_servers,
                 options.allowed_paths,
                 options.task_commands,
-                generation,
             )
             .await;
         let _ = take_adopted_home(&record_id);
@@ -1199,17 +1248,21 @@ impl AcpRuntime {
     async fn connect(
         self: &Arc<Self>,
         mut record: SessionRecord,
-        owner: Option<String>,
+        caller: StartCaller,
         mcp_servers: Vec<Value>,
         allowed_paths: Option<Vec<String>>,
         task_commands: Option<super::types::TaskCommands>,
-        generation: Option<u64>,
     ) -> Result<SessionSnapshot, String> {
+        let StartCaller {
+            owner,
+            slot,
+            generation,
+        } = caller;
         let _startup = self.begin_startup()?;
         if !self.owner_is_current(owner.as_deref(), generation) {
             return Err(coded(failures::OWNER_CLOSED));
         }
-        let start = self.track_start(owner.as_deref(), &record);
+        let start = self.track_start(owner.as_deref(), slot, &record);
         let brand_new = record.native_session_id.is_none()
             && self
                 .store
@@ -1323,10 +1376,16 @@ impl AcpRuntime {
         self.release_live(session).await;
     }
 
-    fn track_start(&self, owner: Option<&str>, record: &SessionRecord) -> StartTracking<'_> {
+    fn track_start(
+        &self,
+        owner: Option<&str>,
+        slot: Option<String>,
+        record: &SessionRecord,
+    ) -> StartTracking<'_> {
         let start = Arc::new(PendingStart {
             owner: owner.map(str::to_owned),
             project_id: record.project_id.clone(),
+            slot,
             record_id: record.id.clone(),
             cancelled: watch::channel(false).0,
         });
@@ -1339,7 +1398,7 @@ impl AcpRuntime {
         }
     }
 
-    pub async fn cancel_start(&self, owner: &str, project_id: &str) -> bool {
+    pub async fn cancel_start(&self, owner: &str, project_id: &str, slot: Option<&str>) -> bool {
         let starts: Vec<_> = self
             .pending_starts
             .lock()
@@ -1347,7 +1406,9 @@ impl AcpRuntime {
                 starts
                     .iter()
                     .filter(|start| {
-                        start.owner.as_deref() == Some(owner) && start.project_id == project_id
+                        start.owner.as_deref() == Some(owner)
+                            && start.project_id == project_id
+                            && (slot.is_none() || start.slot.as_deref() == slot)
                     })
                     .cloned()
                     .collect()
@@ -2009,16 +2070,10 @@ impl AcpRuntime {
                 .state
                 .lock()
                 .map_err(|_| "The ACP session is unavailable.")?;
-            state.record.turn_id = Some(new_id());
-            state.record.status = SessionStatus::Running;
-            state.turn_closed = false;
-            state.turn_output = false;
-            state.system_error = None;
-            state.refused_paths.clear();
-            state.record.error = None;
-            state.cancelled = false;
-            state.tool_calls.clear();
-            state.skill_folder = skill.as_ref().and_then(|skill| skill.folder.clone());
+            open_turn(
+                &mut state,
+                skill.as_ref().and_then(|skill| skill.folder.clone()),
+            );
             if state.default_title && !state.record.title_locked {
                 let title = turn_title(&input.text, has_text, skill.as_ref());
                 if !title.is_empty() {
@@ -2050,37 +2105,59 @@ impl AcpRuntime {
             }
             self.emit_locked(&session, &mut state, "user_message", user)?;
         }
-        let turn_copy = if review::takes_turn_copy(
-            session.task_temp.is_some(),
-            record.parent_session_id.as_deref(),
-            record.remote.is_some(),
-        ) {
-            let label = self
-                .definition(&record.agent_id)
-                .map(|definition| definition.name)
-                .unwrap_or_else(|_| record.agent_id.clone());
-            Some(review::begin_turn(&self.review, &record.project_id, &label).await)
-        } else {
-            None
-        };
+        let turn_copy = self.turn_copy(&session, &record).await;
         let cancelled_during_copy = session.state.lock().is_ok_and(|state| state.cancelled);
         let started = now_ms();
         let result = if cancelled_during_copy {
             Err(RpcError::local("The turn was cancelled."))
         } else {
-            let timing = TurnTiming {
-                inactivity: Some(self.preferences().inactivity()),
-                absolute: None,
-                hold: Some(session.pending.subscribe()),
-            };
-            session.client.prompt(&native, blocks, timing).await
+            session
+                .client
+                .prompt(&native, blocks, self.turn_timing(&session))
+                .await
         };
-        self.finish_turn(&session, &record, result, turn_copy, started)
-            .await
-            .map_err(|message| PromptFailure::Delivered {
-                delivered: true,
-                message,
-            })
+        self.finish_turn(
+            &session,
+            &record,
+            result,
+            turn_copy,
+            started,
+            cancelled_during_copy,
+        )
+        .await
+        .map_err(|message| PromptFailure::Delivered {
+            delivered: true,
+            message,
+        })
+    }
+
+    async fn turn_copy(
+        &self,
+        session: &LiveSession,
+        record: &SessionRecord,
+    ) -> Option<crate::agent_turns::TurnBegin> {
+        if !review::takes_turn_copy(
+            session.task_temp.is_some(),
+            record.parent_session_id.as_deref(),
+            record.remote.is_some(),
+        ) {
+            return None;
+        }
+        let label = self
+            .definition(&record.agent_id)
+            .map(|definition| definition.name)
+            .unwrap_or_else(|_| record.agent_id.clone());
+        let workspace =
+            crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
+        Some(review::begin_turn(&self.review, &workspace, &label).await)
+    }
+
+    fn turn_timing(&self, session: &LiveSession) -> TurnTiming {
+        TurnTiming {
+            inactivity: Some(self.preferences().inactivity()),
+            absolute: None,
+            hold: Some(session.pending.subscribe()),
+        }
     }
 
     async fn finish_turn(
@@ -2090,6 +2167,7 @@ impl AcpRuntime {
         result: Result<Value, RpcError>,
         turn_copy: Option<crate::agent_turns::TurnBegin>,
         started: u64,
+        dropped: bool,
     ) -> Result<SessionSnapshot, String> {
         self.expire_permissions(session).await;
         let recovered = self
@@ -2097,7 +2175,11 @@ impl AcpRuntime {
             .await;
         crate::cua_driver::acp_turn_ended(&record.id);
         let changes = match &turn_copy {
-            Some(begin) => review::finish_turn(&self.review, &record.project_id, begin).await,
+            Some(begin) => {
+                let workspace =
+                    crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
+                review::finish_turn(&self.review, &workspace, begin).await
+            }
             None => None,
         };
         let closed = session.client.is_closed();
@@ -2196,12 +2278,11 @@ impl AcpRuntime {
             state.record.status = status;
             state.record.error = message.clone();
             error = message;
-            self.emit_locked(
-                session,
-                &mut state,
-                "turn_complete",
-                json!({"stopReason":stop,"error":error}),
-            )?;
+            let mut complete = json!({"stopReason":stop,"error":error});
+            if dropped {
+                complete["promptDropped"] = json!(true);
+            }
+            self.emit_locked(session, &mut state, "turn_complete", complete)?;
             if authenticating {
                 self.emit_locked(
                     session,
@@ -2323,12 +2404,14 @@ impl AcpRuntime {
                     .into(),
             );
         }
-        if record.status != SessionStatus::Running {
+        let ended = session.state.lock().is_ok_and(|state| state.turn_closed);
+        if record.status != SessionStatus::Running || ended {
             return Ok(SteerOutcome::PromptRequired);
         }
         let native = record
             .native_session_id
             .ok_or("The ACP session is not ready.")?;
+        let watch = session.client.watch_turn(&native, own_turn_ends());
         let answer = session
             .client
             .steer(&native, vec![json!({"type": "text", "text": text})])
@@ -2339,20 +2422,100 @@ impl AcpRuntime {
             .or(answer["status"].as_str())
             .or(answer["result"].as_str())
             .unwrap_or("");
-        if !matches!(outcome, "injected" | "accepted" | "queued") {
-            return Ok(SteerOutcome::PromptRequired);
+        match outcome {
+            "injected" | "accepted" | "queued" => self.record_steer(&session, &text)?,
+            "startedNewTurn" => self.adopt_turn(&session, text, watch).await?,
+            "promptRequired" => return Ok(SteerOutcome::PromptRequired),
+            "" => return Err(coded(STEER_UNANSWERED)),
+            word => {
+                let word: String = session
+                    .redactor
+                    .text(word)
+                    .trim()
+                    .chars()
+                    .filter(|c| !c.is_control())
+                    .take(MAX_OUTCOME)
+                    .collect();
+                return Err(AppError::new(STEER_REFUSED).param("outcome", word).into());
+            }
         }
+        Ok(SteerOutcome::Injected)
+    }
+
+    fn record_steer(&self, session: &LiveSession, text: &str) -> Result<(), String> {
         let mut state = session
             .state
             .lock()
             .map_err(|_| "The ACP session is unavailable.")?;
         self.emit_locked(
-            &session,
+            session,
             &mut state,
             "user_message",
             json!({"text": text, "images": [], "steered": true}),
+        )
+    }
+
+    async fn adopt_turn(
+        self: &Arc<Self>,
+        session: &Arc<LiveSession>,
+        text: String,
+        watch: TurnWatch,
+    ) -> Result<(), String> {
+        let (stored, opened) = oneshot::channel();
+        let (runtime, session) = (self.clone(), session.clone());
+        tokio::spawn(async move {
+            let Ok(_turn) = tokio::time::timeout(CANCEL_GRACE, session.operation.lock()).await
+            else {
+                let _ = stored.send(runtime.record_steer(&session, &text));
+                return;
+            };
+            let record = match runtime.open_own_turn(&session, &text) {
+                Ok(Some(record)) => record,
+                Ok(None) => {
+                    let _ = stored.send(runtime.record_steer(&session, &text));
+                    return;
+                }
+                Err(error) => {
+                    let _ = stored.send(Err(error));
+                    return;
+                }
+            };
+            let _ = stored.send(Ok(()));
+            let turn_copy = runtime.turn_copy(&session, &record).await;
+            let started = now_ms();
+            let result = session
+                .client
+                .follow_turn(watch, runtime.turn_timing(&session))
+                .await;
+            let _ = runtime
+                .finish_turn(&session, &record, result, turn_copy, started, false)
+                .await;
+        });
+        opened
+            .await
+            .unwrap_or_else(|_| Err("The ACP session is unavailable.".into()))
+    }
+
+    fn open_own_turn(
+        &self,
+        session: &LiveSession,
+        text: &str,
+    ) -> Result<Option<SessionRecord>, String> {
+        let mut state = session
+            .state
+            .lock()
+            .map_err(|_| "The ACP session is unavailable.")?;
+        if state.record.status != SessionStatus::Ready || session.client.is_closed() {
+            return Ok(None);
+        }
+        open_turn(&mut state, None);
+        self.emit_locked(
+            session,
+            &mut state,
+            "user_message",
+            json!({"text": text, "images": []}),
         )?;
-        Ok(SteerOutcome::Injected)
+        Ok(Some(state.record.clone()))
     }
 
     pub async fn cancel(self: &Arc<Self>, id: &str) -> Result<(), String> {
@@ -2431,29 +2594,74 @@ impl AcpRuntime {
                 return Ok(());
             }
         }
-        self.expire_permissions(&session).await;
-        session.client.shutdown().await;
+        self.end_live(&session, false).await
+    }
+
+    pub async fn disconnect(self: &Arc<Self>, id: &str) -> Result<(), String> {
+        let session = match self.get_live(id).await {
+            Ok(session) => session,
+            Err(_) => return Ok(()),
+        };
         {
             let mut state = session
                 .state
                 .lock()
                 .map_err(|_| "The ACP session is unavailable.")?;
-            if !matches!(
+            if matches!(
                 state.record.status,
-                SessionStatus::Failed | SessionStatus::Cancelled | SessionStatus::Disconnected
+                SessionStatus::Running | SessionStatus::Cancelling
             ) {
-                state.record.status = SessionStatus::Disconnected;
+                state.cancelled = true;
+                state.record.status = SessionStatus::Cancelling;
+                self.emit_locked(
+                    &session,
+                    &mut state,
+                    "notice",
+                    json!({"severity": "warning",
+                        "title": coded(DISCONNECTED_TURN),
+                        "description": coded(DISCONNECTED_TURN_ADVICE)}),
+                )?;
                 self.emit_locked(
                     &session,
                     &mut state,
                     "status",
-                    json!({"status":"disconnected"}),
+                    json!({"status":"cancelling"}),
                 )?;
-            } else {
-                self.flush_held(&session, &mut state)?;
             }
         }
-        self.release_when_idle(&session).await;
+        self.end_live(&session, true).await
+    }
+
+    async fn end_live(&self, session: &Arc<LiveSession>, forced: bool) -> Result<(), String> {
+        self.expire_permissions(session).await;
+        session.client.shutdown().await;
+        let _ = tokio::time::timeout(CANCEL_GRACE, async {
+            let _turn = session.operation.lock().await;
+        })
+        .await;
+        {
+            let mut state = session
+                .state
+                .lock()
+                .map_err(|_| "The ACP session is unavailable.")?;
+            let settled = match state.record.status {
+                SessionStatus::Failed | SessionStatus::Disconnected => true,
+                SessionStatus::Cancelled => !forced,
+                _ => false,
+            };
+            if settled {
+                self.flush_held(session, &mut state)?;
+            } else {
+                state.record.status = SessionStatus::Disconnected;
+                self.emit_locked(
+                    session,
+                    &mut state,
+                    "status",
+                    json!({"status":"disconnected"}),
+                )?;
+            }
+        }
+        self.release_when_idle(session).await;
         Ok(())
     }
 
@@ -2950,10 +3158,11 @@ impl AcpRuntime {
                 .map_err(|e| e.to_string());
         };
         let source = self.buffers.get().cloned();
-        let owner = session
-            .owner
-            .clone()
-            .filter(|_| in_project && record.parent_session_id.is_none());
+        let owner = session.owner.clone().filter(|_| {
+            in_project
+                && record.parent_session_id.is_none()
+                && !crate::chat_trees::is_tree_path(&root)
+        });
         let line = params["line"].as_u64();
         let limit = params["limit"].as_u64();
         tokio::spawn(async move {
@@ -3055,7 +3264,7 @@ impl AcpRuntime {
                         .collect()
                 })
                 .unwrap_or_default(),
-            expires_at: now_ms() + PERMISSION_TIMEOUT_MS,
+            expires_at: now_ms() + OPEN_CARD_MS,
             kind,
             locations,
             diffs,
@@ -3079,12 +3288,11 @@ impl AcpRuntime {
             &policy,
         );
         let task_queue = task.queued.is_some();
-        let interactive = session.task_temp.is_none() && record.parent_session_id.is_none();
+        let interactive = session.task_temp.is_none()
+            && (record.parent_session_id.is_none() || delegate == PermissionDelegate::ParentChat);
         if task_queue {
             request.expires_at =
                 now_ms() + oleafly_research::approvals::APPROVAL_EXPIRY.as_millis() as u64;
-        } else if interactive {
-            request.expires_at = now_ms() + OPEN_CARD_MS;
         }
         let reject_once = request
             .options
@@ -3131,7 +3339,7 @@ impl AcpRuntime {
             self.update_hold(session, &state);
         }
         if automatic {
-            return self.resolve_permission_in(session, &permission_id, auto_option);
+            return self.resolve_permission_in(session, &permission_id, auto_option, true);
         }
         if let Some(queued) = task.queued {
             self.answer_when_approved(
@@ -3144,21 +3352,8 @@ impl AcpRuntime {
             return Ok(());
         }
         if delegate == PermissionDelegate::None && record.parent_session_id.is_some() {
-            return self.resolve_permission_in(session, &permission_id, None);
+            return self.resolve_permission_in(session, &permission_id, None, false);
         }
-        if interactive {
-            return Ok(());
-        }
-        let weak = Arc::downgrade(self);
-        let session_id = record.id;
-        tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(PERMISSION_TIMEOUT_MS)).await;
-            if let Some(runtime) = weak.upgrade() {
-                let _ = runtime
-                    .resolve_permission(&session_id, &permission_id, None)
-                    .await;
-            }
-        });
         Ok(())
     }
 
@@ -3247,7 +3442,7 @@ impl AcpRuntime {
         option_id: Option<String>,
     ) -> Result<(), String> {
         let session = self.get_live(id).await?;
-        self.resolve_permission_in(&session, permission_id, option_id)
+        self.resolve_permission_in(&session, permission_id, option_id, false)
     }
 
     fn resolve_permission_in(
@@ -3255,6 +3450,7 @@ impl AcpRuntime {
         session: &LiveSession,
         permission_id: &str,
         option_id: Option<String>,
+        automatic: bool,
     ) -> Result<(), String> {
         let (pending, outcome) = {
             let mut state = session
@@ -3285,12 +3481,12 @@ impl AcpRuntime {
                 Some(option) => json!({"outcome":"selected","optionId":option}),
                 None => json!({"outcome":"cancelled"}),
             };
-            self.emit_locked(
-                session,
-                &mut state,
-                "permission_resolved",
-                json!({"id":permission_id,"optionId":option_id,"outcome":outcome["outcome"]}),
-            )?;
+            let mut resolved =
+                json!({"id":permission_id,"optionId":option_id,"outcome":outcome["outcome"]});
+            if automatic {
+                resolved["automatic"] = json!(true);
+            }
+            self.emit_locked(session, &mut state, "permission_resolved", resolved)?;
             let pending = state
                 .permissions
                 .remove(permission_id)
@@ -3485,6 +3681,31 @@ pub(super) fn redacted_auth_method(
         command.label = command.label.as_deref().map(|text| redactor.text(text));
     }
     method
+}
+
+fn open_turn(state: &mut LiveState, skill_folder: Option<PathBuf>) {
+    state.record.turn_id = Some(new_id());
+    state.record.status = SessionStatus::Running;
+    state.turn_closed = false;
+    state.turn_output = false;
+    state.system_error = None;
+    state.refused_paths.clear();
+    state.record.error = None;
+    state.cancelled = false;
+    state.tool_calls.clear();
+    state.skill_folder = skill_folder;
+}
+
+fn own_turn_ends() -> impl FnMut(&Value) -> bool + Send + 'static {
+    let mut began = false;
+    move |update| match update["_meta"]["codex"]["threadStatus"]["type"].as_str() {
+        Some("active") => {
+            began = true;
+            false
+        }
+        Some(_) => began,
+        None => false,
+    }
 }
 
 fn turn_title<'a>(text: &'a str, has_text: bool, skill: Option<&'a PromptSkill>) -> &'a str {
@@ -4046,11 +4267,14 @@ impl AcpRuntime {
         let result = self
             .connect(
                 record,
-                options.owner,
+                StartCaller {
+                    owner: options.owner,
+                    slot: None,
+                    generation,
+                },
                 mcp_servers,
                 options.allowed_paths,
                 options.task_commands,
-                generation,
             )
             .await;
         let _ = take_adopted_home(&id);

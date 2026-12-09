@@ -225,11 +225,11 @@ fn decisions_are_saved_cleared_and_checked() {
         &[
             DecisionChange {
                 id: "a1b2".into(),
-                decision: Some(ReviewDecision::Keep),
+                decision: Some(ReviewDecision::Accept),
             },
             DecisionChange {
                 id: "file:3".into(),
-                decision: Some(ReviewDecision::Undo),
+                decision: Some(ReviewDecision::Revert),
             },
         ],
     )
@@ -246,16 +246,30 @@ fn decisions_are_saved_cleared_and_checked() {
     assert_eq!(cleared.decisions.len(), 1);
     assert_eq!(
         decisions::load(&review).unwrap().decisions["file:3"].decision,
-        ReviewDecision::Undo
+        ReviewDecision::Revert
     );
     assert!(decisions::apply(
         &review,
         &[DecisionChange {
             id: "../x".into(),
-            decision: Some(ReviewDecision::Keep),
+            decision: Some(ReviewDecision::Accept),
         }],
     )
     .is_err());
+}
+
+#[test]
+fn decisions_saved_under_the_earlier_names_still_load() {
+    let saved: decisions::ReviewDecisions = serde_json::from_str(
+        r#"{"version":1,"decisions":{"a":{"decision":"keep","at":1},"b":{"decision":"undo","at":2}}}"#,
+    )
+    .unwrap();
+    assert_eq!(saved.decisions["a"].decision, ReviewDecision::Accept);
+    assert_eq!(saved.decisions["b"].decision, ReviewDecision::Revert);
+    assert_eq!(
+        serde_json::to_string(&ReviewDecision::Revert).unwrap(),
+        r#""revert""#
+    );
 }
 
 #[test]
@@ -266,4 +280,37 @@ fn review_refs_name_their_stored_side() {
         serde_json::from_str(r#"{"kind":"task","taskId":"task-1","generation":2}"#).unwrap();
     assert_eq!(turn.stored_side(), Side::Before);
     assert_eq!(task.stored_side(), Side::After);
+}
+
+#[test]
+fn the_earlier_pdf_kept_for_a_task_reads_back_for_every_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let review = dir.path().join("review");
+    assert!(read_before(&review).is_err());
+    assert!(keep_before(&review, b"not a pdf").is_err());
+    assert!(!review.join(KEPT_BEFORE).exists());
+    keep_before(&review, PDF).unwrap();
+    assert_eq!(read_before(&review).unwrap(), PDF);
+    keep_before(&review, b"%PDF-1.7\nnewer").unwrap();
+    assert_eq!(read_before(&review).unwrap(), b"%PDF-1.7\nnewer");
+}
+
+#[test]
+fn the_kept_pdf_arrives_raw_or_as_linux_json_with_its_review_in_headers() {
+    let mut headers = tauri::http::HeaderMap::new();
+    let raw = tauri::ipc::InvokeBody::Raw(PDF.to_vec());
+    assert!(kept_request(&headers, &raw).is_err());
+    headers.insert(PROJECT_HEADER, "thesis".parse().unwrap());
+    headers.insert(
+        REVIEW_HEADER,
+        r#"{"kind":"task","taskId":"t1","generation":3}"#.parse().unwrap(),
+    );
+    let (project, review, bytes) = kept_request(&headers, &raw).unwrap();
+    assert_eq!(project, "thesis");
+    assert!(matches!(review, ReviewRef::Task { ref task_id, generation: 3 } if task_id == "t1"));
+    assert_eq!(bytes, PDF);
+    let json = tauri::ipc::InvokeBody::Json(serde_json::json!([37, 80, 68, 70, 45]));
+    assert_eq!(kept_request(&headers, &json).unwrap().2, b"%PDF-");
+    headers.insert(REVIEW_HEADER, "{}".parse().unwrap());
+    assert!(kept_request(&headers, &raw).is_err());
 }

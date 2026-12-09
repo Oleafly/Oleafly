@@ -15,6 +15,7 @@ use crate::stream::{
     is_output_limit_stop, is_refusal_stop, stream_completion, AssistantBlock, StreamOutcome,
     ToolCall, MAX_TOOL_CALLS_PER_TURN,
 };
+use crate::tools::deadline::MAX_TOOL_EXECUTION_DURATION;
 
 const MAX_RETRY_DELAY_MS: u64 = 60_000;
 const MAX_RETRY_AFTER: Duration = Duration::from_secs(120);
@@ -23,7 +24,6 @@ const MAX_RUN_RETRIES: u32 = 32;
 const MAX_LONG_RUN_RETRIES: u32 = 500;
 pub(crate) const MAX_AGENT_STEPS: u32 = 50;
 pub(crate) const MAX_AGENT_RETRIES: u32 = 8;
-pub(crate) const MAX_TOOL_EXECUTION_DURATION: Duration = Duration::from_secs(5 * 60);
 pub(crate) const MAX_PAUSE_CONTINUATIONS: u32 = 5;
 const ESTIMATED_CHARS_PER_TOKEN: usize = 4;
 

@@ -426,11 +426,14 @@ fn shell_escape_trust_record(project_id: &str) -> Result<Option<ShellEscapeTrust
 }
 
 pub(crate) fn shell_escape_trusted(project_id: &str) -> Result<bool, String> {
-    Ok(shell_escape_trust_record(project_id)?.is_some())
+    Ok(shell_escape_trust_record(paths::base_project_id(project_id))?.is_some())
 }
 
 pub(crate) fn shell_escape_shared_project(project_id: &str) -> Result<Option<String>, String> {
-    Ok(shell_escape_trust_record(project_id)?.and_then(|record| record.shared_project))
+    Ok(
+        shell_escape_trust_record(paths::base_project_id(project_id))?
+            .and_then(|record| record.shared_project),
+    )
 }
 
 #[cfg(test)]
@@ -5165,7 +5168,7 @@ pub(crate) fn list_projects_blocking() -> Result<Vec<ProjectInfo>, String> {
             continue;
         }
         let id = entry.file_name().to_string_lossy().into_owned();
-        if let Err(error) = paths::validate_project_id(&id) {
+        if let Err(error) = paths::validate_plain_project_id(&id) {
             if !id.starts_with(".oleafly-") {
                 log_project_enumeration_skip(&id, &error);
             }
@@ -9363,6 +9366,7 @@ async fn recycle_admitted(project_id: String, admission: MutationAdmission) -> R
         let overleaf = crate::overleaf::overleaf_link_of(&project_id)
             .ok()
             .flatten();
+        crate::chat_trees::discard_project(&project_id);
         let ((), _) = admission.run_with_change_status(|| {
             with_project_metadata_lock_held(&project_id, || {
                 let root = paths::projects_root()?

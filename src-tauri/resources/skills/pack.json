@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "pack": "research-core",
-  "version": "2026.10.19.8fa64e1f",
+  "version": "2026.10.19.2f4a5a2d",
   "skills": [
     {
       "id": "citation-management",
@@ -10,9 +10,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT License",
-      "treeSha256": "7977d78890fcff2b8bf2c703f53c7bf609b08fb15984926977270e0c2814f110",
-      "files": 22,
-      "bytes": 282077,
+      "treeSha256": "db5a598b26974d6460650b44c106f54cdd38ccca221ece425c523381b2bf826d",
+      "files": 23,
+      "bytes": 288436,
       "version": "2.1.1",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
@@ -98,9 +98,9 @@
       "tier": "vendored",
       "phase": "research",
       "license": "MIT license",
-      "treeSha256": "155d8ff0d77535e3ab2eb6d7db0e7a2bb08800d71cf1bff3c76de43ed58c22ec",
+      "treeSha256": "7d9a7783c530c874a98677a6403ce7cb34f53f739650ff4a7943e976d4e1596d",
       "files": 10,
-      "bytes": 88140,
+      "bytes": 89226,
       "version": "1.8",
       "origin": {
         "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",

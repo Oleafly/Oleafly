@@ -1,6 +1,7 @@
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use oleafly_agent::{AgentEvent, CancellationToken};
+use oleafly_agent::{AgentEvent, AwaitingApproval, CancellationToken, RunClock};
 use tauri::Manager;
 
 use super::subagents::RunContext;
@@ -16,6 +17,7 @@ pub(super) struct AcpChild {
     pub model_id: Option<String>,
     session_id: Mutex<Option<String>>,
     bridge: Mutex<Option<crate::research_mcp::ScopedResearchMcp>>,
+    parent_clock: Option<RunClock>,
 }
 
 impl AcpChild {
@@ -49,6 +51,7 @@ impl AcpChild {
             model_id,
             session_id: Mutex::new(None),
             bridge: Mutex::new(None),
+            parent_clock: RunClock::current(),
         })
     }
 
@@ -92,6 +95,8 @@ impl AcpChild {
                         owner: Some(self.owner.clone()),
                         allowed_paths: None,
                         task_commands: None,
+                        surface: None,
+                        slot: None,
                     },
                     servers,
                 )
@@ -112,23 +117,6 @@ impl AcpChild {
             asked_model_offered(choice, &self.agent_id, model)?;
         }
         Ok(snapshot.session.id)
-    }
-
-    async fn answer_by_rules(
-        &self,
-        session_id: &str,
-        sink: &super::subagents::ActivitySink,
-        id: &str,
-        label: &str,
-    ) {
-        let root = crate::paths::oleafly_root().ok();
-        for tool in
-            answer_pending_by_rules(&self.runtime, session_id, root.as_deref(), &self.project_id)
-                .await
-        {
-            let detail = refused_by_rule_detail(tool);
-            let _ = sink.send(self.activity(id, label, "tool", Some(detail)));
-        }
     }
 
     async fn ready_session(&self) -> Result<String, String> {
@@ -174,28 +162,19 @@ impl AcpChild {
             .await?
             .session
             .last_sequence;
-        let mut events = self.runtime.subscribe();
-        let run = self.runtime.prompt(&session_id, prompt, Vec::new());
-        tokio::pin!(run);
-        loop {
-            tokio::select! {
-                result = &mut run => { result?; break; }
-                event = events.recv() => match event {
-                    Ok(event) if event.session_id == session_id => {
-                        if let Some((state, detail)) = event_activity(&event) {
-                            let _ = sink.send(self.activity(id, label, state, detail));
-                        }
-                        if event.kind == "permission" {
-                            self.answer_by_rules(&session_id, sink, id, label).await;
-                        }
-                    }
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
-                        self.answer_by_rules(&session_id, sink, id, label).await;
-                    }
-                    _ => {}
-                },
-            }
-        }
+        let rules = crate::paths::oleafly_root().ok();
+        relay_turn(
+            &self.runtime,
+            &session_id,
+            self.runtime.prompt(&session_id, prompt, Vec::new()),
+            rules.as_deref(),
+            &self.project_id,
+            self.parent_clock.clone(),
+            |state, detail| {
+                let _ = sink.send(self.activity(id, label, state, detail));
+            },
+        )
+        .await?;
         completed_turn_output(&self.runtime, &session_id, before)
     }
 
@@ -302,6 +281,85 @@ async fn answer_pending_by_rules(
         }
     }
     refused
+}
+
+async fn relay_turn<T>(
+    runtime: &crate::acp::AcpRuntime,
+    session_id: &str,
+    turn: impl std::future::Future<Output = Result<T, String>>,
+    rules: Option<&std::path::Path>,
+    project_id: &str,
+    parent: Option<RunClock>,
+    report: impl Fn(&'static str, Option<String>),
+) -> Result<T, String> {
+    let mut events = runtime.subscribe();
+    tokio::pin!(turn);
+    let mut waiting = WaitingPermissions::new(parent);
+    loop {
+        let event = tokio::select! {
+            result = &mut turn => return result,
+            event = events.recv() => match event {
+                Ok(event) if event.session_id == session_id => Some(event),
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => None,
+                _ => continue,
+            },
+        };
+        let kind = event.as_ref().map(|event| event.kind.as_str());
+        let refused = if matches!(kind, None | Some("permission")) {
+            answer_pending_by_rules(runtime, session_id, rules, project_id).await
+        } else {
+            Vec::new()
+        };
+        if matches!(kind, None | Some("permission" | "permission_resolved")) {
+            waiting.track(waiting_permissions(runtime, session_id).await);
+        }
+        if let Some((state, detail)) = event.as_ref().and_then(event_activity) {
+            report(state, detail);
+        }
+        for tool in refused {
+            report("tool", Some(refused_by_rule_detail(tool)));
+        }
+    }
+}
+
+async fn waiting_permissions(
+    runtime: &crate::acp::AcpRuntime,
+    session_id: &str,
+) -> HashSet<String> {
+    runtime
+        .snapshot(session_id)
+        .await
+        .map(|snapshot| {
+            snapshot
+                .permissions
+                .into_iter()
+                .map(|request| request.id)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+struct WaitingPermissions {
+    parent: Option<RunClock>,
+    held: HashMap<String, AwaitingApproval>,
+}
+
+impl WaitingPermissions {
+    fn new(parent: Option<RunClock>) -> Self {
+        Self {
+            parent,
+            held: HashMap::new(),
+        }
+    }
+
+    fn track(&mut self, waiting: HashSet<String>) {
+        let Self { parent, held } = self;
+        held.retain(|id, _| waiting.contains(id));
+        for id in waiting {
+            held.entry(id)
+                .or_insert_with(|| AwaitingApproval::new(parent.clone()));
+        }
+    }
 }
 
 fn event_text(data: &serde_json::Value) -> Option<&str> {

@@ -21,6 +21,7 @@ mod browser_cookie_import;
 mod buffer_copy;
 mod build_hygiene;
 mod caller;
+mod chat_trees;
 mod chats;
 mod checkpoint_archive;
 mod checkpoint_backup;
@@ -59,6 +60,7 @@ mod git;
 mod html_preview;
 mod i18n;
 mod initial_state;
+mod ipc_body;
 mod known_folders;
 mod language_service;
 mod latex_engine;
@@ -254,6 +256,10 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     match event {
         tauri::WindowEvent::Focused(focused) => {
             collab::live::window_focused(window.label(), *focused);
+            if child_windows::keep_above::concerns(window.label()) {
+                use tauri::Manager;
+                child_windows::keep_above::restack_soon(window.app_handle());
+            }
         }
         tauri::WindowEvent::Destroyed => collab::live::window_focused(window.label(), false),
         _ => {}
@@ -262,6 +268,11 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         use tauri::{Emitter, Manager};
         if window.state::<updater::UpdateState>().installing() {
             api.prevent_close();
+            return;
+        }
+        if child_windows::closes_after_settling(window.label()) {
+            api.prevent_close();
+            child_windows::close_requested(window);
             return;
         }
         if !project_windows::is_project_window(window.label()) {
@@ -491,6 +502,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     tauri::async_runtime::spawn_blocking(crate::biber_toolchain::prune_stale_unpacks);
     tauri::async_runtime::spawn_blocking(crate::build_hygiene::evict_idle_linked_builds_at_startup);
     tauri::async_runtime::spawn_blocking(crate::linked_removal::purge_expired_removals_at_startup);
+    tauri::async_runtime::spawn_blocking(crate::chat_trees::cleanup_at_startup);
     tauri::async_runtime::spawn_blocking(crate::overleaf::sweep_browser_profiles);
     tauri::async_runtime::spawn_blocking(crate::overleaf::sweep_import_staging);
 
@@ -767,6 +779,14 @@ pub fn run() {
             agent_turns::agent_turn_redo,
             agent_turns::agent_turn_revert_units,
             agent_turns::agent_turn_redo_units,
+            chat_trees::chat_tree_create,
+            chat_trees::chat_tree_list,
+            chat_trees::chat_tree_set_conversation,
+            chat_trees::chat_tree_changes,
+            chat_trees::chat_tree_file,
+            chat_trees::chat_tree_apply,
+            chat_trees::chat_tree_resolve,
+            chat_trees::chat_tree_discard,
             agent::agent_complete,
             agent::agent_warm,
             agent::agent_cancel,
@@ -778,6 +798,8 @@ pub fn run() {
             agent::limits::agent_limits_get,
             agent::limits::agent_limits_set,
             agent::agent_tool_result,
+            agent::agent_tool_waiting,
+            agent::agent_tool_started,
             agent::agent_list_models,
             agent::agent_probe_model,
             agent::agent_web_search_ready,
@@ -1361,6 +1383,12 @@ pub fn run() {
             pdf_review::pdf_review_enable,
             pdf_review::pdf_review_stored,
             pdf_review::pdf_review_read_stored,
+            pdf_review::pdf_review_keep_before,
+            child_windows::child_window_settle,
+            child_windows::preview_window_reopen,
+            child_windows::keep_above::preview_keep_above,
+            child_windows::keep_above::preview_owner_covered,
+            pdf_review::pdf_review_read_before,
             pdf_review::pdf_review_forward,
             pdf_review::pdf_review_build,
             pdf_review::pdf_review_decisions,
@@ -1383,6 +1411,7 @@ pub fn run() {
             config::get_config,
             config::set_config,
             config::seed_starter_personas,
+            config::set_ai_model_favorites,
             config::claim_starter_note,
             mcp::mcp_begin_renderer_session,
             mcp::mcp_renderer_heartbeat,
@@ -1473,6 +1502,7 @@ pub fn run() {
             research_tasks::research_task_approval_decide,
             research_tasks::research_task_evidence_refresh,
             research_tasks::research_task_progress,
+            research_tasks::research_task_session,
             research_tasks::research_task_watch,
             research_tasks::pdf_text::research_pdf_text_fetch,
             research_tasks::pdf_text::research_pdf_text_result,
@@ -1506,6 +1536,10 @@ pub fn run() {
             terminal::external::open_external_terminal,
             terminal::term_ack,
             terminal::term_foreground,
+            terminal::term_list,
+            terminal::term_spawn,
+            terminal::term_attach,
+            terminal::term_detach,
             forge::public_stats::gh_public_repo_stats,
             forge::commands::forge_accounts_list,
             forge::commands::forge_detect,

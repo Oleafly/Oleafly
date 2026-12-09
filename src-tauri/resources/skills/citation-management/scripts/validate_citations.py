@@ -6,7 +6,6 @@ Validate BibTeX files for accuracy, completeness, and format compliance.
 
 import sys
 import re
-import requests
 import argparse
 import json
 from typing import Dict, List, Tuple, Optional
@@ -15,6 +14,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 
+import _http as requests  # noqa: E402
 from _common import parse_bibtex_file as _parse_bibtex_file  # noqa: E402
 
 # Typical reference-list lengths, as (minimum, typical maximum, display name).

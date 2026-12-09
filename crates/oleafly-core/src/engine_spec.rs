@@ -51,6 +51,7 @@ pub const MARKDOWN_FILTERS: [(&str, &str); 7] = [
     (DOCUMENT_KIND_FILTER_NAME, DOCUMENT_KIND_FILTER),
 ];
 pub const MARKDOWN_TYPST_VARIABLE: &str = "OLEAFLY_PANDOC_TYPST";
+pub const PANDOC_LOG_NAME: &str = "oleafly-pandoc-log.json";
 const FALLBACK_BIBLIOGRAPHY_METADATA: &str = "oleafly-fallback-bibliography";
 pub const LATEXMK_BINARY_MARKER: &str = ".oleafly-latexmk";
 const LATEXMK_RULES: &str = include_str!("../resources/latexmk/oleafly.latexmkrc");
@@ -743,6 +744,7 @@ pub fn markdown_pdf_args(spec: &MarkdownPdfArgs<'_>) -> Vec<OsString> {
     }
     args.push(joined("--output=", spec.output.as_os_str()));
     args.push("--sandbox".into());
+    args.push(format!("--log={PANDOC_LOG_NAME}").into());
     args.push(format!("--lua-filter={MERMAID_FIGURES_FILTER_NAME}").into());
     args.push(format!("--lua-filter={IMAGE_COMPAT_FILTER_NAME}").into());
     args.push(format!("--lua-filter={MARKDOWN_MARKS_FILTER_NAME}").into());

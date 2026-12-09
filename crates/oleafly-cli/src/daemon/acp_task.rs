@@ -24,11 +24,13 @@ use oleafly_research::scheduler::{
     TaskEventSink, TaskRuntimeAdapter, TaskRuntimeFuture, TaskServices,
 };
 use oleafly_research::task_tools::extra::TaskBinding;
-use oleafly_research::task_tools::{bounded, MAX_FILE_BYTES, MAX_OUTPUT_BYTES};
+use oleafly_research::task_tools::{bounded, MAX_FILE_BYTES};
 use serde_json::{json, Value};
 use tokio::sync::{mpsc, watch};
 
 use super::hosts::DaemonTaskHost;
+
+mod tool_detail;
 
 pub type AcpLauncher =
     Arc<dyn Fn(&AcpLaunch) -> Result<tokio::process::Command, String> + Send + Sync>;
@@ -250,24 +252,17 @@ pub fn map_update(
         "agent_thought_chunk" => Some(TaskRuntimeEvent::Reasoning {
             text: data["content"]["text"].as_str().unwrap_or_default().into(),
         }),
-        "tool_call" | "tool_call_update" => {
-            let detail = json!({
-                "kind": data["kind"],
-                "status": data["status"],
-                "content": data["content"],
-            });
-            Some(TaskRuntimeEvent::Tool {
-                call_id: data["toolCallId"].as_str().map(str::to_string),
-                name: data["title"].as_str().unwrap_or("Agent tool").into(),
-                phase: if kind == "tool_call" {
-                    ToolPhase::Request
-                } else {
-                    ToolPhase::Update
-                },
-                detail: bounded(&detail.to_string(), MAX_OUTPUT_BYTES),
-                status: data["status"].as_str().map(tool_status),
-            })
-        }
+        "tool_call" | "tool_call_update" => Some(TaskRuntimeEvent::Tool {
+            call_id: data["toolCallId"].as_str().map(str::to_string),
+            name: data["title"].as_str().unwrap_or("Agent tool").into(),
+            phase: if kind == "tool_call" {
+                ToolPhase::Request
+            } else {
+                ToolPhase::Update
+            },
+            detail: tool_detail::tool_detail(data),
+            status: data["status"].as_str().map(tool_status),
+        }),
         "usage" if data["source"] != "acp_context" => {
             outcome.input_tokens = data["inputTokens"].as_u64().or(outcome.input_tokens);
             outcome.output_tokens = data["outputTokens"].as_u64().or(outcome.output_tokens);

@@ -1016,6 +1016,12 @@ fn agent_identifier_part(value: &str, fallback: &str, max_len: usize) -> String 
     }
 }
 
+const AGENT_TOOL_PREFIX: &str = "mcp_ext_";
+
+pub(crate) fn is_agent_tool_name(name: &str) -> bool {
+    name.starts_with(AGENT_TOOL_PREFIX)
+}
+
 pub(crate) fn agent_tool_name(server: &str, tool: &str) -> String {
     use sha2::Digest as _;
 
@@ -1030,7 +1036,7 @@ pub(crate) fn agent_tool_name(server: &str, tool: &str) -> String {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect::<String>();
-    format!("mcp_ext_{server_part}_{tool_part}_{suffix}")
+    format!("{AGENT_TOOL_PREFIX}{server_part}_{tool_part}_{suffix}")
 }
 
 fn build_agent_tool_catalog(
@@ -2875,6 +2881,42 @@ where
     )
 }
 
+async fn authorize_pending_agent_tool<R, F, Fut>(
+    state: &McpClientState,
+    agent_state: &crate::agent::AgentState,
+    repository: &R,
+    root: &std::path::Path,
+    request: McpAgentToolRequest<'_>,
+    call_id: Option<&str>,
+    confirm: F,
+) -> Result<String, String>
+where
+    R: McpConfigRepository,
+    F: FnOnce(String) -> Fut,
+    Fut: Future<Output = Result<bool, String>>,
+{
+    let tool_name = agent_tool_name(request.server, request.tool_handle);
+    let (run_id, arguments) = (request.run_id, request.arguments);
+    let still_pending = || {
+        crate::agent::require_pending_tool_call(agent_state, run_id, call_id, &tool_name, arguments)
+    };
+    still_pending()?;
+    let token = authorize_agent_tool_after_confirmation(
+        state,
+        agent_state,
+        repository,
+        root,
+        request,
+        confirm,
+    )
+    .await?;
+    if let Err(error) = still_pending() {
+        state.discard_agent_tool(&token);
+        return Err(error);
+    }
+    Ok(token)
+}
+
 fn agent_tool_confirmation_message(
     server: &str,
     tool_handle: &str,
@@ -3076,13 +3118,14 @@ pub async fn mcp_agent_tool_authorize<R: tauri::Runtime>(
     tool_handle: String,
     arguments: serde_json::Value,
     run_id: String,
+    call_id: Option<String>,
 ) -> Result<String, String> {
     validate_command_webview(webview.label(), webview.window().label())?;
     let (server, _) =
         validate_agent_tool_request(&project_id, &server, &tool_handle, &arguments, &run_id)?;
     crate::paths::project_dir(&project_id)?;
     let root = crate::paths::oleafly_root()?;
-    authorize_agent_tool_after_confirmation(
+    authorize_pending_agent_tool(
         state.inner(),
         agent_state.inner(),
         &AppConfigRepository,
@@ -3094,6 +3137,7 @@ pub async fn mcp_agent_tool_authorize<R: tauri::Runtime>(
             arguments: &arguments,
             run_id: &run_id,
         },
+        call_id.as_deref(),
         move |message| native_agent_tool_confirmation(app, message),
     )
     .await
@@ -5058,6 +5102,185 @@ mod tests {
         .unwrap_err();
 
         assert_eq!(error, "The agent run is not active for this project.");
+        assert!(state.agent_approvals.lock().unwrap().approvals.is_empty());
+    }
+
+    fn pending_search(
+        agent_state: &crate::agent::AgentState,
+        run_id: &str,
+        generation: u64,
+        call_id: &str,
+        arguments: &str,
+    ) {
+        crate::agent::register_pending_tool_for_test(
+            agent_state,
+            run_id,
+            generation,
+            &oleafly_agent::ToolCall {
+                id: call_id.into(),
+                name: agent_tool_name("local-search", "search"),
+                arguments: arguments.into(),
+                ..Default::default()
+            },
+        );
+    }
+
+    fn search_request<'a>(
+        run_id: &'a str,
+        arguments: &'a serde_json::Value,
+    ) -> McpAgentToolRequest<'a> {
+        McpAgentToolRequest {
+            project_id: "project-1",
+            server: "local-search",
+            tool_handle: "search",
+            arguments,
+            run_id,
+        }
+    }
+
+    async fn authorize_search_without_asking(
+        state: &McpClientState,
+        agent_state: &crate::agent::AgentState,
+        repository: &DiskRepository,
+        root: &std::path::Path,
+        call_id: Option<&str>,
+        arguments: &serde_json::Value,
+    ) -> Result<String, String> {
+        authorize_pending_agent_tool(
+            state,
+            agent_state,
+            repository,
+            root,
+            search_request("run-pending", arguments),
+            call_id,
+            |_| async { panic!("full access must not open a confirmation") },
+        )
+        .await
+    }
+
+    #[tokio::test]
+    async fn only_a_pending_agent_tool_call_can_be_authorized() {
+        let (_directory, repository) = disk_repository();
+        persist_server(&repository, stdio_server("search-server"));
+        let root = tempfile::tempdir().unwrap();
+        crate::approvals::set_mode(
+            root.path(),
+            "project-1",
+            crate::approvals::ApprovalMode::FullAccess,
+        )
+        .unwrap();
+        let state = McpClientState::default();
+        let agent_state = crate::agent::AgentState::default();
+        let callable = agent_tool_name("local-search", "search");
+        let run = "run-pending";
+        let generation = register_agent_run(&agent_state, run, "project-1", [callable]);
+        let call = "tool-1-0-call_search";
+        pending_search(
+            &agent_state,
+            run,
+            generation,
+            call,
+            r#"{"query":"rust","limit":4.0}"#,
+        );
+        let asked = serde_json::json!({"query": "rust", "limit": 4});
+        let other = serde_json::json!({"query": "secrets", "limit": 4});
+        let withdrawn = "the tool was not run because its request was withdrawn".to_string();
+        let path = root.path();
+
+        let approved = authorize_search_without_asking(
+            &state,
+            &agent_state,
+            &repository,
+            path,
+            Some(call),
+            &asked,
+        )
+        .await;
+        let unknown = authorize_search_without_asking(
+            &state,
+            &agent_state,
+            &repository,
+            path,
+            Some("tool-1-9-call_gone"),
+            &asked,
+        )
+        .await;
+        let changed = authorize_search_without_asking(
+            &state,
+            &agent_state,
+            &repository,
+            path,
+            Some(call),
+            &other,
+        )
+        .await;
+        let unnamed =
+            authorize_search_without_asking(&state, &agent_state, &repository, path, None, &asked)
+                .await;
+        crate::agent::withdraw_pending_tool_for_test(&agent_state, run, call);
+        let late = authorize_search_without_asking(
+            &state,
+            &agent_state,
+            &repository,
+            path,
+            Some(call),
+            &asked,
+        )
+        .await;
+        let late_unnamed =
+            authorize_search_without_asking(&state, &agent_state, &repository, path, None, &asked)
+                .await;
+
+        crate::agent::finish_active_request_for_test(&agent_state, run, generation);
+        assert!(approved.is_ok());
+        assert!(unnamed.is_ok());
+        assert_eq!(unknown.unwrap_err(), withdrawn);
+        assert_eq!(changed.unwrap_err(), withdrawn);
+        assert_eq!(late.unwrap_err(), withdrawn);
+        assert_eq!(late_unnamed.unwrap_err(), withdrawn);
+        assert_eq!(state.agent_approvals.lock().unwrap().approvals.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn a_call_withdrawn_while_its_confirmation_is_open_keeps_no_approval() {
+        let (_directory, repository) = disk_repository();
+        persist_server(&repository, stdio_server("search-server"));
+        let root = tempfile::tempdir().unwrap();
+        crate::approvals::set_mode(
+            root.path(),
+            "project-1",
+            crate::approvals::ApprovalMode::ApproveForMe,
+        )
+        .unwrap();
+        let state = McpClientState::default();
+        let agent_state = crate::agent::AgentState::default();
+        let callable = agent_tool_name("local-search", "search");
+        let run = "run-withdrawn";
+        let generation = register_agent_run(&agent_state, run, "project-1", [callable]);
+        let call = "tool-1-0-call_search";
+        pending_search(&agent_state, run, generation, call, r#"{"query":"rust"}"#);
+        let arguments = serde_json::json!({"query": "rust"});
+
+        let error = authorize_pending_agent_tool(
+            &state,
+            &agent_state,
+            &repository,
+            root.path(),
+            search_request(run, &arguments),
+            Some(call),
+            |_| {
+                crate::agent::withdraw_pending_tool_for_test(&agent_state, run, call);
+                async { Ok(true) }
+            },
+        )
+        .await
+        .unwrap_err();
+
+        crate::agent::finish_active_request_for_test(&agent_state, run, generation);
+        assert_eq!(
+            error,
+            "the tool was not run because its request was withdrawn"
+        );
         assert!(state.agent_approvals.lock().unwrap().approvals.is_empty());
     }
 

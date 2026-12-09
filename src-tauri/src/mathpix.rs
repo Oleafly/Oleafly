@@ -849,8 +849,6 @@ async fn save_keys_with(
     })
 }
 
-/// The raw request body. Linux builds that fall back to `postMessage` IPC
-/// deliver it as a JSON array of numbers.
 fn upload_bytes(body: &tauri::ipc::InvokeBody) -> Result<Cow<'_, [u8]>, String> {
     upload_bytes_within(body, MAX_JSON_PDF_BYTES)
 }
@@ -859,30 +857,13 @@ fn upload_bytes_within(
     body: &tauri::ipc::InvokeBody,
     json_limit: usize,
 ) -> Result<Cow<'_, [u8]>, String> {
-    match body {
-        tauri::ipc::InvokeBody::Raw(bytes) => {
-            if bytes.len() > MAX_PDF_BYTES {
-                return Err(code("mathpix.pdf_too_large"));
-            }
-            Ok(Cow::Borrowed(bytes.as_slice()))
-        }
-        tauri::ipc::InvokeBody::Json(Value::Array(values)) => {
-            if values.len() > json_limit {
-                return Err(code("mathpix.pdf_too_large_ipc"));
-            }
-            values
-                .iter()
-                .map(|value| {
-                    value
-                        .as_u64()
-                        .and_then(|number| u8::try_from(number).ok())
-                        .ok_or_else(|| code("mathpix.invalid_response"))
-                })
-                .collect::<Result<Vec<u8>, String>>()
-                .map(Cow::Owned)
-        }
-        tauri::ipc::InvokeBody::Json(_) => Err(code("mathpix.invalid_response")),
-    }
+    crate::ipc_body::body_bytes(body, MAX_PDF_BYTES, json_limit).map_err(|error| {
+        code(match error {
+            crate::ipc_body::BodyError::TooLarge => "mathpix.pdf_too_large",
+            crate::ipc_body::BodyError::TooLargeForJson => "mathpix.pdf_too_large_ipc",
+            crate::ipc_body::BodyError::NotBytes => "mathpix.invalid_response",
+        })
+    })
 }
 
 fn page_ranges_header(headers: &tauri::http::HeaderMap) -> Result<Option<String>, String> {

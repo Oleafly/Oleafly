@@ -13,6 +13,7 @@ use crate::message::Message;
 use crate::provider::Resolved;
 use crate::stream::ToolCall;
 use crate::tasks::CancellationToken;
+use crate::tools::deadline::RunClock;
 use crate::tools::parallel::ToolGate;
 use crate::tools::registry::ToolRegistry;
 
@@ -97,6 +98,7 @@ pub struct ToolPipeline {
     pub token: CancellationToken,
     pub suspend: Option<CancellationToken>,
     pub token_budget: Option<Arc<TokenBudget>>,
+    pub parent_clock: Option<RunClock>,
 }
 
 #[derive(Debug)]
@@ -134,10 +136,7 @@ impl ToolPipeline {
     pub fn from_registry(registry: ToolRegistry) -> Self {
         Self {
             registry,
-            gate: ToolGate::new(),
-            token: CancellationToken::new(),
-            suspend: None,
-            token_budget: None,
+            ..Self::default()
         }
     }
 }
@@ -346,9 +345,10 @@ where
         .map(Duration::from_millis)
         .unwrap_or(MAX_AGENT_RUN_DURATION);
     let mut on_event = on_event;
-    let result = tokio::time::timeout(
-        limit,
-        crate::session::turn::run_turn(
+    let clock = RunClock::new(limit, pipeline.parent_clock.clone());
+    let result = tokio::select! {
+        biased;
+        result = clock.run(crate::session::turn::run_turn(
             client,
             resolved,
             request,
@@ -357,10 +357,9 @@ where
             steer_rx,
             run_tool,
             &mut on_event,
-        ),
-    )
-    .await
-    .unwrap_or(Err(AgentError::Timeout));
+        )) => result,
+        () = clock.expired() => Err(AgentError::Timeout),
+    };
     if let Err(error) = &result {
         on_event(AgentEvent::Error {
             message: error.to_string(),
@@ -1270,6 +1269,84 @@ mod tests {
         assert!(matches!(error, AgentError::Timeout), "{error:?}");
         assert!(started.elapsed() < Duration::from_secs(2));
         drop(held);
+    }
+
+    fn answered_after(wait: Duration) -> ToolRunner {
+        Arc::new(move |_| {
+            Box::pin(async move {
+                let deadline = crate::ToolDeadline::current().expect("tools run under a deadline");
+                deadline.pause();
+                tokio::time::sleep(wait).await;
+                deadline.start();
+                ToolOutput::text("approved")
+            })
+        })
+    }
+
+    fn done_reply() -> String {
+        sse(&[r#"{"choices":[{"delta":{"content":"done"}}]}"#, "[DONE]"])
+    }
+
+    async fn run_capped(addr: std::net::SocketAddr, cap: Duration, tools: ToolRunner) -> String {
+        tokio::time::timeout(
+            Duration::from_secs(20),
+            run_agent(
+                &crate::build_client().unwrap(),
+                &local_resolved(addr),
+                CompletionRequest::prompt("system", "prompt"),
+                &RunConfig {
+                    max_duration_ms: Some(cap.as_millis() as u64),
+                    max_retries: 0,
+                    ..RunConfig::default()
+                },
+                tools,
+                |_| {},
+            ),
+        )
+        .await
+        .expect("run timed out")
+        .unwrap()
+        .text
+    }
+
+    #[tokio::test]
+    async fn waiting_for_an_approval_does_not_use_up_the_run_cap() {
+        let (addr, _receiver) = serve_replies(vec![tool_call_reply(1), done_reply()]);
+        let cap = Duration::from_millis(500);
+        assert_eq!(run_capped(addr, cap, answered_after(cap * 2)).await, "done");
+    }
+
+    #[tokio::test]
+    async fn a_child_run_waiting_for_an_approval_does_not_use_up_its_parent_cap() {
+        let (parent, _parent_requests) = serve_replies(vec![tool_call_reply(1), done_reply()]);
+        let (child, _child_requests) = serve_replies(vec![tool_call_reply(2), done_reply()]);
+        let cap = Duration::from_millis(500);
+        let delegate: ToolRunner = Arc::new(move |_| {
+            Box::pin(async move {
+                let pipeline = ToolPipeline {
+                    parent_clock: RunClock::current(),
+                    ..ToolPipeline::default()
+                };
+                let run = tokio::spawn(async move {
+                    run_agent_with_pipeline(
+                        &crate::build_client().unwrap(),
+                        &local_resolved(child),
+                        CompletionRequest::prompt("system", "child"),
+                        &RunConfig {
+                            max_retries: 0,
+                            ..RunConfig::default()
+                        },
+                        pipeline,
+                        None,
+                        answered_after(cap * 2),
+                        |_| {},
+                    )
+                    .await
+                });
+                ToolOutput::text(run.await.unwrap().unwrap().text)
+            })
+        });
+        assert_eq!(run_capped(parent, cap, delegate).await, "done");
     }
 
     #[tokio::test]

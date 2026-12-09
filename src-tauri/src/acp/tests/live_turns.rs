@@ -119,6 +119,10 @@ async fn a_skill_turn_may_read_the_attached_skill_folder_and_nothing_else() {
         .unwrap();
     assert_eq!(resolved.data["optionId"], "yes");
     assert_eq!(
+        resolved.data["automatic"], true,
+        "Oleafly answered the skill read itself"
+    );
+    assert_eq!(
         ask(
             &harness,
             Some(skill(&folder)),

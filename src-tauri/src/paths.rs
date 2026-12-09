@@ -271,7 +271,17 @@ pub fn collab_root() -> Result<PathBuf, String> {
     Ok(oleafly_root()?.join("collab"))
 }
 
+pub(crate) const TREE_PROJECT_SEPARATOR: char = '~';
+pub(crate) const TREE_ID_LENGTH: usize = 12;
+
 pub fn validate_project_id(project_id: &str) -> Result<(), String> {
+    if split_tree_project_id(project_id).is_some() {
+        return Ok(());
+    }
+    validate_plain_project_id(project_id)
+}
+
+pub(crate) fn validate_plain_project_id(project_id: &str) -> Result<(), String> {
     if project_id.is_empty() {
         return Err("empty project id".to_string());
     }
@@ -284,6 +294,58 @@ pub fn validate_project_id(project_id: &str) -> Result<(), String> {
     Ok(())
 }
 
+pub(crate) fn is_tree_id(value: &str) -> bool {
+    value.len() == TREE_ID_LENGTH
+        && value
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+pub(crate) fn split_tree_project_id(project_id: &str) -> Option<(&str, &str)> {
+    let (base, tree) = project_id.split_once(TREE_PROJECT_SEPARATOR)?;
+    (validate_plain_project_id(base).is_ok() && is_tree_id(tree)).then_some((base, tree))
+}
+
+pub(crate) fn base_project_id(project_id: &str) -> &str {
+    split_tree_project_id(project_id).map_or(project_id, |(base, _)| base)
+}
+
+pub(crate) fn tree_project_id(base: &str, tree: &str) -> String {
+    format!("{base}{TREE_PROJECT_SEPARATOR}{tree}")
+}
+
+pub(crate) fn chat_trees_root() -> Result<PathBuf, String> {
+    let data = oleafly_root()?;
+    ensure_data_directory(&data)?;
+    let data = data
+        .canonicalize()
+        .map_err(|e| format!("failed to resolve Oleafly data directory: {e}"))?;
+    let trees = data.join("chat-trees");
+    ensure_real_directory(&trees, "chat workspaces")?;
+    let trees = trees
+        .canonicalize()
+        .map_err(|e| format!("failed to resolve chat workspaces directory: {e}"))?;
+    if trees.parent() != Some(data.as_path()) {
+        return Err("chat workspaces directory escapes the Oleafly data root".into());
+    }
+    Ok(trees)
+}
+
+pub(crate) fn existing_chat_trees_root() -> Result<Option<PathBuf>, String> {
+    let data = match oleafly_root()?.canonicalize() {
+        Ok(data) => data,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("failed to resolve Oleafly data directory: {error}")),
+    };
+    let Some(trees) = existing_real_directory(&data.join("chat-trees"), "chat workspaces")? else {
+        return Ok(None);
+    };
+    if trees.parent() != Some(data.as_path()) {
+        return Err("chat workspaces directory escapes the Oleafly data root".into());
+    }
+    Ok(Some(trees))
+}
+
 pub fn project_dir(project_id: &str) -> Result<PathBuf, String> {
     crate::project_location::locate(project_id)
         .map(|location| location.root)
@@ -291,7 +353,7 @@ pub fn project_dir(project_id: &str) -> Result<PathBuf, String> {
 }
 
 pub(crate) fn library_project_root(project_id: &str) -> Result<Option<PathBuf>, String> {
-    validate_project_id(project_id)?;
+    validate_plain_project_id(project_id)?;
     let root = projects_root()?
         .canonicalize()
         .map_err(|e| format!("failed to resolve projects root: {e}"))?;
@@ -413,7 +475,7 @@ pub(crate) fn linked_state_directory(
 }
 
 pub(crate) fn create_project_dir(project_id: &str) -> Result<PathBuf, String> {
-    validate_project_id(project_id)?;
+    validate_plain_project_id(project_id)?;
     let root = projects_root()?
         .canonicalize()
         .map_err(|e| format!("failed to resolve projects root: {e}"))?;
@@ -479,7 +541,7 @@ fn existing_build_subdirectory_in(project: &Path, name: &str) -> Result<Option<P
     Ok(Some(output))
 }
 
-fn existing_real_directory(path: &Path, label: &str) -> Result<Option<PathBuf>, String> {
+pub(crate) fn existing_real_directory(path: &Path, label: &str) -> Result<Option<PathBuf>, String> {
     match std::fs::symlink_metadata(path) {
         Ok(metadata) => validate_real_directory_metadata(path, label, &metadata)?,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -570,7 +632,7 @@ fn secure_build_subdirectory_in(project: &std::path::Path, name: &str) -> Result
     Ok(output)
 }
 
-fn ensure_real_directory(path: &std::path::Path, label: &str) -> Result<(), String> {
+pub(crate) fn ensure_real_directory(path: &std::path::Path, label: &str) -> Result<(), String> {
     match std::fs::symlink_metadata(path) {
         Ok(metadata) => validate_real_directory_metadata(path, label, &metadata)?,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {

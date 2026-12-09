@@ -11,8 +11,10 @@ const MAX_CHANGES: usize = 10_000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReviewDecision {
-    Keep,
-    Undo,
+    #[serde(alias = "keep")]
+    Accept,
+    #[serde(alias = "undo")]
+    Revert,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

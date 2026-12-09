@@ -1,9 +1,9 @@
 use oleafly_core::changes::{diff, Budget};
 
-pub(super) const MAX_COUNTED_BYTES: u64 = 2 * 1024 * 1024;
+pub(crate) const MAX_COUNTED_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_DIFF_WORK: u64 = 2_000_000;
 
-pub(super) fn line_counts(before: &[u8], after: &[u8]) -> Option<(u32, u32)> {
+pub(crate) fn line_counts(before: &[u8], after: &[u8]) -> Option<(u32, u32)> {
     let before = std::str::from_utf8(before).ok()?;
     let after = std::str::from_utf8(after).ok()?;
     if before.contains('\0') || after.contains('\0') {

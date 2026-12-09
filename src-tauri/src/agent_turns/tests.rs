@@ -369,6 +369,47 @@ async fn files_saved_in_oleafly_during_the_turn_are_kept_out_of_undo_all() {
 }
 
 #[test]
+fn a_file_reads_as_accepted_once_every_change_in_it_is() {
+    let project = Project::new("turns-accepted");
+    let before = "alpha beta\n\ngamma delta\n";
+    let after = "alpha BETA\n\ngamma DELTA\n";
+    project.write("chapter.tex", before);
+    let snapshot = project.begin();
+    project.write("chapter.tex", after);
+    let changes = project.finish(&snapshot);
+    let index = file(&changes, "chapter.tex").index;
+    let units: Vec<String> = changes::split("chapter.tex", before, after)
+        .units
+        .into_iter()
+        .map(|unit| unit.id)
+        .collect();
+    assert_eq!(units.len(), 2);
+    let every: BTreeSet<String> = units.iter().cloned().collect();
+    let one: BTreeSet<String> = units.iter().take(1).cloned().collect();
+
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &one),
+        BTreeSet::new()
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &every),
+        BTreeSet::from([index])
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &every),
+        BTreeSet::from([index])
+    );
+    assert_eq!(
+        accepted_files(&project.id, &snapshot, &one),
+        BTreeSet::new()
+    );
+    assert_eq!(
+        accepted_files(&project.id, "missing", &every),
+        BTreeSet::new()
+    );
+}
+
+#[test]
 fn saves_outside_a_turn_are_not_remembered() {
     let project = Project::new("turns-no-open-turn");
     project.write("main.tex", "one");

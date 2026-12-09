@@ -14,12 +14,17 @@ use oleafly_doctools::synctex::{forward_hit_exact, parse, Doc, SynctexForwardHit
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Response;
 
-pub use decisions::{DecisionChange, ReviewDecisions};
+pub use decisions::{DecisionChange, ReviewDecision, ReviewDecisions};
 pub(crate) use stored::Override;
 
 const STORED_PDF: &str = "review.pdf";
 const STORED_SYNCTEX: &str = "review.synctex.gz";
 const STORED_STATE: &str = "review.json";
+const KEPT_BEFORE: &str = "before.pdf";
+const PROJECT_HEADER: &str = "x-oleafly-project";
+const REVIEW_HEADER: &str = "x-oleafly-review";
+const MAX_KEPT_PDF_BYTES: usize = 512 * 1024 * 1024;
+const MAX_JSON_KEPT_PDF_BYTES: usize = 16 * 1024 * 1024;
 pub(crate) const MAX_FORWARD_LINES: usize = 4_000;
 const MAX_PINNED_PDF_BYTES: u64 = 512 * 1024 * 1024;
 
@@ -385,6 +390,53 @@ pub async fn pdf_review_read_stored(
     review: ReviewRef,
 ) -> Result<Response, String> {
     let bytes = blocking(move || read_stored(&project_id, &review)).await??;
+    Ok(Response::new(bytes))
+}
+
+pub(crate) fn keep_before(review: &Path, bytes: &[u8]) -> Result<(), String> {
+    if !bytes.starts_with(b"%PDF-") {
+        return Err("the earlier version isn't a PDF".into());
+    }
+    std::fs::create_dir_all(review).map_err(|error| error.to_string())?;
+    crate::sandbox::atomic_write(&review.join(KEPT_BEFORE), bytes)
+}
+
+fn read_before(review: &Path) -> Result<Vec<u8>, String> {
+    std::fs::read(review.join(KEPT_BEFORE)).map_err(|error| error.to_string())
+}
+
+fn header<'a>(headers: &'a tauri::http::HeaderMap, name: &str) -> Result<&'a str, String> {
+    headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("the {name} header is missing"))
+}
+
+fn kept_request(
+    headers: &tauri::http::HeaderMap,
+    body: &tauri::ipc::InvokeBody,
+) -> Result<(String, ReviewRef, Vec<u8>), String> {
+    let project_id = header(headers, PROJECT_HEADER)?.to_owned();
+    let review = serde_json::from_str(header(headers, REVIEW_HEADER)?)
+        .map_err(|error| format!("the review header is invalid: {error}"))?;
+    let bytes = crate::ipc_body::body_bytes(body, MAX_KEPT_PDF_BYTES, MAX_JSON_KEPT_PDF_BYTES)
+        .map_err(|error| format!("the earlier PDF can't be kept: {error:?}"))?;
+    Ok((project_id, review, bytes.into_owned()))
+}
+
+#[tauri::command]
+pub async fn pdf_review_keep_before(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let (project_id, review, bytes) = kept_request(request.headers(), request.body())?;
+    blocking(move || keep_before(&review_dir(&project_id, &review)?, &bytes)).await?
+}
+
+#[tauri::command]
+pub async fn pdf_review_read_before(
+    project_id: String,
+    review: ReviewRef,
+) -> Result<Response, String> {
+    let bytes = blocking(move || read_before(&review_dir(&project_id, &review)?)).await??;
     Ok(Response::new(bytes))
 }
 

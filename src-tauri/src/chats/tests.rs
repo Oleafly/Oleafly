@@ -310,6 +310,8 @@ fn returns_chats_past_the_load_budget_as_stubs() {
     write_chat(root.path(), "p1", "new", &newest, false).unwrap();
     let mut old: serde_json::Value = serde_json::from_str(&chat("old", 1.0, 2)).unwrap();
     old["scope"] = "p1#note".into();
+    old["model"] =
+        serde_json::json!({ "providerId": "zai", "modelId": "glm-5.3", "name": "GLM-5.3" });
     write_chat(root.path(), "p1", "old", &old.to_string(), false).unwrap();
     let load = read_project_chats(root.path(), "p1", newest.len()).unwrap();
     let chats = parsed(&load);
@@ -320,6 +322,7 @@ fn returns_chats_past_the_load_budget_as_stubs() {
     assert_eq!(chats[1]["messages"], serde_json::json!([]));
     assert_eq!(chats[1]["title"], "Chat old");
     assert_eq!(chats[1]["scope"], "p1#note");
+    assert_eq!(chats[1]["model"]["name"], "GLM-5.3");
 }
 
 fn chat_file(root: &Path, id: &str) -> PathBuf {

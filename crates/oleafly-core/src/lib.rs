@@ -88,6 +88,7 @@ pub use manifest::{
     is_oleafly_manifest, sniff_oleafly_manifest, CheckpointCaptureMode, CheckpointPolicy, Engine,
     ExportRecord, ProjectManifest, TexSpec, TypstSpec, TypstVariant, MAX_MANIFEST_BYTES,
 };
+pub use pandoc_log::pandoc_log_transcript;
 pub use tex_flavor::{detect_tex_flavor, source_tex_flavor, tex_program_flavor, TexFlavor};
 pub use tree::{
     is_cloud_placeholder, is_dataless_flags, is_generated_directory, is_placeholder_attributes,

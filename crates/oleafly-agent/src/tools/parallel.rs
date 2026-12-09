@@ -9,6 +9,7 @@ use crate::event::AgentEvent;
 use crate::run::{tool_output_payload_bytes, ToolOutput, ToolRunner};
 use crate::stream::ToolCall;
 use crate::tasks::CancellationToken;
+use crate::tools::deadline::{ToolDeadline, TOOL_TIMED_OUT};
 use crate::tools::registry::{ParallelPolicy, ToolRegistry};
 
 use super::registry::{add_tool_batch_bytes, MAX_TOOL_RESULT_BATCH_BYTES};
@@ -112,11 +113,14 @@ async fn execute_one(
 }
 
 async fn run_with_deadline(call: ToolCall, runner: &ToolRunner, timeout: Duration) -> ToolOutput {
-    match tokio::time::timeout(timeout, runner(call)).await {
-        Ok(output) => output,
-        Err(_) => ToolOutput::text(
-            serde_json::json!({ "error": "the tool execution timed out" }).to_string(),
-        ),
+    let deadline = ToolDeadline::new(timeout);
+    let execution = deadline.clone().run(|| runner(call));
+    tokio::select! {
+        biased;
+        output = execution => output,
+        () = deadline.expired() => {
+            ToolOutput::text(serde_json::json!({ "error": TOOL_TIMED_OUT }).to_string())
+        }
     }
 }
 
@@ -338,6 +342,64 @@ mod tests {
         .await
         .unwrap();
         let value: serde_json::Value = serde_json::from_str(&results[0].1.output).unwrap();
+        assert_eq!(value["error"], "the tool execution timed out");
+    }
+
+    async fn run_one(runner: ToolRunner, timeout: Duration) -> String {
+        run_tool_calls(
+            vec![call("write_x", "1")],
+            &registry_with(&[]),
+            &ToolGate::new(),
+            &runner,
+            timeout,
+            CancellationToken::new(),
+            |_| {},
+        )
+        .await
+        .unwrap()
+        .remove(0)
+        .1
+        .output
+    }
+
+    #[tokio::test]
+    async fn a_tool_waiting_for_approval_outlives_the_deadline() {
+        let timeout = Duration::from_millis(150);
+        let runner: ToolRunner = Arc::new(move |_| {
+            Box::pin(async move {
+                let deadline = ToolDeadline::current().expect("tools run under a deadline");
+                deadline.pause();
+                tokio::time::sleep(timeout * 3).await;
+                deadline.start();
+                ToolOutput::text("approved and ran")
+            })
+        });
+        assert_eq!(run_one(runner, timeout).await, "approved and ran");
+    }
+
+    #[tokio::test]
+    async fn an_approved_tool_gets_the_whole_deadline_from_its_start() {
+        let timeout = Duration::from_millis(150);
+        let started_at = Arc::new(std::sync::Mutex::new(None));
+        let mark = Arc::clone(&started_at);
+        let runner: ToolRunner = Arc::new(move |_| {
+            let mark = Arc::clone(&mark);
+            Box::pin(async move {
+                let deadline = ToolDeadline::current().expect("tools run under a deadline");
+                deadline.pause();
+                tokio::time::sleep(timeout * 2).await;
+                *mark.lock().unwrap() = Some(Instant::now());
+                deadline.start();
+                std::future::pending().await
+            })
+        });
+        let output = run_one(runner, timeout).await;
+        let started = started_at
+            .lock()
+            .unwrap()
+            .expect("the approved tool started");
+        assert!(started.elapsed() >= timeout);
+        let value: serde_json::Value = serde_json::from_str(&output).unwrap();
         assert_eq!(value["error"], "the tool execution timed out");
     }
 
