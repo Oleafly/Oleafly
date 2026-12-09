@@ -332,8 +332,11 @@ is an `OutlineRail` from `ui/outline-rail.tsx`. The code editor and Notes both
 use it. The host passes the headings with their `level`, a `row` function that
 gives each one its label and what a click does, and the index of the heading
 being read. That heading's mark turns the primary colour. Hovering the marks
-opens the list beside them. The rail hides itself with fewer than two marks,
-and the host sets `hidden` when the text leaves no room for it.
+opens the list beside them. The marks sit on a small frosted pill that
+floats over the text, so the editor keeps its full width and only the few
+lines beside the pill run under it. The rail hides itself with fewer than two
+marks, and the host sets `hidden` when the pane is too narrow (code editor) or
+the margin is too small for the pill (Notes).
 
 `RadioGroupCard` in `ui/radio-group.tsx` is a radio option shown as a picture
 with a label under it. Use it inside `RadioGroup` when people choose by

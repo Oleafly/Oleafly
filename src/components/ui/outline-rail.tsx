@@ -3,7 +3,7 @@ import { Popover, PopoverItem } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 const OUTLINE_RAIL_MAX_MARKS = 32;
-export const OUTLINE_RAIL_ROOM_PX = 40;
+export const OUTLINE_RAIL_ROOM_PX = 32;
 
 const MARK_WIDTH = ["w-3.5", "w-2.5", "w-1.5"] as const;
 const CURRENT_ROW = '[data-outline-rail-list] [aria-current="location"]';
@@ -136,7 +136,7 @@ export function OutlineRail<Item extends Leveled>({
   return (
     <div
       data-testid="outline-rail"
-      className="pointer-events-none absolute right-3 bottom-0 z-10 flex items-center"
+      className="pointer-events-none absolute right-2.5 bottom-0 z-10 flex items-center"
       style={{ top }}
     >
       <Popover
@@ -149,7 +149,7 @@ export function OutlineRail<Item extends Leveled>({
         contentAriaLabel={title}
         glass
         className="w-80 p-1"
-        triggerClassName="pointer-events-auto h-auto flex-col items-end gap-1.5 px-1.5 py-2"
+        triggerClassName="pointer-events-auto h-auto flex-col items-end gap-1.5 rounded-md bg-background/85 px-1 py-2 backdrop-blur-sm"
         onOpenAutoFocus={(event) => {
           const current = document.querySelector<HTMLElement>(CURRENT_ROW);
           if (!current) return;
