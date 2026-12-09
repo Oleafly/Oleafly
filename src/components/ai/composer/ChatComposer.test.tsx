@@ -530,6 +530,11 @@ describe("ChatComposer", () => {
     expect(prompt).toBe(screen.getByRole("combobox", { name: "Message Claude" }));
   });
 
+  it("keeps quotes and dashes as typed, so commands and LaTeX reach the agent unchanged", () => {
+    render(<Harness />);
+    expect(screen.getByTestId("ai-composer-input")).toHaveAttribute("spellcheck", "false");
+  });
+
   it("frosts the card, and paints it solid on Linux", () => {
     const view = render(<Harness />);
     expect(card()).toHaveClass("rounded-composer", "bg-surface-raised/80", "backdrop-blur-lg", "relative");

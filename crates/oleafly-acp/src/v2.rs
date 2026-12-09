@@ -3,6 +3,7 @@
 //! shapes the rest of Oleafly understands.
 use std::collections::{HashMap, VecDeque};
 
+use base64::Engine as _;
 use serde_json::{json, Value};
 
 use crate::capabilities::{auth_methods, text, AgentCapabilities, EnvShape};
@@ -85,6 +86,7 @@ pub struct V2Translator {
     messages: HashMap<(String, String, String), MessageText>,
     order: VecDeque<(String, String, String)>,
     tools: HashMap<(String, String), u64>,
+    terminals: HashMap<(String, String), String>,
     tick: u64,
 }
 
@@ -98,6 +100,147 @@ fn joined_text(content: &Value) -> String {
         Value::Object(_) => content["text"].as_str().unwrap_or("").to_owned(),
         _ => String::new(),
     }
+}
+
+fn patch_sections(patch: &str) -> Vec<&str> {
+    let mut starts: Vec<usize> = patch
+        .match_indices("diff --git ")
+        .filter(|(at, _)| *at == 0 || patch.as_bytes()[at - 1] == b'\n')
+        .map(|(at, _)| at)
+        .collect();
+    if starts.first() != Some(&0) {
+        starts.insert(0, 0);
+    }
+    starts
+        .iter()
+        .enumerate()
+        .map(|(index, start)| &patch[*start..starts.get(index + 1).copied().unwrap_or(patch.len())])
+        .filter(|section| !section.trim().is_empty())
+        .collect()
+}
+
+fn hunk_texts(section: &str) -> (String, String) {
+    let mut old = String::new();
+    let mut new = String::new();
+    let mut inside = false;
+    for line in section.lines() {
+        if line.starts_with("@@") {
+            inside = true;
+        } else if !inside {
+        } else if let Some(rest) = line.strip_prefix('+') {
+            new.push_str(rest);
+            new.push('\n');
+        } else if let Some(rest) = line.strip_prefix('-') {
+            old.push_str(rest);
+            old.push('\n');
+        } else if let Some(rest) = line.strip_prefix(' ') {
+            old.push_str(rest);
+            old.push('\n');
+            new.push_str(rest);
+            new.push('\n');
+        }
+    }
+    (old, new)
+}
+
+fn section_for<'a>(
+    sections: &[&'a str],
+    changes: usize,
+    index: usize,
+    path: &str,
+) -> Option<&'a str> {
+    let named = sections.iter().find(|section| {
+        section.lines().any(|line| {
+            line.strip_prefix("+++ b/")
+                .or_else(|| line.strip_prefix("--- a/"))
+                .is_some_and(|name| path.ends_with(name.trim()))
+        })
+    });
+    named
+        .copied()
+        .or_else(|| (sections.len() == changes).then(|| sections[index]))
+        .or_else(|| (changes == 1 && sections.len() == 1).then(|| sections[0]))
+}
+
+fn v1_diffs(item: &Value) -> Vec<Value> {
+    let changes = item["changes"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let patch = item["patch"]["text"].as_str().unwrap_or("");
+    let sections = patch_sections(patch);
+    changes
+        .iter()
+        .enumerate()
+        .filter_map(|(index, change)| {
+            let path = change["path"].as_str()?;
+            let Some(section) = section_for(&sections, changes.len(), index, path) else {
+                return Some(json!({"type": "diff", "path": path, "truncated": true}));
+            };
+            let (old, new) = hunk_texts(section);
+            let old = if change["operation"] == "add" {
+                Value::Null
+            } else {
+                json!(old)
+            };
+            Some(json!({"type": "diff", "path": path, "oldText": old, "newText": new}))
+        })
+        .collect()
+}
+
+fn v1_items(item: &Value) -> Vec<Value> {
+    if item["type"] == "diff" && item["changes"].is_array() {
+        v1_diffs(item)
+    } else {
+        vec![item.clone()]
+    }
+}
+
+fn v1_content(content: &Value) -> Value {
+    match content.as_array() {
+        Some(items) => Value::Array(items.iter().flat_map(v1_items).collect()),
+        None => content.clone(),
+    }
+}
+
+fn terminal_text(data: &Value) -> Option<String> {
+    let data = data.as_str()?;
+    Some(
+        match base64::engine::general_purpose::STANDARD.decode(data) {
+            Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+            Err(_) => data.to_owned(),
+        },
+    )
+}
+
+fn terminal_card(kind: &str, update: &Value, owned: bool) -> Value {
+    let mut card = if owned {
+        json!({})
+    } else {
+        json!({"title": "Terminal", "kind": "execute"})
+    };
+    let output = if kind == "terminal_output_chunk" {
+        terminal_text(&update["data"]).map(|text| (text, true))
+    } else {
+        terminal_text(&update["output"]["data"]).map(|text| (text, false))
+    };
+    if let Some((text, append)) = output {
+        card["content"] = json!([{"type": "content", "content": {"type": "text", "text": text}}]);
+        card["append"] = json!(append);
+    }
+    if let Some(command) = update["command"].as_str().filter(|_| !owned) {
+        card["rawInput"] = json!({"command": command});
+    }
+    let exit = &update["exitStatus"];
+    if exit.is_object() {
+        let code = exit["exitCode"].as_u64();
+        let failed = code.is_some_and(|code| code != 0) || exit["signal"].is_string();
+        card["status"] = json!(if failed { "failed" } else { "completed" });
+        if let Some(code) = code {
+            card["rawOutput"] = json!({"exitCode": code});
+        }
+    }
+    card
 }
 
 fn prefix_of(text: &str) -> String {
@@ -186,6 +329,22 @@ impl V2Translator {
         translated
     }
 
+    fn own_terminals(&mut self, session: &str, id: &str, content: &Value) {
+        for item in content.as_array().into_iter().flatten() {
+            let Some(terminal) = item["terminalId"]
+                .as_str()
+                .filter(|_| item["type"] == "terminal")
+            else {
+                continue;
+            };
+            if self.terminals.len() >= MAX_TOOL_IDS {
+                self.terminals.clear();
+            }
+            self.terminals
+                .insert((session.to_owned(), terminal.to_owned()), id.to_owned());
+        }
+    }
+
     fn tool_update(&mut self, session: &str, id: &str, mut update: Value) -> Translated {
         let kind = if self.first_sight(session, id) {
             "tool_call"
@@ -232,6 +391,10 @@ impl V2Translator {
                     if update["title"].is_null() && update["name"].is_string() {
                         update["title"] = update["name"].clone();
                     }
+                    if update["content"].is_array() {
+                        update["content"] = v1_content(&update["content"]);
+                        self.own_terminals(session, &id, &update["content"]);
+                    }
                     vec![self.tool_update(session, &id, update)]
                 }
                 None => Vec::new(),
@@ -242,7 +405,7 @@ impl V2Translator {
                     vec![self.tool_update(
                         session,
                         &id,
-                        json!({"content": [update["content"]], "append": true}),
+                        json!({"content": v1_items(&update["content"]), "append": true}),
                     )]
                 }
                 None => Vec::new(),
@@ -251,23 +414,13 @@ impl V2Translator {
                 let Some(terminal) = update["terminalId"].as_str() else {
                     return Vec::new();
                 };
-                let text = if kind == "terminal_output_chunk" {
-                    update["data"].as_str().unwrap_or("").to_owned()
-                } else {
-                    update["output"]["data"]
-                        .as_str()
-                        .or(update["command"].as_str())
-                        .unwrap_or("")
-                        .to_owned()
-                };
-                let id = format!("terminal:{terminal}");
-                vec![self.tool_update(
-                    session,
-                    &id,
-                    json!({"title": "Terminal", "kind": "execute",
-                        "content": [{"type": "content", "content": {"type": "text", "text": text}}],
-                        "append": true}),
-                )]
+                let owner = self
+                    .terminals
+                    .get(&(session.to_owned(), terminal.to_owned()))
+                    .cloned();
+                let card = terminal_card(kind, update, owner.is_some());
+                let id = owner.unwrap_or_else(|| format!("terminal:{terminal}"));
+                vec![self.tool_update(session, &id, card)]
             }
             "plan_update" => vec![Self::wrap(session, Self::plan(update))],
             "plan_removed" => vec![Self::wrap(
@@ -317,6 +470,9 @@ pub fn permission_params_to_v1(params: &Value) -> Option<Value> {
             }
             if call["title"].is_null() {
                 call["title"] = params["title"].clone();
+            }
+            if call["content"].is_array() {
+                call["content"] = v1_content(&call["content"]);
             }
             call
         }
@@ -493,6 +649,117 @@ mod tests {
         assert_eq!(params["sessionId"], "s");
         assert_eq!(params["update"]["sessionUpdate"], "plan");
         assert_eq!(params["update"]["entries"], json!([]));
+    }
+
+    #[test]
+    fn a_terminal_shows_its_command_apart_from_its_decoded_output_and_settles_on_exit() {
+        let mut translator = V2Translator::default();
+        let mut card = |update: Value| {
+            let translated = translator.translate(&json!({"sessionId": "s", "update": update}));
+            let [Translated::Update(params)] = translated.as_slice() else {
+                panic!("one update");
+            };
+            params["update"].clone()
+        };
+        let started =
+            card(json!({"sessionUpdate": "terminal_update", "terminalId": "t1", "command": "ls"}));
+        assert_eq!(started["sessionUpdate"], "tool_call");
+        assert_eq!(started["rawInput"]["command"], "ls");
+        assert!(started.get("content").is_none());
+        assert!(started.get("status").is_none());
+
+        let snapshot = card(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "t1",
+            "output": {"data": "bWFpbi50ZXgK"}}),
+        );
+        assert_eq!(snapshot["content"][0]["content"]["text"], "main.tex\n");
+        assert_eq!(snapshot["append"], false);
+
+        let chunk = card(
+            json!({"sessionUpdate": "terminal_output_chunk", "terminalId": "t1", "data": "ZG9uZQ=="}),
+        );
+        assert_eq!(chunk["content"][0]["content"]["text"], "done");
+        assert_eq!(chunk["append"], true);
+
+        let exited = card(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "t1", "exitStatus": {"exitCode": 0}}),
+        );
+        assert_eq!(exited["status"], "completed");
+        assert_eq!(exited["rawOutput"]["exitCode"], 0);
+        let failed = card(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "t2", "exitStatus": {"exitCode": 2}}),
+        );
+        assert_eq!(failed["status"], "failed");
+        let killed = card(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "t3", "exitStatus": {"signal": "SIGTERM"}}),
+        );
+        assert_eq!(killed["status"], "failed");
+    }
+
+    #[test]
+    fn a_terminal_named_by_a_tool_call_reports_on_that_tool_call() {
+        let mut translator = V2Translator::default();
+        let mut card = |update: Value| {
+            let translated = translator.translate(&json!({"sessionId": "s", "update": update}));
+            let [Translated::Update(params)] = translated.as_slice() else {
+                panic!("one update");
+            };
+            params["update"].clone()
+        };
+        card(
+            json!({"sessionUpdate": "tool_call_update", "toolCallId": "bash-1", "kind": "execute",
+            "title": "ls -1", "content": [{"type": "terminal", "terminalId": "t1"}]}),
+        );
+        let output = card(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "t1", "command": "ls -1",
+            "output": {"data": "bWFpbi50ZXgK"}, "exitStatus": {"exitCode": 0}}),
+        );
+        assert_eq!(output["toolCallId"], "bash-1");
+        assert_eq!(output["sessionUpdate"], "tool_call_update");
+        assert!(output.get("title").is_none());
+        assert!(output.get("rawInput").is_none());
+        assert_eq!(output["content"][0]["content"]["text"], "main.tex\n");
+        assert_eq!(output["status"], "completed");
+        let other = card(
+            json!({"sessionUpdate": "terminal_output_chunk", "terminalId": "t9", "data": "eA=="}),
+        );
+        assert_eq!(other["toolCallId"], "terminal:t9");
+        assert_eq!(other["title"], "Terminal");
+    }
+
+    #[test]
+    fn a_v2_diff_becomes_v1_diffs_with_the_patch_texts() {
+        let patch = "diff --git a/main.tex b/main.tex\n--- a/main.tex\n+++ b/main.tex\n@@ -4,3 +4,3 @@\n \n-\\title{Untitled}\n+\\title{Hands-on check}\n \\author{}\ndiff --git a/new.tex b/new.tex\n--- /dev/null\n+++ b/new.tex\n@@ -0,0 +1 @@\n+Hello\n";
+        let diff = json!({"type": "diff", "patch": {"format": "git_patch", "text": patch},
+            "changes": [{"operation": "modify", "path": "/p/main.tex"}, {"operation": "add", "path": "/p/new.tex"}]});
+        let request = permission_params_to_v1(&json!({"sessionId": "s", "title": "Edit main.tex",
+            "subject": {"type": "tool_call", "toolCall": {"toolCallId": "t", "kind": "edit",
+                "content": [diff, {"type": "content", "content": {"type": "text", "text": "note"}}]}},
+            "options": []}))
+        .unwrap();
+        let content = request["toolCall"]["content"].as_array().unwrap();
+        assert_eq!(content.len(), 3);
+        assert_eq!(
+            content[0],
+            json!({"type": "diff", "path": "/p/main.tex",
+            "oldText": "\n\\title{Untitled}\n\\author{}\n", "newText": "\n\\title{Hands-on check}\n\\author{}\n"})
+        );
+        assert_eq!(
+            content[1],
+            json!({"type": "diff", "path": "/p/new.tex", "oldText": null, "newText": "Hello\n"})
+        );
+        assert_eq!(content[2]["type"], "content");
+
+        let mut translator = V2Translator::default();
+        let translated = translator.translate(&json!({"sessionId": "s", "update": {"sessionUpdate": "tool_call_content_chunk",
+            "toolCallId": "t", "content": {"type": "diff", "changes": [{"operation": "modify", "path": "/p/x.tex"}]}}}));
+        let [Translated::Update(params)] = translated.as_slice() else {
+            panic!("one update");
+        };
+        assert_eq!(
+            params["update"]["content"],
+            json!([{"type": "diff", "path": "/p/x.tex", "truncated": true}])
+        );
     }
 
     #[test]

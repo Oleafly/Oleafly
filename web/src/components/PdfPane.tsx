@@ -171,6 +171,7 @@ export function PdfPane({ api, projectId }: Readonly<{ api: WebApi; projectId: s
             data={data}
             documentIdentity={identity}
             scale={scale}
+            sharedView
             t={previewMessage}
             onLoadStateChange={onLoad}
             onInverse={(page, x, y, word, context) => void actions.openFromPdf(page, x, y, word, context)}

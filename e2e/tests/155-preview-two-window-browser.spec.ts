@@ -386,6 +386,7 @@ for (const width of [900, 1400]) {
 }
 
 test("the detached window keeps itself above its project window by default and can stop", async ({ page }) => {
+  test.skip(process.platform !== "darwin", "Only macOS lets the PDF window keep itself above its project window");
   const windows = await openHarness(page);
   await windows.preview.getByRole("button", { name: "More" }).first().click();
   const item = windows.preview.getByRole("menuitemcheckbox", { name: /Keep above the main window/ });

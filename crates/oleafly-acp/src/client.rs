@@ -915,7 +915,7 @@ impl AcpClient {
     ) -> Result<Value, RpcError> {
         self.request(
             "session/set_config_option",
-            set_config_option_params(session, config_id, value),
+            set_config_option_params(session, config_id, value, self.protocol()),
             REQUEST_TIMEOUT,
         )
         .await

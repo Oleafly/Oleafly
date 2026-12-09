@@ -699,6 +699,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
               syncCaret(event.currentTarget);
             }}
             placeholder={placeholder}
+            spellCheck={false}
             rows={1}
             style={{ minHeight: resting, maxHeight: growMax }}
             className={cn(
