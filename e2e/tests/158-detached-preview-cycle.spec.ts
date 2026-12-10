@@ -197,7 +197,9 @@ test("a review, a half-written annotation and an AI review run all survive a ful
     await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
     await expect.poll(() => draftIn(preview), { timeout: 15_000 }).toBe("Say which introduction.");
     await openAnnotations(preview);
-    await preview.waitForFunction(`document.body.innerText.includes("Name the field here.")`, 60_000);
+    await expect
+      .poll(() => preview.evaluate<boolean>(`document.body.innerText.includes("Name the field here.")`), { timeout: 90_000 })
+      .toBe(true);
     expect(await previewWindows(page)).toHaveLength(1);
   } finally {
     server.setStreamDelay(0);

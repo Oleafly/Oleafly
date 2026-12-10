@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 import {
+  caretIn,
   openProject,
   openRailTab,
   PANEL_SIZE_SCRIPT,
@@ -502,6 +503,7 @@ test("editor tabs close from their x button", async ({ tauriPage }) => {
 test("code folding collapses and restores a region", async ({ tauriPage }) => {
   await openProject(tauriPage, "E2E Doc");
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
+  await caretIn(tauriPage, "\\begin{document}");
   await tauriPage.waitForFunction(
     `document.querySelector('.cm-foldGutter .cm-fold-marker[data-fold-state="open"]')`,
     10_000,

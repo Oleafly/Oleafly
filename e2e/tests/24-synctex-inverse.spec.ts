@@ -553,7 +553,7 @@ test("the source and a PDF in its own window stay linked both ways, with Cmd+Shi
       )
       .toBe("Introduction");
 
-    await caretIn(tauriPage, "Write your");
+    await caretIn(tauriPage, " your \\LaTeX");
     await pressGlobal(tauriPage, "j", { meta: true, shift: true });
     await expect
       .poll(() => preview.evaluate<boolean>(`!!document.querySelector('.ll-synctex-hl')`), {
