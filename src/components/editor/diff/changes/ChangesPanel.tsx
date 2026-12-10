@@ -18,6 +18,7 @@ import {
 import type { TurnChange } from "@/lib/agent-turns";
 import { useDiffStore } from "@/store/diff";
 import type { ChunkDirection } from "../chunk-navigation";
+import { DiffLoading } from "../DiffLoading";
 import { useSettingsStore } from "@/store/settings";
 import { ChangesToolbar } from "./ChangesToolbar";
 import {
@@ -31,7 +32,7 @@ import {
   sessionFor,
   useChangesSession,
 } from "./changes-session";
-import { type ConversationTurn, useConversationTurns } from "./conversation-turns";
+import { type ConversationTurn, useConversationTurns, useConversationTurnsLoading } from "./conversation-turns";
 import { FileSection, type SectionArrival, type SectionLook } from "./FileSection";
 import { FileTreeColumn } from "./FileTreeColumn";
 import { maximizeDiff, restoreDiff } from "./maximize";
@@ -361,6 +362,7 @@ function TurnChanges({
 export function ChangesPanel({ target, tabKey }: Readonly<{ target: ChangesTarget; tabKey: string }>) {
   const { t } = useTranslation(["annotations"]);
   const turns = useConversationTurns(target);
+  const loading = useConversationTurnsLoading(target);
   const selection = useChangesSession((state) => sessionFor(state, tabKey).selection);
   const request = useChangesSession((state) => sessionFor(state, tabKey).request);
   const [reveal, setReveal] = useState<PendingReveal | null>(null);
@@ -377,6 +379,7 @@ export function ChangesPanel({ target, tabKey }: Readonly<{ target: ChangesTarge
     session.settle(tabKey, request.id);
   }, [request, tabKey, turns]);
 
+  if (!turn && loading) return <DiffLoading />;
   if (!turn || !target.projectId) {
     return (
       <div className="flex h-full items-center justify-center p-5">

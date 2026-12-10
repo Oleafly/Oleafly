@@ -59,7 +59,7 @@ export function acpStatusShown(session: AcpSession | undefined, stuck: boolean):
   return !!session && (stuck || ENDED_STATUSES.has(session.status));
 }
 
-function canReconnect(session: AcpSession): boolean {
+export function canReconnect(session: AcpSession): boolean {
   if (isDelegatedSession(session)) return false;
   return !session.nativeSessionId || session.capabilities.resume || session.capabilities.loadSession;
 }

@@ -239,6 +239,25 @@
       "choice": "Työtila: {{name}}",
       "locked": "Keskustelu pysyy siinä työtilassa, jossa se alkoi.",
       "fromCurrentFiles": "Alkaa nykyisistä tiedostoista, vahvistamattomat muutokset mukaan lukien."
+    },
+    "dictation": {
+      "dictate": "Sanele",
+      "bar": "Sanelu",
+      "insert": "Lisää teksti",
+      "starting": "Odotetaan mikrofonia…",
+      "transcribing": "Litteroidaan…",
+      "transcribingPart": "Litteroidaan osaa {{chunk}}/{{chunks}}…",
+      "deniedMac": "Mikrofonin käyttöoikeus on pois päältä. Ota se käyttöön kohdassa Järjestelmäasetukset > Yksityisyys ja suojaus > Mikrofoni ja yritä sitten uudelleen.",
+      "deniedWindows": "Mikrofonin käyttöoikeus on pois päältä. Ota se käyttöön kohdassa Asetukset > Tietosuoja ja suojaus > Mikrofoni ja yritä sitten uudelleen.",
+      "deniedLinux": "Mikrofonin käyttöoikeus on pois päältä. Salli se järjestelmän ääni- tai yksityisyysasetuksissa ja yritä sitten uudelleen.",
+      "openPrivacy": "Avaa yksityisyysasetukset",
+      "noMicrophone": "Mikrofonia ei löytynyt.",
+      "modelMissing": "Sanelumallia ei ole ladattu.",
+      "download": "Lataa malli ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Ladataan mallia ({{progress}})",
+      "downloadFailed": "Lataus epäonnistui: {{message}}",
+      "failed": "Sanelu epäonnistui: {{message}}"
     }
   },
   "commands": {
@@ -462,6 +481,7 @@
     "tikzTab": "TikZ",
     "saving": "Tallennetaan",
     "saveToProject": "Tallenna projektiin",
+    "enlarge": "Suurenna",
     "copyCode": "Kopioi koodi",
     "saved": "Tallennettu kohteeseen {{path}}",
     "saveNeedsProject": "Avaa projekti, niin tämän kuvan voi tallentaa.",
@@ -634,8 +654,25 @@
       "commands": "Agentin komennot"
     },
     "controls": {
-      "blockedModeHint": "Oleafly pitää lupatarkistukset käytössä, joten tämä tila ei ole saatavilla.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly pitää lupatarkistukset käytössä, joten tilaa {{mode}} ei tarjota.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Päättely: {{level}}",
+      "afterTurn": "Tulee voimaan tämän vuoron jälkeen.",
+      "useModelDefault": "Käytä mallin oletusta",
+      "contextWindow": {
+        "heading": "Konteksti-ikkuna",
+        "ariaLabel": "Konteksti-ikkuna: {{value}}",
+        "standard": "200k tokenia",
+        "long": "1M tokenia",
+        "description": "1M tokenin ikkuna pitää suuremman osan pitkästä käsikirjoituksesta samassa keskustelussa. Se vaatii tilauksen tai avaimen, joka sallii pitkän kontekstin, ja kuluttaa käyttökiintiötäsi nopeammin."
+      },
+      "autoCompact": {
+        "heading": "Automaattinen tiivistys",
+        "ariaLabel": "Automaattinen tiivistys: {{value}}",
+        "automatic": "Automaattinen ({{agent}})",
+        "at": "{{tokens}} tokenin kohdalla",
+        "footer": "Tulee voimaan seuraavasta viestistäsi. Oleafly käynnistää agentin {{agent}} uudelleen ja jatkaa tätä keskustelua."
+      }
     },
     "usage": {
       "window": {
@@ -720,7 +757,10 @@
       "cancel": "Peruuta"
     },
     "picker": {
-      "afterStart": "Mallit tulevat näkyviin, kun {{agent}} on käynnissä."
+      "afterStart": "Mallit tulevat näkyviin, kun {{agent}} on käynnissä.",
+      "checking": "Etsitään malleja…",
+      "refreshFailed": "Malliluetteloa ei voitu päivittää.",
+      "lastUpdated": "Päivitetty viimeksi {{time}}."
     },
     "useBuiltIn": "Käytä Oleafly-agenttia"
   },
@@ -1108,7 +1148,7 @@
     },
     "view": {
       "label": "Näytä",
-      "chat": "Keskustelu",
+      "chat": "Agentti",
       "diff": "Vertailu"
     },
     "approvalNotice": "{{title}} odottaa hyväksyntääsi",

@@ -40,6 +40,7 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   notifyError: vi.fn(),
   reviewWithAi: vi.fn(),
+  edit: vi.fn(async (): Promise<string> => "inline"),
   reviewModelName: vi.fn(async (): Promise<string | null> => "GLM-5.3"),
   reviewFailure: vi.fn((_error: unknown) => "The model took too long."),
   pickSavePath: vi.fn(),
@@ -133,6 +134,12 @@ function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
   };
 }
 
+function added(item: PdfAnnotation) {
+  return { added: [item], items: [...usePdfAnnotationsStore.getState().items, item], revision: 1 };
+}
+
+const editing: AnnotationPort = { ...mainAnnotationPort, edit: mocks.edit as AnnotationPort["edit"] };
+
 let latest: ReturnType<typeof usePdfAnnotations> | null = null;
 
 function Harness({
@@ -218,30 +225,49 @@ beforeEach(() => {
   useFilesStore.setState({ projectId: "project", activePath: "notes.md", openFile: mocks.openFile });
   useCommentsRail.setState({ visible: true, canCompose: true, request: null });
   useSettingsStore.setState({ railTab: "files", showTree: false });
-  mocks.update.mockImplementation(async () => usePdfAnnotationsStore.getState().items);
+  mocks.update.mockImplementation(async () => ({ items: usePdfAnnotationsStore.getState().items, revision: 1 }));
+  mocks.remove.mockImplementation(async () => ({ items: [], revision: 1 }));
 });
 
 describe("usePdfAnnotations", () => {
-  it("saves a comment right away with the quote and its context, then finds the source", async () => {
+  it("saves a comment with the quote, its context and its source in one write", async () => {
     await mount();
     select();
-    mocks.add.mockResolvedValue(note({ source: null }));
+    mocks.add.mockResolvedValue(added(note()));
     await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    expect(await screen.findByText("p. 3 → main.tex:4")).toBeTruthy();
     await userEvent.type(screen.getByRole("textbox"), "Cite it");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
-    expect(mocks.add).toHaveBeenCalledWith("project", {
-      kind: "comment",
-      comment: "Cite it",
-      quote: { text: selection.text, before: selection.before, after: selection.after },
-      page: 3,
-      source: null,
-      boxes: selection.rects,
-      build: "build-1",
-      origin: "pdf",
-    });
-    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("project", [{ id: "n1", source }]));
+    expect(mocks.add).toHaveBeenCalledWith("project", [
+      {
+        kind: "comment",
+        comment: "Cite it",
+        quote: { text: selection.text, before: selection.before, after: selection.after },
+        page: 3,
+        source,
+        boxes: selection.rects,
+        build: "build-1",
+        origin: "pdf",
+      },
+    ]);
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.locateSource).toHaveBeenCalledTimes(1);
   });
 
+  it("saves a requested revision without any text, and says when the source isn't found", async () => {
+    mocks.locateSource.mockResolvedValue(null);
+    await mount();
+    select();
+    mocks.add.mockResolvedValue(added(note({ comment: "", intent: "shorten", source: null })));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    expect(await screen.findByText("p. 3, source not found")).toBeTruthy();
+    const save = screen.getByRole("button", { name: strings.composer.save });
+    expect(save).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.intent.shorten }));
+    expect(screen.getByRole("button", { name: strings.composer.intent.shorten })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(save);
+    expect(mocks.add).toHaveBeenCalledWith("project", [expect.objectContaining({ comment: "", intent: "shorten", source: null })]);
+  });
   it("saves a region with the text inside it and finds its source by that text when SyncTeX can't", async () => {
     await mount();
     mocks.pdfPageText.mockResolvedValue([
@@ -251,7 +277,7 @@ describe("usePdfAnnotations", () => {
     ]);
     mocks.locateSource.mockResolvedValue(null);
     mocks.sourceTexts.mockReturnValue({ "main.tex": "\\section*{Highlighted code}\ndef greet(name):\n" });
-    mocks.add.mockResolvedValue(note({ kind: "region", source: null }));
+    mocks.add.mockResolvedValue(added(note({ kind: "region" })));
     act(() =>
       latest?.viewerProps.onSelectRegion?.({
         page: 3,
@@ -260,25 +286,21 @@ describe("usePdfAnnotations", () => {
       }),
     );
     await userEvent.type(await screen.findByRole("textbox", {}, PLACING), "What is this?");
+    expect(within(screen.getByRole("dialog", { name: strings.composer.title })).queryByRole("radiogroup")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     await waitFor(() =>
-      expect(mocks.add).toHaveBeenCalledWith(
-        "project",
+      expect(mocks.add).toHaveBeenCalledWith("project", [
         expect.objectContaining({
           kind: "region",
           comment: "What is this?",
           quote: { text: "def greet(name):", before: "Highlighted code", after: "Next section" },
+          source: { path: "main.tex", startLine: 2, endLine: 2, excerpt: "def greet(name):" },
         }),
-      ),
-    );
-    await waitFor(() =>
-      expect(mocks.update).toHaveBeenCalledWith("project", [
-        { id: "n1", source: { path: "main.tex", startLine: 2, endLine: 2, excerpt: "def greet(name):" } },
       ]),
     );
+    expect(mocks.update).not.toHaveBeenCalled();
   });
-
-  it("draws a region or a passage on the page while its comment is written, until it is cancelled or saved", async () => {
+  it("draws a region or a passage on the page while its comment is written, until it is closed or saved", async () => {
     await mount();
     const drafts = () => latest?.viewerProps.marks?.filter((mark) => mark.id === DRAFT_MARK) ?? [];
     const rect = { page: 3, x: 75, y: 125, width: 200, height: 20 };
@@ -286,25 +308,173 @@ describe("usePdfAnnotations", () => {
     expect(drafts()).toEqual([{ id: DRAFT_MARK, label: "", rects: [rect], active: true, badge: false }]);
     act(() => latest?.toolbar?.toggleMarks());
     expect(drafts()).toHaveLength(1);
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.cancel }, PLACING));
-    expect(drafts()).toEqual([]);
+    await screen.findByRole("textbox", {}, PLACING);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(drafts()).toEqual([]));
+    expect(mocks.toastInfo).not.toHaveBeenCalled();
 
     select();
     expect(drafts()).toEqual([]);
     await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
     expect(drafts()).toEqual([expect.objectContaining({ rects: selection.rects, badge: false })]);
-    mocks.add.mockResolvedValue(note());
+    mocks.add.mockResolvedValue(added(note()));
     await userEvent.type(screen.getByRole("textbox"), "Cite it");
     await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
     await waitFor(() => expect(drafts()).toEqual([]));
   });
-
-  it("adds a delete note straight from the action", async () => {
+  it("opens a delete with an optional reason, and switches kind without losing the text", async () => {
     await mount();
     select();
-    mocks.add.mockResolvedValue(note({ kind: "delete", comment: "" }));
+    mocks.add.mockResolvedValue(added(note({ kind: "delete", comment: "" })));
     await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.delete }, PLACING));
-    expect(mocks.add).toHaveBeenCalledWith("project", expect.objectContaining({ kind: "delete", comment: "" }));
+    expect(mocks.add).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: strings.composer.label.delete })).toHaveAttribute("placeholder", strings.composer.placeholder.delete);
+    await userEvent.type(screen.getByRole("textbox"), "Repeats the abstract");
+    await userEvent.click(screen.getByRole("radio", { name: strings.composer.action.comment }));
+    expect(screen.getByRole("textbox", { name: strings.composer.label.comment })).toHaveValue("Repeats the abstract");
+    await userEvent.click(screen.getByRole("radio", { name: strings.composer.action.delete }));
+    await userEvent.clear(screen.getByRole("textbox"));
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
+    expect(mocks.add).toHaveBeenCalledWith("project", [expect.objectContaining({ kind: "delete", comment: "" })]);
+  });
+
+  it("fills a replacement with the quote, shows the word changes, and keeps typed quotes exactly", async () => {
+    await mount();
+    select();
+    mocks.add.mockResolvedValue(added(note({ kind: "replace", comment: "a claim we support" })));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
+    const field = screen.getByRole("textbox", { name: strings.composer.label.replace });
+    expect(field).toHaveValue(selection.text);
+    expect(field).toHaveAttribute("spellcheck", "false");
+    await userEvent.clear(field);
+    await userEvent.type(field, 'a "claim" -- we support');
+    expect(screen.getByText("a")).toBeTruthy();
+    expect(document.querySelector(".line-through")).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.save }));
+    expect(mocks.add).toHaveBeenCalledWith("project", [expect.objectContaining({ kind: "replace", comment: 'a "claim" -- we support' })]);
+  });
+
+  it("saves and revises a comment, and saves and applies a replacement, through the port", async () => {
+    mocks.list.mockResolvedValue({ items: [], readOnly: false, setAside: false });
+    render(<Harness port={editing} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    select();
+    const comment = note({ intent: "clarify" });
+    mocks.add.mockResolvedValueOnce(added(comment));
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.intent.clarify }));
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.saveRevise }));
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalledWith("project", comment, "revise"));
+
+    select();
+    const replace = note({ id: "n2", kind: "replace", comment: "x" });
+    mocks.add.mockResolvedValueOnce(added(replace));
+    mocks.edit.mockResolvedValueOnce("noSource");
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
+    await userEvent.type(screen.getByRole("textbox"), "{Shift>}{Meta>}{Enter}{/Meta}{/Shift}");
+    expect(mocks.add).toHaveBeenCalledTimes(1);
+    await userEvent.type(screen.getByRole("textbox"), "x{Shift>}{Meta>}{Enter}{/Meta}{/Shift}");
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalledWith("project", replace, "apply"));
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.noSource));
+  });
+  it("counts only open notes on the toolbar, and colours and describes each pin", async () => {
+    await mount([note(), note({ id: "n2", number: 2, status: "resolved" }), note({ id: "n3", number: 3, origin: "aiReview" })]);
+    expect(latest?.toolbar?.count).toBe(2);
+    const marks = latest?.viewerProps.marks ?? [];
+    expect(marks.map((mark) => [mark.id, mark.tone])).toEqual([
+      ["n1", "note"],
+      ["n3", "finding"],
+    ]);
+    expect(marks[0]?.tip).toContain("Cite it");
+  });
+
+  it("shows a pin's note in a bubble when the pointer rests on it", async () => {
+    await mount([note()]);
+    const pin = document.createElement("button");
+    pin.className = "pdf-mark-badge";
+    pin.dataset.markId = "n1";
+    pin.dataset.tooltip = "1 · You · Comment";
+    document.body.append(pin);
+    const stray = document.createElement("button");
+    stray.dataset.markId = "gone";
+    stray.dataset.tooltip = "Gone";
+    document.body.append(stray);
+    try {
+      await userEvent.hover(pin);
+      const bubble = await screen.findByRole("tooltip", {}, { timeout: 1500 });
+      expect(bubble).toHaveTextContent(strings.bubble.you);
+      expect(bubble).toHaveTextContent("Cite it");
+      await userEvent.hover(stray);
+      await waitFor(() => expect(screen.getByRole("tooltip")).toHaveTextContent("Gone"));
+    } finally {
+      pin.remove();
+      stray.remove();
+    }
+  });
+
+  it("says when the source can't be edited from a note, and when the edit fails", async () => {
+    mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
+    render(<Harness port={editing} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+    mocks.edit.mockResolvedValueOnce("busy");
+    await userEvent.click(await screen.findByRole("button", { name: strings.panel.reviseOne.replace("{{number}}", "1") }));
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.panel.editBusy));
+    mocks.edit.mockResolvedValueOnce("changed");
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.reviseOne.replace("{{number}}", "1") }));
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.panel.revertChanged));
+    mocks.edit.mockRejectedValueOnce(new Error("locked"));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.reviseOne.replace("{{number}}", "1") }));
+    await waitFor(() => expect(mocks.notifyError).toHaveBeenCalledWith("edit the source from a PDF annotation", expect.any(Error), strings.panel.editFailed));
+    mocks.edit.mockResolvedValueOnce("applied");
+    await userEvent.click(screen.getByRole("button", { name: /^Show annotation 1 on the PDF/u }));
+    expect(mocks.gotoRect).toHaveBeenCalledWith(selection.rects[0]);
+    await waitFor(() => expect(mocks.edit).toHaveBeenLastCalledWith("project", expect.objectContaining({ id: "n1" }), "follow"));
+  });
+
+  it("heads the list by file and section from the port, and logs when it can't read them", async () => {
+    const headed: AnnotationPort = { ...mainAnnotationPort, sectionHeadings: async () => () => "Methods" };
+    mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
+    const view = render(<Harness port={headed} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+    expect(await screen.findByText("main.tex · Methods")).toBeTruthy();
+    view.unmount();
+    const broken: AnnotationPort = { ...mainAnnotationPort, sectionHeadings: async () => Promise.reject(new Error("no")) };
+    render(<Harness port={broken} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+    await waitFor(() => expect(mocks.logError).toHaveBeenCalledWith("read the section headings for PDF annotations", expect.any(Error)));
+  });
+
+  it("gives back a half-written region on the same PDF, with its requested revision", async () => {
+    localStorage.setItem(
+      "oleafly.pdf.annotationDraft.project",
+      JSON.stringify({
+        from: "region",
+        build: "build-1",
+        region: { page: 3, rect: { page: 3, x: 75, y: 125, width: 200, height: 20 }, clientRect: { left: 75, top: 125, width: 200, height: 20 } },
+        fractions: { left: 0.1, top: 0.2, width: 0.3, height: 0.1 },
+        kind: "region",
+        text: "What is this?",
+        intent: "clarify",
+      }),
+    );
+    await mount();
+    expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("What is this?");
+    expect(screen.getByRole("button", { name: strings.composer.intent.clarify })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("finds nothing for a note made on an older PDF and logs a source search that breaks", async () => {
+    mocks.locateSource.mockRejectedValue(new Error("synctex died"));
+    mocks.sourceTexts.mockImplementation(() => {
+      throw new Error("no sources");
+    });
+    await mount();
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    expect(await screen.findByText("p. 3, source not found")).toBeTruthy();
+    expect(mocks.logError).toHaveBeenCalledWith("find the source of a PDF annotation", expect.any(Error));
   });
 
   it("draws only notes placed on the PDF on screen", async () => {
@@ -424,6 +594,7 @@ describe("annotations in either window", () => {
     const view = await mount();
     select();
     await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
+    await userEvent.clear(screen.getByRole("textbox"));
     await userEvent.type(screen.getByRole("textbox"), "a better word");
     const key = "oleafly.pdf.annotationDraft.project";
     await waitFor(() => expect(JSON.parse(localStorage.getItem(key) ?? "{}")).toMatchObject({ kind: "replace", text: "a better word" }));
@@ -438,27 +609,24 @@ describe("annotations in either window", () => {
     render(<Harness />);
     expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("a better word");
     expect(latest?.viewerProps.marks?.some((mark) => mark.id === DRAFT_MARK)).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: strings.composer.cancel }));
+    await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(localStorage.getItem(key)).toBeNull());
   });
-
-  it("keeps a half-written annotation it gave back when the person clicks elsewhere, as when the PDF moves to its own window", async () => {
-    const first = await mount();
+  it("closes a written annotation on a click elsewhere and brings it back from Restore", async () => {
+    await mount();
     select();
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
-    await userEvent.type(screen.getByRole("textbox"), "a better word");
-    const key = "oleafly.pdf.annotationDraft.project";
-    await waitFor(() => expect(localStorage.getItem(key)).not.toBeNull());
-    first.unmount();
-
-    render(<Harness />);
-    expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("a better word");
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    await userEvent.click(screen.getByRole("button", { name: strings.composer.intent.cite }));
+    await userEvent.type(screen.getByRole("textbox"), "Cite the trial");
     await userEvent.click(document.body);
-    expect(screen.getByRole("textbox")).toHaveValue("a better word");
-    expect(JSON.parse(localStorage.getItem(key) ?? "{}")).toMatchObject({ kind: "replace", text: "a better word" });
+    await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+    expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.closed, expect.objectContaining({ label: strings.composer.restore }));
+    const [, restore] = mocks.toastInfo.mock.calls.at(-1) as [string, { onClick: () => void }];
+    act(() => restore.onClick());
+    expect(await screen.findByRole("textbox", {}, PLACING)).toHaveValue("Cite the trial");
+    expect(screen.getByRole("button", { name: strings.composer.intent.cite })).toHaveAttribute("aria-pressed", "true");
   });
-
-  it("closes the actions on Escape, and keeps an annotation open on Escape while its text is being typed", async () => {
+  it("closes the actions on Escape, and closes a written annotation on Escape with a way back", async () => {
     await mount();
     select();
     await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING);
@@ -466,29 +634,31 @@ describe("annotations in either window", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: strings.composer.action.replace })).toBeNull());
 
     select();
-    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.replace }, PLACING));
-    await userEvent.type(screen.getByRole("textbox"), "a better word");
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.insert }, PLACING));
+    expect(screen.getByText("a claim that needs a citation", { selector: "q" })).toBeTruthy();
+    await userEvent.type(screen.getByRole("textbox"), " today");
     await userEvent.keyboard("{Escape}");
-    expect(screen.getByRole("textbox")).toHaveValue("a better word");
+    await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+    expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.closed, expect.anything());
   });
-
-  it("shows a review that runs in the main window, and reports its result only where it was watched", async () => {
-    published.setState({ done: { seq: 4, added: 9, dropped: 0 } });
+  it("shows a review that runs in the main window, and opens the list on its result only where it was watched", async () => {
+    published.setState({ done: { seq: 4, added: 9, dropped: 0, files: 2, total: 2, model: null } });
     mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
     render(<Harness port={elsewhere} />);
     await waitFor(() => expect(latest?.toolbar).not.toBeNull());
-    expect(mocks.toastSuccess).not.toHaveBeenCalled();
     expect(latest?.toolbar?.panelOpen).toBe(false);
 
-    act(() => published.setState({ status: { running: true, model: "GLM-5.3", failure: null } }));
+    act(() => published.setState({ status: { running: true, model: "GLM-5.3", failure: null, files: 2, findings: 1 } }));
     act(() => latest?.toolbar?.togglePanel());
-    await waitFor(() => expect(screen.getByTestId("ai-review-status")).toHaveTextContent("Reviewing with GLM-5.3…"));
+    await waitFor(() =>
+      expect(screen.getByTestId("ai-review-status")).toHaveTextContent("Reviewing 2 files with GLM-5.3. 1 finding so far."),
+    );
     act(() => latest?.toolbar?.togglePanel());
-    act(() => published.setState({ status: null, done: { seq: 5, added: 1, dropped: 0 } }));
-    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("Added 1 finding."));
-    expect(latest?.toolbar?.panelOpen).toBe(true);
+    act(() => published.setState({ status: null, done: { seq: 5, added: 1, dropped: 0, files: 2, total: 2, model: "GLM-5.3" } }));
+    await waitFor(() => expect(latest?.toolbar?.panelOpen).toBe(true));
+    expect(screen.getByTestId("ai-review-status")).toHaveTextContent("1 finding in 2 files.");
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
-
   it("leaves placing notes again to the window that shows the PDF", async () => {
     published.setState({ places: false });
     mocks.list.mockResolvedValue({ items: [note({ build: "old" })], readOnly: false, setAside: false });
@@ -511,22 +681,23 @@ describe("AI review and export from the annotations list", () => {
     act(() => latest?.toolbar?.togglePanel());
   }
 
-  it("adds the AI review's findings and says how many it added and left out", async () => {
-    mocks.reviewWithAi.mockResolvedValueOnce({ added: 2, dropped: 1 }).mockResolvedValueOnce({ added: 0, dropped: 0 });
+  it("adds the AI review's findings and says in the list how many it added, left out and skipped", async () => {
+    mocks.reviewWithAi
+      .mockResolvedValueOnce({ added: 2, dropped: 1, files: 2, total: 3 })
+      .mockResolvedValueOnce({ added: 0, dropped: 0, files: 2, total: 2 });
     await openPanel([note()]);
     const button = await screen.findByRole("button", { name: strings.panel.aiReview });
     await userEvent.click(button);
     await waitFor(() =>
-      expect(mocks.toastSuccess).toHaveBeenCalledWith(
-        "Added 2 findings. 1 finding didn't match the source, so it was left out.",
+      expect(screen.getByTestId("ai-review-status")).toHaveTextContent(
+        "2 findings in 2 files. 1 did not match the source and was omitted. Reviewed 2 of 3 files. The rest are over the size limit.",
       ),
     );
-    expect(mocks.reviewWithAi).toHaveBeenCalledWith("project", expect.any(AbortSignal));
+    expect(mocks.reviewWithAi).toHaveBeenCalledWith("project", expect.any(AbortSignal), expect.any(Function));
     await userEvent.click(button);
-    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.panel.aiNone));
+    await waitFor(() => expect(screen.getByTestId("ai-review-status")).toHaveTextContent("No problems found in 2 files."));
   });
-
-  it("asks for an AI provider first and says in the list what went wrong and what to do", async () => {
+  it("asks for an AI provider first and says in the list what went wrong, with a way to try again", async () => {
     await openPanel([note()]);
     const button = await screen.findByRole("button", { name: strings.panel.aiReview });
     mocks.ensureAiProviderOrOpenSettings.mockResolvedValueOnce(false);
@@ -540,9 +711,11 @@ describe("AI review and export from the annotations list", () => {
     expect(mocks.logError).toHaveBeenCalledWith("review the document with AI", error);
     expect(mocks.notifyError).not.toHaveBeenCalled();
     await waitFor(() => expect(button).toBeEnabled());
+    mocks.reviewWithAi.mockResolvedValueOnce({ added: 0, dropped: 0, files: 1, total: 1 });
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.retry }));
+    await waitFor(() => expect(mocks.reviewWithAi).toHaveBeenCalledTimes(2));
   });
-
-  it("says which model is reviewing and stops the review on Cancel", async () => {
+  it("says the review is running and stops it on Stop", async () => {
     let signal: AbortSignal | undefined;
     mocks.reviewWithAi.mockImplementationOnce((_project: string, given: AbortSignal) => {
       signal = given;
@@ -551,18 +724,15 @@ describe("AI review and export from the annotations list", () => {
     await openPanel([note()]);
     const button = await screen.findByRole("button", { name: strings.panel.aiReview });
     await userEvent.click(button);
-    await waitFor(() =>
-      expect(screen.getByTestId("ai-review-status")).toHaveTextContent("Reviewing with GLM-5.3…"),
-    );
+    await waitFor(() => expect(screen.getByTestId("ai-review-status")).toHaveTextContent(strings.panel.aiReviewingPlain));
     expect(button).toBeDisabled();
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.stop }));
     expect(signal?.aborted).toBe(true);
     expect(screen.queryByTestId("ai-review-status")).toBeNull();
     await waitFor(() => expect(button).toBeEnabled());
     expect(mocks.toastInfo).not.toHaveBeenCalled();
     expect(screen.queryByRole("alert")).toBeNull();
   });
-
   it("exports the shown PDF with its notes to the file the user picks", async () => {
     const items = [note()];
     await openPanel(items, true);

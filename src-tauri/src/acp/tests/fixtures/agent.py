@@ -66,6 +66,10 @@ if "--record-launch-count" in sys.argv:
     with open(declared_root / "launches.log", "a") as log:
         log.write("start\n")
 
+if "--record-codex-config" in sys.argv:
+    with open(declared_root / "codex-config.log", "a") as log:
+        log.write(json.dumps(os.environ.get("CODEX_CONFIG")) + "\n")
+
 def requests_log():
     # A sandboxed task agent can only write in its home, a folder directly
     # inside the harness directory.
@@ -145,6 +149,9 @@ def result(request, value):
 def update(session_update, **fields):
     send({"method": "session/update", "params": {"sessionId": native_id, "update": {"sessionUpdate": session_update, **fields}}})
 
+def child(session_update, **fields):
+    send({"method": "session/update", "params": {"sessionId": "child-1", "update": {"sessionUpdate": session_update, **fields}}})
+
 def thread_status(kind):
     update("session_info_update", _meta={"codex": {"threadStatus": {"type": kind}}})
 
@@ -153,6 +160,8 @@ for line in sys.stdin:
     method = request.get("method")
     params = request.get("params", {})
     record_request(request)
+    if method == "session/set_config_option" and "--slow-config" in sys.argv:
+        time.sleep(0.3)
     if method == "initialize" and "--v2" in sys.argv and params.get("protocolVersion") == 2:
         protocol = 2
         result(request, {"protocolVersion": 2, "info": {"name": "fixture", "version": "2.0.0"},
@@ -325,6 +334,20 @@ for line in sys.stdin:
         if "--leak-model-response" in sys.argv:
             params["value"] = credential
         result(request, {"configOptions": [{"id": "model-selector", "name": "Model", "type": "select", "category": "model", "currentValue": params["value"], "options": [{"value": "fixture-model", "name": "Fixture model"}, {"value": "fixture-second", "name": "Second model"}]}]})
+    elif method == "session/prompt" and protocol == 2 and params["prompt"][0]["text"] == "subagent":
+        result(request, {"messageId": "accepted-1"})
+        pending_prompt = request
+        update("subagent_update", sessionId="child-1", title="web-fetch", state={"state": "running"})
+        child("state_update", state="running")
+        child("agent_message", messageId="c1", content=[{"type": "text", "text": "Child thinking aloud"}])
+        child("tool_call_update", toolCallId="child-fetch", kind="fetch", title="Fetch https://example.org", status="pending")
+        send({"id": "child-permission", "method": "session/request_permission", "params": {"sessionId": "child-1", "title": "Fetch https://example.org", "subject": {"type": "tool_call", "toolCall": {"toolCallId": "child-fetch", "kind": "fetch"}}, "options": [{"optionId": "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+    elif request.get("id") == "child-permission" and pending_prompt:
+        child("tool_call_update", toolCallId="child-fetch", status="completed", content=[{"type": "content", "content": {"type": "text", "text": "Fetched " + str(request["result"]["outcome"].get("optionId"))}}])
+        child("state_update", state="idle", stopReason="end_turn")
+        update("agent_message", messageId="m1", content=[{"type": "text", "text": "The subagent finished."}])
+        update("state_update", state="idle", stopReason="end_turn")
+        pending_prompt = None
     elif method == "session/prompt" and protocol == 2:
         result(request, {"messageId": "accepted-1"})
         text = params["prompt"][0]["text"]

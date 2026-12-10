@@ -577,6 +577,59 @@ fn receipts_reject_missing_malformed_mismatched_and_escaped_executables() {
     }
 }
 
+#[test]
+fn receipts_follow_a_data_folder_that_moved_and_still_reject_escapes() {
+    let temp = tempfile::tempdir().unwrap();
+    let definition = binary_definition();
+    let old_root = temp.path().join("old");
+    installed_fixture(&old_root, &definition, false);
+    let new_root = temp.path().join("new");
+    std::fs::rename(&old_root, &new_root).unwrap();
+    let receipt = read_receipt(&new_root, &definition).unwrap();
+    assert_eq!(
+        receipt.executable,
+        locator::child_path(
+            &receipt_dir(&new_root, &definition)
+                .join("bin/agent.exe")
+                .canonicalize()
+                .unwrap()
+        )
+    );
+    let receipt_file = receipt_dir(&new_root, &definition).join("receipt.json");
+    let other = new_root.join("agents").join(&definition.id).join("9.9.9");
+    std::fs::create_dir_all(&other).unwrap();
+    native_file(&other.join("agent.exe"));
+    let escape = old_root
+        .join("agents")
+        .join(&definition.id)
+        .join(&definition.version)
+        .join("..")
+        .join("9.9.9")
+        .join("agent.exe");
+    for executable in [
+        escape,
+        old_root
+            .join("agents")
+            .join(&definition.id)
+            .join(&definition.version),
+    ] {
+        std::fs::write(
+            &receipt_file,
+            serde_json::to_vec(&InstallReceipt {
+                version: definition.version.clone(),
+                executable: executable.clone(),
+                node: false,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(
+            read_receipt(&new_root, &definition).is_none(),
+            "{executable:?}"
+        );
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn receipts_reject_executable_symlinks_outside_the_installation() {

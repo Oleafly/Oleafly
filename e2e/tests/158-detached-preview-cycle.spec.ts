@@ -93,6 +93,12 @@ async function press(target: TauriPage, scope: string, label: string) {
   await target.evaluate(`${button}.click()`);
 }
 
+async function openAnnotations(target: TauriPage) {
+  const open = await target.evaluate<boolean>(`!!document.querySelector("#pdf-annotations-panel")`);
+  if (!open) await target.locator('button[aria-label^="Annotations ("]').click();
+  await target.waitForFunction(`!!document.querySelector("#pdf-annotations-panel")`, 15_000);
+}
+
 async function selectInPdf(target: TauriPage, wanted: string) {
   await target.waitForFunction(
     `Array.from(document.querySelectorAll('.textLayer span')).some((span) => (span.textContent || '').includes(${scriptValue(wanted)}))`,
@@ -170,20 +176,20 @@ test("a review, a half-written annotation and an AI review run all survive a ful
     server.setReply(
       JSON.stringify([{ path: "main.tex", line: 1, quote: "Introduction", comment: "Name the field here.", replacement: "" }]),
     );
-    await preview.locator('button[aria-label^="Annotations ("]').click();
+    await openAnnotations(preview);
     await press(preview, "#pdf-annotations-panel", "Review with AI");
     await preview.waitForFunction(`!!document.querySelector('[data-testid="ai-review-status"]')`, 15_000);
 
     await dockBack(page, preview);
     await page.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
     await expect.poll(() => draftIn(page), { timeout: 15_000 }).toBe("Say which introduction.");
-    await page.locator('button[aria-label^="Annotations ("]').click();
+    await openAnnotations(page);
     await expect.poll(() => shows(page, '[data-testid="ai-review-status"]'), { timeout: 10_000 }).toBe(true);
 
     preview = await detach(page);
     await preview.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
     await expect.poll(() => draftIn(preview), { timeout: 15_000 }).toBe("Say which introduction.");
-    await preview.locator('button[aria-label^="Annotations ("]').click();
+    await openAnnotations(preview);
     await preview.waitForFunction(`document.body.innerText.includes("Name the field here.")`, 60_000);
     expect(await previewWindows(page)).toHaveLength(1);
   } finally {

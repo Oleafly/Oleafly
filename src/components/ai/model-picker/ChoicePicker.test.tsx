@@ -224,6 +224,41 @@ describe("choicePickerControl", () => {
   });
 });
 
+describe("a choice shown as a card", () => {
+  const card = { status: "Effort: Low", toggle: { label: "Fast", pressed: false, onChange: vi.fn(), testId: "card-fast" } };
+
+  it("draws the choices as segments and keeps arrow keys inside the card", async () => {
+    const onChange = vi.fn();
+    render(<ChoicePicker {...input({ onChange, card, footer: "Applies to new turns." })} form="bar" />);
+    openMenu(screen.getByTestId("choice-trigger"));
+    const menu = await screen.findByRole("menu");
+    expect(menu).toHaveClass("min-w-60");
+    const low = await within(menu).findByRole("radio", { name: "Low" });
+    fireEvent.keyDown(low, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenCalledWith("high");
+    expect(menu).toHaveTextContent("Effort: Low");
+    expect(menu).toHaveTextContent("Applies to new turns.");
+    expect(within(menu).queryByRole("button")).toBeNull();
+    fireEvent.click(within(menu).getByRole("switch", { name: "Fast" }));
+    expect(card.toggle.onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("turns the card off inside More while the control is locked, with the reason", async () => {
+    const reset = { label: "Use model default", disabled: false, onSelect: vi.fn(), testId: "card-reset" };
+    const control = choicePickerControl(input({ card: { ...card, reset, note: "Applies after this turn." }, disabled: true, reason: "Wait for the turn" }));
+    if (!control) throw new Error("expected a control");
+    render(<ToolbarOverflow label={"More controls"} controls={[control]} />);
+    fireEvent.click(screen.getByRole("button", { name: "More controls" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Effort level" }));
+    const low = await screen.findByRole("radio", { name: "Low" });
+    expect(low).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Wait for the turn")).toBeInTheDocument();
+    expect(screen.getByText("Applies after this turn.")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Fast" })).toBeDisabled();
+    expect(screen.getByTestId("card-reset")).toBeDisabled();
+  });
+});
+
 describe("choice markers, bar labels and badges", () => {
   it("draws the chosen item's marker in place of the icon and its bar label on the bar", () => {
     const items: ChoiceItem[] = [

@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
-import type { AcpSession } from "@/lib/acp";
+import type { AcpModelCatalog, AcpSession } from "@/lib/acp";
 import { booleanOption, choice, claudeOptions, codexOptions, geminiControls, piControls, selectOption } from "./tests/ui-fixtures";
 import {
+  contextWindow,
   currentModeId,
   currentModelId,
   currentName,
   groupControls,
+  keepContextWindow,
   modeChoices,
+  modelConfigOption,
   type ModeControl,
   type ModelControl,
+  modelIds,
+  probedControls,
+  shownModelId,
+  standardContextWindow,
 } from "./acp-controls";
 
 const controls = (options: AcpSession["controls"]["options"]): AcpSession["controls"] => ({
@@ -153,5 +160,94 @@ describe("model and mode choices", () => {
     const toggle: ModeControl = { kind: "config", option: booleanOption("mode", "Mode", "mode", true) };
     expect(modeChoices(toggle)).toEqual([]);
     expect(currentModeId(toggle)).toBeNull();
+  });
+});
+
+describe("Claude Code's long-context models", () => {
+  const ids = ["default", "opus", "opus[1m]", "sonnet", "sonnet[1M]", "haiku", "lab[1m]"];
+  const models = (current: string | null) => controls([
+    selectOption("model", "Model", "model", current, ids.map((id) => choice(id, id))),
+  ]);
+
+  it("pairs a model with its [1m] twin, either way round", () => {
+    expect(contextWindow(ids, "opus")).toEqual({ standard: "opus", long: "opus[1m]", current: "opus" });
+    expect(contextWindow(ids, "sonnet[1M]")).toEqual({ standard: "sonnet", long: "sonnet[1M]", current: "sonnet[1M]" });
+    expect(contextWindow(ids, "haiku")).toBeNull();
+    expect(contextWindow(ids, "lab[1m]")).toBeNull();
+    expect(contextWindow(ids, null)).toBeNull();
+  });
+
+  it("shows a twin under its plain row and leaves a lone or renamed value as it is", () => {
+    expect(shownModelId(ids, "opus[1m]")).toBe("opus");
+    expect(shownModelId(ids, "opus")).toBe("opus");
+    expect(shownModelId(ids, "lab[1m]")).toBe("lab[1m]");
+    expect(shownModelId(["opus", "opus-1m"], "opus-1m")).toBe("opus-1m");
+  });
+
+  it("keeps the long window when switching to a model that has one", () => {
+    expect(keepContextWindow(ids, "opus[1m]", "sonnet")).toBe("sonnet[1M]");
+    expect(keepContextWindow(ids, "opus[1m]", "haiku")).toBe("haiku");
+    expect(keepContextWindow(ids, "opus", "sonnet")).toBe("sonnet");
+    expect(keepContextWindow(ids, "haiku", "sonnet")).toBe("sonnet");
+  });
+
+  it("lists the model ids a picker can choose", () => {
+    const blocked = controls([selectOption("model", "Model", "model", "a", [choice("a", "A"), choice("b", "B", { blocked: true })])]);
+    expect(modelIds(groupControls(blocked).model)).toEqual(["a"]);
+    expect(modelIds(groupControls(geminiControls()).model)).toEqual(["gemini-3-pro", "gemini-3-flash"]);
+    expect(modelIds(null)).toEqual([]);
+    expect(modelIds({ kind: "config", option: booleanOption("model", "Model", "model", true) })).toEqual([]);
+  });
+
+  it("starts a new conversation on the standard window", () => {
+    const long = standardContextWindow({ ...models("opus[1m]"), modelId: "opus[1m]" });
+    expect(modelConfigOption(long)?.kind).toMatchObject({ currentValue: "opus" });
+    expect(long.modelId).toBe("opus");
+    const plain = models("opus");
+    expect(standardContextWindow(plain)).toBe(plain);
+    const legacy = { models: [{ modelId: "opus", name: "Opus" }, { modelId: "opus[1m]", name: "Opus 1M" }], modelId: "opus[1m]", modelConfigId: null };
+    expect(standardContextWindow(legacy)).toEqual({ ...legacy, modelId: "opus" });
+    const none = { models: [], modelId: null, modelConfigId: null };
+    expect(standardContextWindow(none)).toBe(none);
+  });
+});
+
+describe("the model list read before an agent runs", () => {
+  const catalog = (extra: Partial<AcpModelCatalog> = {}): AcpModelCatalog => ({
+    agentId: "claude",
+    models: [{ modelId: "default", name: "Default" }, { modelId: "opus", name: "Opus" }, { modelId: "sonnet", name: "Sonnet" }],
+    options: claudeOptions(),
+    checkedAt: 1_000,
+    error: null,
+    ...extra,
+  });
+
+  it("uses the catalog's models and options", () => {
+    expect(probedControls(catalog(), null)).toEqual({
+      models: catalog().models, modelId: "default", modelConfigId: "model", options: claudeOptions(),
+    });
+  });
+
+  it("keeps the remembered choices the catalog still offers", () => {
+    const remembered = controls(claudeOptions().map((option) => {
+      if (option.kind.type === "boolean") return { ...option, kind: { ...option.kind, currentValue: true } };
+      if (option.id === "model") return { ...option, kind: { ...option.kind, currentValue: "sonnet" } } as typeof option;
+      if (option.id === "effort") return { ...option, kind: { ...option.kind, currentValue: "ultra" } } as typeof option;
+      return { ...option, kind: { ...option.kind, currentValue: "plan" } } as typeof option;
+    }));
+    const kept = probedControls(catalog(), remembered);
+    expect(kept?.modelId).toBe("sonnet");
+    expect(kept?.options?.map((option) => option.kind.type === "unsupported" ? null : option.kind.currentValue)).toEqual(["sonnet", true, "medium", "plan"]);
+    const legacy = probedControls(catalog({ options: [] }), { models: [{ modelId: "opus", name: "Opus" }], modelId: "opus", modelConfigId: null });
+    expect(legacy).toMatchObject({ modelId: "opus", modelConfigId: null, options: [] });
+    const unknown = probedControls(catalog({ options: [] }), { models: [{ modelId: "gone", name: "Gone" }], modelId: "gone", modelConfigId: null });
+    expect(unknown?.modelId).toBeNull();
+  });
+
+  it("falls back to what is remembered when the catalog lists nothing", () => {
+    const remembered = controls(codexOptions());
+    expect(probedControls(catalog({ models: [], options: [] }), remembered)).toBe(remembered);
+    expect(probedControls(undefined, remembered)).toBe(remembered);
+    expect(probedControls(undefined, null)).toBeNull();
   });
 });

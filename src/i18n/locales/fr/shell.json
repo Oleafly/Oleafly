@@ -442,6 +442,10 @@
     "showDiff": {
       "label": "Afficher la comparaison",
       "keywords": "diff comparaison modifications tour agent relecture comparer"
+    },
+    "startDictation": {
+      "label": "Démarrer la dictée",
+      "keywords": "dicter dictée voix parole microphone micro transcrire"
     }
   },
   "community": {
@@ -1117,7 +1121,7 @@
         "saveFailed": "Impossible d'enregistrer le réglage de PhiTeX. Réessayez."
       },
       "pdfReview": {
-        "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Dans la liste Relire de l'assistant, vous pouvez aussi annuler ou rétablir une seule modification dans un fichier. Désactivé par défaut tant que la fonction est en bêta.",
+        "description": "Annotez le PDF compilé : sélectionnez du texte ou tracez un cadre autour d'une équation ou d'une figure, puis écrivez un commentaire. Envoyez vos annotations à l'assistant avec les lignes de la source qu'elles désignent. Les annotations restent sur cet ordinateur. Vous pouvez aussi accepter ou rejeter chaque modification de l'assistant. Désactivé par défaut tant que la fonction est en bêta.",
         "label": "Relecture du PDF"
       },
       "researchTasks": {

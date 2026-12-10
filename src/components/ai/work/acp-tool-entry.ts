@@ -22,6 +22,39 @@ const TEXT_MAX = 2_000;
 const INPUT_MAX = 4_000;
 const PATHS_MAX = 8;
 
+export type Relative = (text: string) => string;
+
+export function relativeTo(root: string | null | undefined): Relative {
+  const base = root?.replace(/[\\/]+$/, "");
+  if (!base) return (text) => text;
+  const prefixes = [`${base}/`, `${base}\\`];
+  return (text) => prefixes.reduce((current, prefix) => current.split(prefix).join(""), text);
+}
+
+export function relativeFields(value: unknown, relative: Relative): unknown {
+  if (typeof value === "string") return relative(value);
+  if (Array.isArray(value)) return value.map((item) => relativeFields(item, relative));
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, key === "command" || key === "text" ? item : relativeFields(item, relative)]),
+  );
+}
+
+export function relativeToolCall(data: Data, relative: Relative): Data {
+  const shown: Data = { ...data };
+  if (typeof data.title === "string") shown.title = relative(data.title);
+  for (const key of ["rawInput", "locations"] as const) {
+    if (data[key] !== undefined && data[key] !== null) shown[key] = relativeFields(data[key], relative);
+  }
+  if (Array.isArray(data.content)) {
+    shown.content = data.content.map((entry: unknown) => {
+      const value = object(entry);
+      return value?.type === "diff" && typeof value.path === "string" ? { ...value, path: relative(value.path) } : entry;
+    });
+  }
+  return shown;
+}
+
 function object(value: unknown): Data | null {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Data) : null;
 }

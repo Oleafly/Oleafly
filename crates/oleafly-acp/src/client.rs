@@ -16,7 +16,7 @@ use crate::capabilities::{initialize_params, parse_initialize, AgentCapabilities
 use crate::controls::{set_config_option_params, ConfigValue};
 use crate::error::{rpc_error_message, ErrorKind, RpcError};
 use crate::limits::{MAX_FRAME, MAX_PENDING, REQUEST_TIMEOUT};
-use crate::process::{contain_process_tree, isolate_process_tree, StderrTail};
+use crate::process::{contain_process_tree, isolate_process_tree_at, ProcessPriority, StderrTail};
 use crate::transport::{line_transport, DROPPED_UPDATE_METHOD};
 use crate::v2::{permission_params_to_v1, Translated, V2Translator};
 
@@ -227,6 +227,7 @@ struct Shared {
     turn_replies: Mutex<HashMap<u64, String>>,
     watches: Mutex<HashMap<u64, Watched>>,
     translator: Mutex<V2Translator>,
+    session_meta: Mutex<Option<Value>>,
 }
 
 impl Shared {
@@ -344,6 +345,16 @@ impl Shared {
         let (method, params) = message.into_parts();
         let params =
             if method == "session/request_permission" && self.protocol() == ProtocolVersion::V2 {
+                let mut params = params;
+                let parent = params["sessionId"].as_str().and_then(|session| {
+                    self.translator
+                        .lock()
+                        .ok()
+                        .and_then(|translator| translator.parent_session(session))
+                });
+                if let Some(parent) = parent {
+                    params["sessionId"] = json!(parent);
+                }
                 match permission_params_to_v1(&params) {
                     Some(params) => params,
                     None => {
@@ -436,8 +447,16 @@ impl Drop for AcpClient {
 
 impl AcpClient {
     pub async fn spawn(
+        command: tokio::process::Command,
+        host: Arc<dyn ClientHost>,
+    ) -> Result<Arc<AcpClient>, RpcError> {
+        Self::spawn_at(command, host, ProcessPriority::Normal).await
+    }
+
+    pub async fn spawn_at(
         mut command: tokio::process::Command,
         host: Arc<dyn ClientHost>,
+        priority: ProcessPriority,
     ) -> Result<Arc<AcpClient>, RpcError> {
         command
             .stdin(Stdio::piped())
@@ -445,7 +464,7 @@ impl AcpClient {
             .stderr(Stdio::piped())
             .kill_on_drop(true);
         crate::launch::forget_parent_session(command.as_std_mut());
-        isolate_process_tree(&mut command);
+        isolate_process_tree_at(&mut command, priority);
         let program = command.as_std().get_program().to_owned();
         let mut child = command.spawn().map_err(|error| {
             RpcError::connection(
@@ -555,6 +574,7 @@ impl AcpClient {
             turn_replies: Mutex::new(HashMap::new()),
             watches: Mutex::new(HashMap::new()),
             translator: Mutex::new(V2Translator::default()),
+            session_meta: Mutex::new(None),
         });
 
         let requests = route_tx.clone();
@@ -815,10 +835,29 @@ impl AcpClient {
             .and_then(|value| value.clone())
     }
 
+    pub fn set_session_meta(&self, meta: Option<Value>) {
+        if let Ok(mut slot) = self.shared.session_meta.lock() {
+            *slot = meta;
+        }
+    }
+
+    fn session_params(&self, mut params: Value) -> Value {
+        let meta = self
+            .shared
+            .session_meta
+            .lock()
+            .ok()
+            .and_then(|meta| meta.clone());
+        if let Some(meta) = meta {
+            params["_meta"] = meta;
+        }
+        params
+    }
+
     pub async fn new_session(&self, cwd: &str, mcp_servers: &[Value]) -> Result<Value, RpcError> {
         self.request(
             "session/new",
-            json!({"cwd": cwd, "mcpServers": mcp_servers}),
+            self.session_params(json!({"cwd": cwd, "mcpServers": mcp_servers})),
             REQUEST_TIMEOUT,
         )
         .await
@@ -837,7 +876,9 @@ impl AcpClient {
         }
         self.request_while_active(
             "session/load",
-            json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            self.session_params(
+                json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            ),
             REQUEST_TIMEOUT,
         )
         .await
@@ -851,7 +892,9 @@ impl AcpClient {
     ) -> Result<Value, RpcError> {
         self.request(
             "session/resume",
-            json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            self.session_params(
+                json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            ),
             REQUEST_TIMEOUT,
         )
         .await
@@ -881,7 +924,9 @@ impl AcpClient {
     ) -> Result<Value, RpcError> {
         self.request(
             "session/fork",
-            json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            self.session_params(
+                json!({"sessionId": session, "cwd": cwd, "mcpServers": mcp_servers}),
+            ),
             REQUEST_TIMEOUT,
         )
         .await

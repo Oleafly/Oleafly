@@ -2381,6 +2381,26 @@ describe("ChatCore agent turns", () => {
     await act(async () => finishRun(0, "Ran twice"));
   });
 
+  it("records where each note falls between the tools, so the reply reads in order", async () => {
+    const rendered = await renderChat();
+    submit(rendered, "Read both");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    const { handlers } = mocks.runs[0].options;
+    const reply = () => mocks.messageItemProps.filter((props) => props.msg.role === "assistant").at(-1)?.msg;
+    await act(async () => {
+      handlers.onText("Reading the paper.");
+      void handlers.onToolCall({ id: "call-1", name: "read_file", args: { path: "main.tex" } });
+      void handlers.onToolCall({ id: "call-2", name: "read_file", args: { path: "refs.bib" } });
+    });
+    await waitFor(() => expect(reply()?.textMarks).toEqual([{ end: 18, beforeTool: 0 }]));
+    await act(async () => {
+      handlers.onText(" Now compiling.");
+      void handlers.onToolCall({ id: "call-3", name: "read_file", args: { path: "notes.tex" } });
+    });
+    await waitFor(() => expect(reply()?.textMarks).toEqual([{ end: 18, beforeTool: 0 }, { end: 33, beforeTool: 2 }]));
+    await act(async () => finishRun(0, " Done."));
+  });
+
   it("names the call that waits for approval, not an earlier call that still runs", async () => {
     mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
     mocks.approvalsList.mockResolvedValue({});

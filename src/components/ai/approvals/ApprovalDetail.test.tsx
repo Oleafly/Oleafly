@@ -104,6 +104,21 @@ describe("ApprovalDetail", () => {
     expect(screen.getByText(row.scrollParts)).toBeInTheDocument();
   });
 
+  it.each([
+    ["Edit main.tex", "main.tex", false],
+    ["main.tex", "main.tex", false],
+    ["Edit xmain.tex", "main.tex", true],
+    ["Edit chapters/intro.tex", "chapters/intro.tex", false],
+    ["Edit review/results-critique.md", "review/results-critique.md", true],
+  ])("for the request %s on %s, shows the file's own row: %s", (summary, path, named) => {
+    render(
+      <ApprovalDetail request={view({ kind: "edit", summary, changes: [{ path, oldText: "old", newText: "new" }], paths: [path] })} />,
+    );
+
+    expect(screen.getByTestId("diff-preview")).toHaveTextContent("old -> new");
+    expect(screen.queryAllByRole("button")).toHaveLength(named ? 1 : 0);
+  });
+
   it("lists fields, a prose box, a note, an image and the files with Review change", () => {
     const review = vi.fn();
     render(

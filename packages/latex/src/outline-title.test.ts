@@ -149,6 +149,14 @@ describe("renderLatexOutlineTitle", () => {
     expect(renderLatexOutlineTitle(String.raw`The \(\bm{t}\) table costs \$5`)).toBe("The t table costs $5");
   });
 
+  it("shows Greek letters and the plain half of \\texorpdfstring", () => {
+    expect(renderLatexOutlineTitle(String.raw`Choosing $\tau$.`)).toBe("Choosing τ.");
+    expect(renderLatexOutlineTitle(String.raw`The $\Delta$ and $\varepsilon$ cases`)).toBe("The Δ and ε cases");
+    expect(renderLatexOutlineTitle(String.raw`Sensitivity to \texorpdfstring{$\tau$}{tau}`)).toBe("Sensitivity to tau");
+    expect(renderLatexOutlineTitle(String.raw`\texorpdfstring{$\mathbf{x}^{2}$} {x squared} and \texorpdfstring{$a$}{a}`)).toBe("x squared and a");
+    expect(renderLatexOutlineTitle(String.raw`Odd \texorpdfstring{$a$`)).toBe(String.raw`Odd \texorpdfstring{a`);
+  });
+
   it("names the heading a \\nameref points at", () => {
     const labels = new Map([["ch_intro", "Introduction to \\textit{data}"]]);
     expect(renderLatexOutlineTitle(String.raw`\nameref{ch_intro}`, new Map(), labels)).toBe("Introduction to data");

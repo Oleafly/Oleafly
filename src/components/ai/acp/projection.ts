@@ -13,6 +13,9 @@ import {
   acpSettledTool,
   acpToolEntry,
   acpTurnEndStatus,
+  type Relative,
+  relativeTo,
+  relativeToolCall,
 } from "@/components/ai/work/acp-tool-entry";
 import { splitAgentNotices } from "@/lib/chat-activity";
 import { displayText } from "@/lib/display-path";
@@ -81,6 +84,7 @@ interface ProjectionState {
   dirty: Set<Segment>;
   serial: number;
   running: boolean | null;
+  relative: Relative;
 }
 
 const TERMINAL_STATUSES = new Set(["failed", "disconnected", "cancelled"]);
@@ -93,10 +97,10 @@ const STOP_NOTICES: Record<string, () => string> = {
 
 const TODO_STATUSES: ReadonlySet<string> = new Set(["pending", "in_progress", "completed", "cancelled"]);
 
-function emptyState(): ProjectionState {
+function emptyState(relative: Relative): ProjectionState {
   return {
     rows: [], turns: new Map(), current: null, tools: new Map(), permissions: new Map(), commits: new Map(),
-    dirty: new Set(), serial: 0, running: null,
+    dirty: new Set(), serial: 0, running: null, relative,
   };
 }
 
@@ -376,7 +380,7 @@ function applyToolCall(state: ProjectionState, event: AcpEvent) {
   const track = state.turns.get(trackKey(event.turnId));
   const found = track ? state.tools.get(`${track.serial}:${toolId}`) : undefined;
   const previous = found ? found.segment.tools[found.index] : undefined;
-  const tool = acpToolEntry(event.data, previous, event.timestamp);
+  const tool = acpToolEntry(relativeToolCall(event.data, state.relative), previous, event.timestamp);
   if (found) replaceTool(state, found, tool);
   else addTool(state, event, (segment) => `${segment.track.serial}:${toolId}`, tool);
 }
@@ -750,14 +754,15 @@ function isAppendOnly(previousEvents: readonly AcpEvent[], events: readonly AcpE
   return previousEvents[0] === events[0] && previousEvents.at(-1) === events[previousEvents.length - 1];
 }
 
-export function createAcpProjector() {
+export function createAcpProjector(root?: string | null) {
+  const relative = relativeTo(root);
   let previousEvents: readonly AcpEvent[] = [];
   let rendered: RenderedMessage[] = [];
-  let state = emptyState();
+  let state = emptyState(relative);
   return (events: readonly AcpEvent[], running: boolean): RenderedMessage[] => {
     const appendOnly = isAppendOnly(previousEvents, events);
     if (!appendOnly) {
-      state = emptyState();
+      state = emptyState(relative);
       rendered = [];
     }
     for (let position = appendOnly ? previousEvents.length : 0; position < events.length; position++) {

@@ -76,7 +76,49 @@ pub(crate) fn fixture_definition(extra: Vec<String>, root: &Path) -> AgentDefini
     }
 }
 
-async fn runtime(extra: Vec<String>) -> (tempfile::TempDir, Arc<AcpRuntime>, SessionSnapshot) {
+#[cfg(unix)]
+pub(crate) fn codex_bridge(root: &Path, extra: &[&str]) -> AgentDefinition {
+    use std::os::unix::fs::PermissionsExt;
+    let command = fixture_definition(
+        extra
+            .iter()
+            .map(|argument| (*argument).to_owned())
+            .collect(),
+        root,
+    )
+    .distribution
+    .command
+    .unwrap();
+    let quoted: Vec<String> = std::iter::once(command.executable)
+        .chain(command.args)
+        .map(|part| format!("'{}'", part.replace('\'', "'\\''")))
+        .collect();
+    let wrapper = root.join("codex-acp");
+    std::fs::write(
+        &wrapper,
+        format!("#!/bin/sh\nexec {} \"$@\"\n", quoted.join(" ")),
+    )
+    .unwrap();
+    std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
+    AgentDefinition {
+        id: "fixture-codex".into(),
+        name: "Fixture Codex".into(),
+        version: "1.0.0".into(),
+        description: String::new(),
+        builtin: false,
+        distribution: Distribution {
+            command: Some(CommandDistribution {
+                executable: wrapper.to_string_lossy().into_owned(),
+                args: Vec::new(),
+            }),
+            ..Distribution::default()
+        },
+    }
+}
+
+pub(crate) async fn runtime(
+    extra: Vec<String>,
+) -> (tempfile::TempDir, Arc<AcpRuntime>, SessionSnapshot) {
     let temp = fixture_temp();
     let definition = fixture_definition(extra, temp.path());
     runtime_for(temp, definition, ReviewHooks::default()).await
@@ -2099,7 +2141,7 @@ fn check_definition(root: &Path, extra: &[&str]) -> AgentDefinition {
     fixture_definition(arguments, root)
 }
 
-fn check_runtime(extra: &[&str]) -> (tempfile::TempDir, Arc<AcpRuntime>) {
+pub(crate) fn check_runtime(extra: &[&str]) -> (tempfile::TempDir, Arc<AcpRuntime>) {
     let temp = fixture_temp();
     let runtime = AcpRuntime::new(temp.path().join("acp")).unwrap();
     runtime

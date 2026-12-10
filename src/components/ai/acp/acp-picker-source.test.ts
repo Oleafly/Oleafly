@@ -1,5 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, type ReactNode } from "react";
 
@@ -13,21 +13,43 @@ vi.mock("@/lib/acp", async (original) => ({
   ...await original<typeof import("@/lib/acp")>(),
   acpCatalog: vi.fn(),
   acpInstall: vi.fn(),
+  acpPreferences: vi.fn(),
+  acpRefreshModels: vi.fn(),
+  acpSetPreferences: vi.fn(),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn() } }));
 
-import { acpCatalog, acpInstall } from "@/lib/acp";
+import {
+  acpCatalog, acpInstall, acpPreferences, acpRefreshModels, acpSetPreferences, type AcpModelCatalog, type AcpPreferences,
+} from "@/lib/acp";
+import { ACP_PREFERENCES_CHANGED, useAcpPreferences } from "@/components/settings/ai/acp/agent-preferences";
 import { toast } from "@/lib/toast";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useSettingsStore } from "@/store/settings";
 import { agent, choice, deferred, selectOption, session } from "./tests/ui-fixtures";
-import { modelConfigOption, sessionModelChoices, useAcpPickerSource } from "./acp-picker-source";
+import { modelConfigOption } from "./acp-controls";
+import { sessionModelChoices, useAcpPickerSource } from "./acp-picker-source";
 
 afterAll(restore);
+afterEach(cleanup);
+
+let client: QueryClient;
 
 function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return createElement(QueryClientProvider, { client }, children);
+}
+
+const PREFERENCES: AcpPreferences = { experimentalV2: false, experimentalProviders: false, inactivityMinutes: 30 };
+
+function probed(agentId: string, extra: Partial<AcpModelCatalog> = {}): AcpModelCatalog {
+  return {
+    agentId,
+    models: [{ modelId: "opus", name: "Opus" }, { modelId: "opus[1m]", name: "Opus (1M context)" }, { modelId: "haiku", name: "Haiku" }],
+    options: [selectOption("model", "Model", "model", "opus", [choice("opus", "Opus"), choice("opus[1m]", "Opus (1M context)"), choice("haiku", "Haiku")])],
+    checkedAt: Date.now() - 5 * 60_000,
+    error: null,
+    ...extra,
+  };
 }
 
 const claude = agent("claude", {
@@ -44,6 +66,9 @@ const hermes = agent("hermes", {
 });
 
 beforeEach(() => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(acpPreferences).mockReset().mockResolvedValue(PREFERENCES);
+  vi.mocked(acpRefreshModels).mockReset();
   vi.mocked(acpCatalog).mockReset().mockResolvedValue([agent(), claude, pi, hermes]);
   vi.mocked(acpInstall).mockReset();
   vi.mocked(toast.error).mockReset();
@@ -177,6 +202,94 @@ describe("the CLI agents in the model picker", () => {
     expect(result.current.noteFor?.("acp:fixture")).toBe("Model managed by the agent");
     expect(result.current.groupsFor("acp:other")).toBe("after-start");
     expect(result.current.noteFor?.("acp:other")).toBe("Models appear once Other CLI is running.");
+  });
+});
+
+describe("the model list before an agent runs", () => {
+  const other = agent("other", { definition: { ...agent().definition, id: "other", name: "Other CLI" } });
+
+  beforeEach(() => {
+    vi.mocked(acpCatalog).mockResolvedValue([agent(), other]);
+  });
+
+  it("lists the catalog's models, folds the 1M twin into its plain row and says when the list was read", async () => {
+    client.setQueryData(["acp", "models", "other"], probed("other"));
+    const { result } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+    await waitFor(() => expect(result.current.state).toBe("ready"));
+    await waitFor(() => expect(result.current.groupsFor("acp:other")).not.toBe("after-start"));
+    expect(result.current.groupsFor("acp:other")).toEqual([
+      {
+        id: "other:0",
+        models: [
+          { id: "opus", name: "Opus", testId: "acp-model-opus" },
+          { id: "haiku", name: "Haiku", testId: "acp-model-haiku" },
+        ],
+      },
+    ]);
+    expect(result.current.noteFor?.("acp:other")).toBe("Last updated 5 minutes ago.");
+    expect(result.current.noteFor?.("acp:fixture")).toBe("Models appear once Research CLI is running.");
+  });
+
+  it("says while it checks and when the check fails, and lets the running conversation's own list win", async () => {
+    const check = deferred<AcpModelCatalog>();
+    void client.fetchQuery({ queryKey: ["acp", "models", "fixture"], queryFn: () => check.promise }).catch(() => undefined);
+    const { result } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+    await waitFor(() => expect(result.current.noteFor?.("acp:fixture")).toBe("Checking for models\u2026"));
+    await act(async () => check.reject(new Error("offline")));
+    await waitFor(() => expect(result.current.noteFor?.("acp:fixture")).toBe("Couldn't update the model list."));
+    client.setQueryData(["acp", "models", "fixture"], probed("fixture", { error: "The agent did not answer." }));
+    await waitFor(() => expect(result.current.groupsFor("acp:fixture")).not.toBe("after-start"));
+    expect(result.current.noteFor?.("acp:fixture")).toBe("Couldn't update the model list.");
+
+    act(() => useAcpSessionsStore.setState({ sessions: { saved: session() }, activeByProject: { paper: "saved" } }));
+    await waitFor(() => expect(result.current.noteFor?.("acp:fixture")).toBeNull());
+    expect(result.current.groupsFor("acp:fixture")).toEqual([
+      { id: "fixture:0", models: [{ id: "first", name: "First model", testId: "acp-model-first" }, { id: "chosen", name: "Chosen model", testId: "acp-model-chosen" }] },
+    ]);
+  });
+
+  it("keeps the remembered choice over the catalog's default", async () => {
+    client.setQueryData(["acp", "models", "other"], probed("other", { checkedAt: null }));
+    const remembered = () => ({ models: [{ modelId: "haiku", name: "Haiku" }], modelId: "haiku", modelConfigId: null });
+    const { result } = renderHook(() => useAcpPickerSource("paper", remembered), { wrapper });
+    await waitFor(() => expect(result.current.groupsFor("acp:other")).not.toBe("after-start"));
+    expect(result.current.noteFor?.("acp:other")).toBeNull();
+  });
+});
+
+describe("the agents shown in the picker", () => {
+  const other = agent("other", { definition: { ...agent().definition, id: "other", name: "Other CLI" } });
+  const third = agent("third", { definition: { ...agent().definition, id: "third", name: "Third CLI" } });
+
+  it("leaves hidden agents out and follows the chosen order, then the catalog's", async () => {
+    vi.mocked(acpCatalog).mockResolvedValue([agent(), other, third, claude]);
+    vi.mocked(acpPreferences).mockResolvedValue({ ...PREFERENCES, hiddenAgents: ["other"], agentOrder: ["claude", "third"] });
+    const { result } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+    await waitFor(() => expect(result.current.entries.map((entry) => entry.id)).toEqual(["acp:claude", "acp:third", "acp:fixture"]));
+  });
+
+  it("keeps a hidden agent while it runs the current conversation", async () => {
+    vi.mocked(acpCatalog).mockResolvedValue([agent(), other]);
+    vi.mocked(acpPreferences).mockResolvedValue({ ...PREFERENCES, hiddenAgents: ["fixture", "other"] });
+    useAcpSessionsStore.setState({ sessions: { saved: session() }, activeByProject: { paper: "saved" } });
+    const { result } = renderHook(() => useAcpPickerSource("paper"), { wrapper });
+    await waitFor(() => expect(result.current.entries.map((entry) => entry.id)).toEqual(["acp:fixture"]));
+    act(() => useAcpSessionsStore.setState({ activeByProject: {} }));
+    await waitFor(() => expect(result.current.entries).toEqual([]));
+  });
+
+  it("follows a change saved in Settings", async () => {
+    vi.mocked(acpCatalog).mockResolvedValue([agent(), other]);
+    vi.mocked(acpSetPreferences).mockImplementation(async (saved) => saved);
+    const changed = vi.fn();
+    window.addEventListener(ACP_PREFERENCES_CHANGED, changed);
+    const { result } = renderHook(() => ({ source: useAcpPickerSource("paper"), settings: useAcpPreferences() }), { wrapper });
+    await waitFor(() => expect(result.current.settings.prefs).not.toBeNull());
+    await waitFor(() => expect(result.current.source.entries).toHaveLength(2));
+    act(() => result.current.settings.change({ hiddenAgents: ["fixture"], agentOrder: ["other"] }));
+    await waitFor(() => expect(result.current.source.entries.map((entry) => entry.id)).toEqual(["acp:other"]));
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    window.removeEventListener(ACP_PREFERENCES_CHANGED, changed);
   });
 });
 

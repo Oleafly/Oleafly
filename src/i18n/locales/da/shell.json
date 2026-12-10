@@ -441,6 +441,10 @@
     "showDiff": {
       "label": "Vis forskelle",
       "keywords": "forskelle ændringer tur redigeringer agent gennemgang sammenlign diff changes turn edits review compare"
+    },
+    "startDictation": {
+      "label": "Start diktering",
+      "keywords": "diktér diktering stemme tale mikrofon transskribér dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1103,7 +1107,7 @@
         "saveFailed": "Indstillingen for PhiTeX kunne ikke gemmes. Prøv igen."
       },
       "pdfReview": {
-        "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. I assistentens Gennemgå-liste kan du også fortryde eller gentage en enkelt ændring i en fil. Slået fra som standard, mens funktionen er i beta.",
+        "description": "Kommentér den kompilerede PDF: markér tekst, eller træk en boks omkring en ligning eller figur, og skriv en kommentar. Send dine kommentarer til assistenten sammen med de kildelinjer, de peger på. Kommentarerne bliver på denne computer. Du kan også acceptere eller tilbageføre hver ændring, assistenten foretager. Slået fra som standard, mens funktionen er i beta.",
         "label": "PDF-gennemgang"
       },
       "researchTasks": {

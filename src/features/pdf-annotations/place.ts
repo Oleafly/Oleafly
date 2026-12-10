@@ -1,3 +1,4 @@
+import { renderLatexOutlineTitle } from "@oleafly/latex";
 import type { PdfTextRun, SynctexRect } from "@oleafly/preview";
 import type {
   PdfAnnotation,
@@ -22,6 +23,22 @@ export interface PlaceDeps {
 }
 
 const CONCURRENT_NOTES = 4;
+const LATEX_FILE = /\.(?:latex|ltx|tex)$/iu;
+const LATEX_MARKUP = /[\\~$]/u;
+const LATEX_COMMAND = /\\[A-Za-z@]+\*?(?:\s*\[[^\]]*\])*(?:\s*\{[^{}]*\})*/gu;
+const ENOUGH_WORDS = 3;
+
+export function quoteWordings(annotation: Pick<PdfAnnotation, "quote" | "source">): string[] {
+  const { text } = annotation.quote;
+  if (!annotation.source || !LATEX_FILE.test(annotation.source.path) || !LATEX_MARKUP.test(text)) return [text];
+  const printed = renderLatexOutlineTitle(text);
+  const pieces = printed
+    .split(LATEX_COMMAND)
+    .map((piece) => piece.trim())
+    .filter((piece) => piece.split(/\s+/u).length >= ENOUGH_WORDS)
+    .sort((left, right) => right.length - left.length);
+  return [...new Set([text, printed, ...pieces.slice(0, 1)])];
+}
 
 type PageRuns = Map<number, Promise<PdfTextRun[] | null>>;
 
@@ -75,11 +92,13 @@ async function quoteOn(
   near?: (page: number) => { y: number } | undefined,
 ): Promise<PdfAnnotationBox[] | null> {
   if (!annotation.quote.text.trim()) return null;
-  for (const page of pages) {
-    const runs = await runsOn(page, deps, pageRuns);
-    if (!runs) continue;
-    const found = deps.findQuote(page, runs, annotation.quote, near?.(page));
-    if (found?.length) return found.map(box);
+  for (const text of quoteWordings(annotation)) {
+    for (const page of pages) {
+      const runs = await runsOn(page, deps, pageRuns);
+      if (!runs) continue;
+      const found = deps.findQuote(page, runs, { ...annotation.quote, text }, near?.(page));
+      if (found?.length) return found.map(box);
+    }
   }
   return null;
 }

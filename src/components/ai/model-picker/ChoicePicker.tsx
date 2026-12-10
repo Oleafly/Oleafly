@@ -34,6 +34,23 @@ export interface ChoiceAction {
   readonly testId?: string;
 }
 
+export interface ChoiceInputCard {
+  readonly status: string;
+  readonly note?: string;
+  readonly toggle?: {
+    readonly label: string;
+    readonly pressed: boolean;
+    readonly onChange: (next: boolean) => void;
+    readonly testId?: string;
+  };
+  readonly reset?: {
+    readonly label: string;
+    readonly disabled: boolean;
+    readonly onSelect: () => void;
+    readonly testId?: string;
+  };
+}
+
 export interface ChoiceInput {
   readonly id: string;
   readonly items: readonly ChoiceItem[];
@@ -49,6 +66,7 @@ export interface ChoiceInput {
   readonly footer?: string;
   readonly fallback?: string;
   readonly action?: ChoiceAction;
+  readonly card?: ChoiceInputCard;
   readonly testId?: string;
 }
 
@@ -72,6 +90,11 @@ interface Placement {
 
 function currentChoice(input: ChoiceInput): ChoiceItem | null {
   return input.items.find((item) => item.value === input.value) ?? null;
+}
+
+function menuWidth(input: ChoiceInput): string {
+  if (input.card) return "min-w-60";
+  return input.items.some((item) => item.description) ? "w-72" : "min-w-44";
 }
 
 function ControlTooltip({
@@ -151,7 +174,7 @@ function ChoicePickerView({ form, ...input }: Readonly<ChoiceInput & { form: Cho
         align="start"
         onInteractOutside={focusReturn.onInteractOutside}
         onCloseAutoFocus={focusReturn.onCloseAutoFocus}
-        className={input.items.some((item) => item.description) ? "w-72" : "min-w-44"}
+        className={menuWidth(input)}
       >
         <Suspense fallback={null}>
           <ChoiceMenu input={input} />

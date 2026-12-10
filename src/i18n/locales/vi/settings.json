@@ -64,7 +64,6 @@
       "sectionLabel": "CLI Agent",
       "signInCommandLabel": "Lệnh đăng nhập",
       "versionLabel": "Phiên bản",
-      "updateBridge": "Cập nhật cầu nối",
       "program": {
         "label": "Chương trình",
         "bridgeLabel": "Chương trình {{cli}}",
@@ -189,6 +188,46 @@
           "command": "Hãy dùng hermes hoặc đường dẫn đầy đủ tới nó bắt đầu bằng /.",
           "profile": "Hãy dùng chữ thường, chữ số, dấu gạch ngang và dấu gạch dưới."
         }
+      },
+      "picker": {
+        "title": "Trong bộ chọn mô hình",
+        "description": "Agent bị ẩn vẫn giữ cuộc trò chuyện và cài đặt của mình. Chúng chỉ không còn xuất hiện trong bộ chọn mô hình.",
+        "installed_other": "{{count}} đã cài đặt",
+        "show": "Hiện trong bộ chọn mô hình",
+        "reorder": "Sắp xếp lại {{agent}}"
+      },
+      "performance": {
+        "title": "Hiệu năng",
+        "lowerPriority": {
+          "label": "Giữ Oleafly phản hồi nhanh",
+          "description": "Chương trình agent và các lệnh chúng chạy được ưu tiên CPU thấp hơn một chút, nhờ đó việc gõ và biên dịch vẫn mượt khi agent làm việc. Áp dụng cho agent khởi động sau khi thay đổi."
+        }
+      },
+      "updates": {
+        "title": "Cập nhật",
+        "automatic": {
+          "label": "Tự động kiểm tra bản cập nhật agent",
+          "description": "Tìm phiên bản mới hơn của Claude Code, Codex và các công cụ dòng lệnh khác khi bạn mở trang này, và mỗi giờ khi trang vẫn mở."
+        },
+        "status": {
+          "available_other": "Có {{count}} bản cập nhật",
+          "upToDate": "Mọi agent đều đã được cập nhật",
+          "notChecked": "Chưa kiểm tra",
+          "checking": "Đang kiểm tra bản cập nhật"
+        },
+        "checkNow": "Kiểm tra ngay",
+        "outdated": "{{agent}} {{installed}}, mới nhất {{latest}}",
+        "bridgeOutdated": "Cầu nối {{agent}} {{installed}}, mới nhất {{latest}}",
+        "update": "Cập nhật",
+        "updating": "Đang cập nhật",
+        "copyCommand": "Sao chép lệnh",
+        "waiting": "Đang chờ một bản cập nhật agent khác hoàn tất.",
+        "updated": "Đã cập nhật {{agent}} lên {{version}}.",
+        "unchanged": "Cập nhật đã xong, nhưng {{agent}} vẫn báo {{version}}."
+      },
+      "mcpServers": {
+        "label": "Tải các máy chủ MCP của tôi cho Claude Code",
+        "description": "Bật: Claude Code cũng khởi động các máy chủ MCP và trình kết nối bạn đã thiết lập cho nó, và cuộc trò chuyện mới sẽ chờ chúng kết nối, thường mất vài giây. Tắt: cuộc trò chuyện bắt đầu sớm hơn và chỉ dùng công cụ của Oleafly. Áp dụng cho cuộc trò chuyện mới và cuộc trò chuyện được khởi động lại."
       }
     },
     "approvals": {
@@ -508,7 +547,8 @@
         "mcp": "MCP",
         "personas": "Phong cách",
         "providers": "Nhà cung cấp và khoá",
-        "skills": "Kỹ năng"
+        "skills": "Kỹ năng",
+        "dictation": "Đọc chính tả"
       }
     },
     "skills": {
@@ -675,6 +715,39 @@
         "saved": "Đã lưu khoá Mathpix.",
         "removed": "Đã gỡ khoá Mathpix.",
         "privacy": "Oleafly yêu cầu Mathpix không giữ hình ảnh của bạn và xóa từng PDF khỏi Mathpix sau khi đọc kết quả."
+      }
+    },
+    "dictation": {
+      "description": "Nói vào hộp tin nhắn của trợ lý. Giọng nói được chép lời ngay trên máy tính này và không bao giờ rời khỏi máy. Đọc chính tả hoạt động tốt nhất với văn xuôi. Công thức và lệnh LaTeX đọc thành lời sẽ cho kết quả kém.",
+      "unsupported": "Đọc chính tả cần macOS 13.3 trở lên.",
+      "model": {
+        "label": "Mô hình đọc chính tả",
+        "description": "Tải xuống một lần từ Hugging Face và lưu trên máy tính này. Mô hình lớn hơn chính xác hơn nhưng chậm hơn.",
+        "fast": "Nhanh (base, {{size}})",
+        "accurate": "Chính xác (small, {{size}})",
+        "best": "Tốt nhất (large-v3-turbo, {{size}})",
+        "ready": "Đã tải xuống",
+        "missing": "Chưa tải xuống",
+        "downloading": "Đang tải xuống {{progress}}",
+        "download": "Tải xuống",
+        "downloadFailed": "Tải xuống thất bại: {{message}}"
+      },
+      "language": {
+        "label": "Ngôn ngữ",
+        "description": "Whisper tự nhận diện ngôn ngữ. Chọn một ngôn ngữ giúp chép lời chính xác hơn.",
+        "auto": "Tự động nhận diện",
+        "search": "Tìm ngôn ngữ"
+      },
+      "microphone": {
+        "label": "Micrô",
+        "description": "Micrô dùng để ghi âm khi đọc chính tả.",
+        "default": "Mặc định của hệ thống"
+      },
+      "enter": {
+        "label": "Enter khi đọc chính tả",
+        "description": "Tác dụng của Enter khi bạn đọc chính tả. Escape để huỷ.",
+        "insert": "Dừng và chèn",
+        "send": "Dừng, chèn và gửi"
       }
     }
   },
@@ -2667,6 +2740,10 @@
       "assistantModelPicker": {
         "label": "Mở bộ chọn mô hình",
         "description": "Mở bộ chọn mô hình khi hộp tin nhắn của trợ lý đang có tiêu điểm."
+      },
+      "startDictation": {
+        "label": "Bắt đầu đọc chính tả",
+        "description": "Bắt đầu đọc chính tả vào hộp tin nhắn của trợ lý. Chưa có phím nào cho đến khi bạn chọn."
       }
     },
     "application": {

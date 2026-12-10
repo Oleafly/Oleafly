@@ -748,6 +748,17 @@ async fn changing_one_remembered_choice_keeps_the_others() {
         .await
         .unwrap();
     assert!(cleared.effort.is_none() && cleared.mode.is_some());
+    assert!(cleared.load_user_mcp_servers);
+    let own_tools = runtime
+        .set_agent_preference("fixture-agent", "loadUserMcpServers", json!(false))
+        .await
+        .unwrap();
+    assert!(!own_tools.load_user_mcp_servers);
+    assert_eq!(own_tools.mode.unwrap().value, "plan");
+    assert!(runtime
+        .set_agent_preference("fixture-agent", "loadUserMcpServers", json!("no"))
+        .await
+        .is_err());
     assert!(runtime
         .set_agent_preference("fixture-agent", "colour", json!("x"))
         .await

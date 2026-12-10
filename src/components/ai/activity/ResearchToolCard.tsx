@@ -398,7 +398,7 @@ export function ResearchToolCard({
         onToggle={toggle}
       />
       {hasPicture && (live || expanded) && (
-        <div className="mb-1 ml-1 overflow-hidden rounded-md border">
+        <div className="mb-1 ml-1 w-fit max-w-full overflow-hidden rounded-md border">
           <ToolPicture tc={tc} />
         </div>
       )}

@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Der Agent hat diese Nachricht nicht angenommen ({{outcome}}).",
       "unanswered": "Der Agent hat nicht gemeldet, ob er diese Nachricht angenommen hat."
+    },
+    "launch": {
+      "tokens_invalid": "Wählen Sie für das automatische Zusammenfassen ein Limit über null.",
+      "tokens_above_window": "Wählen Sie für das automatische Zusammenfassen ein Limit von höchstens {{size}} Tokens, der Kontextgröße, die dieses Gespräch meldet.",
+      "unsupported": "Dieser Agent kann nicht ändern, wann er das Gespräch zusammenfasst."
+    },
+    "models": {
+      "sign_in": "Melden Sie sich bei {{agent}} an, um die Modelle zu sehen.",
+      "timed_out": "Der Agent hat zu lange gebraucht, um seine Modelle aufzulisten.",
+      "stopped": "Die Modellabfrage wurde vor dem Abschluss beendet. Versuchen Sie es erneut."
     }
   },
   "font_pack": {

@@ -2,16 +2,20 @@ import { createElement, useMemo, useState } from "react";
 import type {
   ContractAction, PickerEntry, PickerModel, PickerModelGroup, PickerReadiness, PickerSource,
 } from "@/components/ai/assistant-contracts";
+import { useAcpPreferences } from "@/components/settings/ai/acp/agent-preferences";
 import { useAcpCatalog } from "@/components/ai/use-agent-targets";
 import { i18n } from "@/i18n";
 import {
-  acpError, acpInstall, acpReadiness, type AcpAgentStatus, type AcpConfigOption, type AcpReadiness, type AcpSession,
+  acpError, acpInstall, acpReadiness, type AcpAgentStatus, type AcpReadiness, type AcpSession,
 } from "@/lib/acp";
 import { displayText } from "@/lib/display-path";
+import { formatRelativeTimeFrom } from "@/lib/intl";
 import { toast } from "@/lib/toast";
 import { useAcpSessionView, useAcpSessionsStore } from "@/store/acp-sessions";
 import { AgentLogo } from "./AgentLogo";
 import { openCliAgentSettings } from "./agent-settings";
+import { modelConfigOption, probedControls, shownModelId } from "./acp-controls";
+import { type AcpModelList, pickerAgents, useAcpModelLists } from "./acp-picker-data";
 
 type Controls = AcpSession["controls"];
 
@@ -34,10 +38,6 @@ export function acpEntryId(agentId: string): string {
   return `acp:${agentId}`;
 }
 
-export function modelConfigOption(controls: Controls): AcpConfigOption | undefined {
-  return controls.options?.find((option) => option.category === "model" && option.kind.type === "select");
-}
-
 export function sessionModelChoices(controls: Controls): AcpModelChoice[] {
   const model = modelConfigOption(controls);
   if (model?.kind.type === "select") {
@@ -58,9 +58,11 @@ export function sessionModelName(controls: Controls): string | null {
 }
 
 function modelGroups(agentId: string, choices: readonly AcpModelChoice[]): PickerModelGroup[] {
+  const ids = choices.map((choice) => choice.id);
   const groups: { id: string; heading?: string; models: PickerModel[] }[] = [];
   let current: string | null = null;
   for (const choice of choices) {
+    if (shownModelId(ids, choice.id) !== choice.id) continue;
     const heading: string | null = choice.group ?? current;
     if (groups.length === 0 || heading !== current) {
       groups.push({ id: `${agentId}:${groups.length}`, ...(heading ? { heading } : {}), models: [] });
@@ -74,6 +76,13 @@ function modelGroups(agentId: string, choices: readonly AcpModelChoice[]): Picke
     });
   }
   return groups;
+}
+
+function listNote(list: AcpModelList | undefined, listed: boolean): string | null {
+  if (list?.checking) return i18n.t(($) => $.ai.acp.picker.checking);
+  if (list?.failed) return i18n.t(($) => $.ai.acp.picker.refreshFailed);
+  const checkedAt = listed ? list?.catalog?.checkedAt : null;
+  return checkedAt ? i18n.t(($) => $.ai.acp.picker.lastUpdated, { time: formatRelativeTimeFrom(checkedAt) }) : null;
 }
 
 function readinessReason(agent: AcpAgentStatus, readiness: AcpReadiness): string {
@@ -127,8 +136,14 @@ const NO_AGENTS: PickerSource = { id: "acp", entries: [], state: "ready", groups
 
 export function useAcpPickerSource(slot: string | null, remembered?: (agent: AcpAgentStatus) => Controls | null): PickerSource {
   const { data, isError, refetch } = useAcpCatalog(slot !== null);
+  const preferences = useAcpPreferences().prefs;
   const sessionId = useAcpSessionsStore((state) => (slot ? (state.activeByProject[slot] ?? null) : null));
   const session = useAcpSessionView(sessionId);
+  const ready = useMemo(
+    () => (data ?? []).filter((agent) => acpReadiness(agent) === "ready").map((agent) => agent.definition.id),
+    [data],
+  );
+  const lists = useAcpModelLists(ready);
   const [installing, setInstalling] = useState<string | null>(null);
   return useMemo((): PickerSource => {
     if (slot === null) return NO_AGENTS;
@@ -138,14 +153,19 @@ export function useAcpPickerSource(slot: string | null, remembered?: (agent: Acp
         .catch((error: unknown) => toast.error(acpError(error)))
         .finally(() => setInstalling(null));
     };
-    const catalog = data ?? [];
+    const catalog = pickerAgents(data ?? [], preferences, session?.agentId ?? null);
     const agentOf = (id: string) => catalog.find((agent) => acpEntryId(agent.definition.id) === id);
+    const ownOf = (agent: AcpAgentStatus) => (session?.agentId === agent.definition.id ? session : undefined);
+    const runs = (agent: AcpAgentStatus) => {
+      const status = ownOf(agent)?.status;
+      return status !== undefined && status !== "connecting" && status !== "auth_required";
+    };
     const controlsOf = (agent: AcpAgentStatus | undefined) => {
       if (!agent || acpReadiness(agent) !== "ready") return null;
-      const own = session?.agentId === agent.definition.id ? session : undefined;
-      if (own && own.status !== "connecting" && own.status !== "auth_required") return own.controls;
+      const own = ownOf(agent);
+      if (own && runs(agent)) return own.controls;
       const starting = own && sessionModelChoices(own.controls).length > 0 ? own.controls : null;
-      return remembered?.(agent) ?? starting;
+      return probedControls(lists.get(agent.definition.id)?.catalog, remembered?.(agent) ?? starting);
     };
     let state: PickerSource["state"] = "loading";
     if (data) state = "ready";
@@ -167,9 +187,15 @@ export function useAcpPickerSource(slot: string | null, remembered?: (agent: Acp
         const agent = agentOf(id);
         if (!agent || acpReadiness(agent) !== "ready") return null;
         const controls = controlsOf(agent);
+        const listed = controls !== null && sessionModelChoices(controls).length > 0;
+        if (!runs(agent)) {
+          const list = lists.get(agent.definition.id);
+          const note = listNote(list, listed && (list?.catalog?.models.length ?? 0) > 0);
+          if (note) return note;
+        }
         if (!controls) return i18n.t(($) => $.ai.acp.picker.afterStart, { agent: agent.definition.name });
-        return sessionModelChoices(controls).length > 0 ? null : i18n.t(($) => $.ai.acp.modelManaged);
+        return listed ? null : i18n.t(($) => $.ai.acp.modelManaged);
       },
     };
-  }, [slot, data, isError, refetch, session, installing, remembered]);
+  }, [slot, data, isError, refetch, preferences, session, lists, installing, remembered]);
 }

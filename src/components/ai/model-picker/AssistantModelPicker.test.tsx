@@ -8,6 +8,8 @@ import { configuredModelGroups } from "@/lib/ai-model-groups";
 import { AssistantModelPicker, preloadModelPicker } from "./AssistantModelPicker";
 import { builtInPickerSource } from "./built-in-source";
 
+vi.mock("@/components/ai/acp/acp-picker-data", () => ({ useAcpModelRefresh: () => null }));
+
 Element.prototype.scrollIntoView = vi.fn();
 
 const providers = builtInPickerSource([

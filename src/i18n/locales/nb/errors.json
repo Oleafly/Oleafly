@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Agenten tok ikke imot denne meldingen ({{outcome}}).",
       "unanswered": "Agenten sa ikke om den tok imot denne meldingen."
+    },
+    "launch": {
+      "tokens_invalid": "Velg en grense over null for automatisk oppsummering.",
+      "tokens_above_window": "Velg en grense på {{size}} tokener eller mindre for automatisk oppsummering, kontekststørrelsen denne samtalen oppgir.",
+      "unsupported": "Denne agenten kan ikke endre når den oppsummerer samtalen."
+    },
+    "models": {
+      "sign_in": "Logg inn på {{agent}} for å se modellene.",
+      "timed_out": "Agenten brukte for lang tid på å liste opp modellene sine.",
+      "stopped": "Modellsjekken stoppet før den var ferdig. Prøv igjen."
     }
   },
   "font_pack": {

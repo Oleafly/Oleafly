@@ -427,6 +427,16 @@
     "steer": {
       "refused": "Agentul nu a preluat acest mesaj ({{outcome}}).",
       "unanswered": "Agentul nu a spus dacă a preluat acest mesaj."
+    },
+    "launch": {
+      "tokens_invalid": "Alege o limită de compactare automată mai mare decât zero.",
+      "tokens_above_window": "Alege o limită de compactare automată de cel mult {{size}} de tokenuri, adică dimensiunea contextului raportată de această conversație.",
+      "unsupported": "Acest agent nu permite schimbarea momentului în care compactează conversația."
+    },
+    "models": {
+      "sign_in": "Autentifică-te la {{agent}} ca să îi vezi modelele.",
+      "timed_out": "Agentul a avut nevoie de prea mult timp ca să își listeze modelele.",
+      "stopped": "Verificarea modelelor s-a oprit înainte să se termine. Încearcă din nou."
     }
   },
   "font_pack": {

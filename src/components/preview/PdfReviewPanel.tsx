@@ -37,9 +37,8 @@ import type { ReviewDecisionKind } from "@/lib/pdf-review";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { OriginalToggle, ReviewDecisions } from "./PdfReviewBar";
+import { ADDED_WORDS as ADDED, REMOVED_WORDS as REMOVED, WordDiff } from "./word-diff";
 
-const REMOVED = "break-words rounded-sm bg-diff-delete px-0.5 line-through decoration-diff-delete-text/70";
-const ADDED = "break-words rounded-sm bg-diff-insert px-0.5 underline decoration-diff-insert-text";
 const CLAMPED = "max-h-24 overflow-hidden";
 const CONTEXT_WORDS = 6;
 const STICKY_HEADER_PX = 32;
@@ -174,15 +173,6 @@ function ReviewNotices({ session }: Readonly<{ session: ReviewSession }>) {
       {session.sourceOnly ? <Quiet>{t(($) => $.annotations.review.sourceOnly)}</Quiet> : null}
       {session.changes.length === 0 ? <Quiet>{t(($) => $.annotations.review.empty)}</Quiet> : null}
     </>
-  );
-}
-
-function WordDiff({ removed, added }: Readonly<{ removed: string; added: string }>) {
-  return (
-    <span className="flex flex-wrap items-center gap-1 text-[0.8125rem]">
-      {removed ? <span className={REMOVED}>{removed}</span> : null}
-      {added ? <span className={ADDED}>{added}</span> : null}
-    </span>
   );
 }
 

@@ -442,6 +442,10 @@
     "showDiff": {
       "label": "Mostrar a comparação",
       "keywords": "diff comparação alterações turno edições agente revisão comparar"
+    },
+    "startDictation": {
+      "label": "Iniciar ditado",
+      "keywords": "ditar ditado voz fala microfone transcrever"
     }
   },
   "community": {
@@ -1117,7 +1121,7 @@
         "saveFailed": "Não foi possível salvar o interruptor do PhiTeX. Tente de novo."
       },
       "pdfReview": {
-        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Na lista Revisar do assistente, você também pode desfazer ou refazer uma única alteração dentro de um arquivo. Desativado por padrão enquanto estiver em beta.",
+        "description": "Anote o PDF compilado: selecione um texto ou arraste um quadro em volta de uma equação ou figura e escreva um comentário. Envie suas anotações ao assistente com as linhas da fonte a que elas se referem. As anotações ficam neste computador. Você também pode aceitar ou reverter cada alteração feita pelo assistente. Desativado por padrão enquanto estiver em beta.",
         "label": "Revisão do PDF"
       },
       "researchTasks": {

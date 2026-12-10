@@ -106,6 +106,14 @@ describe("SelectionActionMenu", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("stays out of the way while an AI edit is open", () => {
+    const pill = showPill();
+    expect(pill).toBeInTheDocument();
+    act(() => useInlineEditStore.getState().open({ from: 0, to: 5, original: "hello" }));
+    expect(pill).not.toBeInTheDocument();
+    act(() => useInlineEditStore.getState().reset());
+  });
+
   it("stays hidden while the selection is a snippet field waiting to be typed over", () => {
     snippets.fieldSelected = true;
     expect(showPill()).toBeNull();

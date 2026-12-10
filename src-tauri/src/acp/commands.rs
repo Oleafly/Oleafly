@@ -3,8 +3,8 @@ use super::hermes::{HermesSettings, HermesStatus};
 use super::{catalog::RegistryEntry, AcpRuntime};
 use super::{
     AcpEvent, AcpPreferences, AgentCheck, AgentDefinition, AgentPreferences, AgentSessionPage,
-    AgentStatus, DeleteOutcome, EventPage, SessionPage, SessionRecord, SessionSnapshot,
-    StartSession, SteerOutcome, TerminalSignIn, TurnCommit,
+    AgentStatus, DeleteOutcome, EventPage, LaunchOptions, ModelCatalog, SessionPage, SessionRecord,
+    SessionSnapshot, StartSession, SteerOutcome, TerminalSignIn, TurnCommit,
 };
 use oleafly_acp::controls::ConfigValue;
 use std::sync::Arc;
@@ -615,21 +615,6 @@ pub async fn acp_agent_preferences(
 }
 
 #[tauri::command]
-pub async fn acp_set_agent_preferences(
-    webview: Webview,
-    runtime: State<'_, Arc<AcpRuntime>>,
-    agent_id: String,
-    prefs: AgentPreferences,
-) -> Result<AgentPreferences, String> {
-    super::setup::require_project_window(caller_label(&webview)?.as_str())?;
-    runtime
-        .inner()
-        .clone()
-        .set_agent_preferences(&agent_id, prefs)
-        .await
-}
-
-#[tauri::command]
 pub async fn acp_set_agent_preference(
     webview: Webview,
     runtime: State<'_, Arc<AcpRuntime>>,
@@ -703,6 +688,36 @@ pub async fn acp_set_mode(
         .inner()
         .clone()
         .set_mode(&session_id, &mode_id)
+        .await
+}
+
+#[tauri::command]
+pub async fn acp_set_launch_options(
+    webview: Webview,
+    runtime: State<'_, Arc<AcpRuntime>>,
+    project_id: String,
+    session_id: String,
+    options: LaunchOptions,
+) -> Result<SessionSnapshot, String> {
+    let owner = caller_label(&webview)?;
+    check_project(&runtime, &session_id, &project_id)?;
+    runtime
+        .inner()
+        .clone()
+        .set_launch_options(&session_id, Some(owner.as_str()), options)
+        .await
+}
+
+#[tauri::command]
+pub async fn acp_refresh_models(
+    runtime: State<'_, Arc<AcpRuntime>>,
+    agent_id: String,
+    force: bool,
+) -> Result<ModelCatalog, String> {
+    runtime
+        .inner()
+        .clone()
+        .refresh_models(&agent_id, force)
         .await
 }
 

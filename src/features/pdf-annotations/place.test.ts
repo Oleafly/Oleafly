@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PdfAnnotation } from "@/lib/tauri";
-import { placeAnnotation, placeAnnotations, type PlaceDeps } from "./place";
+import { placeAnnotation, placeAnnotations, type PlaceDeps, quoteWordings } from "./place";
 
 function note(patch: Partial<PdfAnnotation> = {}): PdfAnnotation {
   return {
@@ -50,6 +50,24 @@ describe("placeAnnotation", () => {
       placement: "placed",
       source: { path: "main.tex", startLine: 3, endLine: 3, excerpt: "the result holds here" },
     });
+  });
+
+  it.each([
+    [String.raw`it cuts waste by 41\% on a device with 64~KB`, "it cuts waste by 41% on a device with 64 KB"],
+    [String.raw`We set $\tau$ once per platform`, "We set τ once per platform"],
+    [String.raw`Figure~\ref{fig:waste} shows the waste for each policy`, "shows the waste for each policy"],
+  ])("finds a quote of LaTeX source by how it prints: %s", async (text, printed) => {
+    const findQuote = vi.fn((_page: number, _runs: unknown, quote: { text: string }) => (quote.text === printed ? [found] : null));
+    const update = await placeAnnotation(note({ quote: { text, before: "", after: "" } }), "new", deps({ findQuote }));
+    expect(update).toMatchObject({ placement: "placed", boxes: [found] });
+  });
+
+  it("looks for a quote only as it is when it isn't LaTeX source", () => {
+    const quote = { text: String.raw`a 41\% cut with \ref{x} in it`, before: "", after: "" };
+    expect(quoteWordings(note({ quote, source: null }))).toEqual([quote.text]);
+    expect(quoteWordings(note({ quote, source: { path: "main.typ", startLine: 1, endLine: 1, excerpt: "" } }))).toEqual([quote.text]);
+    expect(quoteWordings(note())).toEqual(["holds"]);
+    expect(quoteWordings(note({ quote: { ...quote, text: String.raw`\cite{a}` } }))).toEqual([String.raw`\cite{a}`]);
   });
 
   it("never writes the review status", async () => {

@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Ajan bu iletiyi kabul etmedi ({{outcome}}).",
       "unanswered": "Ajan bu iletiyi kabul edip etmediğini bildirmedi."
+    },
+    "launch": {
+      "tokens_invalid": "Sıfırdan büyük bir otomatik özetleme sınırı seçin.",
+      "tokens_above_window": "En çok {{size}} token olan bir otomatik özetleme sınırı seçin. Bu konuşmanın bildirdiği bağlam boyutu bu kadardır.",
+      "unsupported": "Bu ajan, konuşmayı ne zaman özetleyeceğini değiştiremez."
+    },
+    "models": {
+      "sign_in": "Modelleri görmek için {{agent}} ajanında oturum açın.",
+      "timed_out": "Ajanın modellerini listelemesi çok uzun sürdü.",
+      "stopped": "Model denetimi bitmeden durdu. Yeniden deneyin."
     }
   },
   "font_pack": {

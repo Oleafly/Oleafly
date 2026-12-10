@@ -305,9 +305,11 @@ describe("CLI turn review", () => {
     const strip = await ui.findByTestId("approval-strip");
     expect(strip).toHaveAccessibleName(enAi.approvalRow.kind.edit);
     expect(strip.closest(".max-h-\\[60vh\\]")).toBeNull();
-    expect(await ui.findByRole("button", { name: "main.tex" })).toHaveAttribute("aria-expanded", "true");
+    const detail = await ui.findByTestId("approval-detail");
+    await waitFor(() => expect(detail).toHaveTextContent("b"));
+    expect(ui.getAllByText(/main\.tex/)).toHaveLength(1);
     fireEvent.click(ui.getByTestId("approval-details"));
-    expect(ui.queryByRole("button", { name: "main.tex" })).toBeNull();
+    expect(ui.queryByTestId("approval-detail")).toBeNull();
   });
 });
 

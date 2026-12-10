@@ -178,7 +178,20 @@ export interface AcpSession {
   routedProvider?: string | null;
   surface?: string;
   messageCount?: number;
+  launch?: AcpLaunchState | null;
 }
+export interface AcpLaunchState { autoCompactTokens: number | null; autoCompactSupported: boolean; pending: boolean }
+export interface AcpLaunchOptions { autoCompactTokens: number | null }
+export interface AcpModelCatalog {
+  agentId: string;
+  models: { modelId: string; name: string }[];
+  options: AcpConfigOption[];
+  checkedAt: number | null;
+  error: string | null;
+}
+export type AcpInstallSource = "npm" | "homebrew" | "native" | "unknown";
+export interface AcpAgentUpdate { agentId: string; installed: string | null; latest: string | null; source: AcpInstallSource; command: string | null; oneClick: boolean }
+export interface AcpAgentUpdateResult { agentId: string; before: string | null; after: string | null; changed: boolean; error: string | null }
 export interface AcpSelectChoice { value: string; name: string; description: string | null; group: string | null; blocked: boolean }
 export type AcpConfigKind =
   | { type: "select"; currentValue: string | null; options: AcpSelectChoice[] }
@@ -288,9 +301,22 @@ export interface AcpAgentSessionPage { sessions: AcpAgentSessionInfo[]; nextCurs
 export interface AcpDeleteOutcome { agentDeleted: boolean; agentError: string | null }
 export interface AcpTerminalSignIn { title: string; program: string; args: string[]; env: Record<string, string> }
 export type AcpSteerOutcome = "injected" | "promptRequired";
-export interface AcpPreferences { experimentalV2: boolean; experimentalProviders: boolean; inactivityMinutes: number }
+export interface AcpPreferences {
+  experimentalV2: boolean;
+  experimentalProviders: boolean;
+  inactivityMinutes: number;
+  lowerAgentPriority?: boolean;
+  hiddenAgents?: string[];
+  agentOrder?: string[];
+  checkAgentUpdates?: boolean;
+}
 export interface AcpRememberedChoice { value: string; name: string }
-export interface AcpAgentPreferences { effort: AcpRememberedChoice | null; mode: AcpRememberedChoice | null; provider: string | null }
+export interface AcpAgentPreferences {
+  effort: AcpRememberedChoice | null;
+  mode: AcpRememberedChoice | null;
+  provider: string | null;
+  loadUserMcpServers?: boolean;
+}
 export interface AcpProviderChoice { id: string; label: string; apiType: string }
 export interface AcpRemoteHermes { host: string; port: number | null; folder: string; command: string; profile: string | null }
 export interface AcpHermesSettings {
@@ -395,12 +421,16 @@ export const acpCommitTurn = (projectId: string, sessionId: string, turnId: stri
 export const acpPreferences = () => invoke<AcpPreferences>("acp_preferences");
 export const acpSetPreferences = (prefs: AcpPreferences) => invoke<AcpPreferences>("acp_set_preferences", { prefs });
 export const acpAgentPreferences = (agentId: string) => invoke<AcpAgentPreferences>("acp_agent_preferences", { agentId });
-export const acpSetAgentPreferences = (agentId: string, prefs: AcpAgentPreferences) => invoke<AcpAgentPreferences>("acp_set_agent_preferences", { agentId, prefs });
 export const acpSetAgentPreference = (
   agentId: string,
-  slot: "effort" | "mode" | "provider",
-  value: AcpRememberedChoice | string | null,
+  slot: "effort" | "mode" | "provider" | "loadUserMcpServers",
+  value: AcpRememberedChoice | string | boolean | null,
 ) => invoke<AcpAgentPreferences>("acp_set_agent_preference", { agentId, slot, value });
+export const acpSetLaunchOptions = (projectId: string, sessionId: string, options: AcpLaunchOptions) =>
+  invoke<AcpSnapshot>("acp_set_launch_options", { projectId, sessionId, options });
+export const acpRefreshModels = (agentId: string, force: boolean) => invoke<AcpModelCatalog>("acp_refresh_models", { agentId, force });
+export const acpAgentUpdates = (force: boolean) => invoke<AcpAgentUpdate[]>("acp_agent_updates", { force });
+export const acpUpdateAgent = (agentId: string) => invoke<AcpAgentUpdateResult>("acp_update_agent", { agentId });
 export const acpProviderChoices = (agentId: string) => invoke<AcpProviderChoice[]>("acp_provider_choices", { agentId });
 export const acpHermesSettings = (projectId: string) => invoke<AcpHermesSettings>("acp_hermes_settings", { projectId });
 export const acpSetHermesSettings = (projectId: string, settings: AcpHermesSettings) => invoke<AcpHermesStatus>("acp_set_hermes_settings", { projectId, settings });

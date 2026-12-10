@@ -64,7 +64,6 @@
       "sectionLabel": "Komentoriviagentit",
       "signInCommandLabel": "Kirjautumiskomento",
       "versionLabel": "Versio",
-      "updateBridge": "Päivitä silta",
       "program": {
         "label": "Ohjelma",
         "bridgeLabel": "{{cli}}-ohjelma",
@@ -190,6 +189,48 @@
           "command": "Käytä hermes-komentoa tai sen koko polkua, joka alkaa merkillä /.",
           "profile": "Käytä pieniä kirjaimia, numeroita, yhdysmerkkejä ja alaviivoja."
         }
+      },
+      "picker": {
+        "title": "Mallinvalitsimessa",
+        "description": "Piilotetut agentit säilyttävät keskustelunsa ja asetuksensa. Ne poistuvat vain mallinvalitsimesta.",
+        "installed_one": "{{count}} asennettu",
+        "installed_other": "{{count}} asennettua",
+        "show": "Näytä mallinvalitsimessa",
+        "reorder": "Muuta agentin {{agent}} järjestystä"
+      },
+      "performance": {
+        "title": "Suorituskyky",
+        "lowerPriority": {
+          "label": "Pidä Oleafly sujuvana",
+          "description": "Agenttiohjelmat ja niiden suorittamat komennot saavat hieman matalamman CPU-prioriteetin, joten kirjoittaminen ja kääntäminen pysyvät sujuvina agentin työskennellessä. Koskee muutoksen jälkeen käynnistettyjä agentteja."
+        }
+      },
+      "updates": {
+        "title": "Päivitykset",
+        "automatic": {
+          "label": "Tarkista agenttien päivitykset automaattisesti",
+          "description": "Etsii uudempia versioita komentorivityökaluista, kuten Claude Code ja Codex, kun avaat tämän sivun, ja tunnin välein sivun ollessa auki."
+        },
+        "status": {
+          "available_one": "{{count}} päivitys saatavilla",
+          "available_other": "{{count}} päivitystä saatavilla",
+          "upToDate": "Kaikki agentit ovat ajan tasalla",
+          "notChecked": "Ei vielä tarkistettu",
+          "checking": "Etsitään päivityksiä"
+        },
+        "checkNow": "Tarkista nyt",
+        "outdated": "{{agent}} {{installed}}, uusin {{latest}}",
+        "bridgeOutdated": "Agentin {{agent}} silta {{installed}}, uusin {{latest}}",
+        "update": "Päivitä",
+        "updating": "Päivitetään",
+        "copyCommand": "Kopioi komento",
+        "waiting": "Odotetaan toisen agenttipäivityksen valmistumista.",
+        "updated": "Agentti {{agent}} päivitettiin versioon {{version}}.",
+        "unchanged": "Päivitys valmistui, mutta agentti {{agent}} ilmoittaa yhä version {{version}}."
+      },
+      "mcpServers": {
+        "label": "Lataa agentille Claude Code määrittämäni MCP-palvelimet",
+        "description": "Päällä: Claude Code käynnistää myös sille määrittämäsi MCP-palvelimet ja liittimet, ja uusi keskustelu odottaa niiden yhdistymistä, usein useita sekunteja. Pois: keskustelut alkavat nopeammin ja käyttävät vain Oleafly-sovelluksen työkaluja. Koskee uusia ja uudelleen käynnistettyjä keskusteluja."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Persoonat",
         "providers": "Palvelut ja avaimet",
-        "skills": "Taidot"
+        "skills": "Taidot",
+        "dictation": "Sanelu"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix-avaimet tallennettiin.",
         "removed": "Mathpix-avaimet poistettiin.",
         "privacy": "Oleafly pyytää Mathpix-palvelua olemaan säilyttämättä kuviasi ja poistaa jokaisen PDF-tiedoston Mathpix-palvelusta tuloksen lukemisen jälkeen."
+      }
+    },
+    "dictation": {
+      "description": "Puhu avustajan viestikenttään. Puhe litteroidaan tällä tietokoneella, eikä se koskaan poistu siltä. Sanelu toimii parhaiten leipätekstille. Sanellut kaavat ja LaTeX-komennot tunnistuvat huonosti.",
+      "unsupported": "Sanelu vaatii macOS-version 13.3 tai uudemman.",
+      "model": {
+        "label": "Sanelumalli",
+        "description": "Ladataan kerran Hugging Face -palvelusta ja säilytetään tällä tietokoneella. Suuremmat mallit ovat tarkempia mutta hitaampia.",
+        "fast": "Nopea (base, {{size}})",
+        "accurate": "Tarkka (small, {{size}})",
+        "best": "Paras (large-v3-turbo, {{size}})",
+        "ready": "Ladattu",
+        "missing": "Ei ladattu",
+        "downloading": "Ladataan {{progress}}",
+        "download": "Lataa",
+        "downloadFailed": "Lataus epäonnistui: {{message}}"
+      },
+      "language": {
+        "label": "Kieli",
+        "description": "Whisper tunnistaa kielen itse. Kielen valitseminen tekee litteroinnista tarkempaa.",
+        "auto": "Tunnista automaattisesti",
+        "search": "Hae kieliä"
+      },
+      "microphone": {
+        "label": "Mikrofoni",
+        "description": "Mikrofoni, josta sanelu tallennetaan.",
+        "default": "Järjestelmän oletus"
+      },
+      "enter": {
+        "label": "Enter sanelun aikana",
+        "description": "Mitä Enter tekee, kun sanelet. Escape peruuttaa.",
+        "insert": "Lopeta ja lisää",
+        "send": "Lopeta, lisää ja lähetä"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Avaa mallinvalitsin",
         "description": "Avaa mallinvalitsin, kun avustajan viestikenttä on aktiivinen."
+      },
+      "startDictation": {
+        "label": "Aloita sanelu",
+        "description": "Aloita sanelu avustajan viestikenttään. Näppäintä ei ole asetettu, ennen kuin valitset sellaisen."
       }
     },
     "application": {

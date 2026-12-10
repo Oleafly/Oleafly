@@ -154,7 +154,7 @@ test("every review action works in the detached window, and the main window neve
   await pressInPreview(windows, "c");
   const composer = preview.getByRole("textbox").last();
   await composer.fill("Too strong a claim for an introduction.");
-  await bar(preview).getByRole("button", { name: "Add" }).click();
+  await bar(preview).getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await backend(page)).annotations.map((item) => item.origin)).toEqual(["review"]);
   await shot(page, info, "actions-1-commented");
 
@@ -480,9 +480,8 @@ async function openAnnotations(frame: FrameLocator) {
 async function addNote(frame: Frame, windows: FrameLocator, text: string, kind: string, comment?: string) {
   await selectText(frame, text);
   await composer(windows).getByRole("button", { name: kind, exact: true }).click();
-  if (comment === undefined) return;
-  await composer(windows).getByRole("textbox").fill(comment);
-  await composer(windows).getByRole("button", { name: "Add", exact: true }).click();
+  if (comment !== undefined) await composer(windows).getByRole("textbox").fill(comment);
+  await composer(windows).getByRole("button", { name: "Save", exact: true }).click();
   await expect(composer(windows)).toBeHidden();
 }
 
@@ -511,7 +510,7 @@ for (const width of [900, 1400]) {
       await composer(preview).getByRole("button", { name: "Replace", exact: true }).click();
       await composer(preview).getByRole("textbox").fill("Oxygen reaches only cells near a capillary");
       await shot(page, info, `annotations-${width}-${theme}-4-replace`);
-      await composer(preview).getByRole("button", { name: "Cancel" }).click();
+      await composer(preview).getByRole("textbox").press("Escape");
       await expect(composer(preview)).toBeHidden();
 
       await preview.getByRole("button", { name: "Annotate a region" }).click();
@@ -554,7 +553,8 @@ for (const theme of ["light", "dark"] as const) {
     await expect.poll(() => preview.locator(".pdf-mark[data-mark-id='a5']").count()).toBe(0);
     await openAnnotations(preview);
     const panel = annotationsPanel(preview);
-    await panel.getByRole("button", { name: /Resolved · / }).click();
+    await panel.getByRole("radio", { name: /^Done/ }).click();
+    await panel.getByRole("button", { name: /Done · / }).click();
     await expect(panel.getByText("Define angiogenesis in one plain sentence.")).toBeVisible();
     await shot(page, info, `answered-note-resolved-${theme}`);
   });
@@ -581,22 +581,29 @@ test("every annotation action works in the detached window", async ({ page }, in
   await preview.getByRole("button", { name: "Annotate a region" }).click();
   await dragRegion(page, preview);
   await composer(preview).getByRole("textbox").fill("What does this paragraph show?");
-  await composer(preview).getByRole("button", { name: "Add", exact: true }).click();
+  await composer(preview).getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await annotationRows(page)).some((row) => row.kind === "region")).toBe(true);
   await shot(page, info, "annotation-actions-1-added");
 
   await openAnnotations(preview);
   const panel = annotationsPanel(preview);
-  await panel.getByRole("button", { name: "Mark annotation 1 resolved" }).click({ force: true });
+  const choose = (number: number) => panel.getByRole("button", { name: new RegExp(`^Show annotation ${number} on the PDF`) }).click();
+  await choose(1);
+  await panel.getByRole("button", { name: "Mark annotation 1 resolved" }).click();
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a1")?.status).toBe("resolved");
-  await panel.getByRole("button", { name: /Resolved · / }).click();
-  await panel.getByRole("button", { name: "Reopen annotation 1" }).click({ force: true });
+  await panel.getByRole("radio", { name: /^Done/ }).click();
+  await panel.getByRole("button", { name: /Done · / }).click();
+  await choose(1);
+  await panel.getByRole("button", { name: "Reopen annotation 1" }).click();
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a1")?.status).toBe("draft");
-  await panel.locator('li[data-annotation-id="a2"]').getByRole("button", { name: "the general repair kit" }).click();
+  await panel.getByRole("radio", { name: /^Open/ }).click();
+  await choose(2);
+  await panel.getByRole("button", { name: "Edit annotation 2" }).click();
   await panel.getByRole("textbox", { name: "Edit the comment on annotation 2" }).fill("the shared repair program");
-  await panel.getByRole("button", { name: "Add", exact: true }).click();
+  await panel.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await annotationRows(page)).find((row) => row.id === "a2")?.comment).toBe("the shared repair program");
-  await panel.getByRole("button", { name: "Delete annotation 3" }).click({ force: true });
+  await choose(3);
+  await panel.getByRole("button", { name: "Delete annotation 3" }).click();
   await expect.poll(async () => (await annotationRows(page)).some((row) => row.id === "a3")).toBe(false);
 
   await panel.getByRole("button", { name: "Place again" }).click();
@@ -630,7 +637,8 @@ test("every annotation action works in the detached window", async ({ page }, in
     .toEqual(expect.objectContaining({ path: "main.tex", quote: "through VEGF biology" }));
   await expect(composer(preview)).toBeHidden();
 
-  await panel.getByRole("button", { name: "Delete all" }).click();
+  await panel.getByRole("button", { name: "More", exact: true }).click();
+  await preview.getByRole("button", { name: "Delete all" }).click();
   const confirm = preview.getByRole("alertdialog");
   await expect(confirm).toContainText("Delete all annotations in this project?");
   await shot(page, info, "annotation-actions-3-delete-all");
@@ -645,23 +653,23 @@ async function holdAi(page: Page, hold: boolean) {
   }, hold);
 }
 
-test("Review with AI runs in the main window, with its progress, Cancel and result shown in whichever window has the PDF", async ({ page }, info) => {
+test("Review with AI runs in the main window, with its progress, Stop and result shown in whichever window has the PDF", async ({ page }, info) => {
   const windows = await openHarness(page, { extra: "&notes=1" });
   const { preview, mainFrame, main } = windows;
   await openAnnotations(preview);
   const panel = annotationsPanel(preview);
   await holdAi(page, true);
   await panel.getByRole("button", { name: "Review with AI" }).click();
-  await expect(preview.getByTestId("ai-review-status")).toContainText(/Reviewing with .+…/);
+  await expect(preview.getByTestId("ai-review-status")).toContainText(/Reviewing .+ with .+\./);
   await expect(panel.getByRole("button", { name: "Review with AI" })).toBeDisabled();
   await shot(page, info, "ai-review-1-running");
-  await preview.getByTestId("ai-review-status").getByRole("button", { name: "Cancel" }).click();
+  await preview.getByTestId("ai-review-status").getByRole("button", { name: "Stop" }).click();
   await expect(preview.getByTestId("ai-review-status")).toHaveCount(0);
   await expect.poll(() => harnessState<{ cancelled: number }>(page, "ai").then((ai) => ai.cancelled)).toBe(1);
 
   await holdAi(page, false);
   await panel.getByRole("button", { name: "Review with AI" }).click();
-  await expect(preview.getByText("Added 2 findings.")).toBeVisible({ timeout: 15_000 });
+  await expect(preview.getByText(/^2 findings in /).first()).toBeVisible({ timeout: 15_000 });
   await expect.poll(async () => (await annotationRows(page)).filter((row) => row.origin === "aiReview").length).toBe(2);
   await expect(panel.getByText("Say how short.")).toBeVisible();
   await expect.poll(async () => (await annotationRows(page)).filter((row) => row.origin === "aiReview" && row.placement === "placed").length, {
@@ -675,10 +683,10 @@ test("Review with AI runs in the main window, with its progress, Cancel and resu
   await mainCall(mainFrame, "dockBack");
   await expect(main.getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready", { timeout: 30_000 });
   await openAnnotations(main);
-  await expect(main.getByTestId("ai-review-status")).toContainText(/Reviewing with .+…/);
-  await expect(main.getByTestId("ai-review-status").getByRole("button", { name: "Cancel" })).toBeVisible();
+  await expect(main.getByTestId("ai-review-status")).toContainText(/Reviewing .+ with .+\./);
+  await expect(main.getByTestId("ai-review-status").getByRole("button", { name: "Stop" })).toBeVisible();
   await page.evaluate(() => (window as unknown as { __twoWindow: { releaseAi: () => void } }).__twoWindow.releaseAi());
-  await expect(main.getByText("Added 2 findings.")).toBeVisible({ timeout: 15_000 });
+  await expect(main.getByText(/^2 findings in /).first()).toBeVisible({ timeout: 15_000 });
 });
 
 test("a half-written annotation moves with the PDF when it docks back and when it detaches again", async ({ page }) => {
@@ -699,7 +707,7 @@ test("a half-written annotation moves with the PDF when it docks back and when i
   const reopened = page.frameLocator("iframe[data-frame=preview]");
   await expect(reopened.getByTestId("pdf-renderer")).toHaveAttribute("data-pdf-state", "ready", { timeout: 30_000 });
   await expect(composer(reopened).getByRole("textbox")).toHaveValue("Oxygen travels only a short way through tissue");
-  await composer(reopened).getByRole("button", { name: "Add", exact: true }).click();
+  await composer(reopened).getByRole("button", { name: "Save", exact: true }).click();
   await expect
     .poll(async () => (await annotationRows(page)).find((row) => row.kind === "replace" && row.comment.startsWith("Oxygen travels"))?.comment)
     .toBe("Oxygen travels only a short way through tissue");

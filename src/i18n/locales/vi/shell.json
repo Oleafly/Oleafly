@@ -440,6 +440,10 @@
     "showDiff": {
       "label": "Hiện diff",
       "keywords": "diff thay đổi lượt chỉnh sửa agent xem xét so sánh"
+    },
+    "startDictation": {
+      "label": "Bắt đầu đọc chính tả",
+      "keywords": "đọc chính tả giọng nói micrô chép lời ghi âm"
     }
   },
   "community": {
@@ -1089,7 +1093,7 @@
         "saveFailed": "Không lưu được công tắc PhiTeX. Hãy thử lại."
       },
       "pdfReview": {
-        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Trong danh sách Xem xét của Trợ lý, bạn cũng có thể hoàn tác hoặc làm lại từng thay đổi trong một tệp. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
+        "description": "Chú thích trên bản PDF đã biên dịch: chọn văn bản hoặc kéo một khung quanh công thức hay hình rồi viết nhận xét. Gửi chú thích cho Trợ lý kèm các dòng mã nguồn mà chúng trỏ tới. Chú thích chỉ lưu trên máy tính này. Bạn cũng có thể chấp nhận hoặc hoàn nguyên từng thay đổi của Trợ lý. Mặc định tắt vì vẫn đang ở giai đoạn beta.",
         "label": "Duyệt PDF"
       },
       "researchTasks": {

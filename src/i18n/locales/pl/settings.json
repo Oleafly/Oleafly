@@ -64,7 +64,6 @@
       "sectionLabel": "Agenci ACP",
       "signInCommandLabel": "Polecenie logowania",
       "versionLabel": "Wersja",
-      "updateBridge": "Zaktualizuj mostek",
       "program": {
         "label": "Program",
         "bridgeLabel": "Program {{cli}}",
@@ -192,6 +191,52 @@
           "command": "Użyj hermes albo pełnej ścieżki do niego zaczynającej się od /.",
           "profile": "Używaj małych liter, cyfr, łączników i podkreśleń."
         }
+      },
+      "picker": {
+        "title": "Na liście wyboru modelu",
+        "description": "Ukryci agenci zachowują swoje rozmowy i ustawienia. Znikają tylko z listy wyboru modelu.",
+        "installed_one": "Zainstalowano: {{count}}",
+        "installed_few": "Zainstalowano: {{count}}",
+        "installed_many": "Zainstalowano: {{count}}",
+        "installed_other": "Zainstalowano: {{count}}",
+        "show": "Pokazuj na liście wyboru modelu",
+        "reorder": "Przenieś agenta {{agent}}"
+      },
+      "performance": {
+        "title": "Wydajność",
+        "lowerPriority": {
+          "label": "Dbaj o płynne działanie Oleafly",
+          "description": "Programy agentów i uruchamiane przez nie polecenia dostają nieco niższy priorytet CPU, więc pisanie i kompilacja pozostają płynne, gdy agent pracuje. Dotyczy agentów uruchomionych po zmianie."
+        }
+      },
+      "updates": {
+        "title": "Aktualizacje",
+        "automatic": {
+          "label": "Automatycznie sprawdzaj aktualizacje agentów",
+          "description": "Szuka nowszych wersji Claude Code, Codex i innych narzędzi wiersza poleceń, gdy otwierasz tę stronę, i co godzinę, dopóki pozostaje otwarta."
+        },
+        "status": {
+          "available_one": "Dostępna {{count}} aktualizacja",
+          "available_few": "Dostępne {{count}} aktualizacje",
+          "available_many": "Dostępnych {{count}} aktualizacji",
+          "available_other": "Dostępne {{count}} aktualizacji",
+          "upToDate": "Wszyscy agenci są aktualni",
+          "notChecked": "Jeszcze nie sprawdzono",
+          "checking": "Sprawdzanie aktualizacji"
+        },
+        "checkNow": "Sprawdź teraz",
+        "outdated": "{{agent}} {{installed}}, najnowsza {{latest}}",
+        "bridgeOutdated": "Mostek {{agent}} {{installed}}, najnowsza {{latest}}",
+        "update": "Zaktualizuj",
+        "updating": "Aktualizowanie",
+        "copyCommand": "Kopiuj polecenie",
+        "waiting": "Czekanie na zakończenie aktualizacji innego agenta.",
+        "updated": "Zaktualizowano agenta {{agent}} do wersji {{version}}.",
+        "unchanged": "Aktualizacja zakończona, ale {{agent}} nadal zgłasza wersję {{version}}."
+      },
+      "mcpServers": {
+        "label": "Wczytuj moje serwery MCP dla Claude Code",
+        "description": "Włączone: Claude Code uruchamia też serwery MCP i konektory, które dla niego skonfigurowałeś, a nowa rozmowa czeka, aż się połączą, często kilka sekund. Wyłączone: rozmowy zaczynają się szybciej i używają tylko narzędzi Oleafly. Dotyczy nowych i ponownie uruchomionych rozmów."
       }
     },
     "approvals": {
@@ -520,7 +565,8 @@
         "mcp": "MCP",
         "personas": "Persony",
         "providers": "Dostawcy i klucze",
-        "skills": "Umiejętności"
+        "skills": "Umiejętności",
+        "dictation": "Dyktowanie"
       }
     },
     "skills": {
@@ -693,6 +739,39 @@
         "saved": "Zapisano klucze Mathpix.",
         "removed": "Usunięto klucze Mathpix.",
         "privacy": "Oleafly prosi Mathpix, aby nie przechowywał Twoich obrazów, i po odczytaniu wyniku usuwa każdy plik PDF z Mathpix."
+      }
+    },
+    "dictation": {
+      "description": "Mów do pola wiadomości asystenta. Mowa jest rozpoznawana na tym komputerze i nigdy go nie opuszcza. Dyktowanie najlepiej sprawdza się przy zwykłym tekście. Dyktowane równania i polecenia LaTeX wychodzą słabo.",
+      "unsupported": "Dyktowanie wymaga systemu macOS 13.3 lub nowszego.",
+      "model": {
+        "label": "Model dyktowania",
+        "description": "Pobierany raz z Hugging Face i przechowywany na tym komputerze. Większe modele są dokładniejsze, ale wolniejsze.",
+        "fast": "Szybki (base, {{size}})",
+        "accurate": "Dokładny (small, {{size}})",
+        "best": "Najlepszy (large-v3-turbo, {{size}})",
+        "ready": "Pobrany",
+        "missing": "Niepobrany",
+        "downloading": "Pobieranie {{progress}}",
+        "download": "Pobierz",
+        "downloadFailed": "Pobieranie nie powiodło się: {{message}}"
+      },
+      "language": {
+        "label": "Język",
+        "description": "Whisper sam wykrywa język. Wybranie języka zwiększa dokładność rozpoznawania.",
+        "auto": "Wykrywaj automatycznie",
+        "search": "Szukaj języków"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofon, z którego nagrywane jest dyktowanie.",
+        "default": "Domyślny systemowy"
+      },
+      "enter": {
+        "label": "Enter podczas dyktowania",
+        "description": "Co robi Enter podczas dyktowania. Escape anuluje dyktowanie.",
+        "insert": "Zatrzymaj i wstaw",
+        "send": "Zatrzymaj, wstaw i wyślij"
       }
     }
   },
@@ -2733,6 +2812,10 @@
       "assistantModelPicker": {
         "label": "Otwórz listę wyboru modelu",
         "description": "Otwórz listę wyboru modelu, gdy pole wiadomości asystenta ma fokus."
+      },
+      "startDictation": {
+        "label": "Rozpocznij dyktowanie",
+        "description": "Rozpocznij dyktowanie do pola wiadomości asystenta. Klawisz nie jest przypisany, dopóki go nie wybierzesz."
       }
     },
     "application": {

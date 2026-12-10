@@ -340,12 +340,17 @@ fn opening_the_store_disconnects_sessions_with_one_update_and_keeps_the_rest() {
         ("cancelling", SessionStatus::Cancelling),
         ("auth", SessionStatus::AuthRequired),
         ("done", SessionStatus::Disconnected),
+        ("earlier", SessionStatus::Disconnected),
         ("failed", SessionStatus::Failed),
         ("cancelled", SessionStatus::Cancelled),
     ] {
         let mut session = record(id, "p", id, 1);
         session.status = status;
-        session.error = (id == "failed").then(|| "It failed.".to_string());
+        session.error = match id {
+            "failed" => Some("It failed.".to_string()),
+            "earlier" => Some("The app closed before this session disconnected. You can read the saved conversation or reconnect.".to_string()),
+            _ => None,
+        };
         session.last_sequence = 4;
         store.save(&session).unwrap();
     }
@@ -354,10 +359,12 @@ fn opening_the_store_disconnects_sessions_with_one_update_and_keeps_the_rest() {
     for id in ["running", "ready", "connecting", "cancelling", "auth"] {
         let session = store.get(id).unwrap();
         assert_eq!(session.status, SessionStatus::Disconnected, "{id}");
-        assert!(session.error.unwrap().contains("The app closed"), "{id}");
+        let working = matches!(id, "running" | "cancelling");
+        assert_eq!(session.error.is_some(), working, "{id}");
         assert_eq!(session.last_sequence, 4, "{id}");
         assert_eq!(session.title, id);
     }
+    assert_eq!(store.get("earlier").unwrap().error, None);
     assert_eq!(store.get("done").unwrap().error, None);
     assert_eq!(store.get("failed").unwrap().status, SessionStatus::Failed);
     assert_eq!(

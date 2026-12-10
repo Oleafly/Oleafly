@@ -5,7 +5,7 @@ import { event } from "@/components/ai/acp/tests/ui-fixtures";
 import type { TurnChange } from "@/lib/agent-turns";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { type ChatMessage, type ChatTurnChanges, useChatsStore } from "@/store/chats";
-import { turnsFromMessages, useConversationTurns, watchConversationTurns } from "./conversation-turns";
+import { turnsFromMessages, useConversationTurns, useConversationTurnsLoading, watchConversationTurns } from "./conversation-turns";
 
 function file(index: number, path: string, build = false): TurnChange {
   return { index, path, change: "modified", beforeSize: 1, afterSize: 1, added: 1, removed: 0, alsoEditedHere: false, build };
@@ -93,6 +93,25 @@ describe("useConversationTurns", () => {
     const stub = renderHook(() => useConversationTurns({ projectId: "paper", conversation: { kind: "chat", chatId: "c2" } }));
     expect(stub.result.current).toEqual([]);
     await waitFor(() => expect(loadChatBody).toHaveBeenCalledWith("c2"));
+  });
+
+  it("says the turns are still loading until a listed chat's body or an agent conversation's history arrives", () => {
+    const listed = { id: "c2", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [], headOid: null, stub: true };
+    useChatsStore.setState({ loadChatBody: vi.fn(async () => null), chats: [listed] });
+    const chat = renderHook(() => useConversationTurnsLoading({ projectId: "paper", conversation: { kind: "chat", chatId: "c2" } }));
+    expect(chat.result.current).toBe(true);
+    useChatsStore.setState({ chats: [{ ...listed, stub: false, messages: [user("a")] }] });
+    chat.rerender();
+    expect(chat.result.current).toBe(false);
+
+    const acp = renderHook(() => useConversationTurnsLoading({ projectId: "paper", conversation: { kind: "acp", sessionId: "saved" } }));
+    expect(acp.result.current).toBe(true);
+    useAcpSessionsStore.setState({ events: { saved: [] } });
+    acp.rerender();
+    expect(acp.result.current).toBe(false);
+
+    const none = renderHook(() => useConversationTurnsLoading({ projectId: "paper", conversation: null }));
+    expect(none.result.current).toBe(false);
   });
 
   it("has no turns for a tab that shows no conversation yet", () => {

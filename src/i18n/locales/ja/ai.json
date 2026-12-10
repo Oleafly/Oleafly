@@ -233,6 +233,25 @@
       "choice": "ワークスペース: {{name}}",
       "locked": "チャットは開始時のワークスペースを使い続けます。",
       "fromCurrentFiles": "未コミットの編集を含む、現在のファイルから始めます。"
+    },
+    "dictation": {
+      "dictate": "音声入力",
+      "bar": "音声入力",
+      "insert": "テキストを挿入",
+      "starting": "マイクを待っています…",
+      "transcribing": "文字起こししています…",
+      "transcribingPart": "パート {{chunk}}/{{chunks}} を文字起こししています…",
+      "deniedMac": "マイクへのアクセスがオフになっています。「システム設定」>「プライバシーとセキュリティ」>「マイク」でオンにしてから、もう一度お試しください。",
+      "deniedWindows": "マイクへのアクセスがオフになっています。「設定」>「プライバシーとセキュリティ」>「マイク」でオンにしてから、もう一度お試しください。",
+      "deniedLinux": "マイクへのアクセスがオフになっています。システムのサウンド設定またはプライバシー設定で許可してから、もう一度お試しください。",
+      "openPrivacy": "プライバシー設定を開く",
+      "noMicrophone": "マイクが見つかりませんでした。",
+      "modelMissing": "音声入力のモデルがダウンロードされていません。",
+      "download": "モデルをダウンロード（{{size}}）",
+      "size": "{{value}} MB",
+      "downloading": "モデルをダウンロード中（{{progress}}）",
+      "downloadFailed": "ダウンロードに失敗しました: {{message}}",
+      "failed": "音声入力に失敗しました: {{message}}"
     }
   },
   "commands": {
@@ -453,6 +472,7 @@
     "tikzTab": "TikZ",
     "saving": "保存中",
     "saveToProject": "プロジェクトに保存",
+    "enlarge": "拡大",
     "copyCode": "コードをコピー",
     "saved": "{{path}} に保存しました",
     "saveNeedsProject": "この図を保存するには、プロジェクトを開いてください。",
@@ -624,8 +644,25 @@
       "commands": "エージェントのコマンド"
     },
     "controls": {
-      "blockedModeHint": "Oleafly は権限の確認を常に有効にしているため、このモードは使えません。",
-      "optionValue": "{{option}}: {{value}}"
+      "blockedModeHint": "Oleafly は権限の確認を常に有効にしているため、{{mode}} は選べません。",
+      "optionValue": "{{option}}: {{value}}",
+      "effortStatus": "推論: {{level}}",
+      "afterTurn": "このやり取りのあとに適用されます。",
+      "useModelDefault": "モデルの既定を使う",
+      "contextWindow": {
+        "heading": "コンテキストウィンドウ",
+        "ariaLabel": "コンテキストウィンドウ: {{value}}",
+        "standard": "200k トークン",
+        "long": "1M トークン",
+        "description": "1M トークンでは、長い原稿のより多くの部分を 1 つの会話に収められます。長いコンテキストに対応したプランまたはキーが必要で、利用枠の消費も早くなります。"
+      },
+      "autoCompact": {
+        "heading": "自動要約",
+        "ariaLabel": "自動要約: {{value}}",
+        "automatic": "自動（{{agent}}）",
+        "at": "{{tokens}} トークンで圧縮",
+        "footer": "次のメッセージから適用されます。Oleafly は {{agent}} を再起動し、この会話を再開します。"
+      }
     },
     "usage": {
       "window": {
@@ -710,7 +747,10 @@
       "cancel": "キャンセル"
     },
     "picker": {
-      "afterStart": "{{agent}} が起動するとモデルが表示されます。"
+      "afterStart": "{{agent}} が起動するとモデルが表示されます。",
+      "checking": "モデルを確認しています…",
+      "refreshFailed": "モデルの一覧を更新できませんでした。",
+      "lastUpdated": "最終更新: {{time}}"
     },
     "useBuiltIn": "Oleafly エージェントを使う"
   },
@@ -1094,7 +1134,7 @@
     },
     "view": {
       "label": "表示",
-      "chat": "チャット",
+      "chat": "エージェント",
       "diff": "差分"
     },
     "approvalNotice": "「{{title}}」で承認が必要です",

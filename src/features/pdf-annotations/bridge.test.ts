@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   locate: vi.fn(),
   comment: vi.fn(),
   send: vi.fn(),
+  edit: vi.fn(),
   compiledText: vi.fn(),
   typesetLines: vi.fn(),
   start: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock("./main-port", () => ({
   locateAnnotation: mocks.locate,
   commentOnSelection: mocks.comment,
   sendAnnotations: mocks.send,
+  editInSource: mocks.edit,
   mainAnnotationPort: { compiledText: mocks.compiledText, typesetLines: mocks.typesetLines },
 }));
 
@@ -89,6 +91,21 @@ describe("main-window answers to the PDF window's annotation requests", () => {
     expect(mocks.send).toHaveBeenCalledWith("p", annotations);
     expect(mocks.focus).toHaveBeenCalled();
     expect(mocks.reply).toHaveBeenCalledWith("p", { id: "s", ok: true, value: "sent" });
+  });
+
+  it("edits the source for the PDF window and shows the main window when the inline edit opens", async () => {
+    const annotation = { id: "a1", number: 1 };
+    mocks.edit.mockResolvedValueOnce("applied").mockResolvedValueOnce("inline");
+    await answerAnnotations("p", { action: "annotations:apply", id: "e1", annotation, mode: "apply" });
+    expect(mocks.edit).toHaveBeenCalledWith(annotation, "apply");
+    expect(mocks.focus).not.toHaveBeenCalled();
+    expect(mocks.reply).toHaveBeenLastCalledWith("p", { id: "e1", ok: true, value: "applied" });
+    await answerAnnotations("p", { action: "annotations:apply", id: "e2", annotation, mode: "revise" });
+    expect(mocks.focus).toHaveBeenCalledTimes(1);
+    await answerAnnotations("p", { action: "annotations:apply", id: "e3", annotation, mode: "shout" });
+    await answerAnnotations("p", { action: "annotations:apply", id: "e4", annotation: "a1", mode: "apply" });
+    expect(mocks.edit).toHaveBeenCalledTimes(2);
+    expect(mocks.reply).toHaveBeenLastCalledWith("p", { id: "e4", ok: true, value: "noSource" });
   });
 
   it("starts and stops the AI review in the main window", async () => {

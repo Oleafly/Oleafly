@@ -434,6 +434,7 @@ export async function streamText(args: {
   temperature?: number;
   timeoutMs?: number;
   idleTimeoutMs?: number;
+  effort?: EffortLevel;
   signal?: AbortSignal;
   onToken?: (full: string) => void;
 }): Promise<string> {
@@ -447,6 +448,7 @@ export async function streamText(args: {
         temperature: args.temperature,
         timeout_ms: args.timeoutMs,
         idle_timeout_ms: args.idleTimeoutMs,
+        ...(args.effort ? { effort: args.effort } : {}),
       },
       (event) => {
         if (event.kind !== "textDelta") return;

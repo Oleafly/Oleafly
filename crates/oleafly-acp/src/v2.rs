@@ -68,6 +68,7 @@ pub fn parse_initialize_v2(response: &Value) -> Result<Negotiated, InitializeErr
 const MAX_MESSAGE_TEXT: usize = 256 * 1024;
 const MAX_MESSAGES: usize = 64;
 const MAX_TOOL_IDS: usize = 4096;
+const MAX_ORPHAN_OUTPUTS: usize = 256;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Translated {
@@ -81,12 +82,21 @@ struct MessageText {
     prefix: String,
 }
 
+struct OrphanOutput {
+    session: String,
+    terminal: String,
+    kind: String,
+    update: Value,
+}
+
 #[derive(Default)]
 pub struct V2Translator {
     messages: HashMap<(String, String, String), MessageText>,
     order: VecDeque<(String, String, String)>,
     tools: HashMap<(String, String), u64>,
     terminals: HashMap<(String, String), String>,
+    orphans: Vec<OrphanOutput>,
+    children: HashMap<String, String>,
     tick: u64,
 }
 
@@ -329,7 +339,8 @@ impl V2Translator {
         translated
     }
 
-    fn own_terminals(&mut self, session: &str, id: &str, content: &Value) {
+    fn own_terminals(&mut self, session: &str, id: &str, content: &Value) -> Vec<Translated> {
+        let mut claimed = Vec::new();
         for item in content.as_array().into_iter().flatten() {
             let Some(terminal) = item["terminalId"]
                 .as_str()
@@ -342,7 +353,93 @@ impl V2Translator {
             }
             self.terminals
                 .insert((session.to_owned(), terminal.to_owned()), id.to_owned());
+            let (mine, rest) = std::mem::take(&mut self.orphans)
+                .into_iter()
+                .partition(|orphan| orphan.session == session && orphan.terminal == terminal);
+            self.orphans = rest;
+            claimed.extend(mine);
         }
+        claimed
+            .into_iter()
+            .map(|orphan| {
+                self.tool_update(
+                    session,
+                    id,
+                    terminal_card(&orphan.kind, &orphan.update, true),
+                )
+            })
+            .collect()
+    }
+
+    fn adopt(&mut self, parent: &str, update: &Value) {
+        let Some(child) = update["sessionId"]
+            .as_str()
+            .filter(|child| !child.is_empty() && !self.descends_from(parent, child))
+        else {
+            return;
+        };
+        if self.children.len() >= MAX_TOOL_IDS {
+            self.children.clear();
+        }
+        self.children.insert(child.to_owned(), parent.to_owned());
+    }
+
+    fn descends_from(&self, session: &str, ancestor: &str) -> bool {
+        let mut current = session;
+        for _ in 0..=self.children.len() {
+            if current == ancestor {
+                return true;
+            }
+            match self.children.get(current) {
+                Some(parent) => current = parent,
+                None => return false,
+            }
+        }
+        true
+    }
+
+    pub fn parent_session(&self, session: &str) -> Option<String> {
+        let mut current = self.children.get(session)?;
+        while let Some(parent) = self.children.get(current) {
+            current = parent;
+        }
+        Some(current.clone())
+    }
+
+    fn terminal(&mut self, session: &str, kind: &str, update: &Value) -> Vec<Translated> {
+        let Some(terminal) = update["terminalId"].as_str() else {
+            return Vec::new();
+        };
+        let key = (session.to_owned(), terminal.to_owned());
+        if let Some(owner) = self.terminals.get(&key).cloned() {
+            return vec![self.tool_update(session, &owner, terminal_card(kind, update, true))];
+        }
+        self.orphans.push(OrphanOutput {
+            session: session.to_owned(),
+            terminal: terminal.to_owned(),
+            kind: kind.to_owned(),
+            update: update.clone(),
+        });
+        if self.orphans.len() > MAX_ORPHAN_OUTPUTS {
+            self.release_orphans(None)
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn release_orphans(&mut self, session: Option<&str>) -> Vec<Translated> {
+        let (released, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut self.orphans)
+            .into_iter()
+            .partition(|orphan| session.is_none_or(|session| orphan.session == session));
+        self.orphans = kept;
+        released
+            .into_iter()
+            .map(|orphan| {
+                let id = format!("terminal:{}", orphan.terminal);
+                let card = terminal_card(&orphan.kind, &orphan.update, false);
+                self.tool_update(&orphan.session, &id, card)
+            })
+            .collect()
     }
 
     fn tool_update(&mut self, session: &str, id: &str, mut update: Value) -> Translated {
@@ -379,6 +476,37 @@ impl V2Translator {
         let Some(kind) = update["sessionUpdate"].as_str() else {
             return Vec::new();
         };
+        if kind == "subagent_update" {
+            self.adopt(session, update);
+            return Vec::new();
+        }
+        if let Some(parent) = self.parent_session(session) {
+            return match kind {
+                "tool_call_update"
+                | "tool_call_content_chunk"
+                | "terminal_update"
+                | "terminal_output_chunk" => {
+                    self.translate(&json!({"sessionId": parent, "update": update}))
+                }
+                _ => Vec::new(),
+            };
+        }
+        if matches!(kind, "terminal_update" | "terminal_output_chunk") {
+            return self.terminal(session, kind, update);
+        }
+        let translated = self.translate_update(session, kind, update, params);
+        let mut released = self.release_orphans(Some(session));
+        released.extend(translated);
+        released
+    }
+
+    fn translate_update(
+        &mut self,
+        session: &str,
+        kind: &str,
+        update: &Value,
+        params: &Value,
+    ) -> Vec<Translated> {
         match kind {
             "agent_message_chunk" | "agent_thought_chunk" => {
                 vec![Translated::Update(params.clone())]
@@ -391,11 +519,15 @@ impl V2Translator {
                     if update["title"].is_null() && update["name"].is_string() {
                         update["title"] = update["name"].clone();
                     }
-                    if update["content"].is_array() {
+                    let content = update["content"].is_array().then(|| {
                         update["content"] = v1_content(&update["content"]);
-                        self.own_terminals(session, &id, &update["content"]);
+                        update["content"].clone()
+                    });
+                    let mut translated = vec![self.tool_update(session, &id, update)];
+                    if let Some(content) = content {
+                        translated.extend(self.own_terminals(session, &id, &content));
                     }
-                    vec![self.tool_update(session, &id, update)]
+                    translated
                 }
                 None => Vec::new(),
             },
@@ -410,18 +542,6 @@ impl V2Translator {
                 }
                 None => Vec::new(),
             },
-            "terminal_update" | "terminal_output_chunk" => {
-                let Some(terminal) = update["terminalId"].as_str() else {
-                    return Vec::new();
-                };
-                let owner = self
-                    .terminals
-                    .get(&(session.to_owned(), terminal.to_owned()))
-                    .cloned();
-                let card = terminal_card(kind, update, owner.is_some());
-                let id = owner.unwrap_or_else(|| format!("terminal:{terminal}"));
-                vec![self.tool_update(session, &id, card)]
-            }
             "plan_update" => vec![Self::wrap(session, Self::plan(update))],
             "plan_removed" => vec![Self::wrap(
                 session,
@@ -655,7 +775,12 @@ mod tests {
     fn a_terminal_shows_its_command_apart_from_its_decoded_output_and_settles_on_exit() {
         let mut translator = V2Translator::default();
         let mut card = |update: Value| {
-            let translated = translator.translate(&json!({"sessionId": "s", "update": update}));
+            assert!(translator
+                .translate(&json!({"sessionId": "s", "update": update}))
+                .is_empty());
+            let translated = translator.translate(
+                &json!({"sessionId": "s", "update": {"sessionUpdate": "state_update", "state": "running"}}),
+            );
             let [Translated::Update(params)] = translated.as_slice() else {
                 panic!("one update");
             };
@@ -720,11 +845,102 @@ mod tests {
         assert!(output.get("rawInput").is_none());
         assert_eq!(output["content"][0]["content"]["text"], "main.tex\n");
         assert_eq!(output["status"], "completed");
-        let other = card(
-            json!({"sessionUpdate": "terminal_output_chunk", "terminalId": "t9", "data": "eA=="}),
+        assert!(translator
+            .translate(&json!({"sessionId": "s", "update": {"sessionUpdate": "terminal_output_chunk", "terminalId": "t9", "data": "eA=="}}))
+            .is_empty());
+        let translated = translator.translate(
+            &json!({"sessionId": "s", "update": {"sessionUpdate": "state_update", "state": "idle"}}),
         );
-        assert_eq!(other["toolCallId"], "terminal:t9");
-        assert_eq!(other["title"], "Terminal");
+        let [Translated::Update(other), Translated::TurnEnd { .. }] = translated.as_slice() else {
+            panic!("the unclaimed output, then the end of the turn");
+        };
+        assert_eq!(other["update"]["toolCallId"], "terminal:t9");
+        assert_eq!(other["update"]["title"], "Terminal");
+    }
+
+    #[test]
+    fn a_subagent_reports_its_tools_in_the_parent_and_its_own_turn_stays_inside() {
+        let mut translator = V2Translator::default();
+        let mut send = |session: &str, update: Value| {
+            translator.translate(&json!({"sessionId": session, "update": update}))
+        };
+        assert!(send("parent", json!({"sessionUpdate": "subagent_update", "sessionId": "child", "state": {"state": "running"}})).is_empty());
+        assert!(send(
+            "child",
+            json!({"sessionUpdate": "subagent_update", "sessionId": "grandchild"})
+        )
+        .is_empty());
+        assert!(send(
+            "child",
+            json!({"sessionUpdate": "subagent_update", "sessionId": "parent"})
+        )
+        .is_empty());
+        for quiet in [
+            json!({"sessionUpdate": "state_update", "state": "running"}),
+            json!({"sessionUpdate": "agent_message", "messageId": "c1", "content": [{"type": "text", "text": "child"}]}),
+            json!({"sessionUpdate": "config_option_update", "configOptions": []}),
+            json!({"sessionUpdate": "plan_update", "plan": {"type": "items", "entries": []}}),
+            json!({"sessionUpdate": "state_update", "state": "idle", "stopReason": "end_turn"}),
+        ] {
+            assert!(send("child", quiet.clone()).is_empty(), "{quiet}");
+        }
+        for (session, tool) in [("child", "fetch-1"), ("grandchild", "read-1")] {
+            let translated = send(
+                session,
+                json!({"sessionUpdate": "tool_call_update", "toolCallId": tool, "title": "Fetch"}),
+            );
+            let [Translated::Update(params)] = translated.as_slice() else {
+                panic!("one update");
+            };
+            assert_eq!(params["sessionId"], "parent");
+            assert_eq!(params["update"]["toolCallId"], tool);
+            assert_eq!(params["update"]["sessionUpdate"], "tool_call");
+        }
+        assert_eq!(
+            translator.parent_session("grandchild").as_deref(),
+            Some("parent")
+        );
+        assert_eq!(translator.parent_session("parent"), None);
+        let ended = translator.translate(&json!({"sessionId": "parent", "update": {"sessionUpdate": "state_update", "state": "idle"}}));
+        assert!(
+            matches!(ended.as_slice(), [Translated::TurnEnd { session_id, .. }] if session_id == "parent")
+        );
+    }
+
+    #[test]
+    fn terminal_output_that_arrives_before_its_tool_call_joins_that_tool_call() {
+        let mut translator = V2Translator::default();
+        let mut send =
+            |update: Value| translator.translate(&json!({"sessionId": "s", "update": update}));
+        assert!(send(
+            json!({"sessionUpdate": "terminal_update", "terminalId": "bash-1", "command": "ls"})
+        )
+        .is_empty());
+        assert!(send(json!({"sessionUpdate": "terminal_output_chunk", "terminalId": "bash-1", "data": "bWFpbi50ZXgK"}))
+            .is_empty());
+        let translated = send(
+            json!({"sessionUpdate": "tool_call_update", "toolCallId": "bash-1", "kind": "execute",
+            "title": "ls", "content": [{"type": "terminal", "terminalId": "bash-1"}]}),
+        );
+        let ids: Vec<_> = translated
+            .iter()
+            .map(|item| match item {
+                Translated::Update(params) => params["update"]["toolCallId"].clone(),
+                Translated::TurnEnd { .. } => Value::Null,
+            })
+            .collect();
+        assert_eq!(ids, ["bash-1", "bash-1", "bash-1"]);
+        let Translated::Update(output) = &translated[2] else {
+            panic!("an update");
+        };
+        assert_eq!(output["update"]["sessionUpdate"], "tool_call_update");
+        assert_eq!(
+            output["update"]["content"][0]["content"]["text"],
+            "main.tex\n"
+        );
+        assert!(output["update"].get("title").is_none());
+        let after = send(json!({"sessionUpdate": "state_update", "state": "idle"}));
+        assert!(matches!(after.as_slice(), [Translated::TurnEnd { .. }]));
     }
 
     #[test]

@@ -197,41 +197,65 @@ Annotations are off by default. Turn them on in Settings > Experimentation >
 PDF review. The same switch gives each change in the Diff tab its own
 Revert and Reapply, as described in [AI Copilot](AICopilot.md#change-and-approval-model).
 
-- Select text on the PDF, then pick what you want done with it. The selection
-  snaps to whole words.
-  - **Comment** asks for a change in your own words.
-  - **Delete** asks for the passage to go. It's added straight away.
-  - **Replace** asks for the passage to be replaced with the text you write.
+- Select text on the PDF and a row offers **Comment**, **Delete**, **Replace**,
+  **Insert** and **Comment for coauthors**. The selection snaps to whole words.
+  Each of the first four opens the annotation card on that kind, and the switch
+  at the top of the card changes the kind without losing what you wrote.
+  - **Comment** asks for a change in your own words. The suggestions under the
+    text box (Rewrite, Shorten, Clarify, Add citation and Correct) say what you
+    want in one click, so a suggestion alone is enough to save.
+  - **Delete** asks for the passage to go. The card shows it struck through and
+    takes an optional reason.
+  - **Replace** starts with the passage already in the text box and shows the
+    difference word by word while you edit it.
   - **Insert** asks for the text you write to go right after the selection.
+- The top of the card quotes the passage and says where it is, for example
+  "p. 3 → main.tex:42". The source location is looked up the moment the card
+  opens, so saving doesn't wait for it.
+- **Save** (Cmd+Enter or Ctrl+Enter) adds the annotation. **Save and revise**
+  for a comment, or **Save and apply** for the other kinds (Shift+Cmd+Enter or
+  Shift+Ctrl+Enter), also makes the edit. When the quote occurs once in the
+  lines around the source location, Apply edits the file directly and Revert
+  can take the edit back. Otherwise the inline AI edit opens in the editor with
+  the instruction filled in, and the annotation is marked Addressed once you
+  accept its change.
+- Escape or a click outside closes the card. If you had written something, a
+  message offers **Restore**.
 - For an equation, a figure or anything else you can't select as text, turn on
   **Annotate a region** in the toolbar and drag a box around it. The region
   keeps the text inside the box and the lines just above and below it.
-- The card follows the selection while you scroll. Cmd+Enter or Ctrl+Enter
-  adds the annotation and Escape cancels.
-- Each annotation is drawn on the page as a tinted box with a numbered badge
-  in the page margin beside its first line, so the badge never covers text.
-  Numbers are never reused, even after you delete one. The **Annotations**
-  button lists them with a chip for their kind and one for their status
-  (Draft, Sent, Addressed or Resolved, plus Needs placing when the passage
-  wasn't found), the quote, the comment and where they come from in the
-  source. Click one to scroll to it, or click its comment to edit it. Point at
-  a row, or pick it, to see **Resolve** and **Delete**. **Delete all** clears
-  the list. Resolved annotations leave the page. Pick one in the list to see
-  it again.
-- An annotation you sent to the assistant becomes Resolved once you accept
-  every change the assistant made to its passage. If the passage was rewritten
-  and the quote can't be found anymore, the annotation shows as Needs placing
-  instead of covering the new text.
-- **Hide annotations** in the toolbar takes the boxes and badges off the page.
+- Each annotation is a tinted box on the page with a numbered pin in the margin
+  beside its first line, so the pin never covers text. Your annotations are
+  amber, findings from Review with AI are violet, and finished ones are green.
+  Point at a pin to see who wrote it, when, its kind and its note, or the
+  word-by-word difference for a replacement. Numbers are never reused, even
+  after you delete one.
+- The **Annotations** button counts the open annotations and opens the list.
+  Its filter shows Open, Done or All. The list groups AI review, Your
+  annotations, Needs placing and Done (folded), and under each group the
+  annotations follow the source, with the file and section as subheadings.
+  Each card shows its number, its kind, the category of an AI finding, its
+  state and its place ("p. 3 · main.tex:42"), which shows the passage on the
+  PDF and in the source. Then come the passage or the difference, the note
+  (click it to read all of it) and the actions: Apply or Revise, Revert after
+  an applied edit, Accept and Reject for an AI finding, Edit and Delete.
+  **Delete all** is under **More** and asks first. Both Delete and Delete all
+  offer **Restore**, which brings the annotations back with their numbers.
+- Keys in the list: J and K move to the next and previous annotation, N to the
+  next open one, Enter shows it, A applies or revises it, R rejects an AI
+  finding, E or C edits it, Backspace or Delete deletes it, and U takes back the
+  last decision. Shift+Cmd+Enter or Shift+Ctrl+Enter sends the ticked
+  annotations to the assistant.
+- **Hide annotations** in the toolbar takes the boxes and pins off the page.
   Adding an annotation, or clicking one in the list, brings them back.
 - **Send to assistant** adds the ticked annotations to the assistant's message
   box as chips, for the built-in assistant or a connected CLI agent, which gets
-  each one as a selection. Open annotations are ticked by default. The text for
-  each one is written when the message goes out: what you asked for, the file
-  and lines checked again against the current file, the section heading, the
-  exact text you selected with the words around it, the source lines and your
-  comment. A region also sends where it sits on the page and the text inside
-  it. An annotation is marked sent only once the message has gone out.
+  each one as a selection. Open annotations are ticked by default; click an
+  annotation's number to change that. The text for each one is written when the
+  message goes out: what you asked for, the file and lines checked again
+  against the current file, the section heading, the exact text you selected
+  with the words around it, the source lines and your note. A region also sends
+  where it sits on the page and the text inside it.
 
 An annotation is saved as soon as you add it, and its source location is found
 in the background. It comes from the same sync as a click in the PDF: SyncTeX
@@ -266,11 +290,17 @@ the PDF when you detach it or dock it back.
 
 The **Annotations** list has two more buttons in its header:
 
-- **Review with AI** sends the document's source, up to about 60,000
-  characters, to the AI provider set up in Settings, and asks for the problems
-  a co-author would raise. Each finding becomes a comment annotation on the
-  passage it quotes. A finding whose quote isn't in the source is left out,
-  and the message after the review says how many were.
+- **Review with AI** sends the document's source to the AI provider set up in
+  Settings and asks for the problems a co-author would raise. The main document
+  goes first, in pieces of about 15,000 characters, three at a time, up to
+  about 240,000 characters in one run; the list says which files were left out.
+  Findings appear as they arrive, each as a violet annotation on the passage it
+  quotes, with a category (Grammar, Clarity, Notation, Unsupported claim or
+  Missing citation) and, for a rewrite, the proposed text. A finding whose
+  quote isn't in the source is left out, and the summary says how many were.
+  While the review runs, the list shows its progress and **Stop**; a failed run
+  offers **Try again**. When it ends, the summary offers **Accept all
+  proposed**, **Revert all** and **Reject all**.
 - **Export** saves a copy of the compiled PDF with
   the open annotations as PDF comments, which other PDF readers show. Selected
   text becomes a highlight and a region becomes a box. An annotation that

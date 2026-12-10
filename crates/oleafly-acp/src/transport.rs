@@ -262,7 +262,12 @@ fn oversized_permission(bytes: &[u8]) -> Option<Value> {
         return None;
     }
     let params = &message["params"];
-    let call = &params["toolCall"];
+    let subject = &params["subject"];
+    let call = match subject["type"].as_str() {
+        None => &params["toolCall"],
+        Some("tool_call") => &subject["toolCall"],
+        Some(_) => return None,
+    };
     let mut kept = serde_json::Map::new();
     for key in ["toolCallId", "title", "kind", "status"] {
         if let Some(text) = call[key].as_str().filter(|text| text.len() <= 1024) {
@@ -274,6 +279,9 @@ fn oversized_permission(bytes: &[u8]) -> Option<Value> {
         .into_iter()
         .flatten()
         .filter(|item| item["type"] == "diff")
+        .flat_map(|item| {
+            std::iter::once(item).chain(item["changes"].as_array().into_iter().flatten())
+        })
         .filter_map(|item| item["path"].as_str())
         .collect();
     let mut paths: Vec<&str> = Vec::new();
@@ -296,11 +304,20 @@ fn oversized_permission(bytes: &[u8]) -> Option<Value> {
                 .collect(),
         ),
     );
+    let mut shown = json!({"sessionId": params["sessionId"], "options": params["options"]});
+    if subject.is_null() {
+        shown["toolCall"] = Value::Object(kept);
+    } else {
+        shown["subject"] = json!({"type": "tool_call", "toolCall": kept});
+        if let Some(title) = params["title"].as_str().filter(|text| text.len() <= 1024) {
+            shown["title"] = json!(title);
+        }
+    }
     let cut = json!({
         "jsonrpc": "2.0",
         "id": message["id"],
         "method": "session/request_permission",
-        "params": {"sessionId": params["sessionId"], "toolCall": kept, "options": params["options"]},
+        "params": shown,
     });
     (serde_json::to_vec(&cut).ok()?.len() < MAX_FRAME / 2).then_some(cut)
 }

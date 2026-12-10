@@ -239,6 +239,25 @@
       "choice": "Werkruimte: {{name}}",
       "locked": "Een chat houdt de werkruimte waarin hij is begonnen.",
       "fromCurrentFiles": "Begint met de huidige bestanden, inclusief niet-gecommitte wijzigingen."
+    },
+    "dictation": {
+      "dictate": "Dicteren",
+      "bar": "Dicteren",
+      "insert": "Tekst invoegen",
+      "starting": "Wachten op de microfoon…",
+      "transcribing": "Transcriberen…",
+      "transcribingPart": "Deel {{chunk}} van {{chunks}} transcriberen…",
+      "deniedMac": "Microfoontoegang staat uit. Zet die aan in Systeeminstellingen > Privacy en beveiliging > Microfoon en probeer het opnieuw.",
+      "deniedWindows": "Microfoontoegang staat uit. Zet die aan in Instellingen > Privacy en beveiliging > Microfoon en probeer het opnieuw.",
+      "deniedLinux": "Microfoontoegang staat uit. Sta die toe in de geluids- of privacyinstellingen van je systeem en probeer het opnieuw.",
+      "openPrivacy": "Privacyinstellingen openen",
+      "noMicrophone": "Er is geen microfoon gevonden.",
+      "modelMissing": "Het dicteermodel is niet gedownload.",
+      "download": "Model downloaden ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Model downloaden ({{progress}})",
+      "downloadFailed": "Het downloaden is mislukt: {{message}}",
+      "failed": "Dicteren is mislukt: {{message}}"
     }
   },
   "commands": {
@@ -462,6 +481,7 @@
     "tikzTab": "TikZ",
     "saving": "Opslaan",
     "saveToProject": "Opslaan in project",
+    "enlarge": "Vergroten",
     "copyCode": "Code kopiëren",
     "saved": "Opgeslagen in {{path}}",
     "saveNeedsProject": "Open een project om deze figuur op te slaan.",
@@ -634,8 +654,25 @@
       "commands": "Opdrachten van de agent"
     },
     "controls": {
-      "blockedModeHint": "Oleafly houdt de controle van rechten aan, dus deze modus is niet beschikbaar.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly houdt de controle van rechten aan, dus {{mode}} wordt niet aangeboden.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Redeneren: {{level}}",
+      "afterTurn": "Geldt na deze beurt.",
+      "useModelDefault": "De standaard van het model gebruiken",
+      "contextWindow": {
+        "heading": "Contextvenster",
+        "ariaLabel": "Contextvenster: {{value}}",
+        "standard": "200k tokens",
+        "long": "1M tokens",
+        "description": "Met 1M tokens past meer van een lang manuscript in één gesprek. Daarvoor heb je een abonnement of sleutel nodig die lange context toestaat, en je limiet raakt sneller op."
+      },
+      "autoCompact": {
+        "heading": "Automatisch samenvatten",
+        "ariaLabel": "Automatisch samenvatten: {{value}}",
+        "automatic": "Automatisch ({{agent}})",
+        "at": "Bij {{tokens}} tokens",
+        "footer": "Geldt vanaf je volgende bericht. Oleafly start {{agent}} opnieuw en hervat dit gesprek."
+      }
     },
     "usage": {
       "window": {
@@ -720,7 +757,10 @@
       "cancel": "Annuleren"
     },
     "picker": {
-      "afterStart": "Modellen verschijnen zodra {{agent}} draait."
+      "afterStart": "Modellen verschijnen zodra {{agent}} draait.",
+      "checking": "Zoeken naar modellen…",
+      "refreshFailed": "De modellijst kon niet worden bijgewerkt.",
+      "lastUpdated": "Laatst bijgewerkt {{time}}."
     },
     "useBuiltIn": "Oleafly-agent gebruiken"
   },
@@ -1108,7 +1148,7 @@
     },
     "view": {
       "label": "Weergeven",
-      "chat": "Chat",
+      "chat": "Agent",
       "diff": "Diff"
     },
     "approvalNotice": "{{title}} wacht op je goedkeuring",

@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-const MAX_ARCHIVE_BYTES: u64 = 512 * 1024 * 1024;
+const MAX_ARCHIVE_BYTES: u64 = 640 * 1024 * 1024;
 const MAX_BINARY_BYTES: u64 = 1024 * 1024 * 1024;
 const MAX_ARCHIVE_MEMBERS: usize = 10_000;
 const MAX_REDIRECTS: usize = 10;

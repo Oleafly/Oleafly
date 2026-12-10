@@ -7,6 +7,7 @@
   "markBadge": "Annotatie {{label}}",
   "composer": {
     "title": "Nieuwe annotatie",
+    "kindLabel": "Soort annotatie",
     "action": {
       "comment": "Opmerking",
       "delete": "Verwijderen",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Opmerking",
+      "delete": "Reden voor de verwijdering",
       "replace": "Vervangende tekst",
       "insert": "In te voegen tekst",
       "region": "Opmerking bij het gebied"
     },
     "placeholder": {
-      "comment": "Opmerking bij deze passage…",
-      "replace": "Vervangen door…",
-      "insert": "Invoegen na de selectie…",
+      "comment": "Wat moet hier anders?",
+      "delete": "Reden voor de verwijdering (optioneel)",
+      "replace": "Vervangende tekst",
+      "insert": "Tekst om na de selectie in te voegen",
       "region": "Opmerking bij dit gebied…"
+    },
+    "location": "p. {{page}} → {{file}}:{{line}}",
+    "locating": "p. {{page}} → …",
+    "locatingSpoken": "De passage zoeken in de bron",
+    "notLocated": "p. {{page}}, bron niet gevonden",
+    "intentLabel": "Gewenste aanpassing",
+    "intent": {
+      "rewrite": "Herschrijven",
+      "shorten": "Inkorten",
+      "clarify": "Verduidelijken",
+      "cite": "Citatie toevoegen",
+      "correct": "Corrigeren"
     },
     "placeHere": "Hier plaatsen",
     "coauthors": "Opmerking voor medeauteurs",
@@ -31,9 +46,13 @@
     "commentFailed": "Het bestand bij deze opmerking kon niet worden geopend.",
     "commentsClosed": "Opmerkingen zijn op dit moment niet beschikbaar voor dit project.",
     "cancel": "Annuleren",
-    "save": "Toevoegen",
+    "save": "Opslaan",
+    "saveRevise": "Opslaan en herzien",
+    "saveApply": "Opslaan en toepassen",
     "saving": "Opslaan",
-    "notSaved": "Niet opgeslagen."
+    "notSaved": "Niet opgeslagen.",
+    "closed": "Concept van de annotatie gesloten.",
+    "restore": "Herstellen"
   },
   "kind": {
     "comment": "Opmerking",
@@ -42,12 +61,25 @@
     "insert": "Invoeging",
     "region": "Gebied"
   },
-  "status": {
+  "state": {
+    "proposed": "Voorgesteld",
+    "accepted": "Geaccepteerd",
+    "rejected": "Afgewezen",
+    "revising": "Wordt herzien",
     "addressed": "Verwerkt",
-    "resolved": "Opgelost",
-    "needsPlacing": "Nog plaatsen",
-    "draft": "Concept",
-    "sent": "Verstuurd"
+    "resolved": "Opgelost"
+  },
+  "category": {
+    "grammar": "Grammatica",
+    "clarity": "Duidelijkheid",
+    "notation": "Notatie",
+    "unsupportedClaim": "Bewering zonder onderbouwing",
+    "missingCitation": "Ontbrekende citatie"
+  },
+  "bubble": {
+    "you": "Jij",
+    "ai": "AI-controle · {{model}}",
+    "aiPlain": "AI-controle"
   },
   "panel": {
     "title": "Annotaties",
@@ -58,10 +90,17 @@
     "setAside": "Het annotatiebestand was onleesbaar, dus er is een nieuw begonnen.",
     "page": "p. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "na “{{quote}}”",
     "groups": {
-      "drafts": "Concepten",
-      "assistant": "Bij de assistent"
+      "ai": "AI-controle · {{count}}",
+      "mine": "Jouw annotaties · {{count}}",
+      "placing": "Nog plaatsen · {{count}}",
+      "done": "Afgerond · {{count}}"
+    },
+    "filter": {
+      "label": "Te tonen annotaties",
+      "open": "Open {{n}}",
+      "done": "Afgerond {{n}}",
+      "all": "Alle"
     },
     "notFound": "Deze passage is niet gevonden in de nieuwe PDF.",
     "placing": "Selecteer de passage in de PDF en kies dan Hier plaatsen.",
@@ -71,19 +110,12 @@
     "reopen": "Annotatie {{number}} heropenen",
     "delete": "Annotatie {{number}} verwijderen",
     "editComment": "Opmerking bij annotatie {{number}} bewerken",
-    "addComment": "Opmerking toevoegen",
     "clear": "Alles verwijderen",
-    "clearConfirm": "Alle annotaties in dit project verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "clearConfirm": "Alle annotaties in dit project verwijderen?",
     "send": "Naar assistent sturen ({{n}})",
     "aiReview": "Nakijken met AI",
     "aiReviewHint": "De assistent leest je bronbestanden en voegt een annotatie toe voor elk probleem dat hij vindt.",
-    "aiReviewing": "Nakijken met {{model}}…",
     "aiReviewingPlain": "Je bronbestanden nakijken…",
-    "aiNone": "De AI-controle vond niets om op te merken.",
-    "aiAdded_one": "{{count}} bevinding toegevoegd.",
-    "aiAdded_other": "{{count}} bevindingen toegevoegd.",
-    "aiDropped_one": "{{count}} bevinding kwam niet overeen met de bron en is weggelaten.",
-    "aiDropped_other": "{{count}} bevindingen kwamen niet overeen met de bron en zijn weggelaten.",
     "aiTimedOut": "Het model deed er te lang over om te antwoorden, dus het nakijken is gestopt. Probeer het opnieuw of kies een sneller model in Instellingen, AI-assistent.",
     "aiStopped": "Het nakijken met AI is niet afgerond. {{reason}}",
     "aiRetry": "Probeer het opnieuw of kies een ander model in Instellingen, AI-assistent.",
@@ -93,7 +125,48 @@
     "loading": "Annotaties laden",
     "resolveButton": "Oplossen",
     "reopenButton": "Heropenen",
-    "exportButton": "Exporteren"
+    "exportButton": "Exporteren",
+    "noneOpen": "Geen open annotaties.",
+    "noneDone": "Nog geen afgeronde annotaties.",
+    "more": "Meer",
+    "revise": "Herzien",
+    "apply": "Toepassen",
+    "revert": "Terugdraaien",
+    "reviseOne": "De passage van annotatie {{number}} herzien",
+    "applyOne": "Annotatie {{number}} toepassen",
+    "revertOne": "De bewerking van annotatie {{number}} terugdraaien",
+    "edit": "Annotatie {{number}} bewerken",
+    "showWhere": "Annotatie {{number}} tonen in de PDF en in de bron, {{where}}",
+    "revising": "Herzien…",
+    "deleted": "Annotatie {{number}} verwijderd.",
+    "deletedAll_one": "{{count}} annotatie verwijderd.",
+    "deletedAll_other": "{{count}} annotaties verwijderd.",
+    "editBusy": "Rond eerst de open AI-bewerking af of sluit die.",
+    "revertChanged": "De tekst is na de bewerking veranderd, dus die kan hier niet worden teruggedraaid.",
+    "editFailed": "Het bronbestand kon niet worden gewijzigd.",
+    "action": {
+      "accept": "Annotatie {{number}} accepteren",
+      "reject": "Annotatie {{number}} afwijzen",
+      "comment": "Opmerking bij annotatie {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} bestand",
+      "files_other": "{{count}} bestanden",
+      "findings_one": "{{count}} bevinding",
+      "findings_other": "{{count}} bevindingen",
+      "running": "{{files}} nakijken met {{model}}. Tot nu toe {{findings}}.",
+      "runningPlain": "{{files}} nakijken. Tot nu toe {{findings}}.",
+      "found": "{{findings}} in {{files}}.",
+      "none": "Geen problemen gevonden in {{files}}.",
+      "dropped_one": "{{count}} bevinding kwam niet overeen met de bron en is weggelaten.",
+      "dropped_other": "{{count}} bevindingen kwamen niet overeen met de bron en zijn weggelaten.",
+      "cut": "{{done}} van {{total}} bestanden nagekeken. De rest is groter dan de limiet.",
+      "stop": "Stoppen",
+      "retry": "Opnieuw proberen",
+      "acceptAll": "Alle voorstellen accepteren ({{n}})",
+      "revertAll": "Alles terugdraaien",
+      "rejectAll": "Alles afwijzen"
+    }
   },
   "export": {
     "delete": "“{{quote}}” verwijderen. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Teruggedraaid",
       "comment": "Opmerking",
       "original": "Origineel",
-      "reapply": "Opnieuw toepassen"
+      "reapply": "Opnieuw toepassen",
+      "reject": "Afwijzen",
+      "rejected": "Afgewezen"
     },
     "action": {
       "accept": "Wijziging {{number}} accepteren",
@@ -162,7 +237,8 @@
       "comment": "Opmerking (C)",
       "hint": "Met J en K ga je van wijziging naar wijziging, en N gaat naar de volgende waarover je nog niet hebt beslist. A accepteert, R draait terug, C voegt een opmerking toe, O toont het origineel en U maakt je laatste beslissing ongedaan.",
       "original": "Origineel (O)",
-      "reapply": "Opnieuw toepassen (A)"
+      "reapply": "Opnieuw toepassen (A)",
+      "reject": "Afwijzen (R)"
     },
     "note": "Annotatie {{number}}",
     "applied": "Alle wijzigingen die je niet hebt teruggedraaid, zijn toegepast.",

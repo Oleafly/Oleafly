@@ -42,6 +42,24 @@ describe("ComposerContextChips", () => {
     expect(quote.querySelector("svg.lucide-square-terminal")).toBeNull();
   });
 
+  it("folds a long list to a few chips, opens it, and clears it at once", async () => {
+    const onRemove = vi.fn();
+    const items = Array.from({ length: 24 }, (_, index): ComposerContextItem => ({ ...QUOTE, id: `pdf:${index}`, label: `${index} note` }));
+    const { rerender } = render(<ComposerContextChips items={items} onRemove={onRemove} />);
+    expect(chips()).toHaveLength(5);
+    const more = screen.getByRole("button", { name: "Show more (19)" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(more);
+    expect(chips()).toHaveLength(24);
+    await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+    expect(chips()).toHaveLength(5);
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onRemove.mock.calls.map(([id]) => id)).toEqual(items.map((item) => item.id));
+    rerender(<ComposerContextChips items={items.slice(0, 6)} />);
+    expect(chips()).toHaveLength(6);
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  });
+
   it("previews the first 8 lines of terminal output in the code font", async () => {
     const output = Array.from({ length: 12 }, (_, index) => `line ${index + 1}`).join("\n");
     render(<ComposerContextChips items={[excerpt(output)]} />);

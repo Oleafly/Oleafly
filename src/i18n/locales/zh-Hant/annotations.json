@@ -7,6 +7,7 @@
   "markBadge": "註解 {{label}}",
   "composer": {
     "title": "新增註解",
+    "kindLabel": "註解類型",
     "action": {
       "comment": "意見",
       "delete": "刪除",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "意見",
+      "delete": "刪除原因",
       "replace": "取代文字",
       "insert": "要插入的文字",
       "region": "對該區域的意見"
     },
     "placeholder": {
-      "comment": "對這段內容的意見…",
-      "replace": "取代為…",
-      "insert": "插入到選取範圍之後…",
+      "comment": "這裡應該怎麼改？",
+      "delete": "刪除原因（選填）",
+      "replace": "取代文字",
+      "insert": "要插入到選取範圍之後的文字",
       "region": "對這個區域的意見…"
+    },
+    "location": "第 {{page}} 頁 → {{file}}:{{line}}",
+    "locating": "第 {{page}} 頁 → …",
+    "locatingSpoken": "正在原始檔中尋找這段內容",
+    "notLocated": "第 {{page}} 頁，未在原始檔中找到",
+    "intentLabel": "修改要求",
+    "intent": {
+      "rewrite": "改寫",
+      "shorten": "縮短",
+      "clarify": "釐清",
+      "cite": "新增引用",
+      "correct": "更正"
     },
     "placeHere": "放在這裡",
     "coauthors": "為共同作者新增評論",
@@ -31,9 +46,13 @@
     "commentFailed": "無法開啟這則評論對應的檔案。",
     "commentsClosed": "這個專案目前無法使用評論。",
     "cancel": "取消",
-    "save": "新增",
+    "save": "儲存",
+    "saveRevise": "儲存並修改",
+    "saveApply": "儲存並套用",
     "saving": "正在儲存",
-    "notSaved": "未儲存。"
+    "notSaved": "未儲存。",
+    "closed": "已關閉註解草稿。",
+    "restore": "還原"
   },
   "kind": {
     "comment": "意見",
@@ -42,12 +61,25 @@
     "insert": "插入",
     "region": "區域"
   },
-  "status": {
+  "state": {
+    "proposed": "已建議",
+    "accepted": "已接受",
+    "rejected": "已拒絕",
+    "revising": "修改中",
     "addressed": "已處理",
-    "resolved": "已解決",
-    "needsPlacing": "待放置",
-    "draft": "草稿",
-    "sent": "已傳送"
+    "resolved": "已解決"
+  },
+  "category": {
+    "grammar": "文法",
+    "clarity": "清晰度",
+    "notation": "符號",
+    "unsupportedClaim": "缺乏佐證的主張",
+    "missingCitation": "缺少引用"
+  },
+  "bubble": {
+    "you": "你",
+    "ai": "AI 審閱 · {{model}}",
+    "aiPlain": "AI 審閱"
   },
   "panel": {
     "title": "註解",
@@ -58,10 +90,17 @@
     "setAside": "無法讀取註解檔案，已新建一個。",
     "page": "第 {{page}} 頁",
     "quoted": "「{{quote}}」",
-    "insertAfter": "在「{{quote}}」之後",
     "groups": {
-      "drafts": "草稿",
-      "assistant": "助理處理中"
+      "ai": "AI 審閱 · {{count}}",
+      "mine": "你的註解 · {{count}}",
+      "placing": "待放置 · {{count}}",
+      "done": "已完成 · {{count}}"
+    },
+    "filter": {
+      "label": "要顯示的註解",
+      "open": "未解決 {{n}}",
+      "done": "已完成 {{n}}",
+      "all": "全部"
     },
     "notFound": "在新的 PDF 中找不到這段內容。",
     "placing": "在 PDF 上選取這段內容，然後選擇「放在這裡」。",
@@ -71,17 +110,12 @@
     "reopen": "重新開啟註解 {{number}}",
     "delete": "刪除註解 {{number}}",
     "editComment": "編輯註解 {{number}} 的意見",
-    "addComment": "新增意見",
     "clear": "全部刪除",
-    "clearConfirm": "要刪除這個專案中的所有註解嗎？此動作無法復原。",
+    "clearConfirm": "要刪除這個專案中的所有註解嗎？",
     "send": "傳送給助理（{{n}}）",
     "aiReview": "用 AI 審閱",
     "aiReviewHint": "助理會讀取你的原始檔，並為找到的每個問題新增一則註解。",
-    "aiReviewing": "正在用 {{model}} 審閱…",
     "aiReviewingPlain": "正在審閱你的原始檔…",
-    "aiNone": "AI 審閱沒有發現需要指出的問題。",
-    "aiAdded_other": "已新增 {{count}} 則意見。",
-    "aiDropped_other": "{{count}} 則意見與原始檔對不上，已略過。",
     "aiTimedOut": "模型回應太久，因此審閱已停止。請再試一次，或在設定的 AI 助理中選擇速度更快的模型。",
     "aiStopped": "AI 審閱沒有完成。{{reason}}",
     "aiRetry": "請再試一次，或在設定的 AI 助理中選擇其他模型。",
@@ -91,7 +125,44 @@
     "loading": "正在載入註解",
     "resolveButton": "解決",
     "reopenButton": "重新開啟",
-    "exportButton": "匯出"
+    "exportButton": "匯出",
+    "noneOpen": "沒有未解決的註解。",
+    "noneDone": "還沒有已完成的註解。",
+    "more": "更多",
+    "revise": "修改",
+    "apply": "套用",
+    "revert": "還原",
+    "reviseOne": "修改註解 {{number}} 對應的段落",
+    "applyOne": "套用註解 {{number}}",
+    "revertOne": "還原註解 {{number}} 所做的編輯",
+    "edit": "編輯註解 {{number}}",
+    "showWhere": "在 PDF 和原始檔中顯示註解 {{number}}，{{where}}",
+    "revising": "正在修改…",
+    "deleted": "已刪除註解 {{number}}。",
+    "deletedAll_other": "已刪除 {{count}} 則註解。",
+    "editBusy": "請先完成或關閉目前開啟的 AI 編輯。",
+    "revertChanged": "編輯之後文字已有變更，因此無法在這裡還原。",
+    "editFailed": "無法變更原始檔。",
+    "action": {
+      "accept": "接受註解 {{number}}",
+      "reject": "拒絕註解 {{number}}",
+      "comment": "對註解 {{number}} 留言"
+    },
+    "ai": {
+      "files_other": "{{count}} 個檔案",
+      "findings_other": "{{count}} 則意見",
+      "running": "正在用 {{model}} 審閱 {{files}}，目前已找到 {{findings}}。",
+      "runningPlain": "正在審閱 {{files}}，目前已找到 {{findings}}。",
+      "found": "在 {{files}}中找到 {{findings}}。",
+      "none": "在 {{files}}中沒有找到問題。",
+      "dropped_other": "{{count}} 則與原始檔對不上，已略過。",
+      "cut": "已審閱 {{total}} 個檔案中的 {{done}} 個。其餘檔案超過大小上限。",
+      "stop": "停止",
+      "retry": "再試一次",
+      "acceptAll": "接受全部建議（{{n}}）",
+      "revertAll": "全部還原",
+      "rejectAll": "全部拒絕"
+    }
   },
   "export": {
     "delete": "刪除「{{quote}}」。{{comment}}",
@@ -145,7 +216,9 @@
       "reverted": "已還原",
       "comment": "留言",
       "original": "原文",
-      "reapply": "重新套用"
+      "reapply": "重新套用",
+      "reject": "拒絕",
+      "rejected": "已拒絕"
     },
     "action": {
       "accept": "接受變更 {{number}}",
@@ -160,7 +233,8 @@
       "comment": "留言 (C)",
       "hint": "J 和 K 在變更之間切換，N 跳到下一處尚未決定的變更。A 接受，R 還原，C 留言，O 顯示原文，U 收回你上一個決定。",
       "original": "原文 (O)",
-      "reapply": "重新套用 (A)"
+      "reapply": "重新套用 (A)",
+      "reject": "拒絕 (R)"
     },
     "note": "註解 {{number}}",
     "applied": "已套用你沒有還原的所有變更。",

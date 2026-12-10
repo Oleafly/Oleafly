@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ModelPickerModel, PickerEntry, PickerSource } from "@/components/ai/assistant-contracts";
+import type { ContractAction, ModelPickerModel, PickerEntry, PickerSource } from "@/components/ai/assistant-contracts";
 import en from "@/i18n/locales/en/ai.json" with { type: "json" };
 import { configuredModelGroups } from "@/lib/ai-model-groups";
 import type { AppConfig, StoredModel } from "@/lib/tauri";
@@ -9,11 +9,14 @@ import { builtInPickerSource } from "./built-in-source";
 import { MODEL_LIST_HEIGHT } from "./composer-control";
 import ModelPickerPopup from "./ModelPickerPopup";
 
-const { state, saveFavorites, announce } = vi.hoisted(() => ({
+const { state, saveFavorites, announce, refresh } = vi.hoisted(() => ({
   state: { config: null as AppConfig | null },
   saveFavorites: vi.fn(),
   announce: vi.fn(),
+  refresh: vi.fn<(agentId: string | null) => ContractAction | null>(),
 }));
+
+vi.mock("@/components/ai/acp/acp-picker-data", () => ({ useAcpModelRefresh: refresh }));
 
 vi.mock("@/hooks/use-provider-config", () => ({
   useProviderConfig: () => ({ config: state.config, failed: false }),
@@ -117,6 +120,7 @@ beforeEach(() => {
   state.config = null;
   saveFavorites.mockReset();
   announce.mockReset();
+  refresh.mockReset().mockReturnValue(null);
 });
 
 describe("ModelPickerPopup", () => {
@@ -189,13 +193,20 @@ describe("ModelPickerPopup", () => {
     );
   });
 
-  it("opens on Favorites when a favorite can be picked, in rail order, numbered and starred quietly", () => {
+  it("opens on the current model's own list when that model is not a favorite", () => {
+    state.config = config([{ provider: "anthropic", model: "claude-sonnet-5-5" }]);
+    render(<ModelPickerPopup model={model()} onClose={vi.fn()} />);
+    expect(within(rail()).getByRole("button", { name: "OpenAI" })).toHaveAttribute("aria-pressed", "true");
+    expect(shownOptions()).toContain("ai-model-option-openai-gpt-6.1-sol");
+  });
+
+  it("opens on Favorites when the current model is a favorite, in rail order, numbered and starred quietly", () => {
     state.config = config([
       { provider: "anthropic", model: "claude-sonnet-5-5" },
       { provider: "openai", model: "gpt-4o" },
       { provider: "lab", model: "gone" },
     ]);
-    render(<ModelPickerPopup model={model()} onClose={vi.fn()} />);
+    render(<ModelPickerPopup model={model({ selectedModelId: "gpt-4o", selectedLabel: "GPT-4o" })} onClose={vi.fn()} />);
     expect(within(rail()).getByRole("button", { name: en.models.favorites })).toHaveAttribute("aria-pressed", "true");
     expect(shownOptions()).toEqual(["ai-model-option-openai-gpt-4o", "ai-model-option-anthropic-claude-sonnet-5-5"]);
     expect(option("openai-gpt-4o")).toHaveAccessibleName("GPT-4o, OpenAI");
@@ -368,7 +379,7 @@ describe("ModelPickerPopup", () => {
       state.config = config([]);
       return state.config;
     });
-    render(<ModelPickerPopup model={model()} onClose={vi.fn()} />);
+    render(<ModelPickerPopup model={model({ selectedModelId: "gpt-6-luna" })} onClose={vi.fn()} />);
     fireEvent.click(screen.getByTestId("ai-model-option-openai-gpt-6-luna-favorite"));
     expect(await screen.findByText(en.models.noFavorites)).toBeVisible();
     await waitFor(() =>
@@ -582,7 +593,7 @@ describe("ModelPickerPopup", () => {
 
   it("keeps the setup list off the Favorites tab once it has a favorite", () => {
     state.config = config([{ provider: "openai", model: "gpt-6-luna" }]);
-    render(<ModelPickerPopup model={model()} onClose={vi.fn()} />);
+    render(<ModelPickerPopup model={model({ selectedModelId: "gpt-6-luna" })} onClose={vi.fn()} />);
     expect(within(rail()).getByRole("button", { name: en.models.favorites })).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByTestId("ai-model-setup-notices")).toBeNull();
   });
@@ -650,6 +661,22 @@ describe("ModelPickerPopup", () => {
     fireEvent.keyDown(search(), { key: "Enter" });
     expect(picked.onPick).toHaveBeenCalledWith("codex", null);
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("checks the shown agent's models and offers Retry beside the note when the check failed", () => {
+    const run = vi.fn();
+    refresh.mockImplementation((agentId) => (agentId === "codex" ? { label: "Retry", run, testId: "models-retry" } : null));
+    state.config = config();
+    render(<ModelPickerPopup model={model()} onClose={vi.fn()} />);
+    expect(refresh).toHaveBeenLastCalledWith(null);
+    fireEvent.click(within(rail()).getByRole("button", { name: "Codex" }));
+    expect(refresh).toHaveBeenLastCalledWith("codex");
+    expect(screen.getByTestId("ai-model-note")).toHaveTextContent("Models appear once Codex is running.");
+    fireEvent.click(screen.getByTestId("models-retry"));
+    expect(run).toHaveBeenCalledOnce();
+    fireEvent.change(search(), { target: { value: "codex" } });
+    expect(refresh).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByTestId("models-retry")).toBeNull();
   });
 
   it("searches every entry in one flat list without the rail, older models included, at the same height", () => {

@@ -427,6 +427,16 @@
     "steer": {
       "refused": "L'agent n'a pas pris en compte ce message ({{outcome}}).",
       "unanswered": "L'agent n'a pas indiqué s'il avait pris en compte ce message."
+    },
+    "launch": {
+      "tokens_invalid": "Choisissez une limite de compactage automatique supérieure à zéro.",
+      "tokens_above_window": "Choisissez une limite de compactage automatique de {{size}} jetons au plus, soit la taille de contexte indiquée par cette conversation.",
+      "unsupported": "Cet agent ne permet pas de choisir quand il compacte la conversation."
+    },
+    "models": {
+      "sign_in": "Connectez-vous à {{agent}} pour voir ses modèles.",
+      "timed_out": "L'agent a mis trop de temps à lister ses modèles.",
+      "stopped": "La vérification des modèles s'est arrêtée avant la fin. Réessayez."
     }
   },
   "font_pack": {

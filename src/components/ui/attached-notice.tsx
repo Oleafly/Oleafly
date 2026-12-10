@@ -336,7 +336,7 @@ function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
           <div
             id={detailId}
             data-testid={detail.testId}
-            className="max-h-[min(24rem,40vh)] overflow-y-auto pb-2 pl-8 pr-1 pt-1"
+            className="max-h-[min(24rem,40vh)] overflow-y-auto px-1 pb-2 pt-1"
           >
             {detail.content}
           </div>

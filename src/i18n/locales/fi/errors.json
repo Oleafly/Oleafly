@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Agentti ei ottanut tätä viestiä vastaan ({{outcome}}).",
       "unanswered": "Agentti ei kertonut, ottiko se tämän viestin vastaan."
+    },
+    "launch": {
+      "tokens_invalid": "Valitse automaattisen tiivistyksen rajaksi nollaa suurempi arvo.",
+      "tokens_above_window": "Valitse automaattisen tiivistyksen rajaksi enintään {{size}} tokenia, eli tämän keskustelun ilmoittama kontekstin koko.",
+      "unsupported": "Tämä agentti ei voi muuttaa sitä, milloin se tiivistää keskustelun."
+    },
+    "models": {
+      "sign_in": "Kirjaudu agenttiin {{agent}}, niin näet sen mallit.",
+      "timed_out": "Agentilla kesti liian kauan luetella mallinsa.",
+      "stopped": "Mallien tarkistus pysähtyi ennen kuin se valmistui. Yritä uudelleen."
     }
   },
   "font_pack": {

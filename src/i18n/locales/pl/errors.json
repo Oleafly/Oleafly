@@ -429,6 +429,16 @@
     "steer": {
       "refused": "Agent nie przyjął tej wiadomości ({{outcome}}).",
       "unanswered": "Agent nie potwierdził, czy przyjął tę wiadomość."
+    },
+    "launch": {
+      "tokens_invalid": "Wybierz próg automatycznego podsumowania większy od zera.",
+      "tokens_above_window": "Wybierz próg automatycznego podsumowania nie większy niż {{size}} tokenów, czyli rozmiar kontekstu zgłaszany przez tę rozmowę.",
+      "unsupported": "Ten agent nie pozwala zmienić, kiedy podsumowuje rozmowę."
+    },
+    "models": {
+      "sign_in": "Zaloguj się do agenta {{agent}}, aby zobaczyć jego modele.",
+      "timed_out": "Agent zbyt długo podawał listę swoich modeli.",
+      "stopped": "Sprawdzanie modeli zatrzymało się przed końcem. Spróbuj ponownie."
     }
   },
   "font_pack": {

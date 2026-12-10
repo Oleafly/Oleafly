@@ -7,6 +7,7 @@
   "markBadge": "Adnotacja {{label}}",
   "composer": {
     "title": "Nowa adnotacja",
+    "kindLabel": "Rodzaj adnotacji",
     "action": {
       "comment": "Skomentuj",
       "delete": "Usuń",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Komentarz",
+      "delete": "Powód usunięcia",
       "replace": "Nowy tekst",
       "insert": "Tekst do wstawienia",
       "region": "Komentarz do obszaru"
     },
     "placeholder": {
-      "comment": "Skomentuj ten fragment…",
-      "replace": "Zastąp tekstem…",
-      "insert": "Wstaw po zaznaczeniu…",
+      "comment": "Co należy tu zmienić?",
+      "delete": "Powód usunięcia (opcjonalnie)",
+      "replace": "Nowy tekst",
+      "insert": "Tekst do wstawienia po zaznaczeniu",
       "region": "Skomentuj ten obszar…"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Wyszukiwanie fragmentu w plikach źródłowych",
+    "notLocated": "s. {{page}}, nie znaleziono w plikach źródłowych",
+    "intentLabel": "Oczekiwana poprawka",
+    "intent": {
+      "rewrite": "Przepisz",
+      "shorten": "Skróć",
+      "clarify": "Doprecyzuj",
+      "cite": "Dodaj cytowanie",
+      "correct": "Skoryguj"
     },
     "placeHere": "Umieść tutaj",
     "coauthors": "Komentarz dla współautorów",
@@ -31,9 +46,13 @@
     "commentFailed": "Nie udało się otworzyć pliku dla tego komentarza.",
     "commentsClosed": "Komentarze w tym projekcie są teraz niedostępne.",
     "cancel": "Anuluj",
-    "save": "Dodaj",
+    "save": "Zapisz",
+    "saveRevise": "Zapisz i popraw",
+    "saveApply": "Zapisz i zastosuj",
     "saving": "Zapisywanie",
-    "notSaved": "Nie zapisano."
+    "notSaved": "Nie zapisano.",
+    "closed": "Zamknięto szkic adnotacji.",
+    "restore": "Przywróć"
   },
   "kind": {
     "comment": "Komentarz",
@@ -42,12 +61,25 @@
     "insert": "Wstawienie",
     "region": "Obszar"
   },
-  "status": {
+  "state": {
+    "proposed": "Proponowana",
+    "accepted": "Przyjęta",
+    "rejected": "Odrzucona",
+    "revising": "Poprawiana",
     "addressed": "Uwzględniona",
-    "resolved": "Rozwiązana",
-    "needsPlacing": "Do umieszczenia",
-    "draft": "Szkic",
-    "sent": "Wysłana"
+    "resolved": "Rozwiązana"
+  },
+  "category": {
+    "grammar": "Gramatyka",
+    "clarity": "Jasność",
+    "notation": "Notacja",
+    "unsupportedClaim": "Nieuzasadnione twierdzenie",
+    "missingCitation": "Brak cytowania"
+  },
+  "bubble": {
+    "you": "Ty",
+    "ai": "Sprawdzenie przez AI · {{model}}",
+    "aiPlain": "Sprawdzenie przez AI"
   },
   "panel": {
     "title": "Adnotacje",
@@ -58,10 +90,17 @@
     "setAside": "Nie udało się odczytać pliku adnotacji, więc założono nowy.",
     "page": "s. {{page}}",
     "quoted": "„{{quote}}”",
-    "insertAfter": "po „{{quote}}”",
     "groups": {
-      "drafts": "Wersje robocze",
-      "assistant": "U asystenta"
+      "ai": "Sprawdzenie przez AI · {{count}}",
+      "mine": "Twoje adnotacje · {{count}}",
+      "placing": "Do umieszczenia · {{count}}",
+      "done": "Gotowe · {{count}}"
+    },
+    "filter": {
+      "label": "Które adnotacje pokazać",
+      "open": "Otwarte {{n}}",
+      "done": "Gotowe {{n}}",
+      "all": "Wszystkie"
     },
     "notFound": "Nie znaleziono tego fragmentu w nowym PDF.",
     "placing": "Zaznacz fragment w PDF, a potem wybierz Umieść tutaj.",
@@ -71,23 +110,12 @@
     "reopen": "Otwórz ponownie adnotację {{number}}",
     "delete": "Usuń adnotację {{number}}",
     "editComment": "Edytuj komentarz adnotacji {{number}}",
-    "addComment": "Dodaj komentarz",
     "clear": "Usuń wszystkie",
-    "clearConfirm": "Usunąć wszystkie adnotacje w tym projekcie? Tej operacji nie można cofnąć.",
+    "clearConfirm": "Usunąć wszystkie adnotacje w tym projekcie?",
     "send": "Wyślij do asystenta ({{n}})",
     "aiReview": "Sprawdź z AI",
     "aiReviewHint": "Asystent czyta Twoje pliki źródłowe i dodaje adnotację przy każdym znalezionym problemie.",
-    "aiReviewing": "Sprawdzanie z {{model}}…",
     "aiReviewingPlain": "Sprawdzanie plików źródłowych…",
-    "aiNone": "Sprawdzenie przez AI nie wykazało niczego do zgłoszenia.",
-    "aiAdded_one": "Dodano {{count}} uwagę.",
-    "aiAdded_few": "Dodano {{count}} uwagi.",
-    "aiAdded_many": "Dodano {{count}} uwag.",
-    "aiAdded_other": "Dodano {{count}} uwagi.",
-    "aiDropped_one": "{{count}} uwaga nie pasowała do źródła, więc ją pominięto.",
-    "aiDropped_few": "{{count}} uwagi nie pasowały do źródła, więc je pominięto.",
-    "aiDropped_many": "{{count}} uwag nie pasowało do źródła, więc je pominięto.",
-    "aiDropped_other": "{{count}} uwagi nie pasowały do źródła, więc je pominięto.",
     "aiTimedOut": "Model zbyt długo nie odpowiadał, więc sprawdzanie zostało przerwane. Spróbuj ponownie albo wybierz szybszy model w sekcji Ustawienia, Asystent AI.",
     "aiStopped": "Sprawdzanie przez AI nie zostało ukończone. {{reason}}",
     "aiRetry": "Spróbuj ponownie albo wybierz inny model w sekcji Ustawienia, Asystent AI.",
@@ -97,7 +125,56 @@
     "loading": "Wczytywanie adnotacji",
     "resolveButton": "Rozwiąż",
     "reopenButton": "Otwórz ponownie",
-    "exportButton": "Eksportuj"
+    "exportButton": "Eksportuj",
+    "noneOpen": "Brak otwartych adnotacji.",
+    "noneDone": "Nie ma jeszcze gotowych adnotacji.",
+    "more": "Więcej",
+    "revise": "Popraw",
+    "apply": "Zastosuj",
+    "revert": "Wycofaj",
+    "reviseOne": "Popraw fragment z adnotacji {{number}}",
+    "applyOne": "Zastosuj adnotację {{number}}",
+    "revertOne": "Wycofaj edycję z adnotacji {{number}}",
+    "edit": "Edytuj adnotację {{number}}",
+    "showWhere": "Pokaż adnotację {{number}} w PDF i w źródle, {{where}}",
+    "revising": "Poprawianie…",
+    "deleted": "Usunięto adnotację {{number}}.",
+    "deletedAll_one": "Usunięto {{count}} adnotację.",
+    "deletedAll_few": "Usunięto {{count}} adnotacje.",
+    "deletedAll_many": "Usunięto {{count}} adnotacji.",
+    "deletedAll_other": "Usunięto {{count}} adnotacji.",
+    "editBusy": "Najpierw zakończ lub zamknij otwartą edycję AI.",
+    "revertChanged": "Tekst zmienił się po edycji, więc nie można jej tu wycofać.",
+    "editFailed": "Nie udało się zmienić pliku źródłowego.",
+    "action": {
+      "accept": "Przyjmij adnotację {{number}}",
+      "reject": "Odrzuć adnotację {{number}}",
+      "comment": "Skomentuj adnotację {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} plik",
+      "files_few": "{{count}} pliki",
+      "files_many": "{{count}} plików",
+      "files_other": "{{count}} pliku",
+      "findings_one": "{{count}} uwaga",
+      "findings_few": "{{count}} uwagi",
+      "findings_many": "{{count}} uwag",
+      "findings_other": "{{count}} uwagi",
+      "running": "Sprawdzanie: {{files}}, model {{model}}. Na razie znaleziono: {{findings}}.",
+      "runningPlain": "Sprawdzanie: {{files}}. Na razie znaleziono: {{findings}}.",
+      "found": "Znaleziono: {{findings}}. Sprawdzono: {{files}}.",
+      "none": "Nie znaleziono problemów. Sprawdzono: {{files}}.",
+      "dropped_one": "{{count}} uwaga nie pasowała do źródła, więc ją pominięto.",
+      "dropped_few": "{{count}} uwagi nie pasowały do źródła, więc je pominięto.",
+      "dropped_many": "{{count}} uwag nie pasowało do źródła, więc je pominięto.",
+      "dropped_other": "{{count}} uwagi nie pasowało do źródła, więc je pominięto.",
+      "cut": "Sprawdzono plików: {{done}} z {{total}}. Pozostałe przekraczają limit rozmiaru.",
+      "stop": "Zatrzymaj",
+      "retry": "Spróbuj ponownie",
+      "acceptAll": "Przyjmij wszystkie proponowane ({{n}})",
+      "revertAll": "Wycofaj wszystkie",
+      "rejectAll": "Odrzuć wszystkie"
+    }
   },
   "export": {
     "delete": "Usuń „{{quote}}”. {{comment}}",
@@ -151,7 +228,9 @@
       "reverted": "Wycofano",
       "comment": "Skomentuj",
       "original": "Oryginał",
-      "reapply": "Zastosuj ponownie"
+      "reapply": "Zastosuj ponownie",
+      "reject": "Odrzuć",
+      "rejected": "Odrzucono"
     },
     "action": {
       "accept": "Przyjmij zmianę {{number}}",
@@ -166,7 +245,8 @@
       "comment": "Skomentuj (C)",
       "hint": "J i K przechodzą między zmianami, a N do następnej nierozstrzygniętej. A przyjmuje, R wycofuje, C dodaje komentarz, O pokazuje oryginał, a U cofa Twoją ostatnią decyzję.",
       "original": "Oryginał (O)",
-      "reapply": "Zastosuj ponownie (A)"
+      "reapply": "Zastosuj ponownie (A)",
+      "reject": "Odrzuć (R)"
     },
     "note": "Adnotacja {{number}}",
     "applied": "Zastosowano wszystkie zmiany, których nie wycofano.",

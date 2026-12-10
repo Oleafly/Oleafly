@@ -95,6 +95,16 @@ describe("a CLI agent's permission request on the approval strip", () => {
     expect(bare).not.toHaveProperty("paths");
   });
 
+  it("leaves an edit's title to the strip when the change itself is shown, and keeps it otherwise", () => {
+    const change = { path: "main.tex", oldText: "old", newText: "new", truncated: false };
+    const code = (overrides: Partial<AcpPermission>) => acpApprovalView(permission(overrides), { onChoose: vi.fn() }).code;
+    expect(code({ kind: "edit", diffs: [change] })).toBeUndefined();
+    expect(code({ kind: "edit", diffs: [{ ...change, truncated: true }] })).toBe("Edit main.tex");
+    expect(code({ kind: "edit", diffs: [] })).toBe("Edit main.tex");
+    expect(code({ kind: "execute", diffs: [change] })).toBe("Edit main.tex");
+    expect(code({ kind: "edit", diffs: [change], title: "Edit main.tex\nand more" })).toBe("Edit main.tex\nand more");
+  });
+
   it("names a delegated request after the sub-agent and shows a failed answer", () => {
     const view = acpApprovalView(permission({ kind: "execute" }), {
       delegatedBy: "Claude Code",

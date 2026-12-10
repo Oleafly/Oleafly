@@ -7,6 +7,7 @@
   "markBadge": "Annotation {{label}}",
   "composer": {
     "title": "Nouvelle annotation",
+    "kindLabel": "Type d'annotation",
     "action": {
       "comment": "Commenter",
       "delete": "Supprimer",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Commentaire",
+      "delete": "Motif de la suppression",
       "replace": "Texte de remplacement",
       "insert": "Texte à insérer",
       "region": "Commentaire sur la zone"
     },
     "placeholder": {
-      "comment": "Commentez ce passage…",
-      "replace": "Remplacer par…",
-      "insert": "Insérer après la sélection…",
+      "comment": "Que faudrait-il changer ici ?",
+      "delete": "Motif de la suppression (facultatif)",
+      "replace": "Texte de remplacement",
+      "insert": "Texte à insérer après la sélection",
       "region": "Commentez cette zone…"
+    },
+    "location": "p. {{page}} → {{file}}:{{line}}",
+    "locating": "p. {{page}} → …",
+    "locatingSpoken": "Recherche du passage dans la source",
+    "notLocated": "p. {{page}}, source introuvable",
+    "intentLabel": "Révision demandée",
+    "intent": {
+      "rewrite": "Reformuler",
+      "shorten": "Raccourcir",
+      "clarify": "Clarifier",
+      "cite": "Ajouter une citation",
+      "correct": "Corriger"
     },
     "placeHere": "Placer ici",
     "coauthors": "Commenter pour les coauteurs",
@@ -31,9 +46,13 @@
     "commentFailed": "Impossible d'ouvrir le fichier de ce commentaire.",
     "commentsClosed": "Les commentaires ne sont pas disponibles pour ce projet pour le moment.",
     "cancel": "Annuler",
-    "save": "Ajouter",
+    "save": "Enregistrer",
+    "saveRevise": "Enregistrer et réviser",
+    "saveApply": "Enregistrer et appliquer",
     "saving": "Enregistrement",
-    "notSaved": "Non enregistrée."
+    "notSaved": "Non enregistrée.",
+    "closed": "Brouillon d'annotation fermé.",
+    "restore": "Restaurer"
   },
   "kind": {
     "comment": "Commentaire",
@@ -42,12 +61,25 @@
     "insert": "Insertion",
     "region": "Zone"
   },
-  "status": {
+  "state": {
+    "proposed": "Proposée",
+    "accepted": "Acceptée",
+    "rejected": "Refusée",
+    "revising": "En révision",
     "addressed": "Traitée",
-    "resolved": "Résolue",
-    "needsPlacing": "À placer",
-    "draft": "Brouillon",
-    "sent": "Envoyée"
+    "resolved": "Résolue"
+  },
+  "category": {
+    "grammar": "Grammaire",
+    "clarity": "Clarté",
+    "notation": "Notation",
+    "unsupportedClaim": "Affirmation non étayée",
+    "missingCitation": "Citation manquante"
+  },
+  "bubble": {
+    "you": "Vous",
+    "ai": "Relecture par l'IA · {{model}}",
+    "aiPlain": "Relecture par l'IA"
   },
   "panel": {
     "title": "Annotations",
@@ -58,10 +90,17 @@
     "setAside": "Le fichier des annotations était illisible, un nouveau a été créé.",
     "page": "p. {{page}}",
     "quoted": "« {{quote}} »",
-    "insertAfter": "après « {{quote}} »",
     "groups": {
-      "drafts": "Brouillons",
-      "assistant": "Chez l'assistant"
+      "ai": "Relecture par l'IA · {{count}}",
+      "mine": "Vos annotations · {{count}}",
+      "placing": "À placer · {{count}}",
+      "done": "Terminées · {{count}}"
+    },
+    "filter": {
+      "label": "Annotations à afficher",
+      "open": "Ouvertes {{n}}",
+      "done": "Terminées {{n}}",
+      "all": "Toutes"
     },
     "notFound": "Ce passage est introuvable dans le nouveau PDF.",
     "placing": "Sélectionnez le passage dans le PDF, puis choisissez Placer ici.",
@@ -71,21 +110,12 @@
     "reopen": "Rouvrir l'annotation {{number}}",
     "delete": "Supprimer l'annotation {{number}}",
     "editComment": "Modifier le commentaire de l'annotation {{number}}",
-    "addComment": "Ajouter un commentaire",
     "clear": "Tout supprimer",
-    "clearConfirm": "Supprimer toutes les annotations de ce projet ? Cette action est irréversible.",
+    "clearConfirm": "Supprimer toutes les annotations de ce projet ?",
     "send": "Envoyer à l'assistant ({{n}})",
     "aiReview": "Relire avec l'IA",
     "aiReviewHint": "L'assistant lit vos fichiers source et ajoute une annotation pour chaque problème trouvé.",
-    "aiReviewing": "Relecture avec {{model}}…",
     "aiReviewingPlain": "Relecture de vos fichiers source…",
-    "aiNone": "La relecture par l'IA n'a rien relevé.",
-    "aiAdded_one": "{{count}} remarque ajoutée.",
-    "aiAdded_many": "{{count}} remarques ajoutées.",
-    "aiAdded_other": "{{count}} remarques ajoutées.",
-    "aiDropped_one": "{{count}} remarque ne correspondait pas à la source et a été écartée.",
-    "aiDropped_many": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
-    "aiDropped_other": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
     "aiTimedOut": "Le modèle a mis trop de temps à répondre, la relecture s'est donc arrêtée. Réessayez, ou choisissez un modèle plus rapide dans Paramètres, Assistant IA.",
     "aiStopped": "La relecture par l'IA n'a pas abouti. {{reason}}",
     "aiRetry": "Réessayez, ou choisissez un autre modèle dans Paramètres, Assistant IA.",
@@ -95,7 +125,52 @@
     "loading": "Chargement des annotations",
     "resolveButton": "Résoudre",
     "reopenButton": "Rouvrir",
-    "exportButton": "Exporter"
+    "exportButton": "Exporter",
+    "noneOpen": "Aucune annotation ouverte.",
+    "noneDone": "Aucune annotation terminée pour l'instant.",
+    "more": "Plus",
+    "revise": "Réviser",
+    "apply": "Appliquer",
+    "revert": "Rejeter",
+    "reviseOne": "Réviser le passage de l'annotation {{number}}",
+    "applyOne": "Appliquer l'annotation {{number}}",
+    "revertOne": "Rejeter la modification de l'annotation {{number}}",
+    "edit": "Modifier l'annotation {{number}}",
+    "showWhere": "Afficher l'annotation {{number}} dans le PDF et dans la source, {{where}}",
+    "revising": "Révision…",
+    "deleted": "Annotation {{number}} supprimée.",
+    "deletedAll_one": "{{count}} annotation supprimée.",
+    "deletedAll_many": "{{count}} annotations supprimées.",
+    "deletedAll_other": "{{count}} annotations supprimées.",
+    "editBusy": "Terminez ou fermez d'abord la modification par l'IA en cours.",
+    "revertChanged": "Le texte a changé après la modification, elle ne peut donc pas être rejetée ici.",
+    "editFailed": "Impossible de modifier le fichier source.",
+    "action": {
+      "accept": "Accepter l'annotation {{number}}",
+      "reject": "Refuser l'annotation {{number}}",
+      "comment": "Commenter l'annotation {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} fichier",
+      "files_many": "{{count}} fichiers",
+      "files_other": "{{count}} fichiers",
+      "findings_one": "{{count}} remarque",
+      "findings_many": "{{count}} remarques",
+      "findings_other": "{{count}} remarques",
+      "running": "Relecture de {{files}} avec {{model}}. {{findings}} pour l'instant.",
+      "runningPlain": "Relecture de {{files}}. {{findings}} pour l'instant.",
+      "found": "{{findings}} dans {{files}}.",
+      "none": "Aucun problème trouvé dans {{files}}.",
+      "dropped_one": "{{count}} remarque ne correspondait pas à la source et a été écartée.",
+      "dropped_many": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
+      "dropped_other": "{{count}} remarques ne correspondaient pas à la source et ont été écartées.",
+      "cut": "Fichiers relus : {{done}} sur {{total}}. Les autres dépassent la limite de taille.",
+      "stop": "Arrêter",
+      "retry": "Réessayer",
+      "acceptAll": "Accepter toutes les propositions ({{n}})",
+      "revertAll": "Tout rejeter",
+      "rejectAll": "Tout refuser"
+    }
   },
   "export": {
     "delete": "Supprimer « {{quote}} ». {{comment}}",
@@ -149,7 +224,9 @@
       "reverted": "Rejetée",
       "comment": "Commenter",
       "original": "Original",
-      "reapply": "Réappliquer"
+      "reapply": "Réappliquer",
+      "reject": "Refuser",
+      "rejected": "Refusée"
     },
     "action": {
       "accept": "Accepter la modification {{number}}",
@@ -164,7 +241,8 @@
       "comment": "Commenter (C)",
       "hint": "J et K passent d'une modification à l'autre, et N va à la prochaine que vous n'avez pas tranchée. A accepte, R rejette, C commente, O affiche l'original et U revient sur votre dernière décision.",
       "original": "Original (O)",
-      "reapply": "Réappliquer (A)"
+      "reapply": "Réappliquer (A)",
+      "reject": "Refuser (R)"
     },
     "note": "Annotation {{number}}",
     "applied": "Toutes les modifications non rejetées ont été appliquées.",

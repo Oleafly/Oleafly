@@ -387,6 +387,8 @@ jobs:
             librsvg2-dev \
             patchelf \
             libxdo-dev \
+            libasound2-dev \
+            libclang-dev \
             build-essential \
             curl wget file
 
@@ -1145,6 +1147,8 @@ jobs:
             librsvg2-dev \
             patchelf \
             libxdo-dev \
+            libasound2-dev \
+            libclang-dev \
             build-essential \
             curl wget file
 

@@ -94,7 +94,7 @@ function quoteItems(selections: readonly AcpSelection[]): ComposerContextItem[] 
 
 function placeholderState(mode: ReturnType<typeof composerMode>, session: AcpSession | undefined): AcpPlaceholderState {
   if (mode === "start") return "start";
-  if (mode === "send") return "ready";
+  if (mode === "send" || mode === "resume") return "ready";
   if (mode === "queue") return session?.status === "connecting" ? "connecting" : "running";
   return "idle";
 }
@@ -122,6 +122,7 @@ export interface AcpComposerProps
   onStart(draft: AcpPromptDraft): void;
   onSend(): void;
   onError(message: string | null): void;
+  onReconnect?: () => void;
   approvalPending?: boolean;
 }
 
@@ -145,6 +146,7 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
     onStart,
     onSend,
     onError,
+    onReconnect,
     approvalPending = false,
     leading,
     pickers,
@@ -176,7 +178,7 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
   const tree = scopedTree ?? workspaceTree;
   const skills = useSkills(projectId).data ?? NO_SKILLS;
   const sending = useAcpSessionsStore((state) => (session ? (state.sending[session.id] ?? 0) > 0 : false));
-  const mode = composerMode(unstarted ? undefined : session, !!agent && acpUsable(agent), sending);
+  const mode = composerMode(unstarted ? undefined : session, !!agent && acpUsable(agent), sending, onReconnect !== undefined);
   const running = session?.status === "running" || session?.status === "cancelling";
   const steering = session?.status === "running" && !!session.capabilities.steering;
 
@@ -210,6 +212,14 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
       onStart(withContext(draft, extraSelections));
       return;
     }
+    if (mode === "resume" && session && onReconnect) {
+      clearDraft(key, composerId);
+      onError(null);
+      onSend();
+      useAcpSessionsStore.getState().enqueue(session.id, withContext(draft, extraSelections));
+      onReconnect();
+      return;
+    }
     if (mode !== "send" || !session) return;
     clearDraft(key, composerId);
     onError(null);
@@ -220,7 +230,7 @@ export const AcpComposer = forwardRef<ChatComposerHandle, AcpComposerProps>(func
       restoreDraft(key, composerId, draft);
       onError(acpError(error));
     });
-  }, [composerId, extraSelections, key, mode, onError, onSend, onStart, session, skills, tree]);
+  }, [composerId, extraSelections, key, mode, onError, onReconnect, onSend, onStart, session, skills, tree]);
 
   const enqueue = useCallback((): string | null => {
     if (!session) return null;

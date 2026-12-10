@@ -250,6 +250,22 @@ describe("settings search index", () => {
     expect(rowLabels(index, "integrations")).toContain(enSettings.mcp.section.title);
   });
 
+  it("finds the CLI agent picker, performance, update and MCP rows on the CLI agents tab", () => {
+    const agents = enSettings.ai.agents;
+    for (const label of [
+      agents.picker.title,
+      agents.performance.lowerPriority.label,
+      agents.updates.automatic.label,
+      agents.mcpServers.label,
+    ]) {
+      expect(rowLabels(index, "ai")).toContain(label);
+    }
+    for (const query of ["keep oleafly responsive", "agent updates", "show in model picker", "claude code mcp"]) {
+      expect(bestSettingsHit(searchSettings(index, SECTIONS, query)), query).toBe("ai");
+    }
+    expect(settingsTabFor(["ai", "agents", "updates", "automatic"])).toBe("agents");
+  });
+
   it("files the browser sign-in copy under Integrations, with the online LaTeX account", () => {
     expect(rowLabels(index, "integrations")).toContain(enSettings.integrations.cookies.label);
     expect(rowLabels(index, "appearance")).not.toContain(enSettings.integrations.cookies.label);

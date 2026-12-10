@@ -7,6 +7,7 @@
   "markBadge": "Chú thích {{label}}",
   "composer": {
     "title": "Chú thích mới",
+    "kindLabel": "Loại chú thích",
     "action": {
       "comment": "Nhận xét",
       "delete": "Xoá",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Nhận xét",
+      "delete": "Lý do xoá",
       "replace": "Văn bản thay thế",
       "insert": "Văn bản cần chèn",
       "region": "Nhận xét về vùng"
     },
     "placeholder": {
-      "comment": "Nhận xét về đoạn này…",
-      "replace": "Thay bằng…",
-      "insert": "Chèn sau phần đã chọn…",
+      "comment": "Ở đây cần thay đổi gì?",
+      "delete": "Lý do xoá (không bắt buộc)",
+      "replace": "Văn bản thay thế",
+      "insert": "Văn bản cần chèn sau phần đã chọn",
       "region": "Nhận xét về vùng này…"
+    },
+    "location": "tr. {{page}} → {{file}}:{{line}}",
+    "locating": "tr. {{page}} → …",
+    "locatingSpoken": "Đang tìm đoạn văn trong mã nguồn",
+    "notLocated": "tr. {{page}}, không tìm thấy trong mã nguồn",
+    "intentLabel": "Yêu cầu chỉnh sửa",
+    "intent": {
+      "rewrite": "Viết lại",
+      "shorten": "Rút gọn",
+      "clarify": "Làm rõ",
+      "cite": "Thêm trích dẫn",
+      "correct": "Sửa lỗi"
     },
     "placeHere": "Đặt vào đây",
     "coauthors": "Bình luận cho đồng tác giả",
@@ -31,9 +46,13 @@
     "commentFailed": "Không thể mở tệp của bình luận này.",
     "commentsClosed": "Hiện chưa thể dùng bình luận cho dự án này.",
     "cancel": "Huỷ",
-    "save": "Thêm",
+    "save": "Lưu",
+    "saveRevise": "Lưu và chỉnh sửa",
+    "saveApply": "Lưu và áp dụng",
     "saving": "Đang lưu",
-    "notSaved": "Chưa lưu."
+    "notSaved": "Chưa lưu.",
+    "closed": "Đã đóng bản nháp chú thích.",
+    "restore": "Khôi phục"
   },
   "kind": {
     "comment": "Nhận xét",
@@ -42,12 +61,25 @@
     "insert": "Chèn",
     "region": "Vùng"
   },
-  "status": {
+  "state": {
+    "proposed": "Đã đề xuất",
+    "accepted": "Đã chấp nhận",
+    "rejected": "Đã từ chối",
+    "revising": "Đang chỉnh sửa",
     "addressed": "Đã xử lý",
-    "resolved": "Đã giải quyết",
-    "needsPlacing": "Cần đặt vị trí",
-    "draft": "Bản nháp",
-    "sent": "Đã gửi"
+    "resolved": "Đã giải quyết"
+  },
+  "category": {
+    "grammar": "Ngữ pháp",
+    "clarity": "Độ rõ ràng",
+    "notation": "Ký hiệu",
+    "unsupportedClaim": "Nhận định thiếu căn cứ",
+    "missingCitation": "Thiếu trích dẫn"
+  },
+  "bubble": {
+    "you": "Bạn",
+    "ai": "Xem xét bằng AI · {{model}}",
+    "aiPlain": "Xem xét bằng AI"
   },
   "panel": {
     "title": "Chú thích",
@@ -58,10 +90,17 @@
     "setAside": "Không đọc được tệp chú thích nên đã tạo tệp mới.",
     "page": "tr. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "sau “{{quote}}”",
     "groups": {
-      "drafts": "Bản nháp",
-      "assistant": "Đang ở Trợ lý"
+      "ai": "Xem xét bằng AI · {{count}}",
+      "mine": "Chú thích của bạn · {{count}}",
+      "placing": "Cần đặt vị trí · {{count}}",
+      "done": "Đã xong · {{count}}"
+    },
+    "filter": {
+      "label": "Chú thích cần hiển thị",
+      "open": "Đang mở {{n}}",
+      "done": "Đã xong {{n}}",
+      "all": "Tất cả"
     },
     "notFound": "Không tìm thấy đoạn này trong bản PDF mới.",
     "placing": "Chọn đoạn văn trong PDF, sau đó chọn Đặt vào đây.",
@@ -71,17 +110,12 @@
     "reopen": "Mở lại chú thích {{number}}",
     "delete": "Xoá chú thích {{number}}",
     "editComment": "Sửa nhận xét của chú thích {{number}}",
-    "addComment": "Thêm nhận xét",
     "clear": "Xoá tất cả",
-    "clearConfirm": "Xoá tất cả chú thích trong dự án này? Không thể hoàn tác.",
+    "clearConfirm": "Xoá tất cả chú thích trong dự án này?",
     "send": "Gửi cho Trợ lý ({{n}})",
     "aiReview": "Xem xét bằng AI",
     "aiReviewHint": "Trợ lý đọc các tệp nguồn của bạn và thêm một chú thích cho mỗi vấn đề tìm thấy.",
-    "aiReviewing": "Đang xem xét bằng {{model}}…",
     "aiReviewingPlain": "Đang xem xét các tệp nguồn của bạn…",
-    "aiNone": "AI không tìm thấy điều gì cần lưu ý.",
-    "aiAdded_other": "Đã thêm {{count}} nhận xét.",
-    "aiDropped_other": "{{count}} nhận xét không khớp với văn bản nguồn nên đã bị bỏ qua.",
     "aiTimedOut": "Mô hình trả lời quá lâu nên việc xem xét đã dừng. Hãy thử lại, hoặc chọn mô hình nhanh hơn trong Cài đặt, Trợ lý AI.",
     "aiStopped": "Việc xem xét bằng AI chưa hoàn tất. {{reason}}",
     "aiRetry": "Hãy thử lại, hoặc chọn mô hình khác trong Cài đặt, Trợ lý AI.",
@@ -91,7 +125,44 @@
     "loading": "Đang tải chú thích",
     "resolveButton": "Giải quyết",
     "reopenButton": "Mở lại",
-    "exportButton": "Xuất"
+    "exportButton": "Xuất",
+    "noneOpen": "Không có chú thích nào đang mở.",
+    "noneDone": "Chưa có chú thích nào đã xong.",
+    "more": "Thêm",
+    "revise": "Chỉnh sửa",
+    "apply": "Áp dụng",
+    "revert": "Hoàn nguyên",
+    "reviseOne": "Chỉnh sửa đoạn văn của chú thích {{number}}",
+    "applyOne": "Áp dụng chú thích {{number}}",
+    "revertOne": "Hoàn nguyên chỉnh sửa từ chú thích {{number}}",
+    "edit": "Sửa chú thích {{number}}",
+    "showWhere": "Hiện chú thích {{number}} trên PDF và trong mã nguồn, {{where}}",
+    "revising": "Đang chỉnh sửa…",
+    "deleted": "Đã xoá chú thích {{number}}.",
+    "deletedAll_other": "Đã xoá {{count}} chú thích.",
+    "editBusy": "Hãy hoàn tất hoặc đóng chỉnh sửa AI đang mở trước.",
+    "revertChanged": "Văn bản đã thay đổi sau lần chỉnh sửa nên không thể hoàn nguyên ở đây.",
+    "editFailed": "Không thể thay đổi tệp mã nguồn.",
+    "action": {
+      "accept": "Chấp nhận chú thích {{number}}",
+      "reject": "Từ chối chú thích {{number}}",
+      "comment": "Nhận xét chú thích {{number}}"
+    },
+    "ai": {
+      "files_other": "{{count}} tệp",
+      "findings_other": "{{count}} nhận xét",
+      "running": "Đang xem xét {{files}} bằng {{model}}. Đến giờ có {{findings}}.",
+      "runningPlain": "Đang xem xét {{files}}. Đến giờ có {{findings}}.",
+      "found": "{{findings}} trong {{files}}.",
+      "none": "Không tìm thấy vấn đề nào trong {{files}}.",
+      "dropped_other": "{{count}} nhận xét không khớp với văn bản nguồn nên đã bị bỏ qua.",
+      "cut": "Đã xem xét {{done}}/{{total}} tệp. Các tệp còn lại vượt quá giới hạn kích thước.",
+      "stop": "Dừng",
+      "retry": "Thử lại",
+      "acceptAll": "Chấp nhận tất cả đề xuất ({{n}})",
+      "revertAll": "Hoàn nguyên tất cả",
+      "rejectAll": "Từ chối tất cả"
+    }
   },
   "export": {
     "delete": "Xóa “{{quote}}”. {{comment}}",
@@ -145,7 +216,9 @@
       "reverted": "Đã hoàn nguyên",
       "comment": "Nhận xét",
       "original": "Bản gốc",
-      "reapply": "Áp dụng lại"
+      "reapply": "Áp dụng lại",
+      "reject": "Từ chối",
+      "rejected": "Đã từ chối"
     },
     "action": {
       "accept": "Chấp nhận thay đổi {{number}}",
@@ -160,7 +233,8 @@
       "comment": "Nhận xét (C)",
       "hint": "J và K chuyển giữa các thay đổi, N đến thay đổi tiếp theo bạn chưa quyết định. A chấp nhận, R hoàn nguyên, C nhận xét, O hiện bản gốc và U rút lại quyết định gần nhất.",
       "original": "Bản gốc (O)",
-      "reapply": "Áp dụng lại (A)"
+      "reapply": "Áp dụng lại (A)",
+      "reject": "Từ chối (R)"
     },
     "note": "Chú thích {{number}}",
     "applied": "Đã áp dụng mọi thay đổi bạn không hoàn nguyên.",

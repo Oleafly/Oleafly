@@ -9,6 +9,7 @@ import {
   subscribeComposerContextKinds,
 } from "@/lib/composer-context";
 import { ComposerChip } from "./ComposerChip";
+import { FewChips } from "./FewChips";
 
 const PREVIEW_LINES = 8;
 const PREVIEW_LINE_CHARS = 160;
@@ -65,9 +66,9 @@ export const ComposerContextChips = memo(function ComposerContextChips({
   if (items.length === 0) return null;
   return (
     <div className="mb-2 flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <ContextChip key={item.id} item={item} onRemove={onRemove} />
-      ))}
+      <FewChips items={items} onClear={onRemove ? () => items.forEach((item) => { onRemove(item.id); }) : undefined}>
+        {(item) => <ContextChip key={item.id} item={item} onRemove={onRemove} />}
+      </FewChips>
     </div>
   );
 });

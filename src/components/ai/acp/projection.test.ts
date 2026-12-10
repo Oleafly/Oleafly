@@ -38,6 +38,40 @@ describe("ACP conversation projection", () => {
     expect(JSON.stringify(rows)).not.toContain("/Users/ada");
   });
 
+  it("names project files relative to the project in tool titles and inputs, but keeps commands whole", () => {
+    const root = "/private/tmp/data/projects/paper";
+    const project = createAcpProjector(`${root}/`);
+    const rows = project([
+      event(1, "tool_call", {
+        toolCallId: "read",
+        kind: "read",
+        title: `Read ${root}/sections/intro.tex`,
+        rawInput: { file_path: `${root}/sections/intro.tex` },
+        locations: [{ path: `${root}/sections/intro.tex`, line: 1 }],
+        status: "in_progress",
+      }),
+      event(2, "tool_call", {
+        toolCallId: "edit",
+        kind: "edit",
+        title: "Edit intro.tex",
+        content: [{ type: "diff", path: `${root}/sections/intro.tex`, oldText: "a", newText: `see ${root}/main.tex` }],
+        status: "in_progress",
+      }),
+      event(3, "tool_call", {
+        toolCallId: "run",
+        kind: "execute",
+        title: `cd ${root} && latexmk`,
+        rawInput: { command: `cd ${root} && latexmk` },
+        status: "in_progress",
+      }),
+    ], true);
+    const [read, edit, run] = rows[0].msg.toolCalls ?? [];
+    expect(edit.diffs).toEqual([{ path: "sections/intro.tex", oldText: "a", newText: `see ${root}/main.tex`, truncated: false }]);
+    expect(read.name).toBe("Read sections/intro.tex");
+    expect(JSON.parse(read.input ?? "{}").locations).toEqual(["sections/intro.tex"]);
+    expect(JSON.parse(run.input ?? "{}").command).toBe(`cd ${root} && latexmk`);
+  });
+
   it("shows home paths in tool output as ~", () => {
     setDisplayHomes(["/Users/ada"]);
     const rows = projectAcpEvents([

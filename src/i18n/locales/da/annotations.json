@@ -7,6 +7,7 @@
   "markBadge": "Kommentar {{label}}",
   "composer": {
     "title": "Ny kommentar",
+    "kindLabel": "Kommentartype",
     "action": {
       "comment": "Kommentér",
       "delete": "Slet",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Kommentar",
+      "delete": "Grund til sletningen",
       "replace": "Ny tekst",
       "insert": "Tekst, der skal indsættes",
       "region": "Kommentar til området"
     },
     "placeholder": {
-      "comment": "Kommentér denne passage…",
-      "replace": "Erstat med…",
-      "insert": "Indsæt efter markeringen…",
+      "comment": "Hvad skal ændres her?",
+      "delete": "Grund til sletningen (valgfrit)",
+      "replace": "Ny tekst",
+      "insert": "Tekst, der skal indsættes efter markeringen",
       "region": "Kommentér dette område…"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Finder passagen i kilden",
+    "notLocated": "s. {{page}}, kilden blev ikke fundet",
+    "intentLabel": "Ønsket ændring",
+    "intent": {
+      "rewrite": "Omskriv",
+      "shorten": "Forkort",
+      "clarify": "Tydeliggør",
+      "cite": "Tilføj citation",
+      "correct": "Ret"
     },
     "placeHere": "Placér her",
     "coauthors": "Kommentar til medforfattere",
@@ -31,9 +46,13 @@
     "commentFailed": "Filen til denne kommentar kunne ikke åbnes.",
     "commentsClosed": "Kommentarer er ikke tilgængelige for dette projekt lige nu.",
     "cancel": "Annuller",
-    "save": "Tilføj",
+    "save": "Gem",
+    "saveRevise": "Gem og revidér",
+    "saveApply": "Gem og anvend",
     "saving": "Gemmer",
-    "notSaved": "Ikke gemt."
+    "notSaved": "Ikke gemt.",
+    "closed": "Kladden til kommentaren er lukket.",
+    "restore": "Gendan"
   },
   "kind": {
     "comment": "Kommentar",
@@ -42,12 +61,25 @@
     "insert": "Indsættelse",
     "region": "Område"
   },
-  "status": {
+  "state": {
+    "proposed": "Foreslået",
+    "accepted": "Accepteret",
+    "rejected": "Afvist",
+    "revising": "Revideres",
     "addressed": "Behandlet",
-    "resolved": "Løst",
-    "needsPlacing": "Skal placeres",
-    "draft": "Kladde",
-    "sent": "Sendt"
+    "resolved": "Løst"
+  },
+  "category": {
+    "grammar": "Grammatik",
+    "clarity": "Klarhed",
+    "notation": "Notation",
+    "unsupportedClaim": "Påstand uden belæg",
+    "missingCitation": "Manglende citation"
+  },
+  "bubble": {
+    "you": "Dig",
+    "ai": "AI-gennemgang · {{model}}",
+    "aiPlain": "AI-gennemgang"
   },
   "panel": {
     "title": "Kommentarer",
@@ -58,10 +90,17 @@
     "setAside": "Kommentarfilen kunne ikke læses, så der blev startet en ny.",
     "page": "s. {{page}}",
     "quoted": "»{{quote}}«",
-    "insertAfter": "efter »{{quote}}«",
     "groups": {
-      "drafts": "Kladder",
-      "assistant": "Hos assistenten"
+      "ai": "AI-gennemgang · {{count}}",
+      "mine": "Dine kommentarer · {{count}}",
+      "placing": "Skal placeres · {{count}}",
+      "done": "Færdige · {{count}}"
+    },
+    "filter": {
+      "label": "Kommentarer, der skal vises",
+      "open": "Åbne {{n}}",
+      "done": "Færdige {{n}}",
+      "all": "Alle"
     },
     "notFound": "Passagen blev ikke fundet i den nye PDF.",
     "placing": "Markér passagen i PDF'en, og vælg derefter Placér her.",
@@ -71,19 +110,12 @@
     "reopen": "Genåbn kommentar {{number}}",
     "delete": "Slet kommentar {{number}}",
     "editComment": "Redigér teksten i kommentar {{number}}",
-    "addComment": "Tilføj en kommentar",
     "clear": "Slet alle",
-    "clearConfirm": "Vil du slette alle kommentarer i dette projekt? Det kan ikke fortrydes.",
+    "clearConfirm": "Vil du slette alle kommentarer i dette projekt?",
     "send": "Send til assistenten ({{n}})",
     "aiReview": "Gennemgå med AI",
     "aiReviewHint": "Assistenten læser dine kildefiler og tilføjer en kommentar for hvert problem, den finder.",
-    "aiReviewing": "Gennemgår med {{model}}…",
     "aiReviewingPlain": "Gennemgår dine kildefiler…",
-    "aiNone": "AI-gennemgangen fandt intet at påpege.",
-    "aiAdded_one": "Tilføjede {{count}} fund.",
-    "aiAdded_other": "Tilføjede {{count}} fund.",
-    "aiDropped_one": "{{count}} fund passede ikke til kilden, så det blev udeladt.",
-    "aiDropped_other": "{{count}} fund passede ikke til kilden, så de blev udeladt.",
     "aiTimedOut": "Modellen var for længe om at svare, så gennemgangen stoppede. Prøv igen, eller vælg en hurtigere model i Indstillinger, AI-assistent.",
     "aiStopped": "AI-gennemgangen blev ikke færdig. {{reason}}",
     "aiRetry": "Prøv igen, eller vælg en anden model i Indstillinger, AI-assistent.",
@@ -93,7 +125,48 @@
     "loading": "Indlæser kommentarer",
     "resolveButton": "Løs",
     "reopenButton": "Genåbn",
-    "exportButton": "Eksportér"
+    "exportButton": "Eksportér",
+    "noneOpen": "Ingen åbne kommentarer.",
+    "noneDone": "Ingen færdige kommentarer endnu.",
+    "more": "Mere",
+    "revise": "Revidér",
+    "apply": "Anvend",
+    "revert": "Tilbagefør",
+    "reviseOne": "Revidér passagen i kommentar {{number}}",
+    "applyOne": "Anvend kommentar {{number}}",
+    "revertOne": "Tilbagefør ændringen fra kommentar {{number}}",
+    "edit": "Redigér kommentar {{number}}",
+    "showWhere": "Vis kommentar {{number}} i PDF'en og i kilden, {{where}}",
+    "revising": "Reviderer…",
+    "deleted": "Kommentar {{number}} er slettet.",
+    "deletedAll_one": "{{count}} kommentar er slettet.",
+    "deletedAll_other": "{{count}} kommentarer er slettet.",
+    "editBusy": "Gør den åbne AI-redigering færdig, eller luk den først.",
+    "revertChanged": "Teksten er ændret efter redigeringen, så den kan ikke tilbageføres her.",
+    "editFailed": "Kildefilen kunne ikke ændres.",
+    "action": {
+      "accept": "Accepter kommentar {{number}}",
+      "reject": "Afvis kommentar {{number}}",
+      "comment": "Tilføj en bemærkning til kommentar {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} fil",
+      "files_other": "{{count}} filer",
+      "findings_one": "{{count}} fund",
+      "findings_other": "{{count}} fund",
+      "running": "Gennemgår {{files}} med {{model}}. {{findings}} indtil videre.",
+      "runningPlain": "Gennemgår {{files}}. {{findings}} indtil videre.",
+      "found": "{{findings}} i {{files}}.",
+      "none": "Ingen problemer fundet i {{files}}.",
+      "dropped_one": "{{count}} fund passede ikke til kilden, så det blev udeladt.",
+      "dropped_other": "{{count}} fund passede ikke til kilden, så de blev udeladt.",
+      "cut": "Gennemgik {{done}} af {{total}} filer. Resten er over størrelsesgrænsen.",
+      "stop": "Stop",
+      "retry": "Prøv igen",
+      "acceptAll": "Accepter alle forslag ({{n}})",
+      "revertAll": "Tilbagefør alle",
+      "rejectAll": "Afvis alle"
+    }
   },
   "export": {
     "delete": "Slet »{{quote}}«. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Tilbageført",
       "comment": "Kommentar",
       "original": "Original",
-      "reapply": "Anvend igen"
+      "reapply": "Anvend igen",
+      "reject": "Afvis",
+      "rejected": "Afvist"
     },
     "action": {
       "accept": "Accepter ændring {{number}}",
@@ -162,7 +237,8 @@
       "comment": "Kommentar (C)",
       "hint": "J og K flytter mellem ændringer, og N går til den næste, du ikke har taget stilling til. A accepterer, R tilbagefører, C kommenterer, O viser originalen, og U tager din seneste beslutning tilbage.",
       "original": "Original (O)",
-      "reapply": "Anvend igen (A)"
+      "reapply": "Anvend igen (A)",
+      "reject": "Afvis (R)"
     },
     "note": "Kommentar {{number}}",
     "applied": "Alle de ændringer, du ikke tilbageførte, blev anvendt.",

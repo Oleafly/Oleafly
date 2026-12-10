@@ -233,6 +233,25 @@
       "choice": "작업 공간: {{name}}",
       "locked": "채팅은 시작할 때의 작업 공간을 계속 사용합니다.",
       "fromCurrentFiles": "커밋하지 않은 편집을 포함해 현재 파일에서 시작합니다."
+    },
+    "dictation": {
+      "dictate": "받아쓰기",
+      "bar": "받아쓰기",
+      "insert": "텍스트 삽입",
+      "starting": "마이크를 기다리는 중…",
+      "transcribing": "텍스트로 변환하는 중…",
+      "transcribingPart": "{{chunks}}개 중 {{chunk}}번째 부분을 변환하는 중…",
+      "deniedMac": "마이크 접근이 꺼져 있습니다. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 켠 다음 다시 시도하세요.",
+      "deniedWindows": "마이크 접근이 꺼져 있습니다. 설정 > 개인 정보 및 보안 > 마이크에서 켠 다음 다시 시도하세요.",
+      "deniedLinux": "마이크 접근이 꺼져 있습니다. 시스템의 소리 설정이나 개인정보 설정에서 허용한 다음 다시 시도하세요.",
+      "openPrivacy": "개인정보 설정 열기",
+      "noMicrophone": "마이크를 찾지 못했습니다.",
+      "modelMissing": "받아쓰기 모델이 다운로드되지 않았습니다.",
+      "download": "모델 다운로드({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "모델 다운로드 중({{progress}})",
+      "downloadFailed": "다운로드하지 못했습니다: {{message}}",
+      "failed": "받아쓰기에 실패했습니다: {{message}}"
     }
   },
   "commands": {
@@ -453,6 +472,7 @@
     "tikzTab": "TikZ",
     "saving": "저장하는 중",
     "saveToProject": "프로젝트에 저장",
+    "enlarge": "확대",
     "copyCode": "코드 복사",
     "saved": "{{path}}에 저장했습니다",
     "saveNeedsProject": "이 그림을 저장하려면 프로젝트를 여세요.",
@@ -624,8 +644,25 @@
       "commands": "에이전트 명령"
     },
     "controls": {
-      "blockedModeHint": "Oleafly는 권한 확인을 항상 켜 두므로 이 모드를 쓸 수 없습니다.",
-      "optionValue": "{{option}}: {{value}}"
+      "blockedModeHint": "Oleafly는 권한 확인을 항상 켜 두므로 {{mode}}은(는) 선택할 수 없습니다.",
+      "optionValue": "{{option}}: {{value}}",
+      "effortStatus": "추론: {{level}}",
+      "afterTurn": "이번 차례가 끝난 뒤 적용됩니다.",
+      "useModelDefault": "모델 기본값 사용",
+      "contextWindow": {
+        "heading": "컨텍스트 창",
+        "ariaLabel": "컨텍스트 창: {{value}}",
+        "standard": "200k 토큰",
+        "long": "1M 토큰",
+        "description": "1M 토큰을 쓰면 긴 원고를 한 대화에 더 많이 담을 수 있습니다. 긴 컨텍스트를 허용하는 요금제나 키가 필요하며 사용량을 더 빨리 소모합니다."
+      },
+      "autoCompact": {
+        "heading": "자동 요약",
+        "ariaLabel": "자동 요약: {{value}}",
+        "automatic": "자동({{agent}})",
+        "at": "{{tokens}} 토큰에서 압축",
+        "footer": "다음 메시지부터 적용됩니다. Oleafly가 {{agent}}을(를) 다시 시작하고 이 대화를 이어갑니다."
+      }
     },
     "usage": {
       "window": {
@@ -710,7 +747,10 @@
       "cancel": "취소"
     },
     "picker": {
-      "afterStart": "{{agent}}이(가) 실행되면 모델이 표시됩니다."
+      "afterStart": "{{agent}}이(가) 실행되면 모델이 표시됩니다.",
+      "checking": "모델을 확인하는 중…",
+      "refreshFailed": "모델 목록을 업데이트하지 못했습니다.",
+      "lastUpdated": "마지막 업데이트: {{time}}"
     },
     "useBuiltIn": "Oleafly 에이전트 사용"
   },
@@ -1094,7 +1134,7 @@
     },
     "view": {
       "label": "표시",
-      "chat": "채팅",
+      "chat": "에이전트",
       "diff": "diff"
     },
     "approvalNotice": "{{title}}에서 승인이 필요합니다",

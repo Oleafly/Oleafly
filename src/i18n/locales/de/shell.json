@@ -441,6 +441,10 @@
     "showDiff": {
       "label": "Vergleich anzeigen",
       "keywords": "Vergleich Änderungen Beitrag Bearbeitungen Agent prüfen vergleichen diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Diktat starten",
+      "keywords": "diktieren Diktat Stimme Sprache Mikrofon transkribieren dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1103,7 +1107,7 @@
         "saveFailed": "Die Einstellung für PhiTeX konnte nicht gespeichert werden. Versuchen Sie es erneut."
       },
       "pdfReview": {
-        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. In der Prüfen-Liste des Assistenten können Sie außerdem eine einzelne Änderung in einer Datei rückgängig machen oder wiederholen. Standardmäßig aus, solange die Funktion in der Beta ist.",
+        "description": "Kommentieren Sie das kompilierte PDF: Markieren Sie Text oder ziehen Sie einen Rahmen um eine Formel oder Abbildung, und schreiben Sie einen Kommentar. Senden Sie Ihre Anmerkungen mit den Quellzeilen, auf die sie verweisen, an den Assistenten. Anmerkungen bleiben auf diesem Computer. Sie können außerdem jede Änderung des Assistenten annehmen oder zurücksetzen. Standardmäßig aus, solange die Funktion in der Beta ist.",
         "label": "PDF-Durchsicht"
       },
       "researchTasks": {

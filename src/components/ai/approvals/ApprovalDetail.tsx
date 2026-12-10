@@ -136,6 +136,7 @@ export function ApprovalDetail({ request }: Readonly<{ request: ApprovalRequestV
         changes={request.changes ?? []}
         paths={request.paths ?? []}
         initialOpen={request.changes?.length === 1 ? 0 : null}
+        namedBy={request.summary}
       />
       {request.review && (
         <Button type="button" variant="outline" size="compact" className="self-start" onClick={request.review}>

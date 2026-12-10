@@ -233,6 +233,25 @@
       "choice": "工作区：{{name}}",
       "locked": "对话会一直使用开始时的工作区。",
       "fromCurrentFiles": "从当前文件开始，包括未提交的编辑。"
+    },
+    "dictation": {
+      "dictate": "听写",
+      "bar": "听写",
+      "insert": "插入文字",
+      "starting": "正在等待麦克风…",
+      "transcribing": "正在转录…",
+      "transcribingPart": "正在转录第 {{chunk}} 部分，共 {{chunks}} 部分…",
+      "deniedMac": "麦克风访问权限已关闭。请在系统设置 > 隐私与安全性 > 麦克风中开启，然后重试。",
+      "deniedWindows": "麦克风访问权限已关闭。请在设置 > 隐私和安全性 > 麦克风中开启，然后重试。",
+      "deniedLinux": "麦克风访问权限已关闭。请在系统的声音或隐私设置中允许访问，然后重试。",
+      "openPrivacy": "打开隐私设置",
+      "noMicrophone": "未找到麦克风。",
+      "modelMissing": "听写模型尚未下载。",
+      "download": "下载模型（{{size}}）",
+      "size": "{{value}} MB",
+      "downloading": "正在下载模型（{{progress}}）",
+      "downloadFailed": "下载失败：{{message}}",
+      "failed": "听写失败：{{message}}"
     }
   },
   "commands": {
@@ -453,6 +472,7 @@
     "tikzTab": "TikZ",
     "saving": "正在保存",
     "saveToProject": "保存到项目",
+    "enlarge": "放大",
     "copyCode": "复制代码",
     "saved": "已保存至 {{path}}",
     "saveNeedsProject": "请打开项目以保存此图片。",
@@ -624,8 +644,25 @@
       "commands": "代理命令"
     },
     "controls": {
-      "blockedModeHint": "Oleafly 会保持权限检查开启，因此无法使用此模式。",
-      "optionValue": "{{option}}：{{value}}"
+      "blockedModeHint": "Oleafly 会保持权限检查开启，因此不提供 {{mode}}。",
+      "optionValue": "{{option}}：{{value}}",
+      "effortStatus": "推理：{{level}}",
+      "afterTurn": "本轮结束后生效。",
+      "useModelDefault": "使用模型默认值",
+      "contextWindow": {
+        "heading": "上下文窗口",
+        "ariaLabel": "上下文窗口：{{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token 能在一次对话中保留长篇稿件的更多内容。它需要支持长上下文的方案或密钥，并且会更快消耗你的用量额度。"
+      },
+      "autoCompact": {
+        "heading": "自动总结",
+        "ariaLabel": "自动总结：{{value}}",
+        "automatic": "自动（{{agent}}）",
+        "at": "达到 {{tokens}} 个 token 时",
+        "footer": "从你的下一条消息开始生效。Oleafly 会重启 {{agent}} 并恢复此对话。"
+      }
     },
     "usage": {
       "window": {
@@ -710,7 +747,10 @@
       "cancel": "取消"
     },
     "picker": {
-      "afterStart": "{{agent}} 运行后会显示模型。"
+      "afterStart": "{{agent}} 运行后会显示模型。",
+      "checking": "正在检查模型…",
+      "refreshFailed": "无法更新模型列表。",
+      "lastUpdated": "上次更新：{{time}}"
     },
     "useBuiltIn": "使用 Oleafly 代理"
   },
@@ -1094,7 +1134,7 @@
     },
     "view": {
       "label": "显示",
-      "chat": "对话",
+      "chat": "代理",
       "diff": "差异"
     },
     "approvalNotice": "{{title}} 需要你批准",

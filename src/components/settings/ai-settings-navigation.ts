@@ -1,4 +1,4 @@
-export const AI_SETTINGS_TABS = ["providers", "agents", "instructions", "personas", "skills", "mcp", "tools"] as const;
+export const AI_SETTINGS_TABS = ["providers", "agents", "instructions", "personas", "skills", "mcp", "tools", "dictation"] as const;
 
 type AiSettingsTab = (typeof AI_SETTINGS_TABS)[number];
 

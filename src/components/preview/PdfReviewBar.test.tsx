@@ -444,6 +444,18 @@ describe("PdfReviewBar", () => {
     expect(texts()).toEqual(["Accept", "Revert", "Comment"]);
   });
 
+  it("names the decisions after the annotation and offers Reject for an AI finding", async () => {
+    const calls = handlers();
+    render(
+      <ReviewDecisions change={{ number: 7, state: "applied" }} subject="annotation" decision={null} busy={false} pressing={null} {...calls} />,
+    );
+    expect(texts()).toEqual(["Accept", "Reject", "Comment"]);
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(button("Reject annotation 7"));
+    expect(calls.onRevert).toHaveBeenCalled();
+    expect(button("Accept annotation 7")).toBeTruthy();
+    expect(button("Comment on annotation 7")).toBeTruthy();
+  });
+
   it("shows the original passage inside the strip while it is open", () => {
     bar({ showOriginal: true });
     expect(within(screen.getByRole("region", { name: "Change 2" })).getByText("earlier")).toBeTruthy();

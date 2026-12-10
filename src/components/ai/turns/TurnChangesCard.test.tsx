@@ -766,6 +766,13 @@ describe("Commit this turn", () => {
     await waitFor(() => expect(within(card()).queryByTestId("turn-changes-commit")).toBeNull());
   });
 
+  it("hides Commit when a file changed after the turn, since committing it would take the later edits too", async () => {
+    vi.mocked(agentTurnStatus).mockResolvedValue({ expired: false, files: [{ index: 0, state: "edited" }, { index: 1, state: "undone" }] });
+    render(<TurnChangesCard projectId="paper" conversation={CHAT} changes={changes()} onCommit={vi.fn(async () => {})} />);
+    await waitFor(() => expect(within(card()).getAllByText("Edited after this turn").length).toBeGreaterThan(0));
+    expect(within(card()).queryByTestId("turn-changes-commit")).toBeNull();
+  });
+
   it("does not offer Commit without onCommit", () => {
     render(<TurnChangesCard projectId="paper" conversation={CHAT} changes={changes()} />);
     expect(within(card()).queryByTestId("turn-changes-commit")).toBeNull();

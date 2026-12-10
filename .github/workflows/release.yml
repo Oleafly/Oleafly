@@ -100,6 +100,8 @@ jobs:
             librsvg2-dev \
             patchelf \
             libxdo-dev \
+            libasound2-dev \
+            libclang-dev \
             xdg-utils \
             rpm2cpio cpio \
             build-essential \

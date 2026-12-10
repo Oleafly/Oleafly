@@ -427,6 +427,16 @@
     "steer": {
       "refused": "L'agente non ha accettato questo messaggio ({{outcome}}).",
       "unanswered": "L'agente non ha detto se ha accettato questo messaggio."
+    },
+    "launch": {
+      "tokens_invalid": "Scegli un limite di compattazione automatica maggiore di zero.",
+      "tokens_above_window": "Scegli un limite di compattazione automatica di {{size}} token o meno, cioè la dimensione del contesto indicata da questa conversazione.",
+      "unsupported": "Questo agente non permette di cambiare quando compatta la conversazione."
+    },
+    "models": {
+      "sign_in": "Accedi a {{agent}} per vedere i suoi modelli.",
+      "timed_out": "L'agente ha impiegato troppo tempo a elencare i suoi modelli.",
+      "stopped": "Il controllo dei modelli si è interrotto prima di finire. Riprova."
     }
   },
   "font_pack": {

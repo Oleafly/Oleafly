@@ -64,7 +64,6 @@
       "sectionLabel": "CLI ajanları",
       "signInCommandLabel": "Oturum açma komutu",
       "versionLabel": "Sürüm",
-      "updateBridge": "Köprüyü güncelle",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}} programı",
@@ -190,6 +189,48 @@
           "command": "hermes'i ya da / ile başlayan tam yolunu kullanın.",
           "profile": "Küçük harf, rakam, kısa çizgi ve alt çizgi kullanın."
         }
+      },
+      "picker": {
+        "title": "Model seçicide",
+        "description": "Gizlenen ajanlar konuşmalarını ve ayarlarını korur. Yalnızca model seçiciden çıkarılırlar.",
+        "installed_one": "{{count}} kurulu",
+        "installed_other": "{{count}} kurulu",
+        "show": "Model seçicide göster",
+        "reorder": "{{agent}} ajanının sırasını değiştir"
+      },
+      "performance": {
+        "title": "Performans",
+        "lowerPriority": {
+          "label": "Oleafly uygulamasını akıcı tut",
+          "description": "Ajan programları ve çalıştırdıkları komutlar biraz daha düşük CPU önceliği alır, böylece bir ajan çalışırken yazma ve derleme akıcı kalır. Değişiklikten sonra başlatılan ajanlar için geçerlidir."
+        }
+      },
+      "updates": {
+        "title": "Güncellemeler",
+        "automatic": {
+          "label": "Ajan güncellemelerini otomatik denetle",
+          "description": "Bu sayfayı açtığınızda ve sayfa açık kaldığı sürece saatte bir, Claude Code, Codex ve diğer komut satırı araçlarının yeni sürümlerini arar."
+        },
+        "status": {
+          "available_one": "{{count}} güncelleme var",
+          "available_other": "{{count}} güncelleme var",
+          "upToDate": "Tüm ajanlar güncel",
+          "notChecked": "Henüz denetlenmedi",
+          "checking": "Güncellemeler denetleniyor"
+        },
+        "checkNow": "Şimdi denetle",
+        "outdated": "{{agent}} {{installed}}, en yeni {{latest}}",
+        "bridgeOutdated": "{{agent}} köprüsü {{installed}}, en yeni {{latest}}",
+        "update": "Güncelle",
+        "updating": "Güncelleniyor",
+        "copyCommand": "Komutu kopyala",
+        "waiting": "Başka bir ajan güncellemesinin bitmesi bekleniyor.",
+        "updated": "{{agent}} ajanı {{version}} sürümüne güncellendi.",
+        "unchanged": "Güncelleme bitti ama {{agent}} ajanı hâlâ {{version}} sürümünü bildiriyor."
+      },
+      "mcpServers": {
+        "label": "Claude Code MCP sunucularımı yükle",
+        "description": "Açık: Claude Code, onun için kurduğunuz MCP sunucularını ve bağlayıcıları da başlatır ve yeni bir konuşma bunların bağlanmasını bekler, bu çoğu zaman birkaç saniye sürer. Kapalı: konuşmalar daha erken başlar ve yalnızca Oleafly araçlarını kullanır. Yeni ve yeniden başlatılan konuşmalar için geçerlidir."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Personalar",
         "providers": "Sağlayıcılar ve anahtarlar",
-        "skills": "Beceriler"
+        "skills": "Beceriler",
+        "dictation": "Dikte"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix anahtarları kaydedildi.",
         "removed": "Mathpix anahtarları kaldırıldı.",
         "privacy": "Oleafly, Mathpix'ten görsellerinizi saklamamasını ister ve sonucu okuduktan sonra her PDF'i Mathpix'ten siler."
+      }
+    },
+    "dictation": {
+      "description": "Asistanın ileti kutusuna konuşun. Konuşma bu bilgisayarda yazıya dökülür ve bilgisayardan hiç çıkmaz. Dikte en iyi düz metinde çalışır. Sesli söylenen denklemler ve LaTeX komutları kötü sonuç verir.",
+      "unsupported": "Dikte için macOS 13.3 veya sonrası gerekir.",
+      "model": {
+        "label": "Dikte modeli",
+        "description": "Hugging Face üzerinden bir kez indirilir ve bu bilgisayarda saklanır. Büyük modeller daha doğru ama daha yavaştır.",
+        "fast": "Hızlı (base, {{size}})",
+        "accurate": "Hassas (small, {{size}})",
+        "best": "En iyi (large-v3-turbo, {{size}})",
+        "ready": "İndirildi",
+        "missing": "İndirilmedi",
+        "downloading": "İndiriliyor {{progress}}",
+        "download": "İndir",
+        "downloadFailed": "İndirme başarısız oldu: {{message}}"
+      },
+      "language": {
+        "label": "Dil",
+        "description": "Whisper dili kendisi algılar. Bir dil seçmek yazıya dökmeyi daha doğru hale getirir.",
+        "auto": "Otomatik algıla",
+        "search": "Dillerde ara"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Diktenin kayıt yaptığı mikrofon.",
+        "default": "Sistem varsayılanı"
+      },
+      "enter": {
+        "label": "Dikte sırasında Enter",
+        "description": "Dikte ederken Enter tuşunun ne yaptığı. Escape iptal eder.",
+        "insert": "Durdur ve ekle",
+        "send": "Durdur, ekle ve gönder"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Model seçiciyi aç",
         "description": "Asistanın ileti kutusu odaktayken model seçiciyi açar."
+      },
+      "startDictation": {
+        "label": "Dikteyi başlat",
+        "description": "Asistanın ileti kutusuna dikte etmeye başlar. Siz bir tuş seçene kadar tuş atanmaz."
       }
     },
     "application": {

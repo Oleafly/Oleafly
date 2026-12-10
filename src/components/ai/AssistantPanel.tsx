@@ -144,7 +144,7 @@ export function AssistantPanel({
 
   const area = (
     <div ref={areaRef} data-assistant-area className="relative flex min-h-0 flex-1 flex-col">
-      <Banners items={parts.banners ?? []} className="shrink-0" />
+      <Banners items={parts.banners ?? []} className="mt-[var(--assistant-top-inset,0px)] shrink-0" />
       <div data-assistant-body className="@container relative min-h-0 flex-1">
         <div
           ref={attachScroller}
@@ -156,7 +156,7 @@ export function AssistantPanel({
           )}
         >
           {newThread ? (
-            <div className={cn(LANE, "flex min-h-full flex-col pt-3")}>
+            <div className={cn(LANE, "flex min-h-full flex-col pt-[calc(0.75rem+var(--assistant-top-inset,0px))]")}>
               <div data-assistant-home className="my-auto flex flex-col gap-4 py-4">
                 {parts.homeLead}
                 {parts.home}
@@ -165,7 +165,7 @@ export function AssistantPanel({
               {end}
             </div>
           ) : (
-            <div className={cn(LANE, "pt-3")}>
+            <div className={cn(LANE, "pt-[calc(0.75rem+var(--assistant-top-inset,0px))]")}>
               {parts.timeline}
               {parts.queue}
               {end}

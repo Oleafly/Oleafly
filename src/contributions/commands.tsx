@@ -34,6 +34,7 @@ import {
   List,
   MessageSquareCode,
   MessageSquarePlus,
+  Mic,
   Monitor,
   NotebookPen,
   Moon,
@@ -102,7 +103,7 @@ import {
   titleCaseSelection,
   uppercaseSelection,
 } from "@oleafly/editor";
-import { handoffToAssistant } from "@/features/assistant-handoff";
+import { handoffToAssistant, revealAssistant } from "@/features/assistant-handoff";
 import { toggleFastMath } from "@/features/snippets/fast-math";
 import { canSaveSelection, openSaveSnippet } from "@/features/snippets/save-dialog";
 import { forwardFromCursor } from "@/features/synctex";
@@ -167,7 +168,7 @@ import { logError } from "@/lib/log";
 import { openTypstPackages } from "@/components/typst-packages/open";
 import { openLatexPackages } from "@/components/packages/open";
 import { useChapterImportStore } from "@/store/chapter-import";
-import { shortcutKey } from "@/store/shortcuts";
+import { matchesShortcut, shortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { builtInKey } from "@/lib/built-in-keys";
 import { toggleZenMode } from "@/lib/zen-mode";
@@ -304,6 +305,7 @@ const ENGLISH_KEYWORDS = {
   closeAllEditorTabs: "close all editor tabs files",
   closeAssistantTabs: "close editor tabs files assistant ai agent opened",
   assistantChat: "assistant ai agent chat conversation",
+  startDictation: "dictate dictation voice speech microphone transcribe speak talk",
   shortcutReference: "keyboard shortcuts keybindings hotkeys keys",
   zenMode: "zen distraction free focus full screen hide interface minimal writing",
   fastMath: "fast math snippets expand as you type fraction subscript greek latex typst",
@@ -689,6 +691,19 @@ export function registerOmnibarCommands() {
   });
 }
 
+const startDictationCommand = () =>
+  void import("@/lib/dictation")
+    .then((dictation) => {
+      if (!dictation.requestDictation()) revealAssistant();
+    })
+    .catch((error: unknown) => logError("start dictation", error));
+const startDictationKey = (event: KeyboardEvent) => {
+  if (event.defaultPrevented || event.repeat) return;
+  if (!matchesShortcut(event, useShortcutStore.getState().bindings.startDictation)) return;
+  event.preventDefault();
+  startDictationCommand();
+};
+
 export function registerPaletteCommands() {
   const ins = (text: string) => () => insertAtCursor(text);
   const latexFigure = ins(
@@ -703,6 +718,7 @@ export function registerPaletteCommands() {
   const editing = onEditor(palette, projectEditorShown);
   const sourceEditing = onEditor(palette, sourceEditorShown);
   globalThis.document?.addEventListener("focusin", rememberFocus, true);
+  globalThis.document?.addEventListener("keydown", startDictationKey, true);
 
   palette({
     id: "palette.new-project",
@@ -1279,6 +1295,18 @@ export function registerPaletteCommands() {
       void agentTabs()
         .then((tabs) => tabs.runAgentTabAction(useFilesStore.getState().projectId, "history"))
         .catch(agentTabsFailed),
+  });
+  palette({
+    id: "palette.start-dictation",
+    group: () => i18n.t(($) => $.shell.commandGroups.tools),
+    label: () => i18n.t(($) => $.shell.commands.startDictation.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.startDictation.keywords)} ${ENGLISH_KEYWORDS.startDictation}`,
+    icon: () => <Mic className="size-4" />,
+    keys: () => shortcutKey("startDictation"),
+    order: 321,
+    when: () => isTauri(),
+    run: startDictationCommand,
   });
   palette({
     id: "palette.shortcut-reference",

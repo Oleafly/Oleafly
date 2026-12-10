@@ -26,6 +26,8 @@ export const windowAnnotationPort: AnnotationPort = {
   commentOn: (projectId, selection, checkpoint) =>
     ask(projectId, { action: "annotations:comment-selection", selection, checkpoint }, LONG_REQUEST_MS),
   send: (projectId, annotations) => ask(projectId, { action: "annotations:send", annotations }, LONG_REQUEST_MS),
+  edit: (projectId, annotation, mode) => ask(projectId, { action: "annotations:apply", annotation, mode }, LONG_REQUEST_MS),
+  sectionHeadings: async () => null,
   startAiReview: (projectId) => ask(projectId, { action: "annotations:ai-review" }, LONG_REQUEST_MS),
   stopAiReview: (projectId) => {
     void sendToMain(projectId, { action: "annotations:ai-stop" }).catch(() => {});

@@ -7,6 +7,7 @@
   "markBadge": "Adnotarea {{label}}",
   "composer": {
     "title": "Adnotare nouă",
+    "kindLabel": "Tipul adnotării",
     "action": {
       "comment": "Comentează",
       "delete": "Șterge",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Comentariu",
+      "delete": "Motivul ștergerii",
       "replace": "Text nou",
       "insert": "Text de inserat",
       "region": "Comentariu despre zonă"
     },
     "placeholder": {
-      "comment": "Comentați acest pasaj…",
-      "replace": "Înlocuiți cu…",
-      "insert": "Inserați după selecție…",
+      "comment": "Ce ar trebui schimbat aici?",
+      "delete": "Motivul ștergerii (opțional)",
+      "replace": "Text nou",
+      "insert": "Text de inserat după selecție",
       "region": "Comentați această zonă…"
+    },
+    "location": "p. {{page}} → {{file}}:{{line}}",
+    "locating": "p. {{page}} → …",
+    "locatingSpoken": "Se caută pasajul în sursă",
+    "notLocated": "p. {{page}}, negăsit în sursă",
+    "intentLabel": "Revizuire cerută",
+    "intent": {
+      "rewrite": "Rescrie",
+      "shorten": "Scurtează",
+      "clarify": "Clarifică",
+      "cite": "Adaugă o citare",
+      "correct": "Corectează"
     },
     "placeHere": "Plasează aici",
     "coauthors": "Comentează pentru coautori",
@@ -31,9 +46,13 @@
     "commentFailed": "Fișierul pentru acest comentariu nu a putut fi deschis.",
     "commentsClosed": "Comentariile nu sunt disponibile pentru acest proiect în acest moment.",
     "cancel": "Anulează",
-    "save": "Adaugă",
+    "save": "Salvează",
+    "saveRevise": "Salvează și revizuiește",
+    "saveApply": "Salvează și aplică",
     "saving": "Se salvează",
-    "notSaved": "Nu a fost salvată."
+    "notSaved": "Nu a fost salvată.",
+    "closed": "Ciorna adnotării a fost închisă.",
+    "restore": "Restabilește"
   },
   "kind": {
     "comment": "Comentariu",
@@ -42,12 +61,25 @@
     "insert": "Inserare",
     "region": "Zonă"
   },
-  "status": {
+  "state": {
+    "proposed": "Propusă",
+    "accepted": "Acceptată",
+    "rejected": "Respinsă",
+    "revising": "În revizuire",
     "addressed": "Tratată",
-    "resolved": "Rezolvată",
-    "needsPlacing": "De plasat",
-    "draft": "Ciornă",
-    "sent": "Trimisă"
+    "resolved": "Rezolvată"
+  },
+  "category": {
+    "grammar": "Gramatică",
+    "clarity": "Claritate",
+    "notation": "Notație",
+    "unsupportedClaim": "Afirmație nesusținută",
+    "missingCitation": "Citare lipsă"
+  },
+  "bubble": {
+    "you": "Tu",
+    "ai": "Verificare cu AI · {{model}}",
+    "aiPlain": "Verificare cu AI"
   },
   "panel": {
     "title": "Adnotări",
@@ -58,10 +90,17 @@
     "setAside": "Fișierul cu adnotări nu a putut fi citit, așa că s-a început unul nou.",
     "page": "p. {{page}}",
     "quoted": "„{{quote}}”",
-    "insertAfter": "după „{{quote}}”",
     "groups": {
-      "drafts": "Ciorne",
-      "assistant": "La asistent"
+      "ai": "Verificare cu AI · {{count}}",
+      "mine": "Adnotările tale · {{count}}",
+      "placing": "De plasat · {{count}}",
+      "done": "Terminate · {{count}}"
+    },
+    "filter": {
+      "label": "Adnotări de afișat",
+      "open": "Deschise {{n}}",
+      "done": "Terminate {{n}}",
+      "all": "Toate"
     },
     "notFound": "Acest pasaj nu a fost găsit în noul PDF.",
     "placing": "Selectați pasajul în PDF, apoi alegeți Plasează aici.",
@@ -71,21 +110,12 @@
     "reopen": "Redeschide adnotarea {{number}}",
     "delete": "Șterge adnotarea {{number}}",
     "editComment": "Editează comentariul adnotării {{number}}",
-    "addComment": "Adaugă un comentariu",
     "clear": "Șterge tot",
-    "clearConfirm": "Ștergeți toate adnotările din acest proiect? Acțiunea nu poate fi anulată.",
+    "clearConfirm": "Ștergi toate adnotările din acest proiect?",
     "send": "Trimite asistentului ({{n}})",
     "aiReview": "Verifică cu AI",
     "aiReviewHint": "Asistentul citește fișierele sursă și adaugă o adnotare pentru fiecare problemă găsită.",
-    "aiReviewing": "Se verifică cu {{model}}…",
     "aiReviewingPlain": "Se verifică fișierele sursă…",
-    "aiNone": "Verificarea cu AI nu a găsit nimic de semnalat.",
-    "aiAdded_one": "A fost adăugată {{count}} observație.",
-    "aiAdded_few": "Au fost adăugate {{count}} observații.",
-    "aiAdded_other": "Au fost adăugate {{count}} de observații.",
-    "aiDropped_one": "{{count}} observație nu se potrivea cu sursa, așa că a fost omisă.",
-    "aiDropped_few": "{{count}} observații nu se potriveau cu sursa, așa că au fost omise.",
-    "aiDropped_other": "{{count}} de observații nu se potriveau cu sursa, așa că au fost omise.",
     "aiTimedOut": "Modelul a întârziat prea mult cu răspunsul, așa că verificarea s-a oprit. Încearcă din nou sau alege un model mai rapid în Setări, Asistentul AI.",
     "aiStopped": "Verificarea cu AI nu s-a terminat. {{reason}}",
     "aiRetry": "Încearcă din nou sau alege alt model în Setări, Asistentul AI.",
@@ -95,7 +125,52 @@
     "loading": "Se încarcă adnotările",
     "resolveButton": "Rezolvă",
     "reopenButton": "Redeschide",
-    "exportButton": "Exportă"
+    "exportButton": "Exportă",
+    "noneOpen": "Nicio adnotare deschisă.",
+    "noneDone": "Încă nicio adnotare terminată.",
+    "more": "Mai mult",
+    "revise": "Revizuiește",
+    "apply": "Aplică",
+    "revert": "Revocă",
+    "reviseOne": "Revizuiește pasajul adnotării {{number}}",
+    "applyOne": "Aplică adnotarea {{number}}",
+    "revertOne": "Revocă editarea făcută pentru adnotarea {{number}}",
+    "edit": "Editează adnotarea {{number}}",
+    "showWhere": "Arată adnotarea {{number}} în PDF și în sursă, {{where}}",
+    "revising": "Se revizuiește…",
+    "deleted": "Adnotarea {{number}} a fost ștearsă.",
+    "deletedAll_one": "{{count}} adnotare ștearsă.",
+    "deletedAll_few": "{{count}} adnotări șterse.",
+    "deletedAll_other": "{{count}} de adnotări șterse.",
+    "editBusy": "Termină sau închide mai întâi editarea cu AI deschisă.",
+    "revertChanged": "Textul s-a schimbat după editare, așa că editarea nu poate fi revocată aici.",
+    "editFailed": "Fișierul sursă nu a putut fi modificat.",
+    "action": {
+      "accept": "Acceptă adnotarea {{number}}",
+      "reject": "Respinge adnotarea {{number}}",
+      "comment": "Comentează adnotarea {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} fișier",
+      "files_few": "{{count}} fișiere",
+      "files_other": "{{count}} de fișiere",
+      "findings_one": "{{count}} observație",
+      "findings_few": "{{count}} observații",
+      "findings_other": "{{count}} de observații",
+      "running": "Se verifică {{files}} cu {{model}}. Până acum: {{findings}}.",
+      "runningPlain": "Se verifică {{files}}. Până acum: {{findings}}.",
+      "found": "{{findings}} în {{files}}.",
+      "none": "Nicio problemă găsită în {{files}}.",
+      "dropped_one": "{{count}} observație nu se potrivea cu sursa, așa că a fost omisă.",
+      "dropped_few": "{{count}} observații nu se potriveau cu sursa, așa că au fost omise.",
+      "dropped_other": "{{count}} de observații nu se potriveau cu sursa, așa că au fost omise.",
+      "cut": "Fișiere verificate: {{done}} din {{total}}. Restul depășesc limita de dimensiune.",
+      "stop": "Oprește",
+      "retry": "Încearcă din nou",
+      "acceptAll": "Acceptă toate propunerile ({{n}})",
+      "revertAll": "Revocă tot",
+      "rejectAll": "Respinge tot"
+    }
   },
   "export": {
     "delete": "Șterge „{{quote}}”. {{comment}}",
@@ -149,7 +224,9 @@
       "reverted": "Revocată",
       "comment": "Comentează",
       "original": "Original",
-      "reapply": "Reaplică"
+      "reapply": "Reaplică",
+      "reject": "Respinge",
+      "rejected": "Respinsă"
     },
     "action": {
       "accept": "Acceptă modificarea {{number}}",
@@ -164,7 +241,8 @@
       "comment": "Comentează (C)",
       "hint": "J și K trec de la o modificare la alta, iar N sare la următoarea modificare nedecisă. A acceptă, R revocă, C comentează, O arată originalul, iar U retrage ultima ta decizie.",
       "original": "Original (O)",
-      "reapply": "Reaplică (A)"
+      "reapply": "Reaplică (A)",
+      "reject": "Respinge (R)"
     },
     "note": "Adnotarea {{number}}",
     "applied": "Au fost aplicate toate modificările pe care nu le-ai revocat.",

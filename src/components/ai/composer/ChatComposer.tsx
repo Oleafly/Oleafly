@@ -38,7 +38,7 @@ import type { ComposerContextItem } from "@/lib/composer-context";
 import { activeMentionQuery, mentionTokenEnd } from "@/lib/composer-tokens";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
-import { matchesShortcut, useShortcutStore } from "@/store/shortcuts";
+import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { promptHistory, rememberPrompt } from "@/store/composer-drafts";
 import {
   caretLines,
@@ -73,9 +73,13 @@ import {
   type ComposerPrimaryActions,
   type ComposerSlots,
 } from "./contract";
+import { DictationBar, DictationNotice } from "./DictationBar";
+import { dictationControl } from "./DictationButton";
+import { spliceDictation } from "./dictation-text";
 import { isImeEnter } from "./ime";
 import type { ComposerAttachment, MentionItem, SlashItem } from "./types";
 import { useComposerDrop } from "./use-composer-drop";
+import { useDictation } from "./use-dictation";
 import { useMentionResults } from "./use-mention-results";
 
 export { isImeEnter } from "./ime";
@@ -140,21 +144,23 @@ const NO_CONTROLS: readonly ToolbarControl[] = [];
 const FittedControls = memo(function FittedControls({
   leading,
   pickers = NO_CONTROLS,
+  extra,
   moreLabel,
 }: Readonly<{
   leading?: ReactNode;
   pickers?: readonly ToolbarControl[];
+  extra?: ToolbarControl;
   moreLabel?: string;
 }>) {
   const { t } = useTranslation(["common", "ai"]);
-  const fitted = pickers.length > 0;
+  const controls = useMemo(() => (extra ? [...pickers, extra] : pickers), [extra, pickers]);
   return (
     <>
       {leading && <div className="flex min-w-0 items-center">{leading}</div>}
-      {leading && fitted && <ToolbarDivider />}
-      {fitted && (
+      {leading && pickers.length > 0 && <ToolbarDivider />}
+      {controls.length > 0 && (
         <ToolbarOverflow
-          controls={pickers}
+          controls={controls}
           label={moreLabel ?? t(($) => $.ai.composer.moreControls)}
           side="top"
           showAllUntilMeasured
@@ -431,6 +437,40 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
     onSteer?.();
   };
 
+  const pendingSend = useRef<string | null>(null);
+  const sendDictated = useRef(submit);
+  sendDictated.current = busy ? queue : submit;
+  useEffect(() => {
+    const pending = pendingSend.current;
+    pendingSend.current = null;
+    if (pending !== null && pending === value) sendDictated.current();
+  }, [value]);
+  const shellElement = useCallback(() => shellRef.current, []);
+  const dictation = useDictation({
+    composerId,
+    shell: shellElement,
+    insert: (text, send) => {
+      const box = textareaRef.current;
+      const start = box?.selectionStart ?? value.length;
+      const next = spliceDictation(value, start, box?.selectionEnd ?? start, text);
+      pendingSend.current = send ? next.value : null;
+      replaceValue(next.value, next.caret);
+      requestAnimationFrame(focus);
+    },
+  });
+  useEffect(() => {
+    if (dictation.phase === "starting") focus();
+  }, [dictation.phase, focus]);
+  const dictateLabel = t(($) => $.ai.composer.dictation.dictate);
+  const dictateKeys = useShortcutKey("startDictation");
+  const dictate = useMemo(
+    () =>
+      dictation.available
+        ? dictationControl({ label: dictateLabel, keys: dictateKeys, onStart: dictation.start })
+        : undefined,
+    [dictateKeys, dictateLabel, dictation.available, dictation.start],
+  );
+
   const stepHistory = (direction: "prev" | "next"): boolean => {
     const list = history ?? promptHistory(composerId);
     const step = historyStep(list, recall.current, direction);
@@ -443,6 +483,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     typedKey.current = event.key;
     if (isImeEnter(event)) return;
+    if (dictation.handleKey(event)) return;
     if (mentionOpen && mentionMenuRef.current?.handleKeyDown(event)) return;
     if (menuMode && menuRef.current?.handleKeyDown(event)) return;
     if (onOpenModelPicker && matchesShortcut(event.nativeEvent, useShortcutStore.getState().bindings.assistantModelPicker)) {
@@ -576,7 +617,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       className="flex min-h-8 min-w-0 flex-nowrap items-center gap-2 pb-3.75 pl-2 pr-3.75"
     >
       <div data-testid="ai-composer-controls-left" className="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5">
-        <FittedControls leading={leading} pickers={pickers} moreLabel={moreLabel} />
+        <FittedControls leading={leading} pickers={pickers} extra={dictate} moreLabel={moreLabel} />
       </div>
       <div data-testid="ai-composer-controls-right" className="flex shrink-0 flex-nowrap items-center gap-2">
         {usage}
@@ -711,7 +752,24 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
         </div>
         {validation}
       </div>
-      {row}
+      {dictation.problem && (
+        <DictationNotice
+          problem={dictation.problem}
+          privacySettings={dictation.privacySettings}
+          onDismiss={dictation.dismiss}
+        />
+      )}
+      {dictation.phase === "idle" ? (
+        row
+      ) : (
+        <DictationBar
+          phase={dictation.phase}
+          meter={dictation.meter}
+          onCancel={dictation.cancel}
+          onInsert={() => dictation.finish(false)}
+          onKeyDown={dictation.handleKey}
+        />
+      )}
       {drop.dropKind && (
         <div
           aria-hidden="true"

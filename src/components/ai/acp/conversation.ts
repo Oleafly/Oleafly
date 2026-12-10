@@ -77,7 +77,7 @@ export function createAcpConversation(
       connect: () => () => {},
     };
   }
-  const projector = createAcpProjector();
+  const projector = createAcpProjector(source.getState().sessions[sessionId]?.projectPath);
   const shape = replyShaper(reply);
   const project = (events: readonly AcpEvent[], running: boolean) => shape(projector(events, running));
   let sending = false;

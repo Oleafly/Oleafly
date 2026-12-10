@@ -11,6 +11,11 @@ const MARGIN = 8;
 
 type Tip = Readonly<{ target: HTMLElement; label: string }>;
 
+export interface DelegatedTooltipOptions {
+  render?: (target: HTMLElement) => ReactNode;
+  bubbleClassName?: string;
+}
+
 function tooltipTarget(container: HTMLElement, node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
   const target = node.closest<HTMLElement>(`[${DELEGATED_TOOLTIP_ATTRIBUTE}]`);
@@ -25,7 +30,10 @@ function focusVisible(element: HTMLElement): boolean {
   }
 }
 
-export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>): ReactNode {
+export function useDelegatedTooltips(
+  containerRef: RefObject<HTMLElement | null>,
+  options: DelegatedTooltipOptions = {},
+): ReactNode {
   const [tip, setTip] = useState<Tip | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -102,7 +110,7 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
     container.addEventListener("focusin", onFocusIn);
     container.addEventListener("focusout", onFocusOut);
     container.addEventListener("keydown", onKey, true);
-    container.addEventListener("scroll", hide, { passive: true });
+    container.addEventListener("scroll", hide, { passive: true, capture: true });
     detach.current = () => {
       clear();
       container.removeEventListener("pointerover", onOver);
@@ -111,7 +119,7 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       container.removeEventListener("focusin", onFocusIn);
       container.removeEventListener("focusout", onFocusOut);
       container.removeEventListener("keydown", onKey, true);
-      container.removeEventListener("scroll", hide);
+      container.removeEventListener("scroll", hide, true);
     };
   });
 
@@ -161,6 +169,7 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
   }, [tip, tipId]);
 
   if (!tip || typeof document === "undefined") return null;
+  const rich = options.render?.(tip.target);
   return createPortal(
     <span
       ref={tipRef}
@@ -169,11 +178,12 @@ export function useDelegatedTooltips(containerRef: RefObject<HTMLElement | null>
       className={cn(
         TOOLTIP_BUBBLE_CLASS,
         "w-max max-w-[260px] whitespace-pre-line font-medium [overflow-wrap:anywhere]",
+        options.bubbleClassName,
         !position && "opacity-0",
       )}
       style={position ?? { top: -9999, left: -9999 }}
     >
-      {tip.label}
+      {rich ?? tip.label}
     </span>,
     document.body,
   );

@@ -4,10 +4,12 @@ import type { PdfAnnotationLayer, PdfMark, PdfRegionSelectionInfo, PdfTextSelect
 import type { PdfViewerHandle } from "@/components/pdf/PdfViewer";
 import { gotoRect, pdfClientRect, pdfPageText, scrollWithinPane } from "@/components/pdf/pdfController";
 import type { PopoverAnchor } from "@/components/ui/anchored-popover";
+import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
+import type { EditMode, EditOutcome } from "@/features/pdf-annotations/apply";
 import { dropDraft, type Fractions, type KeptDraft, keepDraft, keptDraft } from "@/features/pdf-annotations/draft";
-import { annotationMarks } from "@/features/pdf-annotations/model";
+import { annotationMarks, isDone, lineSpan } from "@/features/pdf-annotations/model";
 import type { CompiledText, PlaceDeps } from "@/features/pdf-annotations/place";
-import type { AnnotationPort } from "@/features/pdf-annotations/port";
+import type { AnnotationPort, SectionHeadings } from "@/features/pdf-annotations/port";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { logError } from "@/lib/log";
 import { notifyError, toast } from "@/lib/toast";
@@ -16,12 +18,15 @@ import { i18n, loadNamespace } from "@/i18n";
 import type {
   PdfAnnotation,
   PdfAnnotationBox,
+  PdfAnnotationIntent,
   PdfAnnotationKind,
   PdfAnnotationQuote,
+  PdfAnnotationSource,
 } from "@/lib/tauri";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 import { useSettingsStore } from "@/store/settings";
-import type { TextAnnotationKind } from "./PdfAnnotationComposer";
+import { AnnotationBubble, annotationTip } from "./annotation-parts";
+import type { ComposerLocation, ComposerSave, TextAnnotationKind } from "./PdfAnnotationComposer";
 
 const reviewing = () => useSettingsStore.getState().pdfReview;
 
@@ -46,11 +51,25 @@ interface TextDraft {
   selection: PdfTextSelectionInfo;
   range: Range | null;
   kind: TextAnnotationKind | null;
+  intent: PdfAnnotationIntent | null;
 }
 
 type Draft =
   | TextDraft
-  | { from: "region"; build: string; region: PdfRegionSelectionInfo; fractions: Fractions | null; kind: "region" };
+  | {
+      from: "region";
+      build: string;
+      region: PdfRegionSelectionInfo;
+      fractions: Fractions | null;
+      kind: "region";
+      intent: PdfAnnotationIntent | null;
+    };
+
+interface Prepared {
+  key: string;
+  quote: Promise<PdfAnnotationQuote>;
+  source: Promise<PdfAnnotationSource | null>;
+}
 
 export interface PdfAnnotationsToolbar {
   count: number;
@@ -132,14 +151,48 @@ async function placeDeps(port: AnnotationPort, projectId: string, checkpoint: Co
 }
 
 function keptOf(draft: Draft, text: string): KeptDraft | null {
-  if (draft.from === "region") return { from: "region", build: draft.build, region: draft.region, fractions: draft.fractions, kind: "region", text };
-  return draft.kind ? { from: "text", build: draft.build, selection: draft.selection, kind: draft.kind, text } : null;
+  const { build, intent } = draft;
+  if (draft.from === "region") {
+    return { from: "region", build, region: draft.region, fractions: draft.fractions, kind: "region", text, intent };
+  }
+  return draft.kind ? { from: "text", build, selection: draft.selection, kind: draft.kind, text, intent } : null;
 }
 
 function draftOf(kept: KeptDraft): Draft {
-  if (kept.from === "region") return { from: "region", build: kept.build, region: kept.region, fractions: kept.fractions, kind: "region" };
-  return { from: "text", build: kept.build, selection: kept.selection, range: null, kind: kept.kind };
+  const intent = kept.intent ?? null;
+  if (kept.from === "region") {
+    return { from: "region", build: kept.build, region: kept.region, fractions: kept.fractions, kind: "region", intent };
+  }
+  return { from: "text", build: kept.build, selection: kept.selection, range: null, kind: kept.kind, intent };
 }
+
+function draftKey(draft: Draft): string {
+  if (draft.from === "text") return `text:${draft.build}:${draft.selection.page}:${draft.selection.text}`;
+  const { page, x, y, width, height } = draft.region.rect;
+  return `region:${draft.build}:${page}:${x}:${y}:${width}:${height}`;
+}
+
+function quoteOf(draft: Draft): Promise<PdfAnnotationQuote> {
+  if (draft.from === "region") return regionQuote(draft.region);
+  const { text, before, after } = draft.selection;
+  return Promise.resolve({ text, before, after });
+}
+
+function written(draft: Draft, text: string): boolean {
+  if (!draft.kind) return false;
+  const typed = text.trim() !== "" && !(draft.kind === "replace" && draft.from === "text" && text === draft.selection.text);
+  return typed || draft.intent !== null;
+}
+
+function fileName(path: string): string {
+  return path.slice(path.lastIndexOf("/") + 1);
+}
+
+const EDIT_MESSAGES: Partial<Record<EditOutcome, () => string>> = {
+  noSource: () => i18n.t(($) => $.annotations.composer.noSource),
+  busy: () => i18n.t(($) => $.annotations.panel.editBusy),
+  changed: () => i18n.t(($) => $.annotations.panel.revertChanged),
+};
 
 function boundsOf(boxes: readonly DOMRect[]): DOMRect | null {
   if (boxes.length === 0) return null;
@@ -147,6 +200,23 @@ function boundsOf(boxes: readonly DOMRect[]): DOMRect | null {
   const top = Math.min(...boxes.map((box) => box.top));
   return new DOMRect(left, top, Math.max(...boxes.map((box) => box.right)) - left, Math.max(...boxes.map((box) => box.bottom)) - top);
 }
+
+function locationOf(
+  draft: Draft | null,
+  located: { key: string; shown: ComposerLocation } | null,
+  build: string | null,
+): ComposerLocation {
+  if (draft && located?.key === draftKey(draft)) return located.shown;
+  return draft && draft.build !== build ? { state: "missing" } : { state: "finding" };
+}
+
+function bubbleOf(target: HTMLElement): ReactNode {
+  const id = target.dataset.markId;
+  const item = id ? usePdfAnnotationsStore.getState().items.find((entry) => entry.id === id) : undefined;
+  return item ? <AnnotationBubble item={item} /> : null;
+}
+
+const BUBBLE = { render: bubbleOf, bubbleClassName: "max-w-80 whitespace-normal" };
 
 export interface PdfAnnotationsView {
   viewerProps: {
@@ -185,11 +255,15 @@ export function usePdfAnnotations({
   const [marksShown, setMarksShown] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [draftText, setDraftText] = useState("");
+  const [location, setLocation] = useState<{ key: string; shown: ComposerLocation } | null>(null);
   const [placingId, setPlacingId] = useState<string | null>(null);
   const [layer, setLayer] = useState<PdfAnnotationLayer | null>(null);
   const [stringsReady, setStringsReady] = useState(false);
   const [commenting, setCommenting] = useState(false);
+  const [revising, setRevising] = useState<readonly string[]>([]);
+  const [headings, setHeadings] = useState<SectionHeadings | null>(null);
   const attemptedRef = useRef<{ key: string; ids: Set<string> } | null>(null);
+  const preparedRef = useRef<Prepared | null>(null);
   const checkpointRef = useRef(checkpoint);
   checkpointRef.current = checkpoint;
   const typedRef = useRef("");
@@ -197,6 +271,7 @@ export function usePdfAnnotations({
   const seenDoneRef = useRef(aiDone?.seq ?? 0);
   const watchingRef = useRef(false);
   if (aiReview?.running) watchingRef.current = true;
+  const bubble = useDelegatedTooltips(containerRef, BUBBLE);
 
   useEffect(() => {
     if (annotate) void usePdfAnnotationsStore.getState().load(projectId);
@@ -227,6 +302,20 @@ export function usePdfAnnotations({
       live = false;
     };
   }, [layer]);
+
+  useEffect(() => {
+    if (!panelOpen || headings) return;
+    let live = true;
+    port
+      .sectionHeadings()
+      .then((found) => {
+        if (live && found) setHeadings(() => found);
+      })
+      .catch((error: unknown) => logError("read the section headings for PDF annotations", error));
+    return () => {
+      live = false;
+    };
+  }, [panelOpen, headings, port]);
 
   useEffect(() => {
     const kept = draft ? keptOf(draft, typedRef.current) : null;
@@ -280,13 +369,6 @@ export function usePdfAnnotations({
     watchingRef.current = false;
     setPanelOpen(true);
     setMarksShown(true);
-    if (aiDone.added === 0 && aiDone.dropped === 0) {
-      toast.info(i18n.t(($) => $.annotations.panel.aiNone));
-      return;
-    }
-    const parts = [i18n.t(($) => $.annotations.panel.aiAdded, { count: aiDone.added })];
-    if (aiDone.dropped > 0) parts.push(i18n.t(($) => $.annotations.panel.aiDropped, { count: aiDone.dropped }));
-    toast.success(parts.join(" "));
   }, [aiDone]);
 
   useEffect(() => {
@@ -315,9 +397,47 @@ export function usePdfAnnotations({
     })();
   }, [annotate, loaded, build, documentReady, placesHere, projectId, items, port]);
 
+  const prepare = useCallback(
+    (current: Draft): Prepared => {
+      const key = draftKey(current);
+      if (preparedRef.current?.key === key) return preparedRef.current;
+      const quote = quoteOf(current);
+      const where = current.from === "text" ? { start: current.selection.start, end: current.selection.end } : { region: current.region.rect };
+      const source =
+        current.build === build
+          ? quote
+              .then((found) => port.locate(projectId, { quote: found, checkpoint: checkpointRef.current, ...where }))
+              .catch((error: unknown) => {
+                void logError("find the source of a PDF annotation", error);
+                return null;
+              })
+          : Promise.resolve(null);
+      preparedRef.current = { key, quote, source };
+      return preparedRef.current;
+    },
+    [build, port, projectId],
+  );
+
+  const opened = draft?.kind && !placingId ? draft : null;
+  useEffect(() => {
+    if (!opened) return;
+    const prepared = prepare(opened);
+    let live = true;
+    void prepared.source.then((source) => {
+      if (!live) return;
+      const shown: ComposerLocation = source
+        ? { state: "found", file: fileName(source.path), line: lineSpan(source) }
+        : { state: "missing" };
+      setLocation({ key: prepared.key, shown });
+    });
+    return () => {
+      live = false;
+    };
+  }, [opened, prepare]);
+
   const draftRects = useMemo(() => draftRectsOf(draft), [draft]);
   const marks = useMemo<readonly PdfMark[]>(() => {
-    const saved = annotate && marksShown ? annotationMarks(items, build, activeId) : [];
+    const saved = annotate && marksShown ? annotationMarks(items, build, activeId, annotationTip) : [];
     return draftRects ? [...saved, { id: DRAFT_MARK, label: "", rects: draftRects, active: true, badge: false }] : saved;
   }, [annotate, marksShown, items, build, activeId, draftRects]);
 
@@ -336,7 +456,7 @@ export function usePdfAnnotations({
     (selection: PdfTextSelectionInfo | null) => {
       setDraft((current) => {
         if (current?.kind) return current;
-        return selection && build ? { from: "text", build, selection, range: currentRange(), kind: null } : null;
+        return selection && build ? { from: "text", build, selection, range: currentRange(), kind: null, intent: null } : null;
       });
     },
     [build],
@@ -354,7 +474,7 @@ export function usePdfAnnotations({
               height: region.clientRect.height / wrap.height,
             }
           : null;
-      if (build) setDraft({ from: "region", build, region, fractions, kind: "region" });
+      if (build) setDraft({ from: "region", build, region, fractions, kind: "region", intent: null });
     },
     [containerRef, build],
   );
@@ -370,45 +490,48 @@ export function usePdfAnnotations({
     setDraft(null);
   };
 
-  const save = async (current: Draft, kind: PdfAnnotationKind, comment: string): Promise<boolean> => {
+  const edit = async (annotation: PdfAnnotation, mode: EditMode) => {
+    const busy = mode !== "show" && mode !== "follow";
+    if (busy) setRevising((ids) => [...ids, annotation.id]);
+    try {
+      const outcome = await port.edit(projectId, annotation, mode);
+      const message = EDIT_MESSAGES[outcome]?.();
+      if (message) toast.info(message);
+    } catch (error) {
+      notifyError("edit the source from a PDF annotation", error, i18n.t(($) => $.annotations.panel.editFailed));
+    } finally {
+      if (busy) setRevising((ids) => ids.filter((id) => id !== annotation.id));
+    }
+  };
+
+  const save = async (current: Draft, kind: PdfAnnotationKind, comment: string, mode: ComposerSave = "save"): Promise<boolean> => {
     const { build: madeOn } = current;
     const store = usePdfAnnotationsStore.getState();
-    const text = current.from === "text";
-    const quote: PdfAnnotationQuote = text
-      ? { text: current.selection.text, before: current.selection.before, after: current.selection.after }
-      : await regionQuote(current.region);
-    const page = text ? current.selection.page : current.region.page;
-    const boxes: PdfAnnotationBox[] = text ? current.selection.rects : [current.region.rect];
-    let id: string | null = null;
+    const prepared = prepare(current);
+    const quote = await prepared.quote;
+    const page = current.from === "text" ? current.selection.page : current.region.page;
+    const boxes: PdfAnnotationBox[] = current.from === "text" ? current.selection.rects : [current.region.rect];
     if (placingId) {
       const done = await store.update([
         { id: placingId, quote, page, boxes, build: madeOn, placement: "placed", source: null },
       ]);
       if (!done) return false;
-      id = placingId;
       setPlacingId(null);
-    } else {
-      const added = await store.add({ kind, comment, quote, page, source: null, boxes, build: madeOn, origin: "pdf" });
-      if (!added) return false;
-      id = added.id;
+      finishDraft(current);
+      return true;
     }
+    const source = await prepared.source;
+    const intent = current.intent && (kind === "comment" || kind === "region") ? { intent: current.intent } : {};
+    const added = await store.add({ kind, comment, quote, page, source, boxes, build: madeOn, origin: "pdf", ...intent });
+    if (!added) return false;
     finishDraft(current);
     setMarksShown(true);
-    if (madeOn !== build) return true;
-    try {
-      const where = text
-        ? { start: current.selection.start, end: current.selection.end }
-        : { region: current.region.rect };
-      const source = await port.locate(projectId, { quote, checkpoint: checkpointRef.current, ...where });
-      if (source) await usePdfAnnotationsStore.getState().update([{ id, source }], { quiet: true });
-    } catch (error) {
-      void logError("find the source of a PDF annotation", error);
-    }
+    if (mode === "act") void edit(added, kind === "comment" || kind === "region" ? "revise" : "apply");
     return true;
   };
 
-  const saveOrThrow = async (current: Draft, kind: PdfAnnotationKind, comment: string) => {
-    if (await save(current, kind, comment)) return;
+  const saveOrThrow = async (current: Draft, mode: ComposerSave, comment: string) => {
+    if (await save(current, current.kind ?? "comment", comment, mode)) return;
     throw new Error(usePdfAnnotationsStore.getState().error ?? "");
   };
 
@@ -482,7 +605,7 @@ export function usePdfAnnotations({
     [layer, marks, onMarkActivate, onSelectText, annotate, regionMode, onSelectRegion],
   );
 
-  const count = items.length;
+  const count = useMemo(() => items.filter((item) => !isDone(item)).length, [items]);
   const toolbar = useMemo<PdfAnnotationsToolbar | null>(
     () =>
       stringsReady && annotate
@@ -530,39 +653,66 @@ export function usePdfAnnotations({
     };
   }
 
-  const cancel = () => {
-    if (draft?.from === "region") setRegionMode(false);
+  const close = () => {
+    const current = draft;
+    if (!current) return;
+    const text = typedRef.current;
+    if (current.from === "region") setRegionMode(false);
     setDraft(null);
+    if (!written(current, text)) return;
+    toast.info(i18n.t(($) => $.annotations.composer.closed), {
+      label: i18n.t(($) => $.annotations.composer.restore),
+      onClick: () => {
+        typedRef.current = text;
+        setDraftText(text);
+        setDraft(current);
+      },
+    });
   };
+
+  const pick = (kind: TextAnnotationKind) => {
+    if (draft?.from !== "text") return;
+    if (kind === "replace" && !draft.kind && !typedRef.current.trim()) {
+      typedRef.current = draft.selection.text;
+      setDraftText(draft.selection.text);
+    }
+    setDraft({ ...draft, kind });
+  };
+
+  const draftQuote = draft?.from === "text" ? draft.selection.text : "";
+  const shownLocation = locationOf(draft, location, build);
 
   return {
     viewerProps,
     toolbar,
     overlay: (
       <>
+        {bubble}
         {draft && anchor ? (
           <Suspense fallback={null}>
             <PdfAnnotationComposer
-              key={draft.from === "text" ? `${draft.selection.page}:${draft.selection.text}` : "region"}
+              key={draftKey(draft)}
               anchor={anchor}
               contextElement={contextElement}
+              collisionBoundary={containerRef.current}
               annotate={annotate}
-              kind={placingId || draft.kind === "delete" ? null : draft.kind}
+              draft={{
+                kind: draft.kind,
+                quote: draftQuote,
+                page: draft.from === "text" ? draft.selection.page : draft.region.page,
+                text: draftText,
+                intent: draft.intent,
+              }}
+              location={shownLocation}
               placing={placingId !== null}
               commenting={commenting}
-              initial={draftText}
               onText={keepText}
               onComment={comment && draft.from === "text" ? () => void commentOn(draft) : undefined}
-              onPick={(kind) => {
-                if (kind === "delete") {
-                  void save(draft, kind, "");
-                  return;
-                }
-                setDraft((current) => (current?.from === "text" ? { ...current, kind } : current));
-              }}
-              onSave={(comment) => saveOrThrow(draft, draft.kind ?? "comment", comment)}
+              onPick={pick}
+              onIntent={(intent) => setDraft({ ...draft, intent })}
+              onSave={(mode, text) => saveOrThrow(draft, mode, text)}
               onPlace={() => void save(draft, draft.kind ?? "comment", "")}
-              onCancel={cancel}
+              onClose={close}
             />
           </Suspense>
         ) : null}
@@ -574,6 +724,8 @@ export function usePdfAnnotations({
           id="pdf-annotations-panel"
           open={panelOpen}
           placingId={placingId}
+          revising={revising}
+          headings={headings}
           onClose={() => {
             setPanelOpen(false);
             setPlacingId(null);
@@ -581,8 +733,10 @@ export function usePdfAnnotations({
           onShow={show}
           onPlaceAgain={(annotation) => setPlacingId(annotation?.id ?? null)}
           onSend={send}
+          onEdit={edit}
           onAiReview={reviewWithAi}
           aiReview={aiReview}
+          aiDone={aiDone}
           onAiReviewStop={() => port.stopAiReview(projectId)}
           onExport={build ? () => void exportAnnotated() : undefined}
         />

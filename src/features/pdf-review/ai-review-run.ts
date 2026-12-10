@@ -6,12 +6,17 @@ export interface AiReviewStatus {
   running: boolean;
   model: string | null;
   failure: string | null;
+  files: number;
+  findings: number;
 }
 
 export interface AiReviewDone {
   seq: number;
   added: number;
   dropped: number;
+  files: number;
+  total: number;
+  model: string | null;
 }
 
 export type AiReviewStart = "started" | "busy" | "noProvider";
@@ -22,6 +27,8 @@ interface AiReviewRunState {
   done: AiReviewDone | null;
 }
 
+const STARTING: AiReviewStatus = { running: true, model: null, failure: null, files: 0, findings: 0 };
+
 export const useAiReviewRun = create<AiReviewRunState>(() => ({ projectId: null, status: null, done: null }));
 
 let current: AbortController | null = null;
@@ -29,21 +36,26 @@ let finished = 0;
 
 async function review(projectId: string, run: AbortController) {
   const live = () => current === run && !run.signal.aborted;
+  let status = STARTING;
+  const show = (next: Partial<AiReviewStatus>) => {
+    status = { ...status, ...next };
+    if (live()) useAiReviewRun.setState({ status });
+  };
   let explain: (error: unknown) => string = describeError;
   try {
     const ai = await import("./ai-review");
     explain = ai.reviewFailure;
     void ai.reviewModelName().then((model) => {
-      if (live() && model) useAiReviewRun.setState({ status: { running: true, model, failure: null } });
+      if (model) show({ model });
     });
-    const { added, dropped } = await ai.reviewWithAi(projectId, run.signal);
+    const { added, dropped, files, total } = await ai.reviewWithAi(projectId, run.signal, show);
     if (!live()) return;
     finished += 1;
-    useAiReviewRun.setState({ status: null, done: { seq: finished, added, dropped } });
+    useAiReviewRun.setState({ status: null, done: { seq: finished, added, dropped, files, total, model: status.model } });
   } catch (error) {
     if (!live()) return;
     void logError("review the document with AI", error);
-    useAiReviewRun.setState({ status: { running: false, model: null, failure: explain(error) } });
+    show({ running: false, failure: explain(error) });
   } finally {
     if (current === run) current = null;
   }
@@ -64,7 +76,7 @@ export async function startAiReview(projectId: string): Promise<AiReviewStart> {
     if (current === run) current = null;
     return configured ? "started" : "noProvider";
   }
-  useAiReviewRun.setState({ projectId, status: { running: true, model: null, failure: null } });
+  useAiReviewRun.setState({ projectId, status: STARTING });
   void review(projectId, run);
   return "started";
 }

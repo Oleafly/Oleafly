@@ -44,7 +44,7 @@ vi.mock("@/components/usage/UsageReport", () => ({
 }));
 import type { ReactNode } from "react";
 import {
-  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpPermission, acpPrompt, acpSessions, acpSignInCommand, acpSnapshot, acpStart,
+  acpCancelStart, acpCatalog, acpDisconnect, acpEvents, acpPermission, acpPrompt, acpReconnect, acpSessions, acpSignInCommand, acpSnapshot, acpStart,
   onAcpEvent, onAcpResync, type AcpEvent, type AcpPromptInput, type AcpSnapshot,
 } from "@/lib/acp";
 import type { DraftAttachment } from "@/components/ai/composer/types";
@@ -446,6 +446,37 @@ describe("ACP assistant session states", () => {
     expect(ui.queryByRole("button", { name: enAi.acp.reconnect })).toBeNull();
   });
 
+  it.each(["disconnected", "failed"] as const)("reconnects a %s conversation when the user sends, then sends the message", async (status) => {
+    snapshots.saved = { session: session("saved", { status }), permissions: [] };
+    vi.mocked(acpReconnect).mockResolvedValue({ session: session("saved", { status: "ready" }), permissions: [] });
+    vi.mocked(acpPrompt).mockResolvedValue({ session: { ...session(), lastSequence: 1 }, permissions: [] });
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const composer = await readyComposer(ui);
+    expect(composer.placeholder).toBe(enAi.composer.placeholderNewThread);
+
+    typeMessage(composer, "Carry on with section 3");
+    fireEvent.keyDown(composer, { key: "Enter" });
+
+    await waitFor(() => expect(acpPrompt).toHaveBeenCalledExactlyOnceWith("paper", "saved", input("Carry on with section 3")));
+    expect(acpReconnect).toHaveBeenCalledExactlyOnceWith("paper", "saved");
+    expect(composer.value).toBe("");
+    expect(useAcpSessionsStore.getState().queues.saved ?? []).toEqual([]);
+  });
+
+  it("keeps the message queued when the reconnect fails", async () => {
+    snapshots.saved = { session: session("saved", { status: "disconnected" }), permissions: [] };
+    vi.mocked(acpReconnect).mockRejectedValue(new Error("The agent exited."));
+    const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
+    const composer = await readyComposer(ui);
+
+    typeMessage(composer, "Carry on with section 3");
+    fireEvent.keyDown(composer, { key: "Enter" });
+
+    await waitFor(() => expect(acpReconnect).toHaveBeenCalledOnce());
+    expect(acpPrompt).not.toHaveBeenCalled();
+    await waitFor(() => expect(useAcpSessionsStore.getState().queues.saved).toHaveLength(1));
+  });
+
   it("shows the agent's own error for a failed conversation", async () => {
     snapshots.saved = { session: session("saved", { status: "failed", error: "The agent exited with code 1." }), permissions: [] };
     const ui = render(<AcpWorkspaceAssistant projectId="paper" />);
@@ -669,11 +700,13 @@ describe("ACP composer on the shared composer (0.4.8)", () => {
     typeMessage(composer, "Hello");
     fireEvent.keyDown(composer, { key: "Enter" });
     const starting = await ui.findByTestId("acp-starting");
+    expect(ui.getByText("Hello")).toBeInTheDocument();
     fireEvent.click(within(starting).getByRole("button", { name: enCommon.actions.cancel }));
 
     await waitFor(() => expect(ui.queryByTestId("acp-starting")).toBeNull());
     expect(acpCancelStart).toHaveBeenCalledExactlyOnceWith("paper");
     await waitFor(() => expect(composer).toHaveValue("Hello"));
+    expect(ui.getAllByText("Hello").filter((shown) => shown !== composer && !shown.dataset.token)).toEqual([]);
     expect(ui.queryByRole("alert")).toBeNull();
     expect(acpPrompt).not.toHaveBeenCalled();
   });

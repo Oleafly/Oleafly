@@ -425,6 +425,16 @@
     "steer": {
       "refused": "The agent did not take this message ({{outcome}}).",
       "unanswered": "The agent did not say whether it took this message."
+    },
+    "launch": {
+      "tokens_invalid": "Choose an auto-compact limit above zero.",
+      "tokens_above_window": "Choose an auto-compact limit of {{size}} tokens or less, the context size this conversation reports.",
+      "unsupported": "This agent can't change when it compacts the conversation."
+    },
+    "models": {
+      "sign_in": "Sign in to {{agent}} to see its models.",
+      "timed_out": "The agent took too long to list its models.",
+      "stopped": "The model check stopped before it finished. Try again."
     }
   },
   "font_pack": {

@@ -425,6 +425,16 @@
     "steer": {
       "refused": "De agent heeft dit bericht niet aangenomen ({{outcome}}).",
       "unanswered": "De agent heeft niet laten weten of hij dit bericht heeft aangenomen."
+    },
+    "launch": {
+      "tokens_invalid": "Kies een limiet boven nul voor automatisch samenvatten.",
+      "tokens_above_window": "Kies een limiet van {{size}} tokens of minder voor automatisch samenvatten, de contextgrootte die dit gesprek meldt.",
+      "unsupported": "Deze agent kan niet aanpassen wanneer hij het gesprek samenvat."
+    },
+    "models": {
+      "sign_in": "Meld je aan bij {{agent}} om de modellen te zien.",
+      "timed_out": "De agent deed er te lang over om zijn modellen op te sommen.",
+      "stopped": "De modelcontrole stopte voordat die klaar was. Probeer het opnieuw."
     }
   },
   "font_pack": {

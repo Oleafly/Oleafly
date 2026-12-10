@@ -1,5 +1,5 @@
 import type { PdfMark } from "@oleafly/preview";
-import type { PdfAnnotation, PdfAnnotationKind, PdfAnnotationSource } from "@/lib/tauri";
+import type { PdfAnnotation, PdfAnnotationIntent, PdfAnnotationKind, PdfAnnotationSource } from "@/lib/tauri";
 import { lineSpan } from "./label";
 
 export { annotationLabel, lineSpan } from "./label";
@@ -202,6 +202,16 @@ const ASKS: Record<PdfAnnotationKind, string> = {
   region: "The comment is about the marked region of the page: the text, equation, figure or table inside it.",
 };
 
+export const INTENTS: readonly PdfAnnotationIntent[] = ["rewrite", "shorten", "clarify", "cite", "correct"];
+
+export const INTENT_TASKS: Readonly<Record<PdfAnnotationIntent, string>> = {
+  rewrite: "Rewrite the passage as the note asks, keeping its meaning and notation.",
+  shorten: "Shorten the passage, keeping every claim.",
+  clarify: "Make the passage clearer without changing its claims.",
+  cite: "Support the passage with a citation; use only keys from the bibliography.",
+  correct: "Correct the error the note describes, changing as little as possible.",
+};
+
 const EXACT_TEXT: Partial<Record<PdfAnnotationKind, string>> = {
   replace: "Replacement",
   insert: "New text",
@@ -267,11 +277,16 @@ function quoteLines(annotation: PdfAnnotation): string[] {
   return [`Selected text: ${JSON.stringify(text)}`, `On the PDF, in brackets: ${lead}[${text}]${tail}`];
 }
 
-function commentLine(annotation: PdfAnnotation): string | null {
+function commentLines(annotation: PdfAnnotation): string[] {
+  const lines: string[] = [];
+  if (annotation.intent) lines.push(`Requested revision: ${INTENT_TASKS[annotation.intent]}`);
   const label = EXACT_TEXT[annotation.kind];
-  if (label) return `${label}: ${JSON.stringify(annotation.comment)}`;
   const comment = annotation.comment.trim();
-  return comment ? `Comment: ${comment}` : null;
+  if (label) lines.push(`${label}: ${JSON.stringify(annotation.comment)}`);
+  else if (comment) lines.push(`Comment: ${comment}`);
+  const rationale = annotation.rationale?.trim();
+  if (rationale) lines.push(`Reason: ${rationale}`);
+  return lines;
 }
 
 function sourceLabel(annotation: PdfAnnotation): string {
@@ -287,9 +302,8 @@ export function annotationPrompt(annotation: PdfAnnotation, current: CurrentSour
     locationLine(annotation, current),
     ...quote,
     `Asked: ${ASKS[annotation.kind]}`,
+    ...commentLines(annotation),
   ];
-  const comment = commentLine(annotation);
-  if (comment) lines.push(comment);
   const excerpt = current.source?.excerpt ?? "";
   if (current.source && excerpt) {
     lines.push(sourceLabel(annotation), fence(excerpt, fenceLanguage(current.source.path)));
@@ -297,14 +311,60 @@ export function annotationPrompt(annotation: PdfAnnotation, current: CurrentSour
   return lines.join("\n");
 }
 
-export function annotationMarks(items: readonly PdfAnnotation[], build: string | null, activeId: string | null): PdfMark[] {
+export function isDone(annotation: Pick<PdfAnnotation, "status" | "decision">): boolean {
+  return annotation.status === "addressed" || annotation.status === "resolved" || Boolean(annotation.decision);
+}
+
+function markTone(annotation: PdfAnnotation): NonNullable<PdfMark["tone"]> {
+  if (annotation.status === "addressed" || annotation.decision === "accepted") return "done";
+  return annotation.origin === "aiReview" ? "finding" : "note";
+}
+
+function hidden(annotation: PdfAnnotation): boolean {
+  return annotation.status === "resolved" || annotation.decision === "rejected";
+}
+
+export function annotationMarks(
+  items: readonly PdfAnnotation[],
+  build: string | null,
+  activeId: string | null,
+  tipOf?: (annotation: PdfAnnotation) => string,
+): PdfMark[] {
   return items
     .filter(
       (item) =>
         item.build === build &&
         item.boxes.length > 0 &&
         item.placement !== "needsPlacing" &&
-        (item.status !== "resolved" || item.id === activeId),
+        (!hidden(item) || item.id === activeId),
     )
-    .map((item) => ({ id: item.id, label: String(item.number), rects: item.boxes, active: item.id === activeId }));
+    .map((item) => ({
+      id: item.id,
+      label: String(item.number),
+      rects: item.boxes,
+      active: item.id === activeId,
+      tone: markTone(item),
+      tip: tipOf?.(item),
+    }));
+}
+
+function quoted(text: string): string {
+  return `“${text.trim().replaceAll(/\s+/gu, " ")}”`;
+}
+
+export function reviseInstruction(annotation: PdfAnnotation): string {
+  const lines: string[] = [];
+  if (annotation.intent) lines.push(INTENT_TASKS[annotation.intent]);
+  const note = annotation.kind === "comment" || annotation.kind === "region" ? annotation.comment.trim() : "";
+  if (note) lines.push(note);
+  const rationale = annotation.rationale?.trim();
+  if (rationale) lines.push(rationale);
+  return lines.join("\n") || INTENT_TASKS.rewrite;
+}
+
+export function editInstruction(annotation: PdfAnnotation): string {
+  const quote = quoted(annotation.quote.text);
+  if (annotation.kind === "delete") return `Delete ${quote}.`;
+  if (annotation.kind === "insert") return `Insert ${quoted(annotation.comment)} after ${quote}.`;
+  return `Replace ${quote} with ${quoted(annotation.comment)}.`;
 }

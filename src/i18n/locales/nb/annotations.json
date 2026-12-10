@@ -7,6 +7,7 @@
   "markBadge": "Kommentar {{label}}",
   "composer": {
     "title": "Ny kommentar",
+    "kindLabel": "Kommentartype",
     "action": {
       "comment": "Kommenter",
       "delete": "Slett",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Kommentar",
+      "delete": "Grunn til slettingen",
       "replace": "Ny tekst",
       "insert": "Tekst som skal settes inn",
       "region": "Kommentar til området"
     },
     "placeholder": {
-      "comment": "Kommenter dette avsnittet …",
-      "replace": "Erstatt med …",
-      "insert": "Sett inn etter markeringen …",
+      "comment": "Hva bør endres her?",
+      "delete": "Grunn til slettingen (valgfritt)",
+      "replace": "Ny tekst",
+      "insert": "Tekst som skal settes inn etter markeringen",
       "region": "Kommenter dette området …"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Leter etter avsnittet i kilden",
+    "notLocated": "s. {{page}}, fant ikke kilden",
+    "intentLabel": "Ønsket endring",
+    "intent": {
+      "rewrite": "Skriv om",
+      "shorten": "Kort ned",
+      "clarify": "Tydeliggjør",
+      "cite": "Legg til sitering",
+      "correct": "Rett"
     },
     "placeHere": "Plasser her",
     "coauthors": "Kommentar til medforfattere",
@@ -31,9 +46,13 @@
     "commentFailed": "Filen for denne kommentaren kunne ikke åpnes.",
     "commentsClosed": "Kommentarer er ikke tilgjengelige for dette prosjektet akkurat nå.",
     "cancel": "Avbryt",
-    "save": "Legg til",
+    "save": "Lagre",
+    "saveRevise": "Lagre og revider",
+    "saveApply": "Lagre og ta i bruk",
     "saving": "Lagrer",
-    "notSaved": "Ikke lagret."
+    "notSaved": "Ikke lagret.",
+    "closed": "Utkastet til kommentaren er lukket.",
+    "restore": "Gjenopprett"
   },
   "kind": {
     "comment": "Kommentar",
@@ -42,12 +61,25 @@
     "insert": "Innsetting",
     "region": "Område"
   },
-  "status": {
+  "state": {
+    "proposed": "Foreslått",
+    "accepted": "Godtatt",
+    "rejected": "Avvist",
+    "revising": "Revideres",
     "addressed": "Behandlet",
-    "resolved": "Løst",
-    "needsPlacing": "Må plasseres",
-    "draft": "Utkast",
-    "sent": "Sendt"
+    "resolved": "Løst"
+  },
+  "category": {
+    "grammar": "Grammatikk",
+    "clarity": "Klarhet",
+    "notation": "Notasjon",
+    "unsupportedClaim": "Påstand uten belegg",
+    "missingCitation": "Manglende sitering"
+  },
+  "bubble": {
+    "you": "Du",
+    "ai": "AI-gjennomgang · {{model}}",
+    "aiPlain": "AI-gjennomgang"
   },
   "panel": {
     "title": "Kommentarer",
@@ -58,10 +90,17 @@
     "setAside": "Kommentarfilen kunne ikke leses, så en ny ble startet.",
     "page": "s. {{page}}",
     "quoted": "«{{quote}}»",
-    "insertAfter": "etter «{{quote}}»",
     "groups": {
-      "drafts": "Utkast",
-      "assistant": "Hos assistenten"
+      "ai": "AI-gjennomgang · {{count}}",
+      "mine": "Kommentarene dine · {{count}}",
+      "placing": "Må plasseres · {{count}}",
+      "done": "Ferdige · {{count}}"
+    },
+    "filter": {
+      "label": "Kommentarer som vises",
+      "open": "Åpne {{n}}",
+      "done": "Ferdige {{n}}",
+      "all": "Alle"
     },
     "notFound": "Fant ikke dette avsnittet i den nye PDF-en.",
     "placing": "Merk avsnittet i PDF-en, og velg deretter Plasser her.",
@@ -71,19 +110,12 @@
     "reopen": "Åpne kommentar {{number}} igjen",
     "delete": "Slett kommentar {{number}}",
     "editComment": "Rediger teksten i kommentar {{number}}",
-    "addComment": "Legg til en kommentar",
     "clear": "Slett alle",
-    "clearConfirm": "Vil du slette alle kommentarene i dette prosjektet? Dette kan ikke angres.",
+    "clearConfirm": "Vil du slette alle kommentarene i dette prosjektet?",
     "send": "Send til assistenten ({{n}})",
     "aiReview": "Gå gjennom med KI",
     "aiReviewHint": "Assistenten leser kildefilene dine og legger til en kommentar for hvert problem den finner.",
-    "aiReviewing": "Går gjennom med {{model}}…",
     "aiReviewingPlain": "Går gjennom kildefilene dine…",
-    "aiNone": "KI-gjennomgangen fant ingenting å påpeke.",
-    "aiAdded_one": "La til {{count}} funn.",
-    "aiAdded_other": "La til {{count}} funn.",
-    "aiDropped_one": "{{count}} funn passet ikke med kilden, så det ble utelatt.",
-    "aiDropped_other": "{{count}} funn passet ikke med kilden, så de ble utelatt.",
     "aiTimedOut": "Modellen brukte for lang tid på å svare, så gjennomgangen stoppet. Prøv igjen, eller velg en raskere modell i Innstillinger, AI-assistent.",
     "aiStopped": "AI-gjennomgangen ble ikke fullført. {{reason}}",
     "aiRetry": "Prøv igjen, eller velg en annen modell i Innstillinger, AI-assistent.",
@@ -93,7 +125,48 @@
     "loading": "Laster inn kommentarer",
     "resolveButton": "Løs",
     "reopenButton": "Åpne igjen",
-    "exportButton": "Eksporter"
+    "exportButton": "Eksporter",
+    "noneOpen": "Ingen åpne kommentarer.",
+    "noneDone": "Ingen ferdige kommentarer ennå.",
+    "more": "Mer",
+    "revise": "Revider",
+    "apply": "Ta i bruk",
+    "revert": "Tilbakestill",
+    "reviseOne": "Revider avsnittet i kommentar {{number}}",
+    "applyOne": "Ta i bruk kommentar {{number}}",
+    "revertOne": "Tilbakestill endringen fra kommentar {{number}}",
+    "edit": "Rediger kommentar {{number}}",
+    "showWhere": "Vis kommentar {{number}} i PDF-en og i kilden, {{where}}",
+    "revising": "Reviderer…",
+    "deleted": "Kommentar {{number}} er slettet.",
+    "deletedAll_one": "{{count}} kommentar er slettet.",
+    "deletedAll_other": "{{count}} kommentarer er slettet.",
+    "editBusy": "Fullfør eller lukk den åpne AI-redigeringen først.",
+    "revertChanged": "Teksten er endret etter redigeringen, så den kan ikke tilbakestilles her.",
+    "editFailed": "Kildefilen kunne ikke endres.",
+    "action": {
+      "accept": "Godta kommentar {{number}}",
+      "reject": "Avvis kommentar {{number}}",
+      "comment": "Legg til en merknad på kommentar {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} fil",
+      "files_other": "{{count}} filer",
+      "findings_one": "{{count}} funn",
+      "findings_other": "{{count}} funn",
+      "running": "Går gjennom {{files}} med {{model}}. {{findings}} så langt.",
+      "runningPlain": "Går gjennom {{files}}. {{findings}} så langt.",
+      "found": "{{findings}} i {{files}}.",
+      "none": "Fant ingen problemer i {{files}}.",
+      "dropped_one": "{{count}} funn passet ikke med kilden, så det ble utelatt.",
+      "dropped_other": "{{count}} funn passet ikke med kilden, så de ble utelatt.",
+      "cut": "Gikk gjennom {{done}} av {{total}} filer. Resten er over størrelsesgrensen.",
+      "stop": "Stopp",
+      "retry": "Prøv igjen",
+      "acceptAll": "Godta alle forslag ({{n}})",
+      "revertAll": "Tilbakestill alle",
+      "rejectAll": "Avvis alle"
+    }
   },
   "export": {
     "delete": "Slett «{{quote}}». {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Tilbakestilt",
       "comment": "Kommenter",
       "original": "Original",
-      "reapply": "Gjeninnfør"
+      "reapply": "Gjeninnfør",
+      "reject": "Avvis",
+      "rejected": "Avvist"
     },
     "action": {
       "accept": "Godta endring {{number}}",
@@ -162,7 +237,8 @@
       "comment": "Kommenter (C)",
       "hint": "J og K blar mellom endringene, og N går til den neste du ikke har bestemt deg for. A godtar, R tilbakestiller, C kommenterer, O viser originalen og U trekker tilbake den siste avgjørelsen din.",
       "original": "Original (O)",
-      "reapply": "Gjeninnfør (A)"
+      "reapply": "Gjeninnfør (A)",
+      "reject": "Avvis (R)"
     },
     "note": "Kommentar {{number}}",
     "applied": "Alle endringer du ikke tilbakestilte, er tatt i bruk.",

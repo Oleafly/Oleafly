@@ -423,6 +423,16 @@
     "steer": {
       "refused": "代理没有接收这条消息（{{outcome}}）。",
       "unanswered": "代理没有说明是否接收了这条消息。"
+    },
+    "launch": {
+      "tokens_invalid": "请选择大于零的自动压缩上限。",
+      "tokens_above_window": "请将自动压缩上限设为不超过 {{size}} 个 token，这是此对话报告的上下文大小。",
+      "unsupported": "此代理无法更改压缩对话的时机。"
+    },
+    "models": {
+      "sign_in": "登录 {{agent}} 后即可查看其模型。",
+      "timed_out": "代理列出模型所需时间过长。",
+      "stopped": "模型检查在完成前停止了。请重试。"
     }
   },
   "font_pack": {

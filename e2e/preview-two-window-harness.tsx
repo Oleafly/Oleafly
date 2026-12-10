@@ -386,7 +386,13 @@ async function parentPage() {
       setTimeout(() => win.__TAURI_INTERNALS__?.runCallback(listener.handler, { event, id: listener.handler, payload: copy }), 0);
     }
   };
-  const announceAnnotations = () => deliver("pdf-annotations-changed", { projectId: PROJECT }, null);
+  let revision = 0;
+  const announceAnnotations = () => {
+    revision += 1;
+    deliver("pdf-annotations-changed", { projectId: PROJECT, revision }, null);
+    return revision;
+  };
+
   const turnFile = () => {
     const list = units(state.undone);
     const undoneCount = list.filter((unit) => unit.state === "undone").length;
@@ -522,24 +528,31 @@ async function parentPage() {
       case "pdf_review_build":
         return { ok: true, stored: backend(frame, "pdf_review_stored", args, raw), log: "" };
       case "pdf_annotations_list":
-        return { items: state.annotations, readOnly: false, setAside: false };
+        return { items: state.annotations, readOnly: false, setAside: false, revision };
       case "pdf_annotations_add": {
-        const added = annotation(args.annotation as Args, state.annotations.length + 1);
-        state.annotations = [...state.annotations, added];
-        announceAnnotations();
-        return added;
+        const inputs = (args.annotations as Args[]) ?? [];
+        const base = state.annotations.length;
+        const added = inputs.map(({ restore: _restore, ...input }, index) => annotation(input, base + index + 1));
+        state.annotations = [...state.annotations, ...added];
+        return { added, items: state.annotations, revision: announceAnnotations() };
       }
       case "pdf_annotations_update": {
         const updates = (args.updates as Args[]) ?? [];
-        state.annotations = state.annotations.map((item) => ({ ...item, ...(updates.find((update) => update.id === item.id) ?? {}) }));
-        announceAnnotations();
-        return state.annotations;
+        state.annotations = state.annotations.map((item) => {
+          const update = updates.find((entry) => entry.id === item.id);
+          if (!update) return item;
+          const merged: Args = { ...item, ...update };
+          for (const key of ["intent", "rationale", "category", "model", "decision", "applied"]) {
+            if (merged[key] === null) delete merged[key];
+          }
+          return merged;
+        });
+        return { items: state.annotations, revision: announceAnnotations() };
       }
       case "pdf_annotations_delete": {
         const ids = (args.ids as string[]) ?? [];
         state.annotations = state.annotations.filter((item) => !ids.includes(String(item.id)));
-        announceAnnotations();
-        return state.annotations;
+        return { items: state.annotations, revision: announceAnnotations() };
       }
       default:
         return null;

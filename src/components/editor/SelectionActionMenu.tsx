@@ -127,6 +127,7 @@ export function SelectionActionMenu() {
   const [containerRef, box] = useMeasuredBox<HTMLDivElement>();
   const { config } = useProviderConfig();
   const picked = useInlineEditStore((state) => state.picked);
+  const editing = useInlineEditStore((state) => state.session !== null);
   const saved = rankSavedInstructions(config);
   const chosen = pickedInstructions(config, picked);
   const instructionRef = useRef<HTMLInputElement>(null);
@@ -211,7 +212,7 @@ export function SelectionActionMenu() {
     if (expanded) instructionRef.current?.focus({ preventScroll: true });
   }, [expanded]);
 
-  if (!anchor) return null;
+  if (!anchor || editing) return null;
   const pos = placeAboveSelection(anchor, anchor.bounds, box ?? EMPTY_BOX, MENU_GAP);
 
   const close = () => {

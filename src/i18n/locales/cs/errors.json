@@ -429,6 +429,16 @@
     "steer": {
       "refused": "Agent tuto zprávu nepřijal ({{outcome}}).",
       "unanswered": "Agent nesdělil, zda tuto zprávu přijal."
+    },
+    "launch": {
+      "tokens_invalid": "Zvolte limit automatického shrnutí větší než nula.",
+      "tokens_above_window": "Zvolte limit automatického shrnutí nejvýše {{size}} tokenů, tedy velikost kontextu, kterou hlásí tato konverzace.",
+      "unsupported": "Tento agent neumožňuje změnit, kdy konverzaci shrnuje."
+    },
+    "models": {
+      "sign_in": "Přihlaste se do agenta {{agent}}, abyste viděli jeho modely.",
+      "timed_out": "Agentovi trvalo příliš dlouho vypsat své modely.",
+      "stopped": "Kontrola modelů skončila předčasně. Zkuste to znovu."
     }
   },
   "font_pack": {

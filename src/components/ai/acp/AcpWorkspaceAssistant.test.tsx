@@ -281,6 +281,7 @@ describe("ACP assistant acceptance", () => {
     const folds = ui.getAllByTestId("worked-steps-toggle");
     expect(folds).toHaveLength(1);
     fireEvent.click(folds[0]);
+    fireEvent.click(ui.getByRole("button", { name: "Used 1 tool" }));
     const reasoning = ui.container.querySelector<HTMLElement>("[data-reasoning-block]");
     if (!reasoning) throw new Error("The reasoning row is missing.");
     fireEvent.click(within(reasoning).getByRole("button"));

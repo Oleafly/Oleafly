@@ -78,9 +78,9 @@ Float the assistant, Tools, Usage report, MCP servers and the assistant's
 settings, and they fold into More when the panel is narrow. When the panel sits
 right next to the sidebar, the sidebar toggle is at the left end of the line.
 
-Under the tabs, Chat, Diff and Both switch between the conversation, the files
-it changed and the two in columns. Diff and Both turn on once the chat has
-changed a file, and Both needs a wide enough panel.
+Above the conversation, Agent and Diff switch between the conversation and the
+files it changed. The switch floats at the top of the panel, and Diff turns on
+once the chat has changed a file.
 
 The message box always sits at the bottom of the panel. In a new chat, the
 suggestions and your recent chats fill the space above it. Type `@` to mention
@@ -295,7 +295,21 @@ needs setup offers Install bridge or Set up in the picker instead of a list of
 models, and one that can't run on this computer is dimmed in the rail. When the
 agent has them, its reasoning levels, its modes and its other settings sit
 next to the picker. A setting that is on or off is a toggle, and one with
-choices is a small menu. Pick an Oleafly model in the same picker to go back. Your draft comes
+choices is a small menu. Reasoning opens a card with one stop per level the
+agent offers, a line naming the chosen level, the agent's Fast switch when it
+has one, and **Use model default**. A level you pick while the agent works
+applies when its turn ends. For Claude Code, a model that also comes with a
+long context is listed once, and a **Context window** choice of 200k or 1M
+tokens sits next to Reasoning. 1M needs a plan or key that allows long
+context, and new conversations start at 200k. **Auto-compact** sets when
+Claude Code or Codex summarizes a long conversation: Automatic, or at 50, 75 or
+90 percent of the context window. Changing it restarts the agent and resumes
+the same conversation, after the current turn if one is running.
+
+The agent's model list is ready as soon as you open the picker, before the
+agent runs. Oleafly starts the agent briefly in an empty folder to read its
+models and settings, and keeps the list for half an hour. If that fails, the
+list says so and offers **Retry**. Pick an Oleafly model in the same picker to go back. Your draft comes
 along either way.
 
 New conversation starts a fresh session with the agent. Chat history lists
@@ -321,8 +335,39 @@ asks you to sign in, a notice above the message box offers its sign-in
 methods. Stop asks the agent to end the turn. An agent that ignores it gets a
 line saying it hasn't stopped yet, with Disconnect, which ends the agent's
 process. A conversation whose agent isn't running anymore offers Reconnect to
-conversation when the agent can resume it. With no project open, the CLI agent
+conversation when the agent can resume it, and a message you send there
+reconnects it first. With no project open, the CLI agent
 panel offers Use Oleafly Agent to go back to the built-in assistant.
+
+Settings > AI Assistant > CLI agents also has these:
+
+- **Show in model picker**, on each agent's card, chooses which agents the
+  picker shows. Drag the handle on a card, or use Alt+Up and Alt+Down on it, to
+  change their order. Hidden agents keep their conversations and settings.
+- **Load my Claude Code MCP servers**, on the Claude Code card, is on by
+  default. Turned off, conversations start sooner and use Oleafly's tools only.
+- **Keep Oleafly responsive** gives agents and the commands they run a slightly
+  lower CPU priority, so typing and compiling stay smooth. It is on by default
+  and applies to agents started after the change.
+- **Updates** looks up newer versions of the installed command line tools on
+  npm or Homebrew when you open the page, and every hour while it stays open. It
+  offers **Update**, or **Copy command** when there is no safe one-click
+  command. An update only runs when you click it, and running conversations keep
+  the version they started with.
+
+## Dictation
+
+**Dictate** in the message box turns speech into text on this computer. No
+audio leaves it. The first time, Oleafly downloads the speech model chosen in
+Settings > AI Assistant > Dictation: Fast (57 MB, the default), Accurate
+(181 MB) or Best (547 MB). While it records, the box shows the level, the time,
+**Cancel** (Escape) and **Insert text** (Enter). The text goes in at the cursor
+and replaces a selection. Under **Enter while dictating** you can make Enter
+send the message as well. Dictation suits prose; spoken mathematics and LaTeX
+commands come out poorly. A recording stops after 10 minutes. On macOS it needs
+macOS 13.3 or later and asks once for access to the microphone. **Start
+dictation** in the command palette does the same, and you can give it a
+shortcut in Keyboard shortcuts.
 
 ## In a note
 

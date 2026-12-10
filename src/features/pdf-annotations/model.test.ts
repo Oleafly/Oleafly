@@ -5,7 +5,11 @@ import {
   annotationMarks,
   annotationPrompt,
   currentSource,
+  editInstruction,
   followSource,
+  INTENT_TASKS,
+  isDone,
+  reviseInstruction,
   sectionHeading,
   sourceExcerpt,
 } from "./model";
@@ -218,5 +222,74 @@ describe("annotationMarks", () => {
       ["open", false],
       ["done", true],
     ]);
+  });
+});
+
+describe("annotation state and tones", () => {
+  const placed = (patch: Partial<PdfAnnotation>): PdfAnnotation => ({
+    ...annotation(),
+    build: "b1",
+    boxes: [{ page: 1, x: 1, y: 2, width: 3, height: 4 }],
+    ...patch,
+  });
+
+  it("counts addressed, resolved, accepted and rejected annotations as done", () => {
+    expect(isDone({ status: "draft" })).toBe(false);
+    expect(isDone({ status: "sent" })).toBe(false);
+    expect(isDone({ status: "addressed" })).toBe(true);
+    expect(isDone({ status: "resolved" })).toBe(true);
+    expect(isDone({ status: "draft", decision: "accepted" })).toBe(true);
+    expect(isDone({ status: "draft", decision: "rejected" })).toBe(true);
+  });
+
+  it("colours your notes, AI findings and finished ones, hides rejected findings and carries a tip", () => {
+    const items = [
+      placed({ id: "mine" }),
+      placed({ id: "ai", origin: "aiReview" }),
+      placed({ id: "fixed", status: "addressed" }),
+      placed({ id: "kept", origin: "aiReview", decision: "accepted" }),
+      placed({ id: "no", origin: "aiReview", decision: "rejected" }),
+    ];
+    expect(annotationMarks(items, "b1", null, (item) => `tip ${item.id}`).map((mark) => [mark.id, mark.tone, mark.tip])).toEqual([
+      ["mine", "note", "tip mine"],
+      ["ai", "finding", "tip ai"],
+      ["fixed", "done", "tip fixed"],
+      ["kept", "done", "tip kept"],
+    ]);
+    expect(annotationMarks(items, "b1", "no").map((mark) => mark.id)).toContain("no");
+    expect(annotationMarks(items, "b1", null)[0]?.tip).toBeUndefined();
+  });
+});
+
+describe("instructions for a revision", () => {
+  it("puts the requested revision, the note and the reason into the prompt", () => {
+    const prompt = annotationPrompt(
+      annotation({ intent: "shorten", rationale: "Too long for an abstract." }),
+      currentSource(annotation(), null),
+    );
+    expect(prompt).toContain(`Requested revision: ${INTENT_TASKS.shorten}`);
+    expect(prompt).toContain("Comment: Say why this matters.");
+    expect(prompt).toContain("Reason: Too long for an abstract.");
+    const plain = annotationPrompt(annotation({ comment: " " }), currentSource(annotation(), null));
+    expect(plain).not.toContain("Comment:");
+    expect(plain).not.toContain("Requested revision");
+  });
+
+  it("asks the inline edit for the intent and the note, and falls back to a rewrite", () => {
+    expect(reviseInstruction(annotation({ intent: "clarify" }))).toBe(`${INTENT_TASKS.clarify}\nSay why this matters.`);
+    expect(reviseInstruction(annotation({ kind: "region", comment: "Label the axes." }))).toBe("Label the axes.");
+    expect(reviseInstruction(annotation({ kind: "replace", comment: "x", rationale: "Wrong tense." }))).toBe("Wrong tense.");
+    expect(reviseInstruction(annotation({ comment: "" }))).toBe(INTENT_TASKS.rewrite);
+  });
+
+  it("spells out a direct edit for the inline edit to make", () => {
+    const quote = { text: "the  result\nholds", before: "", after: "" };
+    expect(editInstruction(annotation({ kind: "delete", quote }))).toBe("Delete “the result holds”.");
+    expect(editInstruction(annotation({ kind: "replace", quote, comment: "it holds" }))).toBe(
+      "Replace “the result holds” with “it holds”.",
+    );
+    expect(editInstruction(annotation({ kind: "insert", quote, comment: "always" }))).toBe(
+      "Insert “always” after “the result holds”.",
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { memo, Suspense, useId, useState, type ReactNode } from "react";
+import { memo, Suspense, useId, useMemo, useState, type ReactNode } from "react";
 import {
   Check,
   Copy,
@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { FewChips } from "@/components/ai/composer/FewChips";
 import { RunNotice } from "@/components/ai/RunNotice";
+import { messageInOrder } from "@/components/ai/work/message-order";
 import { TurnWork } from "@/components/ai/work/TurnWork";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -315,9 +317,9 @@ function UserMessage({
       {msg.attachments && <MessageAttachmentRows attachments={msg.attachments} />}
       {msg.context?.length ? (
         <div data-testid="user-context-chips" className="flex max-w-[80%] flex-wrap justify-end gap-1">
-          {msg.context.map((item) => (
-            <SentChip key={item.id} icon={Quote} label={item.label} testId="user-context-chip" kind={item.kind} />
-          ))}
+          <FewChips items={msg.context}>
+            {(item) => <SentChip key={item.id} icon={Quote} label={item.label} testId="user-context-chip" kind={item.kind} />}
+          </FewChips>
         </div>
       ) : null}
       {msg.skill ? (
@@ -348,7 +350,7 @@ function UserMessage({
 }
 
 function AssistantMessage({
-  msg,
+  msg: message,
   live,
   activity,
   approvalWaiting,
@@ -363,6 +365,7 @@ function AssistantMessage({
 }: Readonly<Omit<MessageItemProps, "assistantName" | "editable">>) {
   const { t } = useTranslation(["common", "ai"]);
   const displayText = useDisplayText();
+  const msg = useMemo(() => messageInOrder(message), [message]);
   const markerLabels: MarkerLabels = {
     stopped: t(($) => $.ai.conversation.stopped),
     stepLimit: t(($) => $.ai.conversation.stepLimit),

@@ -239,6 +239,25 @@
       "choice": "Workspace: {{name}}",
       "locked": "A chat keeps the workspace it started in.",
       "fromCurrentFiles": "Starts from the current files, uncommitted edits included."
+    },
+    "dictation": {
+      "dictate": "Dictate",
+      "bar": "Dictation",
+      "insert": "Insert text",
+      "starting": "Waiting for the microphone…",
+      "transcribing": "Transcribing…",
+      "transcribingPart": "Transcribing part {{chunk}} of {{chunks}}…",
+      "deniedMac": "Microphone access is off. Turn it on in System Settings > Privacy & Security > Microphone, then try again.",
+      "deniedWindows": "Microphone access is off. Turn it on in Settings > Privacy & security > Microphone, then try again.",
+      "deniedLinux": "Microphone access is off. Allow it in your system's sound or privacy settings, then try again.",
+      "openPrivacy": "Open Privacy Settings",
+      "noMicrophone": "No microphone was found.",
+      "modelMissing": "The dictation model is not downloaded.",
+      "download": "Download model ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Downloading model ({{progress}})",
+      "downloadFailed": "The download failed: {{message}}",
+      "failed": "Dictation failed: {{message}}"
     }
   },
   "commands": {
@@ -462,6 +481,7 @@
     "tikzTab": "TikZ",
     "saving": "Saving",
     "saveToProject": "Save to project",
+    "enlarge": "Enlarge",
     "copyCode": "Copy code",
     "saved": "Saved {{path}}",
     "saveNeedsProject": "Open a project to save this figure.",
@@ -634,8 +654,25 @@
       "commands": "Agent commands"
     },
     "controls": {
-      "blockedModeHint": "Oleafly keeps permission checks on, so this mode is not available.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly keeps permission checks on, so {{mode}} is not offered.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Reasoning: {{level}}",
+      "afterTurn": "Applies after this turn.",
+      "useModelDefault": "Use model default",
+      "contextWindow": {
+        "heading": "Context window",
+        "ariaLabel": "Context window: {{value}}",
+        "standard": "200k tokens",
+        "long": "1M tokens",
+        "description": "1M tokens keeps more of a long manuscript in one conversation. It needs a plan or key that allows long context and uses your allowance faster."
+      },
+      "autoCompact": {
+        "heading": "Auto-compact",
+        "ariaLabel": "Auto-compact: {{value}}",
+        "automatic": "Automatic ({{agent}})",
+        "at": "At {{tokens}} tokens",
+        "footer": "Applies from your next message. Oleafly restarts {{agent}} and resumes this conversation."
+      }
     },
     "usage": {
       "window": {
@@ -720,7 +757,10 @@
       "cancel": "Cancel"
     },
     "picker": {
-      "afterStart": "Models appear once {{agent}} is running."
+      "afterStart": "Models appear once {{agent}} is running.",
+      "checking": "Checking for models…",
+      "refreshFailed": "Couldn't update the model list.",
+      "lastUpdated": "Last updated {{time}}."
     },
     "useBuiltIn": "Use Oleafly Agent"
   },
@@ -1108,7 +1148,7 @@
     },
     "view": {
       "label": "Show",
-      "chat": "Chat",
+      "chat": "Agent",
       "diff": "Diff"
     },
     "approvalNotice": "{{title}} needs your approval",

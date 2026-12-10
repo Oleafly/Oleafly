@@ -441,6 +441,10 @@
     "showDiff": {
       "label": "Farkı göster",
       "keywords": "fark değişiklikler tur düzenlemeler ajan inceleme karşılaştır diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Dikteyi başlat",
+      "keywords": "dikte ses konuşma mikrofon yazıya dök dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1103,7 +1107,7 @@
         "saveFailed": "PhiTeX anahtarı kaydedilemedi. Yeniden deneyin."
       },
       "pdfReview": {
-        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın İncele listesinde bir dosyadaki tek bir değişikliği de geri alabilir veya yineleyebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
+        "description": "Derlenmiş PDF'e not ekleyin: metin seçin ya da bir denklemin veya şeklin çevresine kutu çizip yorum yazın. Notlarınızı işaret ettikleri kaynak satırlarıyla birlikte asistana gönderin. Notlar bu bilgisayarda kalır. Asistanın yaptığı her değişikliği kabul edebilir veya geri döndürebilirsiniz. Beta aşamasında olduğu için varsayılan olarak kapalıdır.",
         "label": "PDF incelemesi"
       },
       "researchTasks": {

@@ -239,50 +239,10 @@ fn codex_starts_in_the_remembered_mode_unless_it_turns_checks_off() {
 #[cfg(unix)]
 mod live {
     use crate::acp::preferences::RememberedChoice;
-    use crate::acp::tests::{fixture_definition, fixture_temp};
+    use crate::acp::tests::{codex_bridge, fixture_temp};
     use crate::acp::types::*;
     use crate::acp::AcpRuntime;
-    use std::path::Path;
     use std::sync::Arc;
-
-    fn codex_bridge(root: &Path, extra: &[&str]) -> AgentDefinition {
-        use std::os::unix::fs::PermissionsExt;
-        let command = fixture_definition(
-            extra
-                .iter()
-                .map(|argument| (*argument).to_owned())
-                .collect(),
-            root,
-        )
-        .distribution
-        .command
-        .unwrap();
-        let quoted: Vec<String> = std::iter::once(command.executable)
-            .chain(command.args)
-            .map(|part| format!("'{}'", part.replace('\'', "'\\''")))
-            .collect();
-        let wrapper = root.join("codex-acp");
-        std::fs::write(
-            &wrapper,
-            format!("#!/bin/sh\nexec {} \"$@\"\n", quoted.join(" ")),
-        )
-        .unwrap();
-        std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
-        AgentDefinition {
-            id: "fixture-codex".into(),
-            name: "Fixture Codex".into(),
-            version: "1.0.0".into(),
-            description: String::new(),
-            builtin: false,
-            distribution: Distribution {
-                command: Some(CommandDistribution {
-                    executable: wrapper.to_string_lossy().into_owned(),
-                    args: Vec::new(),
-                }),
-                ..Distribution::default()
-            },
-        }
-    }
 
     async fn start(
         extra: &[&str],

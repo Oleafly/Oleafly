@@ -5,12 +5,13 @@ import type { AcpCommand, AcpSession } from "@/lib/acp";
 import { enabledSkills, type SkillEntry } from "@/lib/skills";
 import { trimTrailingCharacter } from "@/lib/trim-character";
 
-export type AcpComposerMode = "send" | "queue" | "start" | "blocked";
+export type AcpComposerMode = "send" | "queue" | "start" | "resume" | "blocked";
 
 export function composerMode(
   session: AcpSession | undefined,
   agentUsable: boolean,
   sending = false,
+  resumable = false,
 ): AcpComposerMode {
   if (!session) return agentUsable ? "start" : "blocked";
   switch (session.status) {
@@ -20,6 +21,10 @@ export function composerMode(
     case "running":
     case "cancelling":
       return "queue";
+    case "disconnected":
+    case "cancelled":
+    case "failed":
+      return resumable ? "resume" : "blocked";
     default:
       return "blocked";
   }

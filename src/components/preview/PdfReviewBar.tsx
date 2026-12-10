@@ -1,7 +1,7 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Check, ChevronLeft, ChevronRight, Eye, FileDiff, MessageSquarePlus, MoreHorizontal, RotateCw, Undo2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Eye, FileDiff, MessageSquarePlus, MoreHorizontal, RotateCw, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { labelWidth, textWidth, useRootFontSize } from "@/components/ui/text-width";
@@ -23,8 +23,9 @@ const LEAD_CHROME = 32;
 const QUIET = "gap-1";
 
 interface ReviewDecisionsProps {
-  change: ReviewChange;
+  change: Pick<ReviewChange, "number" | "state">;
   decision: ReviewDecisionKind | null;
+  subject?: "change" | "annotation";
   reapply?: boolean;
   busy: boolean;
   pressing: ReviewDecisionKind | null;
@@ -34,6 +35,7 @@ interface ReviewDecisionsProps {
 }
 
 interface BarProps extends ReviewDecisionsProps {
+  change: ReviewChange;
   total: number;
   showOriginal: boolean;
   original: ((width: number) => ReactNode) | null;
@@ -63,9 +65,33 @@ function barLabels(t: TFunction<["annotations"]>, change: ReviewChange, total: n
   };
 }
 
+function decisionLabels(t: TFunction<["annotations"]>, subject: "change" | "annotation", number: number) {
+  if (subject === "annotation") {
+    return {
+      acceptKeys: t(($) => $.annotations.review.keys.accept),
+      revertKeys: t(($) => $.annotations.review.keys.reject),
+      revert: t(($) => $.annotations.review.decision.reject),
+      reverted: t(($) => $.annotations.review.decision.rejected),
+      acceptAction: t(($) => $.annotations.panel.action.accept, { number }),
+      revertAction: t(($) => $.annotations.panel.action.reject, { number }),
+      commentAction: t(($) => $.annotations.panel.action.comment, { number }),
+    };
+  }
+  return {
+    acceptKeys: t(($) => $.annotations.review.keys.accept),
+    revertKeys: t(($) => $.annotations.review.keys.revert),
+    revert: t(($) => $.annotations.review.decision.revert),
+    reverted: t(($) => $.annotations.review.decision.reverted),
+    acceptAction: t(($) => $.annotations.review.action.accept, { number }),
+    revertAction: t(($) => $.annotations.review.action.revert, { number }),
+    commentAction: t(($) => $.annotations.review.action.comment, { number }),
+  };
+}
+
 export function ReviewDecisions({
   change,
   decision,
+  subject = "change",
   reapply = false,
   busy,
   pressing,
@@ -75,20 +101,19 @@ export function ReviewDecisions({
 }: Readonly<ReviewDecisionsProps>) {
   const { t } = useTranslation(["annotations"]);
   const where = { number: change.number };
+  const labels = decisionLabels(t, subject, change.number);
   const edited = change.state === "edited";
   const icon = (kind: ReviewDecisionKind, idle: ReactNode) => (busy && pressing === kind ? <Spinner size="xs" /> : idle);
   return (
     <>
-      <Tooltip label={reapply ? t(($) => $.annotations.review.keys.reapply) : t(($) => $.annotations.review.keys.accept)}>
+      <Tooltip label={reapply ? t(($) => $.annotations.review.keys.reapply) : labels.acceptKeys}>
         <Button
           type="button"
           size="xs"
           variant={decision === "accept" ? "secondary" : "ghost"}
           className={QUIET}
           aria-pressed={reapply ? undefined : decision === "accept"}
-          aria-label={
-            reapply ? t(($) => $.annotations.review.action.reapply, where) : t(($) => $.annotations.review.action.accept, where)
-          }
+          aria-label={reapply ? t(($) => $.annotations.review.action.reapply, where) : labels.acceptAction}
           aria-keyshortcuts="A"
           disabled={busy}
           onMouseDown={hold}
@@ -98,14 +123,14 @@ export function ReviewDecisions({
           {acceptLabel(t, decision, reapply)}
         </Button>
       </Tooltip>
-      <Tooltip label={edited ? t(($) => $.annotations.review.revertEdited) : t(($) => $.annotations.review.keys.revert)}>
+      <Tooltip label={edited ? t(($) => $.annotations.review.revertEdited) : labels.revertKeys}>
         <Button
           type="button"
           size="xs"
           variant={decision === "revert" ? "secondary" : "ghost"}
           className={cn(QUIET, edited && "cursor-not-allowed opacity-50")}
           aria-pressed={decision === "revert"}
-          aria-label={t(($) => $.annotations.review.action.revert, where)}
+          aria-label={labels.revertAction}
           aria-keyshortcuts="R"
           aria-disabled={edited || undefined}
           disabled={busy}
@@ -114,8 +139,8 @@ export function ReviewDecisions({
             if (!edited) onRevert();
           }}
         >
-          {icon("revert", <Undo2 />)}
-          {decision === "revert" ? t(($) => $.annotations.review.decision.reverted) : t(($) => $.annotations.review.decision.revert)}
+          {icon("revert", subject === "annotation" ? <X /> : <Undo2 />)}
+          {decision === "revert" ? labels.reverted : labels.revert}
         </Button>
       </Tooltip>
       <Tooltip label={t(($) => $.annotations.review.keys.comment)}>
@@ -124,7 +149,7 @@ export function ReviewDecisions({
           size="xs"
           variant="ghost"
           className={QUIET}
-          aria-label={t(($) => $.annotations.review.action.comment, where)}
+          aria-label={labels.commentAction}
           aria-keyshortcuts="C"
           onMouseDown={hold}
           onClick={onComment}

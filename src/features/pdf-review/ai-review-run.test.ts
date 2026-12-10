@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AiReviewOutcome, AiReviewProgress } from "./ai-review";
+
+type Review = (projectId: string, signal: AbortSignal, onProgress: (progress: AiReviewProgress) => void) => Promise<AiReviewOutcome>;
 
 const mocks = vi.hoisted(() => ({
   ensure: vi.fn(async () => true),
-  reviewWithAi: vi.fn(),
+  reviewWithAi: vi.fn<Review>(),
   reviewModelName: vi.fn(async (): Promise<string | null> => "GLM-5.3"),
   reviewFailure: vi.fn((_error: unknown) => "The model took too long."),
   logError: vi.fn(),
@@ -18,6 +21,24 @@ vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 
 import { startAiReview, stopAiReview, useAiReviewRun } from "./ai-review-run";
 
+function held() {
+  const run: {
+    signal?: AbortSignal;
+    progress: (progress: AiReviewProgress) => void;
+    finish: (outcome: AiReviewOutcome) => void;
+    fail: (error: unknown) => void;
+  } = { progress: () => {}, finish: () => {}, fail: () => {} };
+  mocks.reviewWithAi.mockImplementationOnce((_project, signal, progress) => {
+    run.signal = signal;
+    run.progress = progress;
+    return new Promise((resolve, reject) => {
+      run.finish = resolve;
+      run.fail = reject;
+    });
+  });
+  return run;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   stopAiReview();
@@ -25,20 +46,34 @@ beforeEach(() => {
 });
 
 describe("the AI review run in the main window", () => {
-  it("answers as soon as it starts, shows the model while it runs, then the result", async () => {
-    let finish: (outcome: { added: number; dropped: number }) => void = () => {};
-    mocks.reviewWithAi.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
-
+  it("answers as soon as it starts, shows the model and the progress while it runs, then the result", async () => {
+    const run = held();
     await expect(startAiReview("p")).resolves.toBe("started");
-    expect(useAiReviewRun.getState()).toMatchObject({ projectId: "p", status: { running: true } });
-    await vi.waitFor(() => expect(useAiReviewRun.getState().status).toEqual({ running: true, model: "GLM-5.3", failure: null }));
+    expect(useAiReviewRun.getState()).toMatchObject({
+      projectId: "p",
+      status: { running: true, model: null, failure: null, files: 0, findings: 0 },
+    });
+    await vi.waitFor(() => expect(useAiReviewRun.getState().status?.model).toBe("GLM-5.3"));
     await expect(startAiReview("p")).resolves.toBe("busy");
 
+    run.progress({ files: 3, findings: 0 });
+    run.progress({ files: 3, findings: 2 });
+    expect(useAiReviewRun.getState().status).toEqual({ running: true, model: "GLM-5.3", failure: null, files: 3, findings: 2 });
+
     const before = useAiReviewRun.getState().done?.seq ?? 0;
-    finish({ added: 2, dropped: 1 });
-    await vi.waitFor(() => expect(useAiReviewRun.getState().done).toEqual({ seq: before + 1, added: 2, dropped: 1 }));
+    run.finish({ added: 2, dropped: 1, files: 3, total: 4 });
+    await vi.waitFor(() =>
+      expect(useAiReviewRun.getState().done).toEqual({ seq: before + 1, added: 2, dropped: 1, files: 3, total: 4, model: "GLM-5.3" }),
+    );
     expect(useAiReviewRun.getState().status).toBeNull();
-    expect(mocks.reviewWithAi).toHaveBeenCalledWith("p", expect.any(AbortSignal));
+    expect(mocks.reviewWithAi).toHaveBeenCalledWith("p", expect.any(AbortSignal), expect.any(Function));
+  });
+
+  it("keeps the model out of the result when it is not known", async () => {
+    mocks.reviewModelName.mockResolvedValueOnce(null);
+    mocks.reviewWithAi.mockResolvedValueOnce({ added: 0, dropped: 0, files: 1, total: 1 });
+    await startAiReview("p");
+    await vi.waitFor(() => expect(useAiReviewRun.getState().done).toMatchObject({ files: 1, total: 1, model: null }));
   });
 
   it("opens Settings in the main window and says so when no AI provider is set up", async () => {
@@ -48,32 +83,67 @@ describe("the AI review run in the main window", () => {
     expect(useAiReviewRun.getState().status).toBeNull();
   });
 
-  it("keeps the failure in the status for the list to show", async () => {
-    const error = new Error("[timeout] slow");
-    mocks.reviewWithAi.mockRejectedValueOnce(error);
-    await startAiReview("p");
-    await vi.waitFor(() =>
-      expect(useAiReviewRun.getState().status).toEqual({ running: false, model: null, failure: "The model took too long." }),
-    );
-    expect(mocks.logError).toHaveBeenCalledWith("review the document with AI", error);
+  it("logs a failed provider check and treats it as no provider", async () => {
+    const error = new Error("settings are broken");
+    mocks.ensure.mockRejectedValueOnce(error);
+    await expect(startAiReview("p")).resolves.toBe("noProvider");
+    expect(mocks.logError).toHaveBeenCalledWith("check the AI provider for a review", error);
+    await expect(startAiReview("p")).resolves.toBe("started");
   });
 
-  it("stops a running review and drops its late result", async () => {
-    let signal: AbortSignal | undefined;
-    let finish: (outcome: { added: number; dropped: number }) => void = () => {};
-    mocks.reviewWithAi.mockImplementationOnce((_project: string, given: AbortSignal) => {
-      signal = given;
-      return new Promise((resolve) => (finish = resolve));
-    });
+  it("starts nothing when stopped while it checks the provider", async () => {
+    let answer: (configured: boolean) => void = () => {};
+    mocks.ensure.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const started = startAiReview("p");
+    await vi.waitFor(() => expect(mocks.ensure).toHaveBeenCalled());
+    stopAiReview();
+    answer(true);
+    await expect(started).resolves.toBe("started");
+    expect(mocks.reviewWithAi).not.toHaveBeenCalled();
+    expect(useAiReviewRun.getState().status).toBeNull();
+  });
+
+  it("keeps the failure in the status for the list to show, with what it saved before", async () => {
+    const run = held();
+    const error = new Error("[timeout] slow");
     await startAiReview("p");
-    await vi.waitFor(() => expect(signal).toBeDefined());
+    await vi.waitFor(() => expect(useAiReviewRun.getState().status?.model).toBe("GLM-5.3"));
+    run.progress({ files: 2, findings: 1 });
+    run.fail(error);
+    await vi.waitFor(() =>
+      expect(useAiReviewRun.getState().status).toEqual({
+        running: false,
+        model: "GLM-5.3",
+        failure: "The model took too long.",
+        files: 2,
+        findings: 1,
+      }),
+    );
+    expect(mocks.logError).toHaveBeenCalledWith("review the document with AI", error);
+    expect(mocks.reviewFailure).toHaveBeenCalledWith(error);
+  });
+
+  it("stops a running review and drops its late progress, failure and result", async () => {
+    const run = held();
+    await startAiReview("p");
+    await vi.waitFor(() => expect(run.signal).toBeDefined());
     const done = useAiReviewRun.getState().done;
     stopAiReview();
-    expect(signal?.aborted).toBe(true);
+    expect(run.signal?.aborted).toBe(true);
     expect(useAiReviewRun.getState().status).toBeNull();
-    finish({ added: 3, dropped: 0 });
+    run.progress({ files: 1, findings: 1 });
+    expect(useAiReviewRun.getState().status).toBeNull();
+    run.finish({ added: 3, dropped: 0, files: 1, total: 1 });
     await Promise.resolve();
     expect(useAiReviewRun.getState().done).toBe(done);
+
+    const second = held();
     await expect(startAiReview("p")).resolves.toBe("started");
+    await vi.waitFor(() => expect(second.signal).toBeDefined());
+    stopAiReview();
+    second.fail(new Error("[provider] late"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(useAiReviewRun.getState().status).toBeNull();
+    expect(mocks.logError).not.toHaveBeenCalled();
   });
 });

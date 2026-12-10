@@ -24,6 +24,7 @@
           "/usr/share/mime/packages/oleafly.xml": "linux/oleafly.mime.xml"
         },
         "desktopTemplate": "linux/main.desktop",
+        "depends": ["libasound2"],
         "section": "editors"
       },
       "rpm": {
@@ -37,6 +38,7 @@
           "/usr/share/mime/packages/oleafly.xml": "linux/oleafly.mime.xml"
         },
         "desktopTemplate": "linux/main.desktop",
+        "depends": ["libasound.so.2()(64bit)"],
         "recommends": ["libnsl", "libxcrypt-compat"]
       },
       "appimage": {

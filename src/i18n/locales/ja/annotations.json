@@ -7,6 +7,7 @@
   "markBadge": "注釈 {{label}}",
   "composer": {
     "title": "新しい注釈",
+    "kindLabel": "注釈の種類",
     "action": {
       "comment": "コメント",
       "delete": "削除",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "コメント",
+      "delete": "削除の理由",
       "replace": "置換後のテキスト",
       "insert": "挿入するテキスト",
       "region": "範囲へのコメント"
     },
     "placeholder": {
-      "comment": "この箇所へのコメント…",
-      "replace": "置換後のテキスト…",
-      "insert": "選択箇所の後に挿入…",
+      "comment": "ここで何を変えるべきですか？",
+      "delete": "削除の理由（任意）",
+      "replace": "置換後のテキスト",
+      "insert": "選択箇所の後に挿入するテキスト",
       "region": "この範囲へのコメント…"
+    },
+    "location": "{{page}} ページ → {{file}}:{{line}}",
+    "locating": "{{page}} ページ → …",
+    "locatingSpoken": "ソース内の該当箇所を探しています",
+    "notLocated": "{{page}} ページ、ソース内に見つかりません",
+    "intentLabel": "依頼する修正",
+    "intent": {
+      "rewrite": "書き直し",
+      "shorten": "短縮",
+      "clarify": "明確化",
+      "cite": "引用を追加",
+      "correct": "訂正"
     },
     "placeHere": "ここに配置",
     "coauthors": "共著者向けにコメント",
@@ -31,9 +46,13 @@
     "commentFailed": "このコメントのファイルを開けませんでした。",
     "commentsClosed": "現在、このプロジェクトではコメントを利用できません。",
     "cancel": "キャンセル",
-    "save": "追加",
+    "save": "保存",
+    "saveRevise": "保存して修正",
+    "saveApply": "保存して適用",
     "saving": "保存中",
-    "notSaved": "保存されていません。"
+    "notSaved": "保存されていません。",
+    "closed": "注釈の下書きを閉じました。",
+    "restore": "復元"
   },
   "kind": {
     "comment": "コメント",
@@ -42,12 +61,25 @@
     "insert": "挿入",
     "region": "範囲"
   },
-  "status": {
+  "state": {
+    "proposed": "提案",
+    "accepted": "採用済み",
+    "rejected": "却下済み",
+    "revising": "修正中",
     "addressed": "対応済み",
-    "resolved": "解決済み",
-    "needsPlacing": "未配置",
-    "draft": "下書き",
-    "sent": "送信済み"
+    "resolved": "解決済み"
+  },
+  "category": {
+    "grammar": "文法",
+    "clarity": "明瞭さ",
+    "notation": "記法",
+    "unsupportedClaim": "根拠のない主張",
+    "missingCitation": "引用の欠落"
+  },
+  "bubble": {
+    "you": "あなた",
+    "ai": "AI レビュー · {{model}}",
+    "aiPlain": "AI レビュー"
   },
   "panel": {
     "title": "注釈",
@@ -58,10 +90,17 @@
     "setAside": "注釈ファイルを読み込めなかったため、新しいファイルを作成しました。",
     "page": "{{page}} ページ",
     "quoted": "「{{quote}}」",
-    "insertAfter": "「{{quote}}」の後",
     "groups": {
-      "drafts": "下書き",
-      "assistant": "アシスタント対応中"
+      "ai": "AI レビュー · {{count}}",
+      "mine": "自分の注釈 · {{count}}",
+      "placing": "未配置 · {{count}}",
+      "done": "完了 · {{count}}"
+    },
+    "filter": {
+      "label": "表示する注釈",
+      "open": "未解決 {{n}}",
+      "done": "完了 {{n}}",
+      "all": "すべて"
     },
     "notFound": "新しい PDF でこの箇所が見つかりませんでした。",
     "placing": "PDF で該当箇所を選択してから「ここに配置」を選んでください。",
@@ -71,17 +110,12 @@
     "reopen": "注釈 {{number}} を再開",
     "delete": "注釈 {{number}} を削除",
     "editComment": "注釈 {{number}} のコメントを編集",
-    "addComment": "コメントを追加",
     "clear": "すべて削除",
-    "clearConfirm": "このプロジェクトの注釈をすべて削除しますか？この操作は元に戻せません。",
+    "clearConfirm": "このプロジェクトの注釈をすべて削除しますか？",
     "send": "アシスタントに送信 ({{n}})",
     "aiReview": "AI でレビュー",
     "aiReviewHint": "アシスタントがソースファイルを読み、見つけた問題ごとに注釈を追加します。",
-    "aiReviewing": "{{model}} でレビューしています…",
     "aiReviewingPlain": "ソースファイルをレビューしています…",
-    "aiNone": "AI のレビューでは指摘事項は見つかりませんでした。",
-    "aiAdded_other": "{{count}} 件の指摘を追加しました。",
-    "aiDropped_other": "{{count}} 件の指摘はソースと一致しなかったため除外しました。",
     "aiTimedOut": "モデルの応答に時間がかかりすぎたため、レビューを中止しました。もう一度試すか、設定の「AI アシスタント」でより速いモデルを選んでください。",
     "aiStopped": "AI のレビューは完了しませんでした。{{reason}}",
     "aiRetry": "もう一度試すか、設定の「AI アシスタント」で別のモデルを選んでください。",
@@ -91,7 +125,44 @@
     "loading": "注釈を読み込んでいます",
     "resolveButton": "解決",
     "reopenButton": "再開",
-    "exportButton": "書き出し"
+    "exportButton": "書き出し",
+    "noneOpen": "未解決の注釈はありません。",
+    "noneDone": "完了した注釈はまだありません。",
+    "more": "その他",
+    "revise": "修正",
+    "apply": "適用",
+    "revert": "元に戻す",
+    "reviseOne": "注釈 {{number}} の箇所を修正",
+    "applyOne": "注釈 {{number}} を適用",
+    "revertOne": "注釈 {{number}} による編集を元に戻す",
+    "edit": "注釈 {{number}} を編集",
+    "showWhere": "注釈 {{number}} を PDF とソースで表示、{{where}}",
+    "revising": "修正しています…",
+    "deleted": "注釈 {{number}} を削除しました。",
+    "deletedAll_other": "{{count}} 件の注釈を削除しました。",
+    "editBusy": "先に、開いている AI の編集を完了するか閉じてください。",
+    "revertChanged": "編集のあとでテキストが変更されたため、ここでは元に戻せません。",
+    "editFailed": "ソースファイルを変更できませんでした。",
+    "action": {
+      "accept": "注釈 {{number}} を採用",
+      "reject": "注釈 {{number}} を却下",
+      "comment": "注釈 {{number}} にコメント"
+    },
+    "ai": {
+      "files_other": "{{count}} 件のファイル",
+      "findings_other": "{{count}} 件の指摘",
+      "running": "{{model}} で {{files}}をレビューしています。これまでに {{findings}}が見つかりました。",
+      "runningPlain": "{{files}}をレビューしています。これまでに {{findings}}が見つかりました。",
+      "found": "{{files}}で {{findings}}が見つかりました。",
+      "none": "{{files}}に問題は見つかりませんでした。",
+      "dropped_other": "{{count}} 件はソースと一致しなかったため除外しました。",
+      "cut": "{{total}} 件中 {{done}} 件のファイルをレビューしました。残りはサイズの上限を超えています。",
+      "stop": "停止",
+      "retry": "再試行",
+      "acceptAll": "提案をすべて採用 ({{n}})",
+      "revertAll": "すべて元に戻す",
+      "rejectAll": "すべて却下"
+    }
   },
   "export": {
     "delete": "「{{quote}}」を削除。{{comment}}",
@@ -145,7 +216,9 @@
       "reverted": "元に戻し済み",
       "comment": "コメント",
       "original": "変更前",
-      "reapply": "再適用"
+      "reapply": "再適用",
+      "reject": "却下",
+      "rejected": "却下済み"
     },
     "action": {
       "accept": "変更 {{number}} を採用",
@@ -160,7 +233,8 @@
       "comment": "コメント (C)",
       "hint": "J と K で前後の変更に移動し、N でまだ決めていない次の変更に移ります。A で採用し、R で元に戻し、C でコメントし、O で変更前を表示し、U で直前の判断を取り消します。",
       "original": "変更前 (O)",
-      "reapply": "再適用 (A)"
+      "reapply": "再適用 (A)",
+      "reject": "却下 (R)"
     },
     "note": "注釈 {{number}}",
     "applied": "元に戻さなかった変更をすべて適用しました。",

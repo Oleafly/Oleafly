@@ -64,7 +64,6 @@
       "sectionLabel": "CLI agents",
       "signInCommandLabel": "Sign-in command",
       "versionLabel": "Version",
-      "updateBridge": "Update bridge",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}} program",
@@ -190,6 +189,48 @@
           "command": "Use hermes, or the full path to it starting with /.",
           "profile": "Use lowercase letters, digits, dashes and underscores."
         }
+      },
+      "picker": {
+        "title": "In the model picker",
+        "description": "Hidden agents keep their conversations and settings. They only leave the model picker.",
+        "installed_one": "{{count}} installed",
+        "installed_other": "{{count}} installed",
+        "show": "Show in model picker",
+        "reorder": "Reorder {{agent}}"
+      },
+      "performance": {
+        "title": "Performance",
+        "lowerPriority": {
+          "label": "Keep Oleafly responsive",
+          "description": "Agent programs and the commands they run get a slightly lower CPU priority, so typing and compiling stay smooth while an agent works. Applies to agents started after the change."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "automatic": {
+          "label": "Check for agent updates automatically",
+          "description": "Looks for newer versions of Claude Code, Codex and the other command line tools when you open this page, and every hour while it stays open."
+        },
+        "status": {
+          "available_one": "{{count}} update available",
+          "available_other": "{{count}} updates available",
+          "upToDate": "All agents are up to date",
+          "notChecked": "Not checked yet",
+          "checking": "Checking for updates"
+        },
+        "checkNow": "Check now",
+        "outdated": "{{agent}} {{installed}}, newest {{latest}}",
+        "bridgeOutdated": "{{agent}} bridge {{installed}}, newest {{latest}}",
+        "update": "Update",
+        "updating": "Updating",
+        "copyCommand": "Copy command",
+        "waiting": "Waiting for another agent update to finish.",
+        "updated": "Updated {{agent}} to {{version}}.",
+        "unchanged": "Update finished, but {{agent}} still reports {{version}}."
+      },
+      "mcpServers": {
+        "label": "Load my Claude Code MCP servers",
+        "description": "On: Claude Code also starts the MCP servers and connectors you set up for it, and a new conversation waits for them to connect, often several seconds. Off: conversations start sooner and use Oleafly's tools only. Applies to new and restarted conversations."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Providers and keys",
-        "skills": "Skills"
+        "skills": "Skills",
+        "dictation": "Dictation"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix keys saved.",
         "removed": "Mathpix keys removed.",
         "privacy": "Oleafly asks Mathpix not to keep your images, and deletes each PDF from Mathpix after reading the result."
+      }
+    },
+    "dictation": {
+      "description": "Speak into the assistant's message box. Speech is transcribed on this computer and never leaves it. Dictation works best for prose. Spoken equations and LaTeX commands come out poorly.",
+      "unsupported": "Dictation needs macOS 13.3 or later.",
+      "model": {
+        "label": "Dictation model",
+        "description": "Downloaded once from Hugging Face and kept on this computer. Larger models are more accurate but slower.",
+        "fast": "Fast (base, {{size}})",
+        "accurate": "Accurate (small, {{size}})",
+        "best": "Best (large-v3-turbo, {{size}})",
+        "ready": "Downloaded",
+        "missing": "Not downloaded",
+        "downloading": "Downloading {{progress}}",
+        "download": "Download",
+        "downloadFailed": "The download failed: {{message}}"
+      },
+      "language": {
+        "label": "Language",
+        "description": "Whisper detects the language by itself. Choosing one makes transcription more accurate.",
+        "auto": "Detect automatically",
+        "search": "Search languages"
+      },
+      "microphone": {
+        "label": "Microphone",
+        "description": "The microphone dictation records from.",
+        "default": "System default"
+      },
+      "enter": {
+        "label": "Enter while dictating",
+        "description": "What Enter does while you dictate. Escape cancels.",
+        "insert": "Stop and insert",
+        "send": "Stop, insert and send"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Open model picker",
         "description": "Open the model picker when the assistant's message box has focus."
+      },
+      "startDictation": {
+        "label": "Start dictation",
+        "description": "Start dictating into the assistant's message box. No key is set until you choose one."
       }
     },
     "application": {

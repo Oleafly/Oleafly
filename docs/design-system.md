@@ -306,6 +306,10 @@ The git diff view, Notes suggestions and the PDF Annotations panel share them,
 so a change looks the same everywhere. In the PDF review and annotation rows,
 removed words are also struck through and added words underlined in
 `decoration-diff-insert-text`, so a change never depends on colour alone.
+`preview/word-diff.tsx` holds those classes once (`REMOVED_WORDS` and
+`ADDED_WORDS`), with `WordDiff` for a removed and an added run side by side
+and `WordChanges`, which diffs two texts word by word. The review panel, the
+annotation cards, the annotation composer and the pin bubble all use it.
 
 Line counts for a change are a `DiffStat` from `ui/diff-stat.tsx`: +N and -M
 in mono with tabular figures and short numbers (1.2K). A zero is muted, and
@@ -343,8 +347,8 @@ switches.
 A section that folds open is a `CollapsibleSection` from `ui/collapsible-section.tsx`.
 By default it's a bordered card with the chevron at the far end, as in Settings.
 `variant="group"` drops the card for a small grey heading with the chevron in
-front. Use it for groups inside a list, like the Annotations panel's Drafts and
-Resolved.
+front. Use it for groups inside a list, like the Annotations panel's AI review,
+Your annotations, Needs placing and Done.
 
 A formatting toolbar that has to fit its width renders its controls through
 `ToolbarOverflow` from `ui/toolbar-overflow.tsx`. Each `ToolbarControl` has a
@@ -853,6 +857,14 @@ control: when `data-tooltip` changes or goes away while it shows, the bubble
 changes or closes with it. Pressing inside a bubble, for example to select a
 path, leaves it open.
 
+`useDelegatedTooltips(containerRef, options)` takes an optional `render(target)`
+that returns what the bubble shows for that control, such as the PDF
+annotation pin bubble with its number, author, time, kind and note. It falls
+back to the `data-tooltip` text when `render` returns nothing, and that text
+still describes the control for screen readers. `bubbleClassName` widens or
+restyles the bubble (the pin bubble is `max-w-80`). The bubble also closes when
+any list inside the container scrolls.
+
 Pass `bubbleClassName` to `Tooltip` when a bubble needs its own font or width.
 It's merged after the defaults, so it can replace the 260px cap. Paths use
 `PATH_TOOLTIP_CLASS` with `PathTooltipLabel` from `ui/path-chip.tsx`: 0.6875rem
@@ -982,6 +994,13 @@ error logging (`reportError`), confirm dialog and reaction support
 error line under an action is an `InlineAlert` from `ui/inline-alert.tsx`. `Popover` takes an optional `open`
 for callers that must close it themselves, as the reaction picker does.
 
+`literal` is for text that is used exactly as typed, such as a replacement or
+an insertion in a PDF annotation. It turns off spell checking, which is what
+makes macOS swap straight quotes for curly ones and `--` for an em dash, and it
+drops the Markdown format buttons. `actions` replaces Cancel and the send button
+with the host's own buttons. Pass `null` when the host shows its buttons
+elsewhere; with nothing left in it, the row goes away.
+
 Live states come from the same kit. A `CommentEntry` can carry a `delivery`:
 `waiting` (clock, "Waiting to send", muted body, nothing to act on) or `failed`
 (muted body, a red "Not sent." line with the host's reason, Copy text, Discard
@@ -1043,6 +1062,30 @@ highlight color sets `data-comment-color` on the root (`graphite`, `leaf` or
 `accent`) to swap the set. Comments never use yellow or amber. `--success`
 (`text-success`) is the green for a resolved check and the "here now" dot.
 
+PDF annotations have their own tokens, so they never look like coauthor
+comments. Your annotations are amber (`--annotation-ink`, `--annotation-tint`),
+AI review findings violet (`--annotation-finding-ink`,
+`--annotation-finding-tint`) and finished ones green (`--annotation-done-ink`,
+`--annotation-done-tint`). The numbered pins on the page and in the list use
+`--annotation-pin`, `--annotation-finding-pin` and `--annotation-done-pin`,
+which keep white text readable on the paper in both themes. In Tailwind they are
+`bg-annotation-tint`, `border-annotation-ink`, `bg-annotation-pin` and so on.
+`@oleafly/preview`'s mark layer reads them through the `note`, `finding` and
+`done` tones of `PdfMark`. It repaints a page only when that page's marks
+change, and toggles `data-active` on the existing nodes when only the active
+mark moves, so a focused pin keeps focus.
+
+The annotation composer (`preview/PdfAnnotationComposer.tsx`) opens from the
+selection row (Comment, Delete, Replace, Insert, and Comment for coauthors when
+comments are open) already on the kind picked. It shows the quote and its
+place in the source in an amber strip, a `SegmentedControl` to change the kind
+without losing the text, the field, and for comments and regions a row of
+`Chip` toggles for the requested revision. Save is ⌘↵, and Save and revise or
+Save and apply is ⇧⌘↵. Esc or a click outside closes it, and a written draft
+comes back from the toast's Restore. The parts that show an annotation, the
+number pill, kind tag, state badge, the change and the pin bubble, live in
+`preview/annotation-parts.tsx`.
+
 `WorkspaceBanner` from `ui/workspace-banner.tsx` takes a `tone`: `primary`,
 `neutral` (grey, for offline and information notices such as unsent comments)
 or `warning`.
@@ -1101,11 +1144,13 @@ tabs live in `useAgentTabs` (`agent-tabs.ts`), saved per project under
 `oleafly.assistant.layout.<projectId>`. With no project open there's one tab,
 kept in memory. `useAgentTabStatus` holds what a tab reports: running, approval,
 queued and provider. `onAgentTabClosed` tells a tab's owner to release its
-scope. Inside each tab, `AgentTabView` draws one `SegmentedControl` with Chat,
-Diff and Both, each with an icon. Both puts the two in columns once the pane is
-40rem wide. Diff and Both stay turned off, with a tooltip that says why, while
-the chat has no changes to show (`useTabHasChanges`), and a saved Diff or Both
-view shows Chat until the changes arrive. The Diff loads on first use. Only the tab on screen
+scope. Inside each tab, `AgentTabView` draws one `SegmentedControl` with Agent
+and Diff, each with an icon. It floats centred over the top of the pane and
+takes no row of its own: the conversation's banners and lanes start below it
+through `--assistant-top-inset`. Diff stays turned off, with a tooltip that says
+why, while the chat has no changes to show (`useTabHasChanges`), and a saved
+Diff view shows Agent until the changes arrive. While the conversation's history
+loads, the Diff view shows `DiffLoading` rather than its empty state. The Diff loads on first use. Only the tab on screen
 carries `data-testid="research-assistant"` and the assistant's tour targets, so
 tests and tours never land in a hidden tab. A hidden tab stays mounted
 while it works, waits or holds a queued message, and so do the two most recent
@@ -1128,7 +1173,7 @@ isn't offered. A split with no room stays in the menu, greyed out, with its
 reason under it in grey ("Widen the pane to split it" or "Make the pane taller
 to split it"). Both menus take that from `useSplitChoices()` in
 `layout/tab-group-room.ts` and show it with `DropdownMenuItemText`. Every group has its strip, its + and its active tab,
-which keeps its Chat, Diff and Both switch. The sidebar toggle goes on the top
+which keeps its Agent and Diff switch. The sidebar toggle goes on the top
 left strip and the pane's actions appear once, on the top right strip. The
 focused group is the one you last clicked, typed in or dropped into. New chat,
 Chat history and hand-offs land there, and `activeTabId` is that group's tab.
@@ -1225,7 +1270,13 @@ reasoning level. `toggleControl` is the row's on and off control: an icon and a
 short label, tinted while pressed, just the icon when collapsed, and a check
 item in More. `webKeyNotice` asks for a search key while Web is on and the
 model has none. Give a `ChoicePicker` input a `footer` to end its menu with a
-short note, for example why one mode is turned off. All composer controls
+short note, for example why one mode is turned off. Give it a `card` to draw its
+items as a `SegmentedControl` with a status line under it, an optional note, an
+optional switch and an optional reset button. A CLI agent's reasoning control
+uses one: the levels in the agent's order, "Reasoning: High", the Fast switch,
+and "Use model default", which is disabled while the default is chosen. Picks
+made during a turn show "Applies after this turn." and apply when it ends. The
+card stays open after a pick, so Escape or a click outside closes it. All composer controls
 share `COMPOSER_CONTROL` from `composer-control.ts`, and closing one of their
 menus puts focus back at the end of the prompt. There's one model list,
 `ModelList`. The popup uses it, and so does the older `ModelSelector` in
@@ -1285,15 +1336,15 @@ such as "Read main.tex" or "Searched the web for transformers". A short muted
 note at the end adds a detail when one matters, such as "exit 2", "timed out"
 or "Line 12". Back-to-back calls fold into one group line that says what they
 did ("Read 3 files and ran 2 commands"). Failures, outcomes (papers, citations,
-compiles, figures), the agent's commentary and answered approvals stay on their
+compiles, figures) and the agent's commentary stay on their
 own lines. While a turn works, its newest calls collapse into one live row that
 names the call still running. An earlier group whose call is still going, such
 as a dev server, stays live as well. The live row shines until an approval is
 needed, and the call waiting on it says so. The Thinking line and the live row
 are the same row, so it turns from Thinking into the running call and back
-without remounting. An
-answered approval leaves an "Approval resolved" row with a gavel just before
-the call it gated. Opening a row shows the tool's own body: the command and its
+without remounting. A
+call you declined, dismissed or always allowed gets an "Approval resolved" row
+with a gavel just before it. A call you simply approved gets no extra row. Opening a row shows the tool's own body: the command and its
 output, the lines a read returned (numbered for a partial read), search matches
 grouped by file, links from a web search, or the arguments a tool got. Build
 rows from `ai/work/`: `toolRowModel` for labels, `planWorkRows` for the order
@@ -1312,7 +1363,9 @@ with `toolApprovalView` and CLI requests with `acpApprovalView`, and use
 `ApprovalDetail`, which spells out invisible characters in amber chips and shows
 the start and the end of very long text. A file change that carries its old and
 new text opens with that diff showing, so the change can be read before it is
-approved, and its chevron is labelled "Review change". The one-line summary spells out
+approved, and its chevron is labelled "Review change". When the summary already
+names the one file in full, the card shows only the diff: no request box and no
+file row. Longer paths keep the row, because the summary may be cut off. The one-line summary spells out
 invisible characters too. Pass a function that focuses the composer as the
 second argument: after an answer given from the strip or its menu, focus goes
 back to the composer instead of dropping to the page.
@@ -1414,7 +1467,9 @@ the button from elsewhere and `testId` for the button; each option has its own
 `testId`.
 
 `SegmentedControl` from `ui/segmented-control.tsx` shows one choice out of a
-few as a row of segments on a muted track. It is a radio group: the chosen
+few as a row of segments on a muted track. It is drawn from the same
+`tabsListVariants` and `tabsTriggerVariants` as `Tabs`, so a switch and the
+Settings tabs look the same in both themes; never restyle one without the other. It is a radio group: the chosen
 segment is checked and is the only tab stop, the arrow keys move and choose,
 and Home and End jump to the ends. With `iconOnly`, each segment keeps its
 label as its name and shows it in a tooltip. The chosen segment gets the

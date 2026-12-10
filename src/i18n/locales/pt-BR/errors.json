@@ -427,6 +427,16 @@
     "steer": {
       "refused": "O agente não aceitou esta mensagem ({{outcome}}).",
       "unanswered": "O agente não disse se aceitou esta mensagem."
+    },
+    "launch": {
+      "tokens_invalid": "Escolha um limite de compactação automática maior que zero.",
+      "tokens_above_window": "Escolha um limite de compactação automática de até {{size}} tokens, o tamanho de contexto que esta conversa informa.",
+      "unsupported": "Este agente não permite mudar quando ele compacta a conversa."
+    },
+    "models": {
+      "sign_in": "Faça login no agente {{agent}} para ver os modelos dele.",
+      "timed_out": "O agente demorou demais para listar os modelos.",
+      "stopped": "A verificação de modelos parou antes de terminar. Tente de novo."
     }
   },
   "font_pack": {

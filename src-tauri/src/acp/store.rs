@@ -5,7 +5,8 @@ use serde::{de::DeserializeOwned, Serialize};
 use std::{path::Path, sync::Mutex};
 
 const UNAVAILABLE: &str = "ACP storage is unavailable.";
-const INTERRUPTED: &str = "The app closed before this session disconnected. You can read the saved conversation or reconnect.";
+const INTERRUPTED: &str = "Oleafly closed while the agent was working. Send a message to continue.";
+const CLOSED_WHILE_IDLE: &str = "The app closed before this session disconnected. You can read the saved conversation or reconnect.";
 
 pub struct Store {
     db: Mutex<Connection>,
@@ -113,7 +114,14 @@ impl Store {
         )
         .map_err(|e| e.to_string())?;
         db.execute(
-            "UPDATE sessions SET record=json_set(record,'$.status','disconnected','$.error',?1)
+            "UPDATE sessions SET record=json_set(record,'$.error',NULL)
+             WHERE json_extract(record,'$.error')=?1",
+            [CLOSED_WHILE_IDLE],
+        )
+        .map_err(|e| e.to_string())?;
+        db.execute(
+            "UPDATE sessions SET record=json_set(record,'$.status','disconnected','$.error',
+               CASE WHEN json_extract(record,'$.status') IN ('running','cancelling') THEN ?1 END)
              WHERE json_extract(record,'$.status') IN ('running','connecting','ready','cancelling','auth_required')",
             [INTERRUPTED],
         )

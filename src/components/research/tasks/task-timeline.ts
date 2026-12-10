@@ -1,4 +1,4 @@
-import { acpSettledTool, acpToolEntry } from "@/components/ai/work/acp-tool-entry";
+import { acpSettledTool, acpToolEntry, type Relative, relativeFields, relativeTo } from "@/components/ai/work/acp-tool-entry";
 import { coalesceTranscriptEvents } from "@/lib/chat-activity";
 import { i18n } from "@/i18n";
 import type {
@@ -164,24 +164,6 @@ function detailFields(detail: string): Record<string, unknown> {
     }
   }
   return {};
-}
-
-type Relative = (text: string) => string;
-
-function relativeTo(root: string | null | undefined): Relative {
-  const base = root?.replace(/[\\/]+$/, "");
-  if (!base) return (text) => text;
-  const prefixes = [`${base}/`, `${base}\\`];
-  return (text) => prefixes.reduce((current, prefix) => current.split(prefix).join(""), text);
-}
-
-function relativeFields(value: unknown, relative: Relative): unknown {
-  if (typeof value === "string") return relative(value);
-  if (Array.isArray(value)) return value.map((item) => relativeFields(item, relative));
-  if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, key === "command" || key === "text" ? item : relativeFields(item, relative)]),
-  );
 }
 
 function acpData(event: TaskToolEvent, id: string, relative: Relative): Record<string, unknown> {

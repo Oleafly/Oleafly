@@ -64,7 +64,6 @@
       "sectionLabel": "Agentes de línea de comandos",
       "signInCommandLabel": "Comando de inicio de sesión",
       "versionLabel": "Versión",
-      "updateBridge": "Actualizar el puente",
       "program": {
         "label": "Programa",
         "bridgeLabel": "Programa {{cli}}",
@@ -191,6 +190,50 @@
           "command": "Usa hermes o la ruta completa que empiece por /.",
           "profile": "Usa letras minúsculas, números, guiones y guiones bajos."
         }
+      },
+      "picker": {
+        "title": "En el selector de modelos",
+        "description": "Los agentes ocultos conservan sus conversaciones y ajustes. Solo desaparecen del selector de modelos.",
+        "installed_one": "{{count}} instalado",
+        "installed_many": "{{count}} instalados",
+        "installed_other": "{{count}} instalados",
+        "show": "Mostrar en el selector de modelos",
+        "reorder": "Mover {{agent}}"
+      },
+      "performance": {
+        "title": "Rendimiento",
+        "lowerPriority": {
+          "label": "Mantener Oleafly ágil",
+          "description": "Los programas de los agentes y los comandos que ejecutan reciben una prioridad de CPU algo menor, para que escribir y compilar sigan siendo fluidos mientras un agente trabaja. Se aplica a los agentes que se inicien después del cambio."
+        }
+      },
+      "updates": {
+        "title": "Actualizaciones",
+        "automatic": {
+          "label": "Buscar actualizaciones de agentes automáticamente",
+          "description": "Busca versiones nuevas de Claude Code, Codex y las demás herramientas de línea de comandos cuando abres esta página, y cada hora mientras sigue abierta."
+        },
+        "status": {
+          "available_one": "{{count}} actualización disponible",
+          "available_many": "{{count}} actualizaciones disponibles",
+          "available_other": "{{count}} actualizaciones disponibles",
+          "upToDate": "Todos los agentes están actualizados",
+          "notChecked": "Aún no se ha comprobado",
+          "checking": "Buscando actualizaciones"
+        },
+        "checkNow": "Comprobar ahora",
+        "outdated": "{{agent}} {{installed}}, última versión {{latest}}",
+        "bridgeOutdated": "Puente de {{agent}} {{installed}}, última versión {{latest}}",
+        "update": "Actualizar",
+        "updating": "Actualizando",
+        "copyCommand": "Copiar el comando",
+        "waiting": "Esperando a que termine otra actualización de agente.",
+        "updated": "{{agent}} se actualizó a la versión {{version}}.",
+        "unchanged": "La actualización terminó, pero {{agent}} sigue indicando la versión {{version}}."
+      },
+      "mcpServers": {
+        "label": "Cargar mis servidores MCP de Claude Code",
+        "description": "Activado: Claude Code también inicia los servidores MCP y los conectores que configuraste para él, y una conversación nueva espera a que se conecten, a menudo varios segundos. Desactivado: las conversaciones empiezan antes y solo usan las herramientas de Oleafly. Se aplica a las conversaciones nuevas y a las que se reinician."
       }
     },
     "approvals": {
@@ -516,7 +559,8 @@
         "mcp": "MCP",
         "personas": "Perfiles",
         "providers": "Proveedores y claves",
-        "skills": "Habilidades"
+        "skills": "Habilidades",
+        "dictation": "Dictado"
       }
     },
     "skills": {
@@ -687,6 +731,39 @@
         "saved": "Claves de Mathpix guardadas.",
         "removed": "Claves de Mathpix quitadas.",
         "privacy": "Oleafly pide a Mathpix que no conserve tus imágenes y borra cada PDF de Mathpix después de leer el resultado."
+      }
+    },
+    "dictation": {
+      "description": "Habla en el cuadro de mensaje del asistente. La voz se transcribe en este ordenador y nunca sale de él. El dictado funciona mejor con prosa. Las ecuaciones y los comandos de LaTeX dictados se transcriben mal.",
+      "unsupported": "El dictado necesita macOS 13.3 o posterior.",
+      "model": {
+        "label": "Modelo de dictado",
+        "description": "Se descarga una vez desde Hugging Face y se guarda en este ordenador. Los modelos más grandes son más precisos, pero más lentos.",
+        "fast": "Rápido (base, {{size}})",
+        "accurate": "Preciso (small, {{size}})",
+        "best": "Máxima calidad (large-v3-turbo, {{size}})",
+        "ready": "Descargado",
+        "missing": "No descargado",
+        "downloading": "Descargando {{progress}}",
+        "download": "Descargar",
+        "downloadFailed": "La descarga falló: {{message}}"
+      },
+      "language": {
+        "label": "Idioma",
+        "description": "Whisper detecta el idioma por sí solo. Elegir uno hace que la transcripción sea más precisa.",
+        "auto": "Detectar automáticamente",
+        "search": "Buscar idiomas"
+      },
+      "microphone": {
+        "label": "Micrófono",
+        "description": "El micrófono desde el que graba el dictado.",
+        "default": "Micrófono predeterminado del sistema"
+      },
+      "enter": {
+        "label": "Enter durante el dictado",
+        "description": "Lo que hace Enter mientras dictas. Esc cancela.",
+        "insert": "Detener e insertar",
+        "send": "Detener, insertar y enviar"
       }
     }
   },
@@ -2711,6 +2788,10 @@
       "assistantModelPicker": {
         "label": "Abrir el selector de modelos",
         "description": "Abre el selector de modelos cuando el cuadro de mensaje del asistente tiene el foco."
+      },
+      "startDictation": {
+        "label": "Iniciar dictado",
+        "description": "Empieza a dictar en el cuadro de mensaje del asistente. No hay ninguna tecla asignada hasta que elijas una."
       }
     },
     "application": {

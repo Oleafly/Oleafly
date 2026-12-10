@@ -155,6 +155,8 @@ pub(super) struct LiveSession {
     pub(super) pid: Option<u32>,
     pub(super) keep_home: AtomicBool,
     pub(super) codex_check: Option<super::codex::ConfigCheck>,
+    pub(super) launched: super::launch_options::Launched,
+    pub(super) restarting: AtomicBool,
 }
 
 fn task_command_detail(redactor: &Redactor, tool_call: &Value) -> String {
@@ -334,7 +336,8 @@ pub struct AcpRuntime {
     summary_throttle: Mutex<HashMap<String, SummaryThrottle>>,
     installing: AsyncMutex<HashSet<String>>,
     registry: AsyncMutex<Option<(u64, Vec<catalog::RegistryEntry>)>>,
-    resources: Mutex<HashMap<String, Box<dyn std::any::Any + Send + Sync>>>,
+    pub(super) resources: Mutex<HashMap<String, Box<dyn std::any::Any + Send + Sync>>>,
+    pub(super) model_catalogs: super::models_refresh::ModelCatalogs,
     owner_epochs: Mutex<OwnerEpochs>,
     startup: Mutex<StartupState>,
     startup_count: watch::Sender<usize>,
@@ -414,6 +417,7 @@ impl AcpRuntime {
             installing: AsyncMutex::new(HashSet::new()),
             registry: AsyncMutex::new(None),
             resources: Mutex::new(HashMap::new()),
+            model_catalogs: Default::default(),
             owner_epochs: Mutex::new(OwnerEpochs::default()),
             startup: Mutex::new(StartupState::default()),
             startup_count: watch::channel(0).0,
@@ -777,6 +781,7 @@ impl AcpRuntime {
         self.store.agent_preferences(agent_id)
     }
 
+    #[cfg(test)]
     pub async fn set_agent_preferences(
         self: &Arc<Self>,
         agent_id: &str,
@@ -817,7 +822,12 @@ impl AcpRuntime {
                     .map_err(|_| "This provider is not valid.")?;
                 Box::new(move |prefs| prefs.provider = value)
             }
-            _ => return Err("Choose effort, mode or provider.".into()),
+            "loadUserMcpServers" => {
+                let value = serde_json::from_value::<bool>(value)
+                    .map_err(|_| "This choice is not valid.")?;
+                Box::new(move |prefs| prefs.load_user_mcp_servers = value)
+            }
+            _ => return Err("Choose effort, mode, provider or loadUserMcpServers.".into()),
         };
         let (before, after) = {
             let runtime = self.clone();
@@ -1242,6 +1252,9 @@ impl AcpRuntime {
                 launch.env.extend(super::codex::initial_mode(&remembered));
             }
         }
+        let compact =
+            super::launch_options::Launched::for_record(definition, record).codex_env(&launch.env);
+        launch.env.extend(compact);
         Ok(launch)
     }
 
@@ -1480,8 +1493,10 @@ impl AcpRuntime {
         } else {
             None
         };
-        let (redactor, command, bytes) = {
+        let launched = super::launch_options::Launched::for_record(definition, record);
+        let (redactor, command, bytes, priority, meta) = {
             let runtime = self.clone();
+            let launched = launched.clone();
             let record = record.clone();
             let definition = definition.clone();
             let launch = launch.clone();
@@ -1510,7 +1525,18 @@ impl AcpRuntime {
                     temporary.as_deref(),
                 )?;
                 let bytes = runtime.store.byte_count(&record.id)?;
-                Ok::<_, String>((redactor, command, bytes))
+                let priority = runtime.preferences().agent_priority();
+                let prefs = runtime
+                    .store
+                    .agent_preferences(&definition.id)
+                    .unwrap_or_default();
+                Ok::<_, String>((
+                    redactor,
+                    command,
+                    bytes,
+                    priority,
+                    launched.claude_meta(&prefs),
+                ))
             })
             .await
             .map_err(|_| "The agent could not be prepared.".to_string())??
@@ -1519,9 +1545,10 @@ impl AcpRuntime {
         let codex_check = (allowed_paths.is_none() && catalog::is_codex(definition))
             .then(|| super::codex::ConfigCheck::new(command.as_std(), launch_root, launch.batch));
         let host = SessionHost::new(self);
-        let client = AcpClient::spawn(command, host.clone())
+        let client = AcpClient::spawn_at(command, host.clone(), priority)
             .await
             .map_err(|error| redacted(&redactor, &rpc_message(&error)))?;
+        client.set_session_meta(meta);
         let pid = client.pid();
         self.register_pid(pid, &launch.executable).await;
         if !self.owner_is_current(owner.as_deref(), generation) {
@@ -1578,6 +1605,8 @@ impl AcpRuntime {
             pid,
             keep_home: AtomicBool::new(false),
             codex_check,
+            launched,
+            restarting: AtomicBool::new(false),
         });
         self.live.lock().await.insert(id, session.clone());
         drop(reservation);
@@ -1937,10 +1966,8 @@ impl AcpRuntime {
             }
             session.redactor.validate_metadata_ids(value)?;
             state.record.controls.merge(&session.redactor.value(value));
-            state.record.status = SessionStatus::Ready;
             state.record.error = None;
             state.replaying = false;
-            self.emit_locked(session, &mut state, "status", json!({"status":"ready"}))?;
         }
         let early = session
             .state
@@ -1974,7 +2001,24 @@ impl AcpRuntime {
             self.restore_controls(session, before).await;
         }
         self.leave_blocked_mode(session).await;
-        Ok(())
+        let mut state = session
+            .state
+            .lock()
+            .map_err(|_| "The ACP session is unavailable.")?;
+        if session.client.is_closed()
+            || matches!(
+                state.record.status,
+                SessionStatus::Failed | SessionStatus::Disconnected
+            )
+        {
+            return Err(state
+                .record
+                .error
+                .clone()
+                .unwrap_or_else(|| coded(failures::STOPPED_EARLY)));
+        }
+        state.record.status = SessionStatus::Ready;
+        self.emit_locked(session, &mut state, "status", json!({"status":"ready"}))
     }
 
     pub async fn prompt(
@@ -2013,6 +2057,7 @@ impl AcpRuntime {
         skill: Option<PromptSkill>,
     ) -> Result<SessionSnapshot, PromptFailure> {
         let session = self.get_live(id).await?;
+        let session = self.with_current_launch(session).await?;
         let _operation = session
             .operation
             .try_lock()
@@ -2839,8 +2884,14 @@ impl AcpRuntime {
                 .state
                 .lock()
                 .map_err(|_| "The ACP session is unavailable.")?;
+            let mut record = state.record.clone();
+            record.launch = Some(super::launch_options::launch_state(
+                &record,
+                session.launched.kind,
+                Some(&session.launched.options),
+            ));
             return Ok(SessionSnapshot {
-                session: state.record.clone(),
+                session: record,
                 permissions: state
                     .permissions
                     .values()
@@ -2853,8 +2904,14 @@ impl AcpRuntime {
                     .collect(),
             });
         }
+        let mut record = self.store.get(id)?;
+        let kind = self
+            .definition(&record.agent_id)
+            .ok()
+            .and_then(|definition| super::launch_options::LaunchKind::of(&definition));
+        record.launch = Some(super::launch_options::launch_state(&record, kind, None));
         Ok(SessionSnapshot {
-            session: self.store.get(id)?,
+            session: record,
             permissions: Vec::new(),
             elicitations: Vec::new(),
         })
@@ -3062,6 +3119,9 @@ impl AcpRuntime {
     pub(super) fn session_disconnected(self: &Arc<Self>, session: &Arc<LiveSession>) {
         self.expire_permissions_now(session);
         self.expire_elicitations_now(session);
+        if session.restarting.load(Ordering::Acquire) {
+            return;
+        }
         if let Ok(mut state) = session.state.lock() {
             if !matches!(
                 state.record.status,

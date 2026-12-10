@@ -233,6 +233,25 @@
       "choice": "工作區：{{name}}",
       "locked": "聊天會一直使用開始時的工作區。",
       "fromCurrentFiles": "從目前的檔案開始，包括尚未提交的編輯。"
+    },
+    "dictation": {
+      "dictate": "聽寫",
+      "bar": "聽寫",
+      "insert": "插入文字",
+      "starting": "正在等候麥克風…",
+      "transcribing": "正在轉錄…",
+      "transcribingPart": "正在轉錄第 {{chunk}} 部分，共 {{chunks}} 部分…",
+      "deniedMac": "麥克風取用權限已關閉。請在系統設定 > 隱私權與安全性 > 麥克風中開啟，然後再試一次。",
+      "deniedWindows": "麥克風存取權限已關閉。請在設定 > 隱私權與安全性 > 麥克風中開啟，然後再試一次。",
+      "deniedLinux": "麥克風存取權限已關閉。請在系統的音效或隱私權設定中允許存取，然後再試一次。",
+      "openPrivacy": "開啟隱私權設定",
+      "noMicrophone": "找不到麥克風。",
+      "modelMissing": "聽寫模型尚未下載。",
+      "download": "下載模型（{{size}}）",
+      "size": "{{value}} MB",
+      "downloading": "正在下載模型（{{progress}}）",
+      "downloadFailed": "下載失敗：{{message}}",
+      "failed": "聽寫失敗：{{message}}"
     }
   },
   "commands": {
@@ -453,6 +472,7 @@
     "tikzTab": "TikZ",
     "saving": "儲存中",
     "saveToProject": "儲存到專案",
+    "enlarge": "放大",
     "copyCode": "複製程式碼",
     "saved": "已儲存 {{path}}",
     "saveNeedsProject": "請開啟專案以儲存這張圖片。",
@@ -624,8 +644,25 @@
       "commands": "代理程式指令"
     },
     "controls": {
-      "blockedModeHint": "Oleafly 會讓權限檢查保持開啟，因此無法使用這個模式。",
-      "optionValue": "{{option}}：{{value}}"
+      "blockedModeHint": "Oleafly 會讓權限檢查保持開啟，因此不提供 {{mode}}。",
+      "optionValue": "{{option}}：{{value}}",
+      "effortStatus": "推理：{{level}}",
+      "afterTurn": "這一輪結束後生效。",
+      "useModelDefault": "使用模型預設值",
+      "contextWindow": {
+        "heading": "上下文視窗",
+        "ariaLabel": "上下文視窗：{{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token 能在同一段對話中保留長篇稿件的更多內容。它需要支援長上下文的方案或金鑰，而且會更快用完你的用量額度。"
+      },
+      "autoCompact": {
+        "heading": "自動摘要",
+        "ariaLabel": "自動摘要：{{value}}",
+        "automatic": "自動（{{agent}}）",
+        "at": "達到 {{tokens}} 個 token 時",
+        "footer": "從你的下一則訊息開始生效。Oleafly 會重新啟動 {{agent}} 並接續這段對話。"
+      }
     },
     "usage": {
       "window": {
@@ -710,7 +747,10 @@
       "cancel": "取消"
     },
     "picker": {
-      "afterStart": "{{agent}} 開始執行後，這裡就會顯示模型。"
+      "afterStart": "{{agent}} 開始執行後，這裡就會顯示模型。",
+      "checking": "正在檢查模型…",
+      "refreshFailed": "無法更新模型清單。",
+      "lastUpdated": "上次更新：{{time}}"
     },
     "useBuiltIn": "使用 Oleafly 代理程式"
   },
@@ -1094,7 +1134,7 @@
     },
     "view": {
       "label": "顯示",
-      "chat": "聊天",
+      "chat": "代理程式",
       "diff": "差異"
     },
     "approvalNotice": "{{title}} 需要你核准",

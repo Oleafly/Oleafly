@@ -303,9 +303,11 @@ describe("the CLI panel's parts", () => {
     vi.mocked(acpSetConfigOption).mockResolvedValueOnce({ session: session("saved", { controls: { ...controls, options: high } }), permissions: [] });
     const ui = panel();
     fireEvent.pointerDown(await ui.findByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
-    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^High/ }));
+    fireEvent.click(await ui.findByRole("radio", { name: "High" }));
     await waitFor(() => expect(acpSetConfigOption).toHaveBeenCalledExactlyOnceWith("paper", "saved", "effort", "high"));
     await waitFor(() => expect(useAcpSessionsStore.getState().sessions.saved?.controls.options).toEqual(high));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    await waitFor(() => expect(ui.queryByRole("radio", { name: "High" })).toBeNull());
 
     vi.mocked(acpSetConfigOption).mockRejectedValueOnce(new Error("Plan mode is not available here."));
     fireEvent.pointerDown(ui.getByTestId("acp-mode-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
@@ -315,7 +317,8 @@ describe("the CLI panel's parts", () => {
     expect(ui.getByTestId("acp-mode-picker")).not.toHaveAttribute("aria-disabled");
 
     vi.mocked(acpSetConfigOption).mockResolvedValueOnce({ session: session("saved", { controls }), permissions: [] });
-    fireEvent.click(ui.getByTestId("acp-option-fast"));
+    fireEvent.pointerDown(ui.getByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(await ui.findByRole("switch", { name: "Fast" }));
     await waitFor(() => expect(acpSetConfigOption).toHaveBeenLastCalledWith("paper", "saved", "fast", { type: "boolean", value: true }));
   });
 
@@ -327,7 +330,9 @@ describe("the CLI panel's parts", () => {
     await waitFor(() => expect(canStartChat()).toBe(true));
 
     fireEvent.pointerDown(ui.getByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
-    fireEvent.click(await ui.findByRole("menuitemradio", { name: /^High/ }));
+    fireEvent.click(await ui.findByRole("radio", { name: "High" }));
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    await waitFor(() => expect(ui.queryByRole("radio", { name: "High" })).toBeNull());
     fireEvent.pointerDown(ui.getByTestId("acp-mode-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
     fireEvent.click(await ui.findByRole("menuitemradio", { name: /^Plan/ }));
 

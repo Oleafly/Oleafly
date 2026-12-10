@@ -108,8 +108,10 @@ doesn't break them.
 ## Not covered yet
 
 These still come from their own hosts whatever the setting: spelling
-dictionaries, template packs, Typst Universe packages, and online services
-such as AI providers and literature search. The update check itself always
+dictionaries, template packs, Typst Universe packages, the speech models for
+dictation (from Hugging Face, each pinned to a size and SHA-256 checksum like
+the files above), and online services such as AI providers and literature
+search. The update check itself always
 reads `latest.json` from GitHub.
 
 ## Checking the Oleafly mirror

@@ -1,7 +1,9 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-pub use oleafly_sandbox::process::{contain_process_tree, isolate_process_tree, ProcessTreeGuard};
+pub use oleafly_sandbox::process::{
+    contain_process_tree, isolate_process_tree_at, ProcessPriority,
+};
 
 use crate::limits::MAX_STDERR_TAIL;
 

@@ -5,7 +5,8 @@ import type { PdfAnnotation, PdfAnnotationSource } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
 import { usePreviewDetachedStore } from "@/store/preview-detached";
-import type { AnnotationPort, CommentOutcome, CommentSelection, LocateRequest, SendOutcome } from "./port";
+import type { EditMode, EditOutcome } from "./apply";
+import type { AnnotationPort, CommentOutcome, CommentSelection, LocateRequest, SectionHeadings, SendOutcome } from "./port";
 
 const synctex = () => import("@/features/synctex");
 const synctexForward = () => import("@/features/synctex-forward");
@@ -56,6 +57,19 @@ export async function sendAnnotations(projectId: string, annotations: readonly P
   return "sent";
 }
 
+export async function editInSource(annotation: PdfAnnotation, mode: EditMode): Promise<EditOutcome> {
+  const { editAnnotation } = await import("./apply");
+  return editAnnotation(annotation, mode);
+}
+
+export async function mainSectionHeadings(): Promise<SectionHeadings> {
+  const [{ sourceText }, { sectionHeading }] = await Promise.all([synctex(), import("./model")]);
+  return (path, line) => {
+    const text = sourceText(path);
+    return text === null ? null : sectionHeading(path, text, line);
+  };
+}
+
 export const mainAnnotationPort: AnnotationPort = {
   useAiReview: (projectId) => useAiReviewRun((state) => (state.projectId === projectId ? state.status : null)),
   useAiReviewDone: (projectId) => useAiReviewRun((state) => (state.projectId === projectId ? state.done : null)),
@@ -67,6 +81,8 @@ export const mainAnnotationPort: AnnotationPort = {
     (await synctexForward()).typesetLinesOf(path, startLine, endLine, checkpoint),
   commentOn: (_projectId, selection, checkpoint) => commentOnSelection(selection, checkpoint),
   send: sendAnnotations,
+  edit: (_projectId, annotation, mode) => editInSource(annotation, mode),
+  sectionHeadings: mainSectionHeadings,
   startAiReview,
   stopAiReview: () => stopAiReview(),
 };

@@ -423,6 +423,16 @@
     "steer": {
       "refused": "Agent không nhận tin nhắn này ({{outcome}}).",
       "unanswered": "Agent không cho biết đã nhận tin nhắn này hay chưa."
+    },
+    "launch": {
+      "tokens_invalid": "Hãy chọn giới hạn tự động tóm tắt lớn hơn 0.",
+      "tokens_above_window": "Hãy chọn giới hạn tự động tóm tắt không quá {{size}} token, tức kích thước ngữ cảnh mà cuộc trò chuyện này báo cáo.",
+      "unsupported": "Agent này không thể thay đổi thời điểm tóm tắt cuộc trò chuyện."
+    },
+    "models": {
+      "sign_in": "Hãy đăng nhập vào {{agent}} để xem các mô hình của nó.",
+      "timed_out": "Agent mất quá lâu để liệt kê các mô hình.",
+      "stopped": "Việc kiểm tra mô hình đã dừng trước khi xong. Hãy thử lại."
     }
   },
   "font_pack": {

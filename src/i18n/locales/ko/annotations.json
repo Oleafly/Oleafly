@@ -7,6 +7,7 @@
   "markBadge": "주석 {{label}}",
   "composer": {
     "title": "새 주석",
+    "kindLabel": "주석 종류",
     "action": {
       "comment": "의견",
       "delete": "삭제",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "의견",
+      "delete": "삭제 이유",
       "replace": "바꿀 텍스트",
       "insert": "삽입할 텍스트",
       "region": "영역에 대한 의견"
     },
     "placeholder": {
-      "comment": "이 부분에 대한 의견…",
-      "replace": "바꿀 내용…",
-      "insert": "선택한 부분 뒤에 삽입…",
+      "comment": "여기서 무엇을 바꿔야 하나요?",
+      "delete": "삭제 이유(선택 사항)",
+      "replace": "바꿀 텍스트",
+      "insert": "선택한 부분 뒤에 삽입할 텍스트",
       "region": "이 영역에 대한 의견…"
+    },
+    "location": "{{page}}쪽 → {{file}}:{{line}}",
+    "locating": "{{page}}쪽 → …",
+    "locatingSpoken": "소스에서 해당 부분을 찾는 중",
+    "notLocated": "{{page}}쪽, 소스에서 찾지 못함",
+    "intentLabel": "요청할 수정",
+    "intent": {
+      "rewrite": "다시 쓰기",
+      "shorten": "줄이기",
+      "clarify": "명확히 하기",
+      "cite": "인용 추가",
+      "correct": "바로잡기"
     },
     "placeHere": "여기에 배치",
     "coauthors": "공동 저자에게 댓글",
@@ -31,9 +46,13 @@
     "commentFailed": "이 댓글의 파일을 열지 못했습니다.",
     "commentsClosed": "지금은 이 프로젝트에서 댓글을 사용할 수 없습니다.",
     "cancel": "취소",
-    "save": "추가",
+    "save": "저장",
+    "saveRevise": "저장 후 수정",
+    "saveApply": "저장 후 적용",
     "saving": "저장 중",
-    "notSaved": "저장되지 않았습니다."
+    "notSaved": "저장되지 않았습니다.",
+    "closed": "주석 초안을 닫았습니다.",
+    "restore": "복원"
   },
   "kind": {
     "comment": "의견",
@@ -42,12 +61,25 @@
     "insert": "삽입",
     "region": "영역"
   },
-  "status": {
+  "state": {
+    "proposed": "제안됨",
+    "accepted": "수락됨",
+    "rejected": "거절됨",
+    "revising": "수정 중",
     "addressed": "반영됨",
-    "resolved": "해결됨",
-    "needsPlacing": "배치 필요",
-    "draft": "초안",
-    "sent": "보냄"
+    "resolved": "해결됨"
+  },
+  "category": {
+    "grammar": "문법",
+    "clarity": "명확성",
+    "notation": "표기법",
+    "unsupportedClaim": "근거 없는 주장",
+    "missingCitation": "인용 누락"
+  },
+  "bubble": {
+    "you": "나",
+    "ai": "AI 검토 · {{model}}",
+    "aiPlain": "AI 검토"
   },
   "panel": {
     "title": "주석",
@@ -58,10 +90,17 @@
     "setAside": "주석 파일을 읽을 수 없어 새 파일을 만들었습니다.",
     "page": "{{page}}쪽",
     "quoted": "“{{quote}}”",
-    "insertAfter": "“{{quote}}” 뒤",
     "groups": {
-      "drafts": "초안",
-      "assistant": "어시스턴트 처리 중"
+      "ai": "AI 검토 · {{count}}",
+      "mine": "내 주석 · {{count}}",
+      "placing": "배치 필요 · {{count}}",
+      "done": "완료 · {{count}}"
+    },
+    "filter": {
+      "label": "표시할 주석",
+      "open": "열림 {{n}}",
+      "done": "완료 {{n}}",
+      "all": "전체"
     },
     "notFound": "새 PDF에서 이 부분을 찾지 못했습니다.",
     "placing": "PDF에서 해당 부분을 선택한 뒤 여기에 배치를 누르세요.",
@@ -71,17 +110,12 @@
     "reopen": "주석 {{number}} 다시 열기",
     "delete": "주석 {{number}} 삭제",
     "editComment": "주석 {{number}}의 의견 편집",
-    "addComment": "의견 추가",
     "clear": "모두 삭제",
-    "clearConfirm": "이 프로젝트의 주석을 모두 삭제할까요? 되돌릴 수 없습니다.",
+    "clearConfirm": "이 프로젝트의 주석을 모두 삭제할까요?",
     "send": "어시스턴트에게 보내기 ({{n}})",
     "aiReview": "AI로 검토",
     "aiReviewHint": "어시스턴트가 소스 파일을 읽고 찾은 문제마다 주석을 추가합니다.",
-    "aiReviewing": "{{model}}(으)로 검토하는 중…",
     "aiReviewingPlain": "소스 파일을 검토하는 중…",
-    "aiNone": "AI 검토에서 지적할 내용을 찾지 못했습니다.",
-    "aiAdded_other": "지적 사항 {{count}}개를 추가했습니다.",
-    "aiDropped_other": "지적 사항 {{count}}개는 소스와 일치하지 않아 제외했습니다.",
     "aiTimedOut": "모델의 응답이 너무 오래 걸려 검토를 중단했습니다. 다시 시도하거나 설정의 AI 어시스턴트에서 더 빠른 모델을 고르세요.",
     "aiStopped": "AI 검토가 끝나지 않았습니다. {{reason}}",
     "aiRetry": "다시 시도하거나 설정의 AI 어시스턴트에서 다른 모델을 고르세요.",
@@ -91,7 +125,44 @@
     "loading": "주석을 불러오는 중",
     "resolveButton": "해결",
     "reopenButton": "다시 열기",
-    "exportButton": "내보내기"
+    "exportButton": "내보내기",
+    "noneOpen": "열린 주석이 없습니다.",
+    "noneDone": "아직 완료된 주석이 없습니다.",
+    "more": "더 보기",
+    "revise": "수정",
+    "apply": "적용",
+    "revert": "되돌리기",
+    "reviseOne": "주석 {{number}}의 해당 부분 수정",
+    "applyOne": "주석 {{number}} 적용",
+    "revertOne": "주석 {{number}}에서 한 편집 되돌리기",
+    "edit": "주석 {{number}} 편집",
+    "showWhere": "PDF와 소스에서 주석 {{number}} 보기, {{where}}",
+    "revising": "수정하는 중…",
+    "deleted": "주석 {{number}}을(를) 삭제했습니다.",
+    "deletedAll_other": "주석 {{count}}개를 삭제했습니다.",
+    "editBusy": "먼저 열려 있는 AI 편집을 마치거나 닫으세요.",
+    "revertChanged": "편집 후 텍스트가 바뀌어 여기서 되돌릴 수 없습니다.",
+    "editFailed": "소스 파일을 변경하지 못했습니다.",
+    "action": {
+      "accept": "주석 {{number}} 수락",
+      "reject": "주석 {{number}} 거절",
+      "comment": "주석 {{number}}에 의견 남기기"
+    },
+    "ai": {
+      "files_other": "파일 {{count}}개",
+      "findings_other": "지적 사항 {{count}}개",
+      "running": "{{model}}(으)로 {{files}}를 검토하는 중입니다. 지금까지 {{findings}}를 찾았습니다.",
+      "runningPlain": "{{files}}를 검토하는 중입니다. 지금까지 {{findings}}를 찾았습니다.",
+      "found": "{{files}}에서 {{findings}}를 찾았습니다.",
+      "none": "{{files}}에서 문제를 찾지 못했습니다.",
+      "dropped_other": "{{count}}개는 소스와 일치하지 않아 제외했습니다.",
+      "cut": "파일 {{total}}개 중 {{done}}개를 검토했습니다. 나머지는 크기 제한을 넘습니다.",
+      "stop": "중지",
+      "retry": "다시 시도",
+      "acceptAll": "제안 모두 수락 ({{n}})",
+      "revertAll": "모두 되돌리기",
+      "rejectAll": "모두 거절"
+    }
   },
   "export": {
     "delete": "“{{quote}}” 삭제. {{comment}}",
@@ -145,7 +216,9 @@
       "reverted": "되돌림",
       "comment": "의견",
       "original": "원본",
-      "reapply": "다시 적용"
+      "reapply": "다시 적용",
+      "reject": "거절",
+      "rejected": "거절됨"
     },
     "action": {
       "accept": "변경 {{number}} 수락",
@@ -160,7 +233,8 @@
       "comment": "의견 (C)",
       "hint": "J와 K로 변경 사항 사이를 이동하고, N을 누르면 아직 결정하지 않은 다음 변경으로 갑니다. A는 수락, R은 되돌리기, C는 의견 남기기, O는 원본 보기, U는 마지막 결정 취소입니다.",
       "original": "원본 (O)",
-      "reapply": "다시 적용 (A)"
+      "reapply": "다시 적용 (A)",
+      "reject": "거절 (R)"
     },
     "note": "주석 {{number}}",
     "applied": "되돌리지 않은 변경 사항을 모두 적용했습니다.",

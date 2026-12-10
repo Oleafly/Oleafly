@@ -93,7 +93,7 @@ export function AgentTabView({ tab, shown }: Readonly<{ tab: AgentTab; shown: bo
         data-agent-tab-view="chat"
         inert={!chatShown}
         aria-hidden={chatShown ? undefined : true}
-        className={cn(panelClass(chatShown, beside), inset && "pt-9")}
+        className={cn(panelClass(chatShown, beside), inset && "[--assistant-top-inset:2.25rem]")}
       >
         <AgentTabFrameContext.Provider value={frame}>
           <AgentTabContent tab={tab} visible={shown && chatShown} />

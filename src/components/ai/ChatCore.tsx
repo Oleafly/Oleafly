@@ -87,6 +87,7 @@ import {
 import { presetPrompt, RESEARCH_PRESET_PROMPTS } from "@/lib/research-presets";
 import { LazyTurnChangesCard } from "@/components/ai/turns/LazyTurnChangesCard";
 import { compactToolDiff, withToolDiff } from "@/components/ai/work/edit-diffs";
+import { withTextMark } from "@/components/ai/work/message-order";
 import { agentProbeModel, agentWebSearchReady, approvalsList, approvalsSet, gitHeadOid, gitLog, gitShow, gitStatus, readFileContent, type AppConfig, type CustomProvider, type GitFileChange, type McpAgentServer, type ModelProbe, type Persona, type EngineFeature, type ProjectInfo, type StoredModel, type ToolDecision } from "@/lib/tauri";
 import { checkProjectBudget } from "@/lib/ai-budget";
 import { listOllamaModelDetails, switchableThinkingModels } from "@/lib/ollama";
@@ -3181,6 +3182,7 @@ ${sandboxedCustom}`;
       let reasoningBlockId: string | null = null;
       let stepContent = "";
       let stepBlocks: ChatMessage["reasoningBlocks"] = [];
+      let messageTools = new Set<string>();
       const appendSteeredTurn = (steeredText: string) => {
         if (!runIsCurrent()) return;
         while (
@@ -3208,6 +3210,7 @@ ${sandboxedCustom}`;
         activeAssistantId = nextAssistant.id;
         stepContent = "";
         stepBlocks = [];
+        messageTools = new Set();
         reasoningStartedAt = null;
         const next = [...messagesRef.current, steeredUser, nextAssistant];
         setMessages(next);
@@ -3434,6 +3437,9 @@ ${sandboxedCustom}`;
             const identity = mcpAgentToolIdentity(call.name, runMcpServers);
             const input = toolCallInput(call.args, identity ?? undefined);
             const startedAt = Date.now();
+            const toolsBefore = messageTools.size;
+            messageTools.add(call.id);
+            updateRunLastText((m) => withTextMark(m, toolsBefore));
             updateRunLast((m) =>
               (m.toolCalls ?? []).some((tool) => tool.id === call.id && tool.status === "running")
                 ? m

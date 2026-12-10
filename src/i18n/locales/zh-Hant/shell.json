@@ -440,6 +440,10 @@
     "showDiff": {
       "label": "顯示差異",
       "keywords": "差異 變更 輪次 編輯 代理程式 審閱 比較 diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "開始聽寫",
+      "keywords": "聽寫 語音 說話 麥克風 轉錄 dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1089,7 +1093,7 @@
         "saveFailed": "無法儲存 PhiTeX 開關。請再試一次。"
       },
       "pdfReview": {
-        "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。在助理的「審閱」清單中，也可以復原或重做檔案中的單一處變更。仍在 beta 階段，預設為關閉。",
+        "description": "在編譯好的 PDF 上做註解：選取文字，或在數學式、圖片周圍拖出一個框，然後寫下意見。註解會連同它指向的原始碼行一起傳送給助理。註解只儲存在這台電腦上。也可以接受或還原助理所做的每一處變更。仍在 beta 階段，預設為關閉。",
         "label": "PDF 審閱"
       },
       "researchTasks": {

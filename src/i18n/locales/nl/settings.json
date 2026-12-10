@@ -64,7 +64,6 @@
       "sectionLabel": "CLI-agents",
       "signInCommandLabel": "Aanmeldopdracht",
       "versionLabel": "Versie",
-      "updateBridge": "Bridge bijwerken",
       "program": {
         "label": "Programma",
         "bridgeLabel": "{{cli}}-programma",
@@ -190,6 +189,48 @@
           "command": "Gebruik hermes, of het volledige pad ernaartoe, beginnend met /.",
           "profile": "Gebruik kleine letters, cijfers, streepjes en underscores."
         }
+      },
+      "picker": {
+        "title": "In de modelkiezer",
+        "description": "Verborgen agents houden hun gesprekken en instellingen. Ze verdwijnen alleen uit de modelkiezer.",
+        "installed_one": "{{count}} geïnstalleerd",
+        "installed_other": "{{count}} geïnstalleerd",
+        "show": "Tonen in de modelkiezer",
+        "reorder": "{{agent}} verplaatsen"
+      },
+      "performance": {
+        "title": "Prestaties",
+        "lowerPriority": {
+          "label": "Oleafly vlot houden",
+          "description": "Agentprogramma's en de opdrachten die ze uitvoeren krijgen een iets lagere CPU-prioriteit, zodat typen en compileren soepel blijven terwijl een agent werkt. Geldt voor agents die na de wijziging worden gestart."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "automatic": {
+          "label": "Automatisch controleren op agentupdates",
+          "description": "Zoekt naar nieuwere versies van Claude Code, Codex en de andere opdrachtregeltools wanneer je deze pagina opent, en elk uur zolang die open blijft."
+        },
+        "status": {
+          "available_one": "{{count}} update beschikbaar",
+          "available_other": "{{count}} updates beschikbaar",
+          "upToDate": "Alle agents zijn up-to-date",
+          "notChecked": "Nog niet gecontroleerd",
+          "checking": "Controleren op updates"
+        },
+        "checkNow": "Nu controleren",
+        "outdated": "{{agent}} {{installed}}, nieuwste {{latest}}",
+        "bridgeOutdated": "{{agent}}-bridge {{installed}}, nieuwste {{latest}}",
+        "update": "Bijwerken",
+        "updating": "Bijwerken",
+        "copyCommand": "Commando kopiëren",
+        "waiting": "Wachten tot een andere agentupdate klaar is.",
+        "updated": "{{agent}} bijgewerkt naar {{version}}.",
+        "unchanged": "Update voltooid, maar {{agent}} meldt nog steeds {{version}}."
+      },
+      "mcpServers": {
+        "label": "Mijn MCP-servers van Claude Code laden",
+        "description": "Aan: Claude Code start ook de MCP-servers en connectors die je ervoor hebt ingesteld, en een nieuw gesprek wacht tot die verbonden zijn, vaak enkele seconden. Uit: gesprekken starten sneller en gebruiken alleen de tools van Oleafly. Geldt voor nieuwe en opnieuw gestarte gesprekken."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Persona's",
         "providers": "Providers en sleutels",
-        "skills": "Vaardigheden"
+        "skills": "Vaardigheden",
+        "dictation": "Dicteren"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix-sleutels opgeslagen.",
         "removed": "Mathpix-sleutels verwijderd.",
         "privacy": "Oleafly vraagt Mathpix je afbeeldingen niet te bewaren en verwijdert elke PDF bij Mathpix nadat het resultaat is gelezen."
+      }
+    },
+    "dictation": {
+      "description": "Spreek in het berichtvak van de assistent. Spraak wordt op deze computer getranscribeerd en verlaat die nooit. Dicteren werkt het best voor lopende tekst. Uitgesproken formules en LaTeX-opdrachten komen er slecht uit.",
+      "unsupported": "Dicteren vereist macOS 13.3 of later.",
+      "model": {
+        "label": "Dicteermodel",
+        "description": "Wordt eenmalig gedownload van Hugging Face en op deze computer bewaard. Grotere modellen zijn nauwkeuriger maar trager.",
+        "fast": "Snel (base, {{size}})",
+        "accurate": "Nauwkeurig (small, {{size}})",
+        "best": "Beste kwaliteit (large-v3-turbo, {{size}})",
+        "ready": "Gedownload",
+        "missing": "Niet gedownload",
+        "downloading": "Downloaden {{progress}}",
+        "download": "Downloaden",
+        "downloadFailed": "Het downloaden is mislukt: {{message}}"
+      },
+      "language": {
+        "label": "Taal",
+        "description": "Whisper herkent de taal zelf. Als je er een kiest, wordt de transcriptie nauwkeuriger.",
+        "auto": "Automatisch herkennen",
+        "search": "Talen zoeken"
+      },
+      "microphone": {
+        "label": "Microfoon",
+        "description": "De microfoon waarmee je dicteert.",
+        "default": "Systeemstandaard"
+      },
+      "enter": {
+        "label": "Enter tijdens het dicteren",
+        "description": "Wat Enter doet terwijl je dicteert. Esc annuleert.",
+        "insert": "Stoppen en invoegen",
+        "send": "Stoppen, invoegen en versturen"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Modelkiezer openen",
         "description": "Open de modelkiezer als het berichtvak van de assistent de focus heeft."
+      },
+      "startDictation": {
+        "label": "Dicteren starten",
+        "description": "Begin met dicteren in het berichtvak van de assistent. Er is geen toets ingesteld tot je er een kiest."
       }
     },
     "application": {

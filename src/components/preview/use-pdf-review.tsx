@@ -11,6 +11,7 @@ import { useRootFontSize } from "@/components/ui/text-width";
 import type { ElsewhereChange, ReviewChange } from "@/features/pdf-review/model";
 import type { ReviewNotice, ReviewPort } from "@/features/pdf-review/port";
 import type { ReviewSession, ReviewViewChoice } from "@/features/pdf-review/store";
+import { typingIn } from "@/features/pdf-review/review-keys";
 import { reviewDecisionOf, showsAllReverted } from "@/features/pdf-review/verdict";
 import { loadNamespace } from "@/i18n";
 import type { ReviewDecisionKind } from "@/lib/pdf-review";
@@ -156,11 +157,6 @@ interface ReviewKeys {
   decide: (key: string, decision: ReviewDecisionKind) => void;
   comment: (key: string) => void;
   takeBack: () => void;
-}
-
-function typingIn(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null;
-  return Boolean(element?.matches?.("input, textarea, select") || element?.isContentEditable);
 }
 
 function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {

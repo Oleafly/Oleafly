@@ -307,6 +307,12 @@ export type PdfAnnotationStatus = "draft" | "sent" | "addressed" | "resolved";
 
 export type PdfAnnotationPlacement = "placed" | "needsPlacing";
 
+export type PdfAnnotationIntent = "rewrite" | "shorten" | "clarify" | "cite" | "correct";
+
+export type PdfAnnotationCategory = "grammar" | "clarity" | "notation" | "unsupportedClaim" | "missingCitation";
+
+export type PdfAnnotationDecision = "accepted" | "rejected";
+
 export interface PdfAnnotationQuote {
   text: string;
   before: string;
@@ -328,7 +334,22 @@ export interface PdfAnnotationBox {
   height: number;
 }
 
-export interface PdfAnnotation {
+export interface PdfAnnotationApplied {
+  path: string;
+  before: string;
+  after: string;
+}
+
+export interface PdfAnnotationExtras {
+  intent?: PdfAnnotationIntent;
+  rationale?: string;
+  category?: PdfAnnotationCategory;
+  model?: string;
+  decision?: PdfAnnotationDecision;
+  applied?: PdfAnnotationApplied;
+}
+
+export interface PdfAnnotation extends PdfAnnotationExtras {
   id: string;
   number: number;
   kind: PdfAnnotationKind;
@@ -349,9 +370,18 @@ export interface PdfAnnotationList {
   items: PdfAnnotation[];
   readOnly: boolean;
   setAside: boolean;
+  revision: number;
 }
 
-export interface NewPdfAnnotation {
+export interface PdfAnnotationRestore {
+  id: string;
+  number: number;
+  status: PdfAnnotationStatus;
+  placement: PdfAnnotationPlacement;
+  createdAt: number;
+}
+
+export interface NewPdfAnnotation extends PdfAnnotationExtras {
   kind: PdfAnnotationKind;
   comment: string;
   quote: PdfAnnotationQuote;
@@ -360,6 +390,7 @@ export interface NewPdfAnnotation {
   boxes: PdfAnnotationBox[];
   build: string | null;
   origin: PdfAnnotationOrigin;
+  restore?: PdfAnnotationRestore;
 }
 
 export interface PdfAnnotationUpdate {
@@ -374,19 +405,34 @@ export interface PdfAnnotationUpdate {
   source?: PdfAnnotationSource | null;
   boxes?: PdfAnnotationBox[];
   build?: string | null;
+  intent?: PdfAnnotationIntent | null;
+  rationale?: string | null;
+  category?: PdfAnnotationCategory | null;
+  model?: string | null;
+  decision?: PdfAnnotationDecision | null;
+  applied?: PdfAnnotationApplied | null;
+}
+
+export interface PdfAnnotationItems {
+  items: PdfAnnotation[];
+  revision: number;
+}
+
+export interface PdfAnnotationsAdded extends PdfAnnotationItems {
+  added: PdfAnnotation[];
 }
 
 export const pdfAnnotationsList = (projectId: string) =>
   invoke<PdfAnnotationList>("pdf_annotations_list", { projectId });
 
-export const pdfAnnotationsAdd = (projectId: string, annotation: NewPdfAnnotation) =>
-  invoke<PdfAnnotation>("pdf_annotations_add", { projectId, annotation });
+export const pdfAnnotationsAdd = (projectId: string, annotations: NewPdfAnnotation[]) =>
+  invoke<PdfAnnotationsAdded>("pdf_annotations_add", { projectId, annotations });
 
 export const pdfAnnotationsUpdate = (projectId: string, updates: PdfAnnotationUpdate[]) =>
-  invoke<PdfAnnotation[]>("pdf_annotations_update", { projectId, updates });
+  invoke<PdfAnnotationItems>("pdf_annotations_update", { projectId, updates });
 
 export const pdfAnnotationsDelete = (projectId: string, ids: string[]) =>
-  invoke<PdfAnnotation[]>("pdf_annotations_delete", { projectId, ids });
+  invoke<PdfAnnotationItems>("pdf_annotations_delete", { projectId, ids });
 
 export const checkpointInspect = (projectId: string) =>
   invoke<CheckpointStoreInspection>("checkpoint_inspect", { projectId });

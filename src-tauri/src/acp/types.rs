@@ -3,6 +3,8 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+pub use super::launch_options::{LaunchOptions, LaunchState};
+pub use super::models_refresh::ModelCatalog;
 pub use super::preferences::{AcpPreferences, AgentPreferences, AgentRuntimeInfo};
 pub use oleafly_acp::elicitation::ElicitationView;
 pub use oleafly_acp::prompt::ImagePrompt;
@@ -198,6 +200,10 @@ pub struct SessionRecord {
     pub surface: Option<String>,
     #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
     pub message_count: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launch_options: Option<LaunchOptions>,
+    #[serde(default, skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub launch: Option<LaunchState>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

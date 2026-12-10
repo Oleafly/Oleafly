@@ -64,7 +64,6 @@
       "sectionLabel": "CLI-agenter",
       "signInCommandLabel": "Innloggingskommando",
       "versionLabel": "Versjon",
-      "updateBridge": "Oppdater broen",
       "program": {
         "label": "Program",
         "bridgeLabel": "{{cli}}-program",
@@ -190,6 +189,48 @@
           "command": "Bruk hermes, eller hele stien til den som begynner med /.",
           "profile": "Bruk små bokstaver, sifre, bindestreker og understreker."
         }
+      },
+      "picker": {
+        "title": "I modellvelgeren",
+        "description": "Skjulte agenter beholder samtalene og innstillingene sine. De forsvinner bare fra modellvelgeren.",
+        "installed_one": "{{count}} installert",
+        "installed_other": "{{count}} installerte",
+        "show": "Vis i modellvelgeren",
+        "reorder": "Flytt {{agent}}"
+      },
+      "performance": {
+        "title": "Ytelse",
+        "lowerPriority": {
+          "label": "Hold Oleafly responsiv",
+          "description": "Agentprogrammer og kommandoene de kjører, får litt lavere CPU-prioritet, så skriving og kompilering går jevnt mens en agent jobber. Gjelder agenter som startes etter endringen."
+        }
+      },
+      "updates": {
+        "title": "Oppdateringer",
+        "automatic": {
+          "label": "Se etter agentoppdateringer automatisk",
+          "description": "Ser etter nyere versjoner av Claude Code, Codex og de andre kommandolinjeverktøyene når du åpner denne siden, og hver time mens den er åpen."
+        },
+        "status": {
+          "available_one": "{{count}} oppdatering tilgjengelig",
+          "available_other": "{{count}} oppdateringer tilgjengelige",
+          "upToDate": "Alle agentene er oppdatert",
+          "notChecked": "Ikke sjekket ennå",
+          "checking": "Ser etter oppdateringer"
+        },
+        "checkNow": "Sjekk nå",
+        "outdated": "{{agent}} {{installed}}, nyeste {{latest}}",
+        "bridgeOutdated": "{{agent}}-broen {{installed}}, nyeste {{latest}}",
+        "update": "Oppdater",
+        "updating": "Oppdaterer",
+        "copyCommand": "Kopier kommandoen",
+        "waiting": "Venter på at en annen agentoppdatering skal bli ferdig.",
+        "updated": "{{agent}} er oppdatert til {{version}}.",
+        "unchanged": "Oppdateringen er ferdig, men {{agent}} rapporterer fortsatt {{version}}."
+      },
+      "mcpServers": {
+        "label": "Last inn MCP-serverne mine fra Claude Code",
+        "description": "På: Claude Code starter også MCP-serverne og koblingene du har satt opp for det, og en ny samtale venter på at de kobler til, ofte i flere sekunder. Av: Samtaler starter raskere og bruker bare verktøyene til Oleafly. Gjelder nye og omstartede samtaler."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Personaer",
         "providers": "Leverandører og nøkler",
-        "skills": "Ferdigheter"
+        "skills": "Ferdigheter",
+        "dictation": "Diktering"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix-nøklene er lagret.",
         "removed": "Mathpix-nøklene er fjernet.",
         "privacy": "Oleafly ber Mathpix om ikke å beholde bildene dine, og sletter hver PDF hos Mathpix etter at resultatet er lest."
+      }
+    },
+    "dictation": {
+      "description": "Snakk inn i meldingsfeltet til assistenten. Talen transkriberes på denne datamaskinen og forlater den aldri. Diktering fungerer best for løpende tekst. Ligninger og LaTeX-kommandoer som leses opp, blir dårlig gjengitt.",
+      "unsupported": "Diktering krever macOS 13.3 eller nyere.",
+      "model": {
+        "label": "Dikteringsmodell",
+        "description": "Lastes ned én gang fra Hugging Face og lagres på denne datamaskinen. Større modeller er mer nøyaktige, men tregere.",
+        "fast": "Rask (base, {{size}})",
+        "accurate": "Nøyaktig (small, {{size}})",
+        "best": "Beste kvalitet (large-v3-turbo, {{size}})",
+        "ready": "Lastet ned",
+        "missing": "Ikke lastet ned",
+        "downloading": "Laster ned {{progress}}",
+        "download": "Last ned",
+        "downloadFailed": "Nedlastingen mislyktes: {{message}}"
+      },
+      "language": {
+        "label": "Språk",
+        "description": "Whisper gjenkjenner språket selv. Hvis du velger et, blir transkripsjonen mer nøyaktig.",
+        "auto": "Gjenkjenn automatisk",
+        "search": "Søk etter språk"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofonen som dikteringen tar opp fra.",
+        "default": "Systemstandard"
+      },
+      "enter": {
+        "label": "Enter under diktering",
+        "description": "Hva Enter gjør mens du dikterer. Esc avbryter.",
+        "insert": "Stopp og sett inn",
+        "send": "Stopp, sett inn og send"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Åpne modellvelgeren",
         "description": "Åpne modellvelgeren når meldingsfeltet til assistenten har fokus."
+      },
+      "startDictation": {
+        "label": "Start diktering",
+        "description": "Start diktering i meldingsfeltet til assistenten. Ingen tast er satt før du velger en."
       }
     },
     "application": {

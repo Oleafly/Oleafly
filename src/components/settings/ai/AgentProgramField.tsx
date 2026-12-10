@@ -191,20 +191,25 @@ export function CopyValue({ value, label }: Readonly<{ value: string; label: str
   );
 }
 
-export function CopyDetailsButton({ text, className }: Readonly<{ text: string; className?: string }>) {
+export function CopyDetailsButton({
+  text,
+  label,
+  size = "sm",
+  className,
+}: Readonly<{ text: string; label?: string; size?: "sm" | "xs"; className?: string }>) {
   const { t } = useTranslation(["common", "settings"]);
   const { copied, copy } = useCopyStatus();
   return (
     <Button
       type="button"
       variant="outline"
-      size="sm"
+      size={size}
       className={className}
       data-copied={copied ? "true" : undefined}
       onClick={() => void copy(text)}
     >
       {copied ? <Check aria-hidden className="size-3.5" /> : <Copy aria-hidden className="size-3.5" />}
-      {copied ? t(($) => $.common.actions.copied) : t(($) => $.settings.ai.agents.program.copyDetails)}
+      {copied ? t(($) => $.common.actions.copied) : label ?? t(($) => $.settings.ai.agents.program.copyDetails)}
     </Button>
   );
 }

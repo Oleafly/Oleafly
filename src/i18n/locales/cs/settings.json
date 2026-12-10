@@ -64,7 +64,6 @@
       "sectionLabel": "Agenti CLI",
       "signInCommandLabel": "Přihlašovací příkaz",
       "versionLabel": "Verze",
-      "updateBridge": "Aktualizovat most",
       "program": {
         "label": "Program",
         "bridgeLabel": "Program {{cli}}",
@@ -192,6 +191,52 @@
           "command": "Použijte hermes, nebo celou cestu k němu začínající /.",
           "profile": "Používejte malá písmena, číslice, pomlčky a podtržítka."
         }
+      },
+      "picker": {
+        "title": "Ve výběru modelu",
+        "description": "Skrytí agenti si ponechají své konverzace i nastavení. Jen zmizí z výběru modelu.",
+        "installed_one": "Nainstalováno: {{count}}",
+        "installed_few": "Nainstalováno: {{count}}",
+        "installed_many": "Nainstalováno: {{count}}",
+        "installed_other": "Nainstalováno: {{count}}",
+        "show": "Zobrazovat ve výběru modelu",
+        "reorder": "Přesunout agenta {{agent}}"
+      },
+      "performance": {
+        "title": "Výkon",
+        "lowerPriority": {
+          "label": "Zachovat svižnou odezvu Oleafly",
+          "description": "Programy agentů a příkazy, které spouštějí, dostanou o něco nižší prioritu CPU, takže psaní a kompilace zůstanou plynulé, i když agent pracuje. Platí pro agenty spuštěné po změně."
+        }
+      },
+      "updates": {
+        "title": "Aktualizace",
+        "automatic": {
+          "label": "Automaticky kontrolovat aktualizace agentů",
+          "description": "Hledá novější verze Claude Code, Codex a dalších nástrojů příkazové řádky, když otevřete tuto stránku, a pak každou hodinu, dokud zůstane otevřená."
+        },
+        "status": {
+          "available_one": "K dispozici je {{count}} aktualizace",
+          "available_few": "K dispozici jsou {{count}} aktualizace",
+          "available_many": "K dispozici je {{count}} aktualizace",
+          "available_other": "K dispozici je {{count}} aktualizací",
+          "upToDate": "Všichni agenti jsou aktuální",
+          "notChecked": "Zatím nezkontrolováno",
+          "checking": "Hledají se aktualizace"
+        },
+        "checkNow": "Zkontrolovat nyní",
+        "outdated": "{{agent}} {{installed}}, nejnovější {{latest}}",
+        "bridgeOutdated": "Most {{agent}} {{installed}}, nejnovější {{latest}}",
+        "update": "Aktualizovat",
+        "updating": "Aktualizuje se",
+        "copyCommand": "Kopírovat příkaz",
+        "waiting": "Čeká se na dokončení aktualizace jiného agenta.",
+        "updated": "Agent {{agent}} byl aktualizován na verzi {{version}}.",
+        "unchanged": "Aktualizace skončila, ale {{agent}} stále hlásí verzi {{version}}."
+      },
+      "mcpServers": {
+        "label": "Načítat moje servery MCP pro Claude Code",
+        "description": "Zapnuto: Claude Code spustí i servery MCP a konektory, které jste pro něj nastavili, a nová konverzace čeká, až se připojí, často několik sekund. Vypnuto: konverzace začínají dříve a používají jen nástroje Oleafly. Platí pro nové a restartované konverzace."
       }
     },
     "approvals": {
@@ -520,7 +565,8 @@
         "mcp": "MCP",
         "personas": "Persony",
         "providers": "Poskytovatelé a klíče",
-        "skills": "Dovednosti"
+        "skills": "Dovednosti",
+        "dictation": "Diktování"
       }
     },
     "skills": {
@@ -693,6 +739,39 @@
         "saved": "Klíče Mathpix byly uloženy.",
         "removed": "Klíče Mathpix byly odebrány.",
         "privacy": "Oleafly žádá Mathpix, aby vaše obrázky neuchovával, a po přečtení výsledku každé PDF z Mathpix smaže."
+      }
+    },
+    "dictation": {
+      "description": "Mluvte do pole pro zprávu asistentovi. Řeč se přepisuje v tomto počítači a nikdy ho neopouští. Diktování funguje nejlépe pro běžný text. Diktované rovnice a příkazy LaTeX se přepisují špatně.",
+      "unsupported": "Diktování vyžaduje macOS 13.3 nebo novější.",
+      "model": {
+        "label": "Model pro diktování",
+        "description": "Stáhne se jednou z Hugging Face a zůstane v tomto počítači. Větší modely jsou přesnější, ale pomalejší.",
+        "fast": "Rychlý (base, {{size}})",
+        "accurate": "Přesný (small, {{size}})",
+        "best": "Nejlepší (large-v3-turbo, {{size}})",
+        "ready": "Staženo",
+        "missing": "Nestaženo",
+        "downloading": "Stahuje se {{progress}}",
+        "download": "Stáhnout",
+        "downloadFailed": "Stažení se nezdařilo: {{message}}"
+      },
+      "language": {
+        "label": "Jazyk",
+        "description": "Whisper rozpozná jazyk sám. Když jazyk zvolíte, přepis bude přesnější.",
+        "auto": "Rozpoznat automaticky",
+        "search": "Hledat jazyky"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Mikrofon, ze kterého se diktování nahrává.",
+        "default": "Výchozí systémový"
+      },
+      "enter": {
+        "label": "Enter při diktování",
+        "description": "Co dělá Enter, když diktujete. Escape diktování zruší.",
+        "insert": "Zastavit a vložit",
+        "send": "Zastavit, vložit a odeslat"
       }
     }
   },
@@ -2733,6 +2812,10 @@
       "assistantModelPicker": {
         "label": "Otevřít výběr modelu",
         "description": "Otevřít výběr modelu, když je aktivní pole pro zprávu asistentovi."
+      },
+      "startDictation": {
+        "label": "Spustit diktování",
+        "description": "Spustit diktování do pole pro zprávu asistentovi. Dokud žádnou klávesu nezvolíte, není nastavena."
       }
     },
     "application": {

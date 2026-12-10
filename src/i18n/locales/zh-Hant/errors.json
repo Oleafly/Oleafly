@@ -423,6 +423,16 @@
     "steer": {
       "refused": "代理程式沒有接收這則訊息（{{outcome}}）。",
       "unanswered": "代理程式沒有回報是否接收了這則訊息。"
+    },
+    "launch": {
+      "tokens_invalid": "請選擇大於零的自動壓縮上限。",
+      "tokens_above_window": "請將自動壓縮上限設為 {{size}} 個 token 以下，這是這段對話回報的上下文大小。",
+      "unsupported": "這個代理程式無法變更壓縮對話的時機。"
+    },
+    "models": {
+      "sign_in": "登入 {{agent}} 後即可查看它的模型。",
+      "timed_out": "代理程式列出模型花費的時間太長。",
+      "stopped": "模型檢查在完成前就停止了。請再試一次。"
     }
   },
   "font_pack": {

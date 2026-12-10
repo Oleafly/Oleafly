@@ -443,6 +443,10 @@
     "showDiff": {
       "label": "Zobrazit porovnání",
       "keywords": "porovnání diff změny tah úpravy agent kontrola porovnat"
+    },
+    "startDictation": {
+      "label": "Spustit diktování",
+      "keywords": "diktování diktovat hlas řeč mikrofon přepis"
     }
   },
   "community": {
@@ -1131,7 +1135,7 @@
         "saveFailed": "Přepínač PhiTeX se nepodařilo uložit. Zkuste to znovu."
       },
       "pdfReview": {
-        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. V seznamu Zkontrolovat u asistenta můžete také vrátit zpět nebo znovu provést jedinou změnu v souboru. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
+        "description": "Anotujte zkompilované PDF: vyberte text nebo přetáhněte rámeček kolem rovnice či obrázku a napište komentář. Anotace odešlete asistentovi spolu s řádky zdroje, na které ukazují. Anotace zůstávají v tomto počítači. Každou změnu od asistenta můžete také přijmout nebo vrátit. Dokud je funkce v betaverzi, je ve výchozím stavu vypnutá.",
         "label": "Revize PDF"
       },
       "researchTasks": {

@@ -7,6 +7,7 @@
   "markBadge": "批注 {{label}}",
   "composer": {
     "title": "新建批注",
+    "kindLabel": "批注类型",
     "action": {
       "comment": "意见",
       "delete": "删除",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "意见",
+      "delete": "删除原因",
       "replace": "替换文字",
       "insert": "要插入的文字",
       "region": "对该区域的意见"
     },
     "placeholder": {
-      "comment": "对这段内容的意见…",
-      "replace": "替换为…",
-      "insert": "插入到选区之后…",
+      "comment": "这里应该怎么改？",
+      "delete": "删除原因（可选）",
+      "replace": "替换文字",
+      "insert": "要插入到选区之后的文字",
       "region": "对这个区域的意见…"
+    },
+    "location": "第 {{page}} 页 → {{file}}:{{line}}",
+    "locating": "第 {{page}} 页 → …",
+    "locatingSpoken": "正在源文件中查找这段内容",
+    "notLocated": "第 {{page}} 页，未在源文件中找到",
+    "intentLabel": "修改要求",
+    "intent": {
+      "rewrite": "改写",
+      "shorten": "缩短",
+      "clarify": "阐明",
+      "cite": "添加引用",
+      "correct": "更正"
     },
     "placeHere": "放在这里",
     "coauthors": "为合作者添加评论",
@@ -31,9 +46,13 @@
     "commentFailed": "无法打开此评论对应的文件。",
     "commentsClosed": "此项目目前无法使用评论。",
     "cancel": "取消",
-    "save": "添加",
+    "save": "保存",
+    "saveRevise": "保存并修改",
+    "saveApply": "保存并应用",
     "saving": "正在保存",
-    "notSaved": "未保存。"
+    "notSaved": "未保存。",
+    "closed": "已关闭批注草稿。",
+    "restore": "恢复"
   },
   "kind": {
     "comment": "意见",
@@ -42,12 +61,25 @@
     "insert": "插入",
     "region": "区域"
   },
-  "status": {
+  "state": {
+    "proposed": "已建议",
+    "accepted": "已接受",
+    "rejected": "已拒绝",
+    "revising": "修改中",
     "addressed": "已处理",
-    "resolved": "已解决",
-    "needsPlacing": "待放置",
-    "draft": "草稿",
-    "sent": "已发送"
+    "resolved": "已解决"
+  },
+  "category": {
+    "grammar": "语法",
+    "clarity": "清晰度",
+    "notation": "符号",
+    "unsupportedClaim": "缺乏依据的论断",
+    "missingCitation": "缺少引用"
+  },
+  "bubble": {
+    "you": "你",
+    "ai": "AI 审阅 · {{model}}",
+    "aiPlain": "AI 审阅"
   },
   "panel": {
     "title": "批注",
@@ -58,10 +90,17 @@
     "setAside": "无法读取批注文件，已新建一个。",
     "page": "第 {{page}} 页",
     "quoted": "“{{quote}}”",
-    "insertAfter": "在“{{quote}}”之后",
     "groups": {
-      "drafts": "草稿",
-      "assistant": "助手处理中"
+      "ai": "AI 审阅 · {{count}}",
+      "mine": "你的批注 · {{count}}",
+      "placing": "待放置 · {{count}}",
+      "done": "已完成 · {{count}}"
+    },
+    "filter": {
+      "label": "要显示的批注",
+      "open": "未解决 {{n}}",
+      "done": "已完成 {{n}}",
+      "all": "全部"
     },
     "notFound": "在新的 PDF 中找不到这段内容。",
     "placing": "在 PDF 上选中这段内容，然后选择“放在这里”。",
@@ -71,17 +110,12 @@
     "reopen": "重新打开批注 {{number}}",
     "delete": "删除批注 {{number}}",
     "editComment": "编辑批注 {{number}} 的意见",
-    "addComment": "添加意见",
     "clear": "全部删除",
-    "clearConfirm": "删除这个项目中的所有批注？此操作无法撤销。",
+    "clearConfirm": "删除这个项目中的所有批注？",
     "send": "发送给助手（{{n}}）",
     "aiReview": "用 AI 审阅",
     "aiReviewHint": "助手会读取你的源文件，并为发现的每个问题添加一条批注。",
-    "aiReviewing": "正在用 {{model}} 审阅…",
     "aiReviewingPlain": "正在审阅你的源文件…",
-    "aiNone": "AI 审阅没有发现需要指出的问题。",
-    "aiAdded_other": "已添加 {{count}} 条意见。",
-    "aiDropped_other": "{{count}} 条意见与源文件对不上，已略去。",
     "aiTimedOut": "模型响应时间过长，审阅已停止。请重试，或在设置 → AI 助手中选择更快的模型。",
     "aiStopped": "AI 审阅未完成。{{reason}}",
     "aiRetry": "请重试，或在设置 → AI 助手中选择其他模型。",
@@ -91,7 +125,44 @@
     "loading": "正在加载批注",
     "resolveButton": "解决",
     "reopenButton": "重新打开",
-    "exportButton": "导出"
+    "exportButton": "导出",
+    "noneOpen": "没有未解决的批注。",
+    "noneDone": "还没有已完成的批注。",
+    "more": "更多",
+    "revise": "修改",
+    "apply": "应用",
+    "revert": "还原",
+    "reviseOne": "修改批注 {{number}} 对应的段落",
+    "applyOne": "应用批注 {{number}}",
+    "revertOne": "还原批注 {{number}} 所做的编辑",
+    "edit": "编辑批注 {{number}}",
+    "showWhere": "在 PDF 和源文件中显示批注 {{number}}，{{where}}",
+    "revising": "正在修改…",
+    "deleted": "已删除批注 {{number}}。",
+    "deletedAll_other": "已删除 {{count}} 条批注。",
+    "editBusy": "请先完成或关闭当前打开的 AI 编辑。",
+    "revertChanged": "编辑之后文本已被更改，因此无法在此还原。",
+    "editFailed": "无法更改源文件。",
+    "action": {
+      "accept": "接受批注 {{number}}",
+      "reject": "拒绝批注 {{number}}",
+      "comment": "评论批注 {{number}}"
+    },
+    "ai": {
+      "files_other": "{{count}} 个文件",
+      "findings_other": "{{count}} 条意见",
+      "running": "正在用 {{model}} 审阅 {{files}}，目前已发现 {{findings}}。",
+      "runningPlain": "正在审阅 {{files}}，目前已发现 {{findings}}。",
+      "found": "在 {{files}}中发现 {{findings}}。",
+      "none": "在 {{files}}中未发现问题。",
+      "dropped_other": "{{count}} 条与源文件不符，已略去。",
+      "cut": "已审阅 {{total}} 个文件中的 {{done}} 个。其余文件超出了大小限制。",
+      "stop": "停止",
+      "retry": "重试",
+      "acceptAll": "接受全部建议（{{n}}）",
+      "revertAll": "全部还原",
+      "rejectAll": "全部拒绝"
+    }
   },
   "export": {
     "delete": "删除“{{quote}}”。{{comment}}",
@@ -145,7 +216,9 @@
       "reverted": "已还原",
       "comment": "评论",
       "original": "原文",
-      "reapply": "重新应用"
+      "reapply": "重新应用",
+      "reject": "拒绝",
+      "rejected": "已拒绝"
     },
     "action": {
       "accept": "接受更改 {{number}}",
@@ -160,7 +233,8 @@
       "comment": "评论 (C)",
       "hint": "J 和 K 在更改之间切换，N 跳到下一处尚未决定的更改。A 接受，R 还原，C 评论，O 显示原文，U 收回你的上一个决定。",
       "original": "原文 (O)",
-      "reapply": "重新应用 (A)"
+      "reapply": "重新应用 (A)",
+      "reject": "拒绝 (R)"
     },
     "note": "批注 {{number}}",
     "applied": "已应用所有未还原的更改。",

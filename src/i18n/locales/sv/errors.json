@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Agenten tog inte emot det här meddelandet ({{outcome}}).",
       "unanswered": "Agenten angav inte om den tog emot det här meddelandet."
+    },
+    "launch": {
+      "tokens_invalid": "Välj en gräns över noll för automatisk sammanfattning.",
+      "tokens_above_window": "Välj en gräns på högst {{size}} tokens för automatisk sammanfattning, den kontextstorlek som den här konversationen anger.",
+      "unsupported": "Den här agenten kan inte ändra när den sammanfattar konversationen."
+    },
+    "models": {
+      "sign_in": "Logga in på {{agent}} för att se modellerna.",
+      "timed_out": "Agenten tog för lång tid på sig att lista sina modeller.",
+      "stopped": "Modellkontrollen avbröts innan den var klar. Försök igen."
     }
   },
   "font_pack": {

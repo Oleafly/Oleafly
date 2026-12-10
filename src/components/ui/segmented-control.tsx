@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
+import { tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,7 @@ export function SegmentedControl<Value extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
-      className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-md bg-muted p-0.5", className)}
+      className={cn(tabsListVariants({ size: "sm" }), "h-auto shrink-0 gap-0.5", className)}
     >
       {options.map((option, index) => {
         const checked = index === chosen;
@@ -86,6 +87,7 @@ export function SegmentedControl<Value extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
+            data-state={checked ? "active" : "inactive"}
             aria-disabled={disabled || undefined}
             aria-label={iconOnly ? option.label : undefined}
             tabIndex={index === stop ? 0 : -1}
@@ -94,15 +96,14 @@ export function SegmentedControl<Value extends string>({
               if (!disabled) onValueChange(option.value);
             }}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-sm text-xs transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
+              tabsTriggerVariants({ size: "sm" }),
+              "gap-1.5 py-0",
               size === "sm" ? "h-6" : "h-7",
-              iconOnly && size === "sm" && "w-6",
-              iconOnly && size === "default" && "w-7",
+              iconOnly && size === "sm" && "w-6 px-0",
+              iconOnly && size === "default" && "w-7 px-0",
               !iconOnly && "px-2.5",
-              checked
-                ? "bg-background text-foreground shadow-xs dark:bg-foreground/10"
-                : "text-muted-foreground hover:bg-background/55 hover:text-foreground",
-              disabled && "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground",
+              !checked && "hover:text-foreground",
+              disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
             )}
           >
             {option.icon}

@@ -29,7 +29,7 @@ import { chooseAcpControl, MODEL_CHOICE, useAcpAgentMemory } from "@/store/acp-a
 import { acpComposerId, acpSlot, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import "./acp-choices";
-import { dropWarm, startConversation, startWarm } from "./acp-warm";
+import { dropWarm, restartWarm, startConversation, startWarm } from "./acp-warm";
 
 const SLOT = acpSlot("paper", "tab-t1");
 const TREE = "paper~tree-1";
@@ -83,6 +83,22 @@ describe("starting a CLI agent's session before the first message", () => {
     expect(store().warm).toEqual({ s1: "paper" });
     expect(useComposerDrafts.getState().drafts[acpComposerId(SLOT, "claude", "s1")]?.text).toBe("Half a question");
     expect(useComposerDrafts.getState().drafts[acpComposerId(SLOT, "claude")]).toBeUndefined();
+  });
+
+  it("replaces a background session of the agent whose launch settings changed, and leaves other agents alone", async () => {
+    await startWarm(SLOT, "claude", "paper");
+    expect(active()).toBe("s1");
+
+    restartWarm("codex");
+    expect(active()).toBe("s1");
+
+    restartWarm("claude");
+    await flush();
+
+    expect(mocks.acpStart).toHaveBeenCalledTimes(2);
+    expect(mocks.acpSessionDelete).toHaveBeenCalledWith("paper", "s1", false);
+    expect(active()).toBe("s2");
+    expect(store().warm).toEqual({ s2: "paper" });
   });
 
   it("reuses the started session for the first message in the same folder", async () => {

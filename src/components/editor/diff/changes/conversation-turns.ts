@@ -71,6 +71,14 @@ export function useConversationTurns({ conversation }: ChangesTarget): Conversat
   }, [chatId, chatMessages, rows, sessionId]);
 }
 
+export function useConversationTurnsLoading({ conversation }: ChangesTarget): boolean {
+  const chatId = conversation?.kind === "chat" ? conversation.chatId : null;
+  const sessionId = conversation?.kind === "acp" ? conversation.sessionId : null;
+  const chatLoading = useChatsStore((state) => (chatId ? storedChat(state, chatId)?.stub === true && !state.live[chatId] : false));
+  const acpLoading = useAcpSessionsStore((state) => (sessionId ? state.events[sessionId] === undefined : false));
+  return chatLoading || acpLoading;
+}
+
 export interface WatchedTurns {
   turns: () => readonly ConversationTurn[];
   stop: () => void;

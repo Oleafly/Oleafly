@@ -442,6 +442,10 @@
     "showDiff": {
       "label": "Mostra il diff",
       "keywords": "diff modifiche turno agente revisione confronta changes review compare"
+    },
+    "startDictation": {
+      "label": "Avvia la dettatura",
+      "keywords": "dettare dettatura voce parlato microfono trascrivere dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1117,7 +1121,7 @@
         "saveFailed": "Impossibile salvare l'impostazione di PhiTeX. Riprova."
       },
       "pdfReview": {
-        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Nell'elenco Rivedi dell'assistente puoi anche annullare o ripetere una singola modifica in un file. Disattivato per impostazione predefinita finché è in beta.",
+        "description": "Annota il PDF compilato: seleziona del testo o trascina un riquadro attorno a un'equazione o a una figura e scrivi un commento. Invia le annotazioni all'assistente insieme alle righe della sorgente a cui si riferiscono. Le annotazioni restano su questo computer. Puoi anche accettare o ripristinare ogni modifica fatta dall'assistente. Disattivato per impostazione predefinita finché è in beta.",
         "label": "Revisione del PDF"
       },
       "researchTasks": {

@@ -3,6 +3,7 @@ import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode, type 
 import { useTranslation } from "react-i18next";
 import type { AssistantLayoutParts, AssistantScopeLayout, AssistantScopeWork } from "@/components/ai/assistant-scope";
 import { approvalBlocks, useApprovalStrip } from "@/components/ai/approvals/use-approval-strip";
+import { MessageItem } from "@/components/ai/chat-parts";
 import type { ChatComposerHandle } from "@/components/ai/composer/ChatComposer";
 import { ComposerContextStrip } from "@/components/ai/composer/ComposerContextStrip";
 import type { SlashItem } from "@/components/ai/composer/types";
@@ -38,7 +39,7 @@ import { acpBanners, acpNotices } from "./acp-notices";
 import {
   useAcpHandoff, useAcpLifecycle, useAcpWarmStart, useDefaultAgent, useGitRepository, useStuckCancel, useTurnAnnouncement,
 } from "./acp-panel-effects";
-import { AcpSessionStatus, AcpStartingRow, acpStatusShown, useAcpQueueViews } from "./acp-panel-sections";
+import { AcpSessionStatus, AcpStartingRow, acpStatusShown, canReconnect, useAcpQueueViews } from "./acp-panel-sections";
 import { AcpMinimap, AcpTimeline } from "./acp-timeline";
 import { startConversation } from "./acp-warm";
 import { AcpComposer, acpDraftId, restoreDraft, type AcpPlaceholderState } from "./AcpComposer";
@@ -132,6 +133,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [cleanLibraryOpen, setCleanLibraryOpen] = useState(false);
+  const [openingText, setOpeningText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<ChatComposerHandle>(null);
   const attachComposer = useCallback((handle: ChatComposerHandle | null) => {
@@ -241,17 +243,20 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   const startWithDraft = useCallback((draft: AcpPromptDraft) => {
     if (!agentId) return;
     followSentMessage();
+    setOpeningText(draft.text);
     void perform(async () => {
-      const workProjectId = work ? await work.prepare(draft.text, true) : null;
-      if (work && !workProjectId) {
-        restoreDraft(key, acpPickComposerId(key, agentId), draft);
-        return;
-      }
       try {
+        const workProjectId = work ? await work.prepare(draft.text, true) : null;
+        if (work && !workProjectId) {
+          restoreDraft(key, acpPickComposerId(key, agentId), draft);
+          return;
+        }
         await startConversation(key, agentId, workProjectId, draft);
       } catch (error_) {
         restoreDraft(key, acpPickComposerId(key, agentId), draft);
         throw error_;
+      } finally {
+        setOpeningText("");
       }
     });
   }, [agentId, followSentMessage, key, perform, work]);
@@ -441,7 +446,12 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
       onError={setError}
     />
   ) : null;
-  const homeLead = startingRow ?? (
+  const homeLead = startingRow ? (
+    <div className="flex w-full min-w-0 flex-col gap-4">
+      {openingText && <MessageItem msg={{ role: "user", content: openingText }} />}
+      {startingRow}
+    </div>
+  ) : (
     <>
       <AssistantHome
         section="lead"
@@ -484,6 +494,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
         onStart={startWithDraft}
         onSend={followSentMessage}
         onError={setError}
+        onReconnect={session && acpStatusShown(session, false) && canReconnect(session) ? reconnect : undefined}
         approvalPending={approvalBlocks(approvalNotice)}
         leading={controls.leading}
         pickers={controls.pickers}
@@ -518,7 +529,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     agentLabel: shownName,
     agentLogo,
     homeLead,
-    home: (
+    home: startingRow && openingText ? null : (
       <AssistantHome
         section="shelf"
         skills={skills}

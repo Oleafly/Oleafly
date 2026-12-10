@@ -1,6 +1,6 @@
 import type { PdfRegionSelectionInfo, PdfTextSelectionInfo } from "@oleafly/preview";
 import { readJson, removeKey, writeJson } from "@/lib/local-storage";
-import type { PdfAnnotationKind } from "@/lib/tauri";
+import type { PdfAnnotationIntent, PdfAnnotationKind } from "@/lib/tauri";
 
 export interface Fractions {
   left: number;
@@ -9,12 +9,13 @@ export interface Fractions {
   height: number;
 }
 
-export type KeptDraft = { build: string; text: string } & (
+export type KeptDraft = { build: string; text: string; intent?: PdfAnnotationIntent | null } & (
   | { from: "text"; selection: PdfTextSelectionInfo; kind: Exclude<PdfAnnotationKind, "region"> }
   | { from: "region"; region: PdfRegionSelectionInfo; fractions: Fractions | null; kind: "region" }
 );
 
 const KINDS = new Set<unknown>(["comment", "delete", "replace", "insert"]);
+const INTENTS = new Set<unknown>(["rewrite", "shorten", "clarify", "cite", "correct"]);
 
 const keyOf = (projectId: string) => `oleafly.pdf.annotationDraft.${projectId}`;
 
@@ -24,7 +25,16 @@ function onPage(value: unknown): boolean {
   return isRecord(value) && Number.isInteger(value.page) && isRecord(value.clientRect);
 }
 
+function withIntent(draft: KeptDraft): KeptDraft {
+  return INTENTS.has(draft.intent) ? draft : { ...draft, intent: null };
+}
+
 function parse(value: unknown): KeptDraft | null {
+  const draft = parseKept(value);
+  return draft ? withIntent(draft) : null;
+}
+
+function parseKept(value: unknown): KeptDraft | null {
   if (!isRecord(value) || typeof value.build !== "string" || typeof value.text !== "string") return null;
   if (value.from === "text" && KINDS.has(value.kind) && onPage(value.selection)) {
     const selection = value.selection as Record<string, unknown>;

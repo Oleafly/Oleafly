@@ -112,7 +112,7 @@ function planNode(plan: WorkRowPlan, context: WorkRowContext): ReactNode {
       return <SubagentCard entry={plan.subagent} actions={actions} />;
     case "picture":
       return (
-        <div data-testid="tool-picture" className="mt-1 max-w-[85%] overflow-hidden rounded-md border bg-muted text-xs">
+        <div data-testid="tool-picture" className="mt-1 w-fit max-w-[85%] overflow-hidden rounded-md border bg-muted text-xs">
           <ToolPicture tc={plan.entry} />
         </div>
       );

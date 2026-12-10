@@ -56,7 +56,7 @@ async function openAppOverlay(page: Page, testId: string, label: string) {
   })()`);
 }
 
-async function pickOverlayEntry(page: Page, role: string, container: string, label: string) {
+async function pickOverlayEntry(page: Page, role: string, container: string, label: string, staysOpen = false) {
   const match = `[...document.querySelectorAll(${scriptValue(`[role="${role}"]`)})].find((entry) => (entry.textContent ?? "").trim().startsWith(${scriptValue(label)}))`;
   try {
     await page.waitForFunction(`!!(${match})`, 20_000);
@@ -76,6 +76,12 @@ async function pickOverlayEntry(page: Page, role: string, container: string, lab
     (${match}).dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
     return true;
   })()`);
+  if (staysOpen) {
+    await page.evaluate(`(() => {
+      (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return true;
+    })()`);
+  }
   await page.waitForFunction(`!document.querySelector(${scriptValue(`[role="${container}"]`)})`, 20_000);
 }
 
@@ -140,11 +146,11 @@ async function startConversation(page: Page, projectId: string, agentId: string)
   await page.evaluate(`Promise.all([
     import("/src/components/ai/tabs/agent-tabs.ts"),
     import("/src/components/ai/tabs/agent-tab-keys.ts"),
-    import("/src/store/acp-sessions.ts"),
-  ]).then(async ([tabs, keys, sessions]) => {
+    import("/src/components/ai/acp/acp-warm.ts"),
+  ]).then(async ([tabs, keys, warm]) => {
     const store = tabs.useAgentTabs.getState();
     const tab = store.tabs(${scriptValue(projectId)}).find((entry) => entry.id === store.activeTabId(${scriptValue(projectId)}));
-    await sessions.useAcpSessionsStore.getState().start(keys.agentTabKeys(tab).acpSlot, ${scriptValue(agentId)}).catch(() => {});
+    await warm.startConversation(keys.agentTabKeys(tab).acpSlot, ${scriptValue(agentId)}, null).catch(() => {});
     return true;
   })`);
 }
@@ -595,7 +601,8 @@ test("the effort picker changes the agent's effort", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await withAgent(tauriPage, false, async (fixture) => {
     const session = await onlySession(tauriPage, fixture);
-    await selectMenuChoice(tauriPage, "acp-effort-picker", "High");
+    await openAppOverlay(tauriPage, "acp-effort-picker", "High");
+    await pickOverlayEntry(tauriPage, "radio", "menu", "High", true);
     await tauriPage.waitForFunction(`${acpCall("acpSnapshot", fixture.projectId, session.id)}.then((snapshot) => (snapshot.session.controls.options ?? []).some((option) => option.category === "thought_level" && option.kind.currentValue === "high"))`, 20_000);
     const preferences = await tauriPage.evaluate<AcpAgentPreferences>(acpCall("acpAgentPreferences", fixture.agentId));
     expect(preferences.effort).toEqual({ value: "high", name: "High" });

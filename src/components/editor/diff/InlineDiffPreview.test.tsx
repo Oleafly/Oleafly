@@ -40,7 +40,8 @@ afterEach(async () => {
 });
 
 describe("InlineDiffPreview", () => {
-  it("shows the new text with the removed lines inline and scrolls to the first change", async () => {
+  it("shows the new text with the removed lines inline and opens at the top of the first change", async () => {
+    const heights = vi.spyOn(EditorView.prototype, "lineBlockAt").mockReturnValue({ top: 500 } as ReturnType<EditorView["lineBlockAt"]>);
     const { container } = render(
       <InlineDiffPreview path="main.tex" oldText={"a\nb\nc\n"} newText={"a\nB\nc\n"} />,
     );
@@ -48,8 +49,33 @@ describe("InlineDiffPreview", () => {
     expect(view.state.doc.toString()).toBe("a\nB\nc\n");
     expect(view.state.readOnly).toBe(true);
     expect(container.querySelector(".cm-deletedChunk")?.textContent).toContain("b");
-    await waitFor(() => expect(mocks.scroll).toHaveBeenCalledWith(view, 2));
+    await waitFor(() => expect(view.scrollDOM.scrollTop).toBe(view.documentPadding.top + 500 - 36));
+    expect(heights).toHaveBeenCalledWith(2);
+    expect(mocks.scroll).not.toHaveBeenCalled();
     expect(view.scrollDOM.getAttribute("aria-label")).toBeNull();
+    heights.mockRestore();
+  });
+
+  it("scrolls on to the changed words when a long line hides them", async () => {
+    const bounds = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return { top: 0, bottom: this.classList.contains("cm-deletedText") ? 340 : 100 } as DOMRect;
+    });
+    const heights = vi.spyOn(EditorView.prototype, "lineBlockAt").mockReturnValue({ top: 0 } as ReturnType<EditorView["lineBlockAt"]>);
+    const { container } = render(<InlineDiffPreview path="main.tex" oldText={"one old word here\n"} newText={"one new word here\n"} />);
+    const view = previewView(container);
+    await waitFor(() => expect(view.scrollDOM.scrollTop).toBe(240 + 36));
+    bounds.mockRestore();
+    heights.mockRestore();
+  });
+
+  it.each([
+    ["a\nb\n", "a\nnew line\nb\n", 0],
+    ["", "a new file\n", 0],
+    ["a\nb\n", "a\n", 0],
+    ["one word here\n", "one other word here now\n", 2],
+  ])("marks words only when a change replaces some: %j to %j", (oldText, newText, marks) => {
+    const { container } = render(<InlineDiffPreview path="main.tex" oldText={oldText} newText={newText} />);
+    expect(container.querySelectorAll(".cm-changedText").length > 0).toBe(marks > 0);
   });
 
   it("keeps unchanged lines out of the change when a large section is written into the file", () => {

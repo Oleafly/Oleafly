@@ -445,7 +445,7 @@ function ListHeader({
         aria-expanded={open}
         aria-controls={listId}
         onClick={onToggle}
-        className="flex h-7 min-w-28 flex-1 items-center gap-1.5 rounded-md px-1.5 text-left transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
+        className="flex h-7 min-w-50 flex-1 items-center gap-1.5 rounded-md px-1.5 text-left transition-colors hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground"
       >
         <ChevronRight aria-hidden className={cn(CHEVRON, open && "rotate-90")} />
         <FileDiff aria-hidden className="size-3.5 shrink-0" />
@@ -606,7 +606,7 @@ export function TurnChangesCard({
   const build = changes.files.filter((file) => file.build);
   const committable = onCommit
     ? source
-        .filter((file) => !changes.committed?.[file.path] && stateOf(review.states, file) !== "undone")
+        .filter((file) => !changes.committed?.[file.path] && ["applied", "partial"].includes(stateOf(review.states, file)))
         .map((file) => file.path)
     : [];
   const reviewable =

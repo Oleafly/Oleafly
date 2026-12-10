@@ -1,18 +1,23 @@
-import { SlidersHorizontal, ToggleLeft, ToggleRight } from "lucide-react";
+import type { EffortLevel } from "@oleafly/ai-core";
+import { Gauge, ScrollText, Shrink, SlidersHorizontal, ToggleLeft, ToggleRight } from "lucide-react";
 import type { ChoiceItem, ModelPickerModel, PickerStatus } from "@/components/ai/assistant-contracts";
 import { choicePickerControl, toggleControl } from "@/components/ai/model-picker/ChoicePicker";
 import type { ToolbarControl } from "@/components/ui/toolbar-overflow";
 import { i18n } from "@/i18n";
 import {
-  acpSetConfigOption, acpSetMode,
+  acpSetConfigOption, acpSetMode, acpSetModel,
   type AcpConfigOption, type AcpConfigValue, type AcpSession, type AcpSessionStatus, type AcpSnapshot,
 } from "@/lib/acp";
-import type { AcpControls } from "@/store/acp-agent-memory";
-import { currentModeId, currentModelId, currentName, groupControls, modeChoices } from "./acp-controls";
-import { acpEntryId, sessionModelName } from "./acp-picker-source";
+import { formatNumber } from "@/lib/intl";
+import type { AcpChoices, AcpControls } from "@/store/acp-agent-memory";
+import {
+  contextWindow, type ControlGroups, currentModeId, currentModelId, currentName, modeChoices, type ModeControl,
+  type ModelControl, modelIds, shownModelId,
+} from "./acp-controls";
+import { acpEntryId, sessionModelChoices } from "./acp-picker-source";
 
 type SetOption = (option: AcpConfigOption, value: AcpConfigValue) => void;
-type Shown = AcpControls | null | undefined;
+type Groups = ControlGroups | null;
 
 interface AcpAccessItems {
   readonly items: readonly ChoiceItem[];
@@ -39,6 +44,21 @@ interface AcpPickerModelParts
   readonly disabled: boolean;
 }
 
+export interface AcpEffort {
+  readonly option: AcpConfigOption;
+  readonly items: readonly ChoiceItem[];
+  readonly value: string | null;
+  readonly defaultValue: string | null;
+  readonly fast: AcpConfigOption | null;
+}
+
+interface AcpEffortInput {
+  readonly effort: AcpEffort;
+  readonly queued: AcpChoices | null;
+  readonly lock: AcpOptionLock;
+  readonly onPick: SetOption;
+}
+
 const STATUS_TONE: Record<AcpSessionStatus, PickerStatus["tone"]> = {
   connecting: "busy",
   auth_required: "attention",
@@ -60,6 +80,14 @@ const STATUS_WORD: Record<AcpSessionStatus, () => string> = {
   disconnected: () => i18n.t(($) => $.ai.acp.sessionStatus.disconnected),
   failed: () => i18n.t(($) => $.ai.acp.sessionStatus.failed),
 };
+
+const EFFORT_LEVELS: ReadonlySet<string> = new Set<EffortLevel>(["none", "minimal", "low", "medium", "high", "xhigh", "max"]);
+const DEFAULT_EFFORT = "default";
+const FAST_OPTION = "fast";
+const AUTO_COMPACT = "auto";
+const AUTO_COMPACT_SHARES = [0.5, 0.75, 0.9];
+const EFFORT_FOLD = 2;
+const OPTION_FOLD = 1;
 
 interface Choice {
   readonly id: string;
@@ -84,51 +112,192 @@ function choiceItem(choice: Choice, testId: string): ChoiceItem {
   };
 }
 
-function effortOption(controls: Shown): AcpConfigOption | null {
-  return controls ? groupControls(controls).effort : null;
+function levelName(choice: Choice): string {
+  return EFFORT_LEVELS.has(choice.id) ? i18n.t(($) => $.ai.effort.levels[choice.id as EffortLevel]) : choice.name;
 }
 
-export function acpEffortId(controls: Shown): string | null {
-  return effortOption(controls)?.id ?? null;
-}
-
-export function acpEffortValue(controls: Shown): string | null {
-  const effort = effortOption(controls);
-  return effort?.kind.type === "select" ? effort.kind.currentValue : null;
-}
-
-export function acpEffortItems(controls: Shown): readonly ChoiceItem[] {
-  return selectChoices(effortOption(controls))
-    .filter((choice) => !choice.blocked)
-    .map((choice) => choiceItem(choice, `acp-effort-${choice.id}`));
-}
-
-export function acpEffortRequest(projectId: string, session: AcpSession, value: string): Promise<AcpSnapshot> | null {
-  const effort = effortOption(session.controls);
-  if (effort?.kind.type !== "select" || effort.kind.currentValue === value) return null;
-  return acpSetConfigOption(projectId, session.id, effort.id, value);
-}
-
-export function acpModeRequest(projectId: string, session: AcpSession, value: string): Promise<AcpSnapshot> | null {
-  const mode = groupControls(session.controls).mode;
-  if (!mode || currentModeId(mode) === value) return null;
-  return mode.kind === "config"
-    ? acpSetConfigOption(projectId, session.id, mode.option.id, value)
-    : acpSetMode(projectId, session.id, value);
-}
-
-export function acpAccessItems(controls: Shown): AcpAccessItems {
-  const mode = controls ? groupControls(controls).mode : null;
-  const choices = mode ? modeChoices(mode) : [];
-  const items = choices.filter((choice) => !choice.blocked).map((choice) => choiceItem(choice, `acp-mode-${choice.id}`));
+export function acpEffort(groups: Groups): AcpEffort | null {
+  const option = groups?.effort;
+  if (option?.kind.type !== "select") return null;
+  const choices = selectChoices(option).filter((choice) => !choice.blocked);
+  const defaultValue = choices.some((choice) => choice.id === DEFAULT_EFFORT) ? DEFAULT_EFFORT : null;
   return {
-    items,
-    value: mode ? currentModeId(mode) : null,
-    ...(choices.some((choice) => choice.blocked) ? { footer: i18n.t(($) => $.ai.acp.controls.blockedModeHint) } : {}),
+    option,
+    items: choices
+      .filter((choice) => choice.id !== defaultValue)
+      .map((choice) => ({ value: choice.id, label: levelName(choice), testId: `acp-effort-${choice.id}` })),
+    value: option.kind.currentValue,
+    defaultValue,
+    fast: groups?.modelConfig.find((entry) => entry.id === FAST_OPTION && entry.kind.type === "boolean") ?? null,
   };
 }
 
-const OPTION_FOLD = 1;
+function effortLabel(effort: AcpEffort | null, value: string | null): string | null {
+  if (!effort || value === null) return null;
+  if (value === effort.defaultValue) return i18n.t(($) => $.common.state.default);
+  const item = effort.items.find((entry) => entry.value === value);
+  return item ? item.label : (selectChoices(effort.option).find((choice) => choice.id === value)?.name ?? value);
+}
+
+function booleanValue(option: AcpConfigOption | null): boolean {
+  return option?.kind.type === "boolean" && option.kind.currentValue;
+}
+
+export function acpEffortControl({ effort, queued, lock, onPick }: AcpEffortInput): ToolbarControl | null {
+  const { option, fast, defaultValue } = effort;
+  const waiting = queued?.[option.id];
+  const value = typeof waiting === "string" ? waiting : effort.value;
+  const waitingFast = fast ? queued?.[fast.id] : undefined;
+  const fastOn = typeof waitingFast === "object" ? waitingFast.value : booleanValue(fast);
+  const changed = value !== effort.value || fastOn !== booleanValue(fast);
+  const level = effortLabel(effort, value) ?? "";
+  const name = i18n.t(($) => $.ai.effort.ariaLabel, { level });
+  return choicePickerControl({
+    id: "effort",
+    items: effort.items,
+    value,
+    ...(level ? { fallback: level } : {}),
+    onChange: (next) => onPick(option, next),
+    name,
+    icon: Gauge,
+    heading: i18n.t(($) => $.ai.effort.heading),
+    tooltip: [name, i18n.t(($) => $.ai.effort.tooltip)],
+    disabled: lock.locked,
+    reason: lock.reason,
+    card: {
+      status: i18n.t(($) => $.ai.acp.controls.effortStatus, { level }),
+      ...(changed ? { note: i18n.t(($) => $.ai.acp.controls.afterTurn) } : {}),
+      ...(fast
+        ? { toggle: { label: fast.name, pressed: fastOn, onChange: (next) => onPick(fast, { type: "boolean", value: next }), testId: `acp-option-${fast.id}` } }
+        : {}),
+      ...(defaultValue
+        ? {
+            reset: {
+              label: i18n.t(($) => $.ai.acp.controls.useModelDefault),
+              disabled: value === defaultValue,
+              onSelect: () => onPick(option, defaultValue),
+              testId: "acp-effort-default",
+            },
+          }
+        : {}),
+    },
+    testId: "acp-effort-picker",
+    foldOrder: EFFORT_FOLD,
+  });
+}
+
+export function acpContextWindowControl(groups: Groups, lock: AcpOptionLock, onPick: (modelId: string) => void): ToolbarControl | null {
+  const model = groups?.model ?? null;
+  const window = contextWindow(modelIds(model), currentModelId(model));
+  if (!window) return null;
+  const items: ChoiceItem[] = [
+    { value: window.standard, label: i18n.t(($) => $.ai.acp.controls.contextWindow.standard), testId: "acp-context-window-standard" },
+    { value: window.long, label: i18n.t(($) => $.ai.acp.controls.contextWindow.long), testId: "acp-context-window-long" },
+  ];
+  const name = i18n.t(($) => $.ai.acp.controls.contextWindow.ariaLabel, {
+    value: items.find((item) => item.value === window.current)?.label ?? "",
+  });
+  return choicePickerControl({
+    id: "context-window",
+    items,
+    value: window.current,
+    onChange: onPick,
+    name,
+    icon: ScrollText,
+    heading: i18n.t(($) => $.ai.acp.controls.contextWindow.heading),
+    tooltip: [name],
+    footer: i18n.t(($) => $.ai.acp.controls.contextWindow.description),
+    disabled: lock.locked,
+    reason: lock.reason,
+    testId: "acp-context-window-picker",
+    foldOrder: EFFORT_FOLD,
+  });
+}
+
+function compactStops(size: number, current: number | null): number[] {
+  const stops = new Set(AUTO_COMPACT_SHARES.map((share) => Math.round((size * share) / 1000) * 1000).filter((tokens) => tokens > 0));
+  if (current !== null) stops.add(current);
+  return [...stops].sort((left, right) => left - right);
+}
+
+export function acpAutoCompactControl(
+  session: AcpSession | undefined,
+  agentName: string,
+  lock: AcpOptionLock,
+  onPick: (tokens: number | null) => void,
+): ToolbarControl | null {
+  const launch = session?.launch;
+  const size = session?.usage?.contextSize;
+  if (!launch?.autoCompactSupported || !size) return null;
+  const current = launch.autoCompactTokens;
+  const items: ChoiceItem[] = [
+    { value: AUTO_COMPACT, label: i18n.t(($) => $.ai.acp.controls.autoCompact.automatic, { agent: agentName }), testId: "acp-auto-compact-auto" },
+    ...compactStops(size, current).map((tokens) => ({
+      value: String(tokens),
+      label: i18n.t(($) => $.ai.acp.controls.autoCompact.at, { tokens: formatNumber(tokens) }),
+      testId: `acp-auto-compact-${tokens}`,
+    })),
+  ];
+  const value = current === null ? AUTO_COMPACT : String(current);
+  const name = i18n.t(($) => $.ai.acp.controls.autoCompact.ariaLabel, {
+    value: items.find((item) => item.value === value)?.label ?? "",
+  });
+  return choicePickerControl({
+    id: "auto-compact",
+    items,
+    value,
+    onChange: (next) => onPick(next === AUTO_COMPACT ? null : Number(next)),
+    name,
+    icon: Shrink,
+    heading: i18n.t(($) => $.ai.acp.controls.autoCompact.heading),
+    tooltip: [name],
+    footer: i18n.t(($) => $.ai.acp.controls.autoCompact.footer, { agent: agentName }),
+    disabled: lock.locked,
+    reason: lock.reason,
+    testId: "acp-auto-compact-picker",
+    foldOrder: OPTION_FOLD,
+  });
+}
+
+function sameValue(option: AcpConfigOption, value: AcpConfigValue): boolean {
+  if (option.kind.type === "boolean") return typeof value === "object" && option.kind.currentValue === value.value;
+  return option.kind.type === "select" && option.kind.currentValue === value;
+}
+
+export function acpOptionRequest(
+  projectId: string,
+  sessionId: string,
+  option: AcpConfigOption,
+  value: AcpConfigValue,
+): Promise<AcpSnapshot> | null {
+  return sameValue(option, value) ? null : acpSetConfigOption(projectId, sessionId, option.id, value);
+}
+
+export function acpModeRequest(projectId: string, sessionId: string, mode: ModeControl | null, value: string): Promise<AcpSnapshot> | null {
+  if (!mode || currentModeId(mode) === value) return null;
+  return mode.kind === "config"
+    ? acpSetConfigOption(projectId, sessionId, mode.option.id, value)
+    : acpSetMode(projectId, sessionId, value);
+}
+
+export function acpModelRequest(projectId: string, sessionId: string, model: ModelControl | null, value: string): Promise<AcpSnapshot> | null {
+  if (!model || currentModelId(model) === value) return null;
+  return model.kind === "config"
+    ? acpSetConfigOption(projectId, sessionId, model.option.id, value)
+    : acpSetModel(projectId, sessionId, value);
+}
+
+export function acpAccessItems(groups: Groups): AcpAccessItems {
+  const mode = groups?.mode ?? null;
+  const choices = mode ? modeChoices(mode) : [];
+  const items = choices.filter((choice) => !choice.blocked).map((choice) => choiceItem(choice, `acp-mode-${choice.id}`));
+  const blocked = choices.filter((choice) => choice.blocked).map((choice) => choice.name);
+  return {
+    items,
+    value: mode ? currentModeId(mode) : null,
+    ...(blocked.length > 0 ? { footer: i18n.t(($) => $.ai.acp.controls.blockedModeHint, { mode: blocked.join(", ") }) } : {}),
+  };
+}
 
 function optionTooltip(title: string, description: string | null): string[] {
   return description ? [title, description] : [title];
@@ -176,11 +345,10 @@ function optionControl(option: AcpConfigOption, set: SetOption, lock: AcpOptionL
   });
 }
 
-export function acpOptionControls(controls: Shown, set: SetOption, lock: AcpOptionLock): ToolbarControl[] {
-  if (!controls) return [];
-  const groups = groupControls(controls);
+export function acpOptionControls(groups: Groups, set: SetOption, lock: AcpOptionLock, hosted: AcpConfigOption | null = null): ToolbarControl[] {
+  if (!groups) return [];
   return [...groups.modelConfig, ...groups.more].flatMap((option) => {
-    const control = optionControl(option, set, lock);
+    const control = option === hosted ? null : optionControl(option, set, lock);
     return control ? [control] : [];
   });
 }
@@ -196,21 +364,24 @@ export function acpStatus(session: AcpSession | undefined, name: string, connect
 
 export function acpPickerModelParts(
   session: AcpSession | undefined,
-  controls: Shown,
+  controls: AcpControls | null | undefined,
+  groups: Groups,
   ctx: AcpPickerModelContext,
 ): AcpPickerModelParts {
   const own = session && session.agentId === ctx.agentId ? session : undefined;
-  const groups = controls ? groupControls(controls) : null;
-  let modelId: string | null = null;
-  if (controls && groups) modelId = groups.model?.kind === "config" ? currentModelId(groups.model) : controls.modelId;
-  const modelName = controls ? sessionModelName(controls) : null;
-  const effort = groups?.effort ? currentName(groups.effort) : null;
+  const current = groups?.model?.kind === "config" ? currentModelId(groups.model) : (controls?.modelId ?? null);
+  const modelId = current === null ? null : shownModelId(modelIds(groups?.model ?? null), current);
+  const modelName = controls && modelId !== null
+    ? (sessionModelChoices(controls).find((choice) => choice.id === modelId)?.name ?? modelId)
+    : null;
+  const effort = acpEffort(groups);
+  const level = effortLabel(effort, effort?.value ?? null);
   return {
     runtime: "acp",
     selectedEntryId: ctx.agentId ? acpEntryId(ctx.agentId) : null,
     selectedModelId: modelId,
     selectedLabel: modelName ?? ctx.agentName,
-    ...(effort ? { effortLabel: effort } : {}),
+    ...(level ? { effortLabel: level } : {}),
     status: acpStatus(own, ctx.agentName, ctx.connecting),
     disabled: ctx.disabled ?? false,
   };

@@ -51,6 +51,7 @@ function handoffTab(projectId: string | null, cliAllowed: boolean, chatId: strin
   const active = selectActiveAgentTab(projectId)(useAgentTabs.getState());
   const tab = cliAllowed && active.runtime === "acp" ? active : builtInTab(projectId, chatId);
   useAgentTabs.getState().activateTab(projectId, tab.id);
+  useAgentTabs.getState().updateTab(projectId, tab.id, { view: "chat" });
   return tab;
 }
 

@@ -7,6 +7,7 @@
   "markBadge": "Anmerkung {{label}}",
   "composer": {
     "title": "Neue Anmerkung",
+    "kindLabel": "Art der Anmerkung",
     "action": {
       "comment": "Kommentieren",
       "delete": "Löschen",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Kommentar",
+      "delete": "Grund für die Löschung",
       "replace": "Ersatztext",
       "insert": "Einzufügender Text",
       "region": "Kommentar zum Bereich"
     },
     "placeholder": {
-      "comment": "Kommentar zu dieser Stelle …",
-      "replace": "Ersetzen durch …",
-      "insert": "Nach der Auswahl einfügen …",
+      "comment": "Was soll sich hier ändern?",
+      "delete": "Grund für die Löschung (optional)",
+      "replace": "Ersatztext",
+      "insert": "Text, der nach der Auswahl eingefügt wird",
       "region": "Kommentar zu diesem Bereich …"
+    },
+    "location": "S. {{page}} → {{file}}:{{line}}",
+    "locating": "S. {{page}} → …",
+    "locatingSpoken": "Die Stelle wird in der Quelle gesucht",
+    "notLocated": "S. {{page}}, Quelle nicht gefunden",
+    "intentLabel": "Gewünschte Überarbeitung",
+    "intent": {
+      "rewrite": "Umschreiben",
+      "shorten": "Kürzen",
+      "clarify": "Verdeutlichen",
+      "cite": "Zitation hinzufügen",
+      "correct": "Korrigieren"
     },
     "placeHere": "Hier platzieren",
     "coauthors": "Kommentar für Koautoren",
@@ -31,9 +46,13 @@
     "commentFailed": "Die Datei für diesen Kommentar konnte nicht geöffnet werden.",
     "commentsClosed": "Kommentare sind für dieses Projekt gerade nicht verfügbar.",
     "cancel": "Abbrechen",
-    "save": "Hinzufügen",
+    "save": "Speichern",
+    "saveRevise": "Speichern und überarbeiten",
+    "saveApply": "Speichern und übernehmen",
     "saving": "Wird gespeichert",
-    "notSaved": "Nicht gespeichert."
+    "notSaved": "Nicht gespeichert.",
+    "closed": "Anmerkungsentwurf geschlossen.",
+    "restore": "Wiederherstellen"
   },
   "kind": {
     "comment": "Kommentar",
@@ -42,12 +61,25 @@
     "insert": "Einfügung",
     "region": "Bereich"
   },
-  "status": {
+  "state": {
+    "proposed": "Vorgeschlagen",
+    "accepted": "Angenommen",
+    "rejected": "Abgelehnt",
+    "revising": "Wird überarbeitet",
     "addressed": "Bearbeitet",
-    "resolved": "Erledigt",
-    "needsPlacing": "Muss platziert werden",
-    "draft": "Entwurf",
-    "sent": "Gesendet"
+    "resolved": "Erledigt"
+  },
+  "category": {
+    "grammar": "Grammatik",
+    "clarity": "Klarheit",
+    "notation": "Notation",
+    "unsupportedClaim": "Unbelegte Aussage",
+    "missingCitation": "Fehlende Zitation"
+  },
+  "bubble": {
+    "you": "Sie",
+    "ai": "KI-Prüfung · {{model}}",
+    "aiPlain": "KI-Prüfung"
   },
   "panel": {
     "title": "Anmerkungen",
@@ -58,10 +90,17 @@
     "setAside": "Die Anmerkungsdatei war nicht lesbar, daher wurde eine neue angelegt.",
     "page": "S. {{page}}",
     "quoted": "„{{quote}}“",
-    "insertAfter": "nach „{{quote}}“",
     "groups": {
-      "drafts": "Entwürfe",
-      "assistant": "Beim Assistenten"
+      "ai": "KI-Prüfung · {{count}}",
+      "mine": "Ihre Anmerkungen · {{count}}",
+      "placing": "Zu platzieren · {{count}}",
+      "done": "Erledigt · {{count}}"
+    },
+    "filter": {
+      "label": "Anzuzeigende Anmerkungen",
+      "open": "Offen {{n}}",
+      "done": "Erledigt {{n}}",
+      "all": "Alle"
     },
     "notFound": "Diese Stelle wurde im neuen PDF nicht gefunden.",
     "placing": "Markieren Sie die Stelle im PDF und wählen Sie dann „Hier platzieren“.",
@@ -71,19 +110,12 @@
     "reopen": "Anmerkung {{number}} wieder öffnen",
     "delete": "Anmerkung {{number}} löschen",
     "editComment": "Kommentar von Anmerkung {{number}} bearbeiten",
-    "addComment": "Kommentar hinzufügen",
     "clear": "Alle löschen",
-    "clearConfirm": "Alle Anmerkungen in diesem Projekt löschen? Das lässt sich nicht rückgängig machen.",
+    "clearConfirm": "Alle Anmerkungen in diesem Projekt löschen?",
     "send": "An Assistenten senden ({{n}})",
     "aiReview": "Mit KI prüfen",
     "aiReviewHint": "Der Assistent liest Ihre Quelldateien und fügt für jedes gefundene Problem eine Anmerkung hinzu.",
-    "aiReviewing": "Prüfung mit {{model}}…",
     "aiReviewingPlain": "Ihre Quelldateien werden geprüft…",
-    "aiNone": "Die KI-Prüfung hat nichts gefunden.",
-    "aiAdded_one": "{{count}} Hinweis hinzugefügt.",
-    "aiAdded_other": "{{count}} Hinweise hinzugefügt.",
-    "aiDropped_one": "{{count}} Hinweis passte nicht zur Quelle und wurde weggelassen.",
-    "aiDropped_other": "{{count}} Hinweise passten nicht zur Quelle und wurden weggelassen.",
     "aiTimedOut": "Das Modell hat zu lange für die Antwort gebraucht, daher wurde die Prüfung beendet. Versuchen Sie es erneut oder wählen Sie unter Einstellungen, KI-Assistent ein schnelleres Modell.",
     "aiStopped": "Die KI-Prüfung wurde nicht abgeschlossen. {{reason}}",
     "aiRetry": "Versuchen Sie es erneut oder wählen Sie unter Einstellungen, KI-Assistent ein anderes Modell.",
@@ -93,7 +125,48 @@
     "loading": "Anmerkungen werden geladen",
     "resolveButton": "Erledigen",
     "reopenButton": "Wieder öffnen",
-    "exportButton": "Exportieren"
+    "exportButton": "Exportieren",
+    "noneOpen": "Keine offenen Anmerkungen.",
+    "noneDone": "Noch keine erledigten Anmerkungen.",
+    "more": "Mehr",
+    "revise": "Überarbeiten",
+    "apply": "Übernehmen",
+    "revert": "Zurücksetzen",
+    "reviseOne": "Die Stelle von Anmerkung {{number}} überarbeiten",
+    "applyOne": "Anmerkung {{number}} übernehmen",
+    "revertOne": "Die Bearbeitung aus Anmerkung {{number}} zurücksetzen",
+    "edit": "Anmerkung {{number}} bearbeiten",
+    "showWhere": "Anmerkung {{number}} im PDF und in der Quelle zeigen, {{where}}",
+    "revising": "Wird überarbeitet…",
+    "deleted": "Anmerkung {{number}} gelöscht.",
+    "deletedAll_one": "{{count}} Anmerkung gelöscht.",
+    "deletedAll_other": "{{count}} Anmerkungen gelöscht.",
+    "editBusy": "Beenden oder schließen Sie zuerst die offene KI-Bearbeitung.",
+    "revertChanged": "Der Text hat sich nach der Bearbeitung geändert, daher lässt sie sich hier nicht zurücksetzen.",
+    "editFailed": "Die Quelldatei konnte nicht geändert werden.",
+    "action": {
+      "accept": "Anmerkung {{number}} annehmen",
+      "reject": "Anmerkung {{number}} ablehnen",
+      "comment": "Anmerkung {{number}} kommentieren"
+    },
+    "ai": {
+      "files_one": "{{count}} Datei",
+      "files_other": "{{count}} Dateien",
+      "findings_one": "{{count}} Hinweis",
+      "findings_other": "{{count}} Hinweise",
+      "running": "Prüfung von {{files}} mit {{model}}. Bisher {{findings}}.",
+      "runningPlain": "Prüfung von {{files}}. Bisher {{findings}}.",
+      "found": "{{findings}} in {{files}}.",
+      "none": "Keine Probleme in {{files}} gefunden.",
+      "dropped_one": "{{count}} Hinweis passte nicht zur Quelle und wurde weggelassen.",
+      "dropped_other": "{{count}} Hinweise passten nicht zur Quelle und wurden weggelassen.",
+      "cut": "{{done}} von {{total}} Dateien geprüft. Die übrigen überschreiten die Größengrenze.",
+      "stop": "Stoppen",
+      "retry": "Erneut versuchen",
+      "acceptAll": "Alle Vorschläge annehmen ({{n}})",
+      "revertAll": "Alle zurücksetzen",
+      "rejectAll": "Alle ablehnen"
+    }
   },
   "export": {
     "delete": "„{{quote}}“ löschen. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Zurückgesetzt",
       "comment": "Kommentar",
       "original": "Original",
-      "reapply": "Erneut anwenden"
+      "reapply": "Erneut anwenden",
+      "reject": "Ablehnen",
+      "rejected": "Abgelehnt"
     },
     "action": {
       "accept": "Änderung {{number}} annehmen",
@@ -162,7 +237,8 @@
       "comment": "Kommentar (C)",
       "hint": "J und K wechseln zwischen den Änderungen, N springt zur nächsten, über die Sie noch nicht entschieden haben. A nimmt an, R setzt zurück, C kommentiert, O zeigt das Original und U nimmt Ihre letzte Entscheidung zurück.",
       "original": "Original (O)",
-      "reapply": "Erneut anwenden (A)"
+      "reapply": "Erneut anwenden (A)",
+      "reject": "Ablehnen (R)"
     },
     "note": "Anmerkung {{number}}",
     "applied": "Alle Änderungen, die Sie nicht zurückgesetzt haben, wurden übernommen.",

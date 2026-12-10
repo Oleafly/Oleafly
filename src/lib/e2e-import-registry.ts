@@ -12,6 +12,7 @@ const registry: Record<string, () => Promise<unknown>> = !E2E_HOOKS ? {} : {
   "/src/store/home-view.ts": () => import("@/store/home-view"),
   "/src/components/ai/tabs/agent-tabs.ts": () => import("@/components/ai/tabs/agent-tabs"),
   "/src/components/ai/tabs/agent-tab-keys.ts": () => import("@/components/ai/tabs/agent-tab-keys"),
+  "/src/components/ai/acp/acp-warm.ts": () => import("@/components/ai/acp/acp-warm"),
   "/src/store/acp-sessions.ts": () => import("@/store/acp-sessions"),
   "/packages/pdf-to-latex/src/index.ts": () => import("@oleafly/pdf-to-latex"),
   "/packages/pdf-to-latex/src/pdf-adapter.ts": () => import("../../packages/pdf-to-latex/src/pdf-adapter"),

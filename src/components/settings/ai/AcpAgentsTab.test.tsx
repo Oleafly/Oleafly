@@ -264,7 +264,7 @@ describe("ACP agent setup acceptance", () => {
   });
 
   it("requires installation review, prevents duplicate installs, and retains a failed review for retry", async () => {
-    catalog = [agent()];
+    catalog = [agent("fixture", { installed: false })];
     const install = deferred<AcpAgentStatus>();
     vi.mocked(acpInstall).mockReturnValueOnce(install.promise).mockResolvedValue(agent("fixture", { managed: true }));
     const ui = render(<AcpAgentsTab />);
@@ -296,6 +296,40 @@ describe("ACP agent setup acceptance", () => {
     expect(acpInstall).toHaveBeenLastCalledWith("fixture");
     expect(acpRegister).not.toHaveBeenCalled();
     expect(acpCatalog).toHaveBeenLastCalledWith(true);
+  });
+
+  it("moves a bridge update from the agent card to the Updates group", async () => {
+    catalog = [agent("fixture", { installedVersion: "1.0.0" })];
+    vi.mocked(acpInstall).mockResolvedValue(agent("fixture", { managed: true }));
+    const ui = render(<AcpAgentsTab />);
+    const card = await expandAgent(ui);
+    expect(within(card).queryByTestId("acp-agent-install-fixture")).not.toBeInTheDocument();
+    const updates = await ui.findByTestId("acp-updates");
+    expect(updates).toHaveTextContent(
+      withValues(copy.updates.bridgeOutdated, { agent: "Research CLI", installed: "1.0.0", latest: "1.2.3" }),
+    );
+    fireEvent.click(within(updates).getByTestId("acp-bridge-update-fixture"));
+    const dialog = await ui.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: copy.install.confirm }));
+    expect(await ui.findByTestId("acp-agent-notice")).toHaveTextContent(
+      withValues(copy.notice.installed, { name: "Research CLI" }),
+    );
+    expect(acpInstall).toHaveBeenCalledExactlyOnceWith("fixture");
+  });
+
+  it("lists each agent once, with its picker switch, and installs its missing bridge", async () => {
+    catalog = [agent("fixture", { installed: false })];
+    const ui = render(<AcpAgentsTab />);
+    const picker = await ui.findByTestId("acp-picker");
+    expect(picker).toHaveAccessibleName(copy.picker.title);
+    expect(within(picker).getByRole("switch", { name: copy.picker.show })).toBeInTheDocument();
+    expect(ui.getAllByRole("heading", { name: "Research CLI" })).toHaveLength(1);
+    expect(ui.getByTestId("acp-performance")).toHaveTextContent(copy.performance.lowerPriority.label);
+    const card = await expandAgent(ui);
+    fireEvent.click(within(card).getByRole("button", { name: copy.installBridge }));
+    expect(await ui.findByRole("dialog")).toHaveTextContent(
+      withValues(copy.install.title, { name: "Research CLI", version: "1.2.3" }),
+    );
   });
 
   it("shows unsupported registry entries without allowing registration and registers supported entries", async () => {
@@ -759,7 +793,7 @@ describe("CLI agent program setup", () => {
     expect(ui.getByText(setupCopy.builtIn)).toBeInTheDocument();
     expect(ui.queryByRole("button", { name: copy.registry.register })).not.toBeInTheDocument();
     fireEvent.click(show);
-    await waitFor(() => expect(within(card).getAllByRole("button")[0]).toHaveAttribute("aria-expanded", "true"));
+    await waitFor(() => expect(within(card).getAllByRole("button", { expanded: true })).not.toHaveLength(0));
     expect(acpRegister).not.toHaveBeenCalled();
   });
 
@@ -770,8 +804,8 @@ describe("CLI agent program setup", () => {
     const ui = render(<AcpAgentsTab focusAgentId="pi" focusToken={1} />);
     await act(async () => check.resolve([agent(), pi()]));
     const card = await ui.findByTestId("acp-agent-card-pi");
-    await waitFor(() => expect(within(card).getAllByRole("button")[0]).toHaveAttribute("aria-expanded", "true"));
-    expect(within(ui.getByTestId("acp-agent-card-fixture")).getAllByRole("button")[0]).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(within(card).getAllByRole("button", { expanded: true })).not.toHaveLength(0));
+    expect(within(ui.getByTestId("acp-agent-card-fixture")).queryByRole("button", { expanded: true })).toBeNull();
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(card);
     scrollIntoView.mockRestore();

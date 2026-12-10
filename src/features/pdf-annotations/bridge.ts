@@ -5,7 +5,8 @@ import { type CompileSuccessCheckpoint, isCompileSuccessCheckpoint } from "@/lib
 import { logError } from "@/lib/log";
 import { replyToPreview } from "@/lib/preview-requests";
 import type { PdfAnnotation, PdfAnnotationQuote, SynctexRect } from "@/lib/tauri";
-import { commentOnSelection, locateAnnotation, mainAnnotationPort, sendAnnotations } from "./main-port";
+import type { EditMode } from "./apply";
+import { commentOnSelection, editInSource, locateAnnotation, mainAnnotationPort, sendAnnotations } from "./main-port";
 import type { CommentSelection, LocateRequest } from "./port";
 
 export interface AnnotationRequest {
@@ -21,6 +22,8 @@ export interface AnnotationRequest {
   endLine?: unknown;
   selection?: unknown;
   annotations?: unknown;
+  annotation?: unknown;
+  mode?: unknown;
 }
 
 type PagePoint = CommentSelection["start"];
@@ -57,6 +60,12 @@ function annotationsOf(value: unknown): PdfAnnotation[] | null {
     : null;
 }
 
+const EDIT_MODES = new Set<unknown>(["apply", "revise", "revert", "show", "follow"]);
+
+function annotationOf(value: unknown): PdfAnnotation | null {
+  return annotationsOf([value])?.[0] ?? null;
+}
+
 async function raiseMain() {
   await getCurrentWindow()
     .setFocus()
@@ -88,6 +97,13 @@ async function answer(projectId: string, payload: AnnotationRequest): Promise<un
       if (!annotations) return "sent";
       const outcome = await sendAnnotations(projectId, annotations);
       await raiseMain();
+      return outcome;
+    }
+    case "annotations:apply": {
+      const annotation = annotationOf(payload.annotation);
+      if (!annotation || !EDIT_MODES.has(payload.mode)) return "noSource";
+      const outcome = await editInSource(annotation, payload.mode as EditMode);
+      if (outcome === "inline") await raiseMain();
       return outcome;
     }
     case "annotations:ai-review": {

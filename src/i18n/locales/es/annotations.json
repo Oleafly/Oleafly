@@ -7,6 +7,7 @@
   "markBadge": "Anotación {{label}}",
   "composer": {
     "title": "Nueva anotación",
+    "kindLabel": "Tipo de anotación",
     "action": {
       "comment": "Comentar",
       "delete": "Eliminar",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Comentario",
+      "delete": "Motivo de la eliminación",
       "replace": "Texto de reemplazo",
       "insert": "Texto que insertar",
       "region": "Comentario sobre la zona"
     },
     "placeholder": {
-      "comment": "Comenta este fragmento…",
-      "replace": "Reemplazar por…",
-      "insert": "Insertar tras la selección…",
+      "comment": "¿Qué debería cambiar aquí?",
+      "delete": "Motivo de la eliminación (opcional)",
+      "replace": "Texto de reemplazo",
+      "insert": "Texto que insertar tras la selección",
       "region": "Comenta esta zona…"
+    },
+    "location": "p. {{page}} → {{file}}:{{line}}",
+    "locating": "p. {{page}} → …",
+    "locatingSpoken": "Buscando el fragmento en el código fuente",
+    "notLocated": "p. {{page}}, no está en el código fuente",
+    "intentLabel": "Revisión solicitada",
+    "intent": {
+      "rewrite": "Reescribir",
+      "shorten": "Acortar",
+      "clarify": "Aclarar",
+      "cite": "Añadir cita",
+      "correct": "Corregir"
     },
     "placeHere": "Colocar aquí",
     "coauthors": "Comentar para los coautores",
@@ -31,9 +46,13 @@
     "commentFailed": "No se pudo abrir el archivo de este comentario.",
     "commentsClosed": "Los comentarios no están disponibles para este proyecto en este momento.",
     "cancel": "Cancelar",
-    "save": "Añadir",
+    "save": "Guardar",
+    "saveRevise": "Guardar y revisar",
+    "saveApply": "Guardar y aplicar",
     "saving": "Guardando",
-    "notSaved": "No se ha guardado."
+    "notSaved": "No se ha guardado.",
+    "closed": "Se cerró el borrador de la anotación.",
+    "restore": "Restaurar"
   },
   "kind": {
     "comment": "Comentario",
@@ -42,12 +61,25 @@
     "insert": "Inserción",
     "region": "Zona"
   },
-  "status": {
+  "state": {
+    "proposed": "Propuesta",
+    "accepted": "Aceptada",
+    "rejected": "Rechazada",
+    "revising": "En revisión",
     "addressed": "Atendida",
-    "resolved": "Resuelta",
-    "needsPlacing": "Sin colocar",
-    "draft": "Borrador",
-    "sent": "Enviada"
+    "resolved": "Resuelta"
+  },
+  "category": {
+    "grammar": "Gramática",
+    "clarity": "Claridad",
+    "notation": "Notación",
+    "unsupportedClaim": "Afirmación sin respaldo",
+    "missingCitation": "Falta una cita"
+  },
+  "bubble": {
+    "you": "Tú",
+    "ai": "Revisión con IA · {{model}}",
+    "aiPlain": "Revisión con IA"
   },
   "panel": {
     "title": "Anotaciones",
@@ -58,10 +90,17 @@
     "setAside": "No se pudo leer el archivo de anotaciones, así que se empezó uno nuevo.",
     "page": "p. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "después de “{{quote}}”",
     "groups": {
-      "drafts": "Borradores",
-      "assistant": "Con el asistente"
+      "ai": "Revisión con IA · {{count}}",
+      "mine": "Tus anotaciones · {{count}}",
+      "placing": "Sin colocar · {{count}}",
+      "done": "Terminadas · {{count}}"
+    },
+    "filter": {
+      "label": "Anotaciones que mostrar",
+      "open": "Abiertas {{n}}",
+      "done": "Terminadas {{n}}",
+      "all": "Todas"
     },
     "notFound": "Este fragmento no se encontró en el nuevo PDF.",
     "placing": "Selecciona el fragmento en el PDF y luego elige Colocar aquí.",
@@ -71,21 +110,12 @@
     "reopen": "Reabrir la anotación {{number}}",
     "delete": "Eliminar la anotación {{number}}",
     "editComment": "Editar el comentario de la anotación {{number}}",
-    "addComment": "Añadir un comentario",
     "clear": "Eliminar todas",
-    "clearConfirm": "¿Eliminar todas las anotaciones de este proyecto? No se puede deshacer.",
+    "clearConfirm": "¿Eliminar todas las anotaciones de este proyecto?",
     "send": "Enviar al asistente ({{n}})",
     "aiReview": "Revisar con IA",
     "aiReviewHint": "El asistente lee tus archivos fuente y añade una anotación por cada problema que encuentra.",
-    "aiReviewing": "Revisando con {{model}}…",
     "aiReviewingPlain": "Revisando tus archivos fuente…",
-    "aiNone": "La revisión con IA no encontró nada que señalar.",
-    "aiAdded_one": "Se añadió {{count}} hallazgo.",
-    "aiAdded_many": "Se añadieron {{count}} hallazgos.",
-    "aiAdded_other": "Se añadieron {{count}} hallazgos.",
-    "aiDropped_one": "{{count}} hallazgo no coincidía con la fuente, así que se omitió.",
-    "aiDropped_many": "{{count}} hallazgos no coincidían con la fuente, así que se omitieron.",
-    "aiDropped_other": "{{count}} hallazgos no coincidían con la fuente, así que se omitieron.",
     "aiTimedOut": "El modelo tardó demasiado en responder, así que la revisión se detuvo. Inténtalo de nuevo o elige un modelo más rápido en Ajustes, Asistente de IA.",
     "aiStopped": "La revisión con IA no terminó. {{reason}}",
     "aiRetry": "Inténtalo de nuevo o elige otro modelo en Ajustes, Asistente de IA.",
@@ -95,7 +125,52 @@
     "loading": "Cargando anotaciones",
     "resolveButton": "Resolver",
     "reopenButton": "Reabrir",
-    "exportButton": "Exportar"
+    "exportButton": "Exportar",
+    "noneOpen": "No hay anotaciones abiertas.",
+    "noneDone": "Todavía no hay anotaciones terminadas.",
+    "more": "Más",
+    "revise": "Revisar",
+    "apply": "Aplicar",
+    "revert": "Revertir",
+    "reviseOne": "Revisar el fragmento de la anotación {{number}}",
+    "applyOne": "Aplicar la anotación {{number}}",
+    "revertOne": "Revertir la edición de la anotación {{number}}",
+    "edit": "Editar la anotación {{number}}",
+    "showWhere": "Mostrar la anotación {{number}} en el PDF y en el código fuente, {{where}}",
+    "revising": "Revisando…",
+    "deleted": "Se eliminó la anotación {{number}}.",
+    "deletedAll_one": "Se eliminó {{count}} anotación.",
+    "deletedAll_many": "Se eliminaron {{count}} anotaciones.",
+    "deletedAll_other": "Se eliminaron {{count}} anotaciones.",
+    "editBusy": "Termina o cierra primero la edición con IA abierta.",
+    "revertChanged": "El texto cambió después de la edición, así que no se puede revertir aquí.",
+    "editFailed": "No se pudo cambiar el archivo fuente.",
+    "action": {
+      "accept": "Aceptar la anotación {{number}}",
+      "reject": "Rechazar la anotación {{number}}",
+      "comment": "Comentar la anotación {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} archivo",
+      "files_many": "{{count}} archivos",
+      "files_other": "{{count}} archivos",
+      "findings_one": "{{count}} hallazgo",
+      "findings_many": "{{count}} hallazgos",
+      "findings_other": "{{count}} hallazgos",
+      "running": "Revisando {{files}} con {{model}}. {{findings}} hasta ahora.",
+      "runningPlain": "Revisando {{files}}. {{findings}} hasta ahora.",
+      "found": "{{findings}} en {{files}}.",
+      "none": "No se encontraron problemas en {{files}}.",
+      "dropped_one": "{{count}} hallazgo no coincidía con la fuente y se omitió.",
+      "dropped_many": "{{count}} hallazgos no coincidían con la fuente y se omitieron.",
+      "dropped_other": "{{count}} hallazgos no coincidían con la fuente y se omitieron.",
+      "cut": "Archivos revisados: {{done}} de {{total}}. El resto supera el límite de tamaño.",
+      "stop": "Detener",
+      "retry": "Volver a intentarlo",
+      "acceptAll": "Aceptar todas las propuestas ({{n}})",
+      "revertAll": "Revertir todo",
+      "rejectAll": "Rechazar todo"
+    }
   },
   "export": {
     "delete": "Eliminar “{{quote}}”. {{comment}}",
@@ -149,7 +224,9 @@
       "reverted": "Revertido",
       "comment": "Comentar",
       "original": "Original",
-      "reapply": "Volver a aplicar"
+      "reapply": "Volver a aplicar",
+      "reject": "Rechazar",
+      "rejected": "Rechazada"
     },
     "action": {
       "accept": "Aceptar el cambio {{number}}",
@@ -164,7 +241,8 @@
       "comment": "Comentar (C)",
       "hint": "J y K pasan de un cambio a otro, y N va al siguiente que no has decidido. A acepta, R revierte, C comenta, O muestra el original y U deshace tu última decisión.",
       "original": "Original (O)",
-      "reapply": "Volver a aplicar (A)"
+      "reapply": "Volver a aplicar (A)",
+      "reject": "Rechazar (R)"
     },
     "note": "Anotación {{number}}",
     "applied": "Se aplicaron todos los cambios que no revertiste.",

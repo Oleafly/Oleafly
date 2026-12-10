@@ -7,6 +7,7 @@
   "markBadge": "Not {{label}}",
   "composer": {
     "title": "Yeni not",
+    "kindLabel": "Not türü",
     "action": {
       "comment": "Yorum",
       "delete": "Sil",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Yorum",
+      "delete": "Silme nedeni",
       "replace": "Yeni metin",
       "insert": "Eklenecek metin",
       "region": "Alan hakkında yorum"
     },
     "placeholder": {
-      "comment": "Bu bölüm hakkında yorum…",
-      "replace": "Şununla değiştir…",
-      "insert": "Seçimden sonra ekle…",
+      "comment": "Burada ne değişmeli?",
+      "delete": "Silme nedeni (isteğe bağlı)",
+      "replace": "Yeni metin",
+      "insert": "Seçimden sonra eklenecek metin",
       "region": "Bu alan hakkında yorum…"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Bölüm kaynakta aranıyor",
+    "notLocated": "s. {{page}}, kaynak bulunamadı",
+    "intentLabel": "İstenen düzeltme",
+    "intent": {
+      "rewrite": "Yeniden yaz",
+      "shorten": "Kısalt",
+      "clarify": "Netleştir",
+      "cite": "Atıf ekle",
+      "correct": "Düzelt"
     },
     "placeHere": "Buraya yerleştir",
     "coauthors": "Ortak yazarlar için yorum",
@@ -31,9 +46,13 @@
     "commentFailed": "Bu yorumun dosyası açılamadı.",
     "commentsClosed": "Yorumlar şu anda bu projede kullanılamıyor.",
     "cancel": "İptal",
-    "save": "Ekle",
+    "save": "Kaydet",
+    "saveRevise": "Kaydet ve revize et",
+    "saveApply": "Kaydet ve uygula",
     "saving": "Kaydediliyor",
-    "notSaved": "Kaydedilmedi."
+    "notSaved": "Kaydedilmedi.",
+    "closed": "Not taslağı kapatıldı.",
+    "restore": "Geri yükle"
   },
   "kind": {
     "comment": "Yorum",
@@ -42,12 +61,25 @@
     "insert": "Ekleme",
     "region": "Alan"
   },
-  "status": {
+  "state": {
+    "proposed": "Önerildi",
+    "accepted": "Kabul edildi",
+    "rejected": "Reddedildi",
+    "revising": "Revize ediliyor",
     "addressed": "Ele alındı",
-    "resolved": "Çözüldü",
-    "needsPlacing": "Yerleştirilmeli",
-    "draft": "Taslak",
-    "sent": "Gönderildi"
+    "resolved": "Çözüldü"
+  },
+  "category": {
+    "grammar": "Dil bilgisi",
+    "clarity": "Açıklık",
+    "notation": "Gösterim",
+    "unsupportedClaim": "Desteklenmeyen iddia",
+    "missingCitation": "Eksik atıf"
+  },
+  "bubble": {
+    "you": "Siz",
+    "ai": "Yapay zekâ incelemesi · {{model}}",
+    "aiPlain": "Yapay zekâ incelemesi"
   },
   "panel": {
     "title": "Notlar",
@@ -58,10 +90,17 @@
     "setAside": "Not dosyası okunamadı, bu yüzden yeni bir dosya başlatıldı.",
     "page": "s. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "“{{quote}}” sonrasına",
     "groups": {
-      "drafts": "Taslaklar",
-      "assistant": "Asistanda"
+      "ai": "Yapay zekâ incelemesi · {{count}}",
+      "mine": "Notlarınız · {{count}}",
+      "placing": "Yerleştirilmeli · {{count}}",
+      "done": "Tamamlananlar · {{count}}"
+    },
+    "filter": {
+      "label": "Gösterilecek notlar",
+      "open": "Açık {{n}}",
+      "done": "Tamamlanan {{n}}",
+      "all": "Tümü"
     },
     "notFound": "Bu bölüm yeni PDF'te bulunamadı.",
     "placing": "PDF'te bölümü seçin, ardından Buraya yerleştir'i seçin.",
@@ -71,19 +110,12 @@
     "reopen": "{{number}} numaralı notu yeniden aç",
     "delete": "{{number}} numaralı notu sil",
     "editComment": "{{number}} numaralı notun yorumunu düzenle",
-    "addComment": "Yorum ekle",
     "clear": "Tümünü sil",
-    "clearConfirm": "Bu projedeki tüm notlar silinsin mi? Bu işlem geri alınamaz.",
+    "clearConfirm": "Bu projedeki tüm notlar silinsin mi?",
     "send": "Asistana gönder ({{n}})",
     "aiReview": "Yapay zekâ ile incele",
     "aiReviewHint": "Asistan kaynak dosyalarınızı okur ve bulduğu her sorun için bir not ekler.",
-    "aiReviewing": "{{model}} ile inceleniyor…",
     "aiReviewingPlain": "Kaynak dosyalarınız inceleniyor…",
-    "aiNone": "Yapay zekâ incelemesi işaretlenecek bir şey bulmadı.",
-    "aiAdded_one": "{{count}} bulgu eklendi.",
-    "aiAdded_other": "{{count}} bulgu eklendi.",
-    "aiDropped_one": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
-    "aiDropped_other": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
     "aiTimedOut": "Model yanıt vermekte çok geciktiği için inceleme durdu. Yeniden deneyin ya da Ayarlar'daki Yapay zeka asistanı bölümünden daha hızlı bir model seçin.",
     "aiStopped": "Yapay zekâ incelemesi tamamlanmadı. {{reason}}",
     "aiRetry": "Yeniden deneyin ya da Ayarlar'daki Yapay zeka asistanı bölümünden başka bir model seçin.",
@@ -93,7 +125,48 @@
     "loading": "Notlar yükleniyor",
     "resolveButton": "Çöz",
     "reopenButton": "Yeniden aç",
-    "exportButton": "Dışa aktar"
+    "exportButton": "Dışa aktar",
+    "noneOpen": "Açık not yok.",
+    "noneDone": "Henüz tamamlanan not yok.",
+    "more": "Diğer",
+    "revise": "Revize et",
+    "apply": "Uygula",
+    "revert": "Geri döndür",
+    "reviseOne": "{{number}} numaralı notun bölümünü revize et",
+    "applyOne": "{{number}} numaralı notu uygula",
+    "revertOne": "{{number}} numaralı notun düzenlemesini geri döndür",
+    "edit": "{{number}} numaralı notu düzenle",
+    "showWhere": "{{number}} numaralı notu PDF dosyasında ve kaynakta göster, {{where}}",
+    "revising": "Revize ediliyor…",
+    "deleted": "{{number}} numaralı not silindi.",
+    "deletedAll_one": "{{count}} not silindi.",
+    "deletedAll_other": "{{count}} not silindi.",
+    "editBusy": "Önce açık yapay zekâ düzenlemesini bitirin veya kapatın.",
+    "revertChanged": "Metin düzenlemeden sonra değiştiği için burada geri döndürülemez.",
+    "editFailed": "Kaynak dosya değiştirilemedi.",
+    "action": {
+      "accept": "{{number}} numaralı notu kabul et",
+      "reject": "{{number}} numaralı notu reddet",
+      "comment": "{{number}} numaralı nota yorum yap"
+    },
+    "ai": {
+      "files_one": "{{count}} dosya",
+      "files_other": "{{count}} dosya",
+      "findings_one": "{{count}} bulgu",
+      "findings_other": "{{count}} bulgu",
+      "running": "{{files}}, {{model}} ile inceleniyor. Şu ana kadar {{findings}}.",
+      "runningPlain": "{{files}} inceleniyor. Şu ana kadar {{findings}}.",
+      "found": "{{files}} incelendi: {{findings}}.",
+      "none": "{{files}} incelendi, sorun bulunmadı.",
+      "dropped_one": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
+      "dropped_other": "{{count}} bulgu kaynakla eşleşmediği için dışarıda bırakıldı.",
+      "cut": "{{total}} dosyadan {{done}} tanesi incelendi. Kalanlar boyut sınırını aşıyor.",
+      "stop": "Durdur",
+      "retry": "Yeniden dene",
+      "acceptAll": "Önerilenlerin tümünü kabul et ({{n}})",
+      "revertAll": "Tümünü geri döndür",
+      "rejectAll": "Tümünü reddet"
+    }
   },
   "export": {
     "delete": "“{{quote}}” silinsin. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Geri döndürüldü",
       "comment": "Yorum yap",
       "original": "Özgün",
-      "reapply": "Yeniden uygula"
+      "reapply": "Yeniden uygula",
+      "reject": "Reddet",
+      "rejected": "Reddedildi"
     },
     "action": {
       "accept": "{{number}}. değişikliği kabul et",
@@ -162,7 +237,8 @@
       "comment": "Yorum yap (C)",
       "hint": "J ve K değişiklikler arasında gezinir, N ise karar vermediğiniz sonraki değişikliğe gider. A kabul eder, R geri döndürür, C yorum ekler, O özgün metni gösterir, U ise son kararınızı geri çeker.",
       "original": "Özgün (O)",
-      "reapply": "Yeniden uygula (A)"
+      "reapply": "Yeniden uygula (A)",
+      "reject": "Reddet (R)"
     },
     "note": "Not {{number}}",
     "applied": "Geri döndürmediğiniz tüm değişiklikler uygulandı.",

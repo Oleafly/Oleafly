@@ -239,6 +239,25 @@
       "choice": "Çalışma alanı: {{name}}",
       "locked": "Bir sohbet, başladığı çalışma alanında kalır.",
       "fromCurrentFiles": "İşlenmemiş düzenlemeler dahil, mevcut dosyalardan başlar."
+    },
+    "dictation": {
+      "dictate": "Dikte et",
+      "bar": "Dikte",
+      "insert": "Metni ekle",
+      "starting": "Mikrofon bekleniyor…",
+      "transcribing": "Yazıya dökülüyor…",
+      "transcribingPart": "Bölüm {{chunk}}/{{chunks}} yazıya dökülüyor…",
+      "deniedMac": "Mikrofon erişimi kapalı. Sistem Ayarları > Gizlilik ve Güvenlik > Mikrofon bölümünden açın, sonra yeniden deneyin.",
+      "deniedWindows": "Mikrofon erişimi kapalı. Ayarlar > Gizlilik ve güvenlik > Mikrofon bölümünden açın, sonra yeniden deneyin.",
+      "deniedLinux": "Mikrofon erişimi kapalı. Sisteminizin ses veya gizlilik ayarlarından izin verin, sonra yeniden deneyin.",
+      "openPrivacy": "Gizlilik ayarlarını aç",
+      "noMicrophone": "Mikrofon bulunamadı.",
+      "modelMissing": "Dikte modeli indirilmemiş.",
+      "download": "Modeli indir ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Model indiriliyor ({{progress}})",
+      "downloadFailed": "İndirme başarısız oldu: {{message}}",
+      "failed": "Dikte başarısız oldu: {{message}}"
     }
   },
   "commands": {
@@ -462,6 +481,7 @@
     "tikzTab": "TikZ",
     "saving": "Kaydediliyor",
     "saveToProject": "Projeye kaydet",
+    "enlarge": "Büyüt",
     "copyCode": "Kodu kopyala",
     "saved": "{{path}} kaydedildi",
     "saveNeedsProject": "Bu şekli kaydetmek için bir proje açın.",
@@ -634,8 +654,25 @@
       "commands": "Ajan komutları"
     },
     "controls": {
-      "blockedModeHint": "Oleafly izin denetimlerini her zaman açık tutar, bu yüzden bu mod kullanılamaz.",
-      "optionValue": "{{option}}: {{value}}"
+      "blockedModeHint": "Oleafly izin denetimlerini her zaman açık tutar, bu yüzden {{mode}} sunulmaz.",
+      "optionValue": "{{option}}: {{value}}",
+      "effortStatus": "Akıl yürütme: {{level}}",
+      "afterTurn": "Bu turdan sonra uygulanır.",
+      "useModelDefault": "Modelin varsayılanını kullan",
+      "contextWindow": {
+        "heading": "Bağlam penceresi",
+        "ariaLabel": "Bağlam penceresi: {{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token, uzun bir metnin daha büyük bir bölümünü tek bir konuşmada tutar. Uzun bağlama izin veren bir abonelik veya anahtar gerektirir ve kullanım hakkınızı daha hızlı tüketir."
+      },
+      "autoCompact": {
+        "heading": "Otomatik özetleme",
+        "ariaLabel": "Otomatik özetleme: {{value}}",
+        "automatic": "Otomatik ({{agent}})",
+        "at": "{{tokens}} tokende",
+        "footer": "Sonraki iletinizden itibaren uygulanır. Oleafly, {{agent}} ajanını yeniden başlatır ve bu konuşmayı sürdürür."
+      }
     },
     "usage": {
       "window": {
@@ -720,7 +757,10 @@
       "cancel": "İptal"
     },
     "picker": {
-      "afterStart": "Modeller, {{agent}} çalışmaya başlayınca görünür."
+      "afterStart": "Modeller, {{agent}} çalışmaya başlayınca görünür.",
+      "checking": "Modeller denetleniyor…",
+      "refreshFailed": "Model listesi güncellenemedi.",
+      "lastUpdated": "Son güncelleme: {{time}}."
     },
     "useBuiltIn": "Oleafly Ajanı'nı kullan"
   },
@@ -1108,7 +1148,7 @@
     },
     "view": {
       "label": "Göster",
-      "chat": "Sohbet",
+      "chat": "Ajan",
       "diff": "Fark"
     },
     "approvalNotice": "{{title}} onayınızı bekliyor",

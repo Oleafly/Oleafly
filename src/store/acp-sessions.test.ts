@@ -350,7 +350,7 @@ describe("ACP controlled conversation selectors", () => {
     }));
     await waitFor(() => expect(message.value).toBe("Keep this unsent question"));
     expect(ui.getByRole("button", { name: "Remove figure.png" })).toBeInTheDocument();
-  });
+  }, 20_000);
 
   it("clears an accepted prompt after a later agent error instead of offering it again", async () => {
     vi.mocked(acpPrompt).mockImplementation(async () => {

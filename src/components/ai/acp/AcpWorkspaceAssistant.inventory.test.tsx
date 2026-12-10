@@ -511,7 +511,6 @@ describe("CLI panel markup inventory", () => {
         'button "Hide details"',
         'button "Approve"',
         'button "More approval options"',
-        'button "Copy"',
         'button "sections/intro.tex"',
         'button "Attach files"',
         'button "Stop"',

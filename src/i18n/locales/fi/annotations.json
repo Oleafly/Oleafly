@@ -7,6 +7,7 @@
   "markBadge": "Merkintä {{label}}",
   "composer": {
     "title": "Uusi merkintä",
+    "kindLabel": "Merkinnän tyyppi",
     "action": {
       "comment": "Kommentoi",
       "delete": "Poista",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Kommentti",
+      "delete": "Poiston syy",
       "replace": "Korvaava teksti",
       "insert": "Lisättävä teksti",
       "region": "Kommentti alueesta"
     },
     "placeholder": {
-      "comment": "Kommentoi tätä kohtaa…",
-      "replace": "Korvaa tekstillä…",
-      "insert": "Lisää valinnan perään…",
+      "comment": "Mitä tässä pitäisi muuttaa?",
+      "delete": "Poiston syy (valinnainen)",
+      "replace": "Korvaava teksti",
+      "insert": "Valinnan perään lisättävä teksti",
       "region": "Kommentoi tätä aluetta…"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Etsitään kohtaa lähteestä",
+    "notLocated": "s. {{page}}, lähdettä ei löytynyt",
+    "intentLabel": "Pyydetty muutos",
+    "intent": {
+      "rewrite": "Kirjoita uudelleen",
+      "shorten": "Lyhennä",
+      "clarify": "Selkeytä",
+      "cite": "Lisää viittaus",
+      "correct": "Korjaa"
     },
     "placeHere": "Sijoita tähän",
     "coauthors": "Kommentoi kanssakirjoittajille",
@@ -31,9 +46,13 @@
     "commentFailed": "Tämän kommentin tiedostoa ei voitu avata.",
     "commentsClosed": "Kommentit eivät ole tällä hetkellä käytettävissä tässä projektissa.",
     "cancel": "Peruuta",
-    "save": "Lisää",
+    "save": "Tallenna",
+    "saveRevise": "Tallenna ja muotoile uudelleen",
+    "saveApply": "Tallenna ja ota käyttöön",
     "saving": "Tallennetaan",
-    "notSaved": "Ei tallennettu."
+    "notSaved": "Ei tallennettu.",
+    "closed": "Merkintäluonnos suljettiin.",
+    "restore": "Palauta"
   },
   "kind": {
     "comment": "Kommentti",
@@ -42,12 +61,25 @@
     "insert": "Lisäys",
     "region": "Alue"
   },
-  "status": {
+  "state": {
+    "proposed": "Ehdotettu",
+    "accepted": "Hyväksytty",
+    "rejected": "Hylätty",
+    "revising": "Muotoillaan uudelleen",
     "addressed": "Käsitelty",
-    "resolved": "Ratkaistu",
-    "needsPlacing": "Odottaa sijoitusta",
-    "draft": "Luonnos",
-    "sent": "Lähetetty"
+    "resolved": "Ratkaistu"
+  },
+  "category": {
+    "grammar": "Kielioppi",
+    "clarity": "Selkeys",
+    "notation": "Merkintätapa",
+    "unsupportedClaim": "Perustelematon väite",
+    "missingCitation": "Puuttuva viittaus"
+  },
+  "bubble": {
+    "you": "Sinä",
+    "ai": "Tekoälytarkistus · {{model}}",
+    "aiPlain": "Tekoälytarkistus"
   },
   "panel": {
     "title": "Merkinnät",
@@ -58,10 +90,17 @@
     "setAside": "Merkintätiedostoa ei voitu lukea, joten aloitettiin uusi.",
     "page": "s. {{page}}",
     "quoted": "”{{quote}}”",
-    "insertAfter": "kohdan ”{{quote}}” jälkeen",
     "groups": {
-      "drafts": "Luonnokset",
-      "assistant": "Avustajalla"
+      "ai": "Tekoälytarkistus · {{count}}",
+      "mine": "Omat merkintäsi · {{count}}",
+      "placing": "Odottaa sijoitusta · {{count}}",
+      "done": "Valmiit · {{count}}"
+    },
+    "filter": {
+      "label": "Näytettävät merkinnät",
+      "open": "Avoimet {{n}}",
+      "done": "Valmiit {{n}}",
+      "all": "Kaikki"
     },
     "notFound": "Tätä kohtaa ei löytynyt uudesta PDF:stä.",
     "placing": "Valitse kohta PDF:stä ja valitse sitten Sijoita tähän.",
@@ -71,19 +110,12 @@
     "reopen": "Avaa merkintä {{number}} uudelleen",
     "delete": "Poista merkintä {{number}}",
     "editComment": "Muokkaa merkinnän {{number}} kommenttia",
-    "addComment": "Lisää kommentti",
     "clear": "Poista kaikki",
-    "clearConfirm": "Poistetaanko kaikki tämän projektin merkinnät? Tätä ei voi kumota.",
+    "clearConfirm": "Poistetaanko kaikki tämän projektin merkinnät?",
     "send": "Lähetä avustajalle ({{n}})",
     "aiReview": "Tarkista tekoälyllä",
     "aiReviewHint": "Avustaja lukee lähdetiedostosi ja lisää merkinnän jokaisesta löytämästään ongelmasta.",
-    "aiReviewing": "Tarkistetaan mallilla {{model}}…",
     "aiReviewingPlain": "Tarkistetaan lähdetiedostojasi…",
-    "aiNone": "Tekoälyn tarkistus ei löytänyt huomautettavaa.",
-    "aiAdded_one": "Lisättiin {{count}} havainto.",
-    "aiAdded_other": "Lisättiin {{count}} havaintoa.",
-    "aiDropped_one": "{{count}} havainto ei vastannut lähdettä, joten se jätettiin pois.",
-    "aiDropped_other": "{{count}} havaintoa ei vastannut lähdettä, joten ne jätettiin pois.",
     "aiTimedOut": "Mallin vastaaminen kesti liian kauan, joten tarkistus pysähtyi. Yritä uudelleen tai valitse nopeampi malli kohdassa Asetukset, Tekoälyavustaja.",
     "aiStopped": "Tekoälytarkistus ei valmistunut. {{reason}}",
     "aiRetry": "Yritä uudelleen tai valitse toinen malli kohdassa Asetukset, Tekoälyavustaja.",
@@ -93,7 +125,48 @@
     "loading": "Ladataan merkintöjä",
     "resolveButton": "Ratkaise",
     "reopenButton": "Avaa uudelleen",
-    "exportButton": "Vie"
+    "exportButton": "Vie",
+    "noneOpen": "Ei avoimia merkintöjä.",
+    "noneDone": "Valmiita merkintöjä ei vielä ole.",
+    "more": "Lisää",
+    "revise": "Muotoile uudelleen",
+    "apply": "Ota käyttöön",
+    "revert": "Peru",
+    "reviseOne": "Muotoile merkinnän {{number}} kohta uudelleen",
+    "applyOne": "Ota merkintä {{number}} käyttöön",
+    "revertOne": "Peru merkinnän {{number}} muokkaus",
+    "edit": "Muokkaa merkintää {{number}}",
+    "showWhere": "Näytä merkintä {{number}} PDF-tiedostossa ja lähteessä, {{where}}",
+    "revising": "Muotoillaan uudelleen…",
+    "deleted": "Merkintä {{number}} poistettiin.",
+    "deletedAll_one": "{{count}} merkintä poistettiin.",
+    "deletedAll_other": "{{count}} merkintää poistettiin.",
+    "editBusy": "Viimeistele tai sulje ensin avoin tekoälymuokkaus.",
+    "revertChanged": "Teksti muuttui muokkauksen jälkeen, joten sitä ei voi perua tässä.",
+    "editFailed": "Lähdetiedostoa ei voitu muuttaa.",
+    "action": {
+      "accept": "Hyväksy merkintä {{number}}",
+      "reject": "Hylkää merkintä {{number}}",
+      "comment": "Kommentoi merkintää {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} tiedosto",
+      "files_other": "{{count}} tiedostoa",
+      "findings_one": "{{count}} havainto",
+      "findings_other": "{{count}} havaintoa",
+      "running": "Tarkistetaan {{files}} mallilla {{model}}. Tähän mennessä {{findings}}.",
+      "runningPlain": "Tarkistetaan {{files}}. Tähän mennessä {{findings}}.",
+      "found": "Tarkistettiin {{files}}: {{findings}}.",
+      "none": "Tarkistettiin {{files}}, ongelmia ei löytynyt.",
+      "dropped_one": "{{count}} havainto ei vastannut lähdettä, joten se jätettiin pois.",
+      "dropped_other": "{{count}} havaintoa ei vastannut lähdettä, joten ne jätettiin pois.",
+      "cut": "Tarkistettiin {{done}}/{{total}} tiedostoa. Loput ylittävät kokorajan.",
+      "stop": "Pysäytä",
+      "retry": "Yritä uudelleen",
+      "acceptAll": "Hyväksy kaikki ehdotetut ({{n}})",
+      "revertAll": "Peru kaikki",
+      "rejectAll": "Hylkää kaikki"
+    }
   },
   "export": {
     "delete": "Poista ”{{quote}}”. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Peruttu",
       "comment": "Kommentoi",
       "original": "Alkuperäinen",
-      "reapply": "Käytä uudelleen"
+      "reapply": "Käytä uudelleen",
+      "reject": "Hylkää",
+      "rejected": "Hylätty"
     },
     "action": {
       "accept": "Hyväksy muutos {{number}}",
@@ -162,7 +237,8 @@
       "comment": "Kommentoi (C)",
       "hint": "J ja K siirtävät muutoksesta toiseen, ja N siirtyy seuraavaan muutokseen, josta et ole vielä päättänyt. A hyväksyy, R peruu, C kommentoi, O näyttää alkuperäisen ja U kumoaa viimeisimmän päätöksesi.",
       "original": "Alkuperäinen (O)",
-      "reapply": "Käytä uudelleen (A)"
+      "reapply": "Käytä uudelleen (A)",
+      "reject": "Hylkää (R)"
     },
     "note": "Merkintä {{number}}",
     "applied": "Kaikki muutokset, joita et perunut, otettiin käyttöön.",

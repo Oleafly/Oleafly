@@ -43,6 +43,13 @@ describe("agent hand-offs go to a tab", () => {
     expect(toastMessages()).toEqual([]);
   });
 
+  it("leaves the diff for the conversation, where the hand-off waits", () => {
+    const [tab] = tabs().tabs(PROJECT);
+    tabs().showDiff(PROJECT, tab.id);
+    useAgentHandoffStore.getState().handoff("Fix the notes", { autoSend: false });
+    expect(tabs().tabs(PROJECT)[0]).toMatchObject({ id: tab.id, view: "chat" });
+  });
+
   it("keeps a hand-off on the CLI agent of the active tab", () => {
     const cli = tabs().openTab(PROJECT, { runtime: "acp", agentId: "codex" });
 

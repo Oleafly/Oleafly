@@ -107,6 +107,12 @@ export interface ChatMessage {
   turn?: TurnTiming;
   interimText?: InterimTextRun[];
   answerBeforeTool?: number;
+  textMarks?: TextMark[];
+}
+
+export interface TextMark {
+  end: number;
+  beforeTool: number;
 }
 
 export interface ReasoningBlockData {

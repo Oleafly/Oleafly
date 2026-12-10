@@ -232,6 +232,52 @@ async fn a_session_load_that_goes_quiet_stops_the_agent() {
 }
 
 #[tokio::test]
+async fn every_way_of_opening_a_session_carries_the_same_session_meta() {
+    let host = Arc::new(RecordingHost::default());
+    let (client, mut agent) = connect(host);
+    let meta = json!({"claudeCode": {"options": {"strictMcpConfig": true}}});
+    client.set_session_meta(Some(meta.clone()));
+    let mut seen = Vec::new();
+    for method in [
+        "session/new",
+        "session/resume",
+        "session/load",
+        "session/fork",
+    ] {
+        let waiting = {
+            let client = client.clone();
+            tokio::spawn(async move {
+                match method {
+                    "session/new" => client.new_session("/p", &[]).await,
+                    "session/resume" => client.resume_session("s1", "/p", &[]).await,
+                    "session/load" => client.load_session("s1", "/p", &[]).await,
+                    _ => client.fork_session("s1", "/p", &[]).await,
+                }
+            })
+        };
+        let request = agent.next().await;
+        assert_eq!(request["method"], method);
+        seen.push(request["params"]["_meta"].clone());
+        agent
+            .send(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "s1"}}))
+            .await;
+        waiting.await.unwrap().unwrap();
+    }
+    assert!(seen.iter().all(|sent| *sent == meta), "{seen:?}");
+    client.set_session_meta(None);
+    let waiting = {
+        let client = client.clone();
+        tokio::spawn(async move { client.new_session("/p", &[]).await })
+    };
+    let request = agent.next().await;
+    assert!(request["params"].get("_meta").is_none());
+    agent
+        .send(json!({"jsonrpc": "2.0", "id": request["id"], "result": {"sessionId": "s2"}}))
+        .await;
+    waiting.await.unwrap().unwrap();
+}
+
+#[tokio::test]
 async fn the_thirty_third_pending_request_is_refused() {
     let host = Arc::new(RecordingHost::default());
     let (client, mut agent) = connect(host);

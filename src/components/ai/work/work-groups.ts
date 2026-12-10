@@ -292,7 +292,7 @@ function placeTool(state: SegmentState, item: ToolSequenceItem, context: ToolCon
   const model = context.models.get(index) as ToolRowModel;
   if (model.hiddenInChat) return;
   const id = entry.id ?? `legacy-${index}`;
-  if (entry.approvalOutcome) {
+  if (entry.approvalOutcome && (entry.kind === "approval" || entry.approvalOutcome !== "approved")) {
     pushStandalone(state, { type: "approval", key: `approval:${id}`, kept: false, side, entry, outcome: entry.approvalOutcome });
   }
   if (entry.kind === "approval") return;

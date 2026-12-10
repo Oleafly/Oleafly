@@ -245,6 +245,25 @@
       "choice": "Spațiu de lucru: {{name}}",
       "locked": "O conversație păstrează spațiul de lucru în care a început.",
       "fromCurrentFiles": "Pornește de la fișierele actuale, inclusiv modificările necomise."
+    },
+    "dictation": {
+      "dictate": "Dictează",
+      "bar": "Dictare",
+      "insert": "Inserează textul",
+      "starting": "Se așteaptă microfonul…",
+      "transcribing": "Se transcrie…",
+      "transcribingPart": "Se transcrie partea {{chunk}} din {{chunks}}…",
+      "deniedMac": "Accesul la microfon este dezactivat. Activează-l în Configurări sistem > Confidențialitate și securitate > Microfon, apoi încearcă din nou.",
+      "deniedWindows": "Accesul la microfon este dezactivat. Activează-l în Setări > Confidențialitate și securitate > Microfon, apoi încearcă din nou.",
+      "deniedLinux": "Accesul la microfon este dezactivat. Permite-l în setările de sunet sau de confidențialitate ale sistemului, apoi încearcă din nou.",
+      "openPrivacy": "Deschide setările de confidențialitate",
+      "noMicrophone": "Nu a fost găsit niciun microfon.",
+      "modelMissing": "Modelul de dictare nu este descărcat.",
+      "download": "Descarcă modelul ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Se descarcă modelul ({{progress}})",
+      "downloadFailed": "Descărcarea a eșuat: {{message}}",
+      "failed": "Dictarea a eșuat: {{message}}"
     }
   },
   "commands": {
@@ -471,6 +490,7 @@
     "tikzTab": "TikZ",
     "saving": "Se salvează",
     "saveToProject": "Salvează în proiect",
+    "enlarge": "Mărește",
     "copyCode": "Copiază codul",
     "saved": "Salvat în {{path}}",
     "saveNeedsProject": "Deschide un proiect ca să salvezi această figură.",
@@ -644,8 +664,25 @@
       "commands": "Comenzile agentului"
     },
     "controls": {
-      "blockedModeHint": "Oleafly păstrează verificarea permisiunilor activă, așa că acest mod nu este disponibil.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly păstrează verificarea permisiunilor activă, așa că {{mode}} nu este oferit.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Raționament: {{level}}",
+      "afterTurn": "Se aplică după acest schimb.",
+      "useModelDefault": "Folosește valoarea implicită a modelului",
+      "contextWindow": {
+        "heading": "Fereastra de context",
+        "ariaLabel": "Fereastra de context: {{value}}",
+        "standard": "200.000 de tokenuri",
+        "long": "1 milion de tokenuri",
+        "description": "Cu 1 milion de tokenuri, o singură conversație păstrează o parte mai mare dintr-un manuscris lung. Necesită un abonament sau o cheie care permite context lung și îți consumă cota mai repede."
+      },
+      "autoCompact": {
+        "heading": "Compactare automată",
+        "ariaLabel": "Compactare automată: {{value}}",
+        "automatic": "Automat ({{agent}})",
+        "at": "La {{tokens}} de tokenuri",
+        "footer": "Se aplică de la următorul tău mesaj. Oleafly repornește {{agent}} și reia această conversație."
+      }
     },
     "usage": {
       "window": {
@@ -730,7 +767,10 @@
       "cancel": "Anulează"
     },
     "picker": {
-      "afterStart": "Modelele apar după ce pornește {{agent}}."
+      "afterStart": "Modelele apar după ce pornește {{agent}}.",
+      "checking": "Se caută modele…",
+      "refreshFailed": "Lista de modele nu a putut fi actualizată.",
+      "lastUpdated": "Ultima actualizare: {{time}}."
     },
     "useBuiltIn": "Folosește Agentul Oleafly"
   },
@@ -1122,7 +1162,7 @@
     },
     "view": {
       "label": "Afișează",
-      "chat": "Conversație",
+      "chat": "Agent",
       "diff": "Comparație"
     },
     "approvalNotice": "{{title}} așteaptă aprobarea ta",

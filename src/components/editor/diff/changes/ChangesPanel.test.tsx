@@ -281,6 +281,16 @@ describe("ChangesPanel", () => {
     expect(useSettingsStore.getState()).toMatchObject({ showTree: true, assistantOpen: true, workspaceHidden: false });
   });
 
+  it("shows a loading state, not the empty state, while a listed chat's body loads", () => {
+    useChatsStore.setState({
+      chats: [{ id: "c1", projectId: "paper", title: "", createdAt: 1, updatedAt: 1, messages: [], headOid: null, stub: true }],
+      loadChatBody: vi.fn(async () => null),
+    });
+    render(<ChangesPanel target={CHAT} tabKey={KEY} />);
+    expect(screen.queryByTestId("diff-panel-empty")).toBeNull();
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
   it("says there are no changes yet for a tab with no project", async () => {
     render(<ChangesPanel target={{ projectId: null, conversation: null }} tabKey="changes:none" />);
     expect(await screen.findByTestId("diff-panel-empty")).toBeInTheDocument();

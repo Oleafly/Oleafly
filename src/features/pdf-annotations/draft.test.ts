@@ -28,11 +28,18 @@ beforeEach(() => localStorage.clear());
 describe("annotation drafts kept across windows", () => {
   it("gives a kept draft back only for the PDF it was started on", () => {
     keepDraft("p", text);
-    expect(keptDraft("p", "b1")).toEqual(text);
+    expect(keptDraft("p", "b1")).toEqual({ ...text, intent: null });
     expect(keptDraft("p", "b2")).toBeNull();
     expect(keptDraft("other", "b1")).toBeNull();
     keepDraft("p", region);
-    expect(keptDraft("p", "b1")).toEqual(region);
+    expect(keptDraft("p", "b1")).toEqual({ ...region, intent: null });
+  });
+
+  it("keeps the requested revision and drops one it does not know", () => {
+    keepDraft("p", { ...region, intent: "shorten" });
+    expect(keptDraft("p", "b1")?.intent).toBe("shorten");
+    localStorage.setItem("oleafly.pdf.annotationDraft.p", JSON.stringify({ ...region, intent: "shout" }));
+    expect(keptDraft("p", "b1")).toEqual({ ...region, intent: null });
   });
 
   it("forgets a draft once it is saved or cancelled", () => {

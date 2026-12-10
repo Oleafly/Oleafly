@@ -77,13 +77,15 @@ export function acpApprovalView(permission: AcpPermission, ctx: AcpApprovalConte
   const kind = KINDS[permission.kind ?? ""] ?? "permission";
   const agent = ctx.delegatedBy;
   const changes = permission.diffs ?? [];
+  const summary = oneLine(displayText(permission.title));
+  const shownByDiff = kind === "edit" && changes.some((change) => !change.truncated) && oneLine(permission.title) === permission.title;
   const paths = permission.locations ?? [];
   return {
     id: `${permission.sessionId}:${permission.id}`,
     kind,
     title: approvalTitle(kind, agent),
-    summary: oneLine(displayText(permission.title)),
-    code: permission.title,
+    summary,
+    ...(shownByDiff ? {} : { code: permission.title }),
     ...(agent ? { agentName: agent } : {}),
     ...(changes.length > 0 ? { changes } : {}),
     ...(paths.length > 0 ? { paths } : {}),

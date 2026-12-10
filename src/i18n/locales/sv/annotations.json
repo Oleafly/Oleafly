@@ -7,6 +7,7 @@
   "markBadge": "Kommentar {{label}}",
   "composer": {
     "title": "Ny kommentar",
+    "kindLabel": "Typ av kommentar",
     "action": {
       "comment": "Kommentera",
       "delete": "Ta bort",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Kommentar",
+      "delete": "Anledning till borttagningen",
       "replace": "Ersättningstext",
       "insert": "Text att infoga",
       "region": "Kommentar till området"
     },
     "placeholder": {
-      "comment": "Kommentera det här stycket …",
-      "replace": "Ersätt med …",
-      "insert": "Infoga efter markeringen …",
+      "comment": "Vad bör ändras här?",
+      "delete": "Anledning till borttagningen (valfritt)",
+      "replace": "Ersättningstext",
+      "insert": "Text att infoga efter markeringen",
       "region": "Kommentera det här området …"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Letar efter stycket i källan",
+    "notLocated": "s. {{page}}, källan hittades inte",
+    "intentLabel": "Önskad ändring",
+    "intent": {
+      "rewrite": "Skriv om",
+      "shorten": "Korta ner",
+      "clarify": "Förtydliga",
+      "cite": "Lägg till citering",
+      "correct": "Rätta"
     },
     "placeHere": "Placera här",
     "coauthors": "Kommentar till medförfattare",
@@ -31,9 +46,13 @@
     "commentFailed": "Det gick inte att öppna filen för den här kommentaren.",
     "commentsClosed": "Kommentarer är inte tillgängliga för det här projektet just nu.",
     "cancel": "Avbryt",
-    "save": "Lägg till",
+    "save": "Spara",
+    "saveRevise": "Spara och revidera",
+    "saveApply": "Spara och tillämpa",
     "saving": "Sparar",
-    "notSaved": "Inte sparad."
+    "notSaved": "Inte sparad.",
+    "closed": "Kommentarsutkastet stängdes.",
+    "restore": "Återställ"
   },
   "kind": {
     "comment": "Kommentar",
@@ -42,12 +61,25 @@
     "insert": "Infogning",
     "region": "Område"
   },
-  "status": {
+  "state": {
+    "proposed": "Föreslagen",
+    "accepted": "Accepterad",
+    "rejected": "Avvisad",
+    "revising": "Revideras",
     "addressed": "Åtgärdad",
-    "resolved": "Löst",
-    "needsPlacing": "Behöver placeras",
-    "draft": "Utkast",
-    "sent": "Skickad"
+    "resolved": "Löst"
+  },
+  "category": {
+    "grammar": "Grammatik",
+    "clarity": "Tydlighet",
+    "notation": "Notation",
+    "unsupportedClaim": "Påstående utan stöd",
+    "missingCitation": "Saknad citering"
+  },
+  "bubble": {
+    "you": "Du",
+    "ai": "AI-granskning · {{model}}",
+    "aiPlain": "AI-granskning"
   },
   "panel": {
     "title": "Kommentarer",
@@ -58,10 +90,17 @@
     "setAside": "Kommentarfilen kunde inte läsas, så en ny påbörjades.",
     "page": "s. {{page}}",
     "quoted": "”{{quote}}”",
-    "insertAfter": "efter ”{{quote}}”",
     "groups": {
-      "drafts": "Utkast",
-      "assistant": "Hos assistenten"
+      "ai": "AI-granskning · {{count}}",
+      "mine": "Dina kommentarer · {{count}}",
+      "placing": "Behöver placeras · {{count}}",
+      "done": "Klara · {{count}}"
+    },
+    "filter": {
+      "label": "Kommentarer att visa",
+      "open": "Öppna {{n}}",
+      "done": "Klara {{n}}",
+      "all": "Alla"
     },
     "notFound": "Stycket hittades inte i den nya PDF:en.",
     "placing": "Markera stycket i PDF:en och välj sedan Placera här.",
@@ -71,19 +110,12 @@
     "reopen": "Öppna kommentar {{number}} igen",
     "delete": "Ta bort kommentar {{number}}",
     "editComment": "Redigera texten i kommentar {{number}}",
-    "addComment": "Lägg till en kommentar",
     "clear": "Ta bort alla",
-    "clearConfirm": "Vill du ta bort alla kommentarer i det här projektet? Det går inte att ångra.",
+    "clearConfirm": "Vill du ta bort alla kommentarer i det här projektet?",
     "send": "Skicka till assistenten ({{n}})",
     "aiReview": "Granska med AI",
     "aiReviewHint": "Assistenten läser dina källfiler och lägger till en kommentar för varje problem den hittar.",
-    "aiReviewing": "Granskar med {{model}}…",
     "aiReviewingPlain": "Granskar dina källfiler…",
-    "aiNone": "AI-granskningen hittade inget att påpeka.",
-    "aiAdded_one": "La till {{count}} fynd.",
-    "aiAdded_other": "La till {{count}} fynd.",
-    "aiDropped_one": "{{count}} fynd stämde inte med källan och utelämnades.",
-    "aiDropped_other": "{{count}} fynd stämde inte med källan och utelämnades.",
     "aiTimedOut": "Modellen tog för lång tid på sig att svara, så granskningen stoppades. Försök igen eller välj en snabbare modell i Inställningar, AI-assistent.",
     "aiStopped": "AI-granskningen blev inte klar. {{reason}}",
     "aiRetry": "Försök igen eller välj en annan modell i Inställningar, AI-assistent.",
@@ -93,7 +125,48 @@
     "loading": "Läser in kommentarer",
     "resolveButton": "Lös",
     "reopenButton": "Öppna igen",
-    "exportButton": "Exportera"
+    "exportButton": "Exportera",
+    "noneOpen": "Inga öppna kommentarer.",
+    "noneDone": "Inga klara kommentarer än.",
+    "more": "Mer",
+    "revise": "Revidera",
+    "apply": "Tillämpa",
+    "revert": "Återställ",
+    "reviseOne": "Revidera stycket i kommentar {{number}}",
+    "applyOne": "Tillämpa kommentar {{number}}",
+    "revertOne": "Återställ ändringen från kommentar {{number}}",
+    "edit": "Redigera kommentar {{number}}",
+    "showWhere": "Visa kommentar {{number}} i PDF:en och i källan, {{where}}",
+    "revising": "Reviderar…",
+    "deleted": "Kommentar {{number}} togs bort.",
+    "deletedAll_one": "{{count}} kommentar togs bort.",
+    "deletedAll_other": "{{count}} kommentarer togs bort.",
+    "editBusy": "Slutför eller stäng den öppna AI-redigeringen först.",
+    "revertChanged": "Texten har ändrats efter redigeringen, så den kan inte återställas här.",
+    "editFailed": "Källfilen kunde inte ändras.",
+    "action": {
+      "accept": "Acceptera kommentar {{number}}",
+      "reject": "Avvisa kommentar {{number}}",
+      "comment": "Lägg till en anteckning på kommentar {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} fil",
+      "files_other": "{{count}} filer",
+      "findings_one": "{{count}} fynd",
+      "findings_other": "{{count}} fynd",
+      "running": "Granskar {{files}} med {{model}}. {{findings}} hittills.",
+      "runningPlain": "Granskar {{files}}. {{findings}} hittills.",
+      "found": "{{findings}} i {{files}}.",
+      "none": "Inga problem hittades i {{files}}.",
+      "dropped_one": "{{count}} fynd stämde inte med källan och utelämnades.",
+      "dropped_other": "{{count}} fynd stämde inte med källan och utelämnades.",
+      "cut": "Granskade {{done}} av {{total}} filer. Resten är över storleksgränsen.",
+      "stop": "Stoppa",
+      "retry": "Försök igen",
+      "acceptAll": "Acceptera alla förslag ({{n}})",
+      "revertAll": "Återställ alla",
+      "rejectAll": "Avvisa alla"
+    }
   },
   "export": {
     "delete": "Ta bort ”{{quote}}”. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Återställd",
       "comment": "Kommentera",
       "original": "Original",
-      "reapply": "Tillämpa igen"
+      "reapply": "Tillämpa igen",
+      "reject": "Avvisa",
+      "rejected": "Avvisad"
     },
     "action": {
       "accept": "Acceptera ändring {{number}}",
@@ -162,7 +237,8 @@
       "comment": "Kommentera (C)",
       "hint": "J och K flyttar mellan ändringarna, och N går till nästa ändring som du inte har tagit ställning till. A accepterar, R återställer, C kommenterar, O visar originalet och U tar tillbaka ditt senaste beslut.",
       "original": "Original (O)",
-      "reapply": "Tillämpa igen (A)"
+      "reapply": "Tillämpa igen (A)",
+      "reject": "Avvisa (R)"
     },
     "note": "Kommentar {{number}}",
     "applied": "Alla ändringar som du inte återställde har tillämpats.",

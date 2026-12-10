@@ -239,6 +239,25 @@
       "choice": "Arbeidsområde: {{name}}",
       "locked": "En samtale beholder arbeidsområdet den startet i.",
       "fromCurrentFiles": "Starter fra de gjeldende filene, inkludert endringer som ikke er committet."
+    },
+    "dictation": {
+      "dictate": "Dikter",
+      "bar": "Diktering",
+      "insert": "Sett inn tekst",
+      "starting": "Venter på mikrofonen…",
+      "transcribing": "Transkriberer…",
+      "transcribingPart": "Transkriberer del {{chunk}} av {{chunks}}…",
+      "deniedMac": "Tilgang til mikrofonen er slått av. Slå den på i Systeminnstillinger > Personvern og sikkerhet > Mikrofon, og prøv igjen.",
+      "deniedWindows": "Tilgang til mikrofonen er slått av. Slå den på i Innstillinger > Personvern og sikkerhet > Mikrofon, og prøv igjen.",
+      "deniedLinux": "Tilgang til mikrofonen er slått av. Tillat den i lyd- eller personverninnstillingene til systemet, og prøv igjen.",
+      "openPrivacy": "Åpne personverninnstillinger",
+      "noMicrophone": "Fant ingen mikrofon.",
+      "modelMissing": "Dikteringsmodellen er ikke lastet ned.",
+      "download": "Last ned modell ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Laster ned modell ({{progress}})",
+      "downloadFailed": "Nedlastingen mislyktes: {{message}}",
+      "failed": "Dikteringen mislyktes: {{message}}"
     }
   },
   "commands": {
@@ -462,6 +481,7 @@
     "tikzTab": "TikZ",
     "saving": "Lagrer",
     "saveToProject": "Lagre i prosjektet",
+    "enlarge": "Forstørr",
     "copyCode": "Kopier koden",
     "saved": "Lagret {{path}}",
     "saveNeedsProject": "Åpne et prosjekt for å lagre denne figuren.",
@@ -634,8 +654,25 @@
       "commands": "Agentkommandoer"
     },
     "controls": {
-      "blockedModeHint": "Oleafly holder tillatelsessjekkene på, så denne modusen er ikke tilgjengelig.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly holder tillatelsessjekkene på, så {{mode}} tilbys ikke.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Resonnering: {{level}}",
+      "afterTurn": "Gjelder etter denne runden.",
+      "useModelDefault": "Bruk standarden til modellen",
+      "contextWindow": {
+        "heading": "Kontekstvindu",
+        "ariaLabel": "Kontekstvindu: {{value}}",
+        "standard": "200k tokener",
+        "long": "1M tokener",
+        "description": "Med 1M tokener får mer av et langt manus plass i én samtale. Det krever et abonnement eller en nøkkel som tillater lang kontekst, og bruker opp kvoten din raskere."
+      },
+      "autoCompact": {
+        "heading": "Automatisk oppsummering",
+        "ariaLabel": "Automatisk oppsummering: {{value}}",
+        "automatic": "Automatisk ({{agent}})",
+        "at": "Ved {{tokens}} tokener",
+        "footer": "Gjelder fra neste melding. Oleafly starter {{agent}} på nytt og fortsetter denne samtalen."
+      }
     },
     "usage": {
       "window": {
@@ -720,7 +757,10 @@
       "cancel": "Avbryt"
     },
     "picker": {
-      "afterStart": "Modellene vises når {{agent}} kjører."
+      "afterStart": "Modellene vises når {{agent}} kjører.",
+      "checking": "Ser etter modeller…",
+      "refreshFailed": "Kunne ikke oppdatere modellisten.",
+      "lastUpdated": "Sist oppdatert {{time}}."
     },
     "useBuiltIn": "Bruk Oleafly-agent"
   },
@@ -1108,7 +1148,7 @@
     },
     "view": {
       "label": "Vis",
-      "chat": "Samtale",
+      "chat": "Agent",
       "diff": "Diff"
     },
     "approvalNotice": "{{title}} venter på godkjenningen din",

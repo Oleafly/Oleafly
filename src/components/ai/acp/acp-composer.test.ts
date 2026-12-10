@@ -23,6 +23,10 @@ describe("CLI composer helpers", () => {
     for (const status of ["auth_required", "disconnected", "cancelled", "failed"] as const) {
       expect(composerMode(session("s", { status }), true)).toBe("blocked");
     }
+    for (const status of ["disconnected", "cancelled", "failed"] as const) {
+      expect(composerMode(session("s", { status }), true, false, true)).toBe("resume");
+    }
+    expect(composerMode(session("s", { status: "auth_required" }), true, false, true)).toBe("blocked");
   });
 
   it("queues behind a message that is still on its way to the agent", () => {

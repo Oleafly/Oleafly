@@ -98,7 +98,7 @@ describe("AgentTabView", () => {
     expect(screen.queryByTestId("diff")).toBeNull();
   });
 
-  it("floats a centred Chat and Diff pill over a narrow pane and keeps both views mounted once shown", async () => {
+  it("floats a centred Agent and Diff switch over a narrow pane, reserves no row for it, and keeps both views mounted once shown", async () => {
     render(<View />);
 
     const switcher = screen.getByRole("radiogroup", { name: enAi.tabs.view.label });
@@ -110,7 +110,10 @@ describe("AgentTabView", () => {
     const holder = switcher.parentElement as HTMLElement;
     expect(holder).toHaveClass("absolute", "inset-x-0", "top-0", "justify-center", "pointer-events-none");
     expect(switcher).toHaveClass("pointer-events-auto");
-    expect(panel("chat")).toHaveClass("pt-9");
+    expect(panel("chat")).not.toHaveClass("pt-9");
+    expect(panel("chat")).toHaveClass("[--assistant-top-inset:2.25rem]");
+    expect(switcher).toHaveClass("bg-muted", "rounded-lg");
+    expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("data-state", "active");
     expect(screen.getByRole("radio", { name: enAi.tabs.view.chat })).toHaveAttribute("aria-checked", "true");
     expect(screen.queryByTestId("diff")).toBeNull();
 

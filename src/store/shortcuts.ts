@@ -22,6 +22,7 @@ export type ShortcutId =
   | "togglePreview"
   | "toggleDiffPanel"
   | "assistantModelPicker"
+  | "startDictation"
   | "toggleZenMode"
   | "openFolder"
   | "newWindow"
@@ -169,6 +170,10 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   },
   {
     id: "assistantModelPicker",
+    defaultBinding: UNBOUND,
+  },
+  {
+    id: "startDictation",
     defaultBinding: UNBOUND,
   },
   platformDefault("toggleZenMode", { key: "f", mod: true, ctrl: true, shift: true }, { key: "F11", shift: true }),

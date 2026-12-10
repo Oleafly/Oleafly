@@ -14,6 +14,19 @@ import { COLLAPSE_UNCHANGED, OPAQUE_GUTTER, unchangedLinesPhrase } from "./merge
 const MAX = 400_000;
 
 const FIT_CONTENT = "max-h-96 min-h-24";
+const CHANGE_CONTEXT = 36;
+
+function onlyAddsOrRemoves(oldText: string, newText: string): boolean {
+  const shorter = Math.min(oldText.length, newText.length);
+  let start = 0;
+  while (start < shorter && oldText.charCodeAt(start) === newText.charCodeAt(start)) start++;
+  let end = 0;
+  while (
+    end < shorter - start &&
+    oldText.charCodeAt(oldText.length - 1 - end) === newText.charCodeAt(newText.length - 1 - end)
+  ) end++;
+  return start + end === shorter;
+}
 
 export function InlineDiffPreview({
   path,
@@ -51,6 +64,7 @@ export function InlineDiffPreview({
         unifiedMergeView({
           original: oldText,
           mergeControls: false,
+          highlightChanges: !onlyAddsOrRemoves(oldText, newText),
           diffConfig: MERGE_DIFF_CONFIG,
           collapseUnchanged: COLLAPSE_UNCHANGED,
         }),
@@ -82,18 +96,18 @@ export function InlineDiffPreview({
     }
 
     const scrollToChange = () => {
-      const chunks = getChunks(view.state)?.chunks;
-      let pos: number | null = null;
-      if (chunks && chunks.length > 0) {
-        pos = chunks[0].fromB;
-      } else if (scrollToLine != null && scrollToLine >= 1) {
-        const n = Math.min(scrollToLine, view.state.doc.lines);
-        pos = view.state.doc.line(n).from;
+      const first = getChunks(view.state)?.chunks[0];
+      if (first) {
+        const block = view.lineBlockAt(Math.min(first.fromB, view.state.doc.length));
+        view.scrollDOM.scrollTop = Math.max(0, view.documentPadding.top + block.top - CHANGE_CONTEXT);
+        const words = view.contentDOM.querySelector(".cm-deletedText, .cm-changedText");
+        if (!words) return;
+        const below = words.getBoundingClientRect().bottom - view.scrollDOM.getBoundingClientRect().bottom;
+        if (below > 0) view.scrollDOM.scrollTop += below + CHANGE_CONTEXT;
+        return;
       }
-      if (pos == null) return;
-      const max = view.state.doc.length;
-      const target = Math.min(Math.max(0, pos), max);
-      scrollEditorPositionLocally(view, target);
+      if (scrollToLine == null || scrollToLine < 1) return;
+      scrollEditorPositionLocally(view, view.state.doc.line(Math.min(scrollToLine, view.state.doc.lines)).from);
     };
 
     let frame = 0;

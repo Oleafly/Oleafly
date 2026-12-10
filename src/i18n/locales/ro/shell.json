@@ -442,6 +442,10 @@
     "showDiff": {
       "label": "Arată comparația",
       "keywords": "comparație diff modificări schimb editări agent verificare compară"
+    },
+    "startDictation": {
+      "label": "Pornește dictarea",
+      "keywords": "dictează dictare voce vorbire microfon transcrie"
     }
   },
   "community": {
@@ -1117,7 +1121,7 @@
         "saveFailed": "Comutatorul PhiTeX nu a putut fi salvat. Încearcă din nou."
       },
       "pdfReview": {
-        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. În lista Verifică a asistentului puteți, de asemenea, să anulați sau să refaceți o singură modificare dintr-un fișier. Dezactivat implicit cât timp funcția este în beta.",
+        "description": "Adnotați PDF-ul compilat: selectați text sau trageți un chenar în jurul unei ecuații ori figuri și scrieți un comentariu. Trimiteți adnotările asistentului împreună cu liniile din sursă la care se referă. Adnotările rămân pe acest computer. De asemenea, puteți accepta sau revoca fiecare modificare făcută de asistent. Dezactivat implicit cât timp funcția este în beta.",
         "label": "Revizuirea PDF-ului"
       },
       "researchTasks": {

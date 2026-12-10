@@ -121,7 +121,7 @@ describe("planWorkRows settled", () => {
 
   it("breaks groups at commentary, failures, outcomes, resolved approvals and the todo row", () => {
     const failed = read("bad.tex", { status: "error" });
-    const gated = run("rm -rf build", { approvalOutcome: "approved", approval: "approved" });
+    const gated = run("rm -rf build", { approvalOutcome: "approvedAlways", approval: "approved" });
     const msg = message(
       [read("a.tex"), read("b.tex"), read("c.tex"), failed, read("d.tex"), read("e.tex"), tool("literature_search", { query: "x" }), read("f.tex"), read("g.tex"), gated],
       { interimText: [{ id: "i1", text: "Now the next part.", beforeTool: 2 }] },
@@ -135,9 +135,16 @@ describe("planWorkRows settled", () => {
       "group:Read 2 files",
       "tool:Searched papers for x",
       "group:Read 2 files",
-      "approval:approved",
+      "approval:approvedAlways",
       "tool:rm -rf build",
     ]);
+  });
+
+  it("leaves a call that was simply approved in its group", () => {
+    const approved = (path: string) => read(path, { approvalOutcome: "approved", approval: "approved" });
+    expect(shape(plan(message([approved("a.tex"), approved("b.tex"), approved("c.tex")])))).toEqual(["group:Read 3 files"]);
+    const lone: ToolEntry = { id: "approval:p1", name: "Allow edits", kind: "approval", status: "done", approvalOutcome: "approved" };
+    expect(shape(plan(message([lone])))).toEqual(["approval:approved"]);
   });
 
   it("keeps outcomes, failures and subagent cards outside the fold", () => {

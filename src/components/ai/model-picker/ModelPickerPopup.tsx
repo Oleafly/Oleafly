@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useAcpModelRefresh } from "@/components/ai/acp/acp-picker-data";
 import type { ContractAction, ModelPickerModel, PickerEntry, PickerSource } from "@/components/ai/assistant-contracts";
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { announce } from "@/components/ui/announcer";
@@ -435,7 +436,8 @@ function landingKey(
 ): string | null {
   const ownTab = initialRailKey(items, model);
   const item = items.find((candidate) => candidate.kind === "entry" && candidate.entry.id === model.selectedEntryId);
-  return hasFavorites && !needsOwnTab(item, selected.entry, selected.row) ? FAVORITES_RAIL_KEY : ownTab;
+  const shownInFavorites = selected.row === undefined || selected.row.item.favorite === true;
+  return hasFavorites && shownInFavorites && !needsOwnTab(item, selected.entry, selected.row) ? FAVORITES_RAIL_KEY : ownTab;
 }
 
 function activeRailKey(items: readonly RailItem[], chosen: string | null, landing: string | null): string | null {
@@ -451,6 +453,7 @@ function modelsBody({
   onFavorites,
   searching,
   notices,
+  retry,
   onToggleFavorite,
 }: Readonly<{
   t: PickerT;
@@ -461,6 +464,7 @@ function modelsBody({
   onFavorites: boolean;
   searching: boolean;
   notices: readonly SetupNotice[];
+  retry: ContractAction | null;
   onToggleFavorite: (choice: ModelListPick, favorite: boolean) => void;
 }>): ReactNode {
   const note = shownEntry && !searching ? (shownEntry.source.noteFor?.(shownEntry.entry.id) ?? null) : null;
@@ -483,9 +487,10 @@ function modelsBody({
         className={cn("min-h-0 flex-1 overscroll-contain [scrollbar-gutter:stable]", PICKER_LIST)}
       />
       {note && (
-        <p data-testid="ai-model-note" className="shrink-0 border-t px-3 py-2 text-xs text-muted-foreground">
-          {note}
-        </p>
+        <div className="flex shrink-0 items-baseline gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
+          <p data-testid="ai-model-note">{note}</p>
+          {retry && <ActionLink action={retry} />}
+        </div>
       )}
       {favoritesTab && list.groups.length === 0 && <SetupNotices notices={notices} />}
     </>
@@ -563,6 +568,7 @@ export default function ModelPickerPopup({ model, onClose }: Readonly<{ model: M
   const onFavorites = active?.kind === "favorites";
   const shownEntry = active?.kind === "entry" ? entries.find((entry) => entry.entry.id === active.entry.id) : undefined;
   const showsModels = searching || onFavorites || shownEntry !== undefined;
+  const retry = useAcpModelRefresh(shownEntry?.entry.kind === "agent" && !searching ? (shownEntry.entry.agentId ?? null) : null);
   const foldOpen = (entryId: string) =>
     folds.get(entryId) ??
     (entryId === model.selectedEntryId && selectedRow?.legacy === true && selectedRow.item.favorite !== true);
@@ -674,7 +680,7 @@ export default function ModelPickerPopup({ model, onClose }: Readonly<{ model: M
   };
 
   let body = showsModels
-    ? modelsBody({ t, nav, list, listRef, shownEntry, onFavorites, searching, notices, onToggleFavorite: toggleFavorite })
+    ? modelsBody({ t, nav, list, listRef, shownEntry, onFavorites, searching, notices, retry, onToggleFavorite: toggleFavorite })
     : railBody(active, model.onOpenProviderSettings, t);
   const loading = body === null && model.sources.some((source) => source.state === "loading");
   if (loading) body = <LoadingState size="compact" label={t(($) => $.ai.models.loading)} className="p-3" />;

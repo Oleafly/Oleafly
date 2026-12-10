@@ -44,6 +44,9 @@ import {
   type AcpRegistryEntry,
 } from "@/lib/acp";
 import { AgentProgramField, CopyDetailsButton, CopyValue, programPlacement } from "./AgentProgramField";
+import { AcpPerformanceSection } from "./acp/AcpPerformanceSection";
+import { AcpPickerSection, type AgentRowControls } from "./acp/AcpPickerSection";
+import { AcpUpdatesSection } from "./acp/AcpUpdatesSection";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { i18n } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
@@ -139,7 +142,7 @@ function RegistryResult({
 }
 
 function bridgeAction(agent: AcpAgentStatus, unavailable: string) {
-  const available = !agent.bridgeSharedWithCli && (!agent.installed || !agent.managed);
+  const available = !agent.bridgeSharedWithCli && !agent.installed;
   const blocked = available && !agent.canInstall ? agent.reason ?? unavailable : null;
   return { available, blocked };
 }
@@ -159,6 +162,9 @@ function nextStepText(
 
 function AgentCard({
   agent,
+  nameId,
+  handle,
+  toggle,
   projectId,
   busy,
   focusToken = 0,
@@ -167,7 +173,7 @@ function AgentCard({
   onRemove,
   onOpenTerminal,
   onStatus,
-}: Readonly<{
+}: Readonly<AgentRowControls & {
   agent: AcpAgentStatus;
   projectId?: string | null;
   busy: string | null;
@@ -237,6 +243,7 @@ function AgentCard({
       className="scroll-mt-2 rounded-lg border bg-card transition-colors"
     >
       <div className="relative flex items-start gap-2 p-3">
+        {handle}
         <button
           ref={toggleRef}
           type="button"
@@ -247,7 +254,7 @@ function AgentCard({
           <span className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <AgentLogo agentId={id} size={18} />
-              <h4 className="text-sm font-medium">{agent.definition.name}</h4>
+              <h4 id={nameId} className="text-sm font-medium">{agent.definition.name}</h4>
             </span>
             <span className="mt-0.5 block break-words text-xs leading-relaxed text-muted-foreground">
               <SettingsPathText text={readinessDetail(agent, readiness)} focusable={false} />
@@ -257,6 +264,7 @@ function AgentCard({
         <div className="mt-0.5 shrink-0">
           <ReadinessBadge readiness={readiness} signedOut={signedOut} />
         </div>
+        {toggle}
         <ChevronRight
           aria-hidden
           className={cn(
@@ -425,9 +433,7 @@ function AgentCard({
                     ) : (
                       <Download className="size-3.5" />
                     )}
-                    {agent.installed
-                      ? t(($) => $.settings.ai.agents.updateBridge)
-                      : t(($) => $.settings.ai.agents.installBridge)}
+                    {t(($) => $.settings.ai.agents.installBridge)}
                   </Button>
                 )}
                 {projectId && cli && (
@@ -678,6 +684,12 @@ export function AcpAgentsTab({
     openNewTerminal();
     setNotice(t(($) => $.settings.ai.agents.notice.terminalOpen));
   };
+  const openReview = (definition: AcpDefinition, opener: HTMLButtonElement) => {
+    reviewOpener.current = opener;
+    setError(null);
+    setReview(definition);
+    setReviewKey((key) => key + 1);
+  };
   const packageName =
     review?.distribution.npx?.package ??
     review?.distribution.uvx?.package ??
@@ -761,31 +773,28 @@ export function AcpAgentsTab({
                 <span>{t(($) => $.settings.ai.agents.refreshingStatus)}</span>
               </div>
             )}
-            {catalog.map((agent) => (
-              <AgentCard
-                key={agent.definition.id}
-                agent={agent}
-                projectId={projectId}
-                busy={busy}
-                focusToken={focus?.id === agent.definition.id ? focus.token : 0}
-                retestToken={retest[agent.definition.id] ?? 0}
-                onStatus={applyAgentStatus}
-                onInstall={(definition, opener) => {
-                  reviewOpener.current = opener;
-                  setError(null);
-                  setReview(definition);
-                  setReviewKey((key) => key + 1);
-                }}
-                onOpenTerminal={openTerminal}
-                onRemove={(agentId) =>
-                  void action(agentId, async () => {
-                    await acpRemoveAgent(agentId);
-                    await useAcpSessionsStore.getState().refreshCatalog();
-                    setNotice(t(($) => $.settings.ai.agents.notice.removed));
-                  })
-                }
-              />
-            ))}
+            <AcpPickerSection catalog={catalog}>
+              {(agent, controls) => (
+                <AgentCard
+                  {...controls}
+                  agent={agent}
+                  projectId={projectId}
+                  busy={busy}
+                  focusToken={focus?.id === agent.definition.id ? focus.token : 0}
+                  retestToken={retest[agent.definition.id] ?? 0}
+                  onStatus={applyAgentStatus}
+                  onInstall={openReview}
+                  onOpenTerminal={openTerminal}
+                  onRemove={(agentId) =>
+                    void action(agentId, async () => {
+                      await acpRemoveAgent(agentId);
+                      await useAcpSessionsStore.getState().refreshCatalog();
+                      setNotice(t(($) => $.settings.ai.agents.notice.removed));
+                    })
+                  }
+                />
+              )}
+            </AcpPickerSection>
           </div>
         ) : (
           <div
@@ -803,6 +812,9 @@ export function AcpAgentsTab({
           </div>
         )}
       </div>
+
+      <AcpUpdatesSection catalog={catalog} busy={!!busy} onInstallBridge={openReview} />
+      <AcpPerformanceSection />
 
       <CollapsibleSection
         id="acp-section-registry"

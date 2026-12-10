@@ -2,7 +2,7 @@ import type { SynctexRect } from "./pdfController";
 import { type ShownPageGeometry, shownBox } from "./pdfShownBox";
 import { wordRangeInText } from "./textHit";
 
-export type PdfMarkTone = "note" | "change" | "removal";
+export type PdfMarkTone = "note" | "finding" | "done" | "change" | "removal";
 
 export interface PdfMark {
   id: string;
@@ -11,6 +11,7 @@ export interface PdfMark {
   active?: boolean;
   tone?: PdfMarkTone;
   badge?: boolean;
+  tip?: string;
 }
 
 export interface PdfTextSelectionInfo {
@@ -43,14 +44,32 @@ export interface PageFraction {
 }
 
 const MARK_LAYER_CLASS = "pdf-mark-layer";
-const MARK_COLORS = {
-  fill: "color-mix(in srgb, var(--comment-underline, #a5b4fc) 30%, transparent)",
-  activeFill: "color-mix(in srgb, var(--comment-active-underline, #4f46e5) 28%, transparent)",
-  line: "var(--comment-underline, #a5b4fc)",
-  activeLine: "var(--comment-active-underline, #4f46e5)",
-  badge: "var(--comment-ink, #3730a3)",
-  activeBadge: "var(--comment-active-underline, #4f46e5)",
-} as const;
+interface ToneColors {
+  fill: string;
+  activeFill: string;
+  line: string;
+  ink: string;
+  pin: string;
+}
+
+function tinted(name: string, ink: string, tint: string, pin: string): ToneColors {
+  const tone = name ? `${name}-` : "";
+  const shade = `var(--annotation-${tone}tint, ${tint})`;
+  const line = `var(--annotation-${tone}ink, ${ink})`;
+  return {
+    fill: `color-mix(in srgb, ${shade} 70%, transparent)`,
+    activeFill: shade,
+    line: `color-mix(in srgb, ${line} 55%, transparent)`,
+    ink: line,
+    pin: `var(--annotation-${tone}pin, ${pin})`,
+  };
+}
+
+const NOTE_COLORS: Readonly<Record<"note" | "finding" | "done", ToneColors>> = {
+  note: tinted("", "#b45309", "rgb(245 158 11 / 0.2)", "#b45309"),
+  finding: tinted("finding", "#6d28d9", "rgb(139 92 246 / 0.18)", "#6d28d9"),
+  done: tinted("done", "#047857", "rgb(16 185 129 / 0.18)", "#047857"),
+};
 const CHANGE_COLORS = {
   fill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 42%, transparent)",
   line: "var(--diff-insert-strong, #7fdfa2)",
@@ -60,6 +79,19 @@ const CHANGE_COLORS = {
   badge: "var(--primary, #171717)",
   badgeInk: "var(--primary-foreground, #fafafa)",
 } as const;
+
+function noteColors(mark: PdfMark): ToneColors {
+  if (mark.tone === "finding" || mark.tone === "done") return NOTE_COLORS[mark.tone];
+  return NOTE_COLORS.note;
+}
+
+function bandColors(mark: PdfMark): { fill: string; line: string } {
+  if (mark.tone === "change") {
+    return { fill: CHANGE_COLORS.fill, line: mark.active ? CHANGE_COLORS.activeLine : CHANGE_COLORS.line };
+  }
+  const colors = noteColors(mark);
+  return mark.active ? { fill: colors.activeFill, line: colors.ink } : { fill: colors.fill, line: colors.line };
+}
 
 function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaration> {
   const place = { position: "absolute", left: percent(box.left), top: percent(box.top), height: percent(box.height) };
@@ -72,13 +104,15 @@ function markStyle(mark: PdfMark, box: PageFraction): Partial<CSSStyleDeclaratio
       background: mark.active ? CHANGE_COLORS.activeRemoval : CHANGE_COLORS.removal,
     };
   }
-  const colors = mark.tone === "change" ? { ...CHANGE_COLORS, activeFill: CHANGE_COLORS.fill } : MARK_COLORS;
+  const { fill, line } = bandColors(mark);
   return {
     ...place,
     width: percent(box.width),
     borderRadius: "2px",
-    background: mark.active ? colors.activeFill : colors.fill,
-    borderBottom: mark.active ? `2px solid ${colors.activeLine}` : `1px solid ${colors.line}`,
+    background: fill,
+    boxSizing: "content-box",
+    paddingBottom: "1px",
+    borderBottom: mark.active ? `2px solid ${line}` : `1px solid ${line}`,
   };
 }
 
@@ -86,8 +120,9 @@ function badgeColors(mark: PdfMark): { resting: string; focused: string; ink: st
   if (mark.tone === "change" || mark.tone === "removal") {
     return { resting: CHANGE_COLORS.badge, focused: CHANGE_COLORS.activeLine, ink: CHANGE_COLORS.badgeInk };
   }
-  const resting = mark.active ? MARK_COLORS.activeBadge : MARK_COLORS.badge;
-  return { resting, focused: mark.active ? MARK_COLORS.badge : MARK_COLORS.activeBadge, ink: "white" };
+  const { pin } = noteColors(mark);
+  const deep = `color-mix(in srgb, ${pin} 75%, black)`;
+  return mark.active ? { resting: deep, focused: pin, ink: "white" } : { resting: pin, focused: deep, ink: "white" };
 }
 
 export const MARK_BADGE_CLASS = "pdf-mark-badge";
@@ -122,8 +157,110 @@ function percent(value: number): string {
   return `${(value * 100).toFixed(4)}%`;
 }
 
+interface DrawnMark {
+  node: HTMLElement;
+  id: string;
+  box: PageFraction;
+  badge: boolean;
+}
+
+interface DrawnLayer {
+  key: string;
+  drawn: DrawnMark[];
+  marks: Map<string, PdfMark>;
+}
+
+const drawnLayers = new WeakMap<HTMLElement, DrawnLayer>();
+
+function layerOf(wrap: HTMLElement): HTMLElement | null {
+  return wrap.querySelector<HTMLElement>(`:scope > .${MARK_LAYER_CLASS}`);
+}
+
+function layoutKey(marks: readonly PdfMark[], pageNumber: number, geometry: MarkGeometry): string {
+  return JSON.stringify([
+    geometry.width,
+    geometry.height,
+    geometry.viewBox,
+    marks.map((mark) => [
+      mark.id,
+      mark.label,
+      mark.tone ?? "",
+      mark.badge !== false,
+      mark.tip ?? "",
+      mark.rects.filter((rect) => rect.page === pageNumber).map((rect) => [rect.x, rect.y, rect.width, rect.height]),
+    ]),
+  ]);
+}
+
+function showActive(layer: DrawnLayer, marks: readonly PdfMark[]): void {
+  layer.marks = new Map(marks.map((mark) => [mark.id, mark]));
+  for (const { node, id, box, badge } of layer.drawn) {
+    const mark = layer.marks.get(id);
+    if (!mark) continue;
+    if (mark.active) node.dataset.active = "true";
+    else delete node.dataset.active;
+    if (!badge) {
+      Object.assign(node.style, markStyle(mark, box));
+      continue;
+    }
+    const colors = badgeColors(mark);
+    node.style.background = node.ownerDocument.activeElement === node ? colors.focused : colors.resting;
+  }
+}
+
 export function clearPdfMarks(wrap: HTMLElement): void {
   for (const layer of wrap.querySelectorAll(`:scope > .${MARK_LAYER_CLASS}`)) layer.remove();
+}
+
+function drawBadge(
+  layer: DrawnLayer,
+  mark: PdfMark,
+  slot: number,
+  middle: number,
+  options: { badgeLabel: (mark: PdfMark) => string; onActivate?: (id: string) => void },
+): HTMLButtonElement {
+  const badge = document.createElement("button");
+  badge.type = "button";
+  badge.className = MARK_BADGE_CLASS;
+  badge.dataset.markId = mark.id;
+  if (mark.tone) badge.dataset.markTone = mark.tone;
+  if (mark.active) badge.dataset.active = "true";
+  if (mark.tip) badge.dataset.tooltip = mark.tip;
+  badge.textContent = mark.label;
+  badge.setAttribute("aria-label", options.badgeLabel(mark));
+  const colors = badgeColors(mark);
+  Object.assign(badge.style, {
+    position: "absolute",
+    left: `calc(${percent(BADGE_EDGE)} + ${slot * BADGE_STEP_REM}rem)`,
+    top: percent(middle),
+    transform: "translateY(-50%)",
+    minWidth: "1rem",
+    height: "1rem",
+    padding: "0 0.25rem",
+    borderRadius: "0.5rem",
+    border: "1px solid rgba(255, 255, 255, 0.9)",
+    background: colors.resting,
+    color: colors.ink,
+    font: "500 0.625rem/0.875rem system-ui, sans-serif",
+    textAlign: "center",
+    cursor: "pointer",
+    pointerEvents: "auto",
+  } as Partial<CSSStyleDeclaration>);
+  const current = () => badgeColors(layer.marks.get(mark.id) ?? mark);
+  badge.addEventListener("pointerdown", (event) => event.stopPropagation());
+  badge.addEventListener("mousedown", (event) => event.stopPropagation());
+  badge.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    options.onActivate?.(mark.id);
+  });
+  badge.addEventListener("focus", () => {
+    badge.style.background = current().focused;
+  });
+  badge.addEventListener("blur", () => {
+    badge.style.background = current().resting;
+  });
+  return badge;
 }
 
 export function paintPdfMarks(
@@ -133,10 +270,19 @@ export function paintPdfMarks(
   marks: readonly PdfMark[],
   options: { badgeLabel: (mark: PdfMark) => string; onActivate?: (id: string) => void },
 ): void {
+  const onPage = geometry ? marks.filter((mark) => mark.rects.some((rect) => rect.page === pageNumber)) : [];
+  if (!geometry || onPage.length === 0) {
+    clearPdfMarks(wrap);
+    return;
+  }
+  const key = layoutKey(onPage, pageNumber, geometry);
+  const shown = layerOf(wrap);
+  const drawnLayer = shown ? drawnLayers.get(shown) : undefined;
+  if (drawnLayer?.key === key) {
+    showActive(drawnLayer, onPage);
+    return;
+  }
   clearPdfMarks(wrap);
-  if (!geometry) return;
-  const onPage = marks.filter((mark) => mark.rects.some((rect) => rect.page === pageNumber));
-  if (onPage.length === 0) return;
   const layer = document.createElement("div");
   layer.className = MARK_LAYER_CLASS;
   Object.assign(layer.style, {
@@ -145,6 +291,7 @@ export function paintPdfMarks(
     pointerEvents: "none",
     zIndex: "3",
   } as Partial<CSSStyleDeclaration>);
+  const drawn: DrawnLayer = { key, drawn: [], marks: new Map(onPage.map((mark) => [mark.id, mark])) };
   const badgeRows: number[] = [];
   for (const mark of onPage) {
     let badgePlaced = false;
@@ -156,55 +303,22 @@ export function paintPdfMarks(
       highlight.className = "pdf-mark";
       highlight.dataset.markId = mark.id;
       if (mark.tone) highlight.dataset.markTone = mark.tone;
+      if (mark.active) highlight.dataset.active = "true";
       highlight.setAttribute("aria-hidden", "true");
       Object.assign(highlight.style, markStyle(mark, box));
       layer.appendChild(highlight);
+      drawn.drawn.push({ node: highlight, id: mark.id, box, badge: false });
       if (badgePlaced || mark.badge === false) continue;
       badgePlaced = true;
-      const badge = document.createElement("button");
-      badge.type = "button";
-      badge.className = MARK_BADGE_CLASS;
-      badge.dataset.markId = mark.id;
-      badge.textContent = mark.label;
-      badge.setAttribute("aria-label", options.badgeLabel(mark));
-      const colors = badgeColors(mark);
       const middle = box.top + box.height / 2;
       const slot = badgeSlot(badgeRows, middle);
       badgeRows.push(middle);
-      Object.assign(badge.style, {
-        position: "absolute",
-        left: `calc(${percent(BADGE_EDGE)} + ${slot * BADGE_STEP_REM}rem)`,
-        top: percent(middle),
-        transform: "translateY(-50%)",
-        minWidth: "1rem",
-        height: "1rem",
-        padding: "0 0.25rem",
-        borderRadius: "0.5rem",
-        border: "1px solid rgba(255, 255, 255, 0.9)",
-        background: colors.resting,
-        color: colors.ink,
-        font: "500 0.625rem/0.875rem system-ui, sans-serif",
-        textAlign: "center",
-        cursor: "pointer",
-        pointerEvents: "auto",
-      } as Partial<CSSStyleDeclaration>);
-      const activate = (event: Event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        options.onActivate?.(mark.id);
-      };
-      badge.addEventListener("pointerdown", (event) => event.stopPropagation());
-      badge.addEventListener("mousedown", (event) => event.stopPropagation());
-      badge.addEventListener("click", activate);
-      badge.addEventListener("focus", () => {
-        badge.style.background = colors.focused;
-      });
-      badge.addEventListener("blur", () => {
-        badge.style.background = colors.resting;
-      });
+      const badge = drawBadge(drawn, mark, slot, middle, options);
       layer.appendChild(badge);
+      drawn.drawn.push({ node: badge, id: mark.id, box, badge: true });
     }
   }
+  drawnLayers.set(layer, drawn);
   wrap.appendChild(layer);
 }
 
@@ -488,8 +602,8 @@ export function watchRegionSelect(
       position: "absolute",
       zIndex: "4",
       pointerEvents: "none",
-      border: `1px dashed ${MARK_COLORS.activeLine}`,
-      background: MARK_COLORS.fill,
+      border: `1px dashed ${NOTE_COLORS.note.ink}`,
+      background: NOTE_COLORS.note.fill,
     } as Partial<CSSStyleDeclaration>);
     wrap.appendChild(box);
     drag = { page, wrap, x: event.clientX, y: event.clientY, box, pointerId: event.pointerId };

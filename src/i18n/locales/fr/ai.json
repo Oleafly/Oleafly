@@ -245,6 +245,25 @@
       "choice": "Espace de travail : {{name}}",
       "locked": "Une discussion garde l'espace de travail dans lequel elle a commencé.",
       "fromCurrentFiles": "Part des fichiers actuels, modifications non validées comprises."
+    },
+    "dictation": {
+      "dictate": "Dicter",
+      "bar": "Dictée",
+      "insert": "Insérer le texte",
+      "starting": "En attente du microphone…",
+      "transcribing": "Transcription…",
+      "transcribingPart": "Transcription de la partie {{chunk}} sur {{chunks}}…",
+      "deniedMac": "L'accès au microphone est désactivé. Activez-le dans Réglages Système > Confidentialité et sécurité > Micro, puis réessayez.",
+      "deniedWindows": "L'accès au microphone est désactivé. Activez-le dans Paramètres > Confidentialité et sécurité > Microphone, puis réessayez.",
+      "deniedLinux": "L'accès au microphone est désactivé. Autorisez-le dans les réglages de son ou de confidentialité de votre système, puis réessayez.",
+      "openPrivacy": "Ouvrir les réglages de confidentialité",
+      "noMicrophone": "Aucun microphone n'a été trouvé.",
+      "modelMissing": "Le modèle de dictée n'est pas téléchargé.",
+      "download": "Télécharger le modèle ({{size}})",
+      "size": "{{value}} Mo",
+      "downloading": "Téléchargement du modèle ({{progress}})",
+      "downloadFailed": "Le téléchargement a échoué : {{message}}",
+      "failed": "La dictée a échoué : {{message}}"
     }
   },
   "commands": {
@@ -471,6 +490,7 @@
     "tikzTab": "TikZ",
     "saving": "Enregistrement",
     "saveToProject": "Enregistrer dans le projet",
+    "enlarge": "Agrandir",
     "copyCode": "Copier le code",
     "saved": "{{path}} enregistré",
     "saveNeedsProject": "Ouvrez un projet pour enregistrer cette figure.",
@@ -644,8 +664,25 @@
       "commands": "Commandes de l'agent"
     },
     "controls": {
-      "blockedModeHint": "Oleafly garde les vérifications d'autorisations actives, ce mode n'est donc pas disponible.",
-      "optionValue": "{{option}}. {{value}}"
+      "blockedModeHint": "Oleafly garde les vérifications d'autorisations actives, {{mode}} n'est donc pas proposé.",
+      "optionValue": "{{option}}. {{value}}",
+      "effortStatus": "Raisonnement : {{level}}",
+      "afterTurn": "S'applique après ce tour.",
+      "useModelDefault": "Utiliser la valeur par défaut du modèle",
+      "contextWindow": {
+        "heading": "Fenêtre de contexte",
+        "ariaLabel": "Fenêtre de contexte : {{value}}",
+        "standard": "200 000 jetons",
+        "long": "1 million de jetons",
+        "description": "Avec 1 million de jetons, une même conversation garde une plus grande partie d'un long manuscrit. Il faut un abonnement ou une clé qui autorise le contexte long, et votre quota s'épuise plus vite."
+      },
+      "autoCompact": {
+        "heading": "Compactage automatique",
+        "ariaLabel": "Compactage automatique : {{value}}",
+        "automatic": "Automatique ({{agent}})",
+        "at": "À {{tokens}} jetons",
+        "footer": "S'applique à partir de votre prochain message. Oleafly redémarre {{agent}} et reprend cette conversation."
+      }
     },
     "usage": {
       "window": {
@@ -730,7 +767,10 @@
       "cancel": "Annuler"
     },
     "picker": {
-      "afterStart": "Les modèles apparaissent une fois l'agent {{agent}} démarré."
+      "afterStart": "Les modèles apparaissent une fois l'agent {{agent}} démarré.",
+      "checking": "Recherche des modèles…",
+      "refreshFailed": "Impossible de mettre à jour la liste des modèles.",
+      "lastUpdated": "Dernière mise à jour : {{time}}."
     },
     "useBuiltIn": "Utiliser l'Agent Oleafly"
   },
@@ -1122,7 +1162,7 @@
     },
     "view": {
       "label": "Afficher",
-      "chat": "Discussion",
+      "chat": "Agent",
       "diff": "Comparaison"
     },
     "approvalNotice": "{{title}} attend votre autorisation",

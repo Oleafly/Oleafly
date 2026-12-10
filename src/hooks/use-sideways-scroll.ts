@@ -74,10 +74,19 @@ export function useSidewaysScroll(
       event.preventDefault();
       strip.scrollLeft += event.deltaY;
     };
+    const reveal = () => {
+      strip.querySelector<HTMLElement>(selector)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    };
+    const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    let watched: HTMLElement | null = null;
     const revealActive = () => {
-      strip
-        .querySelector<HTMLElement>(selector)
-        ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      const current = strip.querySelector<HTMLElement>(selector);
+      if (current !== watched) {
+        if (watched) resizes?.unobserve(watched);
+        if (current) resizes?.observe(current);
+        watched = current;
+      }
+      reveal();
     };
     const addsActive = (record: MutationRecord) =>
       [...record.addedNodes].some(
@@ -91,6 +100,7 @@ export function useSidewaysScroll(
     strip.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       observer.disconnect();
+      resizes?.disconnect();
       strip.removeEventListener("wheel", onWheel);
     };
   }, [strip, enabled, selector, attribute]);

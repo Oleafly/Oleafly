@@ -470,7 +470,10 @@ fn read_receipt(root: &Path, definition: &AgentDefinition) -> Option<InstallRece
     let directory = receipt_dir(root, definition).canonicalize().ok()?;
     let receipt: InstallReceipt =
         serde_json::from_slice(&std::fs::read(directory.join("receipt.json")).ok()?).ok()?;
-    let executable = receipt.executable.canonicalize().ok()?;
+    let executable = rerooted(&receipt.executable, &directory, definition)
+        .unwrap_or_else(|| receipt.executable.clone())
+        .canonicalize()
+        .ok()?;
     if !executable.starts_with(&directory)
         || !executable.is_file()
         || receipt.version != definition.version
@@ -481,6 +484,20 @@ fn read_receipt(root: &Path, definition: &AgentDefinition) -> Option<InstallRece
         executable: locator::child_path(&executable),
         ..receipt
     })
+}
+
+fn rerooted(recorded: &Path, directory: &Path, definition: &AgentDefinition) -> Option<PathBuf> {
+    let installed = recorded.ancestors().find(|ancestor| {
+        ancestor.file_name() == Some(std::ffi::OsStr::new(&definition.version))
+            && ancestor.parent().and_then(Path::file_name)
+                == Some(std::ffi::OsStr::new(&definition.id))
+    })?;
+    let relative = recorded.strip_prefix(installed).ok()?;
+    (relative.components().next().is_some()
+        && relative
+            .components()
+            .all(|part| matches!(part, Component::Normal(_))))
+    .then(|| directory.join(relative))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2054,7 +2071,7 @@ fn npm_cli_near(node: &Path) -> Option<PathBuf> {
 /// npm's JavaScript entry point. Never parses `npm.cmd`: next to `npm.cmd`,
 /// through the `npm` symlink (unix), next to Node.js, then next to the real
 /// Node.js behind a version-manager shim. Blocking.
-fn npm_cli() -> Option<PathBuf> {
+pub(crate) fn npm_cli() -> Option<PathBuf> {
     if let (Some(npm), _) = locator::locate("npm") {
         if npm.kind == ProgramKind::Script {
             let beside = npm
@@ -2234,7 +2251,7 @@ where
 }
 
 #[derive(Debug)]
-enum CommandFailure {
+pub(crate) enum CommandFailure {
     NotStarted(String),
     Lost(&'static str),
     TimedOut,
@@ -2284,7 +2301,7 @@ async fn bounded_command(
         .map_err(CommandFailure::install_message)
 }
 
-async fn run_bounded(
+pub(crate) async fn run_bounded(
     mut command: tokio::process::Command,
     duration: Duration,
 ) -> Result<String, CommandFailure> {
@@ -2452,7 +2469,7 @@ pub fn extract(bytes: &[u8], zip_format: bool, destination: &Path) -> Result<(),
     Ok(())
 }
 
-const NPM_REGISTRY: &str = "https://registry.npmjs.org";
+pub(crate) const NPM_REGISTRY: &str = "https://registry.npmjs.org";
 const NPM_NETWORK_KEYS: [&str; 6] = [
     "registry",
     "proxy",
@@ -2491,9 +2508,9 @@ const NPM_INSTALL_FLAGS: [&str; 10] = [
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct NpmNetwork {
-    registry: String,
-    env: Vec<(String, String)>,
+pub(crate) struct NpmNetwork {
+    pub(crate) registry: String,
+    pub(crate) env: Vec<(String, String)>,
 }
 
 impl NpmNetwork {
@@ -2516,7 +2533,7 @@ fn npm_env_setting(env: &dyn Fn(&str) -> Option<OsString>, key: &str) -> Option<
         .and_then(|value| value.into_string().ok())
 }
 
-fn read_npmrc(path: &Path) -> Option<String> {
+pub(crate) fn read_npmrc(path: &Path) -> Option<String> {
     let metadata = std::fs::metadata(path).ok()?;
     if !metadata.is_file() || metadata.len() > NPMRC_LIMIT {
         return None;
@@ -2642,7 +2659,7 @@ fn accepted_registry(value: &str) -> Option<String> {
     }
 }
 
-fn npm_network(
+pub(crate) fn npm_network(
     env: &dyn Fn(&str) -> Option<OsString>,
     read: &dyn Fn(&Path) -> Option<String>,
     home: Option<&Path>,

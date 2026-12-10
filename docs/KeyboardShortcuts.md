@@ -77,6 +77,14 @@ Diff, J and K go to the next and previous change. Past a file's last change, J g
 to the next file that isn't folded, and K does the same going back. With
 per-change Revert on, R reverts or reapplies the change at the cursor.
 
+In the PDF's Annotations list, J and K go to the next and previous annotation
+and N to the next open one. Enter shows the one in focus on the PDF and in the
+source, A applies or revises it, R rejects an AI finding, E or C edits it,
+Backspace or Delete deletes it, and U takes back the last decision.
+Shift-Command-Enter or Shift-Ctrl-Enter sends the ticked annotations to the
+assistant. In the annotation card, Command-Enter or Ctrl-Enter saves, and
+Shift-Command-Enter or Shift-Ctrl-Enter saves and makes the edit.
+
 Copy path, Copy relative path and Show in file manager use the same default
 keys as VS Code. In the Explorer they act on the file row that has focus, and
 anywhere else on the file in the front editor tab. If the editor already uses
@@ -275,6 +283,9 @@ meaning.
 | Escape | Closes the menu that /, $ or @ opened |
 | Page Up, Page Down | Scroll the conversation once the box can't scroll any further itself |
 | Open model picker | Opens the model picker. It has no key until you set one in Settings > Keyboard Shortcuts |
+| Start dictation | Starts dictating into the message box. It has no key until you set one in Settings > Keyboard Shortcuts |
+| Escape while dictating | Cancels the recording |
+| Enter while dictating | Stops and inserts the text, or also sends it if Settings > AI Assistant > Dictation says so |
 
 The assistant adds no default key anywhere else, and it leaves alone the keys
 that already mean something: Command-Enter or Ctrl-Enter (recompile, and accept a

@@ -3745,9 +3745,12 @@ export const PdfViewer = forwardRef<PdfViewerHandle, PdfViewerProps>(function Pd
     };
   }, [emitCurrentPage, data, scheduleDetailUpdate, syncViewportPages]);
 
+  const markedPagesRef = useRef<ReadonlySet<number>>(new Set());
   useEffect(() => {
     marksRef.current = marks ?? [];
-    for (const pageNumber of wrapsRef.current.keys()) paintMarksOnPage(pageNumber);
+    const pages = new Set(marksRef.current.flatMap((mark) => mark.rects.map((rect) => rect.page)));
+    for (const pageNumber of new Set([...markedPagesRef.current, ...pages])) paintMarksOnPage(pageNumber);
+    markedPagesRef.current = pages;
   }, [marks, paintMarksOnPage]);
 
   const selectTextEnabled = Boolean(onSelectText);

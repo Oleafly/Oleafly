@@ -64,7 +64,6 @@
       "sectionLabel": "Agenți din linia de comandă",
       "signInCommandLabel": "Comandă de autentificare",
       "versionLabel": "Versiune",
-      "updateBridge": "Actualizează puntea",
       "program": {
         "label": "Program",
         "bridgeLabel": "Programul {{cli}}",
@@ -191,6 +190,50 @@
           "command": "Folosește hermes sau calea completă către el, începând cu /.",
           "profile": "Folosește litere mici, cifre, cratime și liniuțe de subliniere."
         }
+      },
+      "picker": {
+        "title": "În selectorul de modele",
+        "description": "Agenții ascunși își păstrează conversațiile și setările. Doar dispar din selectorul de modele.",
+        "installed_one": "{{count}} agent instalat",
+        "installed_few": "{{count}} agenți instalați",
+        "installed_other": "{{count}} de agenți instalați",
+        "show": "Arată în selectorul de modele",
+        "reorder": "Mută {{agent}}"
+      },
+      "performance": {
+        "title": "Performanță",
+        "lowerPriority": {
+          "label": "Păstrează Oleafly receptiv",
+          "description": "Programele agenților și comenzile pe care le rulează primesc o prioritate CPU puțin mai mică, ca tastarea și compilarea să rămână fluide cât timp lucrează un agent. Se aplică agenților porniți după schimbare."
+        }
+      },
+      "updates": {
+        "title": "Actualizări",
+        "automatic": {
+          "label": "Caută automat actualizări pentru agenți",
+          "description": "Caută versiuni mai noi de Claude Code, Codex și celelalte instrumente de linie de comandă când deschizi această pagină și apoi la fiecare oră cât timp rămâne deschisă."
+        },
+        "status": {
+          "available_one": "{{count}} actualizare disponibilă",
+          "available_few": "{{count}} actualizări disponibile",
+          "available_other": "{{count}} de actualizări disponibile",
+          "upToDate": "Toți agenții sunt actualizați",
+          "notChecked": "Nu s-a verificat încă",
+          "checking": "Se caută actualizări"
+        },
+        "checkNow": "Verifică acum",
+        "outdated": "{{agent}} {{installed}}, cea mai nouă {{latest}}",
+        "bridgeOutdated": "Puntea {{agent}} {{installed}}, cea mai nouă {{latest}}",
+        "update": "Actualizează",
+        "updating": "Se actualizează",
+        "copyCommand": "Copiază comanda",
+        "waiting": "Se așteaptă terminarea actualizării altui agent.",
+        "updated": "{{agent}} a fost actualizat la {{version}}.",
+        "unchanged": "Actualizarea s-a terminat, dar {{agent}} raportează în continuare {{version}}."
+      },
+      "mcpServers": {
+        "label": "Încarcă serverele mele MCP din Claude Code",
+        "description": "Activat: Claude Code pornește și serverele MCP și conectorii pe care i-ai configurat pentru el, iar o conversație nouă așteaptă să se conecteze, adesea câteva secunde. Dezactivat: conversațiile pornesc mai repede și folosesc doar instrumentele Oleafly. Se aplică conversațiilor noi și celor repornite."
       }
     },
     "approvals": {
@@ -516,7 +559,8 @@
         "mcp": "MCP",
         "personas": "Personaje",
         "providers": "Furnizori și chei",
-        "skills": "Abilități"
+        "skills": "Abilități",
+        "dictation": "Dictare"
       }
     },
     "skills": {
@@ -687,6 +731,39 @@
         "saved": "Cheile Mathpix au fost salvate.",
         "removed": "Cheile Mathpix au fost eliminate.",
         "privacy": "Oleafly îi cere lui Mathpix să nu-ți păstreze imaginile și șterge fiecare PDF de pe Mathpix după ce citește rezultatul."
+      }
+    },
+    "dictation": {
+      "description": "Vorbește în caseta de mesaj a asistentului. Vorbirea este transcrisă pe acest computer și nu îl părăsește niciodată. Dictarea funcționează cel mai bine pentru proză. Ecuațiile și comenzile LaTeX dictate sunt transcrise prost.",
+      "unsupported": "Dictarea necesită macOS 13.3 sau o versiune mai nouă.",
+      "model": {
+        "label": "Model de dictare",
+        "description": "Se descarcă o singură dată de pe Hugging Face și rămâne pe acest computer. Modelele mai mari sunt mai precise, dar mai lente.",
+        "fast": "Rapid (base, {{size}})",
+        "accurate": "Precis (small, {{size}})",
+        "best": "Cel mai bun (large-v3-turbo, {{size}})",
+        "ready": "Descărcat",
+        "missing": "Nedescărcat",
+        "downloading": "Se descarcă {{progress}}",
+        "download": "Descarcă",
+        "downloadFailed": "Descărcarea a eșuat: {{message}}"
+      },
+      "language": {
+        "label": "Limbă",
+        "description": "Whisper detectează singur limba. Dacă alegi una, transcrierea devine mai precisă.",
+        "auto": "Detectează automat",
+        "search": "Caută limbi"
+      },
+      "microphone": {
+        "label": "Microfon",
+        "description": "Microfonul din care înregistrează dictarea.",
+        "default": "Microfonul implicit al sistemului"
+      },
+      "enter": {
+        "label": "Enter în timpul dictării",
+        "description": "Ce face Enter cât timp dictezi. Escape anulează.",
+        "insert": "Oprește și inserează",
+        "send": "Oprește, inserează și trimite"
       }
     }
   },
@@ -2711,6 +2788,10 @@
       "assistantModelPicker": {
         "label": "Deschide selectorul de modele",
         "description": "Deschide selectorul de modele când caseta de mesaj a asistentului este activă."
+      },
+      "startDictation": {
+        "label": "Pornește dictarea",
+        "description": "Pornește dictarea în caseta de mesaj a asistentului. Nu este setată nicio tastă până nu alegi una."
       }
     },
     "application": {

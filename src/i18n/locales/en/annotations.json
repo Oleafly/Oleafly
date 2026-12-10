@@ -7,6 +7,7 @@
   "markBadge": "Annotation {{label}}",
   "composer": {
     "title": "New annotation",
+    "kindLabel": "Kind of annotation",
     "action": {
       "comment": "Comment",
       "delete": "Delete",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Comment",
+      "delete": "Reason for the deletion",
       "replace": "Replacement text",
       "insert": "Text to insert",
       "region": "Comment on the region"
     },
     "placeholder": {
-      "comment": "Comment on this passage…",
-      "replace": "Replace with…",
-      "insert": "Insert after the selection…",
+      "comment": "What should change here?",
+      "delete": "Reason for the deletion (optional)",
+      "replace": "Replacement text",
+      "insert": "Text to insert after the selection",
       "region": "Comment on this region…"
+    },
+    "location": "p. {{page}} → {{file}}:{{line}}",
+    "locating": "p. {{page}} → …",
+    "locatingSpoken": "Finding the passage in the source",
+    "notLocated": "p. {{page}}, source not found",
+    "intentLabel": "Requested revision",
+    "intent": {
+      "rewrite": "Rewrite",
+      "shorten": "Shorten",
+      "clarify": "Clarify",
+      "cite": "Add citation",
+      "correct": "Correct"
     },
     "placeHere": "Place here",
     "coauthors": "Comment for coauthors",
@@ -31,9 +46,13 @@
     "commentFailed": "The file for this comment couldn't be opened.",
     "commentsClosed": "Comments aren't available for this project right now.",
     "cancel": "Cancel",
-    "save": "Add",
+    "save": "Save",
+    "saveRevise": "Save and revise",
+    "saveApply": "Save and apply",
     "saving": "Saving",
-    "notSaved": "Not saved."
+    "notSaved": "Not saved.",
+    "closed": "Annotation draft closed.",
+    "restore": "Restore"
   },
   "kind": {
     "comment": "Comment",
@@ -42,12 +61,25 @@
     "insert": "Insert",
     "region": "Region"
   },
-  "status": {
+  "state": {
+    "proposed": "Proposed",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "revising": "Revising",
     "addressed": "Addressed",
-    "resolved": "Resolved",
-    "needsPlacing": "Needs placing",
-    "draft": "Draft",
-    "sent": "Sent"
+    "resolved": "Resolved"
+  },
+  "category": {
+    "grammar": "Grammar",
+    "clarity": "Clarity",
+    "notation": "Notation",
+    "unsupportedClaim": "Unsupported claim",
+    "missingCitation": "Missing citation"
+  },
+  "bubble": {
+    "you": "You",
+    "ai": "AI review · {{model}}",
+    "aiPlain": "AI review"
   },
   "panel": {
     "title": "Annotations",
@@ -58,10 +90,17 @@
     "setAside": "The annotations file couldn't be read, so a new one was started.",
     "page": "p. {{page}}",
     "quoted": "“{{quote}}”",
-    "insertAfter": "after “{{quote}}”",
     "groups": {
-      "drafts": "Drafts",
-      "assistant": "With the assistant"
+      "ai": "AI review · {{count}}",
+      "mine": "Your annotations · {{count}}",
+      "placing": "Needs placing · {{count}}",
+      "done": "Done · {{count}}"
+    },
+    "filter": {
+      "label": "Annotations to show",
+      "open": "Open {{n}}",
+      "done": "Done {{n}}",
+      "all": "All"
     },
     "notFound": "This passage wasn't found on the new PDF.",
     "placing": "Select the passage on the PDF, then choose Place here.",
@@ -71,19 +110,12 @@
     "reopen": "Reopen annotation {{number}}",
     "delete": "Delete annotation {{number}}",
     "editComment": "Edit the comment on annotation {{number}}",
-    "addComment": "Add a comment",
     "clear": "Delete all",
-    "clearConfirm": "Delete all annotations in this project? This can't be undone.",
+    "clearConfirm": "Delete all annotations in this project?",
     "send": "Send to assistant ({{n}})",
     "aiReview": "Review with AI",
     "aiReviewHint": "The assistant reads your source files and adds an annotation for each problem it finds.",
-    "aiReviewing": "Reviewing with {{model}}…",
     "aiReviewingPlain": "Reviewing your source files…",
-    "aiNone": "The AI review found nothing to flag.",
-    "aiAdded_one": "Added {{count}} finding.",
-    "aiAdded_other": "Added {{count}} findings.",
-    "aiDropped_one": "{{count}} finding didn't match the source, so it was left out.",
-    "aiDropped_other": "{{count}} findings didn't match the source, so they were left out.",
     "aiTimedOut": "The model took too long to answer, so the review stopped. Try again, or pick a faster model in Settings, AI Assistant.",
     "aiStopped": "The AI review didn't finish. {{reason}}",
     "aiRetry": "Try again, or pick another model in Settings, AI Assistant.",
@@ -93,7 +125,48 @@
     "loading": "Loading annotations",
     "resolveButton": "Resolve",
     "reopenButton": "Reopen",
-    "exportButton": "Export"
+    "exportButton": "Export",
+    "noneOpen": "No open annotations.",
+    "noneDone": "No finished annotations yet.",
+    "more": "More",
+    "revise": "Revise",
+    "apply": "Apply",
+    "revert": "Revert",
+    "reviseOne": "Revise the passage of annotation {{number}}",
+    "applyOne": "Apply annotation {{number}}",
+    "revertOne": "Revert the edit from annotation {{number}}",
+    "edit": "Edit annotation {{number}}",
+    "showWhere": "Show annotation {{number}} on the PDF and in the source, {{where}}",
+    "revising": "Revising…",
+    "deleted": "Annotation {{number}} deleted.",
+    "deletedAll_one": "{{count}} annotation deleted.",
+    "deletedAll_other": "{{count}} annotations deleted.",
+    "editBusy": "Finish or close the open AI edit first.",
+    "revertChanged": "The text changed after the edit, so it can't be reverted here.",
+    "editFailed": "The source file couldn't be changed.",
+    "action": {
+      "accept": "Accept annotation {{number}}",
+      "reject": "Reject annotation {{number}}",
+      "comment": "Comment on annotation {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "findings_one": "{{count}} finding",
+      "findings_other": "{{count}} findings",
+      "running": "Reviewing {{files}} with {{model}}. {{findings}} so far.",
+      "runningPlain": "Reviewing {{files}}. {{findings}} so far.",
+      "found": "{{findings}} in {{files}}.",
+      "none": "No problems found in {{files}}.",
+      "dropped_one": "{{count}} did not match the source and was omitted.",
+      "dropped_other": "{{count}} did not match the source and were omitted.",
+      "cut": "Reviewed {{done}} of {{total}} files. The rest are over the size limit.",
+      "stop": "Stop",
+      "retry": "Try again",
+      "acceptAll": "Accept all proposed ({{n}})",
+      "revertAll": "Revert all",
+      "rejectAll": "Reject all"
+    }
   },
   "export": {
     "delete": "Delete “{{quote}}”. {{comment}}",
@@ -147,7 +220,9 @@
       "reverted": "Reverted",
       "comment": "Comment",
       "original": "Original",
-      "reapply": "Reapply"
+      "reapply": "Reapply",
+      "reject": "Reject",
+      "rejected": "Rejected"
     },
     "action": {
       "accept": "Accept change {{number}}",
@@ -162,7 +237,8 @@
       "comment": "Comment (C)",
       "hint": "J and K move between changes, and N goes to the next one you haven't decided. A accepts, R reverts, C comments, O shows the original and U takes back your last decision.",
       "original": "Original (O)",
-      "reapply": "Reapply (A)"
+      "reapply": "Reapply (A)",
+      "reject": "Reject (R)"
     },
     "note": "Note {{number}}",
     "applied": "Applied every change you didn't revert.",

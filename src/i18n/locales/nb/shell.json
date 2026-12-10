@@ -441,6 +441,10 @@
     "showDiff": {
       "label": "Vis diffen",
       "keywords": "diff endringer runde redigeringer agent gjennomgang sammenlign diff changes turn edits agent review compare"
+    },
+    "startDictation": {
+      "label": "Start diktering",
+      "keywords": "dikter diktering stemme tale mikrofon transkriber dictate dictation voice speech microphone transcribe"
     }
   },
   "community": {
@@ -1103,7 +1107,7 @@
         "saveFailed": "Bryteren for PhiTeX kunne ikke lagres. Prøv igjen."
       },
       "pdfReview": {
-        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. I assistentens Gå gjennom-liste kan du også angre eller gjøre om én enkelt endring i en fil. Av som standard så lenge funksjonen er i beta.",
+        "description": "Kommenter den kompilerte PDF-en: merk tekst, eller dra en boks rundt en ligning eller figur, og skriv en kommentar. Send kommentarene til assistenten sammen med kildelinjene de peker på. Kommentarene blir på denne datamaskinen. Du kan også godta eller tilbakestille hver endring assistenten gjør. Av som standard så lenge funksjonen er i beta.",
         "label": "PDF-gjennomgang"
       },
       "researchTasks": {

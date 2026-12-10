@@ -45,6 +45,7 @@ mod custom_templates;
 mod daemon_handoff;
 mod deadlines;
 mod deep_link;
+mod dictation;
 mod dictionaries;
 mod document_engine;
 mod document_stats;
@@ -1363,6 +1364,16 @@ pub fn run() {
             dictionaries::install_dictionary,
             dictionaries::remove_dictionary,
             dictionaries::read_dictionary,
+            dictation::dictation_status,
+            dictation::dictation_models,
+            dictation::dictation_download_model,
+            dictation::dictation_cancel_download,
+            dictation::dictation_remove_model,
+            dictation::dictation_devices,
+            dictation::dictation_start,
+            dictation::dictation_stop,
+            dictation::dictation_cancel,
+            dictation::dictation_open_privacy_settings,
             snippets::snippets_list,
             snippets::snippets_write,
             template_packs::list_template_packs,
@@ -1512,12 +1523,15 @@ pub fn run() {
             acp::commands::acp_preferences,
             acp::commands::acp_set_preferences,
             acp::commands::acp_agent_preferences,
-            acp::commands::acp_set_agent_preferences,
             acp::commands::acp_set_agent_preference,
+            acp::cli_updates::acp_agent_updates,
+            acp::cli_updates::acp_update_agent,
             acp::commands::acp_provider_choices,
             acp::commands::acp_buffer_reply,
             acp::commands::acp_set_config_option,
             acp::commands::acp_set_mode,
+            acp::commands::acp_set_launch_options,
+            acp::commands::acp_refresh_models,
             acp::commands::acp_refresh_plan_usage,
             acp::commands::acp_sign_in_command,
             acp::commands::acp_logout,

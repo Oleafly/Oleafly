@@ -38,6 +38,16 @@ function dropReplaced(state: State, previous: State): void {
 
 useAcpSessionsStore.subscribe(dropReplaced);
 
+export function restartWarm(agentId: string): void {
+  const state = useAcpSessionsStore.getState();
+  for (const [slot, id] of Object.entries(state.activeByProject)) {
+    const workspace = id ? state.warm[id] : undefined;
+    if (!id || workspace === undefined || state.sessions[id]?.agentId !== agentId) continue;
+    dropWarm(slot);
+    void startWarm(slot, agentId, workspace);
+  }
+}
+
 async function launch(slot: string, agentId: string, workspace: string, key: string): Promise<void> {
   if (!wantsWarm(slot, key, agentId)) return;
   const project = acpSlotProject(slot);

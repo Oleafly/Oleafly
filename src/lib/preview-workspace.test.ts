@@ -246,13 +246,14 @@ describe("detached compile commands", () => {
   it("tells the detached window about the AI review and whether coauthors can comment, and hands it annotation requests", async () => {
     vi.useFakeTimers();
     const cleanup = await startPreviewWorkspaceBridge();
-    const running = { running: true, model: "GLM-5.3", failure: null };
+    const running = { running: true, model: "GLM-5.3", failure: null, files: 2, findings: 1 };
+    const done = { seq: 3, added: 2, dropped: 0, files: 2, total: 2, model: "GLM-5.3" };
     try {
-      useAiReviewRun.setState({ projectId: "current", status: running, done: { seq: 3, added: 2, dropped: 0 } });
+      useAiReviewRun.setState({ projectId: "current", status: running, done });
       useCommentsRail.setState({ canCompose: true });
       await vi.runAllTimersAsync();
       expect(mocks.emitTo).toHaveBeenLastCalledWith("preview", "preview:workspace", expect.objectContaining({
-        canCompose: true, aiReview: running, aiReviewDone: { seq: 3, added: 2, dropped: 0 },
+        canCompose: true, aiReview: running, aiReviewDone: done,
       }));
       useAiReviewRun.setState({ projectId: "other" });
       await vi.runAllTimersAsync();

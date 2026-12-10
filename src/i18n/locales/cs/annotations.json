@@ -7,6 +7,7 @@
   "markBadge": "Anotace {{label}}",
   "composer": {
     "title": "Nová anotace",
+    "kindLabel": "Typ anotace",
     "action": {
       "comment": "Komentovat",
       "delete": "Smazat",
@@ -15,15 +16,29 @@
     },
     "label": {
       "comment": "Komentář",
+      "delete": "Důvod smazání",
       "replace": "Nový text",
       "insert": "Text k vložení",
       "region": "Komentář k oblasti"
     },
     "placeholder": {
-      "comment": "Komentář k této pasáži…",
-      "replace": "Nahradit textem…",
-      "insert": "Vložit za výběr…",
+      "comment": "Co by se tu mělo změnit?",
+      "delete": "Důvod smazání (nepovinné)",
+      "replace": "Nový text",
+      "insert": "Text, který se vloží za výběr",
       "region": "Komentář k této oblasti…"
+    },
+    "location": "s. {{page}} → {{file}}:{{line}}",
+    "locating": "s. {{page}} → …",
+    "locatingSpoken": "Hledá se pasáž ve zdrojových souborech",
+    "notLocated": "s. {{page}}, ve zdrojových souborech nenalezeno",
+    "intentLabel": "Požadovaná úprava",
+    "intent": {
+      "rewrite": "Přepsat",
+      "shorten": "Zkrátit",
+      "clarify": "Zpřesnit",
+      "cite": "Přidat citaci",
+      "correct": "Opravit"
     },
     "placeHere": "Umístit sem",
     "coauthors": "Komentář pro spoluautory",
@@ -31,9 +46,13 @@
     "commentFailed": "Soubor pro tento komentář se nepodařilo otevřít.",
     "commentsClosed": "Komentáře teď pro tento projekt nejsou k dispozici.",
     "cancel": "Zrušit",
-    "save": "Přidat",
+    "save": "Uložit",
+    "saveRevise": "Uložit a přepracovat",
+    "saveApply": "Uložit a použít",
     "saving": "Ukládání",
-    "notSaved": "Neuloženo."
+    "notSaved": "Neuloženo.",
+    "closed": "Koncept anotace byl zavřen.",
+    "restore": "Obnovit"
   },
   "kind": {
     "comment": "Komentář",
@@ -42,12 +61,25 @@
     "insert": "Vložení",
     "region": "Oblast"
   },
-  "status": {
+  "state": {
+    "proposed": "Navrženo",
+    "accepted": "Přijato",
+    "rejected": "Zamítnuto",
+    "revising": "Přepracovává se",
     "addressed": "Zpracováno",
-    "resolved": "Vyřešeno",
-    "needsPlacing": "Čeká na umístění",
-    "draft": "Koncept",
-    "sent": "Odesláno"
+    "resolved": "Vyřešeno"
+  },
+  "category": {
+    "grammar": "Gramatika",
+    "clarity": "Srozumitelnost",
+    "notation": "Značení",
+    "unsupportedClaim": "Nepodložené tvrzení",
+    "missingCitation": "Chybí citace"
+  },
+  "bubble": {
+    "you": "Vy",
+    "ai": "Kontrola AI · {{model}}",
+    "aiPlain": "Kontrola AI"
   },
   "panel": {
     "title": "Anotace",
@@ -58,10 +90,17 @@
     "setAside": "Soubor s anotacemi nešlo přečíst, a tak byl založen nový.",
     "page": "s. {{page}}",
     "quoted": "„{{quote}}“",
-    "insertAfter": "za „{{quote}}“",
     "groups": {
-      "drafts": "Koncepty",
-      "assistant": "U asistenta"
+      "ai": "Kontrola AI · {{count}}",
+      "mine": "Vaše anotace · {{count}}",
+      "placing": "Čeká na umístění · {{count}}",
+      "done": "Hotové · {{count}}"
+    },
+    "filter": {
+      "label": "Které anotace zobrazit",
+      "open": "Otevřené {{n}}",
+      "done": "Hotové {{n}}",
+      "all": "Všechny"
     },
     "notFound": "Tato pasáž se v novém PDF nenašla.",
     "placing": "Vyberte pasáž v PDF a pak zvolte Umístit sem.",
@@ -71,23 +110,12 @@
     "reopen": "Znovu otevřít anotaci {{number}}",
     "delete": "Smazat anotaci {{number}}",
     "editComment": "Upravit komentář k anotaci {{number}}",
-    "addComment": "Přidat komentář",
     "clear": "Smazat vše",
-    "clearConfirm": "Smazat všechny anotace v tomto projektu? Tuto akci nelze vrátit.",
+    "clearConfirm": "Smazat všechny anotace v tomto projektu?",
     "send": "Odeslat asistentovi ({{n}})",
     "aiReview": "Zkontrolovat pomocí AI",
     "aiReviewHint": "Asistent přečte vaše zdrojové soubory a ke každému nalezenému problému přidá anotaci.",
-    "aiReviewing": "Kontrola pomocí modelu {{model}}…",
     "aiReviewingPlain": "Kontrolují se vaše zdrojové soubory…",
-    "aiNone": "Kontrola pomocí AI nic nenašla.",
-    "aiAdded_one": "Přidán {{count}} nález.",
-    "aiAdded_few": "Přidány {{count}} nálezy.",
-    "aiAdded_many": "Přidáno {{count}} nálezu.",
-    "aiAdded_other": "Přidáno {{count}} nálezů.",
-    "aiDropped_one": "{{count}} nález neodpovídal zdroji, a proto byl vynechán.",
-    "aiDropped_few": "{{count}} nálezy neodpovídaly zdroji, a proto byly vynechány.",
-    "aiDropped_many": "{{count}} nálezu neodpovídalo zdroji, a proto bylo vynecháno.",
-    "aiDropped_other": "{{count}} nálezů neodpovídalo zdroji, a proto byly vynechány.",
     "aiTimedOut": "Model odpovídal příliš dlouho, a tak se kontrola zastavila. Zkuste to znovu nebo v Nastavení, Asistent AI vyberte rychlejší model.",
     "aiStopped": "Kontrola pomocí AI se nedokončila. {{reason}}",
     "aiRetry": "Zkuste to znovu nebo v Nastavení, Asistent AI vyberte jiný model.",
@@ -97,7 +125,56 @@
     "loading": "Načítají se anotace",
     "resolveButton": "Vyřešit",
     "reopenButton": "Znovu otevřít",
-    "exportButton": "Exportovat"
+    "exportButton": "Exportovat",
+    "noneOpen": "Žádné otevřené anotace.",
+    "noneDone": "Zatím žádné hotové anotace.",
+    "more": "Další",
+    "revise": "Přepracovat",
+    "apply": "Použít",
+    "revert": "Vrátit",
+    "reviseOne": "Přepracovat pasáž anotace {{number}}",
+    "applyOne": "Použít anotaci {{number}}",
+    "revertOne": "Vrátit úpravu z anotace {{number}}",
+    "edit": "Upravit anotaci {{number}}",
+    "showWhere": "Zobrazit anotaci {{number}} v PDF a ve zdroji, {{where}}",
+    "revising": "Přepracovává se…",
+    "deleted": "Anotace {{number}} byla smazána.",
+    "deletedAll_one": "{{count}} anotace byla smazána.",
+    "deletedAll_few": "{{count}} anotace byly smazány.",
+    "deletedAll_many": "{{count}} anotace bylo smazáno.",
+    "deletedAll_other": "{{count}} anotací bylo smazáno.",
+    "editBusy": "Nejprve dokončete nebo zavřete otevřenou úpravu pomocí AI.",
+    "revertChanged": "Text se po úpravě změnil, takže ji tu nelze vrátit.",
+    "editFailed": "Zdrojový soubor se nepodařilo změnit.",
+    "action": {
+      "accept": "Přijmout anotaci {{number}}",
+      "reject": "Zamítnout anotaci {{number}}",
+      "comment": "Komentovat anotaci {{number}}"
+    },
+    "ai": {
+      "files_one": "{{count}} soubor",
+      "files_few": "{{count}} soubory",
+      "files_many": "{{count}} souboru",
+      "files_other": "{{count}} souborů",
+      "findings_one": "{{count}} nález",
+      "findings_few": "{{count}} nálezy",
+      "findings_many": "{{count}} nálezu",
+      "findings_other": "{{count}} nálezů",
+      "running": "Probíhá kontrola: {{files}}, model {{model}}. Zatím nalezeno: {{findings}}.",
+      "runningPlain": "Probíhá kontrola: {{files}}. Zatím nalezeno: {{findings}}.",
+      "found": "Nalezeno: {{findings}}. Zkontrolováno: {{files}}.",
+      "none": "Žádné problémy nenalezeny. Zkontrolováno: {{files}}.",
+      "dropped_one": "{{count}} nález neodpovídal zdroji, a proto byl vynechán.",
+      "dropped_few": "{{count}} nálezy neodpovídaly zdroji, a proto byly vynechány.",
+      "dropped_many": "{{count}} nálezu neodpovídalo zdroji, a proto bylo vynecháno.",
+      "dropped_other": "{{count}} nálezů neodpovídalo zdroji, a proto byly vynechány.",
+      "cut": "Zkontrolováno souborů: {{done}} z {{total}}. Ostatní překračují limit velikosti.",
+      "stop": "Zastavit",
+      "retry": "Zkusit znovu",
+      "acceptAll": "Přijmout všechny navržené ({{n}})",
+      "revertAll": "Vrátit vše",
+      "rejectAll": "Zamítnout vše"
+    }
   },
   "export": {
     "delete": "Smazat „{{quote}}“. {{comment}}",
@@ -151,7 +228,9 @@
       "reverted": "Vráceno",
       "comment": "Komentář",
       "original": "Původní",
-      "reapply": "Znovu použít"
+      "reapply": "Znovu použít",
+      "reject": "Zamítnout",
+      "rejected": "Zamítnuto"
     },
     "action": {
       "accept": "Přijmout změnu {{number}}",
@@ -166,7 +245,8 @@
       "comment": "Komentář (C)",
       "hint": "J a K přecházejí mezi změnami a N přejde na další, o které jste ještě nerozhodli. A přijme, R vrátí, C přidá komentář, O zobrazí původní text a U vezme zpět vaše poslední rozhodnutí.",
       "original": "Původní (O)",
-      "reapply": "Znovu použít (A)"
+      "reapply": "Znovu použít (A)",
+      "reject": "Zamítnout (R)"
     },
     "note": "Anotace {{number}}",
     "applied": "Použity byly všechny změny, které jste nevrátili.",

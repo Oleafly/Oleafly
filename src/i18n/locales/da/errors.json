@@ -425,6 +425,16 @@
     "steer": {
       "refused": "Agenten tog ikke imod denne besked ({{outcome}}).",
       "unanswered": "Agenten oplyste ikke, om den tog imod denne besked."
+    },
+    "launch": {
+      "tokens_invalid": "Vælg en grænse over nul for automatisk opsummering.",
+      "tokens_above_window": "Vælg en grænse på {{size}} tokens eller mindre for automatisk opsummering. Det er den kontekststørrelse, samtalen angiver.",
+      "unsupported": "Denne agent kan ikke ændre, hvornår den opsummerer samtalen."
+    },
+    "models": {
+      "sign_in": "Log ind på {{agent}} for at se modellerne.",
+      "timed_out": "Agenten var for længe om at vise sine modeller.",
+      "stopped": "Tjekket af modeller stoppede, før det blev færdigt. Prøv igen."
     }
   },
   "font_pack": {

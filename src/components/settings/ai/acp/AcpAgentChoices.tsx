@@ -14,7 +14,6 @@ export function AcpAgentChoices({
   const error = saveError ?? loadError;
 
   const forget = (slot: "effort" | "mode") => {
-    if (!prefs) return;
     setSaveError(null);
     void preferences.save(slot, null).then(setSaveError);
   };

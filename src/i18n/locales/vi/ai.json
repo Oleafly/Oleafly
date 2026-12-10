@@ -233,6 +233,25 @@
       "choice": "Không gian làm việc: {{name}}",
       "locked": "Mỗi cuộc trò chuyện giữ nguyên không gian làm việc lúc bắt đầu.",
       "fromCurrentFiles": "Bắt đầu từ các tệp hiện tại, kể cả các chỉnh sửa chưa commit."
+    },
+    "dictation": {
+      "dictate": "Đọc chính tả",
+      "bar": "Đọc chính tả",
+      "insert": "Chèn văn bản",
+      "starting": "Đang chờ micrô…",
+      "transcribing": "Đang chép lời…",
+      "transcribingPart": "Đang chép lời phần {{chunk}}/{{chunks}}…",
+      "deniedMac": "Quyền truy cập micrô đang tắt. Hãy bật trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Micrô, rồi thử lại.",
+      "deniedWindows": "Quyền truy cập micrô đang tắt. Hãy bật trong Cài đặt > Quyền riêng tư & bảo mật > Micrô, rồi thử lại.",
+      "deniedLinux": "Quyền truy cập micrô đang tắt. Hãy cho phép trong cài đặt âm thanh hoặc quyền riêng tư của hệ thống, rồi thử lại.",
+      "openPrivacy": "Mở cài đặt quyền riêng tư",
+      "noMicrophone": "Không tìm thấy micrô nào.",
+      "modelMissing": "Chưa tải xuống mô hình đọc chính tả.",
+      "download": "Tải xuống mô hình ({{size}})",
+      "size": "{{value}} MB",
+      "downloading": "Đang tải xuống mô hình ({{progress}})",
+      "downloadFailed": "Tải xuống thất bại: {{message}}",
+      "failed": "Đọc chính tả thất bại: {{message}}"
     }
   },
   "commands": {
@@ -453,6 +472,7 @@
     "tikzTab": "TikZ",
     "saving": "Đang lưu",
     "saveToProject": "Lưu vào dự án",
+    "enlarge": "Phóng to",
     "copyCode": "Sao chép mã",
     "saved": "Đã lưu {{path}}",
     "saveNeedsProject": "Hãy mở dự án để lưu hình này.",
@@ -624,8 +644,25 @@
       "commands": "Lệnh agent"
     },
     "controls": {
-      "blockedModeHint": "Oleafly luôn bật kiểm tra quyền, nên chế độ này không khả dụng.",
-      "optionValue": "{{option}}: {{value}}"
+      "blockedModeHint": "Oleafly luôn bật kiểm tra quyền, nên chế độ {{mode}} không được cung cấp.",
+      "optionValue": "{{option}}: {{value}}",
+      "effortStatus": "Lập luận: {{level}}",
+      "afterTurn": "Áp dụng sau lượt này.",
+      "useModelDefault": "Dùng mặc định của mô hình",
+      "contextWindow": {
+        "heading": "Cửa sổ ngữ cảnh",
+        "ariaLabel": "Cửa sổ ngữ cảnh: {{value}}",
+        "standard": "200k token",
+        "long": "1M token",
+        "description": "1M token giữ được nhiều phần hơn của một bản thảo dài trong một cuộc trò chuyện. Tuỳ chọn này cần gói dịch vụ hoặc khoá cho phép ngữ cảnh dài và dùng hết hạn mức của bạn nhanh hơn."
+      },
+      "autoCompact": {
+        "heading": "Tự động tóm tắt",
+        "ariaLabel": "Tự động tóm tắt: {{value}}",
+        "automatic": "Tự động ({{agent}})",
+        "at": "Khi đạt {{tokens}} token",
+        "footer": "Áp dụng từ tin nhắn tiếp theo của bạn. Oleafly khởi động lại {{agent}} và tiếp tục cuộc trò chuyện này."
+      }
     },
     "usage": {
       "window": {
@@ -710,7 +747,10 @@
       "cancel": "Huỷ"
     },
     "picker": {
-      "afterStart": "Mô hình sẽ hiện khi {{agent}} đang chạy."
+      "afterStart": "Mô hình sẽ hiện khi {{agent}} đang chạy.",
+      "checking": "Đang kiểm tra mô hình…",
+      "refreshFailed": "Không cập nhật được danh sách mô hình.",
+      "lastUpdated": "Cập nhật lần cuối {{time}}."
     },
     "useBuiltIn": "Dùng Oleafly Agent"
   },
@@ -1094,7 +1134,7 @@
     },
     "view": {
       "label": "Hiện",
-      "chat": "Trò chuyện",
+      "chat": "Agent",
       "diff": "Diff"
     },
     "approvalNotice": "{{title}} cần bạn phê duyệt",

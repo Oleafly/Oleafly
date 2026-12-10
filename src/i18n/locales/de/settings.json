@@ -64,7 +64,6 @@
       "sectionLabel": "Kommandozeilenagenten",
       "signInCommandLabel": "Anmeldebefehl",
       "versionLabel": "Version",
-      "updateBridge": "Bridge aktualisieren",
       "program": {
         "label": "Programm",
         "bridgeLabel": "{{cli}}-Programm",
@@ -190,6 +189,48 @@
           "command": "Verwenden Sie hermes oder den vollständigen Pfad dazu, der mit / beginnt.",
           "profile": "Verwenden Sie Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche."
         }
+      },
+      "picker": {
+        "title": "In der Modellauswahl",
+        "description": "Ausgeblendete Agenten behalten ihre Gespräche und Einstellungen. Sie verschwinden nur aus der Modellauswahl.",
+        "installed_one": "{{count}} installiert",
+        "installed_other": "{{count}} installiert",
+        "show": "In der Modellauswahl anzeigen",
+        "reorder": "{{agent}} verschieben"
+      },
+      "performance": {
+        "title": "Leistung",
+        "lowerPriority": {
+          "label": "Oleafly reaktionsschnell halten",
+          "description": "Agentenprogramme und die Befehle, die sie ausführen, erhalten eine etwas niedrigere CPU-Priorität, damit Tippen und Kompilieren flüssig bleiben, während ein Agent arbeitet. Gilt für Agenten, die nach der Änderung gestartet werden."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "automatic": {
+          "label": "Automatisch nach Agenten-Updates suchen",
+          "description": "Sucht nach neueren Versionen von Claude Code, Codex und den anderen Kommandozeilenwerkzeugen, wenn Sie diese Seite öffnen, und jede Stunde, solange sie geöffnet bleibt."
+        },
+        "status": {
+          "available_one": "{{count}} Update verfügbar",
+          "available_other": "{{count}} Updates verfügbar",
+          "upToDate": "Alle Agenten sind auf dem neuesten Stand",
+          "notChecked": "Noch nicht geprüft",
+          "checking": "Es wird nach Updates gesucht"
+        },
+        "checkNow": "Jetzt prüfen",
+        "outdated": "{{agent}} {{installed}}, neueste Version {{latest}}",
+        "bridgeOutdated": "{{agent}}-Bridge {{installed}}, neueste Version {{latest}}",
+        "update": "Aktualisieren",
+        "updating": "Wird aktualisiert",
+        "copyCommand": "Befehl kopieren",
+        "waiting": "Warten, bis ein anderes Agenten-Update abgeschlossen ist.",
+        "updated": "{{agent}} wurde auf {{version}} aktualisiert.",
+        "unchanged": "Update abgeschlossen, aber {{agent}} meldet weiterhin {{version}}."
+      },
+      "mcpServers": {
+        "label": "Meine MCP-Server aus Claude Code laden",
+        "description": "Ein: Claude Code startet auch die MCP-Server und Konnektoren, die Sie dafür eingerichtet haben, und ein neues Gespräch wartet, bis sie verbunden sind, oft mehrere Sekunden. Aus: Gespräche beginnen schneller und verwenden nur die Werkzeuge von Oleafly. Gilt für neue und neu gestartete Gespräche."
       }
     },
     "approvals": {
@@ -512,7 +553,8 @@
         "mcp": "MCP",
         "personas": "Personas",
         "providers": "Anbieter und Schlüssel",
-        "skills": "Skills"
+        "skills": "Skills",
+        "dictation": "Diktat"
       }
     },
     "skills": {
@@ -681,6 +723,39 @@
         "saved": "Mathpix-Schlüssel gespeichert.",
         "removed": "Mathpix-Schlüssel entfernt.",
         "privacy": "Oleafly bittet Mathpix, Ihre Bilder nicht zu behalten, und löscht jedes PDF bei Mathpix, nachdem das Ergebnis gelesen wurde."
+      }
+    },
+    "dictation": {
+      "description": "Sprechen Sie in das Nachrichtenfeld des Assistenten. Die Sprache wird auf diesem Computer transkribiert und verlässt ihn nie. Diktieren eignet sich am besten für Fließtext. Gesprochene Formeln und LaTeX-Befehle werden schlecht erkannt.",
+      "unsupported": "Diktieren erfordert macOS 13.3 oder neuer.",
+      "model": {
+        "label": "Diktiermodell",
+        "description": "Wird einmal von Hugging Face heruntergeladen und auf diesem Computer gespeichert. Größere Modelle sind genauer, aber langsamer.",
+        "fast": "Schnell (base, {{size}})",
+        "accurate": "Genau (small, {{size}})",
+        "best": "Beste Qualität (large-v3-turbo, {{size}})",
+        "ready": "Heruntergeladen",
+        "missing": "Nicht heruntergeladen",
+        "downloading": "Wird heruntergeladen ({{progress}})",
+        "download": "Herunterladen",
+        "downloadFailed": "Der Download ist fehlgeschlagen: {{message}}"
+      },
+      "language": {
+        "label": "Sprache",
+        "description": "Whisper erkennt die Sprache selbst. Wenn Sie eine wählen, wird die Transkription genauer.",
+        "auto": "Automatisch erkennen",
+        "search": "Sprachen suchen"
+      },
+      "microphone": {
+        "label": "Mikrofon",
+        "description": "Das Mikrofon, über das diktiert wird.",
+        "default": "Systemstandard"
+      },
+      "enter": {
+        "label": "Enter beim Diktieren",
+        "description": "Was Enter beim Diktieren tut. Esc bricht ab.",
+        "insert": "Beenden und einfügen",
+        "send": "Beenden, einfügen und senden"
       }
     }
   },
@@ -2689,6 +2764,10 @@
       "assistantModelPicker": {
         "label": "Modellauswahl öffnen",
         "description": "Die Modellauswahl öffnen, wenn das Nachrichtenfeld des Assistenten den Fokus hat."
+      },
+      "startDictation": {
+        "label": "Diktat starten",
+        "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten. Es ist keine Taste festgelegt, bis Sie eine wählen."
       }
     },
     "application": {
