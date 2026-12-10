@@ -1,6 +1,6 @@
 import { acpDisconnect, acpEvents, acpSessionDelete } from "@/lib/acp";
 import {
-  acpComposerId, acpSlotProject, acpStartInSlot, mergeAcpEvents, useAcpSessionsStore, type AcpPromptDraft,
+  acpCancelStartInSlot, acpComposerId, acpSlotProject, acpStartInSlot, mergeAcpEvents, useAcpSessionsStore, type AcpPromptDraft,
 } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 
@@ -51,7 +51,11 @@ export function restartWarm(agentId: string): void {
 async function launch(slot: string, agentId: string, workspace: string, key: string): Promise<void> {
   if (!wantsWarm(slot, key, agentId)) return;
   const project = acpSlotProject(slot);
-  const snapshot = await acpStartInSlot(slot, workspace, agentId);
+  const snapshot = await acpStartInSlot(slot, workspace, agentId).catch((error: unknown) => {
+    if (wantsWarm(slot, key, agentId)) throw error;
+    return null;
+  });
+  if (!snapshot) return;
   const id = snapshot.session.id;
   if (!wantsWarm(slot, key, agentId)) {
     await acpSessionDelete(project, id, false).catch(() => {});
@@ -71,6 +75,7 @@ export function startWarm(slot: string, agentId: string, workspace: string): Pro
   wanted.set(slot, key);
   const current = flights.get(slot);
   if (current?.key === key) return current.done;
+  if (current) void acpCancelStartInSlot(slot).catch(() => {});
   const done: Promise<void> = (current?.done ?? Promise.resolve())
     .catch(() => {})
     .then(() => launch(slot, agentId, workspace, key))

@@ -438,7 +438,6 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   ) : null;
   const startingRow = (busy || starting) && !hasMessages ? (
     <AcpStartingRow
-      projectId={projectId}
       slot={key}
       agentId={agentId}
       agentName={shownName}

@@ -42,6 +42,12 @@ async function confirmDialog(page: Page, label: string) {
 
 const PERSONA_PICKER = '[data-testid="ai-composer-controls"] [data-testid="ai-persona-picker"]';
 
+async function showOnlyAssistant(page: Page, workspaceHidden: boolean) {
+  await page.evaluate(
+    `import("/src/store/settings.ts").then(({ useSettingsStore }) => { useSettingsStore.setState({ workspaceHidden: ${workspaceHidden} }); return true; })`,
+  );
+}
+
 async function openPersonaMenu(page: Page) {
   await waitLong(page, `!!document.querySelector('${PERSONA_PICKER}')`, 8_000);
   await page.evaluate(
@@ -222,6 +228,7 @@ test("personas: create in Settings, then switch them from the composer row", asy
   });
   await page.click('[aria-label="Close settings"]');
 
+  await showOnlyAssistant(page, true);
   await openPersonaMenu(page);
   await expect(page.locator(`[data-testid="ai-persona-${personaName}"]`)).toBeVisible();
   await page.click(`[data-testid="ai-persona-${personaName}"]`);
@@ -233,4 +240,5 @@ test("personas: create in Settings, then switch them from the composer row", asy
   ).toBeVisible();
   await page.click('[data-testid="ai-persona-none"]');
   await expect(page.locator(PERSONA_PICKER)).toHaveAttribute("aria-label", "Persona: None", { timeout: 8_000 });
+  await showOnlyAssistant(page, false);
 });

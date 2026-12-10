@@ -93,6 +93,12 @@ async function press(target: TauriPage, scope: string, label: string) {
   await target.evaluate(`${button}.click()`);
 }
 
+async function giveThePdfRoom(page: TauriPage, room: boolean) {
+  await page.evaluate(
+    `import("/src/store/settings.ts").then(({ useSettingsStore }) => { useSettingsStore.setState({ viewMode: ${room ? '"pdf"' : '"split"'}, assistantOpen: ${!room} }); return true; })`,
+  );
+}
+
 async function openAnnotations(target: TauriPage) {
   const open = await target.evaluate<boolean>(`!!document.querySelector("#pdf-annotations-panel")`);
   if (!open) await target.locator('button[aria-label^="Annotations ("]').click();
@@ -181,6 +187,7 @@ test("a review, a half-written annotation and an AI review run all survive a ful
     await preview.waitForFunction(`!!document.querySelector('[data-testid="ai-review-status"]')`, 15_000);
 
     await dockBack(page, preview);
+    await giveThePdfRoom(page, true);
     await page.waitForFunction(`!!document.querySelector('[data-testid="pdf-review-view-trigger"]')`, 30_000);
     await expect.poll(() => draftIn(page), { timeout: 15_000 }).toBe("Say which introduction.");
     await openAnnotations(page);
@@ -196,5 +203,6 @@ test("a review, a half-written annotation and an AI review run all survive a ful
     server.setStreamDelay(0);
     server.setReply("MOCKREPLY");
     await dockBack(page, preview);
+    await giveThePdfRoom(page, false);
   }
 });

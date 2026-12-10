@@ -44,12 +44,12 @@ afterAll(restore);
 
 describe("the starting row", () => {
   it("names the agent that is starting and offers Cancel only while the start can be cancelled", () => {
-    const ui = render(<AcpStartingRow projectId="paper" slot="paper" agentId="codex" agentName="Codex" cancellable={false} onError={vi.fn()} />);
+    const ui = render(<AcpStartingRow slot="paper" agentId="codex" agentName="Codex" cancellable={false} onError={vi.fn()} />);
     expect(screen.getByTestId("acp-connecting")).toHaveTextContent("Starting Codex");
     expect(screen.getByTestId("logo-codex")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
 
-    ui.rerender(<AcpStartingRow projectId="paper" slot="paper" agentId={null} agentName="the agent" cancellable onError={vi.fn()} />);
+    ui.rerender(<AcpStartingRow slot="paper" agentId={null} agentName="the agent" cancellable onError={vi.fn()} />);
     expect(screen.queryByTestId("logo-codex")).toBeNull();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   });
@@ -58,7 +58,7 @@ describe("the starting row", () => {
     const cancelled = deferred<boolean>();
     vi.mocked(acpCancelStart).mockReturnValueOnce(cancelled.promise).mockRejectedValueOnce(new Error("The agent already started."));
     const onError = vi.fn();
-    render(<AcpStartingRow projectId="paper" slot="paper" agentId="codex" agentName="Codex" cancellable onError={onError} />);
+    render(<AcpStartingRow slot="paper" agentId="codex" agentName="Codex" cancellable onError={onError} />);
     const cancel = screen.getByRole("button", { name: "Cancel" });
 
     fireEvent.click(cancel);
@@ -75,7 +75,7 @@ describe("the starting row", () => {
 
   it("cancels only the start of its own slot", () => {
     vi.mocked(acpCancelStart).mockResolvedValueOnce(true);
-    render(<AcpStartingRow projectId="paper" slot="paper#tab-a" agentId="codex" agentName="Codex" cancellable onError={vi.fn()} />);
+    render(<AcpStartingRow slot="paper#tab-a" agentId="codex" agentName="Codex" cancellable onError={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(acpCancelStart).toHaveBeenCalledExactlyOnceWith("paper", "paper#tab-a");
   });

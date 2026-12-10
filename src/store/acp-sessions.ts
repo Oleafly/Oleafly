@@ -14,7 +14,7 @@ import { withoutFunctionKeyText } from "@oleafly/wysiwyg/function-key-text";
 import { useChatTreesStore } from "@/store/chat-trees";
 import { registerAttachmentHolder, useComposerDrafts } from "@/store/composer-drafts";
 import {
-  acpBufferReply, acpCatalog, acpDisconnect, acpError, acpEvents, acpPrompt, acpPromptDelivered, acpSessionPage,
+  acpBufferReply, acpCancelStart, acpCatalog, acpDisconnect, acpError, acpEvents, acpPrompt, acpPromptDelivered, acpSessionPage,
   acpSessions, acpSnapshot, acpStart, acpSteer, onAcpBufferRequest, onAcpEvent, onAcpResync, onAcpSession,
   type AcpAgentStatus, type AcpBufferRequest, type AcpCommand, type AcpElicitation, type AcpEvent, type AcpPermission,
   type AcpSession, type AcpSessionSummary, type AcpSessionUsage, type AcpSnapshot, type AcpTurnCommit,
@@ -419,6 +419,11 @@ export function acpStartInSlot(slot: string, workspace: string, agentId: string)
   if (slot === project) return acpStart(workspace, agentId);
   const surface = acpSlotSurface(slot);
   return acpStart(workspace, agentId, surface === project ? undefined : surface, slot);
+}
+
+export function acpCancelStartInSlot(slot: string): Promise<boolean> {
+  const project = acpSlotProject(slot);
+  return slot === project ? acpCancelStart(project) : acpCancelStart(project, slot);
 }
 
 let promptPrep: ((sessionId: string) => Promise<void>) | null = null;

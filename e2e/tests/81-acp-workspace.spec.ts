@@ -108,11 +108,15 @@ async function pickInPicker(page: Page, rail: string, row: string) {
   await page.waitForFunction(`!document.querySelector(${scriptValue(popupSelector)})`, 20_000);
 }
 
+function agentModelRow(agentId: string, name: string): string {
+  const rows = `${popupSelector} [data-testid="ai-model-option-acp:${agentId}-default"], ${popupSelector} [data-testid^="acp-model-"]:not([data-testid$="-favorite"])`;
+  return `[...document.querySelectorAll(${scriptValue(rows)})].find((entry) => entry.getAttribute("data-testid").endsWith("-default") || (entry.textContent ?? "").includes(${scriptValue(name)}))`;
+}
+
 async function pickAgent(page: Page, agentId: string, name: string) {
   await openModelPicker(page);
   await clickWhenReady(page, `${popupSelector} [data-testid=${JSON.stringify(`agent-${agentId}`)}]`);
-  const rows = `${popupSelector} [data-testid="ai-model-option-acp:${agentId}-default"], ${popupSelector} [data-testid^="acp-model-"]:not([data-testid$="-favorite"])`;
-  const row = `[...document.querySelectorAll(${scriptValue(rows)})].find((entry) => entry.getAttribute("data-testid").endsWith("-default") || (entry.textContent ?? "").includes(${scriptValue(name)}))`;
+  const row = agentModelRow(agentId, name);
   await page.waitForFunction(`(() => {
     const control = ${row};
     return !!control && !control.disabled && control.getAttribute("aria-disabled") !== "true";
@@ -179,7 +183,7 @@ async function clickHeaderAction(page: Page, label: string) {
   await page.click(selector);
 }
 
-async function openAcp(page: Page, agentId: string) {
+async function openAcp(page: Page, agentId: string, name: string) {
   await openRailTab(page, "Research Assistant");
   const step = `(() => {
     if (document.querySelector(${scriptValue(assistantSelector)})) return "done";
@@ -191,7 +195,7 @@ async function openAcp(page: Page, agentId: string) {
       return "clicked Use a CLI agent";
     }
     const popup = document.querySelector(${scriptValue(popupSelector)});
-    const row = popup?.querySelector(${scriptValue(`[data-testid="ai-model-option-acp:${agentId}-default"]`)});
+    const row = ${agentModelRow(agentId, name)};
     if (row) {
       row.click();
       return "picked the agent";
@@ -273,7 +277,7 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
     expect(fixture.projectId).not.toBe("");
     await openRailTab(page, "Research Assistant");
     await page.evaluate(acpCall("acpRegister", JSON.stringify(definition)));
-    await openAcp(page, fixture.agentId);
+    await openAcp(page, fixture.agentId, definition.name);
     await pickAgent(page, fixture.agentId, definition.name);
     await startConversation(page, fixture.projectId, fixture.agentId);
     await waitAgentStatus(
@@ -306,10 +310,12 @@ async function withAgent(page: Page, login: boolean, work: (fixture: AgentFixtur
 }
 
 async function onlySession(page: Page, fixture: AgentFixture) {
-  const sessions = await page.evaluate<AcpSession[]>(acpCall("acpSessions", fixture.projectId));
-  const matches = sessions.filter((session) => session.agentId === fixture.agentId);
-  expect(matches).toHaveLength(1);
-  return matches[0];
+  const own = async () => {
+    const sessions = await page.evaluate<AcpSession[]>(acpCall("acpSessions", fixture.projectId));
+    return sessions.filter((session) => session.agentId === fixture.agentId);
+  };
+  await expect.poll(async () => (await own()).length, { timeout: 10_000 }).toBe(1);
+  return (await own())[0];
 }
 
 async function sendPrompt(page: Page, prompt: string) {
@@ -410,7 +416,7 @@ test("ACP history survives reload and reconnect without inventing token usage", 
     await tauriPage.evaluate(acpCall("acpDisconnect", fixture.projectId, session.id));
     await reloadNativePage(tauriPage as TauriPage);
     await openProject(tauriPage, fixture.projectName);
-    await openAcp(tauriPage, fixture.agentId);
+    await openAcp(tauriPage, fixture.agentId, `E2E ACP ${fixture.run}`);
     await openSavedConversation(tauriPage);
     const assistant = tauriPage.locator(assistantSelector);
     await expect(assistant).toContainText(reply, { timeout: 20_000 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { loadNamespace } from "@/i18n";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PdfMark, PdfTextRun, PdfTextSelectionInfo } from "@oleafly/preview";
@@ -640,6 +640,33 @@ describe("annotations in either window", () => {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
     expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.closed, expect.anything());
+  });
+  it("keeps a written annotation open while a button or a menu is used", async () => {
+    await mount();
+    const button = document.body.appendChild(document.createElement("button"));
+    const menu = document.body.appendChild(document.createElement("div"));
+    menu.setAttribute("role", "menu");
+    const press = async (target: Element) => {
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+      fireEvent.pointerDown(target);
+      fireEvent.click(target);
+    };
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    await press(button);
+    await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+
+    select();
+    await userEvent.click(await screen.findByRole("button", { name: strings.composer.action.comment }, PLACING));
+    await userEvent.type(screen.getByRole("textbox"), "Half a thought");
+    await press(button);
+    await press(menu);
+    expect(screen.getByRole("textbox")).toHaveValue("Half a thought");
+    await press(document.body);
+    await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
+    expect(mocks.toastInfo).toHaveBeenCalledWith(strings.composer.closed, expect.anything());
+    button.remove();
+    menu.remove();
   });
   it("shows a review that runs in the main window, and opens the list on its result only where it was watched", async () => {
     published.setState({ done: { seq: 4, added: 9, dropped: 0, files: 2, total: 2, model: null } });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpSession } from "@/lib/acp";
 
 const mocks = vi.hoisted(() => ({
+  acpCancelStart: vi.fn(),
   acpDisconnect: vi.fn(),
   acpStart: vi.fn(),
   acpEvents: vi.fn(),
@@ -61,6 +62,7 @@ beforeEach(() => {
   mocks.acpEvents.mockResolvedValue({ events: [], hasMore: false });
   mocks.acpSessionDelete.mockResolvedValue({ agentDeleted: false, agentError: null });
   mocks.acpDisconnect.mockResolvedValue(undefined);
+  mocks.acpCancelStart.mockResolvedValue(true);
   let started = 0;
   mocks.acpStart.mockImplementation(async () => ({ session: session(`s${++started}`), permissions: [] }));
   dropWarm(SLOT);
@@ -120,6 +122,32 @@ describe("starting a CLI agent's session before the first message", () => {
     expect(mocks.acpStart).toHaveBeenCalledOnce();
     expect(active()).toBe("s1");
     expect(store().warm).toEqual({});
+  });
+
+  it("does not wait for an agent that never finishes starting when another one is picked", async () => {
+    let stop: () => void = () => {};
+    mocks.acpStart.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+      stop = () => reject(new Error("The start was cancelled."));
+    }));
+    mocks.acpCancelStart.mockImplementation(async () => {
+      stop();
+      throw new Error("The runtime is closing.");
+    });
+    const stuck = startWarm(SLOT, "claude", "paper");
+    await flush();
+    useAcpSessionsStore.setState({ composers: { [SLOT]: { agentId: "codex" } } });
+    mocks.acpStart.mockResolvedValue({ session: session("c1", { agentId: "codex" }), permissions: [] });
+    await startWarm(SLOT, "codex", "paper");
+
+    expect(mocks.acpCancelStart).toHaveBeenCalledExactlyOnceWith("paper", SLOT);
+    await expect(stuck).resolves.toBeUndefined();
+    expect(active()).toBe("c1");
+  });
+
+  it("reports a start that fails while the tab still wants it", async () => {
+    mocks.acpStart.mockRejectedValue(new Error("No agent."));
+    await expect(startWarm(SLOT, "claude", "paper")).rejects.toThrow("No agent.");
+    expect(active()).toBeNull();
   });
 
   it("starts the conversation in its own worktree and removes the session it started in the project folder", async () => {

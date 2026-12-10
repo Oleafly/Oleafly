@@ -713,6 +713,10 @@ export function usePdfAnnotations({
               onSave={(mode, text) => saveOrThrow(draft, mode, text)}
               onPlace={() => void save(draft, draft.kind ?? "comment", "")}
               onClose={close}
+              onInteractOutside={(event) => {
+                const control = event.target instanceof Element && event.target.closest('button, [role^="menu"]');
+                if (control && written(draft, typedRef.current)) event.preventDefault();
+              }}
             />
           </Suspense>
         ) : null}

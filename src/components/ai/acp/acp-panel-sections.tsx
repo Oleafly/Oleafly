@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { QueuedPromptView } from "@/components/ai/assistant-contracts";
 import { LiveActivityRow } from "@/components/ai/work/LiveActivityRow";
 import { Button } from "@/components/ui/button";
-import { acpCancelStart, acpError, type AcpSession } from "@/lib/acp";
-import { isDelegatedSession, useAcpSessionsStore, type AcpQueuedPrompt } from "@/store/acp-sessions";
+import { acpError, type AcpSession } from "@/lib/acp";
+import { acpCancelStartInSlot, isDelegatedSession, useAcpSessionsStore, type AcpQueuedPrompt } from "@/store/acp-sessions";
 import { acpStatus } from "./acp-picker-controls";
 import { acpQueueViews } from "./acp-queue";
 import { AcpStatusLine } from "./acp-timeline";
@@ -15,14 +15,12 @@ const ENDED_STATUSES: ReadonlySet<string> = new Set(["disconnected", "cancelled"
 const NO_QUEUE_VIEWS: readonly QueuedPromptView[] = [];
 
 export function AcpStartingRow({
-  projectId,
   slot,
   agentId,
   agentName,
   cancellable,
   onError,
 }: Readonly<{
-  projectId: string;
   slot: string;
   agentId: string | null;
   agentName: string;
@@ -33,7 +31,7 @@ export function AcpStartingRow({
   const [cancelling, setCancelling] = useState(false);
   const cancel = () => {
     setCancelling(true);
-    (slot === projectId ? acpCancelStart(projectId) : acpCancelStart(projectId, slot))
+    acpCancelStartInSlot(slot)
       .catch((error: unknown) => onError(acpError(error)))
       .finally(() => setCancelling(false));
   };

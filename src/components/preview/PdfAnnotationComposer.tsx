@@ -315,6 +315,7 @@ export function PdfAnnotationComposer({
   onSave,
   onPlace,
   onClose,
+  onInteractOutside,
 }: Readonly<{
   anchor: PopoverAnchor;
   contextElement: Element | null;
@@ -331,6 +332,7 @@ export function PdfAnnotationComposer({
   onSave: (mode: ComposerSave, text: string) => Promise<void>;
   onPlace: () => void;
   onClose: () => void;
+  onInteractOutside?: (event: Event) => void;
 }>) {
   const { t } = useTranslation(["annotations"]);
   const composing = useRef(false);
@@ -341,6 +343,7 @@ export function PdfAnnotationComposer({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
+      onInteractOutside={onInteractOutside}
       onEscapeKeyDown={(event) => {
         if (event.isComposing || composing.current) event.preventDefault();
       }}
