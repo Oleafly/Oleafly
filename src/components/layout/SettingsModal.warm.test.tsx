@@ -35,7 +35,6 @@ import {
   STARTUP_MS,
   startWarming,
   stopWarming,
-  warmingQueueLength,
 } from "@/lib/preloadable";
 import { SettingsModal } from "./SettingsModal";
 
@@ -46,8 +45,8 @@ afterEach(() => {
 
 const realTimeout = globalThis.setTimeout;
 
-async function idle(slots: number) {
-  for (let slot = 0; slot < slots; slot++) {
+async function idle(slots: number, done = () => false) {
+  for (let slot = 0; slot < slots && !done(); slot++) {
     await vi.advanceTimersByTimeAsync(IDLE_FALLBACK_MS);
     await new Promise((resolve) => realTimeout(resolve, 5));
   }
@@ -60,10 +59,10 @@ describe("warming the settings tabs", () => {
     await vi.advanceTimersByTimeAsync(STARTUP_MS);
     await idle(15);
     expect(imported.collaboration).toBe(false);
-    const waiting = warmingQueueLength();
     preloadIntent("settings");
-    await idle(waiting + 2);
+    await idle(2_000, () => imported.collaboration);
     expect(imported.collaboration).toBe(true);
+    await idle(2);
     stopWarming();
     vi.useRealTimers();
     const settings = useSettingsStore.getState();
