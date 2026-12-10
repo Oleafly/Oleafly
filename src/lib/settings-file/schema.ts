@@ -637,6 +637,7 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   pref("general.grammarDialect", "grammarDialect", oneOf(GRAMMAR_DIALECTS.map((dialect) => dialect.id))),
   pref("general.regionalWording", "showRegionalism", bool),
   pref("general.wordChoice", "showWordChoice", bool),
+  pref("general.preflightHints", "showPreflightHints", bool),
 
   field("appearance.app.theme", oneOf(THEME_PREFERENCES), (snapshot) => snapshot.theme, (value, plan) => {
     plan.theme = value;

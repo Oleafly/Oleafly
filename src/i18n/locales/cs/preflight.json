@@ -789,6 +789,10 @@
     "fixAll_many": "Opravit všech {{count}} pomocí AI",
     "fixAll_other": "Opravit všech {{count}} pomocí AI",
     "noProblems": "Nebyly nalezeny žádné problémy.",
+    "clearIgnored_one": "Znovu zobrazit {{count}} ignorovaný nález",
+    "clearIgnored_few": "Znovu zobrazit {{count}} ignorované nálezy",
+    "clearIgnored_many": "Znovu zobrazit {{count}} ignorovaného nálezu",
+    "clearIgnored_other": "Znovu zobrazit {{count}} ignorovaných nálezů",
     "writing": {
       "profile": "Styl psaní",
       "underlines": "Zobrazovat podtržení stylu v editoru",
@@ -798,10 +802,6 @@
       "addRule": "Přidat pravidlo",
       "removeRule": "Odebrat pravidlo pro {{find}}",
       "flagOnly": "jen označit",
-      "clearIgnored_one": "Znovu zobrazit {{count}} ignorovaný nález",
-      "clearIgnored_few": "Znovu zobrazit {{count}} ignorované nálezy",
-      "clearIgnored_many": "Znovu zobrazit {{count}} ignorovaného nálezu",
-      "clearIgnored_other": "Znovu zobrazit {{count}} ignorovaných nálezů",
       "fixAll_one": "Opravit {{count}} nález",
       "fixAll_few": "Opravit všechny {{count}} nálezy",
       "fixAll_many": "Opravit všech {{count}} nálezu",
@@ -826,7 +826,8 @@
     "jumpToSource": "Přejít do zdroje",
     "fixWithAi": "Opravit pomocí AI",
     "applyFix": "Opravit",
-    "ignore": "Ignorovat"
+    "ignore": "Ignorovat",
+    "ignoreFailed": "Tento nález se nepodařilo ignorovat. Zkuste to znovu."
   },
   "score": {
     "notEvaluated": "{{label}} nevyhodnoceno",

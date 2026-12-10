@@ -22,10 +22,11 @@ import {
   symbolAt,
   type ProjectSymbol,
 } from "@/lib/project-intelligence/selectors";
-import type {
-  ProjectDefinition,
-  ProjectIntelligenceSnapshot,
-  ProjectUse,
+import {
+  isFileUseKind,
+  type ProjectDefinition,
+  type ProjectIntelligenceSnapshot,
+  type ProjectUse,
 } from "@/lib/project-intelligence/types";
 import { i18n } from "@/i18n";
 import { useFilesStore } from "@/store/files";
@@ -284,6 +285,7 @@ function describe(
 ): HoverCard | null {
   if (isUse(symbol)) {
     if (symbol.kind === "asset") return describeAsset(symbol);
+    if (isFileUseKind(symbol.kind)) return null;
     return describeUse(snapshot, symbol);
   }
 

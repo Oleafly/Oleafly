@@ -7,9 +7,14 @@ import { jumpToOutlineItem, useDocumentOutline } from "@/components/layout/use-d
 import type { OutlineItem } from "@/lib/index/outline";
 import { basename } from "@/lib/path-utils";
 import { useFilesStore } from "@/store/files";
-import { isOutlineDocument } from "./cm/outline-rail-clearance";
 
 export const OUTLINE_RAIL_MIN_EDITOR_WIDTH = 360;
+
+const OUTLINE_DOCUMENT = /\.(?:tex|latex|ltx|typ|md|markdown|qmd|rmd)$/iu;
+
+export function isOutlineDocument(path: string | null | undefined): boolean {
+  return !!path && OUTLINE_DOCUMENT.test(path);
+}
 
 interface EditorFrame {
   readonly panels: number;

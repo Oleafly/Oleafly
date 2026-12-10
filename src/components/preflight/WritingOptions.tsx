@@ -92,12 +92,6 @@ export function WritingOptions() {
           </ul>
         )}
       </div>
-
-      {settings.ignored.length > 0 && (
-        <Button type="button" variant="outline" size="xs" onClick={() => void saveWritingSettings((current) => ({ ...current, ignored: [] }))}>
-          {t(($) => $.preflight.panel.writing.clearIgnored, { count: settings.ignored.length })}
-        </Button>
-      )}
     </div>
   );
 }

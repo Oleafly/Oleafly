@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Föreslå alternativa ord (t.ex. ”too” mot ”to”). Stäng av för att bara behålla stavning och grammatik.",
         "label": "Förslag om ordval"
+      },
+      "preflightHints": {
+        "label": "Förkontrollstips i redigeraren",
+        "description": "Markerar förkontrollens fynd i LaTeX- och Typst-källan, till exempel saknad alt-text eller färg som enda signal. När det här är avstängt listar förkontrollpanelen dem fortfarande. Understrykningar för skrivstil har en egen brytare i den panelen."
       }
     },
     "help": {

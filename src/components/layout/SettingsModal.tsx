@@ -374,6 +374,8 @@ export function SettingsModal() {
   const setShowRegionalism = useSettingsStore((s) => s.setShowRegionalism);
   const showWordChoice = useSettingsStore((s) => s.showWordChoice);
   const setShowWordChoice = useSettingsStore((s) => s.setShowWordChoice);
+  const showPreflightHints = useSettingsStore((s) => s.showPreflightHints);
+  const setShowPreflightHints = useSettingsStore((s) => s.setShowPreflightHints);
   const offline = useSettingsStore((s) => s.offline);
   const setOffline = useSettingsStore((s) => s.setOffline);
   const latexTools = useSettingsStore((s) => s.latexTools);
@@ -1266,6 +1268,12 @@ export function SettingsModal() {
           />
         )}
         <SettingsNote>{t(($) => $.shell.settings.general.proofreadingNote)}</SettingsNote>
+        <SettingsToggleRow
+          label={t(($) => $.shell.settings.general.preflightHints.label)}
+          description={t(($) => $.shell.settings.general.preflightHints.description)}
+          checked={showPreflightHints}
+          onChange={setShowPreflightHints}
+        />
         <SettingsToggleRow
           label={t(($) => $.shell.settings.general.offline.label)}
           description={t(($) => $.shell.settings.general.offline.description)}

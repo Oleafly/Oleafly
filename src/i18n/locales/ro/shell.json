@@ -1173,6 +1173,10 @@
       "wordChoice": {
         "description": "Sugerează cuvinte alternative (de exemplu „too” față de „to”). Dezactivează ca să păstrezi doar ortografia și gramatica.",
         "label": "Sugestii pentru alegerea cuvintelor"
+      },
+      "preflightHints": {
+        "label": "Indicii de preverificare în editor",
+        "description": "Marchează rezultatele preverificării în sursa LaTeX și Typst, de exemplu text alternativ lipsă sau culoarea folosită ca singur indiciu. Când opțiunea e dezactivată, panoul de preverificare le listează în continuare. Subliniaturile de stil al scrisului au propriul comutator în acel panou."
       }
     },
     "help": {

@@ -745,6 +745,8 @@
     "fixAll_one": "{{count}} tanesini yapay zeka ile düzelt",
     "fixAll_other": "{{count}} tanesinin tümünü yapay zeka ile düzelt",
     "noProblems": "Sorun bulunamadı.",
+    "clearIgnored_one": "Yok sayılan {{count}} bulguyu yeniden göster",
+    "clearIgnored_other": "Yok sayılan {{count}} bulguyu yeniden göster",
     "writing": {
       "profile": "Yazım stili",
       "underlines": "Düzenleyicide stil altı çizgilerini göster",
@@ -754,8 +756,6 @@
       "addRule": "Kural ekle",
       "removeRule": "{{find}} kuralını kaldır",
       "flagOnly": "yalnızca işaretle",
-      "clearIgnored_one": "Yok sayılan {{count}} bulguyu yeniden göster",
-      "clearIgnored_other": "Yok sayılan {{count}} bulguyu yeniden göster",
       "fixAll_one": "{{count}} bulguyu düzelt",
       "fixAll_other": "Tüm {{count}} bulguyu düzelt",
       "fixed_one": "{{count}} bulgu düzeltildi.",
@@ -774,7 +774,8 @@
     "jumpToSource": "Kaynağa atla",
     "fixWithAi": "Yapay zeka ile düzelt",
     "applyFix": "Düzelt",
-    "ignore": "Yok say"
+    "ignore": "Yok say",
+    "ignoreFailed": "Bu bulgu yok sayılamadı. Yeniden deneyin."
   },
   "score": {
     "notEvaluated": "{{label}} değerlendirilmedi",

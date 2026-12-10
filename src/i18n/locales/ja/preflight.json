@@ -723,6 +723,7 @@
     "groupOutput": "コンパイル結果",
     "fixAll_other": "{{count}} 件すべてを AI で修正",
     "noProblems": "問題は見つかりませんでした。",
+    "clearIgnored_other": "無視した指摘 {{count}} 件を再表示",
     "writing": {
       "profile": "文章スタイル",
       "underlines": "エディタにスタイルの下線を表示",
@@ -732,7 +733,6 @@
       "addRule": "ルールを追加",
       "removeRule": "{{find}} のルールを削除",
       "flagOnly": "指摘のみ",
-      "clearIgnored_other": "無視した指摘 {{count}} 件を再表示",
       "fixAll_other": "{{count}} 件の指摘をすべて修正",
       "fixed_other": "{{count}} 件の指摘を修正しました。",
       "skipped_other": "{{count}} 件の修正が、ほかの修正と同じテキストに触れていました。もう一度チェックを実行して修正してください。",
@@ -748,7 +748,8 @@
     "jumpToSource": "ソースへ移動",
     "fixWithAi": "AI で修正",
     "applyFix": "修正",
-    "ignore": "無視"
+    "ignore": "無視",
+    "ignoreFailed": "この指摘を無視できませんでした。もう一度お試しください。"
   },
   "score": {
     "notEvaluated": "{{label}} は評価していません",

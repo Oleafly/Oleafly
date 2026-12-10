@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Alternatif sözcükler önerir (örneğin “too” yerine “to”). Yalnızca yazım ve dil bilgisi kalsın isterseniz kapatın.",
         "label": "Sözcük seçimi önerileri"
+      },
+      "preflightHints": {
+        "label": "Düzenleyicide ön denetim ipuçları",
+        "description": "LaTeX ve Typst kaynağında ön denetim bulgularını işaretler, örneğin eksik alternatif metni ya da tek ipucu olarak kullanılan rengi. Bu kapalıyken ön denetim paneli onları yine de listeler. Yazım stili altı çizgilerinin o panelde kendi anahtarı vardır."
       }
     },
     "help": {

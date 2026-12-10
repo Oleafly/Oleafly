@@ -1173,6 +1173,10 @@
       "wordChoice": {
         "description": "Sugere palavras alternativas (por exemplo, “too” e “to”). Desligue para manter só ortografia e gramática.",
         "label": "Sugestões de escolha de palavras"
+      },
+      "preflightHints": {
+        "label": "Dicas da pré-verificação no editor",
+        "description": "Marca as ocorrências da pré-verificação no código LaTeX e Typst, como texto alternativo ausente ou cor usada como única pista. Com isso desativado, o painel de pré-verificação ainda as lista. Os sublinhados de estilo de escrita têm um interruptor próprio nesse painel."
       }
     },
     "help": {

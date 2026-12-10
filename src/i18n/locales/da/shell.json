@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Foreslå andre ord (f.eks. »too« over for »to«). Slå fra for kun at beholde stavning og grammatik.",
         "label": "Forslag til ordvalg"
+      },
+      "preflightHints": {
+        "label": "Preflight-tip i editoren",
+        "description": "Markér Preflight-tjek i LaTeX- og Typst-kilden, for eksempel manglende alternativ tekst eller farve som eneste signal. Når det er slået fra, viser Preflight-panelet dem stadig. Understregninger af skrivestil har deres egen kontakt i det panel."
       }
     },
     "help": {

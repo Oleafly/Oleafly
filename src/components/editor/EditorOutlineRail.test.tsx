@@ -30,7 +30,7 @@ vi.mock("@/lib/index/outline-numbers", async (importOriginal) => {
 
 import { DocumentOutline } from "@/components/layout/DocumentOutline";
 import { latexHeadingNumbers } from "@/lib/index/outline-numbers";
-import { EditorOutlineRail, OUTLINE_RAIL_MIN_EDITOR_WIDTH } from "./EditorOutlineRail";
+import { EditorOutlineRail, isOutlineDocument, OUTLINE_RAIL_MIN_EDITOR_WIDTH } from "./EditorOutlineRail";
 
 const copy = enWorkspace.outline;
 
@@ -196,6 +196,15 @@ function reindex() {
     useIndexStore.setState({ index: indexOf(THESIS, [["main.tex", 500, "ch1.tex"]]) as never });
   });
 }
+
+describe("isOutlineDocument", () => {
+  it("is true for documents that have headings", () => {
+    expect(isOutlineDocument("chapters/intro.tex")).toBe(true);
+    expect(isOutlineDocument("notes.qmd")).toBe(true);
+    expect(isOutlineDocument("refs.bib")).toBe(false);
+    expect(isOutlineDocument(null)).toBe(false);
+  });
+});
 
 describe("EditorOutlineRail numbering", () => {
   it("works out heading numbers only while the outline is open", async () => {

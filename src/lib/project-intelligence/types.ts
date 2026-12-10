@@ -112,6 +112,18 @@ export type ProjectUseKind =
   | "environment"
   | "glossary";
 
+export function isFileUseKind(
+  kind: ProjectUseKind,
+): kind is ProjectEdge["kind"] {
+  return (
+    kind === "include" ||
+    kind === "import" ||
+    kind === "link" ||
+    kind === "asset" ||
+    kind === "bibliography"
+  );
+}
+
 export type ResolutionStatus =
   | "resolved"
   | "unresolved"

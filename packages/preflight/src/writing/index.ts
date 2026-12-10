@@ -1,3 +1,4 @@
+import { withoutIgnored } from "../fingerprint";
 import type { Finding } from "../types";
 import { CONSISTENCY_WRITING_RULES } from "./consistency";
 import { collectMacroTexts, type MacroText } from "./macros";
@@ -31,7 +32,6 @@ export {
 } from "./reviews";
 export {
   WRITING_RULE_IDS,
-  writingFingerprint,
   writingFinding,
   customRuleMatches,
   customRulePattern,
@@ -76,9 +76,8 @@ function mergeMacros(first: readonly MacroText[], second: readonly MacroText[]):
 
 function keep(findings: Finding[], settings: WritingSettings): Finding[] {
   const disabled = new Set(settings.disabled);
-  const ignored = new Set(settings.ignored);
-  return findings
-    .filter((finding) => !disabled.has(finding.id) && !(finding.fingerprint && ignored.has(finding.fingerprint)))
+  return withoutIgnored(findings, settings.ignored)
+    .filter((finding) => !disabled.has(finding.id))
     .sort((left, right) => (left.from ?? 0) - (right.from ?? 0))
     .slice(0, MAX_FINDINGS);
 }

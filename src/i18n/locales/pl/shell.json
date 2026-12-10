@@ -1187,6 +1187,10 @@
       "wordChoice": {
         "description": "Proponuje inne wyrazy (na przykład „too” zamiast „to”). Wyłącz, aby zostawić tylko pisownię i gramatykę.",
         "label": "Sugestie doboru wyrazów"
+      },
+      "preflightHints": {
+        "label": "Wskazówki kontroli wstępnej w edytorze",
+        "description": "Oznacza uwagi kontroli wstępnej w źródle LaTeX i Typst, na przykład brak tekstu alternatywnego albo kolor jako jedyną wskazówkę. Gdy to jest wyłączone, panel kontroli wstępnej nadal je wypisuje. Podkreślenia stylu pisania mają własny przełącznik w tym panelu."
       }
     },
     "help": {

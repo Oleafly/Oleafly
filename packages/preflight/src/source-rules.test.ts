@@ -273,6 +273,10 @@ describe("color-only", () => {
   it("does not fire without color", () => {
     expect(has("Important", "color-only")).toBe(false);
   });
+  it("gives the hint a fingerprint so it can be ignored", () => {
+    const finding = runSourceRules("See \\textcolor{red}{Important}").find((entry) => entry.id === "color-only");
+    expect(finding?.fingerprint).toBe("color-only:\\textcolor{");
+  });
 });
 
 describe("reading-order-risk", () => {

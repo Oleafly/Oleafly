@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Stel andere woorden voor (bijvoorbeeld “too” tegenover “to”). Zet dit uit om alleen spelling en grammatica te houden.",
         "label": "Suggesties voor woordkeuze"
+      },
+      "preflightHints": {
+        "label": "Preflight-hints in de editor",
+        "description": "Markeert Preflight-controles in de LaTeX- en Typst-bron, zoals ontbrekende alt-tekst of kleur als enige signaal. Als dit uit staat, toont het Preflight-paneel ze nog steeds. Onderstrepingen voor schrijfstijl hebben een eigen schakelaar in dat paneel."
       }
     },
     "help": {

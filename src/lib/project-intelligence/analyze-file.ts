@@ -49,6 +49,7 @@ import type {
   PackageReference,
   SourceRange,
 } from "./types";
+import { isFileUseKind } from "./types";
 
 interface DelimitedGroup {
   readonly open: "[" | "{";
@@ -873,14 +874,7 @@ function edgeForUse(
   targetFile: string | null,
   bibliographyEngine?: BibliographyEngine,
 ): ProjectEdge {
-  const kind =
-    use.kind === "include" ||
-    use.kind === "import" ||
-    use.kind === "link" ||
-    use.kind === "asset" ||
-    use.kind === "bibliography"
-      ? use.kind
-      : "link";
+  const kind = isFileUseKind(use.kind) ? use.kind : "link";
   return {
     id: stableId("edge", use.location.file, use.location.range.from, kind),
     kind,

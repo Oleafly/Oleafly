@@ -767,6 +767,9 @@
     "fixAll_many": "Correggi tutte e {{count}} con l'AI",
     "fixAll_other": "Correggi tutte e {{count}} con l'AI",
     "noProblems": "Nessun problema trovato.",
+    "clearIgnored_one": "Mostra di nuovo {{count}} segnalazione ignorata",
+    "clearIgnored_many": "Mostra di nuovo {{count}} segnalazioni ignorate",
+    "clearIgnored_other": "Mostra di nuovo {{count}} segnalazioni ignorate",
     "writing": {
       "profile": "Stile di scrittura",
       "underlines": "Mostra le sottolineature di stile nell'editor",
@@ -776,9 +779,6 @@
       "addRule": "Aggiungi una regola",
       "removeRule": "Rimuovi la regola per {{find}}",
       "flagOnly": "solo segnalazione",
-      "clearIgnored_one": "Mostra di nuovo {{count}} segnalazione ignorata",
-      "clearIgnored_many": "Mostra di nuovo {{count}} segnalazioni ignorate",
-      "clearIgnored_other": "Mostra di nuovo {{count}} segnalazioni ignorate",
       "fixAll_one": "Correggi {{count}} segnalazione",
       "fixAll_many": "Correggi tutte e {{count}} le segnalazioni",
       "fixAll_other": "Correggi tutte e {{count}} le segnalazioni",
@@ -800,7 +800,8 @@
     "jumpToSource": "Vai al sorgente",
     "fixWithAi": "Correggi con l'AI",
     "applyFix": "Correggi",
-    "ignore": "Ignora"
+    "ignore": "Ignora",
+    "ignoreFailed": "Impossibile ignorare questa segnalazione. Riprova."
   },
   "score": {
     "notEvaluated": "{{label}} non valutato",

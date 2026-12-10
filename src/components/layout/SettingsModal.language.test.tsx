@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyLocale } from "@/i18n";
 import { loadLocaleResources } from "@/i18n/resources";
@@ -56,6 +56,18 @@ describe("Settings language picker", () => {
     expect(screen.getByTestId("settings-grammar-english-only")).toHaveTextContent(
       "Grammar checking only works for English. It is paused while the spelling dictionary is Czech (Czechia).",
     );
+  });
+
+  it("turns Preflight hints in the editor off and back on", () => {
+    useSettingsStore.setState({ showPreflightHints: true });
+    render(<SettingsModal />);
+    const row = screen.getByRole("switch", { name: "Preflight hints in the editor" });
+    expect(row).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(row);
+    expect(useSettingsStore.getState().showPreflightHints).toBe(false);
+    expect(row).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(row);
+    expect(useSettingsStore.getState().showPreflightHints).toBe(true);
   });
 
   it("hides the grammar notice for an English dictionary", () => {

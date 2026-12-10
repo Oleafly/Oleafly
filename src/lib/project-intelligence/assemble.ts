@@ -27,6 +27,7 @@ import {
   stableId,
 } from "./source";
 import {
+  isFileUseKind,
   PROJECT_INTELLIGENCE_PROTOCOL_VERSION,
   type BibliographyCatalog,
   type BibliographyDuplicate,
@@ -558,13 +559,7 @@ function resolvedUse(
   scope: LatexUnitScope | undefined,
   edge?: ProjectEdge,
 ): ProjectUse | null {
-  if (
-    original.kind === "include" ||
-    original.kind === "import" ||
-    original.kind === "link" ||
-    original.kind === "asset" ||
-    original.kind === "bibliography"
-  ) {
+  if (isFileUseKind(original.kind)) {
     return {
       ...original,
       target: edge?.targetFile ?? original.target,

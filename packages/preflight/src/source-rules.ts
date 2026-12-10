@@ -4,6 +4,7 @@ import { findDocumentMetadata, formatGuardDate, parseMetadataKeys } from "./docu
 import { containsContactToken } from "./contact";
 import { matchResumeSectionHeading } from "./resume-sections";
 import { annotate } from "./standards";
+import { withSourceFingerprint } from "./fingerprint";
 import { message, type MessageRef } from "./messages";
 import type { Finding, Lens, PreflightEngine, Severity } from "./types";
 
@@ -495,6 +496,6 @@ export function runSourceRules(text: string, context?: Partial<SourceRuleContext
   const masked = maskComments(text);
   const resolved: SourceRuleContext = { engine: context?.engine ?? "unknown" };
   return RULES.flatMap((rule) => rule(masked, resolved))
-    .map((finding) => annotate(finding, "source-heuristic"))
+    .map((finding) => withSourceFingerprint(annotate(finding, "source-heuristic"), text))
     .sort((a, b) => (a.from ?? 0) - (b.from ?? 0));
 }

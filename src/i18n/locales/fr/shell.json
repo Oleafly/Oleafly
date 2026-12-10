@@ -1173,6 +1173,10 @@
       "wordChoice": {
         "description": "Proposer des mots de remplacement (par ex. « too » et « to »). Désactivez cette option pour ne garder que l'orthographe et la grammaire.",
         "label": "Suggestions de choix de mots"
+      },
+      "preflightHints": {
+        "label": "Indications de prévérification dans l'éditeur",
+        "description": "Signale les points de la prévérification dans le source LaTeX et Typst, par exemple un texte alternatif manquant ou une couleur utilisée comme seul repère. Quand cette option est désactivée, le panneau de prévérification les liste toujours. Les soulignements de style d'écriture ont leur propre interrupteur dans ce panneau."
       }
     },
     "help": {

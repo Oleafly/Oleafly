@@ -1187,6 +1187,10 @@
       "wordChoice": {
         "description": "Navrhne alternativní slova (například „too“ vs. „to“). Vypněte, pokud chcete jen pravopis a gramatiku.",
         "label": "Návrhy k volbě slov"
+      },
+      "preflightHints": {
+        "label": "Nápovědy předletové kontroly v editoru",
+        "description": "Označuje v kódu LaTeXu a Typstu nálezy předletové kontroly, například chybějící alternativní text nebo barvu jako jediné vodítko. Když je volba vypnutá, panel předletové kontroly je stále uvádí. Podtržení stylu psaní má v tomto panelu vlastní přepínač."
       }
     },
     "help": {

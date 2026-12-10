@@ -13,11 +13,16 @@ const mocks = vi.hoisted(() => ({
   gotoRange: vi.fn(),
   revealSourceEditor: vi.fn(),
   openFile: vi.fn().mockResolvedValue(undefined),
+  ignoreFindingAndRerun: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("@/components/editor/cm/controller", () => ({ gotoRange: mocks.gotoRange }));
 vi.mock("@/components/editor/wysiwyg/controller", () => ({
   revealSourceEditor: mocks.revealSourceEditor,
+}));
+vi.mock("@/features/writing-actions", () => ({
+  fixWritingFindings: vi.fn(),
+  ignoreFindingAndRerun: mocks.ignoreFindingAndRerun,
 }));
 
 import { FindingRow } from "./FindingRow";
@@ -137,6 +142,20 @@ describe("FindingRow", () => {
     render(<FindingRow finding={finding({ id: "color-only", lens: "a11y", machineCheckable: false })} />);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(FIXTURE_TITLE) }));
     expect(screen.getByText(/Needs your judgment/)).toBeInTheDocument();
+  });
+
+  it("offers Ignore on any finding Preflight can remember, not only writing ones", () => {
+    const hint = finding({ id: "color-only", lens: "a11y", severity: "info", fingerprint: "color-only:\\textcolor{" });
+    render(<FindingRow finding={hint} />);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(FIXTURE_TITLE) }));
+    fireEvent.click(screen.getByTestId("preflight-finding-ignore"));
+    expect(mocks.ignoreFindingAndRerun).toHaveBeenCalledWith(hint);
+  });
+
+  it("has no Ignore for a finding without a fingerprint", () => {
+    render(<FindingRow finding={finding()} />);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(FIXTURE_TITLE) }));
+    expect(screen.queryByTestId("preflight-finding-ignore")).not.toBeInTheDocument();
   });
 
   it("shows no citation line for a finding with no standard behind it", () => {

@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Schlägt alternative Wörter vor (z. B. „too“ statt „to“). Schalten Sie das aus, um nur Rechtschreibung und Grammatik zu behalten.",
         "label": "Hinweise zur Wortwahl"
+      },
+      "preflightHints": {
+        "label": "Preflight-Hinweise im Editor",
+        "description": "Markiert Preflight-Prüfungen im LaTeX- und Typst-Quelltext, etwa fehlenden Alternativtext oder Farbe als einziges Unterscheidungsmerkmal. Ist das ausgeschaltet, listet das Preflight-Panel sie weiterhin auf. Unterstreichungen zum Schreibstil haben dort einen eigenen Schalter."
       }
     },
     "help": {

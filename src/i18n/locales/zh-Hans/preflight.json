@@ -723,6 +723,7 @@
     "groupOutput": "编译输出",
     "fixAll_other": "使用 AI 修复全部 {{count}} 项",
     "noProblems": "未发现问题。",
+    "clearIgnored_other": "重新显示 {{count}} 项已忽略的检查结果",
     "writing": {
       "profile": "写作风格",
       "underlines": "在编辑器中显示风格下划线",
@@ -732,7 +733,6 @@
       "addRule": "添加规则",
       "removeRule": "删除 {{find}} 的规则",
       "flagOnly": "仅标记",
-      "clearIgnored_other": "重新显示 {{count}} 项已忽略的检查结果",
       "fixAll_other": "修复全部 {{count}} 项检查结果",
       "fixed_other": "已修复 {{count}} 项检查结果。",
       "skipped_other": "有 {{count}} 项修复与其他修复涉及同一段文本。请重新运行检查后再修复。",
@@ -748,7 +748,8 @@
     "jumpToSource": "跳转到源码",
     "fixWithAi": "用 AI 修复",
     "applyFix": "修复",
-    "ignore": "忽略"
+    "ignore": "忽略",
+    "ignoreFailed": "无法忽略此检查结果。请重试。"
   },
   "score": {
     "notEvaluated": "{{label}} 未评估",

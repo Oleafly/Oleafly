@@ -18,7 +18,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { askAiAboutFindings } from "@/features/ask-ai-preflight";
-import { fixWritingFindings } from "@/features/writing-actions";
+import { fixWritingFindings, saveWritingSettings } from "@/features/writing-actions";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { usePreflightStore } from "@/store/preflight";
 import { useFilesStore } from "@/store/files";
@@ -41,6 +41,7 @@ import { WritingOptions } from "./WritingOptions";
 import { cn } from "@/lib/utils";
 import { SidebarPanelHeader } from "@/components/layout/SidebarSection";
 import { Popover } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -98,6 +99,7 @@ export function PreflightPanel() {
   const lastCompiledAt = useCompileStore((s) => s.lastCompiledAt);
   const engineLabel = useFilesStore((s) => s.engine.label);
   const sourcePreflight = useFilesStore((s) => s.engine.capabilities.source_preflight_profile);
+  const ignoredCount = useFilesStore((s) => s.projectWritingSettings.ignored.length);
   const detection = useMemo(() => {
     void lastCompiledAt;
     const source = useFilesStore.getState().files[mainDoc]?.content ?? "";
@@ -347,6 +349,19 @@ export function PreflightPanel() {
             {running ? <RefreshCw className="size-4 animate-spin" /> : <Play className="size-4" />}
             {runEnabledLabel()}
           </button>
+        )}
+
+        {ignoredCount > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className="self-start"
+            data-testid="preflight-clear-ignored"
+            onClick={() => void saveWritingSettings((current) => ({ ...current, ignored: [] }))}
+          >
+            {t(($) => $.preflight.panel.clearIgnored, { count: ignoredCount })}
+          </Button>
         )}
 
         {error && (

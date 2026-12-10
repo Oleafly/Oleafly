@@ -3,7 +3,8 @@ import type { FileEdits, Finding, FindingFix, TextEdit } from "../types";
 import type { ProjectWritingContext, ProjectWritingFile, ProjectWritingRule } from "./index";
 import type { MacroText } from "./macros";
 import { commentFree, isProse, proseView, type ProseView } from "./prose";
-import { macroReplacement, writingFingerprint, writingFinding } from "./rules";
+import { findingFingerprint } from "../fingerprint";
+import { macroReplacement, writingFinding } from "./rules";
 
 const NAME_VARIANTS = "writing-name-variants";
 const SYMBOL_REDEFINED = "writing-symbol-redefined";
@@ -196,7 +197,7 @@ function nameVariantFindings(files: readonly ProjectWritingFile[], context: Proj
         detail: message("rules.writing-name-variants.detail", {
           spellings: ordered.map((spelling, index) => `${texts[index]} ${spelling.count}`).join(", "),
         }),
-        fingerprint: writingFingerprint(NAME_VARIANTS, key),
+        fingerprint: findingFingerprint(NAME_VARIANTS, key),
       }),
       file: anchor.file.path,
     });
@@ -359,7 +360,7 @@ function symbolRedefinedFindings(files: readonly ProjectWritingFile[], context: 
           second: definition.meaning,
           file: earlier[0].file.path,
         }),
-        fingerprint: writingFingerprint(SYMBOL_REDEFINED, `${definition.symbol} ${definition.words.join(" ")}`),
+        fingerprint: findingFingerprint(SYMBOL_REDEFINED, `${definition.symbol} ${definition.words.join(" ")}`),
       }),
       file: definition.file.path,
     });

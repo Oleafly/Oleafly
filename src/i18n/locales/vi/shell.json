@@ -1145,6 +1145,10 @@
       "wordChoice": {
         "description": "Gợi ý từ thay thế (ví dụ “too” và “to”). Tắt để chỉ giữ chính tả và ngữ pháp.",
         "label": "Gợi ý chọn từ"
+      },
+      "preflightHints": {
+        "label": "Gợi ý kiểm tra trước trong trình soạn thảo",
+        "description": "Đánh dấu các vấn đề của kiểm tra trước trong mã nguồn LaTeX và Typst, ví dụ thiếu văn bản thay thế hoặc chỉ dùng màu làm tín hiệu. Khi tắt, bảng kiểm tra trước vẫn liệt kê chúng. Gạch chân văn phong có công tắc riêng trong bảng đó."
       }
     },
     "help": {

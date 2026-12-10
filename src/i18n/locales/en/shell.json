@@ -1159,6 +1159,10 @@
       "wordChoice": {
         "description": "Suggest alternative words (e.g. “too” vs. “to”). Turn off to keep only spelling and grammar.",
         "label": "Word-choice suggestions"
+      },
+      "preflightHints": {
+        "label": "Preflight hints in the editor",
+        "description": "Mark Preflight checks in LaTeX and Typst source, such as missing alt text or color used as the only cue. When this is off, the Preflight panel still lists them. Writing style underlines have their own switch in that panel."
       }
     },
     "help": {

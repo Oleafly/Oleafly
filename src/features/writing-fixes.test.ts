@@ -2,11 +2,16 @@ import type { Finding } from "@oleafly/preflight";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useFilesStore } from "@/store/files";
 import { usePreflightStore } from "@/store/preflight";
-import { applyWritingFixes, planWritingFixes } from "./writing-fixes";
+import { DEFAULT_WRITING_SETTINGS } from "@oleafly/preflight/writing/settings";
+import { applyWritingFixes, ignoreFinding, planWritingFixes, updateWritingSettings } from "./writing-fixes";
 
-const mocks = vi.hoisted(() => ({ applyReferencePlan: vi.fn(async () => [] as string[]) }));
+const mocks = vi.hoisted(() => ({
+  applyReferencePlan: vi.fn(async () => [] as string[]),
+  setProjectWritingSettings: vi.fn((_projectId: string, writing: Record<string, unknown> | null) => Promise.resolve({ writing })),
+}));
 
 vi.mock("@/lib/file-references/follow-rename", () => ({ applyReferencePlan: mocks.applyReferencePlan }));
+vi.mock("@/lib/tauri", () => ({ setProjectWritingSettingsCmd: mocks.setProjectWritingSettings }));
 
 function finding(from: number, to: number, insert: string, extra: Partial<Finding> = {}): Finding {
   return {
@@ -93,5 +98,39 @@ describe("applyWritingFixes", () => {
     mocks.applyReferencePlan.mockResolvedValueOnce(["main.tex"]);
     const outcome = await applyWritingFixes([finding(5, 5, " ")]);
     expect(outcome).toEqual({ applied: 0, skipped: 0, failedFiles: ["main.tex"] });
+  });
+});
+
+describe("ignoreFinding", () => {
+  const hint = finding(0, 11, "", { id: "color-only", lens: "a11y", fix: undefined, fingerprint: "color-only:\\textcolor{" });
+
+  beforeEach(() => {
+    mocks.setProjectWritingSettings.mockClear();
+    useFilesStore.setState({ projectId: "p1", projectWritingSettings: DEFAULT_WRITING_SETTINGS });
+  });
+
+  it("saves the fingerprint to the project once, whatever check the finding came from", async () => {
+    await ignoreFinding(hint);
+    expect(mocks.setProjectWritingSettings).toHaveBeenCalledWith("p1", { ignored: ["color-only:\\textcolor{"] });
+    expect(useFilesStore.getState().projectWritingSettings.ignored).toEqual(["color-only:\\textcolor{"]);
+    await ignoreFinding(hint);
+    expect(mocks.setProjectWritingSettings).toHaveBeenLastCalledWith("p1", { ignored: ["color-only:\\textcolor{"] });
+  });
+
+  it("saves nothing for a finding without a fingerprint or without an open project", async () => {
+    expect(await ignoreFinding({ ...hint, fingerprint: undefined })).toBeNull();
+    useFilesStore.setState({ projectId: null });
+    expect(await ignoreFinding(hint)).toBeNull();
+    expect(mocks.setProjectWritingSettings).not.toHaveBeenCalled();
+  });
+
+  it("keeps the settings of a project opened while the save was running", async () => {
+    mocks.setProjectWritingSettings.mockImplementationOnce((_projectId, writing) => {
+      useFilesStore.setState({ projectId: "p2" });
+      return Promise.resolve({ writing });
+    });
+    const saved = await updateWritingSettings((current) => ({ ...current, underlines: false }));
+    expect(saved?.underlines).toBe(false);
+    expect(useFilesStore.getState().projectWritingSettings.underlines).toBe(true);
   });
 });

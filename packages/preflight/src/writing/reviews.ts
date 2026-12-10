@@ -6,7 +6,8 @@ import { directoryOf, normalizeProjectPath } from "../typst-scan";
 import type { ProjectWritingFile, ProjectWritingRule } from "./index";
 import { trimQuote, type TextSpan } from "./promises";
 import { DISPLAY_MATH_ENVIRONMENTS, OPAQUE_ENVIRONMENTS, environmentEnd, type ProseView } from "./prose";
-import { writingFingerprint, writingFinding } from "./rules";
+import { findingFingerprint } from "../fingerprint";
+import { writingFinding } from "./rules";
 
 export type PaperPlaceKind = "table" | "figure" | "equation" | "section";
 export type ReviewReferenceKind = PaperPlaceKind | "line";
@@ -327,7 +328,7 @@ function pointFindings(file: ProjectWritingFile, places: readonly PaperPlace[]):
         ...writingFinding(RULE_ID, view, place.from, place.to, {
           title: message("rules.writing-review-point.title", { n: point.label }),
           detail: message("rules.writing-review-point.detail", { point: quoted }),
-          fingerprint: writingFingerprint(RULE_ID, `${point.label} ${place.kind} ${place.number} ${point.text}`),
+          fingerprint: findingFingerprint(RULE_ID, `${point.label} ${place.kind} ${place.number} ${point.text}`),
         }),
         file: place.file,
       }));
@@ -340,7 +341,7 @@ function pointFindings(file: ProjectWritingFile, places: readonly PaperPlace[]):
           detail: message(lines ? "rules.writing-review-point.detailLines" : "rules.writing-review-point.detailUnplaced", {
             point: quoted,
           }),
-          fingerprint: writingFingerprint(RULE_ID, `${point.label} ${point.text}`),
+          fingerprint: findingFingerprint(RULE_ID, `${point.label} ${point.text}`),
         }),
         file: file.path,
       },

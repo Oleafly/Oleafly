@@ -6,7 +6,7 @@ import { gotoRange } from "@/components/editor/cm/controller";
 import { revealSourceEditor } from "@/components/editor/wysiwyg/controller";
 import { Button } from "@/components/ui/button";
 import { askAiAboutFinding } from "@/features/ask-ai-preflight";
-import { fixWritingFindings, ignoreWritingFindingAndRerun } from "@/features/writing-actions";
+import { fixWritingFindings, ignoreFindingAndRerun } from "@/features/writing-actions";
 import { keptVisualEditor } from "@/lib/open-location";
 import { useFilesStore } from "@/store/files";
 import { cn } from "@/lib/utils";
@@ -98,8 +98,8 @@ export const FindingRow = memo(function FindingRow({ finding }: { finding: Findi
                 <Wand2 aria-hidden /> {renderMessage(tp, finding.fix.label)}
               </Button>
             )}
-            {finding.lens === "writing" && finding.fingerprint && (
-              <Button type="button" variant="ghost" size="xs" data-testid="preflight-finding-ignore" onClick={() => void ignoreWritingFindingAndRerun(finding)}>
+            {finding.fingerprint && (
+              <Button type="button" variant="ghost" size="xs" data-testid="preflight-finding-ignore" onClick={() => void ignoreFindingAndRerun(finding)}>
                 <EyeOff aria-hidden /> {t(($) => $.preflight.finding.ignore)}
               </Button>
             )}
