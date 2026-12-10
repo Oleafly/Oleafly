@@ -10,6 +10,7 @@ set -euo pipefail
 
 VERSION="0.17.0"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/zip.sh"
 BIN_DIR="$ROOT/src-tauri/binaries"
 CACHE_DIR="${OLEAFLY_SIDECAR_CACHE_DIR:-$ROOT/src-tauri/target/e2e-sidecars}"
 mkdir -p "$BIN_DIR"
@@ -114,8 +115,8 @@ fetch() {
       tar xzf "$archive" -C "$tmp" tectonic
       ;;
     zip)
-      [[ "$(unzip -Z1 "$archive" | grep -Ec '^tectonic\.exe$')" == "1" ]]
-      unzip -oq "$archive" tectonic.exe -d "$tmp"
+      [[ "$(zip_names "$archive" | grep -Ec '^tectonic\.exe$')" == "1" ]]
+      zip_extract "$archive" "$tmp" tectonic.exe
       ;;
     *) ;;
   esac

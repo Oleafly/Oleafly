@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/zip.sh"
 typst_catalog() {
   (cd "$ROOT" && node scripts/typst/bundled-typst.mjs "$@")
 }
@@ -73,7 +74,10 @@ fetch() {
   local bin="$tmp/typst$ext"
   case "$kind" in
     tar.xz) tar xJOf "$archive" "$member" > "$bin" ;;
-    zip) unzip -p "$archive" "$member" > "$bin" ;;
+    zip)
+      zip_extract "$archive" "$tmp" "$member"
+      mv "$tmp/$member" "$bin"
+      ;;
     *) ;;
   esac
   if [[ ! -s "$bin" ]]; then

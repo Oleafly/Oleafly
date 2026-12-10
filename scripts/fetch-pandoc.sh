@@ -4,6 +4,7 @@ set -euo pipefail
 VERSION="3.9.0.2"
 LICENSE_SHA256="9d56cac92294e206af026a5502bee0fed77200b08b51ec28aa63c9efda4dcfdd"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+source "$ROOT/scripts/zip.sh"
 BIN_DIR="$ROOT/src-tauri/binaries"
 CACHE_DIR="${OLEAFLY_SIDECAR_CACHE_DIR:-$ROOT/src-tauri/target/e2e-sidecars}"
 LICENSE_OUT="$ROOT/src-tauri/resources/licenses/pandoc-$VERSION-COPYING.md"
@@ -120,8 +121,9 @@ fetch() {
       tar xOzf "$archive" "$member" > "$executable"
       ;;
     zip)
-      [[ "$(unzip -Z1 "$archive" | grep -Fxc "$member")" == "1" ]]
-      unzip -p "$archive" "$member" > "$executable"
+      [[ "$(zip_names "$archive" | grep -Fxc "$member")" == "1" ]]
+      zip_extract "$archive" "$tmp" "$member"
+      mv "$tmp/$member" "$executable"
       ;;
     *)
       echo "unknown Pandoc archive type: $kind" >&2
