@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import importlib.util
 import os
 from pathlib import Path
 import subprocess
@@ -14,6 +15,13 @@ FAKE_CARGO = r"""import os
 from pathlib import Path
 import sys
 
+if sys.argv[1:3] == ["nextest", "list"]:
+    Path(os.environ["FAKE_CARGO_ARGS"]).with_name("list-args").write_text("\n".join(sys.argv[1:]))
+    print('{"rust-build-meta": {"target-directory": "target", "linked-paths": []}}')
+    raise SystemExit(int(os.environ["FAKE_CARGO_LIST_STATUS"]))
+if sys.argv[1] == "metadata":
+    print("{}")
+    raise SystemExit(0)
 Path(os.environ["FAKE_CARGO_ARGS"]).write_text("\n".join(sys.argv[1:]))
 run_id = os.environ["FAKE_CARGO_RUN_ID"]
 if run_id:
@@ -44,13 +52,14 @@ def install_fake_cargo(root):
 
 
 class RunNextestTests(unittest.TestCase):
-    def run_wrapper(self, root, exit_status=0, run_id=RUN_ID, run="workspace"):
+    def run_wrapper(self, root, exit_status=0, run_id=RUN_ID, run="workspace", list_status=0):
         env = os.environ.copy()
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["PATH"] = str(install_fake_cargo(root)) + os.pathsep + env.get("PATH", "")
         env["FAKE_CARGO_ARGS"] = str(root / "cargo-args")
         env["FAKE_CARGO_RUN_ID"] = run_id or ""
         env["FAKE_CARGO_STATUS"] = str(exit_status)
+        env["FAKE_CARGO_LIST_STATUS"] = str(list_status)
         for name in ("TMPDIR", "TEMP", "TMP"):
             env[name] = str(root)
         return subprocess.run(
@@ -59,6 +68,7 @@ class RunNextestTests(unittest.TestCase):
             capture_output=True,
         )
 
+    @unittest.skipIf(os.name == "nt", "Windows builds first, then runs what it built")
     def test_runs_cargo_with_the_named_run(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -69,6 +79,51 @@ class RunNextestTests(unittest.TestCase):
                 (root / "cargo-args").read_text().splitlines(),
                 ["nextest", "run", "-p", "oleafly-cli", "--test", "cli"],
             )
+
+    @unittest.skipUnless(os.name == "nt", "only Windows builds first, then runs what it built")
+    def test_windows_runs_what_the_named_run_built(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = self.run_wrapper(root, run="cli")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                (root / "list-args").read_text().splitlines(),
+                [
+                    "nextest", "list", "-p", "oleafly-cli", "--test", "cli",
+                    "--list-type", "binaries-only", "--message-format", "json",
+                ],
+            )
+            args = (root / "cargo-args").read_text().splitlines()
+            self.assertEqual(args[:3] + args[4:5], ["nextest", "run", "--binaries-metadata", "--cargo-metadata"])
+
+    @unittest.skipUnless(os.name == "nt", "only Windows builds first, then runs what it built")
+    def test_windows_runs_nothing_when_the_build_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = self.run_wrapper(root, list_status=101)
+
+            self.assertEqual(result.returncode, 101)
+            self.assertFalse((root / "cargo-args").exists())
+
+    def test_only_folders_with_dlls_stay_linked(self):
+        spec = importlib.util.spec_from_file_location("run_nextest", SCRIPT)
+        run_nextest = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(run_nextest)
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            for folder in ("engine/lib", "engine/obj"):
+                (target / folder).mkdir(parents=True)
+            (target / "engine/lib/engine.dll").touch()
+            (target / "engine/obj/engine.lib").touch()
+            meta = {
+                "target-directory": temporary,
+                "linked-paths": ["engine/lib", "engine/obj", "engine/missing"],
+            }
+
+            run_nextest.keep_dll_folders({"rust-build-meta": meta})
+
+            self.assertEqual(meta["linked-paths"], ["engine/lib"])
 
     def test_unknown_run_starts_nothing(self):
         with tempfile.TemporaryDirectory() as temporary:
