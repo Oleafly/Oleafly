@@ -15,7 +15,7 @@ import { installIntersectionObserverStub, type IntersectionObserverStub } from "
 import { loadNamespace } from "@/i18n";
 import { useFilesStore } from "@/store/files";
 import { agentTurnPreview, type TurnChange, type TurnFilePreview, type TurnUnit } from "@/lib/agent-turns";
-import { projectRelative } from "./DiffFileHeader";
+import { DiffFileHeader, projectRelative } from "./DiffFileHeader";
 import { FileSection } from "./FileSection";
 import { resetPreviewCache } from "./preview-cache";
 
@@ -266,16 +266,25 @@ describe("FileSection", () => {
       expect(toggle.querySelector("svg.lucide-chevron-right")).not.toBeNull();
     });
 
-    it("folds from the empty part of the row and from the line counts, once and not twice for the button", () => {
-      const onToggle = vi.fn();
-      show({ onToggle });
+    it("stretches the toggle over the whole row, under the row's own controls", () => {
+      render(
+        <DiffFileHeader
+          projectId="paper"
+          file={FILE}
+          openable
+          leading={<input type="checkbox" />}
+          collapsed
+          bodyId="body"
+          onToggle={() => {}}
+        />,
+      );
+      const toggle = screen.getByTestId("diff-file-toggle");
 
-      fireEvent.click(header());
-      expect(onToggle).toHaveBeenCalledTimes(1);
-      fireEvent.click(header().querySelector("[data-diff-stat]") as HTMLElement);
-      expect(onToggle).toHaveBeenCalledTimes(2);
-      fireEvent.click(screen.getByTestId("diff-file-toggle"));
-      expect(onToggle).toHaveBeenCalledTimes(3);
+      expect(toggle).toHaveClass("after:absolute", "after:inset-0");
+      expect(toggle).not.toHaveClass("relative");
+      expect(toggle.parentElement).toHaveClass("sticky");
+      expect(screen.getByRole("checkbox").parentElement).toHaveClass("relative", "z-[1]");
+      expect(screen.getByTestId("diff-file-actions")).toHaveClass("[&_button]:relative");
     });
 
     it("leaves its own buttons to do their own job without folding the file", async () => {

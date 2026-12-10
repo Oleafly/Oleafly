@@ -110,17 +110,11 @@ export function DiffFileHeader({
   const { t } = useTranslation(["annotations"]);
   const [added, removed] = headerCounts(file.added, file.removed);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the toggle button inside is the keyboard control, and a click on the rest of the row only saves the reader aiming at it
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the toggle button inside is the keyboard control
     <div
       ref={headerRef}
-      onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest("button, a, [role='menuitem']")) return;
-        onToggle();
-      }}
       className="group/header sticky top-0 z-10 flex min-h-8 min-w-0 flex-wrap items-center gap-x-1 border-b border-l-2 border-l-transparent bg-background pl-1 pr-2 text-xs transition-colors hover:border-l-primary/50"
     >
-      {leading}
+      {leading ? <div className="relative z-[1] flex">{leading}</div> : null}
       <TitleMenu projectId={projectId} path={file.path} openable={openable}>
         <button
           type="button"
@@ -134,7 +128,7 @@ export function DiffFileHeader({
           data-tooltip={file.path}
           data-testid="diff-file-toggle"
           onClick={onToggle}
-          className="flex h-8 min-w-0 flex-[1_1_8rem] items-center gap-1.5 rounded px-1 text-left transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground"
+          className="flex h-8 min-w-0 flex-[1_1_8rem] items-center gap-1.5 rounded px-1 text-left transition-colors after:absolute after:inset-0 after:content-[''] focus-visible:bg-focus focus-visible:text-focus-foreground"
         >
           {collapsed ? (
             <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -145,7 +139,7 @@ export function DiffFileHeader({
           <FileChangeName path={file.path} />
         </button>
       </TitleMenu>
-      <div data-testid="diff-file-actions" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+      <div data-testid="diff-file-actions" className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 [&_button]:relative">
         {openable ? <OpenFile projectId={projectId} path={file.path} /> : null}
         <CopyPath path={file.path} />
         {action}

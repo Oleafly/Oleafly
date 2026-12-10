@@ -1357,7 +1357,7 @@ async fn a_detached_session_keeps_recording_until_the_next_attach() {
     let before = recorded();
     let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
     while recorded() < before + 3 && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(50));
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
     assert!(
         recorded() >= before + 3,

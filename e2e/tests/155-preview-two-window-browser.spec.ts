@@ -220,6 +220,15 @@ for (const theme of ["light", "dark"] as const) {
     const tree = review.getByRole("complementary");
     await expect(tree.locator("[data-muted]")).toHaveCount(4);
     await expect(review.getByRole("region", { name: `${record}/ledger.tsv` }).getByRole("button", { expanded: false })).toBeVisible();
+    const paper = review.getByRole("region", { name: "main.tex" });
+    const fold = paper.getByTestId("diff-file-toggle");
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
+    await paper.locator("[data-diff-stat]").first().click({ force: true });
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    await paper.locator("[data-diff-stat]").first().click({ force: true });
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
+    await paper.getByRole("button", { name: "Copy path" }).click();
+    await expect(fold).toHaveAttribute("aria-expanded", "true");
     await page.waitForTimeout(400);
     await page.locator("iframe[data-frame=main]").screenshot({ path: info.outputPath(`task-1-review-tab-${theme}.png`) });
 

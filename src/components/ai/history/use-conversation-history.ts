@@ -36,7 +36,7 @@ const EMPTY_PAGE: SessionPage = { sessions: [], hasMore: false, cursor: null };
 function runningChatIds(): string {
   return activeChatRuns()
     .flatMap((run) => (run.chatId ? [run.chatId] : []))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .join("\n");
 }
 

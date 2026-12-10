@@ -160,7 +160,7 @@ export function TreeChanges({ tab, tree, tabKey }: Readonly<{ tab: AgentTab; tre
   const [reveal, setReveal] = useState<PendingReveal | null>(null);
   const [confirming, setConfirming] = useState(false);
   const group = `tree:${tree.id}`;
-  const files = useMemo(() => (changes?.files ?? NO_FILES).map(asTurnChange), [changes]);
+  const files = useMemo(() => (changes?.files ?? NO_FILES).map((file, index) => asTurnChange(file, index)), [changes]);
   const conflicts = useMemo(
     () => new Map((applied?.conflicts ?? []).map((conflict) => [conflict.path, conflict])),
     [applied],
