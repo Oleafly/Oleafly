@@ -677,9 +677,7 @@
     "controls": {
       "blockedModeHint": "Oleafly завжди перевіряє дозволи, тому режим «{{mode}}» недоступний.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Міркування: {{level}}",
       "afterTurn": "Набуде чинності після цього ходу.",
-      "useModelDefault": "Використати типове значення моделі",
       "contextWindow": {
         "heading": "Контекстне вікно",
         "ariaLabel": "Контекстне вікно: {{value}}",
@@ -1030,7 +1028,6 @@
     "exportAttachments": "Вкладення",
     "exportTools": "Використані інструменти",
     "scrollToEnd": "Прокрутити донизу",
-    "scrollToEndSummary": "Прокрутити донизу <muted>· {{summary}}</muted>",
     "messageFailed": "Не вдалося показати це повідомлення."
   },
   "followUps": {
@@ -1072,7 +1069,6 @@
     "tooltip": "Наскільки глибоко модель міркує перед відповіддю",
     "ariaLabel": "Зусилля міркувань: {{level}}",
     "auto": "Авто",
-    "autoDescription": "Використовувати типове значення моделі",
     "levels": {
       "none": "Немає",
       "minimal": "Мінімальне",
@@ -1082,7 +1078,7 @@
       "xhigh": "Дуже високе",
       "max": "Максимальне"
     },
-    "heading": "Міркування"
+    "heading": "Зусилля"
   },
   "web": {
     "on": "Вебпошук і читання сторінок увімкнено для цього чату",

@@ -28,6 +28,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { MenuKeys } from "@/components/ui/kbd";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
+import type { ShortcutId } from "@/store/shortcuts";
 import { rootFontSize } from "@/components/ui/text-width";
 
 export interface ToolbarControl {
@@ -39,6 +40,8 @@ export interface ToolbarControl {
   renderMenu: () => ReactNode;
   active?: boolean;
   collapsed?: { width: number; tools?: number; render: () => ReactNode };
+  shortcut?: ShortcutId;
+  run?: () => void;
 }
 
 export interface ToolbarFitItem {

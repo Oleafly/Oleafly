@@ -10,19 +10,18 @@ test("a font component downloads, installs, and removes", async ({ tauriPage }) 
   await expect(tauriPage.locator(".cm-content")).toBeVisible({ timeout: 20_000 });
   await openSettings(tauriPage, "downloads");
 
-  // The last button is Download or Remove; an installed pack also shows Add to project.
-  const packButton = tauriPage.locator('[data-e2e-font-pack="ptserif"] > button:last-child');
-  await expect(packButton).toBeVisible();
-  await expect(packButton).toContainText("Download");
+  const download = tauriPage.locator('[data-testid="font-pack-install-ptserif"]');
+  const remove = tauriPage.locator('[data-testid="font-pack-remove-ptserif"]');
+  await expect(download).toBeVisible();
 
-  await packButton.click();
-  await expect(packButton).toContainText("Remove", { timeout: 240_000 });
+  await download.click();
+  await expect(remove).toBeVisible({ timeout: 240_000 });
   // The row re-renders with Remove before the busy flag clears, and the
   // bridge's click does not wait for actionability like real Playwright.
-  await expect(packButton).toBeEnabled({ timeout: 20_000 });
+  await expect(remove).toBeEnabled({ timeout: 20_000 });
 
-  await packButton.click();
-  await expect(packButton).toContainText("Download", { timeout: 30_000 });
+  await remove.click();
+  await expect(download).toBeVisible({ timeout: 30_000 });
 
   await tauriPage.click('[aria-label="Close settings"]');
 });

@@ -2741,6 +2741,10 @@
         "label": "開啟模型選擇器",
         "description": "在助理的訊息方塊取得焦點時開啟模型選擇器。"
       },
+      "assistantEffort": {
+        "label": "變更推理強度",
+        "description": "在助理的訊息方塊取得焦點時切換到下一個推理強度。"
+      },
       "startDictation": {
         "label": "開始聽寫",
         "description": "開始在助理的訊息方塊中聽寫。在你選擇按鍵之前，不會設定快捷鍵。"

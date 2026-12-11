@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Cpu, Download, FolderOpen, HardDrive, Info, Trash2 } from "lucide-react";
+import { AlertTriangle, CircleArrowDown, Cpu, FolderOpen, HardDrive, Info, Trash2 } from "lucide-react";
 import { installPhaseLabel, useEngineStore } from "@/store/engine";
 import {
   sectionDiffersFromDefaults,
@@ -26,13 +26,14 @@ import { useDisplayPath } from "@/lib/display-path";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import { ensurePandoc } from "@/features/pandoc";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { isTauri } from "@tauri-apps/api/core";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ResetToDefaults } from "@/components/settings/ResetToDefaults";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { i18n } from "@/i18n";
 import { formatDate, formatList, formatNumber } from "@/lib/intl";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -102,8 +103,8 @@ function MarkdownEngineTab() {
       </div>
       <div
         className={cn(
-          "rounded-lg border p-3",
-          pandoc === "ready" && "border-primary",
+          "rounded-lg border bg-card p-3",
+          pandoc === "ready" && SELECTED_BORDER,
         )}
         data-testid="markdown-engine-pandoc"
       >
@@ -129,7 +130,7 @@ function MarkdownEngineTab() {
           {pandoc === "installing" && t(($) => $.settings.engine.markdown.status.installing)}
         </p>
       </div>
-      <div className="rounded-lg border border-primary p-3">
+      <div className={cn("rounded-lg border bg-card p-3", SELECTED_BORDER)}>
         <div className="flex items-center gap-2">
           <Cpu className="size-4 text-muted-foreground" />
           <span className="text-sm">{t(($) => $.settings.engine.choices.tectonic.name)}</span>
@@ -205,7 +206,7 @@ function TypstVersionRow({
           onClick={() => {
             if (!isDefault) void removeVersion(entry.version);
           }}
-          className={cn(ROW_BUTTON, isDefault && "cursor-not-allowed opacity-50 hover:bg-transparent")}
+          className={cn(ROW_BUTTON, isDefault ? "cursor-not-allowed opacity-50 hover:bg-transparent" : DANGER_HOVER)}
         >
           <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
         </button>
@@ -227,7 +228,7 @@ function TypstVersionRow({
         onClick={() => void installVersion(entry.version)}
         className={ROW_BUTTON}
       >
-        <Download className="size-3.5" /> {t(($) => $.settings.engine.typst.versions.install)}
+        <CircleArrowDown className="size-3.5" /> {t(($) => $.settings.engine.typst.versions.install)}
       </button>
     );
   };
@@ -312,7 +313,7 @@ function TypstVersionList() {
       }}
       disabled={busy}
       aria-label={t(($) => $.settings.engine.typst.versions.heading)}
-      className="gap-0 overflow-hidden rounded-lg border"
+      className="gap-0 overflow-hidden rounded-lg border bg-card"
     >
       {status.versions.map((entry) => (
         <TypstVersionRow key={entry.version} entry={entry} status={status} />
@@ -355,12 +356,12 @@ function TinymistCleanup() {
   return (
     <div
       data-testid="typst-tinymist-cleanup"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border px-3 py-2.5"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border bg-card px-3 py-2.5"
     >
       <p className="min-w-0 flex-1 text-[0.6875rem] text-muted-foreground">
         {t(($) => $.settings.engine.typst.languageServer.unused, { count: unused.length })}
       </p>
-      <button type="button" disabled={removing} onClick={() => void remove()} className={ROW_BUTTON}>
+      <button type="button" disabled={removing} onClick={() => void remove()} className={cn(ROW_BUTTON, DANGER_HOVER)}>
         <Trash2 className="size-3.5" /> {t(($) => $.settings.engine.typst.languageServer.remove)}
       </button>
     </div>
@@ -376,7 +377,7 @@ function TypstUpgradeEntry() {
   const newer = newerInstalledTypstVersions(status, projectTypstVersion(engine, status))[0];
   if (!newer) return null;
   return (
-    <div className="flex items-center gap-3 rounded-lg border p-3" data-testid="typst-upgrade-entry">
+    <div className="flex items-center gap-3 rounded-lg border bg-card p-3" data-testid="typst-upgrade-entry">
       <div className="min-w-0 flex-1">
         <p className="text-sm">{t(($) => $.settings.engine.typst.upgrade.heading)}</p>
         <p className="mt-1 text-[0.6875rem] text-muted-foreground">{t(($) => $.settings.engine.typst.upgrade.detail)}</p>
@@ -408,7 +409,7 @@ function TypstEngineTab() {
         </Tooltip>
       </div>
       <div
-        className={cn("rounded-lg border p-3", bundledIsDefault && "border-primary")}
+        className={cn("rounded-lg border bg-card p-3", bundledIsDefault && SELECTED_BORDER)}
         data-testid="typst-engine-bundled"
       >
         <div className="flex items-center gap-2">
@@ -424,7 +425,7 @@ function TypstEngineTab() {
         )}
       </div>
       {status?.system && (
-        <div className="rounded-lg border p-3" data-testid="typst-engine-system">
+        <div className="rounded-lg border bg-card p-3" data-testid="typst-engine-system">
           <div className="flex items-center gap-2">
             <HardDrive className="size-4 shrink-0 text-muted-foreground" />
             <span className="text-sm">{t(($) => $.settings.engine.typst.system.name)}</span>
@@ -594,7 +595,7 @@ export function EngineSection() {
               onClick={() => setDefaultLatexEngine(choiceId)}
               className={cn(
                 "rounded-lg border p-3 text-left transition-colors hover:bg-accent/50",
-                selected && "border-primary",
+                selected && SELECTED_BORDER,
               )}
             >
               <div className="flex items-center gap-2">
@@ -641,10 +642,18 @@ export function EngineSection() {
           </p>
         )}
         {distros.map((distro) => (
-          <div key={distro.bin_dir} className="rounded-lg border p-3">
+          <div key={distro.bin_dir} className={cn("rounded-lg border bg-card p-3", distro.active && SELECTED_BORDER)}>
             <div className="flex items-center gap-2">
               <HardDrive className="size-4 shrink-0 text-muted-foreground" />
               <span className="text-sm">{distro.label}</span>
+              {distro.active && (
+                <Tooltip side="right" label={t(($) => $.settings.engine.distributions.inUseTooltip)}>
+                  <span className="inline-flex">
+                    <CheckBadge />
+                    <span className="sr-only">{t(($) => $.settings.engine.distributions.inUse)}</span>
+                  </span>
+                </Tooltip>
+              )}
               <Tooltip wide side="right" label={distroTooltip(distro, displayPath(distro.bin_dir))}>
                 <Info className="size-3.5 shrink-0 cursor-help text-muted-foreground/60 hover:text-muted-foreground" />
               </Tooltip>
@@ -657,13 +666,6 @@ export function EngineSection() {
                 <Badge variant="muted" size="sm">
                   {"tlmgr"}
                 </Badge>
-              )}
-              {distro.active && (
-                <Tooltip side="right" label={t(($) => $.settings.engine.distributions.inUseTooltip)}>
-                  <Badge variant="default" size="sm">
-                    {t(($) => $.settings.engine.distributions.inUse)}
-                  </Badge>
-                </Tooltip>
               )}
               <div className="ml-auto flex shrink-0 items-center gap-1.5">
                 {distro.preferred && (
@@ -693,7 +695,7 @@ export function EngineSection() {
                     disabled={installing}
                     className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent disabled:opacity-60"
                   >
-                    <Download className="size-3" /> {t(($) => $.settings.engine.tinytex.update)}
+                    <CircleArrowDown className="size-3" /> {t(($) => $.settings.engine.tinytex.update)}
                   </button>
                 )}
                 {distro.kind === "oleafly-tinytex" && canCancelInstall && cancelInstallButton()}
@@ -701,7 +703,7 @@ export function EngineSection() {
                   <button
                     type="button"
                     onClick={() => void remove()}
-                    className="inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent"
+                    className={cn("inline-flex items-center gap-1 rounded-md border border-input px-2 py-1 text-[0.6875rem] hover:bg-accent", DANGER_HOVER)}
                   >
                     <Trash2 className="size-3" /> {t(($) => $.common.actions.remove)}
                   </button>
@@ -712,9 +714,9 @@ export function EngineSection() {
           </div>
         ))}
         {!distros.some((d) => d.kind === "oleafly-tinytex") && (
-          <div className="rounded-lg border p-3">
+          <div className="rounded-lg border bg-card p-3">
             <div className="flex items-center gap-2">
-              <Download className="size-4 shrink-0 text-muted-foreground" />
+              <CircleArrowDown className="size-4 shrink-0 text-muted-foreground" />
               <span className="text-sm">{"TinyTeX"}</span>
             </div>
             <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
@@ -732,7 +734,7 @@ export function EngineSection() {
                 disabled={installing}
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs text-white hover:opacity-90 disabled:opacity-60"
               >
-                {installing ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+                {installing ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
                 {tinytexActionLabel()}
               </button>
               {canCancelInstall && cancelInstallButton()}
@@ -766,7 +768,7 @@ export function EngineSection() {
         </Tooltip>
       </div>
 
-      <div className="rounded-lg border p-3">
+      <div className="rounded-lg border bg-card p-3">
         <div className="flex items-center gap-2">
           <Cpu className="size-4 shrink-0 text-muted-foreground" />
           <span className="text-sm">{t(($) => $.settings.engine.tagging.status[kind])}</span>

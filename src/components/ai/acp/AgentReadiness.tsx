@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Settings2, TriangleAlert } from "lucide-react";
+import { CircleArrowDown, Settings2, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -102,7 +102,7 @@ export function BridgeInstallCard({
               .catch((error: unknown) => onError?.(acpError(error)));
           }}
         >
-          {busy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+          {busy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
           {busy ? t(($) => $.ai.acp.installing) : t(($) => $.ai.acp.installBridge)}
         </Button>
       ) : (

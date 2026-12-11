@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { LoadingState } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { IntegrationError } from "@/components/settings/IntegrationCard";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import { describeError } from "@/lib/app-error";
@@ -113,7 +114,7 @@ export default function AppPickerDialog({ open, onOpenChange, existing, onPick }
                   className={cn(
                     "flex h-auto w-full items-center justify-start gap-3 whitespace-normal border px-3 py-2 text-left font-normal",
                     "focus-visible:border-focus",
-                    isSelected ? "border-primary bg-accent" : "border-transparent",
+                    isSelected ? cn(SELECTED_BORDER, "bg-accent") : "border-transparent",
                   )}
                 >
                   <AppIcon url={icons[appRowKey(app)]} />

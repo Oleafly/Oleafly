@@ -25,7 +25,7 @@ export function CiteOleaflyCard({ version }: { readonly version: string }) {
     <section
       aria-labelledby="cite-oleafly-heading"
       data-testid="cite-oleafly-card"
-      className="space-y-2.5 rounded-md border p-4"
+      className="space-y-2.5 rounded-md border bg-card p-4"
     >
       <div className="flex items-start gap-2.5">
         <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

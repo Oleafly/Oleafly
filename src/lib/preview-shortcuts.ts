@@ -29,6 +29,7 @@ export const PREVIEW_SHORTCUT_ROUTES = {
   togglePreview: MAIN_BEHIND,
   toggleDiffPanel: MAIN,
   assistantModelPicker: SURFACE,
+  assistantEffort: SURFACE,
   startDictation: SURFACE,
   toggleZenMode: MAIN,
   openFolder: MAIN,

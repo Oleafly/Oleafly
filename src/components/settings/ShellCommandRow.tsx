@@ -165,6 +165,7 @@ function ShellCommandActions({
       ) : null}
       {installed ? (
         <Button
+          danger
           ref={removeRef}
           type="button"
           variant="ghost"
@@ -367,7 +368,7 @@ export function ShellCommandRow() {
           <SquareTerminal aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0">
             <div className="text-sm font-medium">{t(($) => $.settings.shellCommand.title)}</div>
-            <div className="text-xs text-muted-foreground">
+            <div className="mt-1 text-xs text-muted-foreground">
               <Trans
                 ns="settings"
                 i18nKey={($) => $.settings.shellCommand.description}

@@ -2813,6 +2813,10 @@
         "label": "Otevřít výběr modelu",
         "description": "Otevřít výběr modelu, když je aktivní pole pro zprávu asistentovi."
       },
+      "assistantEffort": {
+        "label": "Změnit úsilí uvažování",
+        "description": "Přejít na další úroveň úsilí uvažování, když je aktivní pole pro zprávu asistentovi."
+      },
       "startDictation": {
         "label": "Spustit diktování",
         "description": "Spustit diktování do pole pro zprávu asistentovi. Dokud žádnou klávesu nezvolíte, není nastavena."

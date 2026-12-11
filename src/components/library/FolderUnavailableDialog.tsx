@@ -320,6 +320,7 @@ export function FolderUnavailableDialog({
         <DialogFooter className="sm:items-center">
           {reachable ? null : (
             <Button
+              danger
               size="sm"
               variant="ghost"
               className="text-muted-foreground sm:mr-auto"

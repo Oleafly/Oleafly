@@ -141,7 +141,7 @@ export function CloudRestoreDialog({
     body = (
       <ul
         aria-label={t(($) => $.cloud.backups.restore.listLabel)}
-        className="max-h-[45vh] divide-y overflow-y-auto rounded-md border bg-background"
+        className="max-h-[45vh] divide-y overflow-y-auto rounded-md border bg-card"
       >
         {shown.map((entry) => (
           <EntryRow

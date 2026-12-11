@@ -400,6 +400,7 @@ export function AddAccountPanel({
             </Button>
             {caFile ? (
               <Button
+                danger
                 size="xs"
                 variant="ghost"
                 disabled={busy}

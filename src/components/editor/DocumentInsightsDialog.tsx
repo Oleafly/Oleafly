@@ -318,10 +318,10 @@ export function DocumentInsightsDialog({ onClose }: Readonly<{ onClose: () => vo
           </div>
         </DialogHeader>
         <Tabs value={tab} onValueChange={(value) => setTab(value as InsightTab)} className="flex min-h-0 flex-1 flex-col">
-          <div className="shrink-0 border-b px-5 py-2">
-            <TabsList size="sm" scrollable>
+          <div className="shrink-0 border-b px-5 py-3">
+            <TabsList scrollable>
               {TABS.map((key) => (
-                <TabsTrigger key={key} value={key}>
+                <TabsTrigger key={key} value={key} className="gap-2 px-3.5 py-1.5">
                   {t(($) => $.editor.typstInsights.tabs[key])}
                   {count(key) !== null && <span className="font-mono tabular-nums text-muted-foreground">{count(key)}</span>}
                 </TabsTrigger>

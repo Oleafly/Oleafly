@@ -139,10 +139,10 @@ export function ApprovalsFileEditor() {
   return (
     <div className="rounded-lg border bg-card p-3" data-testid="approvals-file-editor">
       <div className="text-sm font-medium">{t(($) => $.settings.ai.approvals.file.title)}</div>
-      <div className="mb-2 text-xs text-muted-foreground">
+      <div className="mb-3 mt-1 text-xs text-muted-foreground">
         {t(($) => $.settings.ai.approvals.file.description)}
       </div>
-      <div className="mb-2 rounded-md border bg-background px-2.5 py-2 text-xs">
+      <div className="mb-2 rounded-md border bg-card px-2.5 py-2 text-xs">
         <button
           type="button"
           aria-expanded={helpOpen}

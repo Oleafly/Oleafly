@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Download, Ghost, RefreshCw, Trash2 } from "lucide-react";
+import { CircleArrowDown, Ghost, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTauriSubscription } from "@/hooks/use-tauri-event";
 import { i18n } from "@/i18n";
@@ -177,7 +177,7 @@ function ShelfRow({
   return (
     <div
       data-testid={`skill-shelf-row-${entry.id}`}
-      className="flex items-center gap-3 rounded-md border px-3 py-2.5"
+      className="flex items-center gap-3 rounded-md border bg-card px-3 py-2.5"
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -210,6 +210,7 @@ function ShelfRow({
             </Button>
           ) : null}
           <Button
+            danger
             type="button"
             size="sm"
             variant="outline"
@@ -229,7 +230,7 @@ function ShelfRow({
           onClick={() => onInstall(entry)}
           disabled={busy}
         >
-          {busy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+          {busy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
           {t(($) => $.settings.ai.skills.catalog.install)}
         </Button>
       )}
@@ -366,7 +367,7 @@ export function SkillCatalogList({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium">{t(($) => $.settings.ai.skills.catalog.title)}</p>
-          <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
             {t(($) => $.settings.ai.skills.catalog.description)}
           </p>
         </div>

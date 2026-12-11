@@ -283,6 +283,7 @@ meaning.
 | Escape | Closes the menu that /, $ or @ opened |
 | Page Up, Page Down | Scroll the conversation once the box can't scroll any further itself |
 | Open model picker | Opens the model picker. It has no key until you set one in Settings > Keyboard Shortcuts |
+| Control-T | Steps the reasoning effort to its next level. Change the key in Settings > Keyboard Shortcuts |
 | Start dictation | Starts dictating into the message box. It has no key until you set one in Settings > Keyboard Shortcuts |
 | Escape while dictating | Cancels the recording |
 | Enter while dictating | Stops and inserts the text, or also sends it if Settings > AI Assistant > Dictation says so |

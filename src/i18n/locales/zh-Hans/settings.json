@@ -2741,6 +2741,10 @@
         "label": "打开模型选择器",
         "description": "当助手的消息框获得焦点时，打开模型选择器。"
       },
+      "assistantEffort": {
+        "label": "更改推理强度",
+        "description": "当助手的消息框获得焦点时，切换到下一个推理强度。"
+      },
       "startDictation": {
         "label": "开始听写",
         "description": "开始向助手的消息框听写。在你选择按键之前，不会设置快捷键。"

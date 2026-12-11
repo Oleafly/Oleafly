@@ -2765,6 +2765,10 @@
         "label": "Model seçiciyi aç",
         "description": "Asistanın ileti kutusu odaktayken model seçiciyi açar."
       },
+      "assistantEffort": {
+        "label": "Akıl yürütme çabasını değiştir",
+        "description": "Asistanın ileti kutusu odaktayken sonraki akıl yürütme çabasına geçer."
+      },
       "startDictation": {
         "label": "Dikteyi başlat",
         "description": "Asistanın ileti kutusuna dikte etmeye başlar. Siz bir tuş seçene kadar tuş atanmaz."

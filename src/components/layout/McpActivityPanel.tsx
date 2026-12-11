@@ -10,7 +10,7 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { AiToolsGrid } from "@/components/ai/AiToolsList";
 import { formatTime } from "@/lib/intl";
@@ -142,7 +142,7 @@ export function McpActivityPanel() {
             aria-label={t(($) => $.shell.mcpActivity.clearLogAriaLabel)}
             disabled={logs.length === 0}
             onClick={clearLogs}
-            className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
+            className={cn("flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40", DANGER_HOVER)}
           >
             <Trash2 className="size-3.5" />
           </button>

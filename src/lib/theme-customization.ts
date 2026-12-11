@@ -382,8 +382,7 @@ export function applyThemeCustomization(
   for (const [token, value] of Object.entries({ ...presetStyle.tokens, ...valid[theme] })) {
     properties[`--${token}`] = value;
   }
-  const radius = valid.radius ?? presetStyle.radius;
-  if (radius) properties["--radius"] = radius;
+  if (valid.radius) properties["--radius"] = valid.radius;
   const smoothing = backgroundFontSmoothing(properties["--background"]);
   if (smoothing) properties["--font-smoothing"] = smoothing;
   if (preset.builtIn) delete root.dataset.themePreset;

@@ -2813,6 +2813,10 @@
         "label": "Otwórz listę wyboru modelu",
         "description": "Otwórz listę wyboru modelu, gdy pole wiadomości asystenta ma fokus."
       },
+      "assistantEffort": {
+        "label": "Zmień wysiłek rozumowania",
+        "description": "Przejdź do następnego poziomu wysiłku rozumowania, gdy pole wiadomości asystenta ma fokus."
+      },
       "startDictation": {
         "label": "Rozpocznij dyktowanie",
         "description": "Rozpocznij dyktowanie do pola wiadomości asystenta. Klawisz nie jest przypisany, dopóki go nie wybierzesz."

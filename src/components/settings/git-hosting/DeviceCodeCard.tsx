@@ -23,12 +23,12 @@ export function DeviceCodeCard({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border bg-background p-4" data-testid="git-hosting-device">
+    <div className="space-y-3 rounded-lg border bg-card p-4" data-testid="git-hosting-device">
       <div>
         <div className="text-sm font-semibold">
           {t(($) => $.settings.gitHosting.device.title, { host })}
         </div>
-        <div className="text-xs text-muted-foreground">
+        <div className="mt-1 text-xs text-muted-foreground">
           <Trans
             ns="settings"
             i18nKey={($) => $.settings.gitHosting.device.opened}

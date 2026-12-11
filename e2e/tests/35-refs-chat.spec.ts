@@ -1,5 +1,6 @@
 import { test, expect } from "../fixtures";
 import {
+  clickAssistantMenuItem,
   ensureAiConnected,
   fillTextarea,
   inProviderCard,
@@ -62,7 +63,7 @@ test("new chat clears the transcript and history brings it back", async ({ tauri
     10_000,
   );
 
-  await tauriPage.click('[aria-label="Chat history"]');
+  await clickAssistantMenuItem(tauriPage, "Chat history");
   await tauriPage.waitForFunction(
     `document.body.innerText.includes(${JSON.stringify(tag)})`,
     10_000,

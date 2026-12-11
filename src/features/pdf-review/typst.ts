@@ -1,12 +1,10 @@
 import { pageLines, type PdfLine } from "@oleafly/preview/pdfWords";
-import { mapPool } from "@/lib/map-pool";
 import type { SynctexRect } from "@/lib/tauri";
 import { useCompileStore } from "@/store/compile";
 import type { SideMapper } from "./map";
 import { lineBoxes, type WordSource } from "./words";
 
 const MAX_PARAGRAPH_LINES = 40;
-const PARALLEL_LOOKUPS = 4;
 const PARAGRAPH_GAP = 0.85;
 
 export function paragraphAt(lines: readonly PdfLine[], point: SynctexRect): SynctexRect[] {
@@ -48,20 +46,25 @@ export function typstMapper(projectId: string, mainDoc: string, source: WordSour
     async lines(path, lines) {
       const sync = await import("@/features/typst-sync");
       sync.watchTypstSyncProject(projectId);
+      const placed = placedInBuild();
+      const keyOf = (line: number) => JSON.stringify([projectId, mainDoc, path, line]);
+      const unplaced = lines.filter((line) => !placed.has(keyOf(line)));
       let failure: unknown = null;
-      const boxes = await mapPool(lines, PARALLEL_LOOKUPS, async (line) => {
-        const placed = placedInBuild();
-        const key = JSON.stringify([projectId, mainDoc, path, line]);
-        const target = { projectId, mainDoc, file: path, line, column: null };
-        const point =
-          placed.get(key) ??
-          (await sync.typstForward(target).catch((error: unknown) => {
-            failure = error;
-            return null;
-          }));
-        if (point) placed.set(key, point);
-        return point ? paragraphAt(await linesOn(point.page), point) : [];
-      });
+      if (unplaced.length > 0) {
+        const points = await sync.typstForwardLines({ projectId, mainDoc, file: path, lines: unplaced }).catch((error: unknown) => {
+          failure = error;
+          return [];
+        });
+        points.forEach((point, index) => {
+          if (point) placed.set(keyOf(unplaced[index]), point);
+        });
+      }
+      const boxes = await Promise.all(
+        lines.map(async (line) => {
+          const point = placed.get(keyOf(line));
+          return point ? paragraphAt(await linesOn(point.page), point) : [];
+        }),
+      );
       if (failure !== null && boxes.every((found) => found.length === 0)) {
         if (failure instanceof Error) throw failure;
         throw new Error(typeof failure === "string" ? failure : "Tinymist placed none of the lines");

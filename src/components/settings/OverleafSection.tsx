@@ -318,6 +318,7 @@ function GitTokenField({
         </Button>
         {saved ? (
           <Button
+            danger
             type="button"
             size="sm"
             variant="outline"

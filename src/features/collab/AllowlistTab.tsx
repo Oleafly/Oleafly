@@ -161,7 +161,7 @@ export function AllowlistTab({
                 variant="ghost"
                 size="sm"
                 aria-label={t(($) => $.collab.admin.allowlist.removeNamed, { entry: label })}
-                className="hover:bg-destructive/10 hover:text-destructive"
+                danger
                 disabled={rows.busy.has(entry.id)}
                 onClick={() => void removeEntry(entry)}
               >

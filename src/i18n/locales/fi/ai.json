@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly pitää lupatarkistukset käytössä, joten tilaa {{mode}} ei tarjota.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Päättely: {{level}}",
       "afterTurn": "Tulee voimaan tämän vuoron jälkeen.",
-      "useModelDefault": "Käytä mallin oletusta",
       "contextWindow": {
         "heading": "Konteksti-ikkuna",
         "ariaLabel": "Konteksti-ikkuna: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Liitteet",
     "exportTools": "Käytetyt työkalut",
     "scrollToEnd": "Vieritä loppuun",
-    "scrollToEndSummary": "Vieritä loppuun <muted>· {{summary}}</muted>",
     "messageFailed": "Tätä viestiä ei voitu näyttää."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Kuinka paljon malli päättelee ennen vastaamista",
     "ariaLabel": "Päättelyn panostus: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Käytä mallin oletusta",
     "levels": {
       "none": "Ei mitään",
       "minimal": "Minimaalinen",
@@ -1058,7 +1054,7 @@
       "xhigh": "Erittäin korkea",
       "max": "Maksimi"
     },
-    "heading": "Päättely"
+    "heading": "Panostus"
   },
   "web": {
     "on": "Verkkohaku ja sivujen lukeminen ovat käytössä tässä keskustelussa",

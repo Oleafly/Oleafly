@@ -515,15 +515,30 @@ lines beside the pill run under it. The rail hides itself with fewer than two
 marks, and the host sets `hidden` when the pane is too narrow (code editor) or
 the margin is too small for the pill (Notes).
 
+A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
+arrow with the action in its tooltip. A button with words, such as Download
+all, uses the `CircleArrowDown` icon.
+
+A button that removes, deletes or clears something takes the `danger` prop, so
+pointing at it tints it red. A plain `<button>` gets the same from
+`DANGER_HOVER` in `ui/button.tsx`. The solid `destructive` variant is for the
+button that confirms.
+
 `RadioGroupCard` in `ui/radio-group.tsx` is a radio option shown as a picture
 with a label under it. Use it inside `RadioGroup` when people choose by
 looking, like a theme or a layout. The selected card gets a border in the
 primary color and a check next to its label. Arrow keys move between cards,
-the same as any `RadioGroup`.
+the same as any `RadioGroup`. A selected card built from a plain button gets
+the same 2 px border from `SELECTED_BORDER` in `ui/selected-border.ts`.
+
+A tab strip or switch shows its choice with a `SlidingHighlight` from
+`ui/sliding-highlight.tsx`, which slides to the chosen item. Put it first in a
+`relative isolate` row. `TabsList` and `SegmentedControl` already have one.
 
 A list of sections down the side of a window, like the one in Settings or in
-the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`. The
-current item gets `aria-current="page"` and a border. The others tint on hover
+the server admin console, is made of `NavItem`s from `ui/nav-item.tsx`, with a
+`SlidingHighlight` in `NAV_HIGHLIGHT`'s colours behind them. The current item
+gets `aria-current="page"` and the highlight. The others tint on hover
 and on keyboard focus.
 
 A row that shows where the current page sits, like the bar over an open note,
@@ -1388,7 +1403,7 @@ scrolling up lets go. Page Up and Page Down in the prompt scroll the timeline
 once the prompt's own text can't scroll any further that way.
 `useConversationFollow` owns all of this: pass its result to `MessageList` as
 `follow`, and keep one following scroller per surface. Away from the end, a
-Scroll to end pill sits just above the composer, in the primary colour. Each
+round arrow button sits just above the composer, in the primary colour. Each
 conversation remembers where you were reading.
 
 With two or more prompts and a conversation at least 40rem wide, `ChatMinimap`
@@ -1484,6 +1499,13 @@ tooltip. It keeps `aria-disabled` instead of the native attribute, so the
 tooltip still opens in every engine. It ignores clicks, leaves the tab order and
 is skipped by the arrow keys, Home and End. The Diff tab and git diff tabs both take their layout pair from `useDiffLayoutControl` in `editor/diff/diff-toolbar.tsx`, Unified first, then Split. `ToolSegmentedControl` and the
 other hand-built switches move onto it later.
+
+`LevelSlider` from `ui/level-slider.tsx` picks one of a few ordered levels, such
+as the reasoning effort. Its heading shows the label, the chosen level and an
+optional `trailing` slot for a shortcut. The thumb moves from stop to stop
+while it's dragged, and the pick is sent once, on release. At the last of three
+or more stops the green fill turns into a gradient with drifting bubbles, which
+are left out when the system asks for less motion.
 
 `GitStatusGlyph` from `files/git-status-glyph.tsx` marks a changed file with a
 square icon: a plus for an added file, a minus for a deleted one and a dot for

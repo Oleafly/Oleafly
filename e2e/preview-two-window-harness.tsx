@@ -515,6 +515,13 @@ async function parentPage() {
         const { lines: _lines, ...rect } = forwardHit(Number(request.line));
         return rect;
       }
+      case "typst_sync_forward_lines": {
+        const request = args.request as Args;
+        return (request.lines as number[]).map((line) => {
+          const { lines: _lines, ...rect } = forwardHit(line);
+          return rect;
+        });
+      }
       case "typst_sync_inverse": {
         const request = args.request as Args;
         return inverseHit(Number(request.page), Number(request.y));

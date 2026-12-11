@@ -133,7 +133,7 @@ export function PendingGuests({ serverId, onChanged }: Readonly<{ serverId: stri
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="hover:bg-destructive/10 hover:text-destructive"
+                    danger
                     disabled={busy}
                     aria-label={t(($) => $.collab.guests.pending.declineNamed, { email: entry.email })}
                     onClick={() => void run(entry, () => collabAdminGuestDecline(serverId, entry.id))}
@@ -147,7 +147,7 @@ export function PendingGuests({ serverId, onChanged }: Readonly<{ serverId: stri
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="hover:bg-destructive/10 hover:text-destructive"
+                  danger
                   disabled={busy}
                   aria-label={t(($) => $.collab.guests.list.withdrawNamed, { email: entry.email })}
                   onClick={() =>

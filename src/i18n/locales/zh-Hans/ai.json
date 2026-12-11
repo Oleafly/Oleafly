@@ -647,9 +647,7 @@
     "controls": {
       "blockedModeHint": "Oleafly 会保持权限检查开启，因此不提供 {{mode}}。",
       "optionValue": "{{option}}：{{value}}",
-      "effortStatus": "推理：{{level}}",
       "afterTurn": "本轮结束后生效。",
-      "useModelDefault": "使用模型默认值",
       "contextWindow": {
         "heading": "上下文窗口",
         "ariaLabel": "上下文窗口：{{value}}",
@@ -994,7 +992,6 @@
     "exportAttachments": "附件",
     "exportTools": "使用的工具",
     "scrollToEnd": "滚动到底部",
-    "scrollToEndSummary": "滚动到底部 <muted>· {{summary}}</muted>",
     "messageFailed": "无法显示此消息。"
   },
   "followUps": {
@@ -1036,7 +1033,6 @@
     "tooltip": "模型在回答前推理的程度",
     "ariaLabel": "推理强度：{{level}}",
     "auto": "自动",
-    "autoDescription": "使用模型的默认设置",
     "levels": {
       "none": "无",
       "minimal": "最低",
@@ -1046,7 +1042,7 @@
       "xhigh": "很高",
       "max": "最高"
     },
-    "heading": "推理"
+    "heading": "推理强度"
   },
   "web": {
     "on": "此聊天已开启网页搜索和网页读取",

@@ -249,6 +249,7 @@ export function PaperReviewPanel() {
             ) : null}
             {text && !reviewing ? (
               <Button
+                danger
                 type="button"
                 size="sm"
                 variant="ghost"

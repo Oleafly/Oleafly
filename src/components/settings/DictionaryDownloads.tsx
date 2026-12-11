@@ -19,6 +19,8 @@ import { removeDictionary, resetProjectDictionaryLocaleOnDeviceCmd } from "@/lib
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { DANGER_HOVER } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 async function resetOpenProjectLocale(locale: string): Promise<boolean> {
   const { projectId, projectDictionaryLocale } = useFilesStore.getState();
@@ -118,7 +120,7 @@ export function DictionaryDownloads() {
         </Tooltip>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card">
         {installed.length === 0 ? (
           <p className="px-3 py-4 text-sm text-muted-foreground">
             {t(($) => $.settings.downloads.dictionaries.empty)}
@@ -152,7 +154,7 @@ export function DictionaryDownloads() {
                 data-testid={`dictionary-remove-${entry.id}`}
                 onClick={() => void remove(entry)}
                 disabled={busyId !== null}
-                className="inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50"
+                className={cn("inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50", DANGER_HOVER)}
               >
                 <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
               </button>

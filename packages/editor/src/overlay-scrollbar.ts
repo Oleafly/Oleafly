@@ -18,11 +18,11 @@ export const OVERLAY_SCROLLBAR_ATTRIBUTE = "data-overlay-scrollbar";
 export const NATIVE_SCROLLBAR_HIDDEN_CLASS = "ofl-native-scrollbar-hidden";
 
 const BAR_SIZE = 10;
-const THUMB_SIZE = 2;
-const THUMB_SIZE_ACTIVE = 4;
-const THUMB_INSET = 1;
+const THUMB_SIZE = 4;
+const THUMB_SIZE_ACTIVE = 6;
+const THUMB_INSET = 2;
 const MIN_THUMB = 24;
-const SCROLL_VISIBLE_MS = 900;
+const SCROLL_VISIBLE_MS = 600;
 const THUMB_COLOR = "color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent)";
 const THUMB_COLOR_ACTIVE = "color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent)";
 
@@ -133,7 +133,6 @@ function createBar(axis: ScrollAxis, zIndex: number): Bar {
   ts.position = "absolute";
   ts.zIndex = String(zIndex);
   ts.opacity = "0";
-  ts.transition = "opacity 160ms ease-out";
   ts.touchAction = "none";
   ts.userSelect = "none";
   ts.setProperty("-webkit-user-select", "none");
@@ -181,7 +180,6 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   for (const bar of bars) host.appendChild(bar.track);
   scroller.classList.add(NATIVE_SCROLLBAR_HIDDEN_CLASS);
 
-  let hostHovered = false;
   let scrolledUntil = 0;
   let fadeTimer: ReturnType<typeof setTimeout> | null = null;
   let frame = 0;
@@ -210,12 +208,9 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   const paintVisibility = () => {
     const now = Date.now();
     for (const bar of bars) {
-      const shown =
-        bar.metrics !== null &&
-        bar.metrics.thumb > 0 &&
-        (hostHovered || bar.drag !== null || now < scrolledUntil);
+      const shown = bar.metrics !== null && bar.metrics.thumb > 0 && (bar.drag !== null || now < scrolledUntil);
       bar.track.style.opacity = shown ? "1" : "0";
-      bar.track.style.pointerEvents = bar.metrics && bar.metrics.thumb > 0 ? "auto" : "none";
+      bar.track.style.pointerEvents = shown ? "auto" : "none";
     }
   };
 
@@ -262,21 +257,12 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     fadeTimer = setTimeout(() => {
       fadeTimer = null;
       paintVisibility();
-    }, SCROLL_VISIBLE_MS + 20);
+    }, SCROLL_VISIBLE_MS);
   };
 
   const onScroll = () => {
     showWhileScrolling();
     schedule();
-  };
-
-  const onHostEnter = () => {
-    hostHovered = true;
-    schedule();
-  };
-  const onHostLeave = () => {
-    hostHovered = false;
-    paintVisibility();
   };
 
   const listeners: Array<() => void> = [];
@@ -291,8 +277,6 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
   };
 
   listen(scroller, "scroll", onScroll, { passive: true });
-  listen(host, "pointerenter", onHostEnter);
-  listen(host, "pointerleave", onHostLeave);
 
   for (const bar of bars) {
     const pointerCoordinate = (event: PointerEvent) => (bar.axis === "y" ? event.clientY : event.clientX);
@@ -327,6 +311,7 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     listen(bar.track, "pointermove", (event) => {
       const drag = bar.drag;
       const metrics = bar.metrics;
+      if (!drag) showWhileScrolling();
       if (drag?.pointerId !== event.pointerId || !metrics) return;
       event.preventDefault();
       const offset = dragOffset(metrics, drag, pointerCoordinate(event));
@@ -344,6 +329,7 @@ export function attachOverlayScrollbar(options: OverlayScrollbarOptions): Overla
     listen(bar.track, "pointerleave", () => {
       bar.hovered = false;
       paintThumb(bar);
+      showWhileScrolling();
     });
   }
 

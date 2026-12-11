@@ -6,8 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  CircleArrowDown,
   Code2,
-  Download,
   FileDown,
   FolderOpen,
   Loader2,
@@ -1138,7 +1138,7 @@ export function DiagramComposer({
             aria-label={t("composer.download")}
             onClick={() => setDownloadPickerOpen((v) => !v)}
           >
-            <Download className="size-3.5" />
+            <CircleArrowDown className="size-3.5" />
             <ChevronRight className="size-3 rotate-90" />
           </Button>
         </Tooltip>

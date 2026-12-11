@@ -109,7 +109,7 @@ export function PlanReview({ task, busy, onApprove, onDiscard }: Readonly<PlanRe
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="outline" disabled={busy} onClick={() => void onDiscard().catch(() => {})}>
+        <Button danger variant="outline" disabled={busy} onClick={() => void onDiscard().catch(() => {})}>
           {t(($) => $.researchTools.tasks.plan.discard)}
         </Button>
         <Button

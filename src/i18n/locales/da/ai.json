@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly holder tjek af tilladelser slået til, så {{mode}} tilbydes ikke.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Ræsonnement: {{level}}",
       "afterTurn": "Gælder efter denne tur.",
-      "useModelDefault": "Brug modellens standard",
       "contextWindow": {
         "heading": "Kontekstvindue",
         "ariaLabel": "Kontekstvindue: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Vedhæftede filer",
     "exportTools": "Brugte værktøjer",
     "scrollToEnd": "Rul til slutningen",
-    "scrollToEndSummary": "Rul til slutningen <muted>· {{summary}}</muted>",
     "messageFailed": "Kunne ikke vise denne besked."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Hvor meget modellen ræsonnerer, før den svarer",
     "ariaLabel": "Indsats for ræsonnement: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Brug modellens standard",
     "levels": {
       "none": "Ingen",
       "minimal": "Minimal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Ekstra høj",
       "max": "Maks"
     },
-    "heading": "Ræsonnement"
+    "heading": "Indsats"
   },
   "web": {
     "on": "Websøgning og læsning af sider er slået til for denne chat",

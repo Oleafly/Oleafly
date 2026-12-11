@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Box, Layers, type LucideIcon, Package, Plus, User } from "lucide-react";
 import type { LayerId, SnippetRecord } from "@oleafly/snippets";
 import { Button } from "@/components/ui/button";
-import { NavItem } from "@/components/ui/nav-item";
+import { NAV_HIGHLIGHT, NavItem } from "@/components/ui/nav-item";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Switch } from "@/components/ui/switch";
 
@@ -92,7 +93,8 @@ export function SnippetCollections({
     { key: "builtIn", label: t(($) => $.settings.snippets.library.builtIn), layers: ["builtin"] },
   ] as const;
   return (
-    <nav aria-label={t(($) => $.settings.snippets.library.collections)} className="flex flex-col gap-1">
+    <nav aria-label={t(($) => $.settings.snippets.library.collections)} className="relative isolate flex flex-col gap-1">
+      <SlidingHighlight className={NAV_HIGHLIGHT} />
       <NavItem
         icon={Layers}
         active={selected === null}

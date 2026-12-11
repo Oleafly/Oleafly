@@ -175,7 +175,7 @@ function BackupList({ provider }: Readonly<{ provider: string }>) {
       <ul
         aria-label={t(($) => $.cloud.backups.list.label)}
         aria-busy={listing || undefined}
-        className="max-h-80 divide-y overflow-y-auto rounded-md border bg-background"
+        className="max-h-80 divide-y overflow-y-auto rounded-md border bg-card"
       >
         {backups.map((backup) => (
           <BackupRow key={`${backup.device}/${backup.id}`} backup={backup} onRestore={setRestoring} />

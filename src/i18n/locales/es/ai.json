@@ -667,9 +667,7 @@
     "controls": {
       "blockedModeHint": "Oleafly mantiene activas las comprobaciones de permisos, así que {{mode}} no está disponible.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Razonamiento: {{level}}",
       "afterTurn": "Se aplica después de este turno.",
-      "useModelDefault": "Usar el valor predeterminado del modelo",
       "contextWindow": {
         "heading": "Ventana de contexto",
         "ariaLabel": "Ventana de contexto: {{value}}",
@@ -1018,7 +1016,6 @@
     "exportAttachments": "Adjuntos",
     "exportTools": "Herramientas usadas",
     "scrollToEnd": "Ir al final",
-    "scrollToEndSummary": "Ir al final <muted>· {{summary}}</muted>",
     "messageFailed": "No se pudo mostrar este mensaje."
   },
   "followUps": {
@@ -1060,7 +1057,6 @@
     "tooltip": "Cuánto razona el modelo antes de responder",
     "ariaLabel": "Esfuerzo de razonamiento: {{level}}",
     "auto": "Automático",
-    "autoDescription": "Usar el valor predeterminado del modelo",
     "levels": {
       "none": "Ninguno",
       "minimal": "Mínimo",
@@ -1070,7 +1066,7 @@
       "xhigh": "Muy alto",
       "max": "Máximo"
     },
-    "heading": "Razonamiento"
+    "heading": "Esfuerzo"
   },
   "web": {
     "on": "La búsqueda web y la lectura de páginas están activadas en este chat",

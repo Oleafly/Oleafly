@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly keeps permission checks on, so {{mode}} is not offered.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Reasoning: {{level}}",
       "afterTurn": "Applies after this turn.",
-      "useModelDefault": "Use model default",
       "contextWindow": {
         "heading": "Context window",
         "ariaLabel": "Context window: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Attachments",
     "exportTools": "Tools used",
     "scrollToEnd": "Scroll to end",
-    "scrollToEndSummary": "Scroll to end <muted>· {{summary}}</muted>",
     "messageFailed": "Couldn't show this message."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "How much the model reasons before it answers",
     "ariaLabel": "Reasoning effort: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Use the model's default",
     "levels": {
       "none": "None",
       "minimal": "Minimal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Extra high",
       "max": "Max"
     },
-    "heading": "Reasoning"
+    "heading": "Effort"
   },
   "web": {
     "on": "Web search and page reading are on for this chat",

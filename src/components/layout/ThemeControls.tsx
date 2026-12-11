@@ -12,6 +12,8 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { requestThemeToggle, useAppTheme, useTheme, type ThemePreference } from "@/lib/theme";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import { i18n } from "@/i18n";
 
@@ -36,14 +38,14 @@ function themeOptionClass(pill: boolean, active: boolean) {
     return cn(
       "rounded-lg",
       active
-        ? "bg-background text-foreground shadow-sm"
+        ? "text-foreground"
         : "text-muted-foreground hover:text-foreground",
     );
   }
   return cn(
     "rounded-md border",
     active
-      ? "border-primary bg-primary/5 text-foreground"
+      ? cn(SELECTED_BORDER, "bg-primary/5 text-foreground")
       : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
   );
 }
@@ -160,10 +162,11 @@ export function ThemeSegmentedControl({
     <div
       className={cn(
         "grid grid-cols-3",
-        pill ? "gap-1 rounded-xl bg-muted/35 p-1" : "gap-2",
+        pill ? "relative isolate gap-1 rounded-xl bg-muted/35 p-1" : "gap-2",
         className,
       )}
     >
+      {pill && <SlidingHighlight className="rounded-lg bg-background shadow-sm" />}
       {THEME_PREFERENCES.map((value) => {
         const Icon = THEME_ICONS[value];
         const active = preference === value;

@@ -175,7 +175,7 @@ export function IntegrationCard({
   return (
     <Root
       data-testid={testId}
-      className={framed ? "rounded-lg border p-4" : "space-y-2"}
+      className={framed ? "rounded-lg border bg-card p-4" : "space-y-2"}
     >
       <div
         className={cn(

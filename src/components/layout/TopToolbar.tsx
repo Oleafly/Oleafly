@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Input } from "@/components/ui/input";
 import {
@@ -499,7 +500,8 @@ function ViewModeSwitch({
   const togglePreviewKey = useShortcutKey("togglePreview");
   const toggleTarget: ViewMode = viewMode === "editor" ? "split" : "editor";
   return (
-    <div className="flex items-center rounded-md border border-border bg-muted/40 p-0.5">
+    <div className="relative isolate flex items-center rounded-md border border-border bg-muted/40 p-0.5">
+      <SlidingHighlight className="rounded bg-primary/10" />
       {VIEW_OPTIONS.map(({ mode, label, icon: Icon }) => {
         const active = viewMode === mode;
         const keys = mode === toggleTarget ? togglePreviewKey : undefined;
@@ -514,7 +516,7 @@ function ViewModeSwitch({
               className={cn(
                 "flex size-7 items-center justify-center rounded transition-colors",
                 active
-                  ? "bg-primary/10 text-foreground"
+                  ? "text-foreground"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >

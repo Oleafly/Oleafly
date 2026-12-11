@@ -712,6 +712,9 @@
       },
       "assistantModelPicker": {
         "label": "Name of a keyboard shortcut that opens the assistant's model picker; it has no key until the user sets one"
+      },
+      "assistantEffort": {
+        "label": "Name of a keyboard shortcut that steps the assistant's reasoning effort to its next level, for example from Low to High"
       }
     },
     "terminalKeys": {

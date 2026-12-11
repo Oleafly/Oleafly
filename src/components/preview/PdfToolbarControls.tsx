@@ -4,10 +4,10 @@ import {
   Accessibility,
   ChevronDown,
   ChevronUp,
+  CircleArrowDown,
   ClipboardCopy,
   Columns2,
   Contrast,
-  Download,
   EyeOff,
   FileText,
   Globe,
@@ -34,6 +34,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
@@ -336,8 +337,9 @@ export function PdfToolbarControls({
               <div
                 role="radiogroup"
                 aria-label={t(($) => $.preview.pageLayout.group)}
-                className="flex shrink-0 items-center gap-0.5 rounded-md bg-muted/70 p-0.5"
+                className="relative isolate flex shrink-0 items-center gap-0.5 rounded-md bg-muted/70 p-0.5"
               >
+                <SlidingHighlight className="rounded-[4px] bg-background shadow-sm" />
                 {PAGE_LAYOUTS.map(({ value, label, icon: Icon }) => (
                   <Tooltip key={value} label={label()}>
                     <Button
@@ -346,8 +348,7 @@ export function PdfToolbarControls({
                       role="radio"
                       className={cn(
                         "size-6 rounded-[4px]",
-                        layout === value &&
-                          "bg-background text-foreground shadow-[0_1px_2px_oklch(0_0_0/0.08)]",
+                        layout === value && "text-foreground",
                       )}
                       onClick={() => setLayout(value)}
                       aria-label={label()}
@@ -611,7 +612,7 @@ export function PdfToolbarControls({
               {exporting ? (
                 <Spinner size="sm" />
               ) : (
-                <Download className="size-3.5" />
+                <CircleArrowDown className="size-3.5" />
               )}
             </Button>
           </Tooltip>
@@ -622,7 +623,7 @@ export function PdfToolbarControls({
             disabled={!hasDocument || exporting}
             onSelect={() => void download()}
           >
-            <Download className="size-4" />
+            <CircleArrowDown className="size-4" />
             {downloadMenuLabel}
           </DropdownMenuItem>
         ),

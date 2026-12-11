@@ -647,9 +647,7 @@
     "controls": {
       "blockedModeHint": "Oleafly は権限の確認を常に有効にしているため、{{mode}} は選べません。",
       "optionValue": "{{option}}: {{value}}",
-      "effortStatus": "推論: {{level}}",
       "afterTurn": "このやり取りのあとに適用されます。",
-      "useModelDefault": "モデルの既定を使う",
       "contextWindow": {
         "heading": "コンテキストウィンドウ",
         "ariaLabel": "コンテキストウィンドウ: {{value}}",
@@ -994,7 +992,6 @@
     "exportAttachments": "添付ファイル",
     "exportTools": "使用したツール",
     "scrollToEnd": "いちばん下へ",
-    "scrollToEndSummary": "いちばん下へ <muted>· {{summary}}</muted>",
     "messageFailed": "このメッセージを表示できませんでした。"
   },
   "followUps": {
@@ -1036,7 +1033,6 @@
     "tooltip": "回答する前にモデルがどれだけ推論するか",
     "ariaLabel": "推論レベル: {{level}}",
     "auto": "自動",
-    "autoDescription": "モデルの既定を使う",
     "levels": {
       "none": "なし",
       "minimal": "最小",
@@ -1046,7 +1042,7 @@
       "xhigh": "とても高い",
       "max": "最大"
     },
-    "heading": "推論"
+    "heading": "推論レベル"
   },
   "web": {
     "on": "このチャットではウェブ検索とページの読み取りが有効です",

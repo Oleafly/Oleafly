@@ -162,7 +162,7 @@ function FileDrop({
         }}
       />
       {file && (
-        <Button variant="ghost" size="sm" className="mt-2 self-center" onClick={() => onChange(null)}>
+        <Button danger variant="ghost" size="sm" className="mt-2 self-center" onClick={() => onChange(null)}>
           {t(($) => $.researchTools.converter.removeFile)}
         </Button>
       )}

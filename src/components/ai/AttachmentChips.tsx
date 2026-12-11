@@ -45,6 +45,7 @@ function RemoveButton({ item, onRemove, className }: Readonly<{ item: ChipItem; 
   const { t } = useTranslation(["common", "ai"]);
   return (
     <Button
+      danger
       type="button"
       variant="ghost"
       size="icon"

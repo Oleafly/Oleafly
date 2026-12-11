@@ -207,7 +207,7 @@ export function MembersTab({
               type="button"
               variant="ghost"
               size="sm"
-              className="hover:bg-destructive/10 hover:text-destructive"
+              danger
               disabled={busy}
               onClick={() => setRemoving(member)}
             >

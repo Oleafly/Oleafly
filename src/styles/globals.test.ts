@@ -59,7 +59,7 @@ const darkTheme = rule(".dark");
 const themeInline = rule("@theme inline");
 
 describe("desktop scrollbars", () => {
-  it("draws one thin, light thumb that shows only over its own scroller", () => {
+  it("draws one thin, light thumb that shows only while its own scroller moves", () => {
     expect(styles).toContain(":where(body, body *)::-webkit-scrollbar {\n  width: 8px;\n  height: 8px;");
     expect(styles).toContain(":where(body, body *) {\n  --ofl-scroll-thumb: transparent;\n}");
     expect(styles).toContain(
@@ -69,13 +69,14 @@ describe("desktop scrollbars", () => {
       ".dark {\n  --ofl-scroll-thumb-ink: var(--foreground);\n  --ofl-scroll-thumb-mix: 16%;\n  --ofl-scroll-thumb-active-mix: 30%;\n}",
     );
     expect(styles).toContain(
-      ":where(body, body *):hover {\n  --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);",
+      "[contenteditable] *):hover) {\n  --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);",
     );
     expect(styles).toContain(
-      "border-width: 2px;\n  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);",
+      "border-width: 1px;\n  background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);",
     );
-    expect(styles).toContain("border: 3.5px solid transparent;\n  border-radius: 999px;\n  background: var(--ofl-scroll-thumb) padding-box;");
-    expect(styles).toContain(":where(body, body *)::-webkit-scrollbar-thumb:hover,");
+    expect(styles).toContain("border: 2px solid transparent;\n  border-radius: 999px;\n  background: var(--ofl-scroll-thumb) padding-box;");
+    expect(styles).toContain(":where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,");
+    expect(styles).not.toContain(":where(body, body *):hover");
   });
 
   it("never sets the standard scrollbar properties that switch WebKit back to the native scroller", () => {

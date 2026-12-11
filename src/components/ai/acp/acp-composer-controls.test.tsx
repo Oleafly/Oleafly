@@ -33,6 +33,7 @@ import { MODEL_CHOICE, useAcpAgentMemory } from "@/store/acp-agent-memory";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAcpComposerControls } from "./acp-composer-controls";
 import { groupControls } from "./acp-controls";
+import { slideTo } from "./tests/slide-to";
 import { agent, choice, claudeOptions, selectOption, session } from "./tests/ui-fixtures";
 
 afterAll(restore);
@@ -96,6 +97,11 @@ function picker(pickers: ReturnType<typeof useAcpComposerControls>["pickers"], i
 
 async function chooseIn(control: ReturnType<typeof picker>, testId: string, role: "menuitemradio" | "radio", name: string) {
   const view = render(control.render());
+  if (role === "radio") {
+    fireEvent.click(screen.getByTestId(testId));
+    await slideTo(name.toLowerCase());
+    return { menu: screen.getByRole("dialog"), close: () => view.unmount() };
+  }
   fireEvent.pointerDown(screen.getByTestId(testId), { button: 0, ctrlKey: false, pointerType: "mouse" });
   const menu = await screen.findByRole("menu");
   fireEvent.click(await within(menu).findByRole(role, { name }));
@@ -203,11 +209,9 @@ describe("the effort card during a turn", () => {
     first.close();
 
     const view = render(picker(result.current.pickers, "effort").render());
-    fireEvent.pointerDown(screen.getByTestId("acp-effort-picker"), { button: 0, ctrlKey: false, pointerType: "mouse" });
-    const card = await screen.findByRole("menu");
-    expect(await within(card).findByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
-    expect(card).toHaveTextContent("Applies after this turn.");
-    expect(within(card).getByRole("button", { name: "Use model default" })).toBeEnabled();
+    fireEvent.click(screen.getByTestId("acp-effort-picker"));
+    expect(await screen.findByRole("slider")).toHaveAttribute("aria-valuetext", "High");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Applies after this turn.");
     view.unmount();
 
     const ready = live();
@@ -250,9 +254,9 @@ describe("the effort card during a turn", () => {
     vi.mocked(acpSetConfigOption).mockResolvedValue(snapshotOf(current));
     const { result } = controlsHook(current);
     expect(result.current.pickers.some((control) => control.id === "option-fast")).toBe(false);
-    const { menu } = await chooseIn(picker(result.current.pickers, "effort"), "acp-effort-picker", "radio", "High");
+    await chooseIn(picker(result.current.pickers, "effort"), "acp-effort-picker", "radio", "High");
     await waitFor(() => expect(acpSetConfigOption).toHaveBeenCalledExactlyOnceWith("paper", "saved", "effort", "high"));
-    fireEvent.click(within(menu).getByRole("button", { name: "Use model default" }));
+    await slideTo("default");
     await waitFor(() => expect(acpSetConfigOption).toHaveBeenLastCalledWith("paper", "saved", "effort", "default"));
   });
 });

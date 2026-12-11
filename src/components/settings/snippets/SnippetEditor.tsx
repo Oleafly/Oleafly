@@ -208,7 +208,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
               <Copy aria-hidden />
               {t(($) => $.settings.snippets.editor.duplicate)}
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => (own ? setConfirmDelete(true) : void remove())}>
+            <Button type="button" variant="ghost" size="sm" danger={own} onClick={() => (own ? setConfirmDelete(true) : void remove())}>
               {own ? <Trash2 aria-hidden /> : <Power aria-hidden />}
               {own ? t(($) => $.settings.snippets.editor.delete) : t(($) => $.settings.snippets.editor.turnOff)}
             </Button>
@@ -355,7 +355,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="xs">
+                <Button type="button" variant="outline" size="xs" className="bg-transparent">
                   {t(($) => $.settings.snippets.editor.variable)}
                   <ChevronDown aria-hidden />
                 </Button>
@@ -370,7 +370,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
             </DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" size="xs">
+                <Button type="button" variant="outline" size="xs" className="bg-transparent">
                   {t(($) => $.settings.snippets.editor.projectField)}
                   <ChevronDown aria-hidden />
                 </Button>

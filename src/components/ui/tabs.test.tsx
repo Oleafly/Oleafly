@@ -52,7 +52,7 @@ describe("Tabs", () => {
     expect(trigger.className).toContain("rounded-md");
     expect(trigger.className).toContain("focus-visible:bg-focus");
     expect(trigger.className).not.toMatch(/(^|\s)\S*ring-/);
-    expect(trigger.className).toContain("data-[state=active]:bg-background");
+    expect(list.querySelector("[data-sliding-highlight]")).toHaveClass("bg-background", "transition-[transform,width,height]");
   });
 
   it("lets a trigger override the size it inherits from the list", () => {

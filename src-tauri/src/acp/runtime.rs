@@ -128,6 +128,12 @@ pub(super) enum Held {
 pub(super) struct HeldTurn {
     adopting: bool,
     items: Vec<Held>,
+    copy: Option<TurnCopy>,
+}
+
+struct TurnCopy {
+    workspace: String,
+    begin: crate::agent_turns::TurnBegin,
 }
 
 fn cancel_held(items: Vec<Held>) {
@@ -2233,11 +2239,7 @@ impl AcpRuntime {
         })
     }
 
-    async fn turn_copy(
-        &self,
-        session: &LiveSession,
-        record: &SessionRecord,
-    ) -> Option<crate::agent_turns::TurnBegin> {
+    async fn turn_copy(&self, session: &LiveSession, record: &SessionRecord) -> Option<TurnCopy> {
         if !review::takes_turn_copy(
             session.task_temp.is_some(),
             record.parent_session_id.as_deref(),
@@ -2251,7 +2253,37 @@ impl AcpRuntime {
             .unwrap_or_else(|_| record.agent_id.clone());
         let workspace =
             crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
-        Some(review::begin_turn(&self.review, &workspace, &label).await)
+        let begin = review::begin_turn(&self.review, &workspace, &label).await;
+        Some(TurnCopy { workspace, begin })
+    }
+
+    async fn copy_for_held_turn(&self, session: &LiveSession, record: &SessionRecord) {
+        if !session
+            .state
+            .lock()
+            .is_ok_and(|state| state.held_turn.is_some())
+        {
+            return;
+        }
+        let Some(copy) = self.turn_copy(session, record).await else {
+            return;
+        };
+        let unclaimed = match session.state.lock() {
+            Ok(mut state) => match state.held_turn.as_mut() {
+                Some(held) => held.copy.replace(copy),
+                None => Some(copy),
+            },
+            Err(_) => Some(copy),
+        };
+        self.drop_copy(unclaimed);
+    }
+
+    fn drop_copy(&self, copy: Option<TurnCopy>) {
+        let Some(TurnCopy { workspace, begin }) = copy else {
+            return;
+        };
+        let hooks = self.review.clone();
+        tokio::spawn(async move { review::finish_turn(&hooks, &workspace, &begin).await });
     }
 
     fn turn_timing(&self, session: &LiveSession) -> TurnTiming {
@@ -2267,7 +2299,7 @@ impl AcpRuntime {
         session: &Arc<LiveSession>,
         record: &SessionRecord,
         result: Result<Value, RpcError>,
-        turn_copy: Option<crate::agent_turns::TurnBegin>,
+        turn_copy: Option<TurnCopy>,
         started: u64,
         dropped: bool,
     ) -> Result<SessionSnapshot, String> {
@@ -2276,11 +2308,10 @@ impl AcpRuntime {
             .silent_turn_error(session, record, &result, started)
             .await;
         crate::cua_driver::acp_turn_ended(&record.id);
+        self.copy_for_held_turn(session, record).await;
         let changes = match &turn_copy {
-            Some(begin) => {
-                let workspace =
-                    crate::chat_trees::session_workspace(&record.project_id, &record.project_path);
-                review::finish_turn(&self.review, &workspace, begin).await
+            Some(TurnCopy { workspace, begin }) => {
+                review::finish_turn(&self.review, workspace, begin).await
             }
             None => None,
         };
@@ -2527,7 +2558,7 @@ impl AcpRuntime {
             .as_ref()
             .is_ok_and(|answer| steer_outcome(answer) == STARTED_NEW_TURN)
         {
-            Self::drop_held_turn(&session, false);
+            self.drop_held_turn(&session, false);
         }
         let answer = answer.map_err(|error| redacted(&session.redactor, &rpc_message(&error)))?;
         match steer_outcome(&answer) {
@@ -2550,13 +2581,16 @@ impl AcpRuntime {
         Ok(SteerOutcome::Injected)
     }
 
-    fn drop_held_turn(session: &LiveSession, adopter: bool) {
+    fn drop_held_turn(&self, session: &LiveSession, adopter: bool) {
         let dropped = session
             .state
             .lock()
             .ok()
             .and_then(|mut state| state.held_turn.take_if(|held| adopter || !held.adopting));
-        cancel_held(dropped.map(|held| held.items).unwrap_or_default());
+        if let Some(HeldTurn { items, copy, .. }) = dropped {
+            cancel_held(items);
+            self.drop_copy(copy);
+        }
     }
 
     fn record_steer(&self, session: &LiveSession, text: &str) -> Result<(), String> {
@@ -2586,25 +2620,28 @@ impl AcpRuntime {
         tokio::spawn(async move {
             let Ok(_turn) = tokio::time::timeout(ADOPT_GRACE, session.operation.lock()).await
             else {
-                Self::drop_held_turn(&session, true);
+                runtime.drop_held_turn(&session, true);
                 let _ = stored.send(runtime.record_steer(&session, &text));
                 return;
             };
-            let record = match runtime.open_own_turn(&session, &text) {
-                Ok(Some(record)) => record,
+            let (record, copy) = match runtime.open_own_turn(&session, &text) {
+                Ok(Some(opened)) => opened,
                 Ok(None) => {
-                    Self::drop_held_turn(&session, true);
+                    runtime.drop_held_turn(&session, true);
                     let _ = stored.send(runtime.record_steer(&session, &text));
                     return;
                 }
                 Err(error) => {
-                    Self::drop_held_turn(&session, true);
+                    runtime.drop_held_turn(&session, true);
                     let _ = stored.send(Err(error));
                     return;
                 }
             };
             let _ = stored.send(Ok(()));
-            let turn_copy = runtime.turn_copy(&session, &record).await;
+            let turn_copy = match copy.filter(|copy| copy.begin.snapshot_id.is_some()) {
+                Some(copy) => Some(copy),
+                None => runtime.turn_copy(&session, &record).await,
+            };
             let started = now_ms();
             let result = session
                 .client
@@ -2623,7 +2660,7 @@ impl AcpRuntime {
         self: &Arc<Self>,
         session: &Arc<LiveSession>,
         text: &str,
-    ) -> Result<Option<SessionRecord>, String> {
+    ) -> Result<Option<(SessionRecord, Option<TurnCopy>)>, String> {
         let mut state = session
             .state
             .lock()
@@ -2639,7 +2676,8 @@ impl AcpRuntime {
             json!({"text": text, "images": []}),
         )?;
         let mut permissions = Vec::new();
-        for item in state.held_turn.take().unwrap_or_default().items {
+        let HeldTurn { items, copy, .. } = state.held_turn.take().unwrap_or_default();
+        for item in items {
             match item {
                 Held::Output(kind, update) => {
                     let _ = self.agent_output(session, &mut state, &kind, &update);
@@ -2652,7 +2690,7 @@ impl AcpRuntime {
         for request in permissions {
             let _ = self.permission_requested(session, request);
         }
-        Ok(Some(record))
+        Ok(Some((record, copy)))
     }
 
     pub async fn cancel(self: &Arc<Self>, id: &str) -> Result<(), String> {

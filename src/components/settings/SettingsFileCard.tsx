@@ -407,7 +407,7 @@ export default function SettingsFileCard() {
           <h3 id="settings-file-title" className="text-sm font-medium">
             {t(($) => $.settingsFile.title)}
           </h3>
-          <p className="text-xs text-muted-foreground">{t(($) => $.settingsFile.description)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(($) => $.settingsFile.description)}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button

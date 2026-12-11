@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { defaultEffortFor, effortChoicesFor } from "@oleafly/ai-core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import common from "@/i18n/locales/en/common.json" with { type: "json" };
@@ -18,7 +18,7 @@ async function translate() {
 }
 
 function open() {
-  fireEvent.pointerDown(screen.getByTestId("ai-effort-selector"), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(screen.getByTestId("ai-effort-selector"));
 }
 
 function named(level: string): string {
@@ -32,9 +32,13 @@ async function control(input: Omit<EffortControlInput, "t" | "onChange"> & { onC
   return built;
 }
 
-async function rows() {
-  open();
-  return screen.findAllByRole("menuitemradio");
+async function slide(value: string) {
+  const { slideTo } = await import("@/components/ai/acp/tests/slide-to");
+  return slideTo(value);
+}
+
+function stops() {
+  return [...document.querySelectorAll("[data-level-stop]")].map((stop) => stop.getAttribute("data-level-stop"));
 }
 
 describe("effortControl", () => {
@@ -57,82 +61,58 @@ describe("effortControl", () => {
     expect(collapsed).toHaveAccessibleName(named(en.effort.levels.medium));
   });
 
-  it("heads its menu Reasoning and lists Auto first with the Default badge when the default level is unknown", async () => {
+  it("starts at Auto, marked as the default, when the model's default level is unknown", async () => {
     const onChange = vi.fn();
     render((await control({ levels: ["low", "high"], value: "max", onChange })).render());
-    expect(screen.getByTestId("ai-effort-selector")).toHaveTextContent(en.effort.auto);
-    const shown = await rows();
-    expect(within(screen.getByRole("menu")).getByRole("group", { name: en.effort.heading })).toBeInTheDocument();
-    expect(screen.getByRole("menu")).toHaveTextContent(en.effort.heading);
-    expect(shown.map((row) => row.textContent)).toEqual([
-      `${en.effort.auto}${en.effort.autoDescription}${common.state.default}`,
-      en.effort.levels.low,
-      en.effort.levels.high,
-    ]);
-    fireEvent.click(shown[2]);
+    open();
+    expect(await screen.findByRole("slider", { name: en.effort.heading })).toHaveAttribute("aria-valuetext", en.effort.auto);
+    expect(stops()).toEqual(["auto", "low", "high"]);
+    expect(screen.getByRole("dialog")).toHaveTextContent(`${en.effort.auto}${common.state.default}`);
+    await slide("high");
     expect(onChange).toHaveBeenLastCalledWith("high");
   });
 
   it("goes back to Auto from a chosen level", async () => {
     const onChange = vi.fn();
     render((await control({ levels: ["low", "medium", "high"], value: "high", onChange })).render());
-    fireEvent.click((await rows())[0]);
+    open();
+    await slide("auto");
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 
-  it("offers GLM-5.3 Low, High and Max with Max as the default, and sends Max once it is picked", async () => {
+  it("offers GLM-5.3 Low, High and Max with Max as the default, and a lit slider at Max", async () => {
     const levels = effortChoicesFor("zai", "glm-5.3");
     const defaultLevel = defaultEffortFor("zai", "glm-5.3");
     expect(levels).toEqual(["low", "high", "max"]);
     expect(defaultLevel).toBe("max");
     const onChange = vi.fn();
-    const { unmount } = render((await control({ levels, defaultLevel, value: undefined, onChange })).render());
-    const trigger = screen.getByTestId("ai-effort-selector");
-    expect(trigger).toHaveTextContent(en.effort.levels.max);
-    expect(trigger).toHaveAccessibleName(named(en.effort.levels.max));
-    const shown = await rows();
-    expect(shown.map((row) => row.textContent)).toEqual([
-      en.effort.levels.low,
-      en.effort.levels.high,
-      `${en.effort.levels.max}${common.state.default}`,
-    ]);
-    expect(screen.getByTestId("ai-effort-max")).toHaveAttribute("aria-checked", "true");
-    expect(screen.queryByText(en.effort.auto)).toBeNull();
-    fireEvent.click(screen.getByTestId("ai-effort-low"));
-    expect(onChange).toHaveBeenLastCalledWith("low");
-    unmount();
-
-    render((await control({ levels, defaultLevel, value: "low", onChange })).render());
-    expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(en.effort.levels.low));
-    open();
-    fireEvent.click(await screen.findByTestId("ai-effort-max"));
-    expect(onChange).toHaveBeenLastCalledWith("max");
-  });
-
-  it("reads a stored Max on GLM-5.3 as the default", async () => {
-    render((await control({ levels: ["low", "high", "max"], defaultLevel: "max", value: "max" })).render());
+    render((await control({ levels, defaultLevel, value: undefined, onChange })).render());
     expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(en.effort.levels.max));
-    await rows();
-    expect(screen.getByTestId("ai-effort-max")).toHaveAttribute("aria-checked", "true");
+    open();
+    await screen.findByRole("slider");
+    expect(stops()).toEqual(["low", "high", "max"]);
+    expect(document.querySelector("[data-level-bubbles]")).not.toBeNull();
+    await slide("low");
+    expect(onChange).toHaveBeenLastCalledWith("low");
+    expect(document.querySelector("[data-level-bubbles]")).toBeNull();
   });
 
-  it("offers older GLM models thinking On by default and Off", async () => {
+  it("offers older GLM models thinking Off and On, On by default", async () => {
     const levels = effortChoicesFor("zai", "glm-4.6");
     expect(levels).toEqual(["none"]);
     expect(defaultEffortFor("zai", "glm-4.6")).toBeNull();
     const onChange = vi.fn();
     const { unmount } = render((await control({ levels, value: undefined, onChange })).render());
     expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(common.state.on));
-    const shown = await rows();
-    expect(shown.map((row) => row.textContent)).toEqual([`${common.state.on}${common.state.default}`, common.state.off]);
-    fireEvent.click(screen.getByTestId("ai-effort-off"));
+    open();
+    await slide("none");
     expect(onChange).toHaveBeenLastCalledWith("none");
     unmount();
 
     render((await control({ levels, value: "none", onChange })).render());
     expect(screen.getByTestId("ai-effort-selector")).toHaveAccessibleName(named(common.state.off));
     open();
-    fireEvent.click(await screen.findByTestId("ai-effort-on"));
+    await slide("auto");
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -141,14 +121,14 @@ describe("effortControl", () => {
     expect(screen.getByTestId("ai-effort-selector")).toHaveTextContent(en.effort.auto);
   });
 
-  it("offers the same rows as a submenu once it folds into More", async () => {
+  it("offers the same slider as a submenu once it folds into More", async () => {
     const onChange = vi.fn();
     const effort = await control({ levels: ["low", "high"], value: "high", onChange, foldOrder: 2 });
     expect(effort.foldOrder).toBe(2);
     render(<ToolbarOverflow label={"More controls"} controls={[effort]} />);
     fireEvent.click(screen.getByRole("button", { name: "More controls" }));
     fireEvent.click(screen.getByRole("menuitem", { name: named(en.effort.levels.high) }));
-    fireEvent.click(await screen.findByRole("menuitemradio", { name: new RegExp(en.effort.auto) }));
+    await slide("auto");
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 

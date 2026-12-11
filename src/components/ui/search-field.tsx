@@ -30,7 +30,7 @@ export function SearchField({
   inputRef?: RefObject<HTMLInputElement | null>;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
-  variant?: "field" | "underline";
+  variant?: "field" | "large" | "underline";
   initialFocus?: boolean;
   "aria-controls"?: string;
   "aria-activedescendant"?: string;
@@ -49,7 +49,9 @@ export function SearchField({
         aria-hidden
         className={cn(
           "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
-          variant === "underline" ? "left-0 size-4" : "left-2 size-3.5",
+          variant === "underline" && "left-0 size-4",
+          variant === "field" && "left-2 size-3.5",
+          variant === "large" && "left-3 size-4",
         )}
       />
       <input
@@ -75,9 +77,11 @@ export function SearchField({
         data-modal-initial-focus={initialFocus ? "" : undefined}
         className={cn(
           "w-full pr-7 text-foreground placeholder-shown:text-ellipsis [&::-webkit-search-cancel-button]:hidden",
-          variant === "underline"
-            ? "h-8 rounded-none border-0 border-b border-border/70 bg-transparent pl-6 text-sm transition-colors placeholder:text-muted-foreground focus:border-focus"
-            : "h-7 rounded-md border border-input bg-background/70 pl-7 text-xs placeholder:text-muted-foreground/75",
+          variant === "underline" &&
+            "h-8 rounded-none border-0 border-b border-border/70 bg-transparent pl-6 text-sm transition-colors placeholder:text-muted-foreground focus:border-focus",
+          variant === "field" &&
+            "h-7 rounded-md border border-input bg-transparent pl-7 text-xs placeholder:text-muted-foreground/75",
+          variant === "large" && "h-9 rounded-md border border-input bg-transparent pl-9 text-sm placeholder:text-muted-foreground",
         )}
       />
       {value ? (

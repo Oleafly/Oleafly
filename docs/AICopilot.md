@@ -100,8 +100,9 @@ approval mode, then Plan, Web and the persona. Plan turns on Plan mode, and Web
 lets the assistant search the web and read pages. Each stays pressed while
 it's on. When the model needs a search key for that, a notice above the box
 offers Add a search key. The persona menu shows up once you've made a persona
-in Settings. Reasoning, the effort menu, lists the levels the model takes and
-marks its default. GLM-5.3 and later offer Low, High and Max, with Max as the
+in Settings. The reasoning effort opens a slider with a stop for each level the
+model takes, and its default is marked. Drag it, use the arrow keys, or press
+Control-T in the message box to step to the next level. GLM-5.3 and later offer Low, High and Max, with Max as the
 default. GLM-4.5 to GLM-5.2 can only turn thinking on or off. In a narrow
 panel the labels drop to icons first, then whatever still doesn't fit moves
 into More controls. The model picker has a rail down its left side: Favorites,
@@ -138,7 +139,7 @@ just above the message box. It counts the steps done, such as 2/5 done, and the
 files changed so far. Hover over the file count to list them.
 
 Hover over a reply to see its time, Copy and its other actions. Scroll up and a
-Scroll to end button appears above the message box. With two or more prompts in
+round arrow button appears above the message box and takes you to the end. With two or more prompts in
 a wide panel, a short strip for each prompt runs down the left edge. Point at
 one to preview the prompt, or click it to jump there.
 
@@ -302,12 +303,12 @@ needs setup offers Install bridge or Set up in the picker instead of a list of
 models, and one that can't run on this computer is dimmed in the rail. When the
 agent has them, its reasoning levels, its modes and its other settings sit
 next to the picker. A setting that is on or off is a toggle, and one with
-choices is a small menu. Reasoning opens a card with one stop per level the
-agent offers, a line naming the chosen level, the agent's Fast switch when it
-has one, and **Use model default**. A level you pick while the agent works
+choices is a small menu. The reasoning effort opens the same slider, starting
+at the model's default when the agent has one, with the agent's Fast switch
+under it. A level you pick while the agent works
 applies when its turn ends. For Claude Code, a model that also comes with a
 long context is listed once, and a **Context window** choice of 200k or 1M
-tokens sits next to Reasoning. 1M needs a plan or key that allows long
+tokens sits next to the effort. 1M needs a plan or key that allows long
 context, and new conversations start at 200k. **Auto-compact** sets when
 Claude Code or Codex summarizes a long conversation: Automatic, or at 50, 75 or
 90 percent of the context window. Changing it restarts the agent and resumes

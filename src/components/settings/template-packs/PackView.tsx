@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Download, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Search, Trash2 } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -43,9 +43,11 @@ import {
   templateBusyKey,
   useTemplatePacksStore,
 } from "@/store/template-packs";
-import { OUTLINE_BUTTON, PRIMARY_BUTTON } from "./PackList";
+import { OUTLINE_BUTTON } from "./PackList";
 import { LazyImage, PAGE_ASPECT, PagePlaceholder } from "./pack-images";
 import { TemplatePreviewDialog } from "./TemplatePreviewDialog";
+import { DANGER_HOVER } from "@/components/ui/button";
+import { DownloadButton } from "@/components/ui/download-button";
 
 const ANY = "__any__";
 const CARD_MIN_REM = 9;
@@ -241,23 +243,20 @@ function PackHeader({ pack, onBack }: Readonly<{ pack: PackInfo; onBack: () => v
                 data-testid={`pack-view-remove-${pack.id}`}
                 onClick={() => void removePack(pack.id)}
                 disabled={busy !== null}
-                className={OUTLINE_BUTTON}
+                className={cn(OUTLINE_BUTTON, DANGER_HOVER)}
               >
                 <Trash2 className="size-3.5" />
                 {t(($) => $.common.actions.remove)}
               </button>
             )}
             {!pack.installed && (
-              <button
-                type="button"
+              <DownloadButton
+                label={t(($) => $.settings.downloads.packs.downloadPack)}
+                busy={packBusy}
                 data-testid={`pack-view-install-${pack.id}`}
                 onClick={() => void installPack(pack.id)}
                 disabled={busy !== null}
-                className={PRIMARY_BUTTON}
-              >
-                {packBusy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
-                {t(($) => $.settings.downloads.packs.downloadPack)}
-              </button>
+              />
             )}
           </div>
           {progress && busyInPack(busy, pack) ? (
@@ -408,7 +407,7 @@ export function PackView({
 
       {entry?.status === "loading" || entry === undefined ? <PackLoading /> : null}
       {entry?.status === "error" ? (
-        <div className="flex items-center gap-3 rounded-lg border px-3 py-3 text-sm text-muted-foreground" data-testid="pack-load-failed">
+        <div className="flex items-center gap-3 rounded-lg border bg-card px-3 py-3 text-sm text-muted-foreground" data-testid="pack-load-failed">
           <span className="flex-1">{t(($) => $.settings.downloads.packs.loadFailed)}</span>
           <button
             type="button"

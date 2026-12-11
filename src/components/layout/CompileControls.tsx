@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   ChevronDown,
-  Download,
+  CircleArrowDown,
   Info,
   Play,
   RefreshCw,
@@ -383,7 +383,7 @@ function TypEngineMenuGroup({
           className="gap-2 text-xs text-muted-foreground"
           onSelect={() => openNotebookToolSettings("calepin")}
         >
-          <Download className="size-3.5 shrink-0" />
+          <CircleArrowDown className="size-3.5 shrink-0" />
           {t(($) => $.shell.compile.typEngine.installCalepin)}
         </DropdownMenuItem>
       )}

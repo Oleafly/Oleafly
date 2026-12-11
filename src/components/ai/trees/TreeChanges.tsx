@@ -193,6 +193,7 @@ export function TreeChanges({ tab, tree, tabKey }: Readonly<{ tab: AgentTab; tre
           {tree.branch ?? tree.root}
         </p>
         <Button
+          danger
           type="button"
           variant="outline"
           size="xs"

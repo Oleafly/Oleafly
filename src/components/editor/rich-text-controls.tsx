@@ -252,7 +252,7 @@ export function FieldForm({
         </p>
       )}
       {removeLabel && start !== "" && (
-        <Button variant="ghost" size="sm" className="self-end" onClick={() => apply("")}>
+        <Button danger variant="ghost" size="sm" className="self-end" onClick={() => apply("")}>
           {removeLabel}
         </Button>
       )}

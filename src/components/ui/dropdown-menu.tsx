@@ -121,7 +121,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <DropdownMenuPrimitive.SubTrigger
       ref={ref}
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
+        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm focus:bg-accent not-focus-visible:data-[state=open]:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground focus-visible:**:text-focus-foreground",
         inset && "pl-8",
         className,
       )}

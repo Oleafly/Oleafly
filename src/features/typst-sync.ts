@@ -14,6 +14,13 @@ export interface TypstForwardTarget {
   readonly column: number | null;
 }
 
+export interface TypstForwardLinesTarget {
+  readonly projectId: string;
+  readonly mainDoc: string;
+  readonly file: string;
+  readonly lines: readonly number[];
+}
+
 export interface TypstInverseTarget {
   readonly projectId: string;
   readonly mainDoc: string;
@@ -28,6 +35,12 @@ function compiledTexts(): Record<string, string> {
 
 export function typstForward(target: TypstForwardTarget): Promise<SynctexRect | null> {
   return invoke<SynctexRect | null>("typst_sync_forward", {
+    request: { ...target, sources: compiledTexts() },
+  });
+}
+
+export function typstForwardLines(target: TypstForwardLinesTarget): Promise<(SynctexRect | null)[]> {
+  return invoke<(SynctexRect | null)[]>("typst_sync_forward_lines", {
     request: { ...target, sources: compiledTexts() },
   });
 }

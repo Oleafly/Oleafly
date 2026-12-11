@@ -677,9 +677,7 @@
     "controls": {
       "blockedModeHint": "Oleafly ponechává kontrolu oprávnění zapnutou, proto {{mode}} není k dispozici.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Uvažování: {{level}}",
       "afterTurn": "Projeví se po tomto tahu.",
-      "useModelDefault": "Použít výchozí nastavení modelu",
       "contextWindow": {
         "heading": "Kontextové okno",
         "ariaLabel": "Kontextové okno: {{value}}",
@@ -1030,7 +1028,6 @@
     "exportAttachments": "Přílohy",
     "exportTools": "Použité nástroje",
     "scrollToEnd": "Přejít na konec",
-    "scrollToEndSummary": "Přejít na konec <muted>· {{summary}}</muted>",
     "messageFailed": "Tuto zprávu se nepodařilo zobrazit."
   },
   "followUps": {
@@ -1072,7 +1069,6 @@
     "tooltip": "Jak moc model uvažuje, než odpoví",
     "ariaLabel": "Úsilí uvažování: {{level}}",
     "auto": "Automaticky",
-    "autoDescription": "Použít výchozí nastavení modelu",
     "levels": {
       "none": "Žádné",
       "minimal": "Minimální",
@@ -1082,7 +1078,7 @@
       "xhigh": "Velmi vysoké",
       "max": "Maximální"
     },
-    "heading": "Uvažování"
+    "heading": "Úsilí"
   },
   "web": {
     "on": "Vyhledávání na webu a čtení stránek jsou pro tento chat zapnuté",

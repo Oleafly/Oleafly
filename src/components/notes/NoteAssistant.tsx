@@ -82,6 +82,7 @@ const NO_FILES: FileEntry[] = [];
 const NO_NOTES: readonly NoteItem[] = [];
 const NO_LINKS: ReadonlyMap<string, string> = new Map();
 const NO_NOTICES: readonly AttachedNoticeItem[] = [];
+const shownSlots = new Set<string>();
 const SHARED_NOTE_INSTRUCTIONS =
   "This note is shared with other people. Stay inside your working folder: don't read, list or search any file outside it.";
 
@@ -229,14 +230,15 @@ function NoteAgentHost({
   const noteId = note.id;
   const closing = useRef({ related, files });
   closing.current = { related, files };
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    shownSlots.add(slot);
+    return () => {
+      shownSlots.delete(slot);
       const { related: linked, files: noteFiles } = closing.current;
       if (!linked) reviewAfterClose({ noteId, slot, ...noteFiles });
-      void useAcpSessionsStore.getState().releaseSlot(slot);
-    },
-    [noteId, slot],
-  );
+      void useAcpSessionsStore.getState().releaseSlot(slot, () => !shownSlots.has(slot));
+    };
+  }, [noteId, slot]);
 
   const selection = useSelectionKey(note.id);
   const slashItems = useMemo((): readonly SlashItem[] => {

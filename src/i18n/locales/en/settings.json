@@ -2765,6 +2765,10 @@
         "label": "Open model picker",
         "description": "Open the model picker when the assistant's message box has focus."
       },
+      "assistantEffort": {
+        "label": "Change reasoning effort",
+        "description": "Move to the next reasoning effort when the assistant's message box has focus."
+      },
       "startDictation": {
         "label": "Start dictation",
         "description": "Start dictating into the assistant's message box. No key is set until you choose one."

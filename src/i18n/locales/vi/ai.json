@@ -647,9 +647,7 @@
     "controls": {
       "blockedModeHint": "Oleafly luôn bật kiểm tra quyền, nên chế độ {{mode}} không được cung cấp.",
       "optionValue": "{{option}}: {{value}}",
-      "effortStatus": "Lập luận: {{level}}",
       "afterTurn": "Áp dụng sau lượt này.",
-      "useModelDefault": "Dùng mặc định của mô hình",
       "contextWindow": {
         "heading": "Cửa sổ ngữ cảnh",
         "ariaLabel": "Cửa sổ ngữ cảnh: {{value}}",
@@ -994,7 +992,6 @@
     "exportAttachments": "Tệp đính kèm",
     "exportTools": "Công cụ đã dùng",
     "scrollToEnd": "Cuộn xuống cuối",
-    "scrollToEndSummary": "Cuộn xuống cuối <muted>· {{summary}}</muted>",
     "messageFailed": "Không thể hiển thị tin nhắn này."
   },
   "followUps": {
@@ -1036,7 +1033,6 @@
     "tooltip": "Mô hình suy luận bao nhiêu trước khi trả lời",
     "ariaLabel": "Mức nỗ lực lập luận: {{level}}",
     "auto": "Tự động",
-    "autoDescription": "Dùng mặc định của mô hình",
     "levels": {
       "none": "Không",
       "minimal": "Tối thiểu",
@@ -1046,7 +1042,7 @@
       "xhigh": "Rất cao",
       "max": "Tối đa"
     },
-    "heading": "Lập luận"
+    "heading": "Nỗ lực"
   },
   "web": {
     "on": "Tìm kiếm web và đọc trang đang bật cho trò chuyện này",

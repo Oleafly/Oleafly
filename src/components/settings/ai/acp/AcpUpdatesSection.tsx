@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, RefreshCw } from "lucide-react";
+import { CircleArrowDown, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
@@ -170,7 +170,7 @@ export function AcpUpdatesSection({
               disabled={busy}
               onClick={(event) => onInstallBridge(agent.definition, event.currentTarget)}
             >
-              <Download aria-hidden />
+              <CircleArrowDown aria-hidden />
               {t(($) => $.settings.ai.agents.updates.update)}
             </Button>
           </div>
@@ -191,7 +191,7 @@ export function AcpUpdatesSection({
                 </span>
                 {item.oneClick ? (
                   <Button type="button" variant="outline" size="xs" disabled={at >= 0} onClick={() => void update(item)}>
-                    {at >= 0 ? <Spinner size="sm" /> : <Download aria-hidden />}
+                    {at >= 0 ? <Spinner size="sm" /> : <CircleArrowDown aria-hidden />}
                     {at >= 0 ? t(($) => $.settings.ai.agents.updates.updating) : t(($) => $.settings.ai.agents.updates.update)}
                   </Button>
                 ) : (

@@ -81,6 +81,7 @@ const APP_CATEGORY: Readonly<Record<ShortcutId, ReferenceCategory>> = {
   togglePreview: "view",
   toggleDiffPanel: "view",
   assistantModelPicker: "assistant",
+  assistantEffort: "assistant",
   startDictation: "assistant",
   toggleZenMode: "view",
   zoomIn: "view",

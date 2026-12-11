@@ -38,6 +38,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
   DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import type { ThemePreference } from "@/lib/theme";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
@@ -128,7 +129,7 @@ function ViewButton({
         aria-keyshortcuts={ariaKeyShortcuts(keys)}
         aria-current={active ? "page" : undefined}
         onClick={onSelect}
-        className={cn("relative", ctrlBtn(active || dragging === tab.id))}
+        className={cn("relative", ctrlBtn(active || dragging === tab.id), active && dragging !== tab.id && "bg-transparent")}
       >
         <Icon className="size-4" aria-hidden />
         {badge > 0 && (
@@ -216,7 +217,8 @@ export function SidebarViews() {
   }));
 
   return (
-    <div {...reorder.strip} data-tour="project-sidebar" className="relative flex h-full min-w-0 flex-1 items-center">
+    <div {...reorder.strip} data-tour="project-sidebar" className="relative isolate flex h-full min-w-0 flex-1 items-center">
+      <SlidingHighlight className="rounded-md bg-primary/10" />
       <ToolbarOverflow
         controls={controls}
         label={t(($) => $.shell.rail.more)}

@@ -181,19 +181,24 @@ describe("attachOverlayScrollbar", () => {
     handle.destroy();
   });
 
-  it("shows the bar while the host is hovered or the content scrolls", () => {
-    const handle = attachOverlayScrollbar({ scroller, host });
-    const bar = host.querySelector<HTMLElement>(`[${OVERLAY_SCROLLBAR_ATTRIBUTE}="y"]`)!;
-    expect(bar.style.opacity).toBe("0");
-    host.dispatchEvent(new MouseEvent("pointerenter"));
-    flushFrames();
-    expect(bar.style.opacity).toBe("1");
-    host.dispatchEvent(new MouseEvent("pointerleave"));
-    expect(bar.style.opacity).toBe("0");
-    scroller.dispatchEvent(new Event("scroll"));
-    flushFrames();
-    expect(bar.style.opacity).toBe("1");
-    handle.destroy();
+  it("shows the bar while the content scrolls, and not because the pointer is over it", () => {
+    vi.useFakeTimers();
+    try {
+      const handle = attachOverlayScrollbar({ scroller, host });
+      const bar = host.querySelector<HTMLElement>(`[${OVERLAY_SCROLLBAR_ATTRIBUTE}="y"]`)!;
+      host.dispatchEvent(new MouseEvent("pointerenter"));
+      flushFrames();
+      expect(bar.style.opacity).toBe("0");
+      expect(bar.style.pointerEvents).toBe("none");
+      scroller.dispatchEvent(new Event("scroll"));
+      flushFrames();
+      expect(bar.style.opacity).toBe("1");
+      vi.advanceTimersByTime(2_000);
+      expect(bar.style.opacity).toBe("0");
+      handle.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("follows the scroll position on the next frame", () => {

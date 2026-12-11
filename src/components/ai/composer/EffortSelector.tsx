@@ -43,21 +43,17 @@ function effortItems(t: PickerT, levels: readonly EffortLevel[], defaultLevel: E
   const badge = t(($) => $.common.state.default);
   if (thinkingSwitch(levels)) {
     return [
-      { value: AUTO, label: t(($) => $.common.state.on), badge, testId: "ai-effort-on" },
-      { value: "none", label: levelLabel(t, "none", levels), testId: "ai-effort-off" },
+      { value: "none", label: levelLabel(t, "none", levels) },
+      { value: AUTO, label: t(($) => $.common.state.on), badge },
     ];
   }
   const rows: ChoiceItem[] = levels.map((level) => ({
     value: level,
     label: levelLabel(t, level, levels),
     ...(level === defaultLevel ? { badge } : {}),
-    testId: `ai-effort-${level}`,
   }));
   if (defaultLevel) return rows;
-  return [
-    { value: AUTO, label: t(($) => $.ai.effort.auto), description: t(($) => $.ai.effort.autoDescription), badge },
-    ...rows,
-  ];
+  return [{ value: AUTO, label: t(($) => $.ai.effort.auto), badge }, ...rows];
 }
 
 function currentValue(
@@ -96,6 +92,7 @@ export function effortControl({
     tooltip: [name, t(($) => $.ai.effort.tooltip)],
     disabled,
     reason: reason ?? t(($) => $.ai.composer.lockedWhileRunning),
+    card: { shortcut: "assistantEffort" },
     testId: "ai-effort-selector",
     foldOrder,
   });

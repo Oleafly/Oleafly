@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, Download, ExternalLink, Plus } from "lucide-react";
+import { Check, CircleArrowDown, Copy, ExternalLink, Plus } from "lucide-react";
 import { i18n } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -259,7 +259,7 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
             aria-label={t(($) => $.editor.latexPackages.installAria, { name: pkg.name })}
             onClick={() => context.install(pkg.name)}
           >
-            {busy ? <Spinner size="xs" /> : <Download aria-hidden="true" />}
+            {busy ? <Spinner size="xs" /> : <CircleArrowDown aria-hidden="true" />}
             {busy ? t(($) => $.editor.latexPackages.installing) : t(($) => $.editor.latexPackages.install)}
           </Button>
         )}

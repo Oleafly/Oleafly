@@ -299,7 +299,7 @@ function CardActions({
         <PencilLine aria-hidden />
         {t(($) => $.common.actions.edit)}
       </Button>
-      <Button type="button" size="xs" variant="ghost" className="gap-1 text-muted-foreground hover:text-destructive" onClick={onDelete} aria-label={t(($) => $.annotations.panel.delete, at)}>
+      <Button danger type="button" size="xs" variant="ghost" className="gap-1 text-muted-foreground" onClick={onDelete} aria-label={t(($) => $.annotations.panel.delete, at)}>
         <Trash2 aria-hidden />
         {t(($) => $.common.actions.delete)}
       </Button>

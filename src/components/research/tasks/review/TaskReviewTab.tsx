@@ -65,7 +65,7 @@ function ReviewBar({ review, busy, onDiscard, onReviewPdf }: Readonly<ReviewBarP
             {t(($) => $.researchTools.tasks.detail.reviewBeforeApply)}
           </p>
         ) : null}
-        <Button size="xs" variant="outline" disabled={busy} onClick={onDiscard}>
+        <Button danger size="xs" variant="outline" disabled={busy} onClick={onDiscard}>
           {t(($) => $.researchTools.tasks.detail.discardChanges)}
         </Button>
         {pdf ? (

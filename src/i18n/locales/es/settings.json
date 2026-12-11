@@ -2789,6 +2789,10 @@
         "label": "Abrir el selector de modelos",
         "description": "Abre el selector de modelos cuando el cuadro de mensaje del asistente tiene el foco."
       },
+      "assistantEffort": {
+        "label": "Cambiar el esfuerzo de razonamiento",
+        "description": "Pasa al siguiente nivel de esfuerzo de razonamiento cuando el cuadro de mensaje del asistente tiene el foco."
+      },
       "startDictation": {
         "label": "Iniciar dictado",
         "description": "Empieza a dictar en el cuadro de mensaje del asistente. No hay ninguna tecla asignada hasta que elijas una."

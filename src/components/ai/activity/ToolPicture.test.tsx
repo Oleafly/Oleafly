@@ -192,7 +192,7 @@ describe("a tool picture in the conversation", () => {
     const rendered = render(<ToolPicture tc={{ ...picture, name: "compile" }} />);
     expect(rendered.getByTestId("tool-image")).toHaveClass("max-h-24");
     expect(rendered.queryByTestId("tool-picture-save")).toBeNull();
-    expect(rendered.getByTestId("tool-picture-enlarge")).toHaveTextContent("Enlarge");
+    expect(rendered.getByRole("button", { name: "Enlarge" })).toHaveTextContent("");
   });
 
   it("knows which tools render pages, also through an MCP server prefix", () => {

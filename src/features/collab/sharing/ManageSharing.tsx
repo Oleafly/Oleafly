@@ -539,7 +539,7 @@ export function ManageSharing({
               type="button"
               variant="ghost"
               size="sm"
-              className="hover:bg-destructive/10 hover:text-destructive"
+              danger
               disabled={rows.busy.has(accountId)}
               aria-label={t(($) => $.collab.manage.removeNamed, { name: person.display_name })}
               onClick={() => setRemoving(member)}

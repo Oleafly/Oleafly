@@ -667,9 +667,7 @@
     "controls": {
       "blockedModeHint": "Oleafly garde les vérifications d'autorisations actives, {{mode}} n'est donc pas proposé.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Raisonnement : {{level}}",
       "afterTurn": "S'applique après ce tour.",
-      "useModelDefault": "Utiliser la valeur par défaut du modèle",
       "contextWindow": {
         "heading": "Fenêtre de contexte",
         "ariaLabel": "Fenêtre de contexte : {{value}}",
@@ -1018,7 +1016,6 @@
     "exportAttachments": "Pièces jointes",
     "exportTools": "Outils utilisés",
     "scrollToEnd": "Aller à la fin",
-    "scrollToEndSummary": "Aller à la fin <muted>· {{summary}}</muted>",
     "messageFailed": "Impossible d'afficher ce message."
   },
   "followUps": {
@@ -1060,7 +1057,6 @@
     "tooltip": "Le niveau de raisonnement du modèle avant de répondre",
     "ariaLabel": "Effort de raisonnement : {{level}}",
     "auto": "Auto",
-    "autoDescription": "Utiliser la valeur par défaut du modèle",
     "levels": {
       "none": "Aucun",
       "minimal": "Minimal",
@@ -1070,7 +1066,7 @@
       "xhigh": "Très élevé",
       "max": "Maximal"
     },
-    "heading": "Raisonnement"
+    "heading": "Effort"
   },
   "web": {
     "on": "La recherche web et la lecture de pages sont activées pour cette discussion",

@@ -13,6 +13,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
+import { DownloadButton } from "@/components/ui/download-button";
 import { describeError } from "@/lib/app-error";
 import type { CloudProgress, CloudProject, CloudState } from "@/lib/cloud";
 import { formatBytes } from "@/lib/format-bytes";
@@ -25,9 +26,9 @@ import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import {
   ChevronRight,
+  CircleArrowDown,
   CloudOff,
   Copy,
-  Download,
   FileWarning,
   MoreHorizontal,
   RefreshCw,
@@ -237,7 +238,7 @@ function ProjectSwitch({ project }: Readonly<{ project: CloudProject }>) {
   );
 }
 
-function DownloadButton({ project }: Readonly<{ project: CloudProject }>) {
+function ProjectDownloadButton({ project }: Readonly<{ project: CloudProject }>) {
   const { t } = useTranslation(["cloud"]);
   const downloadingThis = useCloudStore((s) => s.downloading.includes(project.cloudId));
   const anyDownload = useCloudStore((s) => s.downloading.length > 0 || s.downloadProgress !== null);
@@ -247,20 +248,13 @@ function DownloadButton({ project }: Readonly<{ project: CloudProject }>) {
     ? t(($) => $.cloud.row.restore, { name: project.name })
     : t(($) => $.cloud.row.download, { name: project.name });
   return (
-    <Tooltip label={label} side="left">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-8"
-        aria-label={label}
-        data-testid="cloud-project-download"
-        disabled={anyDownload || removing}
-        onClick={() => void downloadProject(project.cloudId)}
-      >
-        {downloadingThis ? <Spinner size="sm" /> : <Download aria-hidden className="size-4" />}
-      </Button>
-    </Tooltip>
+    <DownloadButton
+      label={label}
+      busy={downloadingThis}
+      data-testid="cloud-project-download"
+      disabled={anyDownload || removing}
+      onClick={() => void downloadProject(project.cloudId)}
+    />
   );
 }
 
@@ -568,7 +562,7 @@ function ProjectRow({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <RowSize project={project} />
-          {local ? <ProjectSwitch project={project} /> : <DownloadButton project={project} />}
+          {local ? <ProjectSwitch project={project} /> : <ProjectDownloadButton project={project} />}
           {removable ? (
             <RowMenu
               project={project}
@@ -628,7 +622,7 @@ function ProjectsActions({ downloadable, state }: Readonly<{ downloadable: numbe
           disabled={progress !== null || anyDownload}
           onClick={() => void downloadAll()}
         >
-          {progress ? <Spinner /> : <Download aria-hidden className="size-3.5" />}
+          {progress ? <Spinner /> : <CircleArrowDown aria-hidden className="size-3.5" />}
           {progress
             ? t(($) => $.cloud.projects.downloading, {
                 current: Math.min(progress.done + 1, progress.total),
@@ -719,7 +713,7 @@ export function CloudProjectsCard() {
         ) : (
           <ul
             aria-label={t(($) => $.cloud.projects.listLabel)}
-            className="max-h-80 divide-y overflow-y-auto rounded-md border bg-background"
+            className="max-h-80 divide-y overflow-y-auto rounded-md border bg-card"
           >
             {local.map((project) => (
               <ProjectRow

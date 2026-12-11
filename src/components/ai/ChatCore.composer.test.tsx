@@ -891,9 +891,10 @@ function effortLabel(level: string) {
   return enAi.effort.ariaLabel.replace("{{level}}", level);
 }
 
-async function pickEffort(rendered: RenderResult, name: string | RegExp) {
-  fireEvent.pointerDown(rendered.getByTestId("ai-effort-selector"), { button: 0, ctrlKey: false, pointerType: "mouse" });
-  fireEvent.click(await rendered.findByRole("menuitemradio", { name }));
+async function pickEffort(rendered: RenderResult, value: string) {
+  fireEvent.click(rendered.getByTestId("ai-effort-selector"));
+  const { slideTo } = await import("@/components/ai/acp/tests/slide-to");
+  fireEvent.keyDown(await slideTo(value), { key: "Escape" });
 }
 
 function webToggle(): HTMLElement {
@@ -1579,7 +1580,7 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.runs[0].options.effort).toBeUndefined();
     await completeRun(0, "Planned.");
 
-    await pickEffort(rendered, enAi.effort.levels.high);
+    await pickEffort(rendered, "high");
     expect(useChatsStore.getState().byId("chat-1")?.effort).toBe("high");
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.levels.high),
@@ -1589,7 +1590,7 @@ describe("ChatCore effort, web and usage", () => {
     expect(mocks.runs[1].options.effort).toBe("high");
     await completeRun(1, "Proved.");
 
-    await pickEffort(rendered, new RegExp(enAi.effort.auto));
+    await pickEffort(rendered, "auto");
     expect(useChatsStore.getState().byId("chat-1")).not.toHaveProperty("effort");
     sendFromComposer("Once more");
     await waitFor(() => expect(mocks.runs).toHaveLength(3));
@@ -1611,7 +1612,7 @@ describe("ChatCore effort, web and usage", () => {
   it("remembers effort and web for each chat", async () => {
     configureModel({ id: EFFORT_MODEL });
     const rendered = await renderChat();
-    await pickEffort(rendered, enAi.effort.levels.high);
+    await pickEffort(rendered, "high");
     toggleWeb();
     expect(useChatsStore.getState().byId("chat-1")).toMatchObject({
       effort: "high",
@@ -1624,7 +1625,7 @@ describe("ChatCore effort, web and usage", () => {
     );
     expect(webPressed()).toBe(false);
 
-    await pickEffort(rendered, enAi.effort.levels.medium);
+    await pickEffort(rendered, "medium");
     expect(rendered.getByTestId("ai-effort-selector")).toHaveAccessibleName(
       effortLabel(enAi.effort.levels.medium),
     );

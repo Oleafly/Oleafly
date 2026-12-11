@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { slideTo } from "@/components/ai/acp/tests/slide-to";
 import { Gauge, Globe, Settings2 } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChoiceItem } from "@/components/ai/assistant-contracts";
@@ -225,37 +226,43 @@ describe("choicePickerControl", () => {
 });
 
 describe("a choice shown as a card", () => {
-  const card = { status: "Effort: Low", toggle: { label: "Fast", pressed: false, onChange: vi.fn(), testId: "card-fast" } };
+  const card = { shortcut: "assistantEffort" as const, toggle: { label: "Fast", pressed: false, onChange: vi.fn(), testId: "card-fast" } };
 
-  it("draws the choices as segments and keeps arrow keys inside the card", async () => {
+  it("puts the choices on a slider, steps through them with the shortcut and keeps open while locked", async () => {
     const onChange = vi.fn();
-    render(<ChoicePicker {...input({ onChange, card, footer: "Applies to new turns." })} form="bar" />);
-    openMenu(screen.getByTestId("choice-trigger"));
-    const menu = await screen.findByRole("menu");
-    expect(menu).toHaveClass("min-w-60");
-    const low = await within(menu).findByRole("radio", { name: "Low" });
-    fireEvent.keyDown(low, { key: "ArrowRight" });
+    const props = input({ onChange, card, footer: "Applies to new turns." });
+    const { rerender } = render(<ChoicePicker {...props} form="bar" />);
+    fireEvent.click(screen.getByTestId("choice-trigger"));
+    const slider = await screen.findByRole("slider");
+    await slideTo("high");
     expect(onChange).toHaveBeenCalledWith("high");
-    expect(menu).toHaveTextContent("Effort: Low");
-    expect(menu).toHaveTextContent("Applies to new turns.");
-    expect(within(menu).queryByRole("button")).toBeNull();
-    fireEvent.click(within(menu).getByRole("switch", { name: "Fast" }));
+    fireEvent.keyDown(slider, { key: "t", ctrlKey: true });
+    expect(onChange).toHaveBeenCalledTimes(2);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Applies to new turns.");
+    fireEvent.click(within(dialog).getByRole("switch", { name: "Fast" }));
     expect(card.toggle.onChange).toHaveBeenCalledWith(true);
+
+    rerender(<ChoicePicker {...props} disabled reason="Wait for the turn" form="bar" />);
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Wait for the turn");
+    fireEvent.keyDown(slider, { key: "t", ctrlKey: true });
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
   it("turns the card off inside More while the control is locked, with the reason", async () => {
-    const reset = { label: "Use model default", disabled: false, onSelect: vi.fn(), testId: "card-reset" };
-    const control = choicePickerControl(input({ card: { ...card, reset, note: "Applies after this turn." }, disabled: true, reason: "Wait for the turn" }));
+    const control = choicePickerControl(input({ card: { ...card, note: "Applies after this turn." }, disabled: true, reason: "Wait for the turn" }));
     if (!control) throw new Error("expected a control");
+    expect(control.run).toBeUndefined();
     render(<ToolbarOverflow label={"More controls"} controls={[control]} />);
     fireEvent.click(screen.getByRole("button", { name: "More controls" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Effort level" }));
-    const low = await screen.findByRole("radio", { name: "Low" });
-    expect(low).toHaveAttribute("aria-disabled", "true");
+    const slider = await screen.findByRole("slider");
+    expect(slider).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
     expect(screen.getByText("Wait for the turn")).toBeInTheDocument();
     expect(screen.getByText("Applies after this turn.")).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Fast" })).toBeDisabled();
-    expect(screen.getByTestId("card-reset")).toBeDisabled();
   });
 });
 

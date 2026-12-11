@@ -214,23 +214,23 @@ describe("ACP slots", () => {
   });
 });
 
+const DRAFT = { text: "Hello", attachments: [], mentions: [], selections: [], skill: null };
+const store = () => useAcpSessionsStore.getState();
+
+function heldStart() {
+  const settle: { finish: (id: string) => void; fail: (error: unknown) => void } = { finish: () => {}, fail: () => {} };
+  mocks.acpStart.mockImplementationOnce(
+    () =>
+      new Promise((resolve, reject) => {
+        settle.finish = (id) => resolve({ session: session(id), permissions: [] });
+        settle.fail = reject;
+      }),
+  );
+  return settle;
+}
+
 describe("closing a tab's slot", () => {
   const TAB = acpSlot("paper", "tab-t1");
-  const DRAFT = { text: "Hello", attachments: [], mentions: [], selections: [], skill: null };
-  const store = () => useAcpSessionsStore.getState();
-
-  function heldStart() {
-    const settle: { finish: (id: string) => void; fail: (error: unknown) => void } = { finish: () => {}, fail: () => {} };
-    mocks.acpStart.mockImplementationOnce(
-      () =>
-        new Promise((resolve, reject) => {
-          settle.finish = (id) => resolve({ session: session(id), permissions: [] });
-          settle.fail = reject;
-        }),
-    );
-    return settle;
-  }
-
   it("cancels a start under way, and sends nothing to an agent that starts anyway", async () => {
     const start = heldStart();
     const started = store().startWithPrompt(TAB, "agent", DRAFT);
@@ -316,5 +316,45 @@ describe("closing a tab's slot", () => {
 
     expect(mocks.acpDisconnect).not.toHaveBeenCalled();
     expect(store().activeByProject).toEqual({ [TAB]: null, [other]: "s" });
+  });
+});
+
+describe("leaving while an agent starts", () => {
+  const TAB = acpSlot("paper", "tab-t1");
+
+  async function starting(slot: string, start: () => Promise<void>) {
+    const held = heldStart();
+    const started = start();
+    await vi.waitFor(() => expect(store().starting[slot]).toBe(true));
+    return { held, started };
+  }
+
+  it("disconnects the agent once it has started, for a closed note and for a project that was left", async () => {
+    const note = await starting(SLOT, () => store().start(SLOT, "agent"));
+    const noteReleased = store().releaseSlot(SLOT, () => true);
+    note.held.finish("n");
+    await Promise.all([note.started, noteReleased]);
+    expect(mocks.acpDisconnect).toHaveBeenCalledExactlyOnceWith("paper", "n");
+
+    const tab = await starting(TAB, () => store().start(TAB, "agent"));
+    const projectReleased = store().releaseProject("paper", () => true);
+    await store().releaseProject("other", () => true);
+    tab.held.finish("t");
+    await Promise.all([tab.started, projectReleased]);
+    expect(mocks.acpDisconnect).toHaveBeenLastCalledWith("paper", "t");
+  });
+
+  it("keeps the agent when the note or project is open again, and when a message goes to it", async () => {
+    const back = await starting(SLOT, () => store().start(SLOT, "agent"));
+    const released = store().releaseSlot(SLOT, () => false);
+    back.held.finish("n");
+    await Promise.all([back.started, released]);
+
+    mocks.acpPrompt.mockReturnValue(new Promise(() => {}));
+    const asked = await starting(TAB, () => store().startWithPrompt(TAB, "agent", DRAFT));
+    const left = store().releaseProject("paper", () => true);
+    asked.held.finish("t");
+    await left;
+    expect(mocks.acpDisconnect.mock.calls.map(([, id]) => id)).not.toContain("t");
   });
 });

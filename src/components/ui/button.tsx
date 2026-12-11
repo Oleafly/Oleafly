@@ -4,6 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+const DANGER_HOVER = "hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive";
+
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
@@ -30,6 +32,7 @@ const buttonVariants = cva(
         icon: "h-9 w-9",
         "icon-compact": "size-7 rounded-[min(var(--radius-md),0.5rem)] [&_svg]:size-3.5",
       },
+      danger: { true: DANGER_HOVER },
     },
     defaultVariants: {
       variant: "default",
@@ -45,11 +48,11 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, danger, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        className={cn(buttonVariants({ variant, size, danger, className }))}
         ref={ref}
         {...props}
       />
@@ -58,4 +61,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, DANGER_HOVER };

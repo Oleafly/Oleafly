@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Cpu, Download, HardDrive, Info, Trash2 } from "lucide-react";
+import { CircleArrowDown, Cpu, HardDrive, Info, Trash2 } from "lucide-react";
 import type {
   LanguageRuntime,
   LanguageRuntimeName,
@@ -18,6 +18,7 @@ import { CheckBadge } from "@/components/ui/check-badge";
 import { Progress } from "@/components/ui/progress";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Tooltip } from "@/components/ui/tooltip";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { SettingsPath } from "@/components/settings/SettingsPath";
 import {
   missingRuntimePackages,
@@ -60,6 +61,7 @@ function RemoveManagedButton({ tool }: Readonly<{ tool: NotebookTool }>) {
   const remove = useNotebookToolchainStore((s) => s.remove);
   return (
     <Button
+      danger
       type="button"
       size="sm"
       variant="outline"
@@ -91,7 +93,7 @@ function ActiveToolCard({ tool, status }: Readonly<{ tool: NotebookTool; status:
   };
   return (
     <div
-      className={cn("rounded-lg border p-3", active && "border-primary")}
+      className={cn("rounded-lg border bg-card p-3", active && SELECTED_BORDER)}
       data-testid={`${tool}-engine-active`}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +134,7 @@ function IdleManagedCard({ tool, managed }: Readonly<{ tool: NotebookTool; manag
   const { t } = useTranslation(["settings"]);
   const installName = useInstallName(tool);
   return (
-    <div className="rounded-lg border p-3" data-testid={`${tool}-engine-managed`}>
+    <div className="rounded-lg border bg-card p-3" data-testid={`${tool}-engine-managed`}>
       <div className="flex flex-wrap items-center gap-2">
         <Cpu className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-sm">{installName(managed)}</span>
@@ -159,7 +161,7 @@ function SupersededToolCard({
   const { t } = useTranslation(["settings"]);
   const label = NOTEBOOK_TOOL_LABELS[tool];
   return (
-    <div className="rounded-lg border p-3" data-testid={`${tool}-engine-superseded`}>
+    <div className="rounded-lg border bg-card p-3" data-testid={`${tool}-engine-superseded`}>
       <div className="flex flex-wrap items-center gap-2">
         <Cpu className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-sm">{`${label} ${versions.join(", ")}`}</span>
@@ -198,9 +200,9 @@ function DownloadToolCard({ tool, status }: Readonly<{ tool: NotebookTool; statu
     : t(($) => $.settings.engine.notebook.download.actionNoSize, { tool: label, version: status.pinnedVersion });
 
   return (
-    <div className="rounded-lg border p-3" data-testid={`${tool}-engine-download`}>
+    <div className="rounded-lg border bg-card p-3" data-testid={`${tool}-engine-download`}>
       <div className="flex items-center gap-2">
-        <Download className="size-4 shrink-0 text-muted-foreground" />
+        <CircleArrowDown className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-sm">{`${label} ${status.pinnedVersion}`}</span>
       </div>
       <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">{detail}</p>
@@ -224,7 +226,7 @@ function DownloadToolCard({ tool, status }: Readonly<{ tool: NotebookTool; statu
               disabled={notebookToolBusy(tool, installs, toolchain, removing)}
               onClick={() => void install(tool)}
             >
-              <Download className="size-3.5" />
+              <CircleArrowDown className="size-3.5" />
               {action}
             </Button>
           )}
@@ -288,7 +290,7 @@ function MissingRuntimeActions({
           data-testid={`notebook-language-${name}-install`}
           onClick={() => void installRuntime(name)}
         >
-          <Download className="size-3.5" />
+          <CircleArrowDown className="size-3.5" />
           {t(($) => $.settings.engine.notebook.download.action, {
             tool: label,
             version: installer.version,
@@ -375,7 +377,7 @@ function LanguageRow({ name, runtime }: Readonly<{ name: LanguageRuntimeName; ru
 
 function LanguagesCard({ runtimes }: Readonly<{ runtimes: readonly LanguageRuntime[] }>) {
   return (
-    <div className="overflow-hidden rounded-lg border" data-testid="notebook-languages">
+    <div className="overflow-hidden rounded-lg border bg-card" data-testid="notebook-languages">
       {RUNTIME_ORDER.map((name) => (
         <LanguageRow key={name} name={name} runtime={runtimes.find((runtime) => runtime.name === name)} />
       ))}

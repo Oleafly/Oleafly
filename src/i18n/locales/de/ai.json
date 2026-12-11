@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly lässt die Berechtigungsprüfungen eingeschaltet, daher wird {{mode}} nicht angeboten.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Denkaufwand: {{level}}",
       "afterTurn": "Gilt nach diesem Durchgang.",
-      "useModelDefault": "Standard des Modells verwenden",
       "contextWindow": {
         "heading": "Kontextfenster",
         "ariaLabel": "Kontextfenster: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Anhänge",
     "exportTools": "Verwendete Werkzeuge",
     "scrollToEnd": "Zum Ende scrollen",
-    "scrollToEndSummary": "Zum Ende scrollen <muted>· {{summary}}</muted>",
     "messageFailed": "Diese Nachricht konnte nicht angezeigt werden."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Wie viel das Modell nachdenkt, bevor es antwortet",
     "ariaLabel": "Denkaufwand: {{level}}",
     "auto": "Automatisch",
-    "autoDescription": "Standard des Modells verwenden",
     "levels": {
       "none": "Keiner",
       "minimal": "Minimal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Sehr hoch",
       "max": "Maximal"
     },
-    "heading": "Denkaufwand"
+    "heading": "Aufwand"
   },
   "web": {
     "on": "Websuche und Seitenlesen sind für diesen Chat an",

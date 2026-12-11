@@ -26,7 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -659,7 +659,7 @@ function TimelineEntry({
               aria-label={t(($) => $.editor.checkpoints.entry.removeLabelNamed, { label })}
               disabled={busy}
               onClick={onRemoveLabel}
-              className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+              className={cn("flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100", DANGER_HOVER)}
             >
               <X className="size-3" />
             </button>
@@ -1868,6 +1868,7 @@ export function CheckpointsPanel({
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              danger
               variant="outline"
               size="sm"
               disabled={busy || !projectId || !keepLatestDeletes}

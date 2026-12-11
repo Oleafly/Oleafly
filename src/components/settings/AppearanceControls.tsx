@@ -30,6 +30,7 @@ import {
   type VisualAppearance,
   type VisualAppearanceKey,
 } from "@/lib/visual-appearance";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import { ACCENTS, useSettingsStore } from "@/store/settings";
 
@@ -564,7 +565,7 @@ export function ColorChoiceRow({
             onClick={() => setColor("")}
             className={cn(
               "h-7 gap-1.5 rounded-full px-2.5 text-xs",
-              color === "" && "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground",
+              color === "" && cn(SELECTED_BORDER, "bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground"),
             )}
           >
             <ColorDot color={matchColor} />

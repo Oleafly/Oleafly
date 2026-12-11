@@ -2765,6 +2765,10 @@
         "label": "Åpne modellvelgeren",
         "description": "Åpne modellvelgeren når meldingsfeltet til assistenten har fokus."
       },
+      "assistantEffort": {
+        "label": "Endre innsats for resonnering",
+        "description": "Gå til neste innsats for resonnering når meldingsfeltet til assistenten har fokus."
+      },
       "startDictation": {
         "label": "Start diktering",
         "description": "Start diktering i meldingsfeltet til assistenten. Ingen tast er satt før du velger en."

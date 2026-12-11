@@ -160,7 +160,7 @@ async function startConversation(page: Page, projectId: string, agentId: string)
 }
 
 async function openSavedConversation(page: Page) {
-  await clickHeaderAction(page, "Chat history");
+  await clickAssistantMenuItem(page, "Chat history");
   await clickWhenReady(page, `${historySelector} ${historyRow} > button:first-child`);
   await page.waitForFunction(`!document.querySelector(${scriptValue(historySelector)})`, 20_000);
 }
@@ -172,15 +172,6 @@ async function clickButtonText(page: Page, scope: string, text: string) {
     (${match}).click();
     return true;
   })()`);
-}
-
-async function clickHeaderAction(page: Page, label: string) {
-  const selector = `button[aria-label=${JSON.stringify(label)}]`;
-  await page.waitForFunction(`(() => {
-    const control = document.querySelector(${scriptValue(selector)});
-    return !!control && !control.disabled;
-  })()`, 20_000);
-  await page.click(selector);
 }
 
 async function openAcp(page: Page, agentId: string, name: string) {
@@ -607,8 +598,16 @@ test("the effort picker changes the agent's effort", async ({ tauriPage }) => {
   test.setTimeout(120_000);
   await withAgent(tauriPage, false, async (fixture) => {
     const session = await onlySession(tauriPage, fixture);
-    await openAppOverlay(tauriPage, "acp-effort-picker", "High");
-    await pickOverlayEntry(tauriPage, "radio", "menu", "High", true);
+    await tauriPage.click('[data-testid="acp-effort-picker"]');
+    const slider = `document.querySelector('[data-testid="acp-effort-picker-slider"]')`;
+    await tauriPage.waitForFunction(`!!${slider}`, 10_000);
+    await tauriPage.evaluate(`(() => {
+      const high = [...document.querySelectorAll("[data-level-stop]")].findIndex((stop) => stop.getAttribute("data-level-stop") === "high");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(${slider}, String(high));
+      ${slider}.dispatchEvent(new Event("input", { bubbles: true }));
+      ${slider}.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })()`);
     await tauriPage.waitForFunction(`${acpCall("acpSnapshot", fixture.projectId, session.id)}.then((snapshot) => (snapshot.session.controls.options ?? []).some((option) => option.category === "thought_level" && option.kind.currentValue === "high"))`, 20_000);
     const preferences = await tauriPage.evaluate<AcpAgentPreferences>(acpCall("acpAgentPreferences", fixture.agentId));
     expect(preferences.effort).toEqual({ value: "high", name: "High" });
@@ -636,7 +635,7 @@ test("all conversations: rename and delete", async ({ tauriPage }) => {
     const session = await onlySession(tauriPage, fixture);
     await sendPrompt(tauriPage, `hello ${fixture.run}`);
     await expect(tauriPage.locator(assistantSelector)).toContainText(`ACP fixture answer: hello ${fixture.run}`, { timeout: 20_000 });
-    await clickHeaderAction(tauriPage, "Chat history");
+    await clickAssistantMenuItem(tauriPage, "Chat history");
     const dialog = historySelector;
     await expect(tauriPage.locator(`${dialog} ${historyRow}`)).toHaveCount(1, { timeout: 20_000 });
 

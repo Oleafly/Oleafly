@@ -142,12 +142,13 @@ function HistoryRow({
               <Pencil />
             </TooltipIconButton>
             <TooltipIconButton
+              danger
               label={t(($) => $.ai.history.deleteAriaLabel, { title })}
               tooltip={running ? t(($) => $.ai.acp.history.deleteRunning) : undefined}
               tone="muted"
               disabled={running}
               tabIndex={active ? 0 : -1}
-              className="size-6 hover:text-destructive [&_svg]:size-3.5"
+              className="size-6 [&_svg]:size-3.5"
               onClick={onDelete}
               onKeyDown={onKeyDown}
               onFocus={onFocus}

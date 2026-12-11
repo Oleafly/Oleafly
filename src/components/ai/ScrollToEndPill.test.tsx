@@ -61,29 +61,19 @@ describe("ScrollToEndPill", () => {
       vi.advanceTimersByTime(200);
     });
 
-    const strip = screen.getByRole("button").parentElement as HTMLElement;
-    expect(strip.style.bottom).toBe("calc(var(--composer-overlay-height, 0px) + 0.25rem)");
+    const strip = screen.getByRole("button").closest<HTMLElement>("[style]");
+    expect(strip?.style.bottom).toBe("calc(var(--composer-overlay-height, 0px) + 0.25rem)");
   });
 
-  it("is a primary pill in both themes, with a primary hover and a softer summary", () => {
-    render(<ScrollToEndPill visible onClick={() => {}} summary="2 queued" />);
+  it("is a round primary button with only an arrow", () => {
+    render(<ScrollToEndPill visible onClick={() => {}} />);
     act(() => {
       vi.advanceTimersByTime(200);
     });
 
-    const pill = screen.getByRole("button");
-    expect(pill).toHaveClass("bg-primary", "text-primary-foreground", "hover:bg-primary/90", "h-6", "rounded-full");
-    expect(pill).not.toHaveClass("bg-background/80", "backdrop-blur-md");
-    expect(screen.getByText(/2 queued/)).toHaveClass("text-primary-foreground/70");
-  });
-
-  it("adds a short summary after the label", () => {
-    render(<ScrollToEndPill visible onClick={() => {}} summary="2 queued" />);
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
-
-    const name = enAi.conversation.scrollToEndSummary.replace(/<\/?muted>/gu, "").replace("{{summary}}", "2 queued");
-    expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    const pill = screen.getByRole("button", { name: enAi.conversation.scrollToEnd });
+    expect(pill).toHaveClass("bg-primary", "text-primary-foreground", "size-8", "rounded-full");
+    expect(pill).toHaveTextContent("");
+    expect(pill.querySelector(".lucide-arrow-down")).not.toBeNull();
   });
 });

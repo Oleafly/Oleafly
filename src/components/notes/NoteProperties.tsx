@@ -2,7 +2,7 @@ import { Calendar, CheckSquare, Hash, Link2, List, Plus, Text, Trash2, X, type L
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { isImeEnter } from "@/components/ai/composer/ime";
-import { Button } from "@/components/ui/button";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -160,7 +160,7 @@ function ListField({
               type="button"
               aria-label={t(($) => $.notes.kb.properties.removeItem, { item })}
               onClick={() => onCommit(items.filter((candidate) => candidate !== item))}
-              className="rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none"
+              className={cn("rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground motion-reduce:transition-none", DANGER_HOVER)}
             >
               <X aria-hidden className="size-3" />
             </button>

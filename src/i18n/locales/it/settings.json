@@ -2789,6 +2789,10 @@
         "label": "Apri il selettore dei modelli",
         "description": "Apri il selettore dei modelli quando la casella del messaggio dell'assistente ha il focus."
       },
+      "assistantEffort": {
+        "label": "Cambia l'impegno di ragionamento",
+        "description": "Passa al livello successivo di impegno di ragionamento quando la casella del messaggio dell'assistente ha il focus."
+      },
       "startDictation": {
         "label": "Avvia la dettatura",
         "description": "Avvia la dettatura nella casella del messaggio dell'assistente. Nessun tasto è impostato finché non ne scegli uno."

@@ -582,7 +582,12 @@ describe("the note assistant", () => {
     expect(editor.propose).toHaveBeenCalledWith([{ find: "0.75", replace: "0.6" }]);
     expect(stopButtons()).toHaveLength(0);
     view.unmount();
-    expect(releaseSlot).toHaveBeenCalledWith("paper#note-note-1");
+    expect(releaseSlot).toHaveBeenCalledExactlyOnceWith("paper#note-note-1", expect.any(Function));
+    const left = releaseSlot.mock.calls[0][1];
+    expect(left?.()).toBe(true);
+    useNotesPrefsStore.getState().set("promptCollapsed", false);
+    show({ bridge: editor, note: LINKED });
+    await waitFor(() => expect(left?.()).toBe(false));
   });
 
   it("stops a running CLI turn from the pill", async () => {

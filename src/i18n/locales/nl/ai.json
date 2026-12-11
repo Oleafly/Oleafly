@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly houdt de controle van rechten aan, dus {{mode}} wordt niet aangeboden.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Redeneren: {{level}}",
       "afterTurn": "Geldt na deze beurt.",
-      "useModelDefault": "De standaard van het model gebruiken",
       "contextWindow": {
         "heading": "Contextvenster",
         "ariaLabel": "Contextvenster: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Bijlagen",
     "exportTools": "Gebruikte hulpmiddelen",
     "scrollToEnd": "Naar het einde scrollen",
-    "scrollToEndSummary": "Naar het einde scrollen <muted>· {{summary}}</muted>",
     "messageFailed": "Kon dit bericht niet tonen."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Hoeveel het model redeneert voordat het antwoordt",
     "ariaLabel": "Redeneerinspanning: {{level}}",
     "auto": "Automatisch",
-    "autoDescription": "De standaard van het model gebruiken",
     "levels": {
       "none": "Geen",
       "minimal": "Minimaal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Zeer hoog",
       "max": "Maximaal"
     },
-    "heading": "Redeneren"
+    "heading": "Inspanning"
   },
   "web": {
     "on": "Zoeken op het web en pagina's lezen staan aan voor deze chat",

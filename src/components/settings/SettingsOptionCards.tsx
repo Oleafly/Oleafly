@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 
 export interface SettingsOptionCard<T extends string> {
@@ -36,12 +37,12 @@ export function SettingsOptionCards<T extends string>({
   const labelId = useId();
   return (
     <div data-testid={testId} className="rounded-lg border bg-card p-3">
-      <div className="mb-2 flex items-start gap-2">
+      <div className="mb-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div id={labelId} className="text-sm font-medium">
             {label}
           </div>
-          <div className="text-xs text-muted-foreground">{description}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{description}</div>
         </div>
         {adornment}
       </div>
@@ -56,8 +57,8 @@ export function SettingsOptionCards<T extends string>({
               aria-pressed={active}
               onClick={() => onChange(option.id)}
               className={cn(
-                "flex min-w-0 flex-col items-center gap-2 rounded-md border p-3 text-center text-xs font-medium break-words transition-colors motion-reduce:transition-none",
-                active ? "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground" : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
+                "flex min-w-0 flex-col items-center gap-2 rounded-md border bg-card p-3 text-center text-xs font-medium break-words transition-colors motion-reduce:transition-none",
+                active ? cn(SELECTED_BORDER, "bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground") : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
               )}
             >
               {option.preview}

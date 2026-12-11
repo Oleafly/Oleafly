@@ -17,7 +17,6 @@ export type ThemePalette = Readonly<{
   codeBlock: string;
   pdfPage?: string;
   pdfText?: string;
-  radius?: string;
 }>;
 
 export type ThemePreset = Readonly<{
@@ -51,7 +50,6 @@ const ONE_DARK_PRO: ThemePalette = {
   codeBlock: "#21252b",
   pdfPage: "#2c313a",
   pdfText: "#c8ccd4",
-  radius: "0.375rem",
 };
 
 const LIGHT_PRESETS: readonly ThemePreset[] = [
@@ -114,7 +112,6 @@ const LIGHT_PRESETS: readonly ThemePreset[] = [
       input: "#e3e3e3",
       primary: "#1f6fd1",
       codeBlock: "#f4f4f4",
-      radius: "0.75rem",
     },
   },
   {
@@ -135,7 +132,6 @@ const LIGHT_PRESETS: readonly ThemePreset[] = [
       input: "#e6e6ec",
       primary: "#1f6fd1",
       codeBlock: "#f4f4f7",
-      radius: "0.3125rem",
     },
   },
   {
@@ -156,7 +152,6 @@ const LIGHT_PRESETS: readonly ThemePreset[] = [
       input: "#dbdbdc",
       primary: "#4d64e8",
       codeBlock: "#eaeaeb",
-      radius: "0.375rem",
     },
   },
   {
@@ -177,7 +172,6 @@ const LIGHT_PRESETS: readonly ThemePreset[] = [
       input: "#d0d7de",
       primary: "#0969da",
       codeBlock: "#f6f8fa",
-      radius: "0.375rem",
     },
   },
   {
@@ -198,7 +192,6 @@ const LIGHT_PRESETS: readonly ThemePreset[] = [
       input: "#c9ccd6",
       primary: "#3871e1",
       codeBlock: "#f7f8fa",
-      radius: "0.5rem",
     },
   },
 ];
@@ -267,7 +260,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#171717",
       pdfPage: "#262626",
       pdfText: "#dedede",
-      radius: "0.75rem",
     },
   },
   {
@@ -290,7 +282,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#0f0f12",
       pdfPage: "#1f1f24",
       pdfText: "#d8d8e0",
-      radius: "0.3125rem",
     },
   },
   { id: "one-dark-pro", name: "One Dark Pro", mode: "dark", palette: ONE_DARK_PRO },
@@ -333,7 +324,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#161b22",
       pdfPage: "#161b22",
       pdfText: "#e6edf3",
-      radius: "0.375rem",
     },
   },
   {
@@ -356,7 +346,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#1e1f22",
       pdfPage: "#2b2d30",
       pdfText: "#d1d3d9",
-      radius: "0.5rem",
     },
   },
   {
@@ -379,7 +368,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#2b2d30",
       pdfPage: "#313438",
       pdfText: "#dfe1e5",
-      radius: "0.5rem",
     },
   },
   {
@@ -402,7 +390,6 @@ const DARK_PRESETS: readonly ThemePreset[] = [
       codeBlock: "#313335",
       pdfPage: "#313335",
       pdfText: "#bbbbbb",
-      radius: "0.25rem",
     },
   },
 ];
@@ -441,11 +428,10 @@ export function activeThemePreset(mode: Theme, storage?: Storage): ThemePreset {
 export type ThemePresetStyle = Readonly<{
   tokens: ThemeTokenOverrides;
   properties: Readonly<Record<string, string>>;
-  radius: string | null;
   primary: string | null;
 }>;
 
-const NO_PRESET_STYLE: ThemePresetStyle = { tokens: {}, properties: {}, radius: null, primary: null };
+const NO_PRESET_STYLE: ThemePresetStyle = { tokens: {}, properties: {}, primary: null };
 
 export function themePresetStyle(preset: ThemePreset): ThemePresetStyle {
   if (preset.builtIn) return NO_PRESET_STYLE;
@@ -476,7 +462,6 @@ export function themePresetStyle(preset: ThemePreset): ThemePresetStyle {
   return {
     tokens,
     properties: { "--code-block-bg": palette.codeBlock, "--home-background": palette.background },
-    radius: palette.radius ?? null,
     primary: palette.primary,
   };
 }

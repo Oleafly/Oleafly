@@ -141,8 +141,8 @@ interface AcpState {
   dispatchQueued: (projectId: string, sessionId: string) => Promise<void>;
   steerQueued: (projectId: string, sessionId: string, id: string) => Promise<void>;
   applySummary: (summary: AcpSessionSummary) => void;
-  releaseProject: (projectId: string) => Promise<void>;
-  releaseSlot: (slot: string) => Promise<void>;
+  releaseProject: (projectId: string, left?: () => boolean) => Promise<void>;
+  releaseSlot: (slot: string, left?: () => boolean) => Promise<void>;
   closeSlot: (slot: string) => Promise<void>;
 }
 
@@ -808,7 +808,9 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       },
     };
   }),
-  releaseProject: async (projectId) => {
+  releaseProject: async (projectId, left) => {
+    const starting = [...startsUnderWay.keys()].filter((slot) => acpSlotProject(slot) === projectId);
+    const started = starting.map((slot) => get().releaseSlot(slot, left));
     const state = get();
     const idle = Object.values(state.sessions).filter((session) =>
       session.projectId === projectId
@@ -816,9 +818,14 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       && (session.status === "ready" || session.status === "auth_required")
       && !state.sending[session.id]
       && !state.queues[session.id]?.some((item) => !item.failed));
-    await Promise.all(idle.map((session) => acpDisconnect(projectId, session.id).catch(() => {})));
+    await Promise.all([...started, ...idle.map((session) => acpDisconnect(projectId, session.id).catch(() => {}))]);
   },
-  releaseSlot: async (slot) => {
+  releaseSlot: async (slot, left) => {
+    const start = startsUnderWay.get(slot);
+    if (start) {
+      await start.done.catch(() => {});
+      if (left && !left()) return;
+    }
     const state = get();
     const id = state.activeByProject[slot];
     const session = id ? state.sessions[id] : undefined;

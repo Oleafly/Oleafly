@@ -647,9 +647,7 @@
     "controls": {
       "blockedModeHint": "Oleafly는 권한 확인을 항상 켜 두므로 {{mode}}은(는) 선택할 수 없습니다.",
       "optionValue": "{{option}}: {{value}}",
-      "effortStatus": "추론: {{level}}",
       "afterTurn": "이번 차례가 끝난 뒤 적용됩니다.",
-      "useModelDefault": "모델 기본값 사용",
       "contextWindow": {
         "heading": "컨텍스트 창",
         "ariaLabel": "컨텍스트 창: {{value}}",
@@ -994,7 +992,6 @@
     "exportAttachments": "첨부 파일",
     "exportTools": "사용한 도구",
     "scrollToEnd": "맨 아래로 스크롤",
-    "scrollToEndSummary": "맨 아래로 스크롤 <muted>· {{summary}}</muted>",
     "messageFailed": "이 메시지를 표시하지 못했습니다."
   },
   "followUps": {
@@ -1036,7 +1033,6 @@
     "tooltip": "모델이 답하기 전에 얼마나 추론하는지",
     "ariaLabel": "추론 강도: {{level}}",
     "auto": "자동",
-    "autoDescription": "모델의 기본값 사용",
     "levels": {
       "none": "없음",
       "minimal": "최소",
@@ -1046,7 +1042,7 @@
       "xhigh": "매우 높음",
       "max": "최대"
     },
-    "heading": "추론"
+    "heading": "추론 강도"
   },
   "web": {
     "on": "이 채팅에서 웹 검색과 페이지 읽기가 켜져 있습니다",

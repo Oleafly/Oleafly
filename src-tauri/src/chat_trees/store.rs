@@ -7,6 +7,7 @@ use std::time::SystemTime;
 use super::ChatTreeMode;
 
 const RECORD_FILE: &str = "tree.json";
+const PLAN_FILE: &str = "plan.json";
 const ROOT_DIR: &str = "root";
 const BASE_DIR: &str = "base";
 const STAGING_DIR: &str = "staging";
@@ -203,13 +204,33 @@ fn read_in(trees: &Path, tree: &str) -> Result<Option<Record>, String> {
     Ok(record)
 }
 
-pub(super) fn write(trees: &Path, record: &Record) -> Result<(), String> {
-    let path = trees.join(&record.id).join(RECORD_FILE);
+fn write_file(path: &Path, record: &Record) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(record)
         .map_err(|error| format!("could not encode a chat workspace record: {error}"))?;
-    crate::sandbox::atomic_write(&path, &bytes)?;
+    crate::sandbox::atomic_write(path, &bytes)
+}
+
+pub(super) fn write(trees: &Path, record: &Record) -> Result<(), String> {
+    let path = trees.join(&record.id).join(RECORD_FILE);
+    write_file(&path, record)?;
     cache().remove(&path);
     Ok(())
+}
+
+pub(super) fn plan(trees: &Path, record: &Record) -> Result<(), String> {
+    write_file(&trees.join(&record.id).join(PLAN_FILE), record)
+}
+
+pub(super) fn planned(tree: &str) -> Option<Record> {
+    let trees = crate::paths::existing_chat_trees_root().ok()??;
+    let path = trees.join(tree).join(PLAN_FILE);
+    let metadata = std::fs::symlink_metadata(&path).ok()?;
+    if !metadata.is_file() || metadata.len() > MAX_RECORD_BYTES {
+        return None;
+    }
+    serde_json::from_slice::<Record>(&std::fs::read(&path).ok()?)
+        .ok()
+        .filter(|record| record.is_valid(tree))
 }
 
 pub(super) fn list() -> Result<Vec<Record>, String> {

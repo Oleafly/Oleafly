@@ -74,8 +74,11 @@ export function chatTreeById(state: Pick<ChatTreesState, "trees">, projectId: st
   return state.trees[projectId]?.find((tree) => tree.id === treeId) ?? null;
 }
 
+const unbound = new Map<string, string>();
+
 export function chatTreeForKey(state: Pick<ChatTreesState, "trees">, projectId: string, key: string): ChatTree | null {
-  return state.trees[projectId]?.find((tree) => tree.conversationKey === key) ?? null;
+  const bound = state.trees[projectId]?.find((tree) => tree.conversationKey === key);
+  return bound ?? chatTreeById(state, projectId, unbound.get(key) ?? "");
 }
 
 export function loadChatTrees(projectId: string): Promise<readonly ChatTree[]> {
@@ -117,7 +120,9 @@ export async function createChatTree(
 
 export function bindChatTree(tree: ChatTree, conversationKey: string): Promise<ChatTree> {
   return shared(`bind:${tree.id}:${conversationKey}`, async () => {
+    unbound.set(conversationKey, tree.id);
     const bound = await chatTreeSetConversation(tree.id, conversationKey);
+    unbound.delete(conversationKey);
     remember(bound);
     return bound;
   });

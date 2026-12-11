@@ -65,7 +65,7 @@ export function ConnectionChecks({ checks }: Readonly<{ checks: readonly CollabC
       <h4 id={titleId} className="text-xs font-medium">
         {t(($) => $.collab.section.checks.title)}
       </h4>
-      <ul className="divide-y rounded-md border bg-background">
+      <ul className="divide-y rounded-md border bg-card">
         {checks.map((check) => {
           const key = checkKey(check.id);
           if (!key) return null;

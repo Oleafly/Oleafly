@@ -28,6 +28,7 @@ const MAX_SOURCE_FILES: usize = 4096;
 const MAX_SOURCE_BYTES: usize = 64 * 1024 * 1024;
 const MAX_DISK_SOURCE_BYTES: u64 = 16 * 1024 * 1024;
 const OPERATION_ATTEMPTS: usize = 2;
+const MAX_FORWARD_LINES: usize = 4096;
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -455,6 +456,17 @@ pub struct TypstSyncForwardRequest {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct TypstSyncForwardLinesRequest {
+    project_id: String,
+    main_doc: String,
+    file: String,
+    lines: Vec<u32>,
+    #[serde(default)]
+    sources: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TypstSyncInverseRequest {
     project_id: String,
     main_doc: String,
@@ -463,6 +475,75 @@ pub struct TypstSyncInverseRequest {
     y: f64,
     #[serde(default)]
     sources: BTreeMap<String, String>,
+}
+
+struct ForwardFile {
+    text: String,
+    path: String,
+    sources: BTreeMap<String, String>,
+}
+
+async fn forward_file(
+    target: &Target,
+    file: &str,
+    sources: &BTreeMap<String, String>,
+) -> Result<Option<ForwardFile>, String> {
+    let Some(relative) = protocol::validate_relative(file) else {
+        return Ok(None);
+    };
+    let Some(path) = target.root.join(relative).to_str().map(str::to_owned) else {
+        return Ok(None);
+    };
+    let Some(text) = source_text(target, sources, file).await else {
+        return Ok(None);
+    };
+    Ok(Some(ForwardFile {
+        text,
+        path,
+        sources: memory_files(&target.root, sources)?,
+    }))
+}
+
+async fn forward_line<F, Fut>(
+    registry: &Registry,
+    target: &Target,
+    file: &ForwardFile,
+    line: u32,
+    column: Option<u32>,
+    resolve: &F,
+) -> Result<Option<SynctexRect>, String>
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = Result<PathBuf, String>>,
+{
+    let Some(line) = line.checked_sub(1) else {
+        return Ok(None);
+    };
+    let candidates = protocol::forward_candidates(
+        &file.text,
+        line as usize,
+        column.map(|column| column as usize),
+    );
+    if candidates.is_empty() {
+        return Ok(None);
+    }
+    let timeouts = registry.config.timeouts;
+    let point = registry
+        .run(target, resolve, |mut state| {
+            let candidates = &candidates;
+            async move {
+                let outcome = match state.session.as_mut() {
+                    Some(session) => match session.push_sources(&file.sources, &timeouts).await {
+                        Ok(()) => session.forward(&file.path, candidates, &timeouts).await,
+                        Err(error) => Err(error),
+                    },
+                    None => Ok(None),
+                };
+                (state, outcome)
+            }
+        })
+        .await?;
+    Ok(point.map(protocol::rect_for_jump))
 }
 
 async fn forward_with<F, Fut>(
@@ -475,46 +556,49 @@ where
     F: Fn() -> Fut,
     Fut: Future<Output = Result<PathBuf, String>>,
 {
-    let Some(relative) = protocol::validate_relative(&request.file) else {
+    let Some(file) = forward_file(target, &request.file, &request.sources).await? else {
         return Ok(None);
     };
-    let Some(line) = request.line.checked_sub(1) else {
-        return Ok(None);
-    };
-    let Some(text) = source_text(target, &request.sources, &request.file).await else {
-        return Ok(None);
-    };
-    let candidates = protocol::forward_candidates(
-        &text,
-        line as usize,
-        request.column.map(|column| column as usize),
-    );
-    if candidates.is_empty() {
-        return Ok(None);
+    forward_line(
+        registry,
+        target,
+        &file,
+        request.line,
+        request.column,
+        &resolve,
+    )
+    .await
+}
+
+async fn forward_lines_with<F, Fut>(
+    registry: &Registry,
+    target: &Target,
+    request: &TypstSyncForwardLinesRequest,
+    resolve: F,
+) -> Result<Vec<Option<SynctexRect>>, String>
+where
+    F: Fn() -> Fut,
+    Fut: Future<Output = Result<PathBuf, String>>,
+{
+    if request.lines.len() > MAX_FORWARD_LINES {
+        return Err("too many lines to place at once".into());
     }
-    let Some(filepath) = target.root.join(relative).to_str().map(str::to_owned) else {
-        return Ok(None);
+    let Some(file) = forward_file(target, &request.file, &request.sources).await? else {
+        return Ok(Vec::new());
     };
-    let files = memory_files(&target.root, &request.sources)?;
-    let timeouts = registry.config.timeouts;
-    let point = registry
-        .run(target, resolve, |mut state| {
-            let files = &files;
-            let filepath = &filepath;
-            let candidates = &candidates;
-            async move {
-                let outcome = match state.session.as_mut() {
-                    Some(session) => match session.push_sources(files, &timeouts).await {
-                        Ok(()) => session.forward(filepath, candidates, &timeouts).await,
-                        Err(error) => Err(error),
-                    },
-                    None => Ok(None),
-                };
-                (state, outcome)
-            }
-        })
-        .await?;
-    Ok(point.map(protocol::rect_for_jump))
+    let mut found = Vec::with_capacity(request.lines.len());
+    let mut failure = None;
+    for line in &request.lines {
+        let point = forward_line(registry, target, &file, *line, None, &resolve).await;
+        found.push(point.unwrap_or_else(|error| {
+            failure = Some(error);
+            None
+        }));
+    }
+    match failure.filter(|_| found.iter().all(Option::is_none)) {
+        Some(error) => Err(error),
+        None => Ok(found),
+    }
 }
 
 async fn inverse_with<F, Fut>(
@@ -603,6 +687,20 @@ pub async fn typst_sync_forward(
     };
     let resolve = tinymist_resolver(app, request.project_id.clone());
     forward_with(&REGISTRY, &target, &request, resolve).await
+}
+
+#[tauri::command]
+pub async fn typst_sync_forward_lines(
+    app: AppHandle,
+    request: TypstSyncForwardLinesRequest,
+) -> Result<Vec<Option<SynctexRect>>, String> {
+    let Some(target) =
+        target_off_thread(request.project_id.clone(), request.main_doc.clone()).await?
+    else {
+        return Ok(Vec::new());
+    };
+    let resolve = tinymist_resolver(app, request.project_id.clone());
+    forward_lines_with(&REGISTRY, &target, &request, resolve).await
 }
 
 #[tauri::command]

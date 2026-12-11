@@ -229,7 +229,7 @@ function AccountPanel({ t }: Readonly<{ t: Translate }>) {
           )}
         </div>
         {connected && (
-          <Button variant="outline" size="sm" onClick={() => void disconnect()} disabled={loading}>
+          <Button danger variant="outline" size="sm" onClick={() => void disconnect()} disabled={loading}>
             {t(($) => $.settings.integrations.actions.disconnect)}
           </Button>
         )}

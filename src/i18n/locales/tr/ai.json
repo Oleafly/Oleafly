@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly izin denetimlerini her zaman açık tutar, bu yüzden {{mode}} sunulmaz.",
       "optionValue": "{{option}}: {{value}}",
-      "effortStatus": "Akıl yürütme: {{level}}",
       "afterTurn": "Bu turdan sonra uygulanır.",
-      "useModelDefault": "Modelin varsayılanını kullan",
       "contextWindow": {
         "heading": "Bağlam penceresi",
         "ariaLabel": "Bağlam penceresi: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Ekler",
     "exportTools": "Kullanılan araçlar",
     "scrollToEnd": "Sona kaydır",
-    "scrollToEndSummary": "Sona kaydır <muted>· {{summary}}</muted>",
     "messageFailed": "Bu ileti gösterilemedi."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Modelin yanıt vermeden önce ne kadar akıl yürüttüğü",
     "ariaLabel": "Akıl yürütme çabası: {{level}}",
     "auto": "Otomatik",
-    "autoDescription": "Modelin varsayılanını kullan",
     "levels": {
       "none": "Yok",
       "minimal": "En az",
@@ -1058,7 +1054,7 @@
       "xhigh": "Çok yüksek",
       "max": "En yüksek"
     },
-    "heading": "Akıl yürütme"
+    "heading": "Çaba"
   },
   "web": {
     "on": "Bu sohbette web araması ve sayfa okuma açık",

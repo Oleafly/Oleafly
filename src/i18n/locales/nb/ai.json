@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly holder tillatelsessjekkene på, så {{mode}} tilbys ikke.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Resonnering: {{level}}",
       "afterTurn": "Gjelder etter denne runden.",
-      "useModelDefault": "Bruk standarden til modellen",
       "contextWindow": {
         "heading": "Kontekstvindu",
         "ariaLabel": "Kontekstvindu: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Vedlegg",
     "exportTools": "Brukte verktøy",
     "scrollToEnd": "Rull til slutten",
-    "scrollToEndSummary": "Rull til slutten <muted>· {{summary}}</muted>",
     "messageFailed": "Kunne ikke vise denne meldingen."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Hvor mye modellen resonnerer før den svarer",
     "ariaLabel": "Innsats for resonnering: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Bruk standarden til modellen",
     "levels": {
       "none": "Ingen",
       "minimal": "Minimal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Ekstra høy",
       "max": "Maks"
     },
-    "heading": "Resonnering"
+    "heading": "Innsats"
   },
   "web": {
     "on": "Nettsøk og lesing av sider er på for denne samtalen",

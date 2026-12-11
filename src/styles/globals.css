@@ -49,7 +49,7 @@
   --ring: oklch(0.708 0 0);
   --focus: var(--primary);
   --focus-foreground: var(--primary-foreground);
-  --sidebar: oklch(0.975 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-border: oklch(0.9 0 0);
   --sidebar-accent: oklch(0.94 0 0);
@@ -141,7 +141,7 @@
   --ring: oklch(0.556 0 0);
   --focus: color-mix(in oklab, var(--primary) 65%, white);
   --focus-foreground: oklch(0.145 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.145 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-accent: oklch(0.269 0 0);
@@ -1081,7 +1081,7 @@
   --ofl-scroll-thumb: transparent;
 }
 
-:where(body, body *):hover {
+:where([data-scrolling], [data-scrolling-inside] :is([contenteditable], [contenteditable] *):hover) {
   --ofl-scroll-thumb: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-mix), transparent);
 }
 
@@ -1097,19 +1097,27 @@
 }
 
 :where(body, body *)::-webkit-scrollbar-thumb {
-  border: 3.5px solid transparent;
+  border: 2px solid transparent;
   border-radius: 999px;
   background: var(--ofl-scroll-thumb) padding-box;
 }
 
-:where(body, body *)::-webkit-scrollbar-thumb:hover,
+:where([data-scrolling], [data-scrolling-inside] *)::-webkit-scrollbar-thumb:hover,
 :where(body, body *)::-webkit-scrollbar-thumb:active {
-  border-width: 2px;
+  border-width: 1px;
   background-color: color-mix(in srgb, var(--ofl-scroll-thumb-ink) var(--ofl-scroll-thumb-active-mix), transparent);
 }
 
 .ofl-native-scrollbar-hidden {
   scrollbar-width: none;
+}
+
+.xterm:not([data-scrolling]) .scrollbar:not(:has(.slider.active)) {
+  opacity: 0 !important;
+}
+
+.xterm .scrollbar .slider {
+  border-radius: 999px;
 }
 
 .ofl-native-scrollbar-hidden::-webkit-scrollbar {
@@ -1749,6 +1757,21 @@ svg.animate-spin {
 
 body[data-tour-active] [data-tour-hide] {
   display: none;
+}
+
+@keyframes level-bubble {
+  from {
+    opacity: 0;
+    transform: translateX(104%);
+  }
+  15%,
+  80% {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
 }
 
 @keyframes skeleton-shimmer {

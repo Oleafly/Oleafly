@@ -491,6 +491,12 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       onOpenModelPicker();
       return;
     }
+    const control = pickers?.find(({ shortcut }) => shortcut && matchesShortcut(event.nativeEvent, useShortcutStore.getState().bindings[shortcut]));
+    if (control?.run) {
+      event.preventDefault();
+      control.run();
+      return;
+    }
     const box = textareaRef.current;
     const lines = box
       ? caretLines(box.value, box.selectionStart ?? box.value.length, box.selectionEnd ?? box.value.length)

@@ -14,7 +14,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Download,
+  CircleArrowDown,
   FileText,
   FileUp,
   FolderInput,
@@ -391,7 +391,7 @@ const TemplateCard = memo(function TemplateCard({
         )}
         {!entry.assets_ready && (
           <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[0.5625rem] font-medium text-white backdrop-blur-sm">
-            <Download className="size-2.5" /> {t("dialog.setupBadge")}
+            <CircleArrowDown className="size-2.5" /> {t("dialog.setupBadge")}
           </span>
         )}
       </div>
@@ -744,7 +744,7 @@ export function NewProjectDialog({
             onClick={onOpenTemplateDownloads}
             className="mt-auto w-full justify-start gap-2 text-muted-foreground"
           >
-            <Download className="size-3.5" />
+            <CircleArrowDown className="size-3.5" />
             {t("dialog.getMoreTemplates")}
           </Button>
         )}

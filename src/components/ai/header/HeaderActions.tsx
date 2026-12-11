@@ -7,52 +7,13 @@ import {
   MENU_ICON,
   MORE_BUTTON_WIDTH,
   type ToolbarControl,
+  ToolbarMore,
   ToolbarOverflow,
   fitWidth,
 } from "@/components/ui/toolbar-overflow";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
-import { cn } from "@/lib/utils";
 
 const CRUMB_RESERVE_REM = 8;
-const SHARED_SLOT: Readonly<Record<string, string>> = { "agent-setup": "settings" };
-
-const slotOf = (id: string): string => SHARED_SLOT[id] ?? id;
-
-export function headerActionSlots(lists: readonly (readonly HeaderAction[])[]): string[] {
-  const slots: string[] = [];
-  for (const list of lists) {
-    let at = 0;
-    for (const action of list) {
-      const slot = slotOf(action.id);
-      const index = slots.indexOf(slot);
-      if (index >= 0) at = index + 1;
-      else slots.splice(at++, 0, slot);
-    }
-  }
-  return slots;
-}
-
-function slotSpacer(slot: string): ToolbarControl {
-  return {
-    id: `slot-${slot}`,
-    width: ICON_BUTTON_WIDTH,
-    render: () => <span aria-hidden data-header-slot={slot} className="size-7 shrink-0" />,
-    renderMenu: () => null,
-  };
-}
-
-function slottedControls(actions: readonly HeaderAction[], slots: readonly string[] | undefined): ToolbarControl[] {
-  if (!slots) return actions.map(headerControl);
-  const bySlot = new Map(actions.map((action) => [slotOf(action.id), action]));
-  const known = new Set(slots);
-  return [
-    ...slots.map((slot) => {
-      const action = bySlot.get(slot);
-      return action ? headerControl(action) : slotSpacer(slot);
-    }),
-    ...actions.filter((action) => !known.has(slotOf(action.id))).map(headerControl),
-  ];
-}
 
 function headerControl(action: HeaderAction): ToolbarControl {
   const Icon = action.icon;
@@ -86,15 +47,20 @@ function headerControl(action: HeaderAction): ToolbarControl {
   };
 }
 
-export function HeaderActions({
-  actions,
-  slots,
-  reserveRem = CRUMB_RESERVE_REM,
-  className,
-}: Readonly<{ actions: readonly HeaderAction[]; slots?: readonly string[]; reserveRem?: number; className?: string }>) {
+export function HeaderActionsMenu({ actions }: Readonly<{ actions: readonly HeaderAction[] }>) {
   const { t } = useTranslation(["shell"]);
-  const controls = slottedControls(actions, slots);
-  if (controls.length === 0) return null;
+  if (actions.length === 0) return null;
+  return (
+    <div data-testid="assistant-header-actions" className="ml-auto flex shrink-0">
+      <ToolbarMore label={t(($) => $.shell.toolbar.moreActions)} hidden={actions.map(headerControl)} />
+    </div>
+  );
+}
+
+export function HeaderActions({ actions }: Readonly<{ actions: readonly HeaderAction[] }>) {
+  const { t } = useTranslation(["shell"]);
+  if (actions.length === 0) return null;
+  const controls = actions.map(headerControl);
   const natural = fitWidth(
     controls,
     { visible: controls.length, collapsed: false },
@@ -106,8 +72,8 @@ export function HeaderActions({
       label={t(($) => $.shell.toolbar.moreActions)}
       showAllUntilMeasured
       data-testid="assistant-header-actions"
-      className={cn("justify-end", className)}
-      style={{ minWidth: `min(${natural / 16}rem, max(${MORE_BUTTON_WIDTH / 16}rem, calc(100% - ${reserveRem}rem)))` }}
+      className="justify-end"
+      style={{ minWidth: `min(${natural / 16}rem, max(${MORE_BUTTON_WIDTH / 16}rem, calc(100% - ${CRUMB_RESERVE_REM}rem)))` }}
     />
   );
 }

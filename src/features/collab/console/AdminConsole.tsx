@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Server, ShieldCheck } from "lucide-react";
 import { SidebarPanelHeader } from "@/components/layout/SidebarSection";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { NavItem } from "@/components/ui/nav-item";
+import { NAV_HIGHLIGHT, NavItem } from "@/components/ui/nav-item";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { formatNumber } from "@/lib/intl";
 import type { CollabServer } from "@/lib/tauri";
@@ -92,8 +93,9 @@ function ConsoleNav({
     >
       <SidebarPanelHeader icon={ShieldCheck} title={t(($) => $.collab.console.title)} className="max-md:hidden" />
       <div
-        className="flex gap-0.5 p-2 no-scrollbar max-md:overflow-x-auto md:flex-col md:p-3"
+        className="relative isolate flex gap-0.5 p-2 no-scrollbar max-md:overflow-x-auto md:flex-col md:p-3"
       >
+        <SlidingHighlight className={NAV_HIGHLIGHT} />
         {sections.map((section) => (
           <NavItem
             key={section}

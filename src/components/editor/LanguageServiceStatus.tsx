@@ -5,7 +5,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Download,
+  CircleArrowDown,
   ExternalLink,
 } from "lucide-react";
 import {
@@ -298,7 +298,7 @@ function LanguageServiceSetupDialog({
                 {installPending ? (
                   <Spinner />
                 ) : (
-                  <Download aria-hidden="true" />
+                  <CircleArrowDown aria-hidden="true" />
                 )}
                 {installLabel(disclosure)}
               </Button>

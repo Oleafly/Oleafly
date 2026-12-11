@@ -407,65 +407,26 @@ describe("AgentTabsBar", () => {
     expect(useAgentTabs.getState().tabs(PROJECT)[3].tree).toEqual({ mode: "copy", treeId: null });
   });
 
-  it("shows the active tab's pane actions without its own New chat", () => {
-    Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 800 });
+  it("keeps the active tab's pane actions in one menu after New tab, without its own New chat", () => {
     const [first] = tabIds();
     const conversation = header();
     publish(first, { header: conversation });
     render(<Bar />);
 
     const actions = screen.getByTestId("assistant-header-actions");
-    expect(within(actions).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
-      enAi.header.chatHistory,
-      enAi.shell.float,
-      "Tools",
-      enAi.header.usageReport,
-      enAi.header.settings,
-    ]);
-    expect(screen.getAllByRole("button", { name: enAi.header.newChat })).toHaveLength(1);
-    fireEvent.click(within(actions).getByRole("button", { name: enAi.header.chatHistory }));
-    expect(conversation.actions[1].onSelect).toHaveBeenCalledOnce();
-  });
-
-  it("folds the pane actions into More when the row is short", () => {
-    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
-      configurable: true,
-      get(this: HTMLElement) {
-        return this.dataset.testid === "assistant-header-actions" ? 60 : 0;
-      },
-    });
-    const [first] = tabIds();
-    publish(first);
-    render(<Bar />);
-
-    fireEvent.click(screen.getByRole("button", { name: MORE }));
-    expect(within(screen.getByRole("menu")).getAllByRole("menuitem").length).toBeGreaterThan(1);
-    expect(screen.getByTestId("assistant-header-actions").style.minWidth).toContain("calc(100% - 10.25rem)");
-  });
-
-  it("folds every pane action into More before the strip loses room for one tab and the new tab button, however many tabs are open", () => {
-    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
-      configurable: true,
-      get(this: HTMLElement) {
-        return this.dataset.testid === "assistant-header-actions" ? 40 : 0;
-      },
-    });
-    useAgentTabs.getState().openTab(PROJECT);
-    useAgentTabs.getState().openTab(PROJECT);
-    publish(useAgentTabs.getState().activeTabId(PROJECT));
-    render(<Bar sidebarToggle />);
-
-    const actions = screen.getByTestId("assistant-header-actions");
     expect(within(actions).getAllByRole("button")).toHaveLength(1);
-    expect(actions.style.minWidth).toContain("max(1.75rem, calc(100% - 12.25rem))");
+    expect(screen.getAllByRole("button", { name: enAi.header.newChat })).toHaveLength(1);
     fireEvent.click(within(actions).getByRole("button", { name: MORE }));
-    expect(within(screen.getByRole("menu")).getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+    const menu = within(screen.getByRole("menu"));
+    expect(menu.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       enAi.header.chatHistory,
       enAi.shell.float,
       "Tools",
       enAi.header.usageReport,
       enAi.header.settings,
     ]);
+    fireEvent.click(menu.getByRole("menuitem", { name: enAi.header.chatHistory }));
+    expect(conversation.actions[1].onSelect).toHaveBeenCalledOnce();
   });
 
   it("keeps every tab at a readable width, from 8rem to 12rem, whether it is active or not", () => {

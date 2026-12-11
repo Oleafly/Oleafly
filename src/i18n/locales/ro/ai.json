@@ -667,9 +667,7 @@
     "controls": {
       "blockedModeHint": "Oleafly păstrează verificarea permisiunilor activă, așa că {{mode}} nu este oferit.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Raționament: {{level}}",
       "afterTurn": "Se aplică după acest schimb.",
-      "useModelDefault": "Folosește valoarea implicită a modelului",
       "contextWindow": {
         "heading": "Fereastra de context",
         "ariaLabel": "Fereastra de context: {{value}}",
@@ -1018,7 +1016,6 @@
     "exportAttachments": "Atașamente",
     "exportTools": "Instrumente folosite",
     "scrollToEnd": "Derulează la final",
-    "scrollToEndSummary": "Derulează la final <muted>· {{summary}}</muted>",
     "messageFailed": "Acest mesaj nu a putut fi afișat."
   },
   "followUps": {
@@ -1060,7 +1057,6 @@
     "tooltip": "Cât raționează modelul înainte să răspundă",
     "ariaLabel": "Efort de raționament: {{level}}",
     "auto": "Automat",
-    "autoDescription": "Folosește valoarea implicită a modelului",
     "levels": {
       "none": "Deloc",
       "minimal": "Minim",
@@ -1070,7 +1066,7 @@
       "xhigh": "Foarte ridicat",
       "max": "Maxim"
     },
-    "heading": "Raționament"
+    "heading": "Efort"
   },
   "web": {
     "on": "Căutarea pe web și citirea paginilor sunt active pentru această conversație",

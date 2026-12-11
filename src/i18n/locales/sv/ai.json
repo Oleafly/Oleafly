@@ -657,9 +657,7 @@
     "controls": {
       "blockedModeHint": "Oleafly håller behörighetskontrollerna på, så {{mode}} erbjuds inte.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Resonemang: {{level}}",
       "afterTurn": "Gäller efter den här turen.",
-      "useModelDefault": "Använd modellens standard",
       "contextWindow": {
         "heading": "Kontextfönster",
         "ariaLabel": "Kontextfönster: {{value}}",
@@ -1006,7 +1004,6 @@
     "exportAttachments": "Bilagor",
     "exportTools": "Använda verktyg",
     "scrollToEnd": "Rulla till slutet",
-    "scrollToEndSummary": "Rulla till slutet <muted>· {{summary}}</muted>",
     "messageFailed": "Det gick inte att visa det här meddelandet."
   },
   "followUps": {
@@ -1048,7 +1045,6 @@
     "tooltip": "Hur mycket modellen resonerar innan den svarar",
     "ariaLabel": "Ansträngning för resonemang: {{level}}",
     "auto": "Auto",
-    "autoDescription": "Använd modellens standard",
     "levels": {
       "none": "Ingen",
       "minimal": "Minimal",
@@ -1058,7 +1054,7 @@
       "xhigh": "Extra hög",
       "max": "Max"
     },
-    "heading": "Resonemang"
+    "heading": "Ansträngning"
   },
   "web": {
     "on": "Webbsökning och sidläsning är på för den här chatten",

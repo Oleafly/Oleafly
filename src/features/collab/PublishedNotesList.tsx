@@ -55,7 +55,7 @@ export function PublishedNotesList({ serverId }: Readonly<{ serverId: string }>)
       );
     }
     return (
-      <ul className="divide-y rounded-md border bg-background">
+      <ul className="divide-y rounded-md border bg-card">
         {state.listing.notes.map((note) => (
           <li key={note.id} data-testid={`collab-published-${note.id}`} className="flex items-center gap-3 px-3 py-2">
             <Globe aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -83,6 +83,7 @@ export function PublishedNotesList({ serverId }: Readonly<{ serverId: string }>)
               {t(($) => $.collab.publish.open)}
             </Button>
             <Button
+              danger
               type="button"
               variant="ghost"
               size="xs"

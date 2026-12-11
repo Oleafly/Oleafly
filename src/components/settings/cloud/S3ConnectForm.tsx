@@ -81,7 +81,7 @@ export function S3ConnectForm({ onCancel }: Readonly<{ onCancel: () => void }>) 
       data-testid="cloud-s3-form"
       aria-labelledby={`${id}-title`}
       noValidate
-      className="space-y-4 rounded-lg border bg-background p-4"
+      className="space-y-4 rounded-lg border bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -93,7 +93,7 @@ export function S3ConnectForm({ onCancel }: Readonly<{ onCancel: () => void }>) 
           <h4 id={`${id}-title`} className="text-sm font-semibold text-foreground">
             {t(($) => $.cloud.s3.title)}
           </h4>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t(($) => $.cloud.s3.hint)}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(($) => $.cloud.s3.hint)}</p>
         </div>
       </div>
       <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">

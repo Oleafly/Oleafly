@@ -132,7 +132,7 @@ describe("ReferencesPanel controls", () => {
       "Filter keys, titles, authors…",
     );
     expect(filter.className).toContain("border-input");
-    expect(filter.className).toContain("bg-background");
+    expect(filter.className).toContain("bg-transparent");
     expect(filter.className).toContain("rounded-md");
     expect(filter.className).not.toMatch(/focus[\w-]*:border/);
     expect(filter.className).toContain("h-8");

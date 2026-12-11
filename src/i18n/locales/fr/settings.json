@@ -2789,6 +2789,10 @@
         "label": "Ouvrir le sélecteur de modèle",
         "description": "Ouvrir le sélecteur de modèle quand la zone de message de l'assistant a le focus."
       },
+      "assistantEffort": {
+        "label": "Changer l'effort de raisonnement",
+        "description": "Passer au niveau d'effort de raisonnement suivant quand la zone de message de l'assistant a le focus."
+      },
       "startDictation": {
         "label": "Démarrer la dictée",
         "description": "Démarrer la dictée dans la zone de message de l'assistant. Aucune touche n'est définie tant que vous n'en choisissez pas une."

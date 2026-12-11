@@ -3,7 +3,7 @@ import { intended, lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
-  Download,
+  CircleArrowDown,
   Plus,
   RefreshCw,
   Search,
@@ -86,7 +86,7 @@ function RegistryResult({
   const { t } = useTranslation(["settings", "ai"]);
   const [shown, setShown] = useState(false);
   return (
-    <article className="space-y-2 rounded-md border bg-background p-3">
+    <article className="space-y-2 rounded-md border bg-card p-3">
       <h4 className="text-sm font-medium">
         {entry.name} <span className="font-normal text-muted-foreground">{entry.version}</span>
         {builtIn && (
@@ -95,7 +95,7 @@ function RegistryResult({
           </span>
         )}
       </h4>
-      <p className="text-xs text-muted-foreground">{entry.description}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{entry.description}</p>
       {entry.reason && !builtIn && <p className="text-xs text-muted-foreground">{entry.reason}</p>}
       <div className="flex flex-wrap gap-2">
         {builtIn ? (
@@ -256,7 +256,7 @@ function AgentCard({
               <AgentLogo agentId={id} size={18} />
               <h4 id={nameId} className="text-sm font-medium">{agent.definition.name}</h4>
             </span>
-            <span className="mt-0.5 block break-words text-xs leading-relaxed text-muted-foreground">
+            <span className="mt-1 block break-words text-xs leading-relaxed text-muted-foreground">
               <SettingsPathText text={readinessDetail(agent, readiness)} focusable={false} />
             </span>
           </span>
@@ -321,7 +321,7 @@ function AgentCard({
                 </p>
                 <div
                   data-testid={`acp-agent-sign-in-command-${id}`}
-                  className="flex min-h-12 items-center gap-2 rounded-md border bg-background px-3 py-2.5"
+                  className="flex min-h-12 items-center gap-2 rounded-md border bg-card px-3 py-2.5"
                 >
                   <code className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-foreground">
                     {cli.signInCommand}
@@ -431,7 +431,7 @@ function AgentCard({
                     {installing ? (
                       <Spinner size="sm" />
                     ) : (
-                      <Download className="size-3.5" />
+                      <CircleArrowDown className="size-3.5" />
                     )}
                     {t(($) => $.settings.ai.agents.installBridge)}
                   </Button>
@@ -469,12 +469,13 @@ function AgentCard({
           {!agent.definition.builtin && (
             <div className="flex border-t border-border/70 pt-3">
               <Button
+                danger
                 type="button"
                 variant="ghost"
                 size="sm"
                 disabled={!!busy}
                 onClick={() => onRemove(id)}
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground"
               >
                 <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
               </Button>

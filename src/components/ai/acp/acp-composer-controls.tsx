@@ -182,7 +182,7 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
     const reasoning = effort && acpEffortControl({
       effort,
       queued: turn ? choices : null,
-      lock: turn ? { locked: pending, reason: busyReason } : lock,
+      lock: { locked: turn ? pending : locked },
       onPick: pickInCard,
     });
     const window = acpContextWindowControl(groups, lock, (next) => {

@@ -14,7 +14,7 @@ use std::{
     path::Path,
     sync::{
         atomic::{AtomicUsize, Ordering},
-        Arc,
+        Arc, Mutex,
     },
     time::Duration,
 };
@@ -155,17 +155,23 @@ struct LateSteer {
     runtime: Arc<AcpRuntime>,
     id: String,
     steered: Result<SteerOutcome, String>,
-    copies: Arc<AtomicUsize>,
+    reviews: Arc<Mutex<Vec<String>>>,
 }
 
-fn counted_copies(copies: &Arc<AtomicUsize>, settle: Duration) -> ReviewHooks {
-    let copies = copies.clone();
+fn logged_reviews(reviews: &Arc<Mutex<Vec<String>>>, settle: Duration) -> ReviewHooks {
+    let (copied, compared) = (reviews.clone(), reviews.clone());
+    let copies = AtomicUsize::new(0);
     ReviewHooks {
-        turn_begin: Arc::new(move |_, _, _| TurnBegin {
-            snapshot_id: Some(format!("copy-{}", copies.fetch_add(1, Ordering::SeqCst))),
-            unavailable: None,
+        turn_begin: Arc::new(move |_, _, _| {
+            let copy = format!("copy-{}", copies.fetch_add(1, Ordering::SeqCst));
+            copied.lock().unwrap().push(format!("take {copy}"));
+            TurnBegin {
+                snapshot_id: Some(copy),
+                unavailable: None,
+            }
         }),
         turn_finish: Arc::new(move |_, snapshot| {
+            compared.lock().unwrap().push(format!("compare {snapshot}"));
             std::thread::sleep(settle);
             TurnChanges {
                 snapshot_id: Some(snapshot.into()),
@@ -193,8 +199,8 @@ async fn late_steer_settling(outcome: &str, extra: &[&str], settle: Duration) ->
         .map(|argument| argument.to_string())
         .collect();
     let definition = fixture_definition(arguments, temp.path());
-    let copies = Arc::new(AtomicUsize::new(0));
-    let hooks = counted_copies(&copies, settle);
+    let reviews = Arc::default();
+    let hooks = logged_reviews(&reviews, settle);
     let (temp, runtime, snapshot) = runtime_for(temp, definition, hooks).await;
     let id = snapshot.session.id;
     let turn = {
@@ -216,7 +222,7 @@ async fn late_steer_settling(outcome: &str, extra: &[&str], settle: Duration) ->
         runtime,
         id,
         steered,
-        copies,
+        reviews,
     }
 }
 
@@ -290,7 +296,7 @@ async fn a_late_steer_the_agent_starts_a_turn_with_runs_once_as_its_own_turn() {
         runtime,
         id,
         steered,
-        copies,
+        reviews,
     } = late_steer("startedNewTurn").await;
     assert_eq!(steered, Ok(SteerOutcome::Injected));
     let events = runtime.events_all(&id).unwrap();
@@ -325,7 +331,10 @@ async fn a_late_steer_the_agent_starts_a_turn_with_runs_once_as_its_own_turn() {
     assert!(events.iter().any(|event| event.turn_id == own
         && event.kind == "turn_changes"
         && event.data["snapshotId"] == "copy-1"));
-    assert_eq!(copies.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        reviews.lock().unwrap()[..3],
+        ["take copy-0", "take copy-1", "compare copy-0"]
+    );
     assert_eq!(runtime.record(&id).unwrap().status, SessionStatus::Ready);
     assert_eq!(deliveries(&temp), ["_session/steering"]);
     runtime
@@ -413,9 +422,17 @@ async fn a_late_steer_the_agent_hands_back_is_sent_once_as_the_next_prompt() {
         runtime,
         id,
         steered,
-        ..
+        reviews,
     } = late_steer("promptRequired").await;
     assert_eq!(steered, Ok(SteerOutcome::PromptRequired));
+    let dropped = || reviews.lock().unwrap().contains(&"compare copy-1".into());
+    tokio::time::timeout(CHILD_PATIENCE, async {
+        while !dropped() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the copy for a turn that never started was never let go");
     assert!(steer_messages(&runtime, &id).is_empty());
     runtime
         .prompt(&id, STEER_TEXT.into(), Vec::new())

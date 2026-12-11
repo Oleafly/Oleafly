@@ -54,7 +54,7 @@ export function ProjectBudget() {
   return (
     <div className="rounded-lg border bg-card p-3" data-testid="project-budget">
       <div className="text-sm font-medium">{t(($) => $.settings.ai.budget.title)}</div>
-      <div className="mb-2 text-xs text-muted-foreground">
+      <div className="mb-3 mt-1 text-xs text-muted-foreground">
         {spent
           ? t(($) => $.settings.ai.budget.spent, { amount: spent })
           : t(($) => $.settings.ai.budget.limit)}

@@ -88,7 +88,7 @@ export function GitHostingSection() {
     <div className="space-y-3 text-sm" data-testid="git-hosting-section">
       <div>
         <h3 className="text-sm font-medium">{t(($) => $.settings.gitHosting.title)}</h3>
-        <p className="text-xs text-muted-foreground">{t(($) => $.settings.gitHosting.description)}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t(($) => $.settings.gitHosting.description)}</p>
       </div>
       <GitAutoInitToggle />
       {status === "loading" && accounts.length === 0 ? (

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   readProjectSourcesBatch: vi.fn(),
   logError: vi.fn(),
   mcpSetActiveProject: vi.fn(async () => {}),
-  releaseProject: vi.fn(async (_projectId: string) => {}),
+  releaseProject: vi.fn(async (_projectId: string, _left: () => boolean) => {}),
 }));
 
 vi.mock("@/lib/tauri", () => ({
@@ -116,9 +116,14 @@ describe("CLI agents of a project the window leaves", () => {
     stop();
 
     await useFilesStore.getState().openProject("p2");
-    await vi.waitFor(() => expect(mocks.releaseProject).toHaveBeenCalledWith("p1"));
+    await vi.waitFor(() => expect(mocks.releaseProject).toHaveBeenCalledWith("p1", expect.any(Function)));
+    const left = mocks.releaseProject.mock.calls[0][1];
+    expect(left()).toBe(true);
+    await useFilesStore.getState().openProject("p1");
+    expect(left()).toBe(false);
+    await vi.waitFor(() => expect(mocks.releaseProject).toHaveBeenLastCalledWith("p2", expect.any(Function)));
     await useFilesStore.getState().closeProject();
-    await vi.waitFor(() => expect(mocks.releaseProject).toHaveBeenLastCalledWith("p2"));
-    expect(mocks.releaseProject).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(mocks.releaseProject).toHaveBeenLastCalledWith("p1", expect.any(Function)));
+    expect(mocks.releaseProject).toHaveBeenCalledTimes(3);
   });
 });

@@ -2765,6 +2765,10 @@
         "label": "Åbn modelvælgeren",
         "description": "Åbn modelvælgeren, når assistentens beskedfelt har fokus."
       },
+      "assistantEffort": {
+        "label": "Skift indsats for ræsonnement",
+        "description": "Skift til den næste indsats for ræsonnement, når assistentens beskedfelt har fokus."
+      },
       "startDictation": {
         "label": "Start diktering",
         "description": "Start diktering i assistentens beskedfelt. Der er ingen tast, før du vælger en."

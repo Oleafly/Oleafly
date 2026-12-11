@@ -1144,6 +1144,7 @@ pub fn run() {
             synctex::synctex_inverse,
             synctex::synctex_map_line,
             typst_sync::typst_sync_forward,
+            typst_sync::typst_sync_forward_lines,
             typst_sync::typst_sync_inverse,
             typst_sync::typst_sync_stop,
             project::list_files,

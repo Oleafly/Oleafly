@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { AlertTriangle, CheckCircle2, Download, ExternalLink, PackageCheck, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleArrowDown, ExternalLink, PackageCheck, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { INLINE_CODE } from "@/components/ui/inline-token";
 import { Progress } from "@/components/ui/progress";
@@ -132,7 +132,7 @@ export function UpdateDialog({
             </Button>
             {selfInstallable ? (
               <Button size="sm" onClick={onInstall}>
-                <Download aria-hidden="true" className="size-3.5" />
+                <CircleArrowDown aria-hidden="true" className="size-3.5" />
                 {t(($) => $.shell.updateChecker.updateNow)}
               </Button>
             ) : (

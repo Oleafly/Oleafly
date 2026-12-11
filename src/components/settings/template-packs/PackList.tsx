@@ -1,6 +1,6 @@
 import { memo, useMemo, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Download, Info, RefreshCw, Search, Trash2 } from "lucide-react";
+import { CircleArrowDown, Info, RefreshCw, Search, Trash2 } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { Input } from "@/components/ui/input";
 import { SECTION_HEADING_CLASS, SectionHeading } from "@/components/ui/section-heading";
@@ -21,6 +21,8 @@ import {
   useTemplatePacksStore,
 } from "@/store/template-packs";
 import { PackCollage } from "./pack-images";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
+import { DownloadButton } from "@/components/ui/download-button";
 
 const OUTLINE_BUTTON =
   "inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:border-ring focus-visible:bg-focus focus-visible:text-focus-foreground disabled:opacity-50";
@@ -63,7 +65,7 @@ const PackCard = memo(function PackCard({
           <span className="truncate text-sm font-medium">{pack.label}</span>
           {pack.installed && <CheckBadge tone="success" />}
         </div>
-        <p className="mt-0.5 text-[0.6875rem] text-muted-foreground tabular-nums">
+        <p className="mt-1 text-[0.6875rem] text-muted-foreground tabular-nums">
           {t(($) => $.settings.downloads.packs.count, { count: pack.count })}
           {pack.approx_bytes > 0 ? ` · ${formatDownloadSize(pack.approx_bytes)}` : ""}
           {partial
@@ -96,22 +98,19 @@ const PackCard = memo(function PackCard({
               data-testid={`pack-remove-${pack.id}`}
               onClick={() => void removePack(pack.id)}
               disabled={disabled}
-              className={OUTLINE_BUTTON}
+              className={cn(OUTLINE_BUTTON, DANGER_HOVER)}
             >
               {busy ? <Spinner size="sm" /> : <Trash2 className="size-3.5" />}
               {t(($) => $.common.actions.remove)}
             </button>
           ) : (
-            <button
-              type="button"
+            <DownloadButton
+              label={t(($) => $.settings.downloads.actions.download)}
+              busy={busy}
               data-testid={`pack-install-${pack.id}`}
               onClick={() => void installPack(pack.id)}
               disabled={disabled}
-              className={PRIMARY_BUTTON}
-            >
-              {busy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
-              {t(($) => $.settings.downloads.actions.download)}
-            </button>
+            />
           )}
         </div>
       </div>
@@ -181,7 +180,7 @@ export function PackList({
       )}
 
       {loaded && packs.length === 0 && (
-        <p className="rounded-lg border px-3 py-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border bg-card px-3 py-4 text-sm text-muted-foreground">
           {t(($) => $.settings.downloads.templates.empty)}
         </p>
       )}
@@ -196,18 +195,19 @@ export function PackList({
               {t(($) => $.settings.downloads.packs.groups[section.group])}
             </SectionHeading>
             {section.group === "curated" && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 data-testid="packs-download-curated"
                 onClick={() => void installCuratedPacks()}
                 disabled={anyBusy || allCuratedInstalled}
-                className={OUTLINE_BUTTON}
               >
-                {busy === ALL_CURATED ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+                {busy === ALL_CURATED ? <Spinner size="sm" /> : <CircleArrowDown aria-hidden />}
                 {allCuratedInstalled
                   ? t(($) => $.settings.downloads.actions.allDownloaded)
                   : t(($) => $.settings.downloads.actions.downloadAll)}
-              </button>
+              </Button>
             )}
           </div>
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">

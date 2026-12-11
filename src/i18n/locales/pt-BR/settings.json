@@ -2789,6 +2789,10 @@
         "label": "Abrir o seletor de modelos",
         "description": "Abra o seletor de modelos quando a caixa de mensagem do assistente estiver em foco."
       },
+      "assistantEffort": {
+        "label": "Mudar o esforço de raciocínio",
+        "description": "Passe para o próximo nível de esforço de raciocínio quando a caixa de mensagem do assistente estiver em foco."
+      },
       "startDictation": {
         "label": "Iniciar ditado",
         "description": "Comece a ditar na caixa de mensagem do assistente. Nenhuma tecla fica definida até você escolher uma."

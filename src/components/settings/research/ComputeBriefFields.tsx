@@ -94,7 +94,7 @@ function SlurmResources({
   const message = (invalid: boolean, text: string) =>
     invalid ? <span className="text-destructive">{text}</span> : null;
   return (
-    <fieldset className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2" disabled={disabled}>
+    <fieldset className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-2" disabled={disabled}>
       <legend className="px-1 text-xs font-medium">{t(($) => $.researchTools.compute.brief.resources)}</legend>
       <label className="grid gap-1 text-xs" htmlFor={`${id}-time`}>
         {t(($) => $.researchTools.compute.form.time)}

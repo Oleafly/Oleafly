@@ -15,6 +15,7 @@ import {
 import {
   booleanOption, choice, claudeOptions, codexOptions, geminiControls, initTestI18n, piControls, selectOption, session,
 } from "./tests/ui-fixtures";
+import { slideTo } from "./tests/slide-to";
 import { groupControls } from "./acp-controls";
 import {
   acpAccessItems, acpAutoCompactControl, acpContextWindowControl, acpEffort, acpEffortControl, acpModeRequest,
@@ -69,11 +70,12 @@ describe("the CLI agent's effort card", () => {
   it("offers one stop per level in the agent's order, with Oleafly's level names", () => {
     const effort = acpEffort(groupsOf(claudeWith("medium")));
     expect(effort?.items).toEqual([
-      { value: "low", label: "Low", testId: "acp-effort-low" },
-      { value: "medium", label: "Medium", testId: "acp-effort-medium" },
-      { value: "high", label: "High", testId: "acp-effort-high" },
-      { value: "xhigh", label: "Extra high", testId: "acp-effort-xhigh" },
-      { value: "max", label: "Max", testId: "acp-effort-max" },
+      { value: "default", label: "Default" },
+      { value: "low", label: "Low" },
+      { value: "medium", label: "Medium" },
+      { value: "high", label: "High" },
+      { value: "xhigh", label: "Extra high" },
+      { value: "max", label: "Max" },
     ]);
     expect(effort).toMatchObject({ value: "medium", defaultValue: "default", fast: { id: "fast" } });
     expect(acpEffort(groupsOf(withOptions(codexOptions())))).toMatchObject({ defaultValue: null, fast: null });
@@ -82,59 +84,51 @@ describe("the CLI agent's effort card", () => {
     expect(acpEffort(null)).toBeNull();
   });
 
+  async function openCard(control: ReturnType<typeof acpEffortControl>) {
+    render(control?.render());
+    fireEvent.click(screen.getByTestId("acp-effort-picker"));
+    const slider = await screen.findByRole("slider", { name: "Effort" });
+    return { slider, card: screen.getByRole("dialog") };
+  }
+
   it("shows the level, Fast and the model default, and sends each pick", async () => {
     const onPick = vi.fn();
     const effort = acpEffort(groupsOf(claudeWith("high")));
     if (!effort) throw new Error("expected effort");
-    const control = acpEffortControl({ effort, queued: null, lock: { locked: false }, onPick });
-    render(control?.render());
-    const trigger = screen.getByTestId("acp-effort-picker");
-    expect(trigger).toHaveAccessibleName("Reasoning effort: High");
-    const card = await openMenu("acp-effort-picker", "radio");
-    const stops = within(card).getByRole("radiogroup", { name: "Reasoning" });
-    expect(within(stops).getAllByRole("radio").map((stop) => stop.textContent)).toEqual(["Low", "Medium", "High", "Extra high", "Max"]);
-    expect(within(stops).getByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
-    expect(card).toHaveTextContent("Reasoning: High");
+    const { card, slider } = await openCard(acpEffortControl({ effort, queued: null, lock: { locked: false }, onPick }));
+    expect(screen.getByTestId("acp-effort-picker")).toHaveAccessibleName("Reasoning effort: High");
+    expect(slider).toHaveAttribute("aria-valuetext", "High");
     expect(card).not.toHaveTextContent("Applies after this turn.");
 
-    fireEvent.click(within(stops).getByRole("radio", { name: "Max" }));
+    await slideTo("max");
     expect(onPick).toHaveBeenLastCalledWith(effort.option, "max");
     fireEvent.click(within(card).getByRole("switch", { name: "Fast" }));
     expect(onPick).toHaveBeenLastCalledWith(effort.fast, { type: "boolean", value: true });
-    fireEvent.click(within(card).getByRole("button", { name: "Use model default" }));
+    await slideTo("default");
     expect(onPick).toHaveBeenLastCalledWith(effort.option, "default");
     expect(onPick).toHaveBeenCalledTimes(3);
   });
 
-  it("names the model default on the closed control and turns the default button off there", async () => {
+  it("names the model default on the closed control, and leaves Fast out when the agent has none", async () => {
     const effort = acpEffort(groupsOf(claudeWith("default")));
     if (!effort) throw new Error("expected effort");
-    render(acpEffortControl({ effort, queued: null, lock: { locked: false }, onPick: vi.fn() })?.render());
-    const trigger = screen.getByTestId("acp-effort-picker");
-    expect(trigger).toHaveTextContent("Default");
-    const card = await openMenu("acp-effort-picker", "radio");
-    expect(card).toHaveTextContent("Reasoning: Default");
-    expect(within(card).getByRole("button", { name: "Use model default" })).toBeDisabled();
-    expect(within(card).queryAllByRole("radio", { checked: true })).toEqual([]);
-  });
+    const first = render(acpEffortControl({ effort, queued: null, lock: { locked: false }, onPick: vi.fn() })?.render());
+    expect(screen.getByTestId("acp-effort-picker")).toHaveTextContent("Default");
+    first.unmount();
 
-  it("leaves out the default button and Fast when the agent has neither", async () => {
-    const effort = acpEffort(groupsOf(withOptions(codexOptions())));
-    if (!effort) throw new Error("expected effort");
-    render(acpEffortControl({ effort, queued: null, lock: { locked: false }, onPick: vi.fn() })?.render());
-    const card = await openMenu("acp-effort-picker", "radio");
-    expect(within(card).queryByRole("button")).toBeNull();
+    const codex = acpEffort(groupsOf(withOptions(codexOptions())));
+    if (!codex) throw new Error("expected effort");
+    const { card, slider } = await openCard(acpEffortControl({ effort: codex, queued: null, lock: { locked: false }, onPick: vi.fn() }));
     expect(within(card).queryByRole("switch")).toBeNull();
-    expect(within(card).getAllByRole("radio")).toHaveLength(4);
+    expect(slider).toHaveAttribute("max", "3");
   });
 
   it("shows a pick made during a turn as chosen, says when it applies, and names an unlisted level", async () => {
     const effort = acpEffort(groupsOf(claudeWith("medium")));
     if (!effort) throw new Error("expected effort");
     const queued = { effort: "high", fast: { type: "boolean" as const, value: true } };
-    render(acpEffortControl({ effort, queued, lock: { locked: false }, onPick: vi.fn() })?.render());
-    const card = await openMenu("acp-effort-picker", "radio");
-    expect(within(card).getByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
+    const { card, slider } = await openCard(acpEffortControl({ effort, queued, lock: { locked: false }, onPick: vi.fn() }));
+    expect(slider).toHaveAttribute("aria-valuetext", "High");
     expect(within(card).getByRole("switch", { name: "Fast" })).toHaveAttribute("aria-checked", "true");
     expect(card).toHaveTextContent("Applies after this turn.");
 

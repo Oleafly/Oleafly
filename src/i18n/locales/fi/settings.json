@@ -2765,6 +2765,10 @@
         "label": "Avaa mallinvalitsin",
         "description": "Avaa mallinvalitsin, kun avustajan viestikenttä on aktiivinen."
       },
+      "assistantEffort": {
+        "label": "Vaihda päättelyn panostusta",
+        "description": "Siirry seuraavaan päättelyn panostukseen, kun avustajan viestikenttä on aktiivinen."
+      },
       "startDictation": {
         "label": "Aloita sanelu",
         "description": "Aloita sanelu avustajan viestikenttään. Näppäintä ei ole asetettu, ennen kuin valitset sellaisen."

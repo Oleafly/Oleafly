@@ -22,6 +22,7 @@ import { chooseMainDocument } from "@/store/main-document";
 import { useOpenFolderStore } from "@/store/open-folder";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 
 const EMPTY: DetectionCandidate[] = [];
 
@@ -58,7 +59,7 @@ function CandidateRow({
       className={cn(
         "relative flex w-full cursor-pointer items-start gap-3 rounded-md border px-3 py-2 text-left transition-colors",
         selected
-          ? "border-primary/40 bg-primary/10"
+          ? cn(SELECTED_BORDER, "bg-primary/10")
           : "border-transparent hover:bg-accent",
       )}
     >

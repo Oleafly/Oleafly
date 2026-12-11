@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { EditorMode, MarkdownSplitLayout } from "@/lib/wysiwyg-mode";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import { editorFind, editorRedo, editorUndo, getEditorView } from "./cm/controller";
 import { useEditorHistory } from "./history-signal";
@@ -144,7 +145,7 @@ function modeSegment(selected: boolean, className?: string): string {
   return cn(
     "rounded-full border-2 border-transparent px-2 py-0.5 transition-colors",
     selected
-      ? "bg-primary text-primary-foreground focus-visible:border-primary-foreground"
+      ? "text-primary-foreground focus-visible:border-primary-foreground"
       : "text-muted-foreground hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground",
     className,
   );
@@ -176,8 +177,9 @@ export function WysiwygModeSwitch({
   return (
     <div
       data-tour={dataTour}
-      className="flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
+      className="relative isolate flex h-7 shrink-0 items-center rounded-full bg-muted p-0.5 text-xs font-medium"
     >
+      <SlidingHighlight className="rounded-full bg-primary" />
       <Tooltip label={t(($) => $.editor.toolbar.switchToSource)}>
         <button
           type="button"

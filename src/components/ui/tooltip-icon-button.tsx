@@ -21,6 +21,7 @@ export function TooltipIconButton({
   keys,
   side = "bottom",
   tone = "default",
+  danger,
   className,
   children,
   ...props
@@ -30,12 +31,14 @@ export function TooltipIconButton({
       <Button
         variant="ghost"
         size="icon"
+        danger={danger}
         aria-keyshortcuts={ariaKeyShortcuts(keys)}
         {...props}
         aria-label={label}
         className={cn(
           "size-7",
-          tone === "muted" && "text-muted-foreground hover:text-foreground data-[state=open]:bg-accent",
+          tone === "muted" && "text-muted-foreground data-[state=open]:bg-accent",
+          tone === "muted" && !danger && "hover:text-foreground",
           className,
         )}
       >

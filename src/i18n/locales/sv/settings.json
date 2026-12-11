@@ -2765,6 +2765,10 @@
         "label": "Öppna modellväljaren",
         "description": "Öppna modellväljaren när assistentens meddelanderuta har fokus."
       },
+      "assistantEffort": {
+        "label": "Ändra ansträngning för resonemang",
+        "description": "Gå till nästa ansträngning för resonemang när assistentens meddelanderuta har fokus."
+      },
       "startDictation": {
         "label": "Starta diktering",
         "description": "Börja diktera i assistentens meddelanderuta. Ingen tangent är inställd förrän du väljer en."

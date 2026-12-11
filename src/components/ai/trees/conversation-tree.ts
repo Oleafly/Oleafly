@@ -15,10 +15,8 @@ export async function closeTreeTerminals(tree: Pick<ChatTree, "virtualProjectId"
 
 async function conversationTree(projectId: string, ref: AgentConversationRef): Promise<ChatTree | null> {
   const key = treeConversationKey(ref);
-  const state = useChatTreesStore.getState();
-  if (state.trees[projectId]) return chatTreeForKey(state, projectId, key);
-  const list = await loadChatTrees(projectId).catch(() => []);
-  return list.find((tree) => tree.conversationKey === key) ?? null;
+  if (!useChatTreesStore.getState().trees[projectId]) await loadChatTrees(projectId).catch(() => {});
+  return chatTreeForKey(useChatTreesStore.getState(), projectId, key);
 }
 
 export async function discardConversationTree(projectId: string, ref: AgentConversationRef): Promise<void> {

@@ -863,6 +863,7 @@ export function SourceControl() {
             <div>
               <p>{t(($) => $.shell.sourceControl.credentialWarning)}</p>
               <Button
+                danger
                 variant="outline"
                 size="xs"
                 className="mt-1.5"

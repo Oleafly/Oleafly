@@ -677,9 +677,7 @@
     "controls": {
       "blockedModeHint": "Oleafly zawsze sprawdza uprawnienia, więc tryb {{mode}} jest niedostępny.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Rozumowanie: {{level}}",
       "afterTurn": "Zadziała po tej turze.",
-      "useModelDefault": "Użyj domyślnego ustawienia modelu",
       "contextWindow": {
         "heading": "Okno kontekstu",
         "ariaLabel": "Okno kontekstu: {{value}}",
@@ -1030,7 +1028,6 @@
     "exportAttachments": "Załączniki",
     "exportTools": "Użyte narzędzia",
     "scrollToEnd": "Przewiń na koniec",
-    "scrollToEndSummary": "Przewiń na koniec <muted>· {{summary}}</muted>",
     "messageFailed": "Nie udało się wyświetlić tej wiadomości."
   },
   "followUps": {
@@ -1072,7 +1069,6 @@
     "tooltip": "Jak dużo model rozumuje przed odpowiedzią",
     "ariaLabel": "Wysiłek rozumowania: {{level}}",
     "auto": "Automatycznie",
-    "autoDescription": "Użyj domyślnego ustawienia modelu",
     "levels": {
       "none": "Brak",
       "minimal": "Minimalny",
@@ -1082,7 +1078,7 @@
       "xhigh": "Bardzo wysoki",
       "max": "Maksymalny"
     },
-    "heading": "Rozumowanie"
+    "heading": "Wysiłek"
   },
   "web": {
     "on": "Wyszukiwanie w sieci i czytanie stron są włączone w tym czacie",

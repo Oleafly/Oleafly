@@ -80,6 +80,20 @@ describe("the chat workspace store", () => {
     expect(useChatTreesStore.getState().changes).toEqual({});
   });
 
+  it("still finds a conversation's tree when linking the two failed, so deleting the chat removes it", async () => {
+    call.mockResolvedValueOnce(chatTree({ conversationKey: "tab:t1" }));
+    const tree = await createChatTree("paper", "tab:t1", "worktree", null);
+    const found = () => chatTreeForKey(useChatTreesStore.getState(), "paper", "builtin:c1")?.id;
+    expect(found()).toBeUndefined();
+    call.mockRejectedValueOnce(new Error("The disk is full."));
+    await expect(bindChatTree(tree, "builtin:c1")).rejects.toThrow("The disk is full.");
+    expect(found()).toBe(tree.id);
+    expect(chatTreeForKey(useChatTreesStore.getState(), "other", "builtin:c1")).toBeNull();
+    call.mockResolvedValueOnce(undefined);
+    await discardChatTree(tree);
+    expect(found()).toBeUndefined();
+  });
+
   it("keeps the same changes object while nothing changed, so readers do not render again", async () => {
     const files = [{ path: "main.tex", status: "modified", added: 1, removed: 0 }];
     call.mockResolvedValue({ files });

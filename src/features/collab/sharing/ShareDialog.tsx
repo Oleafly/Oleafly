@@ -304,7 +304,7 @@ function OverleafLinked({ projectId, onUnlinked }: Readonly<{ projectId: string;
     <div className="space-y-3" data-testid="collab-share-overleaf-linked">
       <p className="text-sm text-foreground">{t(($) => $.collab.errors.overleaf_linked)}</p>
       {failed ? <InlineAlert>{failed}</InlineAlert> : null}
-      <Button type="button" variant="outline" disabled={busy} onClick={() => setAsking(true)}>
+      <Button danger type="button" variant="outline" disabled={busy} onClick={() => setAsking(true)}>
         {busy ? <Spinner size="sm" /> : <Unlink aria-hidden />}
         {label}
       </Button>

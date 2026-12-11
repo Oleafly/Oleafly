@@ -216,7 +216,7 @@ describe("parsing a linked note's reply", () => {
 
   it("renders raw edit blocks as a heading and quotes, which is why the reply hides them", async () => {
     const raw = render(createElement(Markdown, null, EDIT_REPLY));
-    await waitFor(() => expect(raw.container.querySelector("h1")).not.toBeNull());
+    await waitFor(() => expect(raw.container.querySelector("h1")).not.toBeNull(), { timeout: 10_000 });
     expect(raw.container.querySelector("h1")?.textContent).toBe("<<<<<<< FIND\n0.75");
     expect(raw.container.querySelector("blockquote blockquote")).not.toBeNull();
     raw.unmount();

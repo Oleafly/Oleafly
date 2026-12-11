@@ -17,6 +17,7 @@ import { useDelegatedTooltips } from "@/components/ui/delegated-tooltip";
 import { groupSkills, type SkillGroup } from "@/lib/skill-groups";
 import { isSkillAvailable, type SkillEntry } from "@/lib/skills";
 import { SIDEWAYS_FADE, useScrollEdges } from "@/hooks/use-sideways-scroll";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { cn } from "@/lib/utils";
 import { useMarquee } from "./use-marquee";
 
@@ -189,8 +190,9 @@ function HomeShelf({
         <div
           role="tablist"
           aria-label={t(($) => $.ai.home.skillCategories)}
-          className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
+          className="no-scrollbar relative isolate flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-muted/60 p-1"
         >
+          <SlidingHighlight className="rounded-full bg-background shadow-sm" />
           {groups.map((group) => {
             const selected = group.key === active?.key;
             return (
@@ -204,7 +206,7 @@ function HomeShelf({
                 className={cn(
                   "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
                   selected
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

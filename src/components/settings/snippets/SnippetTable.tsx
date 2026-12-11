@@ -52,7 +52,7 @@ function FilterMenu<Value extends string>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="xs" aria-label={label}>
+        <Button type="button" variant="outline" size="xs" className="bg-transparent" aria-label={label}>
           {value === null ? label : optionLabel(value)}
           <ChevronDown aria-hidden />
         </Button>
@@ -212,7 +212,7 @@ export function SnippetTable({
           {t(($) => $.settings.snippets.library.newSnippet)}
         </Button>
       </div>
-      <Table aria-rowcount={rows.length + 1} className="table-fixed" containerClassName="max-h-[28rem] rounded-md border">
+      <Table aria-rowcount={rows.length + 1} className="table-fixed" containerClassName="max-h-[28rem] rounded-md border bg-card">
         <TableHeader>
           <TableRow aria-rowindex={1}>
             <TableHead className="w-[20%]">{t(($) => $.settings.snippets.library.columns.trigger)}</TableHead>

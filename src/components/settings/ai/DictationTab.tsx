@@ -68,7 +68,7 @@ function ModelRow({ id }: Readonly<{ id: DictationModelId }>) {
           {t(($) => $.common.actions.cancel)}
         </Button>
       ) : ready ? (
-        <Button size="xs" variant="outline" onClick={() => void remove(id)} data-testid={`dictation-model-remove-${id}`}>
+        <Button danger size="xs" variant="outline" onClick={() => void remove(id)} data-testid={`dictation-model-remove-${id}`}>
           {t(($) => $.common.actions.remove)}
         </Button>
       ) : (
@@ -226,7 +226,7 @@ export function DictationTab() {
           aria-labelledby={heading}
           value={model}
           onValueChange={(value) => setPreference({ model: value as DictationModelId })}
-          className="gap-0 overflow-hidden rounded-lg border"
+          className="gap-0 overflow-hidden rounded-lg border bg-card"
         >
           {DICTATION_MODELS.map((id) => (
             <ModelRow key={id} id={id} />

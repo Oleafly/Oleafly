@@ -1545,6 +1545,25 @@ fn only_a_folder_without_a_record_counts_as_an_orphan() {
 }
 
 #[test]
+fn clearing_a_worktree_without_a_record_drops_its_branch() {
+    let library = TempLibrary::new();
+    let Some(base) = git_project(&library, "paper") else {
+        return;
+    };
+    let tree = create("paper", "builtin:one", ChatTreeMode::Worktree, None).unwrap();
+    let branch = tree.branch.unwrap();
+    let dir = Path::new(&tree.root).parent().unwrap();
+    std::fs::remove_file(dir.join("tree.json")).unwrap();
+    let (empty, trees) = store::reserve().unwrap();
+
+    remove_orphans(0).unwrap();
+
+    assert!(!dir.exists() && !trees.join(empty).exists());
+    assert!(!git(&base, &["branch", "--list", &branch]).contains(&branch));
+    assert_eq!(worktrees(&base), 1);
+}
+
+#[test]
 fn startup_cleanup_discards_trees_whose_project_is_gone() {
     let library = TempLibrary::new();
     paper(&library, "paper");

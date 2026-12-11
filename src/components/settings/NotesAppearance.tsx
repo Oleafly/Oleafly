@@ -56,6 +56,7 @@ import {
 } from "@/lib/notes-appearance";
 import { NOTES_TYPEFACE_STACKS, notesTextFont } from "@/lib/notes-appearance-style";
 import { HEADING_SIZES, HEADING_TYPEFACES, PARAGRAPH_SPACINGS, TEXT_TYPEFACES } from "@/lib/text-appearance";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import { useEffectiveAccentColor } from "@/hooks/use-theme-preset";
 import { EDITOR_THEMES } from "@/store/settings";
@@ -146,7 +147,7 @@ function ChipRow<K extends "notesTaskBox">({
                 onClick={() => setValue(id)}
                 className={cn(
                   "flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors motion-reduce:transition-none",
-                  active ? "border-primary bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground" : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
+                  active ? cn(SELECTED_BORDER, "bg-primary/5 focus-visible:bg-focus focus-visible:text-focus-foreground") : "border-border hover:bg-accent focus-visible:bg-focus focus-visible:text-focus-foreground",
                 )}
               >
                 {sample(id)}
@@ -273,6 +274,7 @@ function TextReplacementPairs() {
               <ArrowRight aria-hidden className="size-3 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{value}</span>
               <TooltipIconButton
+                danger
                 label={t(($) => $.notes.appearance.notes.replacements.remove, { from: key })}
                 tooltip={t(($) => $.notes.appearance.notes.replacements.removeTooltip)}
                 side="top"
@@ -345,6 +347,7 @@ function RemoteImageHosts() {
           label={host}
           control={
             <Button
+              danger
               type="button"
               size="xs"
               variant="outline"

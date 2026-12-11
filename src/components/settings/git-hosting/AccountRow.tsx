@@ -40,7 +40,7 @@ export function AccountRow({
         login: account.login,
         host,
       })}
-      className="flex items-center gap-3 rounded-lg border bg-background p-3"
+      className="flex items-center gap-3 rounded-lg border bg-card p-3"
     >
       <Avatar
         person={{
@@ -107,7 +107,7 @@ export function AccountRow({
             : t(($) => $.settings.gitHosting.account.caAdd)}
         </Button>
         {account.caFile ? (
-          <Button size="xs" variant="ghost" disabled={busy} onClick={onRemoveCa}>
+          <Button danger size="xs" variant="ghost" disabled={busy} onClick={onRemoveCa}>
             {t(($) => $.settings.gitHosting.add.caRemove)}
           </Button>
         ) : null}

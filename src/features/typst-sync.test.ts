@@ -23,7 +23,7 @@ vi.mock("@/store/files", () => ({
   },
 }));
 
-import { holdUntilAnswered, typstForward, typstInverse, typstInverseHeld, watchTypstSyncProject } from "./typst-sync";
+import { holdUntilAnswered, typstForward, typstForwardLines, typstInverse, typstInverseHeld, watchTypstSyncProject } from "./typst-sync";
 
 function emit(projectId: string | null, engine = "typst", engineLoaded = true) {
   for (const listener of [...mocks.listeners]) listener({ projectId, engine: { id: engine }, engineLoaded });
@@ -54,6 +54,18 @@ describe("typst sync bridge", () => {
         column: 3,
         sources: { "main.typ": "= A\nBody", "refs.bib": "@a{}" },
       },
+    });
+  });
+
+  it("asks for all the lines of a file with one copy of the compiled sources", async () => {
+    mocks.compiledSources = { fsEpoch: 3, texts: { "main.typ": "= A\nBody" } };
+    const rect = { page: 2, x: 70, y: 87, width: 96, height: 12 };
+    mocks.invoke.mockResolvedValueOnce([rect, null]);
+
+    await expect(typstForwardLines({ projectId: "p", mainDoc: "main.typ", file: "main.typ", lines: [1, 2] })).resolves.toEqual([rect, null]);
+
+    expect(mocks.invoke).toHaveBeenCalledExactlyOnceWith("typst_sync_forward_lines", {
+      request: { projectId: "p", mainDoc: "main.typ", file: "main.typ", lines: [1, 2], sources: { "main.typ": "= A\nBody" } },
     });
   });
 

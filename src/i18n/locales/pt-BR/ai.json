@@ -667,9 +667,7 @@
     "controls": {
       "blockedModeHint": "O Oleafly mantém as verificações de permissão ligadas, então {{mode}} não é oferecido.",
       "optionValue": "{{option}}. {{value}}",
-      "effortStatus": "Raciocínio: {{level}}",
       "afterTurn": "Vale depois deste turno.",
-      "useModelDefault": "Usar o padrão do modelo",
       "contextWindow": {
         "heading": "Janela de contexto",
         "ariaLabel": "Janela de contexto: {{value}}",
@@ -1018,7 +1016,6 @@
     "exportAttachments": "Anexos",
     "exportTools": "Ferramentas usadas",
     "scrollToEnd": "Rolar até o fim",
-    "scrollToEndSummary": "Rolar até o fim <muted>· {{summary}}</muted>",
     "messageFailed": "Não foi possível mostrar esta mensagem."
   },
   "followUps": {
@@ -1060,7 +1057,6 @@
     "tooltip": "Quanto o modelo raciocina antes de responder",
     "ariaLabel": "Esforço de raciocínio: {{level}}",
     "auto": "Automático",
-    "autoDescription": "Usar o padrão do modelo",
     "levels": {
       "none": "Nenhum",
       "minimal": "Mínimo",
@@ -1070,7 +1066,7 @@
       "xhigh": "Muito alto",
       "max": "Máximo"
     },
-    "heading": "Raciocínio"
+    "heading": "Esforço"
   },
   "web": {
     "on": "A pesquisa na web e a leitura de páginas estão ligadas nesta conversa",

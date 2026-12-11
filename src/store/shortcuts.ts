@@ -22,6 +22,7 @@ export type ShortcutId =
   | "togglePreview"
   | "toggleDiffPanel"
   | "assistantModelPicker"
+  | "assistantEffort"
   | "startDictation"
   | "toggleZenMode"
   | "openFolder"
@@ -171,6 +172,10 @@ export const SHORTCUT_DEFINITIONS: ShortcutDefinition[] = [
   {
     id: "assistantModelPicker",
     defaultBinding: UNBOUND,
+  },
+  {
+    id: "assistantEffort",
+    defaultBinding: { key: "t", ctrl: true },
   },
   {
     id: "startDictation",

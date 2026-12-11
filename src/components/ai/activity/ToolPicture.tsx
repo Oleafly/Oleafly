@@ -6,6 +6,7 @@ import type { ToolEntry } from "@/store/chats";
 import { TikzSourceView } from "@/components/ai/TikzSourceView";
 import { useAttachmentUrl } from "@/components/ai/composer/use-attachment-url";
 import { Button } from "@/components/ui/button";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { attachmentRead } from "@/lib/attachments";
@@ -109,7 +110,7 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
   const pill = (active: boolean) =>
     cn(
       "flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors",
-      active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+      active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
     );
   const iconButton =
     "flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60";
@@ -119,7 +120,8 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
       {hasCode ? (
         <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b px-2 py-1">
           <span />
-          <div className="flex h-7 items-center rounded-full bg-muted p-0.5 text-[0.6875rem] font-medium">
+          <div className="relative isolate flex h-7 items-center rounded-full bg-muted p-0.5 text-[0.6875rem] font-medium">
+            <SlidingHighlight className="rounded-full bg-primary" />
             <button
               type="button"
               data-testid="tool-picture-view-image"
@@ -176,17 +178,19 @@ export function ToolPicture({ tc }: Readonly<{ tc: ToolEntry }>) {
             />
           </button>
           <div className="pointer-events-none absolute right-2.5 top-2.5 flex gap-1 opacity-0 transition-opacity group-focus-within/picture:pointer-events-auto group-focus-within/picture:opacity-100 group-hover/picture:pointer-events-auto group-hover/picture:opacity-100">
-            <Button
-              type="button"
-              size="xs"
-              variant="secondary"
-              data-testid="tool-picture-enlarge"
-              disabled={!imageUrl}
-              onClick={() => setEnlarged(true)}
-            >
-              <Maximize2 aria-hidden />
-              {enlarge}
-            </Button>
+            <Tooltip label={enlarge}>
+              <Button
+                type="button"
+                size="icon-compact"
+                variant="secondary"
+                aria-label={enlarge}
+                data-testid="tool-picture-enlarge"
+                disabled={!imageUrl}
+                onClick={() => setEnlarged(true)}
+              >
+                <Maximize2 aria-hidden />
+              </Button>
+            </Tooltip>
             {saveable ? (
               <Button
                 type="button"

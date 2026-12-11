@@ -2765,6 +2765,10 @@
         "label": "Modellauswahl öffnen",
         "description": "Die Modellauswahl öffnen, wenn das Nachrichtenfeld des Assistenten den Fokus hat."
       },
+      "assistantEffort": {
+        "label": "Denkaufwand ändern",
+        "description": "Zum nächsten Denkaufwand wechseln, wenn das Nachrichtenfeld des Assistenten den Fokus hat."
+      },
       "startDictation": {
         "label": "Diktat starten",
         "description": "Das Diktieren in das Nachrichtenfeld des Assistenten starten. Es ist keine Taste festgelegt, bis Sie eine wählen."

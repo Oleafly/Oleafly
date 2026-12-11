@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, Download, ExternalLink, FolderOpen, KeyRound, Play, RotateCcw, Terminal } from "lucide-react";
+import { Check, CircleArrowDown, Copy, ExternalLink, FolderOpen, KeyRound, Play, RotateCcw, Terminal } from "lucide-react";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
 import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
@@ -495,7 +495,7 @@ function SignInCommandLine({ agentId, method }: Readonly<{ agentId: string; meth
   return (
     <div
       data-testid={`acp-agent-sign-in-line-${agentId}-${method.id}`}
-      className="flex items-center gap-2 rounded-md border bg-background px-3 py-2"
+      className="flex items-center gap-2 rounded-md border bg-card px-3 py-2"
     >
       <code className="min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-foreground">
         {line}
@@ -677,7 +677,7 @@ function ProgramResult({
             disabled={locked || !agent.canInstall}
             onClick={(event) => onInstallBridge(event.currentTarget, candidate)}
           >
-            <Download className="size-3.5" />
+            <CircleArrowDown className="size-3.5" />
             {t(($) => $.settings.ai.agents.installBridge)}
           </Button>
         )}

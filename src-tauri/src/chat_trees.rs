@@ -350,6 +350,8 @@ fn create(
     match head {
         Some(head) => {
             let branch = worktree::branch_name(title, &tree);
+            record.branch = Some(branch.clone());
+            store::plan(&trees, &record)?;
             pending.branch = Some(branch.clone());
             worktree::add(&location.root, &pending.dirs.root, &branch, &head)?;
             let listed = files::list(
@@ -359,7 +361,6 @@ fn create(
                 Limits::Enforced,
             )?;
             files::copy_listed(&pending.dirs.root, &pending.dirs.base, &listed)?;
-            record.branch = Some(branch);
             record.base_ref = Some(head);
         }
         None => {
@@ -856,10 +857,14 @@ fn remove_held(
     }
 }
 
-fn remove_orphans() -> Result<(), String> {
-    for orphan in store::orphans(ORPHAN_AGE_MS)? {
+fn remove_orphans(older_than_ms: u64) -> Result<(), String> {
+    for orphan in store::orphans(older_than_ms)? {
         if !locks::is_creating(&orphan) {
-            store::remove_dir(&orphan)?;
+            let planned = store::planned(&orphan);
+            let repository = planned
+                .as_ref()
+                .and_then(|record| repository_of(&record.project_id));
+            remove(&orphan, planned.as_ref(), repository.as_deref())?;
         }
     }
     Ok(())
@@ -912,7 +917,7 @@ fn sweep() -> Vec<String> {
         }
         Err(error) => failures.push(error),
     }
-    if let Err(error) = remove_orphans() {
+    if let Err(error) = remove_orphans(ORPHAN_AGE_MS) {
         failures.push(error);
     }
     failures

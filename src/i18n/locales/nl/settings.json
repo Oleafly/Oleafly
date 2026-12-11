@@ -2765,6 +2765,10 @@
         "label": "Modelkiezer openen",
         "description": "Open de modelkiezer als het berichtvak van de assistent de focus heeft."
       },
+      "assistantEffort": {
+        "label": "Redeneerinspanning wijzigen",
+        "description": "Ga naar de volgende redeneerinspanning als het berichtvak van de assistent de focus heeft."
+      },
       "startDictation": {
         "label": "Dicteren starten",
         "description": "Begin met dicteren in het berichtvak van de assistent. Er is geen toets ingesteld tot je er een kiest."

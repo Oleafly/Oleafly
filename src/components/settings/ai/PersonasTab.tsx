@@ -177,7 +177,7 @@ export function PersonasTab({ cfg, persist, setMsg }: Readonly<PersonasTabProps>
                 <div
                   key={starter.id}
                   data-testid={`ai-starter-persona-${starter.id}`}
-                  className="flex items-center gap-3 rounded-md border border-border px-3 py-2.5"
+                  className="flex items-center gap-3 rounded-md border bg-card border-border px-3 py-2.5"
                 >
                   <span
                     className="size-3 shrink-0 rounded-full"

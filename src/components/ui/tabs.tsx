@@ -1,13 +1,14 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cva, type VariantProps } from "class-variance-authority";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useSidewaysScroll, type SidewaysScrollActive } from "@/hooks/use-sideways-scroll";
 import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
 const tabsListVariants = cva(
-  "inline-flex items-center justify-center rounded-lg bg-muted text-muted-foreground",
+  "relative isolate inline-flex items-center justify-center rounded-lg bg-muted text-muted-foreground",
   {
     variants: {
       size: {
@@ -20,7 +21,7 @@ const tabsListVariants = cva(
 );
 
 const tabsTriggerVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-focus data-[state=active]:focus-visible:text-focus-foreground",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=active]:focus-visible:bg-focus data-[state=active]:focus-visible:text-focus-foreground",
   {
     variants: {
       size: {
@@ -33,6 +34,8 @@ const tabsTriggerVariants = cva(
 );
 
 type TabsSize = NonNullable<VariantProps<typeof tabsListVariants>["size"]>;
+
+const TAB_HIGHLIGHT = "rounded-md bg-background shadow-sm";
 
 const TabsSizeContext = React.createContext<TabsSize>("default");
 
@@ -49,8 +52,8 @@ const ACTIVE_TAB: SidewaysScrollActive = {
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> &
-    VariantProps<typeof tabsListVariants> & { scrollable?: boolean; fill?: boolean }
->(({ className, size, scrollable = false, fill = false, ...props }, ref) => {
+    VariantProps<typeof tabsListVariants> & { scrollable?: boolean; fill?: boolean; highlight?: string }
+>(({ className, size, scrollable = false, fill = false, highlight = TAB_HIGHLIGHT, children, ...props }, ref) => {
   const [list, setList] = React.useState<HTMLDivElement | null>(null);
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -72,7 +75,10 @@ const TabsList = React.forwardRef<
           className,
         )}
         {...props}
-      />
+      >
+        <SlidingHighlight className={highlight} />
+        {children}
+      </TabsPrimitive.List>
     </TabsSizeContext.Provider>
   );
 });
@@ -106,4 +112,4 @@ const TabsContent = React.forwardRef<
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants, tabsTriggerVariants };
+export { Tabs, TabsList, TabsTrigger, TabsContent, TAB_HIGHLIGHT, tabsListVariants, tabsTriggerVariants };

@@ -28,6 +28,7 @@ import {
   hasThemeCustomization,
   resetThemeCustomization,
 } from "@/lib/theme-customization";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 import { cn } from "@/lib/utils";
 import {
   ACCENTS,
@@ -300,7 +301,7 @@ function AppAppearanceTab() {
         <div className="text-sm font-medium">
           {t(($) => $.settings.appearance.app.theme.label)}
         </div>
-        <div className="mb-2 text-xs text-muted-foreground">
+        <div className="mb-3 mt-1 text-xs text-muted-foreground">
           {t(($) => $.settings.appearance.app.theme.description)}
         </div>
         <ThemeSegmentedControl
@@ -427,9 +428,9 @@ function AppAppearanceTab() {
                 aria-pressed={active}
                 onClick={() => setAppIcon(option.id)}
                 className={cn(
-                  "flex min-w-0 flex-col items-center gap-2 rounded-md border p-3 text-center text-xs font-medium break-words transition-colors",
+                  "flex min-w-0 flex-col items-center gap-2 rounded-md border bg-card p-3 text-center text-xs font-medium break-words transition-colors",
                   active
-                    ? "border-primary bg-primary/5"
+                    ? cn(SELECTED_BORDER, "bg-primary/5")
                     : "border-border hover:bg-accent",
                 )}
               >
@@ -1390,7 +1391,7 @@ function TerminalAppearanceTab() {
         <div className="text-sm font-medium">
           {t(($) => $.settings.appearance.terminal.colors.label)}
         </div>
-        <div className="mb-3 text-xs text-muted-foreground">
+        <div className="mb-3 mt-1 text-xs text-muted-foreground">
           {followsAppTheme
             ? t(($) => $.settings.appearance.terminal.colors.followingAppTheme)
             : t(($) => $.settings.appearance.terminal.colors.description)}
@@ -1696,6 +1697,7 @@ function FileManagementTab() {
                 {hiddenPattern}
               </code>
               <Button
+                danger
                 type="button"
                 variant="ghostPrimary"
                 size="xs"

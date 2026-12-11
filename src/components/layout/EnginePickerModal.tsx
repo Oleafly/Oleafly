@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Cpu, Download, ShieldAlert, Zap } from "lucide-react";
+import { CircleArrowDown, Cpu, ShieldAlert, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ModalShell } from "@/components/ui/modal-shell";
 import {
@@ -31,6 +31,7 @@ import { latexmkUsable, texDistributionNames } from "@/lib/tex-distributions";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
+import { SELECTED_BORDER } from "@/components/ui/selected-border";
 
 const LEVEL_DOT: Record<ImportCompatFinding["level"], string> = {
   blocker: "bg-red-500",
@@ -240,7 +241,7 @@ export function EnginePickerModal() {
     <div
       className={cn(
         "rounded-lg border p-3",
-        hasSystemTex && "border-primary/60",
+        hasSystemTex && SELECTED_BORDER,
       )}
     >
       <div className="flex items-center gap-2">
@@ -293,9 +294,9 @@ export function EnginePickerModal() {
   );
 
   const renderTinytexOption = () => (
-    <div className="rounded-lg border border-primary/60 p-3">
+    <div className={cn("rounded-lg border p-3", SELECTED_BORDER)}>
       <div className="flex items-center gap-2">
-        <Download className="size-4 shrink-0 text-muted-foreground" />
+        <CircleArrowDown className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-sm font-medium">
           {t(($) => $.shell.enginePicker.tinytex.title)}
         </span>

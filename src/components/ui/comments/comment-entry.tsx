@@ -132,7 +132,7 @@ export function DeliveryNote({
             {labels.copyText}
           </Button>
         ) : null}
-        <Button type="button" variant="ghost" size="xs" className="h-6 px-1.5" onClick={delivery.discard}>
+        <Button danger type="button" variant="ghost" size="xs" className="h-6 px-1.5" onClick={delivery.discard}>
           {labels.discard}
         </Button>
       </div>

@@ -13,10 +13,9 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useShallow } from "zustand/react/shallow";
 import { AgentLogo } from "@/components/ai/acp/AgentLogo";
 import type { HeaderAction } from "@/components/ai/assistant-contracts";
-import { HeaderActions, headerActionSlots } from "@/components/ai/header/HeaderActions";
+import { HeaderActionsMenu } from "@/components/ai/header/HeaderActions";
 import type { RenameEnd } from "@/components/ai/header/RenameField";
 import { ProviderLogo } from "@/components/ai/ProviderLogo";
 import { PANE_BAR_CLASS, usePaneBar } from "@/components/layout/pane-reorder";
@@ -42,7 +41,6 @@ import {
 } from "./agent-tab-frame";
 import { agentTabDrafts } from "./agent-tab-keys";
 import { type AgentTab, agentTabStatus, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
-import { tabsReserveRem } from "./agent-tab-fit";
 import { agentTabBusy } from "./use-kept-agent-tabs";
 
 const RenameField = lazy(
@@ -374,9 +372,6 @@ export function AgentTabsBar({
   );
 
   const actions = useMemo(() => barActions(chrome?.header.actions), [chrome]);
-  const slots = useAgentTabChrome(
-    useShallow((state) => headerActionSlots(tabs.map((tab) => barActions(agentTabChrome(state, tab.id)?.header.actions)))),
-  );
   const newTab = () => openNewAgentTab(projectId, groupId);
 
   return (
@@ -425,7 +420,7 @@ export function AgentTabsBar({
       >
         <Plus />
       </TooltipIconButton>
-      <HeaderActions actions={actions} slots={slots} reserveRem={tabsReserveRem(sidebarToggle)} />
+      <HeaderActionsMenu actions={actions} />
     </div>
       <ConfirmationDialog
         open={closing !== null}

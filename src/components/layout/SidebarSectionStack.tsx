@@ -31,8 +31,11 @@ import {
   type CollapseWatch,
   type PanelLimits,
 } from "@/lib/panel-layout";
+import { rootFontSize } from "@/components/ui/text-width";
 import { cn } from "@/lib/utils";
 import { SectionReorderArea } from "./section-reorder";
+
+const HEADER_REM = 2.25;
 
 export interface StackSection {
   readonly id: string;
@@ -182,7 +185,7 @@ function SectionGroup({
         (Number.parseFloat(style.paddingTop) || 0) -
         (Number.parseFloat(style.paddingBottom) || 0);
       if (height <= 0) return;
-      onCollapsedSize(Math.max(1.5, Math.min(28, (33 / height) * 100)));
+      onCollapsedSize(Math.max(1.5, Math.min(28, ((HEADER_REM * rootFontSize() + 1) / height) * 100)));
     };
     measure();
     if (typeof ResizeObserver === "undefined") {

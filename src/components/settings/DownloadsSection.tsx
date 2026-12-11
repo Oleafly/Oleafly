@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { intended, lazy } from "@/lib/preloadable";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
-import { ChevronDown, ChevronRight, Download, FileText, FileUp, FolderPlus, Info, LayoutTemplate, Trash2, Type } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleArrowDown, FileText, FileUp, FolderPlus, Info, LayoutTemplate, Trash2, Type } from "lucide-react";
 import { PackList } from "@/components/settings/template-packs/PackList";
 import { PackView } from "@/components/settings/template-packs/PackView";
 import { announceSavedTemplate } from "@/features/custom-templates";
@@ -10,7 +10,6 @@ import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { DictionaryDownloads } from "@/components/settings/DictionaryDownloads";
 import { DownloadSources } from "@/components/settings/DownloadSources";
 import { useSettingsTab } from "@/components/settings/use-settings-tab";
-import { E2E_HOOKS } from "@/lib/e2e-flags";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { formatNumber } from "@/lib/intl";
@@ -40,6 +39,9 @@ import { useFilesStore } from "@/store/files";
 import { useFontPacksStore } from "@/store/font-packs";
 import { loadPacks, refreshPackCatalogInBackground } from "@/store/template-packs";
 import { takeTemplateLink, useTemplateLinkStore, type PendingTemplateLink } from "@/store/template-link";
+import { Button, DANGER_HOVER } from "@/components/ui/button";
+import { DownloadButton } from "@/components/ui/download-button";
+import { cn } from "@/lib/utils";
 
 function refreshFontUsers() {
   void useFontPacksStore.getState().load();
@@ -267,7 +269,6 @@ export function DownloadsSection() {
     return (
       <div
         key={c.id}
-        {...(E2E_HOOKS ? { "data-e2e-font-pack": c.id } : {})}
         className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0"
       >
         <Type className="size-4 shrink-0 text-muted-foreground" />
@@ -279,7 +280,7 @@ export function DownloadsSection() {
               <span className="text-[0.6875rem] text-muted-foreground">{formatDownloadSize(c.approx_bytes)}</span>
             )}
           </div>
-          <p className="truncate text-[0.6875rem] text-muted-foreground">
+          <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground">
             {busy && progress ? progress : packText(c, "description")}
             {!busy && c.license?.spdx ? ` · ${c.license.spdx}` : ""}
           </p>
@@ -297,21 +298,21 @@ export function DownloadsSection() {
         )}
         {c.installed ? (
           <button type="button"
+            data-testid={`font-pack-remove-${c.id}`}
             onClick={() => void remove(c.id)}
             disabled={anyBusy}
-            className="inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50"
+            className={cn("inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50", DANGER_HOVER)}
           >
             <Trash2 className="size-3.5" /> {t(($) => $.common.actions.remove)}
           </button>
         ) : (
-          <button type="button"
+          <DownloadButton
+            label={t(($) => $.settings.downloads.actions.download)}
+            busy={busy}
+            data-testid={`font-pack-install-${c.id}`}
             onClick={() => void install(c.id)}
             disabled={anyBusy}
-            className="inline-flex w-24 items-center justify-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 text-xs text-white hover:opacity-90 disabled:opacity-60"
-          >
-            {busy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
-            {busy ? "" : t(($) => $.settings.downloads.actions.download)}
-          </button>
+          />
         )}
       </div>
     );
@@ -367,19 +368,21 @@ export function DownloadsSection() {
             <Info className="size-3.5 cursor-help text-muted-foreground/60 hover:text-muted-foreground" />
           </Tooltip>
         </div>
-        <button type="button"
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
           onClick={() => void downloadAll()}
           disabled={anyBusy || allInstalled}
-          className="inline-flex items-center gap-1.5 rounded-md border border-input px-2.5 py-1.5 text-xs hover:bg-accent disabled:opacity-50"
         >
-          {busyId === ALL ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+          {busyId === ALL ? <Spinner size="sm" /> : <CircleArrowDown aria-hidden />}
           {allInstalled
             ? t(($) => $.settings.downloads.actions.allDownloaded)
             : t(($) => $.settings.downloads.actions.downloadAll)}
-        </button>
+        </Button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-lg border bg-card">
         {templateFonts.length === 0 ? (
           <p className="px-3 py-4 text-sm text-muted-foreground">
             {t(($) => $.settings.downloads.fonts.empty)}
@@ -397,7 +400,7 @@ export function DownloadsSection() {
               <Info className="size-3.5 cursor-help text-muted-foreground/60 hover:text-muted-foreground" />
             </Tooltip>
           </div>
-          <div className="overflow-hidden rounded-lg border">{typstFonts.map(fontRow)}</div>
+          <div className="overflow-hidden rounded-lg border bg-card">{typstFonts.map(fontRow)}</div>
         </>
       )}
 

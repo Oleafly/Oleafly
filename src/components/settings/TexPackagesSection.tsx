@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import { LATEX_PACKAGES, type TaggingStatus } from "@/lib/latex-packages";
 import { tlmgrSearch, type TexPackage } from "@/lib/tauri";
 import { packageErrorMessage, useEngineStore } from "@/store/engine";
@@ -212,19 +212,22 @@ export function TexPackagesSection() {
                   </p>
                 )}
               </div>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="xs"
+                danger={on}
                 onClick={() => {
                   setSearchError(null);
                   void (on ? removePackage(packageName) : addPackage(packageName));
                 }}
                 disabled={!available || !!busyPkg || searching}
-                className="inline-flex w-16 items-center justify-center gap-1 rounded border border-input px-2 py-1 text-xs hover:bg-accent disabled:opacity-40"
+                className="min-w-20 gap-1 bg-transparent text-xs"
               >
                 {busy ? <Spinner size="xs" /> : null}
-                {!busy && on ? <X className="size-3" /> : null}
+                {!busy && on ? <Trash2 aria-hidden /> : null}
                 {busy ? "" : toggleLabel(on)}
-              </button>
+              </Button>
             </div>
           );
         })}

@@ -626,13 +626,14 @@ function HeaderActions({
       ) : null}
       {running ? (
         <ActionButton
+          danger
           icon={Square}
           label={
             task.cancelRequested
               ? t(($) => $.researchTools.tasks.detail.stopping)
               : t(($) => $.researchTools.tasks.detail.stopTask)
           }
-          className="text-destructive hover:text-destructive"
+          className="text-destructive"
           disabled={busy || task.cancelRequested}
           onClick={() => onAskStop("stop")}
         />
@@ -675,6 +676,7 @@ function HeaderActions({
       ) : null}
       {running ? null : (
         <ActionButton
+          danger
           icon={Trash2}
           label={t(($) => $.common.actions.delete)}
           aria-label={t(($) => $.researchTools.tasks.detail.deleteAria, { title: task.title })}

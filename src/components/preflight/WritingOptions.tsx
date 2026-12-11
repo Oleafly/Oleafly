@@ -78,6 +78,7 @@ export function WritingOptions() {
                   </span>
                 </span>
                 <Button
+                  danger
                   type="button"
                   variant="ghost"
                   size="icon"

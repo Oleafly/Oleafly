@@ -121,11 +121,13 @@ export function acpEffort(groups: Groups): AcpEffort | null {
   if (option?.kind.type !== "select") return null;
   const choices = selectChoices(option).filter((choice) => !choice.blocked);
   const defaultValue = choices.some((choice) => choice.id === DEFAULT_EFFORT) ? DEFAULT_EFFORT : null;
+  const isDefault = (choice: Choice) => choice.id === defaultValue;
   return {
     option,
-    items: choices
-      .filter((choice) => choice.id !== defaultValue)
-      .map((choice) => ({ value: choice.id, label: levelName(choice), testId: `acp-effort-${choice.id}` })),
+    items: [...choices.filter(isDefault), ...choices.filter((choice) => !isDefault(choice))].map((choice) => ({
+      value: choice.id,
+      label: isDefault(choice) ? i18n.t(($) => $.common.state.default) : levelName(choice),
+    })),
     value: option.kind.currentValue,
     defaultValue,
     fast: groups?.modelConfig.find((entry) => entry.id === FAST_OPTION && entry.kind.type === "boolean") ?? null,
@@ -144,7 +146,7 @@ function booleanValue(option: AcpConfigOption | null): boolean {
 }
 
 export function acpEffortControl({ effort, queued, lock, onPick }: AcpEffortInput): ToolbarControl | null {
-  const { option, fast, defaultValue } = effort;
+  const { option, fast } = effort;
   const waiting = queued?.[option.id];
   const value = typeof waiting === "string" ? waiting : effort.value;
   const waitingFast = fast ? queued?.[fast.id] : undefined;
@@ -165,20 +167,10 @@ export function acpEffortControl({ effort, queued, lock, onPick }: AcpEffortInpu
     disabled: lock.locked,
     reason: lock.reason,
     card: {
-      status: i18n.t(($) => $.ai.acp.controls.effortStatus, { level }),
+      shortcut: "assistantEffort",
       ...(changed ? { note: i18n.t(($) => $.ai.acp.controls.afterTurn) } : {}),
       ...(fast
         ? { toggle: { label: fast.name, pressed: fastOn, onChange: (next) => onPick(fast, { type: "boolean", value: next }), testId: `acp-option-${fast.id}` } }
-        : {}),
-      ...(defaultValue
-        ? {
-            reset: {
-              label: i18n.t(($) => $.ai.acp.controls.useModelDefault),
-              disabled: value === defaultValue,
-              onSelect: () => onPick(option, defaultValue),
-              testId: "acp-effort-default",
-            },
-          }
         : {}),
     },
     testId: "acp-effort-picker",

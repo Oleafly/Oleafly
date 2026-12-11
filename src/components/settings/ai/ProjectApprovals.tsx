@@ -4,6 +4,8 @@ import { X } from "lucide-react";
 import { approvalsList, approvalsSet } from "@/lib/tauri";
 import { useFilesStore } from "@/store/files";
 import { Badge } from "@/components/ui/badge";
+import { DANGER_HOVER } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function ProjectApprovals() {
   const { t } = useTranslation(["settings"]);
@@ -33,7 +35,7 @@ export function ProjectApprovals() {
       data-testid="project-approvals"
     >
       <div className="text-sm font-medium">{t(($) => $.settings.ai.approvals.project.title)}</div>
-      <div className="mb-2 text-xs text-muted-foreground">
+      <div className="mb-3 mt-1 text-xs text-muted-foreground">
         {t(($) => $.settings.ai.approvals.project.description, {
           name: projectName || t(($) => $.settings.ai.approvals.project.thisProject),
         })}
@@ -47,7 +49,7 @@ export function ProjectApprovals() {
           {rules.map(([tool, decision]) => (
             <li
               key={tool}
-              className="flex items-center gap-2 rounded-md border bg-background px-2 py-1.5 text-xs"
+              className="flex items-center gap-2 rounded-md border bg-card px-2 py-1.5 text-xs"
             >
               <code className="font-mono">{tool}</code>
               <Badge size="sm" variant={decision === "allow" ? "success" : "destructive"}>
@@ -59,7 +61,7 @@ export function ProjectApprovals() {
                 type="button"
                 aria-label={t(($) => $.settings.ai.approvals.project.removeRule, { tool })}
                 onClick={() => remove.mutate(tool)}
-                className="ml-auto rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className={cn("ml-auto rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground", DANGER_HOVER)}
               >
                 <X className="size-3.5" />
               </button>

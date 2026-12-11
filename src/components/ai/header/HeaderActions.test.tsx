@@ -4,7 +4,7 @@ import { BarChart3, History, Plus, Settings2, Wrench } from "lucide-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HeaderAction } from "@/components/ai/assistant-contracts";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
-import { HeaderActions, headerActionSlots } from "./HeaderActions";
+import { HeaderActions } from "./HeaderActions";
 
 const MORE = enShell.toolbar.moreActions;
 const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
@@ -48,25 +48,6 @@ describe("HeaderActions", () => {
     expect(screen.queryByRole("button", { name: MORE })).toBeNull();
   });
 
-  it("keeps each action in its slot when another tab's actions differ", () => {
-    rowWidth(400);
-    const builtIn = [action("history", "Chat history"), action("tools", "Tools"), action("usage", "Usage report"), action("settings", "Assistant settings")];
-    const agent = [action("history", "Chat history"), action("usage", "Usage report"), action("agent-setup", "Agent setup")];
-    const slots = headerActionSlots([builtIn, agent]);
-    expect(slots).toEqual(["history", "tools", "usage", "settings"]);
-
-    const view = render(<HeaderActions actions={agent} slots={slots} />);
-    const row = screen.getByTestId("assistant-header-actions");
-    const order = () =>
-      [...row.querySelectorAll("button, [data-header-slot]")].map(
-        (node) => node.getAttribute("data-header-slot") ?? node.getAttribute("aria-label"),
-      );
-    expect(order()).toEqual(["Chat history", "tools", "Usage report", "Agent setup"]);
-
-    view.rerender(<HeaderActions actions={builtIn} slots={slots} />);
-    expect(order()).toEqual(["Chat history", "Tools", "Usage report", "Assistant settings"]);
-  });
-
   it("runs an action from its button", () => {
     rowWidth(400);
     const actions = [action("new", "New chat")];
@@ -96,11 +77,8 @@ describe("HeaderActions", () => {
 
   it("asks for the room its actions need and leaves the rest of the row its reserve", () => {
     rowWidth(400);
-    const { rerender } = render(<HeaderActions actions={ACTIONS} />);
+    render(<HeaderActions actions={ACTIONS} />);
     expect(screen.getByTestId("assistant-header-actions").style.minWidth).toBe("min(7.375rem, max(1.75rem, calc(100% - 8rem)))");
-
-    rerender(<HeaderActions actions={ACTIONS} reserveRem={12} />);
-    expect(screen.getByTestId("assistant-header-actions").style.minWidth).toBe("min(7.375rem, max(1.75rem, calc(100% - 12rem)))");
   });
 
   it("renders nothing without actions", () => {

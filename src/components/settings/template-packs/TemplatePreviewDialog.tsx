@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { open as openExternal } from "@tauri-apps/plugin-shell";
-import { ArrowRight, ChevronLeft, ChevronRight, Download, ExternalLink, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, CircleArrowDown, ExternalLink, X } from "lucide-react";
 import { CheckBadge } from "@/components/ui/check-badge";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { Spinner } from "@/components/ui/spinner";
@@ -150,7 +150,7 @@ function PrimaryAction({
       disabled={busy !== null}
       className={PRIMARY_BUTTON}
     >
-      {busy === templateBusyKey(packId, template.id) ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+      {busy === templateBusyKey(packId, template.id) ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
       {linked
         ? t(($) => $.settings.downloads.packs.preview.getAndCreate)
         : t(($) => $.settings.downloads.packs.preview.getTemplate)}
@@ -306,7 +306,7 @@ export function TemplatePreviewDialog({
                 disabled={busy !== null}
                 className={OUTLINE_BUTTON}
               >
-                {packBusy ? <Spinner size="sm" /> : <Download className="size-3.5" />}
+                {packBusy ? <Spinner size="sm" /> : <CircleArrowDown className="size-3.5" />}
                 {t(($) => $.settings.downloads.packs.downloadPack)}
               </button>
             )}

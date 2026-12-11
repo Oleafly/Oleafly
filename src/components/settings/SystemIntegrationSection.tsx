@@ -16,6 +16,8 @@ import {
   type SystemIntegrationStatus,
 } from "@/lib/tauri";
 import { Spinner } from "@/components/ui/spinner";
+import { DANGER_HOVER } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Change = "install" | "remove";
 
@@ -95,10 +97,11 @@ function ActionButton({
   busy,
   disabled,
   label,
+  danger = false,
   onClick,
-}: Readonly<{ busy: boolean; disabled: boolean; label: string; onClick: () => void }>) {
+}: Readonly<{ busy: boolean; disabled: boolean; label: string; danger?: boolean; onClick: () => void }>) {
   return (
-    <button type="button" className={ACTION} disabled={disabled} onClick={onClick}>
+    <button type="button" className={cn(ACTION, danger && DANGER_HOVER)} disabled={disabled} onClick={onClick}>
       {busy ? <Spinner size="sm" /> : null}
       {label}
     </button>
@@ -191,6 +194,7 @@ function RowControls({
       busy={busy === "remove"}
       disabled={working}
       label={t(($) => $.common.actions.remove)}
+      danger
       onClick={() => onChange("remove")}
     />
   );

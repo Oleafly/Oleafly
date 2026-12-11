@@ -481,13 +481,14 @@ export function LogsSection() {
           label={t(($) => $.settings.logs.searchLabel)}
           placeholder={t(($) => $.settings.logs.searchPlaceholder)}
           clearOnEscape
+          variant="large"
           className="min-w-48 flex-1"
         />
-        <TabsList size="sm" aria-label={t(($) => $.settings.logs.levels.label)} className="h-7">
+        <TabsList aria-label={t(($) => $.settings.logs.levels.label)}>
           {LEVEL_FILTERS.map((filter) => (
-            <TabsTrigger key={filter} value={filter} className="gap-1.5">
+            <TabsTrigger key={filter} value={filter} className="gap-2">
               {t(($) => $.settings.logs.levels[filter])}
-              <span className="font-mono text-[0.6875rem] text-muted-foreground">{formatNumber(counts[filter])}</span>
+              <span className="font-mono text-xs text-muted-foreground">{formatNumber(counts[filter])}</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -495,6 +496,7 @@ export function LogsSection() {
         <TooltipIconButton
           label={t(($) => $.settings.logs.actions.export)}
           variant="outline"
+          className="size-9"
           disabled={!hasEntries}
           onClick={() => void exportLogs()}
         >
@@ -503,13 +505,16 @@ export function LogsSection() {
         <TooltipIconButton
           label={t(($) => $.settings.logs.actions.openFolder)}
           variant="outline"
+          className="size-9"
           onClick={() => void openFolder()}
         >
           <FolderOpen aria-hidden />
         </TooltipIconButton>
         <TooltipIconButton
+          danger
           label={t(($) => $.settings.logs.actions.clear)}
           variant="outline"
+          className="size-9"
           disabled={!hasEntries}
           onClick={() => setConfirmClear(true)}
         >

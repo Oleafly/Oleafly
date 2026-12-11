@@ -2789,6 +2789,10 @@
         "label": "Deschide selectorul de modele",
         "description": "Deschide selectorul de modele când caseta de mesaj a asistentului este activă."
       },
+      "assistantEffort": {
+        "label": "Schimbă efortul de raționament",
+        "description": "Treci la următorul nivel al efortului de raționament când caseta de mesaj a asistentului este activă."
+      },
       "startDictation": {
         "label": "Pornește dictarea",
         "description": "Pornește dictarea în caseta de mesaj a asistentului. Nu este setată nicio tastă până nu alegi una."

@@ -1,7 +1,6 @@
-import { type KeyboardEvent, type ReactNode, useId } from "react";
+import { type ReactNode, useId } from "react";
 import type { ChoiceItem } from "@/components/ai/assistant-contracts";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
@@ -9,10 +8,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Kbd } from "@/components/ui/kbd";
+import { LevelSlider } from "@/components/ui/level-slider";
 import { Switch } from "@/components/ui/switch";
 import { MENU_ACTIVE, MENU_ICON } from "@/components/ui/toolbar-overflow";
+import { keyTokens } from "@/lib/keyboard";
 import { cn } from "@/lib/utils";
+import { type ShortcutId, useShortcutKey } from "@/store/shortcuts";
 import type { ChoiceAction, ChoiceInputCard, ChoiceInput } from "./ChoicePicker";
 
 function leadingMark(item: ChoiceItem): ReactNode {
@@ -76,55 +78,41 @@ function ChoiceRows({ input }: Readonly<{ input: ChoiceInput }>) {
   );
 }
 
-function stopKeys(event: KeyboardEvent) {
-  event.stopPropagation();
+function ShortcutKeys({ shortcut }: Readonly<{ shortcut: ShortcutId }>) {
+  const tokens = keyTokens(useShortcutKey(shortcut));
+  return tokens.length > 0 ? <Kbd className="h-6 rounded-md px-2 text-sm">{tokens.join(" ")}</Kbd> : null;
 }
 
 function ChoiceCardBody({ input, card }: Readonly<{ input: ChoiceInput; card: ChoiceInputCard }>) {
   const switchId = useId();
   const disabled = input.disabled === true;
   return (
-    <DropdownMenuGroup aria-label={input.heading ?? input.name}>
-      {input.heading && <DropdownMenuLabel>{input.heading}</DropdownMenuLabel>}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps keys typed in the card away from the menu's typeahead and arrow handling; the card's own controls stay keyboard reachable */}
-      <div className="flex flex-col gap-2 px-2 pb-1.5" onKeyDown={stopKeys}>
-        {disabled && input.reason && <p className="text-xs text-muted-foreground">{input.reason}</p>}
-        <SegmentedControl
-          value={input.value ?? ""}
-          onValueChange={input.onChange}
-          options={input.items.map((item) => ({ value: item.value, label: item.label, testId: item.testId, disabled }))}
-          ariaLabel={input.heading ?? input.name}
-          size="sm"
-        />
-        <p className="text-xs text-muted-foreground">{card.status}</p>
-        {card.toggle && (
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <label htmlFor={switchId}>{card.toggle.label}</label>
-            <Switch
-              id={switchId}
-              checked={card.toggle.pressed}
-              disabled={disabled}
-              onCheckedChange={card.toggle.onChange}
-              data-testid={card.toggle.testId}
-            />
-          </div>
-        )}
-        {card.reset && (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            disabled={disabled || card.reset.disabled}
-            data-testid={card.reset.testId}
-            onClick={card.reset.onSelect}
-            className="self-start"
-          >
-            {card.reset.label}
-          </Button>
-        )}
-        {card.note && <p className="text-xs text-muted-foreground">{card.note}</p>}
-      </div>
-    </DropdownMenuGroup>
+    <div className="flex w-72 flex-col gap-3 px-2.5 py-2">
+      <LevelSlider
+        label={input.heading ?? input.name}
+        stops={input.items}
+        value={input.value}
+        fallback={input.fallback}
+        onValueChange={input.onChange}
+        disabled={disabled}
+        trailing={card.shortcut && <ShortcutKeys shortcut={card.shortcut} />}
+        testId={input.testId && `${input.testId}-slider`}
+      />
+      {card.toggle && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <label htmlFor={switchId}>{card.toggle.label}</label>
+          <Switch
+            id={switchId}
+            checked={card.toggle.pressed}
+            disabled={disabled}
+            onCheckedChange={card.toggle.onChange}
+            data-testid={card.toggle.testId}
+          />
+        </div>
+      )}
+      {disabled && input.reason && <p className="text-xs text-muted-foreground">{input.reason}</p>}
+      {card.note && <p className="text-xs text-muted-foreground">{card.note}</p>}
+    </div>
   );
 }
 

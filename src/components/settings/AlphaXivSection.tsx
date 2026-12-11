@@ -47,6 +47,7 @@ export function AlphaXivSection() {
       actions={
         connected && (
           <Button
+            danger
             variant="outline"
             size="sm"
             onClick={() => void disconnect()}

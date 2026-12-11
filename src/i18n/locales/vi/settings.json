@@ -2741,6 +2741,10 @@
         "label": "Mở bộ chọn mô hình",
         "description": "Mở bộ chọn mô hình khi hộp tin nhắn của trợ lý đang có tiêu điểm."
       },
+      "assistantEffort": {
+        "label": "Đổi mức nỗ lực lập luận",
+        "description": "Chuyển sang mức nỗ lực lập luận tiếp theo khi hộp tin nhắn của trợ lý đang có tiêu điểm."
+      },
       "startDictation": {
         "label": "Bắt đầu đọc chính tả",
         "description": "Bắt đầu đọc chính tả vào hộp tin nhắn của trợ lý. Chưa có phím nào cho đến khi bạn chọn."

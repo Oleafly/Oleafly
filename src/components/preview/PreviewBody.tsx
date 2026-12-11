@@ -590,7 +590,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     <div
       {...props.toolbarProps}
       className={cn(
-        "flex min-h-10 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-1 [&_button]:shrink-0",
+        "flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-0.5 [&_button]:shrink-0",
         props.toolbarProps?.className,
         chromeHidden && "hidden",
       )}

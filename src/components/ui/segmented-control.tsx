@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
-import { tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
+import { TAB_HIGHLIGHT, tabsListVariants, tabsTriggerVariants } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +75,7 @@ export function SegmentedControl<Value extends string>({
       onKeyDown={onKeyDown}
       className={cn(tabsListVariants({ size: "sm" }), "h-auto shrink-0 gap-0.5", className)}
     >
+      <SlidingHighlight className={TAB_HIGHLIGHT} />
       {options.map((option, index) => {
         const checked = index === chosen;
         const disabled = option.disabled === true;
