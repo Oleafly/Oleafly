@@ -84,12 +84,13 @@ describe("CLI agent usage", () => {
         tokens: { inputTokens: 1000, outputTokens: model === "opus" ? 200 : null },
       })),
     });
-    expect(snapshot.notes).toEqual([
-      "opus: 1,200 tokens",
-      "sonnet: 1,000 tokens",
-      "haiku: 1,000 tokens",
-      "fast: 1,000 tokens",
+    expect(snapshot.models).toEqual([
+      { model: "opus", tokens: 1200 },
+      { model: "sonnet", tokens: 1000 },
+      { model: "haiku", tokens: 1000 },
+      { model: "fast", tokens: 1000 },
     ]);
+    expect(snapshot.notes).toBeUndefined();
   });
 
   it("keeps the plan text the agent printed", () => {

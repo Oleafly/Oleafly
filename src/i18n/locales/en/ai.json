@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Conversation turns",
-    "jumpTo": "Jump to: {{text}}",
-    "previousTurn": "Previous turn",
-    "nextTurn": "Next turn"
+    "jumpTo": "Jump to: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Extra usage",
         "other": "Usage limit {{id}}"
       },
-      "costIn": "The agent reported a cost of {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "The agent reported a cost of {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Summarizing earlier context",
@@ -942,6 +939,7 @@
     "input": "Input",
     "output": "Output",
     "thisChat": "This chat",
+    "models": "Models",
     "runs": "Runs",
     "tokens": "Tokens",
     "cacheNote": "Cache usage and cost estimates are in the usage report.",

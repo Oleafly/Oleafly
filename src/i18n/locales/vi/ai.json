@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Các lượt trò chuyện",
-    "jumpTo": "Nhảy tới: {{text}}",
-    "previousTurn": "Lượt trước",
-    "nextTurn": "Lượt tiếp theo"
+    "jumpTo": "Nhảy tới: {{text}}"
   },
   "approval": {
     "modes": {
@@ -672,8 +670,7 @@
         "overage": "Dùng thêm",
         "other": "Giới hạn dùng {{id}}"
       },
-      "costIn": "Agent báo chi phí {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} token"
+      "costIn": "Agent báo chi phí {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Đang tóm tắt ngữ cảnh trước",
@@ -931,6 +928,7 @@
     "input": "Đầu vào",
     "output": "Đầu ra",
     "thisChat": "Trò chuyện này",
+    "models": "Mô hình",
     "runs": "Lượt chạy",
     "tokens": "Token",
     "cacheNote": "Mức dùng bộ nhớ đệm và ước tính chi phí có trong báo cáo sử dụng.",

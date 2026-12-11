@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Gesprächsbeiträge",
-    "jumpTo": "Springen zu: {{text}}",
-    "previousTurn": "Vorheriger Beitrag",
-    "nextTurn": "Nächster Beitrag"
+    "jumpTo": "Springen zu: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Zusätzliche Nutzung",
         "other": "Nutzungslimit {{id}}"
       },
-      "costIn": "Der Agent hat Kosten von {{amount}} {{currency}} gemeldet.",
-      "modelTokens": "{{model}}: {{tokens}} Tokens"
+      "costIn": "Der Agent hat Kosten von {{amount}} {{currency}} gemeldet."
     },
     "compaction": {
       "running": "Früherer Kontext wird zusammengefasst",
@@ -942,6 +939,7 @@
     "input": "Eingabe",
     "output": "Ausgabe",
     "thisChat": "Dieser Chat",
+    "models": "Modelle",
     "runs": "Läufe",
     "tokens": "Token",
     "cacheNote": "Nutzung des Zwischenspeichers und Kostenschätzungen stehen im Nutzungsbericht.",

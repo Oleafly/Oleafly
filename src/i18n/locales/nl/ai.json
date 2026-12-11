@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Beurten in het gesprek",
-    "jumpTo": "Ga naar: {{text}}",
-    "previousTurn": "Vorige beurt",
-    "nextTurn": "Volgende beurt"
+    "jumpTo": "Ga naar: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Extra verbruik",
         "other": "Verbruikslimiet {{id}}"
       },
-      "costIn": "De agent meldde kosten van {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "De agent meldde kosten van {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Eerdere context samenvatten",
@@ -942,6 +939,7 @@
     "input": "Invoer",
     "output": "Uitvoer",
     "thisChat": "Deze chat",
+    "models": "Modellen",
     "runs": "Runs",
     "tokens": "Tokens",
     "cacheNote": "Cachegebruik en kostenramingen staan in het verbruiksrapport.",

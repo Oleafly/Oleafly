@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "会話のやり取り",
-    "jumpTo": "移動: {{text}}",
-    "previousTurn": "前のやり取り",
-    "nextTurn": "次のやり取り"
+    "jumpTo": "移動: {{text}}"
   },
   "approval": {
     "modes": {
@@ -672,8 +670,7 @@
         "overage": "追加の使用量",
         "other": "使用量の上限 {{id}}"
       },
-      "costIn": "エージェントが報告した費用は {{amount}} {{currency}} です。",
-      "modelTokens": "{{model}}: {{tokens}} トークン"
+      "costIn": "エージェントが報告した費用は {{amount}} {{currency}} です。"
     },
     "compaction": {
       "running": "以前のコンテキストを要約しています",
@@ -931,6 +928,7 @@
     "input": "入力",
     "output": "出力",
     "thisChat": "このチャット",
+    "models": "モデル",
     "runs": "実行回数",
     "tokens": "トークン",
     "cacheNote": "キャッシュの利用状況と費用の見積もりは、使用状況レポートにあります。",

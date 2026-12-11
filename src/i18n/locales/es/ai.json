@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Turnos de la conversación",
-    "jumpTo": "Ir a: {{text}}",
-    "previousTurn": "Turno anterior",
-    "nextTurn": "Turno siguiente"
+    "jumpTo": "Ir a: {{text}}"
   },
   "approval": {
     "modes": {
@@ -692,8 +690,7 @@
         "overage": "Uso adicional",
         "other": "Límite de uso {{id}}"
       },
-      "costIn": "El agente informó de un coste de {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "El agente informó de un coste de {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Resumiendo el contexto anterior",
@@ -953,6 +950,7 @@
     "input": "Entrada",
     "output": "Salida",
     "thisChat": "Este chat",
+    "models": "Modelos",
     "runs": "Ejecuciones",
     "tokens": "Tokens",
     "cacheNote": "El uso de la caché y las estimaciones de coste están en el informe de uso.",

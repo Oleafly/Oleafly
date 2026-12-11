@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +55,7 @@ function Rows({ rows }: Readonly<{ rows: [string, ReactNode][] }>) {
     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt>{label}</dt>
+          <dt className="min-w-0 truncate">{label}</dt>
           <dd className="text-right tabular-nums">{value}</dd>
         </div>
       ))}
@@ -69,7 +69,7 @@ function Section({
   children,
 }: Readonly<{ testId: string; title?: string; children: ReactNode }>) {
   return (
-    <section data-testid={testId} className="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
+    <section data-testid={testId} className="space-y-1.5">
       {title && <div className="font-medium text-foreground">{title}</div>}
       {children}
     </section>
@@ -188,6 +188,15 @@ function sessionSection(usage: UsageSnapshot, t: Translate, titled: boolean): Re
   );
 }
 
+function modelsSection(usage: UsageSnapshot, t: Translate): ReactNode {
+  if (!usage.models?.length) return null;
+  return (
+    <Section key="models" testId="usage-models" title={t(($) => $.ai.usage.models)}>
+      <Rows rows={usage.models.map(({ model, tokens }) => [model, formatNumber(tokens)])} />
+    </Section>
+  );
+}
+
 function planSection(usage: UsageSnapshot, t: Translate, now: number): ReactNode {
   const { plan } = usage;
   if (!plan || plan.windows.length === 0) return null;
@@ -240,7 +249,7 @@ function budgetSection(usage: UsageSnapshot, t: Translate): ReactNode {
 function planMarkdownSection(usage: UsageSnapshot): ReactNode {
   if (!usage.planMarkdown) return null;
   return (
-    <section key="markdown" data-testid="usage-plan-markdown" className="border-t pt-3 first:border-t-0 first:pt-0">
+    <section key="markdown" data-testid="usage-plan-markdown">
       <Markdown className="text-xs">{usage.planMarkdown}</Markdown>
     </section>
   );
@@ -290,6 +299,7 @@ export function UsagePopover({
     contextSection(usage, t),
     lastRunSection(usage, t),
     embedded ? null : session,
+    modelsSection(usage, t),
     planSection(usage, t, now),
     creditSection(usage, t),
     budgetSection(usage, t),
@@ -298,7 +308,16 @@ export function UsagePopover({
 
   return (
     <div data-testid={embedded ? undefined : "ai-usage-popover"} className={cn("space-y-3 text-xs", !embedded && "p-3")}>
-      {sections.length > 0 ? sections : <p className="text-muted-foreground">{t(($) => $.ai.usage.empty)}</p>}
+      {sections.length > 0 ? (
+        sections.map((section, index) => (
+          <Fragment key={isValidElement(section) ? section.key : index}>
+            {index > 0 && <hr />}
+            {section}
+          </Fragment>
+        ))
+      ) : (
+        <p className="text-muted-foreground">{t(($) => $.ai.usage.empty)}</p>
+      )}
       {onRefreshPlan && (
         <Button
           type="button"

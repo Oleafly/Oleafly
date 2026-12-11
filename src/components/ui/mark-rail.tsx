@@ -24,8 +24,6 @@ interface MarkRailProps {
   readonly onSelect: (mark: number) => void;
   readonly onPointedChange?: (pointed: boolean) => void;
   readonly rowHeight?: number;
-  readonly before?: ReactNode;
-  readonly after?: ReactNode;
   readonly className?: string;
   readonly markClassName?: string;
 }
@@ -66,8 +64,6 @@ export function MarkRail({
   onSelect,
   onPointedChange,
   rowHeight = ROW_PX,
-  before,
-  after,
   className,
   markClassName,
 }: MarkRailProps) {
@@ -109,7 +105,6 @@ export function MarkRail({
       aria-label={label}
       className={cn("group/rail pointer-events-auto flex max-h-full flex-col items-center gap-1", className)}
     >
-      {before}
       <div className="flex min-h-0 flex-col">
         {marks.map((mark, position) => (
           <div
@@ -154,7 +149,6 @@ export function MarkRail({
           </div>
         ))}
       </div>
-      {after}
     </div>
   );
 }

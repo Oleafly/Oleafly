@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "对话轮次",
-    "jumpTo": "跳转到：{{text}}",
-    "previousTurn": "上一轮",
-    "nextTurn": "下一轮"
+    "jumpTo": "跳转到：{{text}}"
   },
   "approval": {
     "modes": {
@@ -672,8 +670,7 @@
         "overage": "额外用量",
         "other": "用量限制 {{id}}"
       },
-      "costIn": "代理报告的费用为 {{amount}} {{currency}}。",
-      "modelTokens": "{{model}}：{{tokens}} 个 token"
+      "costIn": "代理报告的费用为 {{amount}} {{currency}}。"
     },
     "compaction": {
       "running": "正在总结较早的上下文",
@@ -931,6 +928,7 @@
     "input": "输入",
     "output": "输出",
     "thisChat": "本对话",
+    "models": "模型",
     "runs": "运行次数",
     "tokens": "Token 数",
     "cacheNote": "缓存用量与费用估算见使用报告。",

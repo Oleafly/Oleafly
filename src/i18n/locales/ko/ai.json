@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "대화 차례",
-    "jumpTo": "이동: {{text}}",
-    "previousTurn": "이전 차례",
-    "nextTurn": "다음 차례"
+    "jumpTo": "이동: {{text}}"
   },
   "approval": {
     "modes": {
@@ -672,8 +670,7 @@
         "overage": "추가 사용량",
         "other": "사용량 한도 {{id}}"
       },
-      "costIn": "에이전트가 보고한 비용은 {{amount}} {{currency}}입니다.",
-      "modelTokens": "{{model}}: 토큰 {{tokens}}개"
+      "costIn": "에이전트가 보고한 비용은 {{amount}} {{currency}}입니다."
     },
     "compaction": {
       "running": "이전 컨텍스트를 요약하는 중",
@@ -931,6 +928,7 @@
     "input": "입력",
     "output": "출력",
     "thisChat": "이 채팅",
+    "models": "모델",
     "runs": "실행",
     "tokens": "토큰",
     "cacheNote": "캐시 사용량과 비용 추정치는 사용량 보고서에 있습니다.",

@@ -147,18 +147,6 @@ describe("ChatMinimap jumps", () => {
     expect(detail()).toEqual([{ index: 2, behavior: "auto" }]);
   });
 
-  it("steps to the previous and next turn from the turn on screen", () => {
-    const { ref } = scroller();
-    rows(ref.current, 6, (index) => index === 2 || index === 3);
-    const detail = jumps(ref.current);
-    render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
-
-    fireEvent.click(screen.getByRole("button", { name: enAi.minimap.nextTurn }));
-    fireEvent.click(screen.getByRole("button", { name: enAi.minimap.previousTurn }));
-
-    expect(detail().map((jump) => jump.index)).toEqual([4, 0]);
-  });
-
   it("moves along the rail with the arrow keys, Home and End, and jumps on Enter", async () => {
     const user = userEvent.setup();
     const { ref } = scroller();

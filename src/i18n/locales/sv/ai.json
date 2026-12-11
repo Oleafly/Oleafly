@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Turer i konversationen",
-    "jumpTo": "Hoppa till: {{text}}",
-    "previousTurn": "Föregående tur",
-    "nextTurn": "Nästa tur"
+    "jumpTo": "Hoppa till: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Extra användning",
         "other": "Användningsgräns {{id}}"
       },
-      "costIn": "Agenten rapporterade en kostnad på {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "Agenten rapporterade en kostnad på {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Sammanfattar tidigare kontext",
@@ -942,6 +939,7 @@
     "input": "In",
     "output": "Ut",
     "thisChat": "Den här chatten",
+    "models": "Modeller",
     "runs": "Körningar",
     "tokens": "Tokens",
     "cacheNote": "Cacheanvändning och kostnadsuppskattningar finns i användningsrapporten.",

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "@/store/chats";
 import { MarkRail } from "@/components/ui/mark-rail";
-import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { CHAT_SCROLL_TO_INDEX_EVENT, prefersReducedMotion } from "@/components/ai/chat-scroll";
 
 const MIN_WIDTH_REM = 40;
@@ -183,32 +181,6 @@ export function ChatMinimap({
         }}
         onSelect={(mark) => jump(strips[mark].index)}
         markClassName="w-8 pl-1"
-        before={
-          <TooltipIconButton
-            label={t(($) => $.ai.minimap.previousTurn)}
-            side="right"
-            tone="muted"
-            tabIndex={-1}
-            disabled={current <= 0}
-            onClick={() => jump(strips[current - 1].index)}
-            className="size-5 [&_svg]:size-3"
-          >
-            <ChevronUp />
-          </TooltipIconButton>
-        }
-        after={
-          <TooltipIconButton
-            label={t(($) => $.ai.minimap.nextTurn)}
-            side="right"
-            tone="muted"
-            tabIndex={-1}
-            disabled={current >= strips.length - 1}
-            onClick={() => jump(strips[current + 1].index)}
-            className="size-5 [&_svg]:size-3"
-          >
-            <ChevronDown />
-          </TooltipIconButton>
-        }
       />
     </div>
   );

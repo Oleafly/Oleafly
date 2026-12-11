@@ -22,6 +22,7 @@ export interface UsageSnapshot {
   plan?: { label?: string; windows: UsageWindow[] };
   credit?: { remainingUsd?: number; limitUsd?: number; source: string; currency?: string };
   budget?: { spentUsd: number; limitUsd?: number };
+  models?: { model: string; tokens: number }[];
   notes?: string[];
   planMarkdown?: string;
 }

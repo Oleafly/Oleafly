@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Tury rozmowy",
-    "jumpTo": "Przejdź do: {{text}}",
-    "previousTurn": "Poprzednia tura",
-    "nextTurn": "Następna tura"
+    "jumpTo": "Przejdź do: {{text}}"
   },
   "approval": {
     "modes": {
@@ -702,8 +700,7 @@
         "overage": "Dodatkowe zużycie",
         "other": "Limit zużycia {{id}}"
       },
-      "costIn": "Agent zgłosił koszt {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokenów"
+      "costIn": "Agent zgłosił koszt {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Podsumowywanie wcześniejszego kontekstu",
@@ -964,6 +961,7 @@
     "input": "Wejście",
     "output": "Wyjście",
     "thisChat": "Ten czat",
+    "models": "Modele",
     "runs": "Uruchomienia",
     "tokens": "Tokeny",
     "cacheNote": "Zużycie pamięci podręcznej i szacunki kosztów znajdują się w raporcie zużycia.",

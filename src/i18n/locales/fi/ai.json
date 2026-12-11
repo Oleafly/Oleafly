@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Keskustelun vuorot",
-    "jumpTo": "Siirry kohtaan: {{text}}",
-    "previousTurn": "Edellinen vuoro",
-    "nextTurn": "Seuraava vuoro"
+    "jumpTo": "Siirry kohtaan: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Lisäkäyttö",
         "other": "Käyttöraja {{id}}"
       },
-      "costIn": "Agentti ilmoitti kustannukseksi {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokenia"
+      "costIn": "Agentti ilmoitti kustannukseksi {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Tiivistetään aiempaa kontekstia",
@@ -942,6 +939,7 @@
     "input": "Syöte",
     "output": "Tuloste",
     "thisChat": "Tämä keskustelu",
+    "models": "Mallit",
     "runs": "Ajoja",
     "tokens": "Tokeneita",
     "cacheNote": "Välimuistin käyttö ja kustannusarviot ovat käyttöraportissa.",

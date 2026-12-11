@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Konuşma turları",
-    "jumpTo": "Şuraya git: {{text}}",
-    "previousTurn": "Önceki tur",
-    "nextTurn": "Sonraki tur"
+    "jumpTo": "Şuraya git: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Ek kullanım",
         "other": "Kullanım sınırı {{id}}"
       },
-      "costIn": "Ajan {{amount}} {{currency}} maliyet bildirdi.",
-      "modelTokens": "{{model}}: {{tokens}} token"
+      "costIn": "Ajan {{amount}} {{currency}} maliyet bildirdi."
     },
     "compaction": {
       "running": "Önceki bağlam özetleniyor",
@@ -942,6 +939,7 @@
     "input": "Girdi",
     "output": "Çıktı",
     "thisChat": "Bu sohbet",
+    "models": "Modeller",
     "runs": "Çalıştırmalar",
     "tokens": "Token",
     "cacheNote": "Önbellek kullanımı ve maliyet tahminleri kullanım raporunda.",

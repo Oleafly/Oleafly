@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Runder i samtalen",
-    "jumpTo": "Hopp til: {{text}}",
-    "previousTurn": "Forrige runde",
-    "nextTurn": "Neste runde"
+    "jumpTo": "Hopp til: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Ekstra forbruk",
         "other": "Forbruksgrense {{id}}"
       },
-      "costIn": "Agenten rapporterte en kostnad på {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokener"
+      "costIn": "Agenten rapporterte en kostnad på {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Oppsummerer tidligere kontekst",
@@ -942,6 +939,7 @@
     "input": "Inn",
     "output": "Ut",
     "thisChat": "Denne samtalen",
+    "models": "Modeller",
     "runs": "Kjøringer",
     "tokens": "Tokener",
     "cacheNote": "Mellomlagerbruk og kostnadsanslag finner du i forbruksrapporten.",

@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Ture i samtalen",
-    "jumpTo": "Hop til: {{text}}",
-    "previousTurn": "Forrige tur",
-    "nextTurn": "Næste tur"
+    "jumpTo": "Hop til: {{text}}"
   },
   "approval": {
     "modes": {
@@ -682,8 +680,7 @@
         "overage": "Ekstra forbrug",
         "other": "Forbrugsgrænse {{id}}"
       },
-      "costIn": "Agenten oplyste en pris på {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokens"
+      "costIn": "Agenten oplyste en pris på {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Opsummerer tidligere kontekst",
@@ -942,6 +939,7 @@
     "input": "Input",
     "output": "Output",
     "thisChat": "Denne chat",
+    "models": "Modeller",
     "runs": "Kørsler",
     "tokens": "Tokens",
     "cacheNote": "Cacheforbrug og prisoverslag findes i forbrugsrapporten.",

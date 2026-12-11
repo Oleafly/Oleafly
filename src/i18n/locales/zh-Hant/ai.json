@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "對話輪次",
-    "jumpTo": "跳至：{{text}}",
-    "previousTurn": "上一輪",
-    "nextTurn": "下一輪"
+    "jumpTo": "跳至：{{text}}"
   },
   "approval": {
     "modes": {
@@ -672,8 +670,7 @@
         "overage": "額外用量",
         "other": "用量限制 {{id}}"
       },
-      "costIn": "代理程式回報的費用為 {{amount}} {{currency}}。",
-      "modelTokens": "{{model}}：{{tokens}} 個 token"
+      "costIn": "代理程式回報的費用為 {{amount}} {{currency}}。"
     },
     "compaction": {
       "running": "正在摘要較早的上下文",
@@ -931,6 +928,7 @@
     "input": "輸入",
     "output": "輸出",
     "thisChat": "這個聊天",
+    "models": "模型",
     "runs": "執行次數",
     "tokens": "token 數",
     "cacheNote": "快取用量與費用估算請見用量報告。",

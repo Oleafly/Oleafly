@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Tahy konverzace",
-    "jumpTo": "Přejít na: {{text}}",
-    "previousTurn": "Předchozí tah",
-    "nextTurn": "Další tah"
+    "jumpTo": "Přejít na: {{text}}"
   },
   "approval": {
     "modes": {
@@ -702,8 +700,7 @@
         "overage": "Využití navíc",
         "other": "Limit využití {{id}}"
       },
-      "costIn": "Agent nahlásil náklady {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}: {{tokens}} tokenů"
+      "costIn": "Agent nahlásil náklady {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Shrnuje se dřívější kontext",
@@ -964,6 +961,7 @@
     "input": "Vstup",
     "output": "Výstup",
     "thisChat": "Tento chat",
+    "models": "Modely",
     "runs": "Běhy",
     "tokens": "Tokeny",
     "cacheNote": "Využití mezipaměti a odhady nákladů najdete v přehledu využití.",

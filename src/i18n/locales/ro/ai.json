@@ -14,9 +14,7 @@
   },
   "minimap": {
     "ariaLabel": "Schimburile din conversație",
-    "jumpTo": "Sari la: {{text}}",
-    "previousTurn": "Schimbul anterior",
-    "nextTurn": "Schimbul următor"
+    "jumpTo": "Sari la: {{text}}"
   },
   "approval": {
     "modes": {
@@ -692,8 +690,7 @@
         "overage": "Utilizare suplimentară",
         "other": "Limita de utilizare {{id}}"
       },
-      "costIn": "Agentul a raportat un cost de {{amount}} {{currency}}.",
-      "modelTokens": "{{model}}, tokenuri: {{tokens}}"
+      "costIn": "Agentul a raportat un cost de {{amount}} {{currency}}."
     },
     "compaction": {
       "running": "Se rezumă contextul anterior",
@@ -953,6 +950,7 @@
     "input": "Intrare",
     "output": "Ieșire",
     "thisChat": "Această conversație",
+    "models": "Modele",
     "runs": "Rulări",
     "tokens": "Tokenuri",
     "cacheNote": "Utilizarea cache-ului și costurile estimate se află în raportul de utilizare.",
