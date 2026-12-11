@@ -497,7 +497,7 @@ function sharedRuns({ afterToBefore }: AlignResult, wanted: (after: number, befo
 function cutInside({ afterText, beforeText, result }: Aligned): Cut | null {
   const late = sharedRuns(result, (after, before) => after * 2 >= afterText.words.length || before * 2 >= beforeText.words.length);
   if (late.length === 0) return null;
-  const { start, length } = late.reduce((longest, run) => (run.length > longest.length ? run : longest));
+  const { start, length } = late.reduce((longest, run) => (run.length > longest.length ? run : longest), late[0]);
   const after = start + Math.floor(length / 2);
   return { after, before: result.afterToBefore[after] };
 }

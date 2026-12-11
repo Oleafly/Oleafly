@@ -158,17 +158,20 @@ struct LateSteer {
     copies: Arc<AtomicUsize>,
 }
 
-fn counted_copies(copies: &Arc<AtomicUsize>) -> ReviewHooks {
+fn counted_copies(copies: &Arc<AtomicUsize>, settle: Duration) -> ReviewHooks {
     let copies = copies.clone();
     ReviewHooks {
         turn_begin: Arc::new(move |_, _, _| TurnBegin {
             snapshot_id: Some(format!("copy-{}", copies.fetch_add(1, Ordering::SeqCst))),
             unavailable: None,
         }),
-        turn_finish: Arc::new(|_, snapshot| TurnChanges {
-            snapshot_id: Some(snapshot.into()),
-            more_files: 1,
-            ..TurnChanges::default()
+        turn_finish: Arc::new(move |_, snapshot| {
+            std::thread::sleep(settle);
+            TurnChanges {
+                snapshot_id: Some(snapshot.into()),
+                more_files: 1,
+                ..TurnChanges::default()
+            }
         }),
         head_state: Arc::new(|_| None),
     }
@@ -191,12 +194,7 @@ async fn late_steer_settling(outcome: &str, extra: &[&str], settle: Duration) ->
         .collect();
     let definition = fixture_definition(arguments, temp.path());
     let copies = Arc::new(AtomicUsize::new(0));
-    let mut hooks = counted_copies(&copies);
-    let finish = hooks.turn_finish.clone();
-    hooks.turn_finish = Arc::new(move |project, snapshot| {
-        std::thread::sleep(settle);
-        finish(project, snapshot)
-    });
+    let hooks = counted_copies(&copies, settle);
     let (temp, runtime, snapshot) = runtime_for(temp, definition, hooks).await;
     let id = snapshot.session.id;
     let turn = {
