@@ -1200,7 +1200,7 @@ export function SettingsModal() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 <SelectItem value="system">{t(($) => $.settings.language.system)}</SelectItem>
                 {SUPPORTED_LOCALES.map((locale) => (
                   <SelectItem key={locale} value={locale}>
@@ -1252,7 +1252,7 @@ export function SettingsModal() {
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="z-[100]">
+                  <SelectContent>
                     {GRAMMAR_DIALECTS.map((dialect) => (
                       <SelectItem key={dialect.id} value={dialect.id}>
                         {dialect.name}

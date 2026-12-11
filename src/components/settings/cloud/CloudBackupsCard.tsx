@@ -91,7 +91,7 @@ function ChoiceRow({
           <SelectTrigger className="w-[208px]" aria-label={label} data-testid={`${testId}-trigger`}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             {options.map((option) => (
               <SelectItem key={option} value={String(option)}>
                 {optionLabel(option)}

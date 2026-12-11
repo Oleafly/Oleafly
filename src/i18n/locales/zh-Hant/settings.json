@@ -720,6 +720,7 @@
     "dictation": {
       "description": "對著助理的訊息方塊說話。語音會在這台電腦上轉錄，不會離開這台電腦。聽寫最適合一般文字，口述的數學式和 LaTeX 指令效果不佳。",
       "unsupported": "聽寫需要 macOS 13.3 或更新版本。",
+      "unsupportedProcessor": "聽寫需要支援 AVX2 的處理器，而這台電腦的處理器不支援。",
       "model": {
         "label": "聽寫模型",
         "description": "從 Hugging Face 下載一次，並保存在這台電腦上。模型越大越準確，但速度越慢。",
@@ -727,7 +728,6 @@
         "accurate": "準確（small，{{size}}）",
         "best": "最佳（large-v3-turbo，{{size}}）",
         "ready": "已下載",
-        "missing": "未下載",
         "downloading": "正在下載 {{progress}}",
         "download": "下載",
         "downloadFailed": "下載失敗：{{message}}"
@@ -3059,6 +3059,7 @@
     "levels": {
       "label": "層級",
       "all": "全部",
+      "info": "資訊",
       "warning": "警告",
       "error": "錯誤"
     },
@@ -3070,7 +3071,12 @@
     "actions": {
       "export": "匯出",
       "openFolder": "開啟記錄檔資料夾",
-      "clear": "清除"
+      "clear": {
+        "all": "清除所有記錄檔",
+        "info": "清除資訊條目",
+        "warning": "清除警告",
+        "error": "清除錯誤"
+      }
     },
     "groups": {
       "today": "今天",
@@ -3097,9 +3103,14 @@
       "showAll": "顯示所有層級"
     },
     "clear": {
-      "title": "要清除所有記錄檔嗎？",
+      "title": {
+        "all": "要清除所有記錄檔嗎？",
+        "info": "要清除資訊條目嗎？",
+        "warning": "要清除警告嗎？",
+        "error": "要清除錯誤嗎？"
+      },
       "description_other": "這會刪除這台電腦上的全部 {{count}} 筆條目和記錄檔。已匯出的記錄檔仍會保留在你儲存的位置。",
-      "confirm": "清除記錄檔"
+      "levelDescription_other": "這會刪除此層級的全部 {{count}} 筆條目。其他內容會保留。"
     },
     "toast": {
       "exported": "已將記錄檔儲存到 {{name}}。",

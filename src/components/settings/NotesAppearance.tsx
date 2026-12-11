@@ -28,8 +28,8 @@ import {
   TypefaceCards,
   WidthCards,
   useAppearanceSetting,
-  useSettledValue,
 } from "@/components/settings/AppearanceControls";
+import { useSettledValue } from "@/hooks/use-settled-value";
 import { NotesAppearancePreview, SampleField } from "@/components/settings/NotesAppearancePreview";
 import { PeriodicNotesSettings } from "@/components/settings/PeriodicNotesSettings";
 import { SettingsOptionCards } from "@/components/settings/SettingsOptionCards";

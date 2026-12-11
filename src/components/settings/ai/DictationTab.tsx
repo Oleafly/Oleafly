@@ -1,10 +1,13 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { DownloadButton } from "@/components/ui/download-button";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SettingsNote } from "@/components/settings/SettingsNote";
 import { SettingsRow } from "@/components/settings/SettingsRow";
@@ -52,15 +55,13 @@ function ModelRow({ id }: Readonly<{ id: DictationModelId }>) {
       <label htmlFor={radio} className="min-w-0 flex-1 cursor-pointer text-sm font-medium">
         {names[id]}
       </label>
-      {info && (
+      {(downloading || ready) && (
         <Badge variant={ready ? "success" : "muted"} size="sm">
           {downloading
             ? t(($) => $.settings.ai.dictation.model.downloading, {
                 progress: formatNumber(progress, { style: "percent", maximumFractionDigits: 0 }),
               })
-            : ready
-              ? t(($) => $.settings.ai.dictation.model.ready)
-              : t(($) => $.settings.ai.dictation.model.missing)}
+            : t(($) => $.settings.ai.dictation.model.ready)}
         </Badge>
       )}
       {downloading ? (
@@ -68,14 +69,23 @@ function ModelRow({ id }: Readonly<{ id: DictationModelId }>) {
           {t(($) => $.common.actions.cancel)}
         </Button>
       ) : ready ? (
-        <Button danger size="xs" variant="outline" onClick={() => void remove(id)} data-testid={`dictation-model-remove-${id}`}>
-          {t(($) => $.common.actions.remove)}
-        </Button>
+        <TooltipIconButton
+          label={t(($) => $.common.actions.remove)}
+          side="top"
+          tone="muted"
+          danger
+          onClick={() => void remove(id)}
+          data-testid={`dictation-model-remove-${id}`}
+        >
+          <Trash2 />
+        </TooltipIconButton>
       ) : (
         info && (
-          <Button size="xs" variant="outline" onClick={() => void download(id)} data-testid={`dictation-model-download-${id}`}>
-            {t(($) => $.settings.ai.dictation.model.download)}
-          </Button>
+          <DownloadButton
+            label={t(($) => $.settings.ai.dictation.model.download)}
+            onClick={() => void download(id)}
+            data-testid={`dictation-model-download-${id}`}
+          />
         )
       )}
       {failure && (
@@ -199,12 +209,12 @@ export function DictationTab() {
   const model = useDictationStore((state) => state.model);
   const setPreference = useDictationStore((state) => state.setPreference);
   const refreshModels = useDictationStore((state) => state.refreshModels);
-  const [supported, setSupported] = useState(true);
+  const [unsupported, setUnsupported] = useState<"system" | "processor" | null>(null);
   const heading = useId();
   useEffect(() => {
     let live = true;
     void dictationStatus().then((status) => {
-      if (live) setSupported(status.supported);
+      if (live) setUnsupported(status.supported ? null : (status.unsupported ?? "system"));
     });
     void refreshModels();
     return () => {
@@ -214,9 +224,11 @@ export function DictationTab() {
   return (
     <div data-testid="ai-dictation-settings" className="space-y-4">
       <SettingsNote>{t(($) => $.settings.ai.dictation.description)}</SettingsNote>
-      {!supported && (
+      {unsupported && (
         <InlineAlert tone="warning" live={false}>
-          {t(($) => $.settings.ai.dictation.unsupported)}
+          {unsupported === "processor"
+            ? t(($) => $.settings.ai.dictation.unsupportedProcessor)
+            : t(($) => $.settings.ai.dictation.unsupported)}
         </InlineAlert>
       )}
       <div className="space-y-2">

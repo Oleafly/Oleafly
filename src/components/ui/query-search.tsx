@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import {
   CircleMinus,
   CirclePlus,
@@ -36,6 +37,7 @@ import {
 import { isImeEnter } from "@/components/ai/composer/ime";
 import { INLINE_KEYWORD, INLINE_TOKEN_AMBER, INLINE_TOKEN_BLUE } from "@/components/ui/inline-token";
 import { SEARCH_INPUT } from "@/components/ui/input";
+import { POPOVER_CONTENT } from "@/components/ui/popover";
 import { useScrollTopOnChange } from "@/hooks/use-scroll-top-on-change";
 import {
   buildSuggestions,
@@ -211,7 +213,6 @@ function SuggestionOption({ suggestion, id, active, divided, onHover, onChoose }
       aria-selected={active}
       tabIndex={-1}
       onMouseEnter={() => onHover(suggestion.id)}
-      onMouseDown={(event) => event.preventDefault()}
       onClick={() => onChoose(suggestion)}
       className={cn(
         OPTION_CLASS,
@@ -233,6 +234,7 @@ function SuggestionOption({ suggestion, id, active, divided, onHover, onChoose }
 interface MenuProps<T> {
   readonly idPrefix: string;
   readonly listId: string;
+  readonly anchor: RefObject<HTMLDivElement | null>;
   readonly left: number;
   readonly suggestions: QuerySuggestions;
   readonly options: readonly QuerySuggestion[];
@@ -247,6 +249,7 @@ interface MenuProps<T> {
 function SuggestionMenu<T>({
   idPrefix,
   listId,
+  anchor,
   left,
   suggestions,
   options,
@@ -261,50 +264,63 @@ function SuggestionMenu<T>({
   const listRef = useScrollTopOnChange(value);
   const firstOperator = suggestions.items.length > 0 ? suggestions.items.length : -1;
   return (
-    <div
-      data-testid="query-search-menu"
-      style={{ left, width: MENU_WIDTH }}
-      className="absolute top-full z-50 mt-1.5 max-w-full rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl"
-    >
-      {suggestions.heading === "exclude" && options.length > 0 ? (
-        <p className={HEADING_CLASS}>{t(($) => $.common.querySearch.exclude)}</p>
-      ) : null}
-      {options.length > 0 ? (
-        <div
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label={t(($) => $.common.querySearch.suggestions)}
-          tabIndex={-1}
-          onMouseDown={(event) => event.preventDefault()}
-          className="max-h-80 overflow-y-auto"
-        >
-          {options.map((suggestion, index) => (
-            <SuggestionOption
-              key={suggestion.id}
-              id={`${idPrefix}-${suggestion.id}`}
-              suggestion={suggestion}
-              active={index === activeIndex}
-              divided={index === firstOperator}
-              onHover={onHover}
-              onChoose={onChoose}
-            />
-          ))}
-        </div>
-      ) : null}
-      {suggestions.hint === "date" ? (
-        <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{t(($) => $.common.querySearch.dateHint)}</p>
-      ) : null}
-      {issues.map((issue) => (
-        <p
-          key={`${issue.code}-${issue.span.start}`}
-          className="flex items-start gap-1.5 px-2.5 py-1.5 text-xs text-amber-700 dark:text-amber-400"
-        >
-          <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
-          <span className="min-w-0">{queryIssueMessage(t, issue, value, schema)}</span>
-        </p>
-      ))}
-    </div>
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        data-testid="query-search-menu"
+        data-glass=""
+        side="bottom"
+        align="start"
+        alignOffset={left}
+        sideOffset={6}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (event.target instanceof Node && anchor.current?.contains(event.target)) event.preventDefault();
+        }}
+        onMouseDown={(event) => event.preventDefault()}
+        style={{ width: MENU_WIDTH }}
+        className={cn(POPOVER_CONTENT, "max-w-[var(--radix-popover-trigger-width)] p-1.5")}
+      >
+        {suggestions.heading === "exclude" && options.length > 0 ? (
+          <p className={HEADING_CLASS}>{t(($) => $.common.querySearch.exclude)}</p>
+        ) : null}
+        {options.length > 0 ? (
+          <div
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-label={t(($) => $.common.querySearch.suggestions)}
+            tabIndex={-1}
+            className="max-h-80 overflow-y-auto"
+          >
+            {options.map((suggestion, index) => (
+              <SuggestionOption
+                key={suggestion.id}
+                id={`${idPrefix}-${suggestion.id}`}
+                suggestion={suggestion}
+                active={index === activeIndex}
+                divided={index === firstOperator}
+                onHover={onHover}
+                onChoose={onChoose}
+              />
+            ))}
+          </div>
+        ) : null}
+        {suggestions.hint === "date" ? (
+          <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{t(($) => $.common.querySearch.dateHint)}</p>
+        ) : null}
+        {issues.map((issue) => (
+          <p
+            key={`${issue.code}-${issue.span.start}`}
+            className="flex items-start gap-1.5 px-2.5 py-1.5 text-xs text-amber-700 dark:text-amber-400"
+          >
+            <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
+            <span className="min-w-0">{queryIssueMessage(t, issue, value, schema)}</span>
+          </p>
+        ))}
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
   );
 }
 
@@ -329,7 +345,7 @@ export interface QuerySearchProps<T> {
   readonly trailing?: ReactNode;
 }
 
-const MENU_KEYS = new Set(["ArrowDown", "ArrowUp", "Escape"]);
+const MENU_KEYS = new Set(["ArrowDown", "ArrowUp"]);
 
 export function QuerySearch<T>({
   value,
@@ -453,94 +469,105 @@ export function QuerySearch<T>({
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isImeEnter(event)) return;
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
     const menuTakes = open && (MENU_KEYS.has(event.key) || (event.key === "Enter" && activeIndex >= 0));
     if (!menuTakes) onOuterKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") onArrow(event);
     else if (event.key === "Enter") onEnter(event);
     else if (event.key === "Tab") close();
-    else if (event.key === "Escape" && open) {
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    }
   };
 
   return (
-    <div
-      ref={rootRef}
-      className={cn(
-        "relative flex min-w-0 items-center rounded-md border border-input focus-within:bg-accent/40",
-        className,
-      )}
+    <PopoverPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
     >
-      <Search
-        aria-hidden
-        className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <div className="relative h-full min-w-0 flex-1">
-        <QueryHighlight
-          value={value}
-          segments={segments}
-          scroll={scroll}
-          anchorText={anchorText}
-          measureRef={measureRef}
-        />
-        <input
-          ref={inputRef}
-          type="search"
-          role="combobox"
-          aria-label={ariaLabel}
-          aria-autocomplete="list"
-          aria-expanded={open || Boolean(results?.open)}
-          aria-controls={open && options.length > 0 ? listId : resultsListId}
-          aria-activedescendant={open ? activeDescendant : results?.activeId}
-          {...SEARCH_INPUT}
-          placeholder={placeholder}
-          value={value}
-          onChange={(event) => {
-            setActiveId(null);
-            setDismissed(false);
-            onChange(event.target.value);
-            setCaret(event.target.selectionStart ?? event.target.value.length);
-          }}
-          onSelect={syncCaret}
-          onScroll={(event) => setScroll(event.currentTarget.scrollLeft)}
-          onFocus={() => {
-            setFocused(true);
-            setDismissed(value !== "");
-            syncCaret();
-          }}
-          onBlur={() => {
-            setFocused(false);
-            setActiveId(null);
-          }}
-          onKeyDown={onKeyDown}
-          className="relative h-full w-full min-w-0 rounded-[inherit] bg-transparent py-0 pl-10 pr-2 text-sm text-transparent caret-foreground placeholder-shown:text-ellipsis placeholder:text-muted-foreground selection:bg-primary/25 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
-        />
-      </div>
-      <div className={cn("flex shrink-0 items-center gap-0.5", trailing ? "pr-1" : "pr-2")}>
-        {value ? (
-          <button
-            type="button"
-            aria-label={clearLabel}
-            onClick={() => {
-              inputRef.current?.focus();
-              apply({ value: "", caret: 0 }, true);
-            }}
-            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-          >
-            <X aria-hidden className="size-3.5" />
-          </button>
-        ) : (
-          <span aria-hidden className="size-6" />
-        )}
-        {trailing}
-      </div>
+      <PopoverPrimitive.Anchor asChild>
+        <div
+          ref={rootRef}
+          className={cn(
+            "relative flex min-w-0 items-center rounded-md border border-input focus-within:bg-accent/40",
+            className,
+          )}
+        >
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <div className="relative h-full min-w-0 flex-1">
+            <QueryHighlight
+              value={value}
+              segments={segments}
+              scroll={scroll}
+              anchorText={anchorText}
+              measureRef={measureRef}
+            />
+            <input
+              ref={inputRef}
+              type="search"
+              role="combobox"
+              aria-label={ariaLabel}
+              aria-autocomplete="list"
+              aria-expanded={open || Boolean(results?.open)}
+              aria-controls={open && options.length > 0 ? listId : resultsListId}
+              aria-activedescendant={open ? activeDescendant : results?.activeId}
+              {...SEARCH_INPUT}
+              placeholder={placeholder}
+              value={value}
+              onChange={(event) => {
+                setActiveId(null);
+                setDismissed(false);
+                onChange(event.target.value);
+                setCaret(event.target.selectionStart ?? event.target.value.length);
+              }}
+              onSelect={syncCaret}
+              onScroll={(event) => setScroll(event.currentTarget.scrollLeft)}
+              onFocus={() => {
+                setFocused(true);
+                setDismissed(value !== "");
+                syncCaret();
+              }}
+              onBlur={() => {
+                setFocused(false);
+                setActiveId(null);
+              }}
+              onKeyDown={onKeyDown}
+              className="relative h-full w-full min-w-0 rounded-[inherit] bg-transparent py-0 pl-10 pr-2 text-sm text-transparent caret-foreground placeholder-shown:text-ellipsis placeholder:text-muted-foreground selection:bg-primary/25 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+            />
+          </div>
+          <div className={cn("flex shrink-0 items-center gap-0.5", trailing ? "pr-1" : "pr-2")}>
+            {value ? (
+              <button
+                type="button"
+                aria-label={clearLabel}
+                onClick={() => {
+                  inputRef.current?.focus();
+                  apply({ value: "", caret: 0 }, true);
+                }}
+                className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
+              >
+                <X aria-hidden className="size-3.5" />
+              </button>
+            ) : (
+              <span aria-hidden className="size-6" />
+            )}
+            {trailing}
+          </div>
+        </div>
+      </PopoverPrimitive.Anchor>
       {open ? (
         <SuggestionMenu
           idPrefix={id}
           listId={listId}
+          anchor={rootRef}
           left={menuLeft}
           suggestions={suggestions}
           options={options}
@@ -552,6 +579,6 @@ export function QuerySearch<T>({
           onChoose={choose}
         />
       ) : null}
-    </div>
+    </PopoverPrimitive.Root>
   );
 }

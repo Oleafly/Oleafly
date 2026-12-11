@@ -238,7 +238,6 @@
     "dictation": {
       "dictate": "받아쓰기",
       "bar": "받아쓰기",
-      "insert": "텍스트 삽입",
       "starting": "마이크를 기다리는 중…",
       "transcribing": "텍스트로 변환하는 중…",
       "transcribingPart": "{{chunks}}개 중 {{chunk}}번째 부분을 변환하는 중…",
@@ -247,6 +246,7 @@
       "deniedLinux": "마이크 접근이 꺼져 있습니다. 시스템의 소리 설정이나 개인정보 설정에서 허용한 다음 다시 시도하세요.",
       "openPrivacy": "개인정보 설정 열기",
       "noMicrophone": "마이크를 찾지 못했습니다.",
+      "noSpeech": "음성이 들리지 않았습니다. 받아쓰기 설정에서 올바른 마이크가 선택되어 있는지 확인하세요.",
       "modelMissing": "받아쓰기 모델이 다운로드되지 않았습니다.",
       "download": "모델 다운로드({{size}})",
       "size": "{{value}} MB",

@@ -1301,6 +1301,10 @@
         "loadFailed": "Bilden kunde inte läsas in.",
         "edit": "Redigera figuren"
       },
+      "picture": {
+        "drawing": "Ritar bilden",
+        "failed": "Bilden kunde inte ritas. {{error}}"
+      },
       "preamble": {
         "show": "Visa dokumentets ingress",
         "hide": "Dölj dokumentets ingress"

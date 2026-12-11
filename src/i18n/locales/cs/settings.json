@@ -744,6 +744,7 @@
     "dictation": {
       "description": "Mluvte do pole pro zprávu asistentovi. Řeč se přepisuje v tomto počítači a nikdy ho neopouští. Diktování funguje nejlépe pro běžný text. Diktované rovnice a příkazy LaTeX se přepisují špatně.",
       "unsupported": "Diktování vyžaduje macOS 13.3 nebo novější.",
+      "unsupportedProcessor": "Diktování vyžaduje procesor s AVX2, který procesor tohoto počítače nemá.",
       "model": {
         "label": "Model pro diktování",
         "description": "Stáhne se jednou z Hugging Face a zůstane v tomto počítači. Větší modely jsou přesnější, ale pomalejší.",
@@ -751,7 +752,6 @@
         "accurate": "Přesný (small, {{size}})",
         "best": "Nejlepší (large-v3-turbo, {{size}})",
         "ready": "Staženo",
-        "missing": "Nestaženo",
         "downloading": "Stahuje se {{progress}}",
         "download": "Stáhnout",
         "downloadFailed": "Stažení se nezdařilo: {{message}}"
@@ -3137,6 +3137,7 @@
     "levels": {
       "label": "Úroveň",
       "all": "Vše",
+      "info": "Informace",
       "warning": "Varování",
       "error": "Chyby"
     },
@@ -3148,7 +3149,12 @@
     "actions": {
       "export": "Exportovat",
       "openFolder": "Otevřít složku protokolů",
-      "clear": "Vymazat"
+      "clear": {
+        "all": "Vymazat všechny protokoly",
+        "info": "Vymazat informace",
+        "warning": "Vymazat varování",
+        "error": "Vymazat chyby"
+      }
     },
     "groups": {
       "today": "Dnes",
@@ -3181,12 +3187,20 @@
       "showAll": "Zobrazit všechny úrovně"
     },
     "clear": {
-      "title": "Vymazat všechny protokoly?",
+      "title": {
+        "all": "Vymazat všechny protokoly?",
+        "info": "Vymazat informace?",
+        "warning": "Vymazat varování?",
+        "error": "Vymazat chyby?"
+      },
       "description_one": "Tím se v tomto počítači smaže {{count}} záznam a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_few": "Tím se v tomto počítači smažou {{count}} záznamy a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_many": "Tím se v tomto počítači smaže {{count}} záznamu a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
       "description_other": "Tím se v tomto počítači smaže všech {{count}} záznamů a soubor protokolu. Již exportované protokoly zůstanou tam, kam jste je uložili.",
-      "confirm": "Vymazat protokoly"
+      "levelDescription_one": "Tím se smaže {{count}} záznam na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_few": "Tím se smažou {{count}} záznamy na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_many": "Tím se smaže {{count}} záznamu na této úrovni. Vše ostatní zůstane.",
+      "levelDescription_other": "Tím se smaže všech {{count}} záznamů na této úrovni. Vše ostatní zůstane."
     },
     "toast": {
       "exported": "Protokoly byly uloženy do souboru {{name}}.",

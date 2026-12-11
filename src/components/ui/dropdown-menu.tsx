@@ -53,7 +53,7 @@ const DropdownMenuContent = React.forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         className={cn(
-          "z-[100] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           FROSTED,
           className,
         )}
@@ -147,7 +147,7 @@ const DropdownMenuSubContent = React.forwardRef<
         data-modal-escape-inner=""
         ref={ref}
         className={cn(
-          "z-[100] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
+          "z-[130] min-w-40 overflow-hidden rounded-md border p-1 text-popover-foreground shadow-xl data-[state=closed]:hidden",
           FROSTED,
           className,
         )}

@@ -5,6 +5,7 @@ import { setProjectColor as setProjectColorCmd } from "@/lib/tauri";
 import { logError } from "@/lib/log";
 import { readJson, writeJson } from "@/lib/local-storage";
 import { followStorage } from "@/lib/storage-sync";
+import { hexColorValue } from "@/lib/text-appearance";
 
 const KEY = "oleafly.projectColors";
 
@@ -19,24 +20,18 @@ function save(map: Record<string, string>) {
 interface ProjectColorsState {
   colors: Record<string, string>;
   setColor: (id: string, color: string) => void;
-  remove: (id: string) => void;
-  get: (id: string) => string | undefined;
 }
 
 export const useProjectColorsStore = create<ProjectColorsState>((set, get) => ({
   colors: load(),
   setColor: (id, color) => {
-    const next = { ...get().colors, [id]: color };
+    const hex = hexColorValue(color);
+    if (!hex) return;
+    const next = { ...get().colors, [id]: hex };
     save(next);
     set({ colors: next });
-    void setProjectColorCmd(id, color).catch((e) => void logError("persist project color", e));
+    void setProjectColorCmd(id, hex).catch((e) => void logError("persist project color", e));
   },
-  remove: (id) => {
-    const { [id]: _removed, ...next } = get().colors;
-    save(next);
-    set({ colors: next });
-  },
-  get: (id) => get().colors[id],
 }));
 
 followStorage([KEY], () => useProjectColorsStore.setState({ colors: load() }));
@@ -47,7 +42,7 @@ export interface ColoredProject {
 }
 
 function resolveProjectColor(overrides: Readonly<Record<string, string>>, project: ColoredProject): string {
-  return overrides[project.id] ?? (project.color || DEFAULT_BOOK_COLOR);
+  return hexColorValue(overrides[project.id]) || hexColorValue(project.color) || DEFAULT_BOOK_COLOR;
 }
 
 export function useProjectColorOf(): (project: ColoredProject) => string {

@@ -1301,6 +1301,10 @@
         "loadFailed": "Bu görsel yüklenemedi.",
         "edit": "Şekli düzenle"
       },
+      "picture": {
+        "drawing": "Görsel çiziliyor",
+        "failed": "Bu görsel çizilemedi. {{error}}"
+      },
       "preamble": {
         "show": "Belge ön bölümünü göster",
         "hide": "Belge ön bölümünü gizle"

@@ -82,6 +82,7 @@ fn a_spoken_sentence_comes_back_as_text() {
             &model,
             &audio,
             None,
+            Some("en"),
             &Arc::new(AtomicBool::new(false)),
             &mut |_, _| {},
         )

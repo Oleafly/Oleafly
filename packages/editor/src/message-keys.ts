@@ -184,6 +184,8 @@ export const EDITOR_MESSAGE_KEYS = [
   "visual.graphics.loading",
   "visual.graphics.loadFailed",
   "visual.graphics.edit",
+  "visual.picture.drawing",
+  "visual.picture.failed",
   "visual.preamble.show",
   "visual.preamble.hide",
   "visual.endOfDocument",

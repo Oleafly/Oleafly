@@ -744,6 +744,7 @@
     "dictation": {
       "description": "Mów do pola wiadomości asystenta. Mowa jest rozpoznawana na tym komputerze i nigdy go nie opuszcza. Dyktowanie najlepiej sprawdza się przy zwykłym tekście. Dyktowane równania i polecenia LaTeX wychodzą słabo.",
       "unsupported": "Dyktowanie wymaga systemu macOS 13.3 lub nowszego.",
+      "unsupportedProcessor": "Dyktowanie wymaga procesora z AVX2, a procesor tego komputera go nie ma.",
       "model": {
         "label": "Model dyktowania",
         "description": "Pobierany raz z Hugging Face i przechowywany na tym komputerze. Większe modele są dokładniejsze, ale wolniejsze.",
@@ -751,7 +752,6 @@
         "accurate": "Dokładny (small, {{size}})",
         "best": "Najlepszy (large-v3-turbo, {{size}})",
         "ready": "Pobrany",
-        "missing": "Niepobrany",
         "downloading": "Pobieranie {{progress}}",
         "download": "Pobierz",
         "downloadFailed": "Pobieranie nie powiodło się: {{message}}"
@@ -3137,6 +3137,7 @@
     "levels": {
       "label": "Poziom",
       "all": "Wszystkie",
+      "info": "Informacje",
       "warning": "Ostrzeżenia",
       "error": "Błędy"
     },
@@ -3148,7 +3149,12 @@
     "actions": {
       "export": "Eksportuj",
       "openFolder": "Otwórz folder dzienników",
-      "clear": "Wyczyść"
+      "clear": {
+        "all": "Wyczyść wszystkie dzienniki",
+        "info": "Wyczyść informacje",
+        "warning": "Wyczyść ostrzeżenia",
+        "error": "Wyczyść błędy"
+      }
     },
     "groups": {
       "today": "Dzisiaj",
@@ -3181,12 +3187,20 @@
       "showAll": "Pokaż wszystkie poziomy"
     },
     "clear": {
-      "title": "Wyczyścić wszystkie dzienniki?",
+      "title": {
+        "all": "Wyczyścić wszystkie dzienniki?",
+        "info": "Wyczyścić informacje?",
+        "warning": "Wyczyścić ostrzeżenia?",
+        "error": "Wyczyścić błędy?"
+      },
       "description_one": "Spowoduje to usunięcie {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
       "description_few": "Spowoduje to usunięcie {{count}} wpisów i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
       "description_many": "Spowoduje to usunięcie {{count}} wpisów i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
       "description_other": "Spowoduje to usunięcie wszystkich {{count}} wpisu i pliku dziennika na tym komputerze. Wcześniej wyeksportowane dzienniki zostają tam, gdzie je zapisano.",
-      "confirm": "Wyczyść dzienniki"
+      "levelDescription_one": "Spowoduje to usunięcie {{count}} wpisu na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_few": "Spowoduje to usunięcie {{count}} wpisów na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_many": "Spowoduje to usunięcie {{count}} wpisów na tym poziomie. Wszystko inne zostaje.",
+      "levelDescription_other": "Spowoduje to usunięcie wszystkich {{count}} wpisu na tym poziomie. Wszystko inne zostaje."
     },
     "toast": {
       "exported": "Zapisano dzienniki w pliku {{name}}.",

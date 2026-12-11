@@ -736,6 +736,7 @@
     "dictation": {
       "description": "Vorbește în caseta de mesaj a asistentului. Vorbirea este transcrisă pe acest computer și nu îl părăsește niciodată. Dictarea funcționează cel mai bine pentru proză. Ecuațiile și comenzile LaTeX dictate sunt transcrise prost.",
       "unsupported": "Dictarea necesită macOS 13.3 sau o versiune mai nouă.",
+      "unsupportedProcessor": "Dictarea necesită un procesor cu AVX2, iar procesorul acestui computer nu îl are.",
       "model": {
         "label": "Model de dictare",
         "description": "Se descarcă o singură dată de pe Hugging Face și rămâne pe acest computer. Modelele mai mari sunt mai precise, dar mai lente.",
@@ -743,7 +744,6 @@
         "accurate": "Precis (small, {{size}})",
         "best": "Cel mai bun (large-v3-turbo, {{size}})",
         "ready": "Descărcat",
-        "missing": "Nedescărcat",
         "downloading": "Se descarcă {{progress}}",
         "download": "Descarcă",
         "downloadFailed": "Descărcarea a eșuat: {{message}}"
@@ -3111,6 +3111,7 @@
     "levels": {
       "label": "Nivel",
       "all": "Toate",
+      "info": "Informații",
       "warning": "Avertismente",
       "error": "Erori"
     },
@@ -3122,7 +3123,12 @@
     "actions": {
       "export": "Exportă",
       "openFolder": "Deschide folderul jurnalelor",
-      "clear": "Golește"
+      "clear": {
+        "all": "Șterge toate jurnalele",
+        "info": "Șterge informațiile",
+        "warning": "Șterge avertismentele",
+        "error": "Șterge erorile"
+      }
     },
     "groups": {
       "today": "Astăzi",
@@ -3153,11 +3159,18 @@
       "showAll": "Arată toate nivelurile"
     },
     "clear": {
-      "title": "Ștergi toate jurnalele?",
+      "title": {
+        "all": "Ștergi toate jurnalele?",
+        "info": "Ștergi informațiile?",
+        "warning": "Ștergi avertismentele?",
+        "error": "Ștergi erorile?"
+      },
       "description_one": "Se șterge {{count}} intrare și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
       "description_few": "Se șterg cele {{count}} intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
       "description_other": "Se șterg toate cele {{count}} de intrări și fișierul jurnal de pe acest computer. Jurnalele pe care le-ai exportat deja rămân unde le-ai salvat.",
-      "confirm": "Șterge jurnalele"
+      "levelDescription_one": "Se șterge {{count}} intrare de la acest nivel. Restul rămâne.",
+      "levelDescription_few": "Se șterg cele {{count}} intrări de la acest nivel. Restul rămâne.",
+      "levelDescription_other": "Se șterg toate cele {{count}} de intrări de la acest nivel. Restul rămâne."
     },
     "toast": {
       "exported": "Jurnale salvate în {{name}}.",

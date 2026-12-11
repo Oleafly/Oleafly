@@ -58,7 +58,7 @@ export function ServerField({
         <SelectTrigger aria-label={label} className="h-8 w-56 text-xs">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[130]">
+        <SelectContent>
           {servers.map((entry) => (
             <SelectItem key={entry.server_id} value={entry.server_id}>
               {entry.name}

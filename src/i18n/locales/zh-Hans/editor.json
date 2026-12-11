@@ -1286,6 +1286,10 @@
         "loadFailed": "无法加载这张图片。",
         "edit": "编辑插图"
       },
+      "picture": {
+        "drawing": "正在绘制图形",
+        "failed": "无法绘制此图形。{{error}}"
+      },
       "preamble": {
         "show": "显示文档导言区",
         "hide": "隐藏文档导言区"

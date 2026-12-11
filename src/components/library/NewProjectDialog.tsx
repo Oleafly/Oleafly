@@ -55,7 +55,7 @@ function KitSelect({
       <SelectTrigger className={className} aria-label={ariaLabel} data-testid={testId}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="z-[100]">
+      <SelectContent>
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
             {o.label}

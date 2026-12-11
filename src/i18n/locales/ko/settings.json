@@ -720,6 +720,7 @@
     "dictation": {
       "description": "어시스턴트 메시지 입력란에 말로 입력합니다. 음성은 이 컴퓨터에서 텍스트로 변환되며 컴퓨터 밖으로 나가지 않습니다. 받아쓰기는 일반 문장에 가장 잘 맞습니다. 말로 한 수식과 LaTeX 명령은 제대로 변환되지 않습니다.",
       "unsupported": "받아쓰기를 사용하려면 macOS 13.3 이상이 필요합니다.",
+      "unsupportedProcessor": "받아쓰기를 사용하려면 AVX2를 지원하는 프로세서가 필요하지만 이 컴퓨터의 프로세서는 지원하지 않습니다.",
       "model": {
         "label": "받아쓰기 모델",
         "description": "Hugging Face에서 한 번 다운로드해 이 컴퓨터에 보관합니다. 모델이 클수록 정확하지만 느립니다.",
@@ -727,7 +728,6 @@
         "accurate": "정확함(small, {{size}})",
         "best": "최상(large-v3-turbo, {{size}})",
         "ready": "다운로드됨",
-        "missing": "다운로드 안 됨",
         "downloading": "다운로드 중 {{progress}}",
         "download": "다운로드",
         "downloadFailed": "다운로드하지 못했습니다: {{message}}"
@@ -3059,6 +3059,7 @@
     "levels": {
       "label": "수준",
       "all": "전체",
+      "info": "정보",
       "warning": "경고",
       "error": "오류"
     },
@@ -3070,7 +3071,12 @@
     "actions": {
       "export": "내보내기",
       "openFolder": "로그 폴더 열기",
-      "clear": "지우기"
+      "clear": {
+        "all": "모든 로그 지우기",
+        "info": "정보 지우기",
+        "warning": "경고 지우기",
+        "error": "오류 지우기"
+      }
     },
     "groups": {
       "today": "오늘",
@@ -3097,9 +3103,14 @@
       "showAll": "모든 수준 표시"
     },
     "clear": {
-      "title": "모든 로그를 지울까요?",
+      "title": {
+        "all": "모든 로그를 지울까요?",
+        "info": "정보를 지울까요?",
+        "warning": "경고를 지울까요?",
+        "error": "오류를 지울까요?"
+      },
       "description_other": "이 컴퓨터의 항목 {{count}}개와 로그 파일이 모두 삭제됩니다. 이미 내보낸 로그는 저장한 위치에 그대로 남습니다.",
-      "confirm": "로그 지우기"
+      "levelDescription_other": "이 수준의 항목 {{count}}개가 모두 삭제됩니다. 다른 항목은 그대로 남습니다."
     },
     "toast": {
       "exported": "로그를 {{name}}에 저장했습니다.",

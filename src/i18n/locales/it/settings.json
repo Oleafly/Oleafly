@@ -736,6 +736,7 @@
     "dictation": {
       "description": "Parla nella casella del messaggio dell'assistente. La voce viene trascritta su questo computer e non lo lascia mai. La dettatura funziona meglio con la prosa. Le equazioni e i comandi LaTeX dettati vengono trascritti male.",
       "unsupported": "La dettatura richiede macOS 13.3 o versioni successive.",
+      "unsupportedProcessor": "La dettatura richiede un processore con AVX2, che il processore di questo computer non ha.",
       "model": {
         "label": "Modello di dettatura",
         "description": "Scaricato una sola volta da Hugging Face e conservato su questo computer. I modelli più grandi sono più precisi ma più lenti.",
@@ -743,7 +744,6 @@
         "accurate": "Preciso (small, {{size}})",
         "best": "Migliore (large-v3-turbo, {{size}})",
         "ready": "Scaricato",
-        "missing": "Non scaricato",
         "downloading": "Download {{progress}}",
         "download": "Scarica",
         "downloadFailed": "Il download non è riuscito: {{message}}"
@@ -3111,6 +3111,7 @@
     "levels": {
       "label": "Livello",
       "all": "Tutti",
+      "info": "Informazioni",
       "warning": "Avvisi",
       "error": "Errori"
     },
@@ -3122,7 +3123,12 @@
     "actions": {
       "export": "Esporta",
       "openFolder": "Apri la cartella dei log",
-      "clear": "Cancella"
+      "clear": {
+        "all": "Cancella tutti i log",
+        "info": "Cancella le informazioni",
+        "warning": "Cancella gli avvisi",
+        "error": "Cancella gli errori"
+      }
     },
     "groups": {
       "today": "Oggi",
@@ -3153,11 +3159,18 @@
       "showAll": "Mostra tutti i livelli"
     },
     "clear": {
-      "title": "Cancellare tutti i log?",
+      "title": {
+        "all": "Cancellare tutti i log?",
+        "info": "Cancellare le informazioni?",
+        "warning": "Cancellare gli avvisi?",
+        "error": "Cancellare gli errori?"
+      },
       "description_one": "Questa azione elimina {{count}} voce e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
       "description_many": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
       "description_other": "Questa azione elimina tutte le {{count}} voci e il file di log su questo computer. I log già esportati restano dove li hai salvati.",
-      "confirm": "Cancella i log"
+      "levelDescription_one": "Questa azione elimina {{count}} voce di questo livello. Tutto il resto resta.",
+      "levelDescription_many": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta.",
+      "levelDescription_other": "Questa azione elimina tutte le {{count}} voci di questo livello. Tutto il resto resta."
     },
     "toast": {
       "exported": "Log salvati in {{name}}.",

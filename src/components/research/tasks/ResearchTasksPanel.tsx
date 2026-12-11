@@ -439,7 +439,7 @@ export function ResearchTasksPanel({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {FILTERS.map((entry) => (
                 <SelectItem key={entry.id} value={entry.id} className="text-xs">
                   {entry.label()} · {counts[entry.id]}

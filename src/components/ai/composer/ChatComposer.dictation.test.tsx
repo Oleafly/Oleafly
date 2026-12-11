@@ -130,7 +130,7 @@ describe("ChatComposer dictation", () => {
     render(<Harness initial="Rewrite this word please" />);
     await dictate();
     textarea().setSelectionRange(13, 17);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: text.insert })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: en.composer.stop })));
     expect(textarea().value).toBe("Rewrite this the introduction please");
   });
 

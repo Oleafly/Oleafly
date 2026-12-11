@@ -256,7 +256,6 @@
     "dictation": {
       "dictate": "Dyktuj",
       "bar": "Dyktowanie",
-      "insert": "Wstaw tekst",
       "starting": "Oczekiwanie na mikrofon…",
       "transcribing": "Rozpoznawanie mowy…",
       "transcribingPart": "Rozpoznawanie części {{chunk}} z {{chunks}}…",
@@ -265,6 +264,7 @@
       "deniedLinux": "Dostęp do mikrofonu jest wyłączony. Zezwól na niego w ustawieniach dźwięku lub prywatności swojego systemu, a potem spróbuj ponownie.",
       "openPrivacy": "Otwórz ustawienia prywatności",
       "noMicrophone": "Nie znaleziono mikrofonu.",
+      "noSpeech": "Nie usłyszano mowy. Sprawdź, czy w ustawieniach dyktowania wybrano właściwy mikrofon.",
       "modelMissing": "Model dyktowania nie jest pobrany.",
       "download": "Pobierz model ({{size}})",
       "size": "{{value}} MB",

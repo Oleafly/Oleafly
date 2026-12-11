@@ -89,7 +89,7 @@ function PeriodRow({ kind }: Readonly<{ kind: PeriodicKind }>) {
                 <SelectTrigger id={ids.template} className="h-8 text-xs">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="z-[100]">
+                <SelectContent>
                   <SelectItem value={BLANK}>{t(($) => $.notes.vault.templates.blank)}</SelectItem>
                   <SelectGroup>
                     <SelectLabel>{t(($) => $.notes.vault.templates.builtIn)}</SelectLabel>
@@ -157,7 +157,7 @@ function WeekStartRow() {
           <SelectTrigger className="w-[14rem]" aria-label={label}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             {WEEK_START_SETTINGS.map((setting) => (
               <SelectItem key={setting} value={setting}>
                 {option(setting)}

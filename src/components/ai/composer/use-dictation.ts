@@ -16,9 +16,11 @@ import { isImeEnter } from "./ime";
 
 export type DictationPhase = "idle" | "starting" | "recording" | "transcribing";
 
-export type DictationProblem = Exclude<DictationFailure, { code: "busy" | "notRecording" | "cancelled" }>;
+export type DictationProblem =
+  | Exclude<DictationFailure, { code: "busy" | "notRecording" | "cancelled" }>
+  | { code: "noSpeech" };
 
-export const METER_BARS = 24;
+export const METER_BARS = 160;
 
 export interface DictationMeterSnapshot {
   readonly levels: readonly number[];
@@ -144,6 +146,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
       try {
         const text = (await stopDictation()).trim();
         if (text) insertRef.current(text, send);
+        else setProblem({ code: "noSpeech" });
       } catch (error) {
         report(error);
       } finally {

@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Sprechen Sie in das Nachrichtenfeld des Assistenten. Die Sprache wird auf diesem Computer transkribiert und verlässt ihn nie. Diktieren eignet sich am besten für Fließtext. Gesprochene Formeln und LaTeX-Befehle werden schlecht erkannt.",
       "unsupported": "Diktieren erfordert macOS 13.3 oder neuer.",
+      "unsupportedProcessor": "Diktieren erfordert einen Prozessor mit AVX2, und der Prozessor dieses Computers hat es nicht.",
       "model": {
         "label": "Diktiermodell",
         "description": "Wird einmal von Hugging Face heruntergeladen und auf diesem Computer gespeichert. Größere Modelle sind genauer, aber langsamer.",
@@ -735,7 +736,6 @@
         "accurate": "Genau (small, {{size}})",
         "best": "Beste Qualität (large-v3-turbo, {{size}})",
         "ready": "Heruntergeladen",
-        "missing": "Nicht heruntergeladen",
         "downloading": "Wird heruntergeladen ({{progress}})",
         "download": "Herunterladen",
         "downloadFailed": "Der Download ist fehlgeschlagen: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Stufe",
       "all": "Alle",
+      "info": "Info",
       "warning": "Warnungen",
       "error": "Fehler"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Exportieren",
       "openFolder": "Protokollordner öffnen",
-      "clear": "Leeren"
+      "clear": {
+        "all": "Alle Protokolle leeren",
+        "info": "Info-Einträge leeren",
+        "warning": "Warnungen leeren",
+        "error": "Fehler leeren"
+      }
     },
     "groups": {
       "today": "Heute",
@@ -3125,10 +3131,16 @@
       "showAll": "Alle Stufen anzeigen"
     },
     "clear": {
-      "title": "Alle Protokolle leeren?",
+      "title": {
+        "all": "Alle Protokolle leeren?",
+        "info": "Info-Einträge leeren?",
+        "warning": "Warnungen leeren?",
+        "error": "Fehler leeren?"
+      },
       "description_one": "Dadurch werden {{count}} Eintrag und die Protokolldatei auf diesem Computer gelöscht. Bereits exportierte Protokolle bleiben dort, wo Sie sie gespeichert haben.",
       "description_other": "Dadurch werden alle {{count}} Einträge und die Protokolldatei auf diesem Computer gelöscht. Bereits exportierte Protokolle bleiben dort, wo Sie sie gespeichert haben.",
-      "confirm": "Protokolle leeren"
+      "levelDescription_one": "Dadurch wird {{count}} Eintrag auf dieser Stufe gelöscht. Alles andere bleibt erhalten.",
+      "levelDescription_other": "Dadurch werden alle {{count}} Einträge auf dieser Stufe gelöscht. Alles andere bleibt erhalten."
     },
     "toast": {
       "exported": "Protokolle in {{name}} gespeichert.",

@@ -31,7 +31,7 @@ export function RolePicker({
       <SelectTrigger aria-label={label} className="h-8 w-[8.5rem] text-xs">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="z-[100]">
+      <SelectContent>
         {options.map((role) => (
           <SelectItem key={role} value={role}>
             {t(($) => $.collab.roles[role])}

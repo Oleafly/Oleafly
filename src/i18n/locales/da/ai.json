@@ -244,7 +244,6 @@
     "dictation": {
       "dictate": "Diktér",
       "bar": "Diktering",
-      "insert": "Indsæt tekst",
       "starting": "Venter på mikrofonen…",
       "transcribing": "Transskriberer…",
       "transcribingPart": "Transskriberer del {{chunk}} af {{chunks}}…",
@@ -253,6 +252,7 @@
       "deniedLinux": "Adgang til mikrofonen er slået fra. Tillad den i systemets lyd- eller privatlivsindstillinger, og prøv igen.",
       "openPrivacy": "Åbn privatlivsindstillinger",
       "noMicrophone": "Der blev ikke fundet nogen mikrofon.",
+      "noSpeech": "Der blev ikke hørt nogen tale. Tjek, at den rigtige mikrofon er valgt i indstillingerne for diktering.",
       "modelMissing": "Dikteringsmodellen er ikke downloadet.",
       "download": "Hent model ({{size}})",
       "size": "{{value}} MB",

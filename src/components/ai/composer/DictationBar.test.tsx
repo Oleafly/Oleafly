@@ -56,11 +56,11 @@ describe("DictationBar", () => {
     expect(screen.getByTestId("dictation-elapsed")).toHaveTextContent("0:00");
     act(() => meter.level(0.8, 12_300));
     expect(screen.getByTestId("dictation-elapsed")).toHaveTextContent("0:12");
-    fireEvent.click(screen.getByRole("button", { name: text.insert }));
+    fireEvent.click(screen.getByRole("button", { name: en.composer.stop }));
     expect(handlers.onInsert).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(handlers.onCancel).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: text.insert })).toHaveAttribute("aria-keyshortcuts", "Enter");
+    expect(screen.getByRole("button", { name: en.composer.stop })).toHaveAttribute("aria-keyshortcuts", "Enter");
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("aria-keyshortcuts", "Escape");
   });
 
@@ -73,14 +73,14 @@ describe("DictationBar", () => {
   it("waits for the microphone before it can insert", () => {
     bar("starting");
     expect(screen.getByText(text.starting)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: text.insert })).toBeDisabled();
+    expect(screen.getByRole("button", { name: en.composer.stop })).toBeDisabled();
   });
 
   it("says it is transcribing and keeps only Cancel", () => {
     const meter = createDictationMeter();
     bar("transcribing", meter);
     expect(screen.getByText(text.transcribing)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: text.insert })).toBeNull();
+    expect(screen.queryByRole("button", { name: en.composer.stop })).toBeNull();
     act(() => meter.progress(1, 4));
     expect(screen.getByText("Transcribing part 2 of 4…")).toBeInTheDocument();
   });
@@ -122,6 +122,9 @@ describe("DictationNotice", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(text.noMicrophone);
     expect(screen.queryByRole("button", { name: text.openPrivacy })).toBeNull();
     unmount();
+    const silent = render(<DictationNotice problem={{ code: "noSpeech" }} privacySettings onDismiss={vi.fn()} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(text.noSpeech);
+    silent.unmount();
     render(<DictationNotice problem={{ code: "failed", message: "Whisper failed" }} privacySettings onDismiss={vi.fn()} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Dictation failed: Whisper failed");
   });

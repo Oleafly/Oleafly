@@ -82,7 +82,7 @@ describe("DictationTab", () => {
     expect(screen.getByText("Best (large-v3-turbo, 547 MB)")).toBeInTheDocument();
     const base = screen.getByTestId("dictation-model-base");
     expect(within(base).getByText(text.model.ready)).toBeInTheDocument();
-    expect(within(screen.getByTestId("dictation-model-small")).getByText(text.model.missing)).toBeInTheDocument();
+    expect(within(screen.getByTestId("dictation-model-small")).getByRole("button", { name: text.model.download })).toBeInTheDocument();
     expect(screen.getByText(text.description)).toBeInTheDocument();
     expect(screen.queryByText(text.unsupported)).toBeNull();
   });

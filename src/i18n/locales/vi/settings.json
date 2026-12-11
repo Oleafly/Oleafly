@@ -720,6 +720,7 @@
     "dictation": {
       "description": "Nói vào hộp tin nhắn của trợ lý. Giọng nói được chép lời ngay trên máy tính này và không bao giờ rời khỏi máy. Đọc chính tả hoạt động tốt nhất với văn xuôi. Công thức và lệnh LaTeX đọc thành lời sẽ cho kết quả kém.",
       "unsupported": "Đọc chính tả cần macOS 13.3 trở lên.",
+      "unsupportedProcessor": "Đọc chính tả cần bộ xử lý có AVX2, nhưng bộ xử lý của máy tính này không có.",
       "model": {
         "label": "Mô hình đọc chính tả",
         "description": "Tải xuống một lần từ Hugging Face và lưu trên máy tính này. Mô hình lớn hơn chính xác hơn nhưng chậm hơn.",
@@ -727,7 +728,6 @@
         "accurate": "Chính xác (small, {{size}})",
         "best": "Tốt nhất (large-v3-turbo, {{size}})",
         "ready": "Đã tải xuống",
-        "missing": "Chưa tải xuống",
         "downloading": "Đang tải xuống {{progress}}",
         "download": "Tải xuống",
         "downloadFailed": "Tải xuống thất bại: {{message}}"
@@ -3059,6 +3059,7 @@
     "levels": {
       "label": "Mức",
       "all": "Tất cả",
+      "info": "Thông tin",
       "warning": "Cảnh báo",
       "error": "Lỗi"
     },
@@ -3070,7 +3071,12 @@
     "actions": {
       "export": "Xuất",
       "openFolder": "Mở thư mục nhật ký",
-      "clear": "Xoá"
+      "clear": {
+        "all": "Xoá toàn bộ nhật ký",
+        "info": "Xoá các mục thông tin",
+        "warning": "Xoá cảnh báo",
+        "error": "Xoá lỗi"
+      }
     },
     "groups": {
       "today": "Hôm nay",
@@ -3097,9 +3103,14 @@
       "showAll": "Hiện tất cả các mức"
     },
     "clear": {
-      "title": "Xoá toàn bộ nhật ký?",
+      "title": {
+        "all": "Xoá toàn bộ nhật ký?",
+        "info": "Xoá các mục thông tin?",
+        "warning": "Xoá cảnh báo?",
+        "error": "Xoá lỗi?"
+      },
       "description_other": "Thao tác này xoá toàn bộ {{count}} mục và tệp nhật ký trên máy tính này. Nhật ký bạn đã xuất vẫn nằm ở nơi bạn đã lưu.",
-      "confirm": "Xoá nhật ký"
+      "levelDescription_other": "Thao tác này xoá toàn bộ {{count}} mục ở mức này. Mọi thứ khác vẫn được giữ lại."
     },
     "toast": {
       "exported": "Đã lưu nhật ký vào: {{name}}",

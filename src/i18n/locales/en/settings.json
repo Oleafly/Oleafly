@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Speak into the assistant's message box. Speech is transcribed on this computer and never leaves it. Dictation works best for prose. Spoken equations and LaTeX commands come out poorly.",
       "unsupported": "Dictation needs macOS 13.3 or later.",
+      "unsupportedProcessor": "Dictation needs a processor with AVX2, and this computer's processor does not have it.",
       "model": {
         "label": "Dictation model",
         "description": "Downloaded once from Hugging Face and kept on this computer. Larger models are more accurate but slower.",
@@ -735,7 +736,6 @@
         "accurate": "Accurate (small, {{size}})",
         "best": "Best (large-v3-turbo, {{size}})",
         "ready": "Downloaded",
-        "missing": "Not downloaded",
         "downloading": "Downloading {{progress}}",
         "download": "Download",
         "downloadFailed": "The download failed: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Level",
       "all": "All",
+      "info": "Info",
       "warning": "Warnings",
       "error": "Errors"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Export",
       "openFolder": "Open log folder",
-      "clear": "Clear"
+      "clear": {
+        "all": "Clear all logs",
+        "info": "Clear info entries",
+        "warning": "Clear warnings",
+        "error": "Clear errors"
+      }
     },
     "groups": {
       "today": "Today",
@@ -3125,10 +3131,16 @@
       "showAll": "Show all levels"
     },
     "clear": {
-      "title": "Clear all logs?",
+      "title": {
+        "all": "Clear all logs?",
+        "info": "Clear info entries?",
+        "warning": "Clear warnings?",
+        "error": "Clear errors?"
+      },
       "description_one": "This deletes {{count}} entry and the log file on this computer. Logs you already exported stay where you saved them.",
       "description_other": "This deletes all {{count}} entries and the log file on this computer. Logs you already exported stay where you saved them.",
-      "confirm": "Clear logs"
+      "levelDescription_one": "This deletes {{count}} entry at this level. Everything else stays.",
+      "levelDescription_other": "This deletes all {{count}} entries at this level. Everything else stays."
     },
     "toast": {
       "exported": "Saved the logs to {{name}}.",

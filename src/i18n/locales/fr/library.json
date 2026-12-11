@@ -18,7 +18,8 @@
     "aqua": "Turquoise",
     "cyan": "Cyan",
     "mint": "Menthe",
-    "spring": "Printemps"
+    "spring": "Printemps",
+    "custom": "Couleur personnalisée"
   },
   "home": {
     "searchLabel": "Rechercher un projet",
@@ -411,7 +412,7 @@
         "description": "Oleafly envoie ce projet sous forme de nouveau projet Overleaf, puis garde les deux synchronisés pendant que vous modifiez en direct.",
         "name": "Nom sur Overleaf",
         "account": "Compte Overleaf",
-        "submit": "Envoyer sur Overleaf",
+        "submit": "Envoyer",
         "working": "Envoi en cours",
         "signedOut": "Connectez-vous d'abord à Overleaf dans les Paramètres.",
         "openSettings": "Ouvrir les Paramètres",

@@ -1301,6 +1301,10 @@
         "loadFailed": "Dieses Bild konnte nicht geladen werden.",
         "edit": "Abbildung bearbeiten"
       },
+      "picture": {
+        "drawing": "Bild wird gezeichnet",
+        "failed": "Dieses Bild konnte nicht gezeichnet werden. {{error}}"
+      },
       "preamble": {
         "show": "Präambel des Dokuments anzeigen",
         "hide": "Präambel des Dokuments ausblenden"

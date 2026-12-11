@@ -250,7 +250,6 @@
     "dictation": {
       "dictate": "Dicter",
       "bar": "Dictée",
-      "insert": "Insérer le texte",
       "starting": "En attente du microphone…",
       "transcribing": "Transcription…",
       "transcribingPart": "Transcription de la partie {{chunk}} sur {{chunks}}…",
@@ -259,6 +258,7 @@
       "deniedLinux": "L'accès au microphone est désactivé. Autorisez-le dans les réglages de son ou de confidentialité de votre système, puis réessayez.",
       "openPrivacy": "Ouvrir les réglages de confidentialité",
       "noMicrophone": "Aucun microphone n'a été trouvé.",
+      "noSpeech": "Aucune parole n'a été entendue. Vérifiez que le bon microphone est choisi dans les réglages de dictée.",
       "modelMissing": "Le modèle de dictée n'est pas téléchargé.",
       "download": "Télécharger le modèle ({{size}})",
       "size": "{{value}} Mo",

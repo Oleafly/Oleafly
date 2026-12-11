@@ -50,7 +50,7 @@ export function AcpProvidersSection({
           <SelectTrigger aria-label={t(($) => $.settings.ai.agents.providers.label)} className="h-8 w-64 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             <SelectItem value={OFF}>{t(($) => $.settings.ai.agents.providers.off)}</SelectItem>
             {choices.map((choice) => (
               <SelectItem key={choice.id} value={choice.id}>{choice.label}</SelectItem>

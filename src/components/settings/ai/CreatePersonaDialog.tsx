@@ -127,7 +127,7 @@ export function CreatePersonaDialog({ open, onOpenChange, onSubmit, editing }: R
               <SelectTrigger id="persona-color" data-testid="persona-color">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[130]">
+              <SelectContent>
                 {PERSONA_COLORS.map((c) => (
                   <SelectItem key={c.key} value={c.key}>
                     <span className="flex items-center gap-2">

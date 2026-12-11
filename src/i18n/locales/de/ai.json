@@ -244,7 +244,6 @@
     "dictation": {
       "dictate": "Diktieren",
       "bar": "Diktat",
-      "insert": "Text einfügen",
       "starting": "Warten auf das Mikrofon…",
       "transcribing": "Wird transkribiert…",
       "transcribingPart": "Teil {{chunk}} von {{chunks}} wird transkribiert…",
@@ -253,6 +252,7 @@
       "deniedLinux": "Der Mikrofonzugriff ist aus. Erlauben Sie ihn in den Ton- oder Datenschutzeinstellungen Ihres Systems und versuchen Sie es dann erneut.",
       "openPrivacy": "Datenschutzeinstellungen öffnen",
       "noMicrophone": "Es wurde kein Mikrofon gefunden.",
+      "noSpeech": "Es wurde keine Sprache erkannt. Prüfen Sie, ob in den Diktiereinstellungen das richtige Mikrofon ausgewählt ist.",
       "modelMissing": "Das Diktiermodell ist nicht heruntergeladen.",
       "download": "Modell herunterladen ({{size}})",
       "size": "{{value}} MB",

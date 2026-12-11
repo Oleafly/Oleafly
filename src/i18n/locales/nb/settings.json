@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Snakk inn i meldingsfeltet til assistenten. Talen transkriberes på denne datamaskinen og forlater den aldri. Diktering fungerer best for løpende tekst. Ligninger og LaTeX-kommandoer som leses opp, blir dårlig gjengitt.",
       "unsupported": "Diktering krever macOS 13.3 eller nyere.",
+      "unsupportedProcessor": "Diktering krever en prosessor med AVX2, og prosessoren i denne datamaskinen har det ikke.",
       "model": {
         "label": "Dikteringsmodell",
         "description": "Lastes ned én gang fra Hugging Face og lagres på denne datamaskinen. Større modeller er mer nøyaktige, men tregere.",
@@ -735,7 +736,6 @@
         "accurate": "Nøyaktig (small, {{size}})",
         "best": "Beste kvalitet (large-v3-turbo, {{size}})",
         "ready": "Lastet ned",
-        "missing": "Ikke lastet ned",
         "downloading": "Laster ned {{progress}}",
         "download": "Last ned",
         "downloadFailed": "Nedlastingen mislyktes: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Nivå",
       "all": "Alle",
+      "info": "Info",
       "warning": "Advarsler",
       "error": "Feil"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Eksporter",
       "openFolder": "Åpne loggmappen",
-      "clear": "Tøm"
+      "clear": {
+        "all": "Tøm alle logger",
+        "info": "Tøm infooppføringer",
+        "warning": "Tøm advarsler",
+        "error": "Tøm feil"
+      }
     },
     "groups": {
       "today": "I dag",
@@ -3125,10 +3131,16 @@
       "showAll": "Vis alle nivåer"
     },
     "clear": {
-      "title": "Tøm alle logger?",
+      "title": {
+        "all": "Tøm alle logger?",
+        "info": "Tøm infooppføringer?",
+        "warning": "Tøm advarsler?",
+        "error": "Tøm feil?"
+      },
       "description_one": "Dette sletter {{count}} oppføring og loggfilen på denne datamaskinen. Logger du allerede har eksportert, blir liggende der du lagret dem.",
       "description_other": "Dette sletter alle {{count}} oppføringer og loggfilen på denne datamaskinen. Logger du allerede har eksportert, blir liggende der du lagret dem.",
-      "confirm": "Tøm logger"
+      "levelDescription_one": "Dette sletter {{count}} oppføring på dette nivået. Alt annet blir liggende.",
+      "levelDescription_other": "Dette sletter alle {{count}} oppføringer på dette nivået. Alt annet blir liggende."
     },
     "toast": {
       "exported": "Loggene ble lagret i {{name}}.",

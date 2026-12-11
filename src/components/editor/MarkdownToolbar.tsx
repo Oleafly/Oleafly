@@ -16,7 +16,7 @@ import { useEditorHistory } from "@/components/editor/history-signal";
 import { noteCommentSurface, onNoteCommentSurfaces, useCollabRichTextLock } from "@/lib/collab-live-bridge";
 import { requestLiveNoteComment, showCommentsTab, useCommentsRail } from "@/components/collab/comments-rail";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
-import { cn, FROSTED } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useFilesStore } from "@/store/files";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
@@ -184,7 +184,7 @@ export function MarkdownToolbar({
   const wrapped = useWrapped(barRef, groupRef);
 
   return (
-    <div ref={barRef} data-markdown-toolbar className={cn("flex min-h-9 flex-wrap items-center gap-0.5 gap-y-1 border-b pl-2 pr-1", FROSTED)}>
+    <div ref={barRef} data-markdown-toolbar className="flex min-h-9 flex-wrap items-center gap-0.5 gap-y-1 border-b pl-2 pr-1">
       {onToggleWysiwyg ? (
         <WysiwygModeSwitch
           wysiwyg={wysiwyg}

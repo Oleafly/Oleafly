@@ -122,7 +122,7 @@ describe("useDictation", () => {
     expect(result.current.phase).toBe("idle");
   });
 
-  it("shows transcription progress and inserts nothing for silence", async () => {
+  it("shows transcription progress, inserts nothing for silence and says no speech was heard", async () => {
     const stop = deferred<string>();
     backend.stop.mockReturnValue(stop.promise);
     const { result, insert } = mount();
@@ -135,6 +135,7 @@ describe("useDictation", () => {
     await act(async () => stop.resolve("   "));
     expect(insert).not.toHaveBeenCalled();
     expect(result.current.phase).toBe("idle");
+    expect(result.current.problem).toEqual({ code: "noSpeech" });
   });
 
   it("finishes on its own at the time limit or when the microphone goes away", async () => {

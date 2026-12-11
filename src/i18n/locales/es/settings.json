@@ -736,6 +736,7 @@
     "dictation": {
       "description": "Habla en el cuadro de mensaje del asistente. La voz se transcribe en este ordenador y nunca sale de él. El dictado funciona mejor con prosa. Las ecuaciones y los comandos de LaTeX dictados se transcriben mal.",
       "unsupported": "El dictado necesita macOS 13.3 o posterior.",
+      "unsupportedProcessor": "El dictado necesita un procesador con AVX2, y el procesador de este equipo no lo tiene.",
       "model": {
         "label": "Modelo de dictado",
         "description": "Se descarga una vez desde Hugging Face y se guarda en este ordenador. Los modelos más grandes son más precisos, pero más lentos.",
@@ -743,7 +744,6 @@
         "accurate": "Preciso (small, {{size}})",
         "best": "Máxima calidad (large-v3-turbo, {{size}})",
         "ready": "Descargado",
-        "missing": "No descargado",
         "downloading": "Descargando {{progress}}",
         "download": "Descargar",
         "downloadFailed": "La descarga falló: {{message}}"
@@ -3111,6 +3111,7 @@
     "levels": {
       "label": "Nivel",
       "all": "Todos",
+      "info": "Información",
       "warning": "Advertencias",
       "error": "Errores"
     },
@@ -3122,7 +3123,12 @@
     "actions": {
       "export": "Exportar",
       "openFolder": "Abrir carpeta de registros",
-      "clear": "Borrar"
+      "clear": {
+        "all": "Borrar todos los registros",
+        "info": "Borrar entradas de información",
+        "warning": "Borrar advertencias",
+        "error": "Borrar errores"
+      }
     },
     "groups": {
       "today": "Hoy",
@@ -3153,11 +3159,18 @@
       "showAll": "Mostrar todos los niveles"
     },
     "clear": {
-      "title": "¿Borrar todos los registros?",
+      "title": {
+        "all": "¿Borrar todos los registros?",
+        "info": "¿Borrar entradas de información?",
+        "warning": "¿Borrar advertencias?",
+        "error": "¿Borrar errores?"
+      },
       "description_one": "Se borran {{count}} entrada y el archivo de registro de este equipo. Los registros que ya exportaste se quedan donde los guardaste.",
       "description_many": "Se borran las {{count}} entradas y el archivo de registro de este equipo. Los registros que ya exportaste se quedan donde los guardaste.",
       "description_other": "Se borran las {{count}} entradas y el archivo de registro de este equipo. Los registros que ya exportaste se quedan donde los guardaste.",
-      "confirm": "Borrar registros"
+      "levelDescription_one": "Se borra {{count}} entrada de este nivel. Todo lo demás se queda.",
+      "levelDescription_many": "Se borran las {{count}} entradas de este nivel. Todo lo demás se queda.",
+      "levelDescription_other": "Se borran las {{count}} entradas de este nivel. Todo lo demás se queda."
     },
     "toast": {
       "exported": "Registros guardados en {{name}}.",

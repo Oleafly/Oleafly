@@ -720,6 +720,7 @@
     "dictation": {
       "description": "对着助手的消息框说话。语音在这台电脑上转录，不会离开这台电脑。听写最适合普通文字，口述的公式和 LaTeX 命令效果较差。",
       "unsupported": "听写需要 macOS 13.3 或更高版本。",
+      "unsupportedProcessor": "听写需要支持 AVX2 的处理器，而这台电脑的处理器不支持。",
       "model": {
         "label": "听写模型",
         "description": "从 Hugging Face 下载一次，并保存在这台电脑上。模型越大越准确，但速度越慢。",
@@ -727,7 +728,6 @@
         "accurate": "准确（small，{{size}}）",
         "best": "最佳（large-v3-turbo，{{size}}）",
         "ready": "已下载",
-        "missing": "未下载",
         "downloading": "正在下载 {{progress}}",
         "download": "下载",
         "downloadFailed": "下载失败：{{message}}"
@@ -3059,6 +3059,7 @@
     "levels": {
       "label": "级别",
       "all": "全部",
+      "info": "信息",
       "warning": "警告",
       "error": "错误"
     },
@@ -3070,7 +3071,12 @@
     "actions": {
       "export": "导出",
       "openFolder": "打开日志文件夹",
-      "clear": "清除"
+      "clear": {
+        "all": "清除所有日志",
+        "info": "清除信息条目",
+        "warning": "清除警告",
+        "error": "清除错误"
+      }
     },
     "groups": {
       "today": "今天",
@@ -3097,9 +3103,14 @@
       "showAll": "显示所有级别"
     },
     "clear": {
-      "title": "要清除所有日志吗？",
+      "title": {
+        "all": "要清除所有日志吗？",
+        "info": "要清除信息条目吗？",
+        "warning": "要清除警告吗？",
+        "error": "要清除错误吗？"
+      },
       "description_other": "这会删除这台电脑上的全部 {{count}} 个条目和日志文件。已导出的日志仍保留在你保存的位置。",
-      "confirm": "清除日志"
+      "levelDescription_other": "这会删除此级别的全部 {{count}} 个条目。其他内容会保留。"
     },
     "toast": {
       "exported": "已将日志保存到 {{name}}。",

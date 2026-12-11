@@ -122,7 +122,7 @@ function OllamaModelChoice({
         <SelectTrigger className="h-8 flex-1">
           <SelectValue placeholder={t(($) => $.settings.ai.providers.ollama.modelPlaceholder)} />
         </SelectTrigger>
-        <SelectContent className="z-[100]">
+        <SelectContent>
           {models.map((id) => (
             <SelectItem key={id} value={id}>
               {id}
@@ -539,7 +539,7 @@ export function ProvidersTab({
                           <SelectTrigger className="h-8 flex-1">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="z-[100]">
+                          <SelectContent>
                             {enabled.map((m) => (
                               <SelectItem key={m.id} value={m.id}>
                                 {m.name}

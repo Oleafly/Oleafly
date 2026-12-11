@@ -238,7 +238,6 @@
     "dictation": {
       "dictate": "听写",
       "bar": "听写",
-      "insert": "插入文字",
       "starting": "正在等待麦克风…",
       "transcribing": "正在转录…",
       "transcribingPart": "正在转录第 {{chunk}} 部分，共 {{chunks}} 部分…",
@@ -247,6 +246,7 @@
       "deniedLinux": "麦克风访问权限已关闭。请在系统的声音或隐私设置中允许访问，然后重试。",
       "openPrivacy": "打开隐私设置",
       "noMicrophone": "未找到麦克风。",
+      "noSpeech": "没有听到语音。请检查听写设置中是否选择了正确的麦克风。",
       "modelMissing": "听写模型尚未下载。",
       "download": "下载模型（{{size}}）",
       "size": "{{value}} MB",

@@ -25,6 +25,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { ColorDot } from "@/components/ui/color-swatch";
 import { Book, BOOK_COLOR_OPTIONS, useBookColorLabels } from "@/components/library/Book";
 import {
@@ -49,6 +50,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { FolderStateLine, type UnavailableFolder } from "@/components/library/folder-state";
 import { projectEngineLabel } from "@/components/library/project-search";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
+import { useSettledValue } from "@/hooks/use-settled-value";
 import { isFolderProject } from "@/lib/library-projects";
 import { projectModifiedLabel } from "@/lib/project-format";
 import type { ProjectInfo } from "@/lib/tauri";
@@ -228,6 +230,33 @@ const DROPDOWN_MENU_KIT: MenuKit = {
   SubContent: DropdownMenuSubContent,
 };
 
+function CustomColorItem({
+  Item,
+  color,
+  onPick,
+}: Readonly<{ Item: MenuKit["Item"]; color: string; onPick: (hex: string) => void }>) {
+  const { t } = useTranslation(["library"]);
+  const input = useRef<HTMLInputElement>(null);
+  const [picking, pick] = useSettledValue(onPick);
+  const custom = !BOOK_COLOR_OPTIONS.some((option) => option.hex === color);
+  const label = t(($) => $.library.colors.custom);
+  return (
+    <Item
+      aria-label={label}
+      onSelect={(event) => {
+        event.preventDefault();
+        input.current?.click();
+      }}
+    >
+      <span className="mr-1.5">
+        <ColorPicker inputRef={input} ariaLabel={label} value={picking ?? (custom ? color : "")} onChange={pick} />
+      </span>
+      {label}
+      {custom && <CheckBadge className="ml-auto" />}
+    </Item>
+  );
+}
+
 function ProjectMenuItems({
   project: p,
   color,
@@ -280,6 +309,7 @@ function ProjectMenuItems({
             {color === c.hex && <CheckBadge className="ml-auto" />}
           </Item>
         ))}
+        <CustomColorItem Item={Item} color={color} onPick={(hex) => actions.setColor(p.id, hex)} />
       </SubContent>
     </Sub>
   );

@@ -18,7 +18,8 @@
     "aqua": "Aqua",
     "cyan": "Cyaan",
     "mint": "Mint",
-    "spring": "Lentegroen"
+    "spring": "Lentegroen",
+    "custom": "Eigen kleur"
   },
   "home": {
     "searchLabel": "Projecten zoeken",
@@ -396,12 +397,12 @@
         }
       },
       "put": {
-        "menu": "Op Overleaf zetten",
-        "title": "Op Overleaf zetten",
+        "menu": "Uploaden naar Overleaf",
+        "title": "Uploaden naar Overleaf",
         "description": "Oleafly uploadt dit project als nieuw Overleaf-project en houdt daarna beide gesynchroniseerd terwijl je live bewerkt.",
         "name": "Naam op Overleaf",
         "account": "Overleaf-account",
-        "submit": "Op Overleaf zetten",
+        "submit": "Uploaden",
         "working": "Uploaden",
         "signedOut": "Meld je eerst aan bij Overleaf via Instellingen.",
         "openSettings": "Instellingen openen",

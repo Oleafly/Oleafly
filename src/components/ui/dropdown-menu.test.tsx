@@ -138,25 +138,25 @@ describe("DropdownMenu", () => {
     const { unmount } = render(<Menu onExport={vi.fn()} />);
     openMenu();
 
-    expect(screen.getByRole("menu")).toHaveClass("z-[100]");
+    expect(screen.getByRole("menu")).toHaveClass("z-[130]");
     expect(screen.getByRole("menu")).not.toHaveClass("z-50");
     screen.getByRole("menuitem", { name: "Export" }).focus();
     await user.keyboard("{ArrowRight}");
     const pdf = await screen.findByRole("menuitem", { name: "PDF" });
-    expect(pdf.closest("[role=menu]")).toHaveClass("z-[100]");
+    expect(pdf.closest("[role=menu]")).toHaveClass("z-[130]");
     unmount();
 
     render(
       <DropdownMenu>
         <DropdownMenuTrigger>{"View"}</DropdownMenuTrigger>
-        <DropdownMenuContent className="z-[130]">
+        <DropdownMenuContent className="z-[60]">
           <DropdownMenuItem>{"Print"}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>,
     );
     openMenu();
-    expect(screen.getByRole("menu")).toHaveClass("z-[130]");
-    expect(screen.getByRole("menu")).not.toHaveClass("z-[100]");
+    expect(screen.getByRole("menu")).toHaveClass("z-[60]");
+    expect(screen.getByRole("menu")).not.toHaveClass("z-[130]");
   });
 
   it("leaves the rest of a modal shell readable and closes only itself on Escape", async () => {

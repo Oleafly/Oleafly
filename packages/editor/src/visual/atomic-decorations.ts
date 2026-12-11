@@ -52,6 +52,7 @@ import { EnvironmentLineWidget } from "./widgets/environment-line";
 import { FootnoteWidget, type NoteKind } from "./widgets/footnote";
 import { type Frame, FrameWidget } from "./widgets/frame";
 import { createGraphicsDecoration } from "./widgets/graphics";
+import { createPictureDecoration, PICTURE_ENVIRONMENTS } from "./widgets/picture";
 import { IconBraceWidget } from "./widgets/icon-brace";
 import { IndicatorWidget } from "./widgets/indicator";
 import { ItemWidget } from "./widgets/item";
@@ -100,6 +101,8 @@ const PANEL_ENVIRONMENTS = new Set([
   "quoting",
   "displayquote",
 ]);
+
+const FIGURE_PANELS = new Set(["minipage", "subfigure", "subtable"]);
 
 const TITLE_BLOCK_COMMANDS = new Set(["Title", "Author", "Date", "Affil", "Affiliation"]);
 const IGNORED_BEFORE_MAKETITLE = new Set(["NewLine", "Whitespace", "BlankLine", "Comment"]);
@@ -411,7 +414,14 @@ class AtomicDecorationBuilder {
       this.hidePanelEdges(node, name);
       return undefined;
     }
-    if (name && (ALIGNMENT_ENVIRONMENTS.has(name) || name === "thebibliography")) {
+    if (name && PICTURE_ENVIRONMENTS.has(name)) {
+      if (!this.shouldDecorateLines(node)) return undefined;
+      const picture = createPictureDecoration(node, this.state, this.ports);
+      if (picture.length === 0) return undefined;
+      this.push(...picture);
+      return false;
+    }
+    if (name && (ALIGNMENT_ENVIRONMENTS.has(name) || FIGURE_PANELS.has(name) || name === "thebibliography")) {
       this.hideEnvironmentEdges(node);
       return undefined;
     }

@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Tal ind i assistentens beskedfelt. Talen transskriberes på denne computer og forlader den aldrig. Diktering fungerer bedst til prosa. Udtalte ligninger og LaTeX-kommandoer bliver dårligt gengivet.",
       "unsupported": "Diktering kræver macOS 13.3 eller nyere.",
+      "unsupportedProcessor": "Diktering kræver en processor med AVX2, og denne computers processor har det ikke.",
       "model": {
         "label": "Dikteringsmodel",
         "description": "Hentes én gang fra Hugging Face og gemmes på denne computer. Større modeller er mere præcise, men langsommere.",
@@ -735,7 +736,6 @@
         "accurate": "Præcis (small, {{size}})",
         "best": "Bedste kvalitet (large-v3-turbo, {{size}})",
         "ready": "Downloadet",
-        "missing": "Ikke downloadet",
         "downloading": "Henter {{progress}}",
         "download": "Hent",
         "downloadFailed": "Download mislykkedes: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Alle",
+      "info": "Info",
       "warning": "Advarsler",
       "error": "Fejl"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Eksporter",
       "openFolder": "Åbn logmappen",
-      "clear": "Ryd"
+      "clear": {
+        "all": "Ryd alle logfiler",
+        "info": "Ryd infoposter",
+        "warning": "Ryd advarsler",
+        "error": "Ryd fejl"
+      }
     },
     "groups": {
       "today": "I dag",
@@ -3125,10 +3131,16 @@
       "showAll": "Vis alle niveauer"
     },
     "clear": {
-      "title": "Ryd alle logfiler?",
+      "title": {
+        "all": "Ryd alle logfiler?",
+        "info": "Ryd infoposter?",
+        "warning": "Ryd advarsler?",
+        "error": "Ryd fejl?"
+      },
       "description_one": "Det sletter {{count}} post og logfilen på denne computer. Logfiler, du allerede har eksporteret, bliver liggende, hvor du gemte dem.",
       "description_other": "Det sletter alle {{count}} poster og logfilen på denne computer. Logfiler, du allerede har eksporteret, bliver liggende, hvor du gemte dem.",
-      "confirm": "Ryd logfiler"
+      "levelDescription_one": "Det sletter {{count}} post på dette niveau. Alt andet bliver liggende.",
+      "levelDescription_other": "Det sletter alle {{count}} poster på dette niveau. Alt andet bliver liggende."
     },
     "toast": {
       "exported": "Logfilerne er gemt i {{name}}.",

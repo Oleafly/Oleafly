@@ -1,13 +1,16 @@
-use std::ffi::c_int;
+use std::ffi::{c_int, c_void};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Once};
 
-use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+use whisper_rs::{
+    FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters, WhisperState,
+};
 
 use crate::engine::{Decode, Engine, EngineError, Transcriber};
 
 const MOST_THREADS: usize = 8;
+const CONFIDENT: f32 = 0.5;
 
 pub struct WhisperEngine;
 
@@ -17,8 +20,15 @@ pub fn known_language(code: &str) -> bool {
         && whisper_rs::get_lang_id(code).is_some()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Unsupported {
+    System,
+    Processor,
+}
+
 #[cfg(target_os = "macos")]
-pub fn supported() -> bool {
+fn system_supported() -> bool {
     use objc2_foundation::{NSOperatingSystemVersion, NSProcessInfo};
     NSProcessInfo::processInfo().isOperatingSystemAtLeastVersion(NSOperatingSystemVersion {
         majorVersion: 13,
@@ -28,13 +38,68 @@ pub fn supported() -> bool {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub fn supported() -> bool {
+fn system_supported() -> bool {
     true
+}
+
+#[cfg(target_arch = "x86_64")]
+fn processor_supported() -> bool {
+    std::arch::is_x86_feature_detected!("sse4.2")
+        && std::arch::is_x86_feature_detected!("avx")
+        && std::arch::is_x86_feature_detected!("avx2")
+        && std::arch::is_x86_feature_detected!("bmi2")
+        && std::arch::is_x86_feature_detected!("fma")
+        && std::arch::is_x86_feature_detected!("f16c")
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn processor_supported() -> bool {
+    true
+}
+
+pub fn unsupported() -> Option<Unsupported> {
+    if !system_supported() {
+        Some(Unsupported::System)
+    } else if !processor_supported() {
+        Some(Unsupported::Processor)
+    } else {
+        None
+    }
+}
+
+pub fn supported() -> bool {
+    unsupported().is_none()
 }
 
 fn silence_native_logs() {
     static SILENCED: Once = Once::new();
     SILENCED.call_once(whisper_rs::install_logging_hooks);
+}
+
+unsafe extern "C" fn cancelled(flag: *mut c_void) -> bool {
+    // SAFETY: `flag` is `Arc::as_ptr` of the cancel flag that `transcribe` borrows for the whole `full` call.
+    unsafe { (*flag.cast::<AtomicBool>()).load(Ordering::SeqCst) }
+}
+
+fn spoken_language<'a>(
+    state: &mut WhisperState,
+    audio: &[f32],
+    fallback: Option<&'a str>,
+) -> &'a str {
+    let workers = usize::try_from(threads()).unwrap_or(4);
+    let detected = state
+        .pcm_to_mel(audio, workers)
+        .and_then(|()| state.lang_detect(0, workers))
+        .ok();
+    let confident = detected.and_then(|(id, odds)| {
+        let odds = odds.get(usize::try_from(id).ok()?).copied()?;
+        (odds >= CONFIDENT)
+            .then(|| whisper_rs::get_lang_str(id))
+            .flatten()
+    });
+    confident
+        .or_else(|| fallback.filter(|code| known_language(code)))
+        .unwrap_or("auto")
 }
 
 fn threads() -> c_int {
@@ -44,10 +109,18 @@ fn threads() -> c_int {
 
 impl Engine for WhisperEngine {
     fn load(&self, model: &Path) -> Result<Box<dyn Transcriber>, EngineError> {
-        if !supported() {
-            return Err(EngineError::Failed(
-                "Dictation needs macOS 13.3 or later.".into(),
-            ));
+        match unsupported() {
+            Some(Unsupported::System) => {
+                return Err(EngineError::Failed(
+                    "Dictation needs macOS 13.3 or later.".into(),
+                ))
+            }
+            Some(Unsupported::Processor) => {
+                return Err(EngineError::Failed(
+                    "Dictation needs a processor with AVX2, and this one does not have it.".into(),
+                ))
+            }
+            None => {}
         }
         silence_native_logs();
         let context = WhisperContext::new_with_params(model, WhisperContextParameters::default())
@@ -76,12 +149,17 @@ impl Transcriber for WhisperTranscriber {
                     "Whisper does not know the language {code}."
                 )))
             }
-            None => "auto",
+            None => "",
         };
         let mut state = self
             .context
             .create_state()
             .map_err(|error| EngineError::Failed(format!("Whisper could not start: {error}")))?;
+        let language = if language.is_empty() {
+            spoken_language(&mut state, audio, decode.fallback)
+        } else {
+            language
+        };
         let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
         params.set_n_threads(threads());
         params.set_language(Some(language));
@@ -97,8 +175,11 @@ impl Transcriber for WhisperTranscriber {
         if !decode.prompt.is_empty() {
             params.set_initial_prompt(decode.prompt);
         }
-        let stop = cancel.clone();
-        params.set_abort_callback_safe(move || stop.load(Ordering::SeqCst));
+        // SAFETY: the flag outlives the call below, which is the only reader of this pointer.
+        unsafe {
+            params.set_abort_callback(Some(cancelled));
+            params.set_abort_callback_user_data(Arc::as_ptr(cancel).cast_mut().cast());
+        }
         let outcome = state.full(params, audio);
         if cancel.load(Ordering::SeqCst) {
             return Err(EngineError::Cancelled);

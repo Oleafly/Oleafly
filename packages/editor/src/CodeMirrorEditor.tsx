@@ -107,7 +107,7 @@ import {
 } from "./path-view-state";
 import { type DocumentSession, type RemoteChange, subscribeEdits, type Utf16Edit } from "./document-session";
 
-export type { VisualImage, VisualPorts, VisualRange } from "./visual/types";
+export type { VisualImage, VisualPicture, VisualPorts, VisualRange } from "./visual/types";
 export type { DocumentSession, RemoteChange, Utf16Edit } from "./document-session";
 
 export type EditorKeymapMode = "default" | "vim" | "emacs";

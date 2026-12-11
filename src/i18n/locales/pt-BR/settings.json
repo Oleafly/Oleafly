@@ -736,6 +736,7 @@
     "dictation": {
       "description": "Fale na caixa de mensagem do assistente. A fala é transcrita neste computador e nunca sai dele. O ditado funciona melhor para prosa. Equações e comandos LaTeX falados saem mal transcritos.",
       "unsupported": "O ditado requer macOS 13.3 ou posterior.",
+      "unsupportedProcessor": "O ditado requer um processador com AVX2, e o processador deste computador não tem.",
       "model": {
         "label": "Modelo de ditado",
         "description": "Baixado uma vez do Hugging Face e mantido neste computador. Modelos maiores são mais precisos, mas mais lentos.",
@@ -743,7 +744,6 @@
         "accurate": "Preciso (small, {{size}})",
         "best": "Melhor (large-v3-turbo, {{size}})",
         "ready": "Baixado",
-        "missing": "Não baixado",
         "downloading": "Baixando {{progress}}",
         "download": "Baixar",
         "downloadFailed": "O download falhou: {{message}}"
@@ -3111,6 +3111,7 @@
     "levels": {
       "label": "Nível",
       "all": "Todos",
+      "info": "Informações",
       "warning": "Avisos",
       "error": "Erros"
     },
@@ -3122,7 +3123,12 @@
     "actions": {
       "export": "Exportar",
       "openFolder": "Abrir pasta de logs",
-      "clear": "Limpar"
+      "clear": {
+        "all": "Limpar todos os logs",
+        "info": "Limpar informações",
+        "warning": "Limpar avisos",
+        "error": "Limpar erros"
+      }
     },
     "groups": {
       "today": "Hoje",
@@ -3153,11 +3159,18 @@
       "showAll": "Mostrar todos os níveis"
     },
     "clear": {
-      "title": "Limpar todos os logs?",
+      "title": {
+        "all": "Limpar todos os logs?",
+        "info": "Limpar informações?",
+        "warning": "Limpar avisos?",
+        "error": "Limpar erros?"
+      },
       "description_one": "Isso exclui {{count}} entrada e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
       "description_many": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
       "description_other": "Isso exclui todas as {{count}} entradas e o arquivo de log neste computador. Os logs que você já exportou ficam onde você os salvou.",
-      "confirm": "Limpar logs"
+      "levelDescription_one": "Isso exclui {{count}} entrada deste nível. Todo o resto continua.",
+      "levelDescription_many": "Isso exclui todas as {{count}} entradas deste nível. Todo o resto continua.",
+      "levelDescription_other": "Isso exclui todas as {{count}} entradas deste nível. Todo o resto continua."
     },
     "toast": {
       "exported": "Logs salvos em {{name}}.",

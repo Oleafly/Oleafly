@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
@@ -7,11 +8,16 @@ pub const MAX_SAMPLES: usize = RATE * 600;
 pub const WINDOW_SAMPLES: usize = RATE * 30;
 const CUT_SEARCH_SAMPLES: usize = RATE * 5;
 const CUT_FRAME_SAMPLES: usize = RATE / 50;
-const SILENCE_FRAME_SAMPLES: usize = RATE / 10;
+const VOICE_FRAME_SAMPLES: usize = RATE / 50;
 const MIN_SPEECH_SAMPLES: usize = RATE * 3 / 10;
+const ABOVE_FLOOR_DB: f32 = 6.0;
+const SUSTAINED_FRAMES: usize = 4;
+const MIN_VOICED_FRAMES: usize = 15;
 pub const LEVEL_INTERVAL: Duration = Duration::from_millis(50);
 const FLOOR_DB: f32 = -60.0;
 const SILENCE_DB: f32 = -50.0;
+const TARGET_PEAK: f32 = 0.9;
+const MOST_GAIN: f32 = 30.0;
 
 pub fn loudness(rms: f32) -> f32 {
     if rms <= 0.0 {
@@ -200,11 +206,47 @@ impl Capture {
     }
 }
 
+fn frame_decibels(frame: &[f32]) -> f32 {
+    20.0 * rms(frame).max(1e-9).log10()
+}
+
 pub fn holds_speech(samples: &[f32]) -> bool {
-    samples.len() >= MIN_SPEECH_SAMPLES
-        && samples
-            .chunks(SILENCE_FRAME_SAMPLES)
-            .any(|frame| 20.0 * rms(frame).max(f32::MIN_POSITIVE).log10() > SILENCE_DB)
+    if samples.len() < MIN_SPEECH_SAMPLES {
+        return false;
+    }
+    let levels: Vec<f32> = samples
+        .chunks(VOICE_FRAME_SAMPLES)
+        .map(frame_decibels)
+        .collect();
+    let mut sorted = levels.clone();
+    sorted.sort_by(f32::total_cmp);
+    let floor = sorted[sorted.len() / 10];
+    let mut voiced = 0;
+    let mut run = 0;
+    for level in levels {
+        if level > SILENCE_DB && level > floor + ABOVE_FLOOR_DB {
+            run += 1;
+            if run == SUSTAINED_FRAMES {
+                voiced += SUSTAINED_FRAMES;
+            } else if run > SUSTAINED_FRAMES {
+                voiced += 1;
+            }
+        } else {
+            run = 0;
+        }
+    }
+    voiced >= MIN_VOICED_FRAMES
+}
+
+pub fn leveled(samples: &[f32]) -> Cow<'_, [f32]> {
+    let peak = samples
+        .iter()
+        .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
+    if peak <= 0.0 || peak >= TARGET_PEAK / 2.0 {
+        return Cow::Borrowed(samples);
+    }
+    let gain = (TARGET_PEAK / peak).min(MOST_GAIN);
+    Cow::Owned(samples.iter().map(|sample| sample * gain).collect())
 }
 
 pub fn chunk_ranges(samples: &[f32]) -> Vec<Range<usize>> {
@@ -400,6 +442,38 @@ mod tests {
         assert_eq!(MAX_SAMPLES, 16_000 * 60 * 10);
     }
 
+    fn noise(seconds: f32, amplitude: f32) -> Vec<f32> {
+        let mut state = 0x2545_f491_u32;
+        (0..(RATE as f32 * seconds) as usize)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                amplitude * (state as f32 / u32::MAX as f32 * 2.0 - 1.0)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn steady_room_noise_and_short_clicks_hold_no_speech() {
+        assert!(!holds_speech(&noise(6.0, 0.01)));
+        assert!(!holds_speech(&noise(6.0, 0.003)));
+        let mut clicks = noise(6.0, 0.003);
+        for start in (0..clicks.len() - 320).step_by(RATE / 3) {
+            for sample in &mut clicks[start..start + 320] {
+                *sample += 0.4;
+            }
+        }
+        assert!(!holds_speech(&clicks));
+        let mut talk = noise(4.0, 0.003);
+        let word = tone(SAMPLE_RATE, 0.4, 0.05);
+        talk[RATE..RATE + word.len()]
+            .iter_mut()
+            .zip(&word)
+            .for_each(|(sample, voice)| *sample += voice);
+        assert!(holds_speech(&talk));
+    }
+
     #[test]
     fn silence_and_short_clips_hold_no_speech() {
         assert!(!holds_speech(&[]));
@@ -407,8 +481,31 @@ mod tests {
         assert!(!holds_speech(&vec![0.001; RATE * 2]));
         assert!(!holds_speech(&tone(SAMPLE_RATE, 0.2, 0.5)));
         let mut speech = vec![0.0; RATE];
-        speech.extend(tone(SAMPLE_RATE, 0.2, 0.3));
+        speech.extend(tone(SAMPLE_RATE, 0.4, 0.3));
         assert!(holds_speech(&speech));
+        let mut click = vec![0.0; RATE];
+        click.extend(tone(SAMPLE_RATE, 0.2, 0.3));
+        click.extend(vec![0.0; RATE]);
+        assert!(!holds_speech(&click));
+    }
+
+    #[test]
+    fn quiet_speech_is_raised_to_a_normal_level_and_loud_speech_is_left_alone() {
+        let quiet = tone(SAMPLE_RATE, 0.2, 0.05);
+        let raised = leveled(&quiet);
+        let peak = raised
+            .iter()
+            .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
+        assert!((peak - TARGET_PEAK).abs() < 1e-3, "{peak}");
+        let whisper = tone(SAMPLE_RATE, 0.2, 0.001);
+        let capped = leveled(&whisper);
+        let peak = capped
+            .iter()
+            .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
+        assert!((peak - 0.001 * MOST_GAIN).abs() < 1e-3, "{peak}");
+        let loud = tone(SAMPLE_RATE, 0.2, 0.6);
+        assert!(matches!(leveled(&loud), Cow::Borrowed(_)));
+        assert!(matches!(leveled(&[0.0; 160]), Cow::Borrowed(_)));
     }
 
     #[test]

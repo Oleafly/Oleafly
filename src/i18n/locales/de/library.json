@@ -18,7 +18,8 @@
     "aqua": "Aquamarin",
     "cyan": "Cyan",
     "mint": "Mint",
-    "spring": "Frühlingsgrün"
+    "spring": "Frühlingsgrün",
+    "custom": "Eigene Farbe"
   },
   "home": {
     "searchLabel": "Projekte durchsuchen",
@@ -396,12 +397,12 @@
         }
       },
       "put": {
-        "menu": "Auf Overleaf stellen",
-        "title": "Auf Overleaf stellen",
+        "menu": "Zu Overleaf hochladen",
+        "title": "Zu Overleaf hochladen",
         "description": "Oleafly lädt dieses Projekt als neues Overleaf-Projekt hoch und hält danach beide synchron, während Sie live bearbeiten.",
         "name": "Name bei Overleaf",
         "account": "Overleaf-Konto",
-        "submit": "Auf Overleaf stellen",
+        "submit": "Hochladen",
         "working": "Wird hochgeladen",
         "signedOut": "Melden Sie sich zuerst in den Einstellungen bei Overleaf an.",
         "openSettings": "Einstellungen öffnen",

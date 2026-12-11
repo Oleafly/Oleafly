@@ -118,7 +118,7 @@ function OpenWithRow() {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             <SelectItem value="builtin">{t(($) => $.settings.appearance.terminal.openWith.builtin)}</SelectItem>
             {terminals.map((option) => (
               <SelectItem key={option.id} value={option.id}>
@@ -207,7 +207,7 @@ export function TerminalBehaviorRows() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {shells.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
                   {shellLabel(option)}
@@ -261,7 +261,7 @@ export function TerminalBehaviorRows() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="newline">
                 {t(($) => $.settings.appearance.terminal.shiftEnter.newline)}
               </SelectItem>
@@ -303,7 +303,7 @@ export function TerminalBehaviorRows() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TERMINAL_SCROLLBACK_OPTIONS.map((count) => (
                 <SelectItem key={count} value={String(count)}>
                   {t(($) => $.settings.appearance.terminal.scrollback.lines, {

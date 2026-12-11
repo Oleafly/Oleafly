@@ -1,4 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
+import { currentLocale } from "@/i18n";
 
 export type DictationModelId = "base" | "small" | "large-v3-turbo";
 
@@ -14,6 +15,7 @@ export interface DictationModelInfo {
 
 export interface DictationStatus {
   supported: boolean;
+  unsupported?: "system" | "processor" | null;
   privacySettings: boolean;
 }
 
@@ -92,6 +94,14 @@ export const removeDictationModel = (model: DictationModelId) => invoke<void>("d
 
 export const dictationDevices = () => invoke<DictationDevice[]>("dictation_devices");
 
+const WHISPER_NAMES: Readonly<Record<string, string>> = { nb: "no" };
+
+function interfaceLanguage(): string | null {
+  const base = currentLocale().split("-")[0].toLowerCase();
+  const code = WHISPER_NAMES[base] ?? base;
+  return WHISPER_LANGUAGES.includes(code) ? code : null;
+}
+
 export async function startDictation(
   options: DictationOptions,
   onEvent: (event: DictationEvent) => void,
@@ -106,6 +116,7 @@ export async function startDictation(
       model: options.model,
       device: options.device === DEFAULT_MICROPHONE ? null : options.device,
       language: options.language === AUTO_LANGUAGE ? null : options.language,
+      fallbackLanguage: interfaceLanguage(),
       onEvent: channel,
     });
   } catch (error) {

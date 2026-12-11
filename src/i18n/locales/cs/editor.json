@@ -1331,6 +1331,10 @@
         "loadFailed": "Tento obrázek se nepodařilo načíst.",
         "edit": "Upravit obrázek"
       },
+      "picture": {
+        "drawing": "Vykresluje se obrázek",
+        "failed": "Tento obrázek se nepodařilo vykreslit. {{error}}"
+      },
       "preamble": {
         "show": "Zobrazit preambuli dokumentu",
         "hide": "Skrýt preambuli dokumentu"

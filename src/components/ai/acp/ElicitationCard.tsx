@@ -142,7 +142,7 @@ function FieldControl({
     return (
       <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>
         <SelectTrigger id={id} aria-invalid={invalid} className="h-7 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent className="z-[110]">
+        <SelectContent>
           {kind.options.map(([option, title]) => (
             <SelectItem key={option} value={option}>{title}</SelectItem>
           ))}

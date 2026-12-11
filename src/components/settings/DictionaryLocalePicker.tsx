@@ -107,7 +107,7 @@ export function DictionaryLocalePicker() {
         >
           <SelectValue>{selectedLabel}</SelectValue>
         </SelectTrigger>
-        <SelectContent align="end" className="z-[100] max-h-[320px]">
+        <SelectContent align="end" className="max-h-[320px]">
           {groups.map((group) => (
             <SelectGroup key={group.language}>
               <SelectLabel>{group.language}</SelectLabel>

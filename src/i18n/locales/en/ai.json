@@ -244,7 +244,6 @@
     "dictation": {
       "dictate": "Dictate",
       "bar": "Dictation",
-      "insert": "Insert text",
       "starting": "Waiting for the microphone…",
       "transcribing": "Transcribing…",
       "transcribingPart": "Transcribing part {{chunk}} of {{chunks}}…",
@@ -253,6 +252,7 @@
       "deniedLinux": "Microphone access is off. Allow it in your system's sound or privacy settings, then try again.",
       "openPrivacy": "Open Privacy Settings",
       "noMicrophone": "No microphone was found.",
+      "noSpeech": "No speech was heard. Check that the right microphone is chosen in the dictation settings.",
       "modelMissing": "The dictation model is not downloaded.",
       "download": "Download model ({{size}})",
       "size": "{{value}} MB",

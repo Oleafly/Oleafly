@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { SWATCH_EDGE } from "@/components/ui/color-swatch";
 import { cn } from "@/lib/utils";
 
@@ -8,11 +9,13 @@ export function ColorPicker({
   onChange,
   ariaLabel,
   disabled = false,
+  inputRef,
 }: Readonly<{
   value: string;
   onChange: (value: string) => void;
   ariaLabel: string;
   disabled?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
 }>) {
   return (
     <span
@@ -28,6 +31,7 @@ export function ColorPicker({
       style={value ? { backgroundColor: value } : undefined}
     >
       <input
+        ref={inputRef}
         type="color"
         aria-label={ariaLabel}
         disabled={disabled}

@@ -1301,6 +1301,10 @@
         "loadFailed": "This image could not be loaded.",
         "edit": "Edit figure"
       },
+      "picture": {
+        "drawing": "Drawing the picture",
+        "failed": "This picture could not be drawn. {{error}}"
+      },
       "preamble": {
         "show": "Show document preamble",
         "hide": "Hide document preamble"

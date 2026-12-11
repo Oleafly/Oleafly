@@ -616,7 +616,9 @@ under the grid as extra actions, usually `PopoverItem`s, which close it too.
 A search box that takes qualifiers such as `engine:typst` is a `QuerySearch`
 from `ui/query-search.tsx`. Give it a schema from `@oleafly/search-query` and
 the analysed query; it brings the highlighting, the suggestion dropdown, the
-keyboard handling and the warnings. Highlighted words inside a text field,
+keyboard handling and the warnings. Its suggestion list opens in a portal
+with the popover's frosted surface, because a list inside a frosted bar like
+the Library's can't blur what is behind it. Highlighted words inside a text field,
 like the skill and mention chips in the assistant composer, take the classes
 in `ui/inline-token.ts`. A command or file name inside a translated sentence,
 such as `flatpak update`, is a `<code>` element with `INLINE_CODE` from the
@@ -827,7 +829,8 @@ a round toggle with `pressed`, a check mark when chosen, and its `name` in a
 `lg`). A colour shown next to a label, like a project's colour in a menu, is
 a `ColorDot` from the same file. A project's colour comes from
 `useProjectColorOf` in `store/project-colors.ts`, which applies the colour
-picked in the library, then the project's own, then the default.
+picked in the library, then the project's own, then the default. Anything
+that isn't a six-digit hex colour is skipped.
 A project's cover is a `ProjectCoverMark` from `ui/project-cover-mark.tsx`:
 a small swatch in the project's colour. The strip under the composer shows it at
 the default size, a round dot as tall as the icons beside it. The Library's list rows use `size="lg"` and put
@@ -836,6 +839,13 @@ the thumbnail inside.
 Every swatch has an edge from `SWATCH_EDGE`, including the `ColorPicker` in a
 theme field. It is a border in 30% foreground, drawn outside the colour, so a
 swatch that matches the card behind it still shows up in light and dark mode.
+
+A menu row that opens the system colour picker, like Custom color under a
+project's colours, holds a `ColorPicker` and passes it `inputRef`. Its
+`onSelect` calls `preventDefault()` and clicks the input, so the menu stays
+open while the picker is up. Pass `onChange` through `useSettledValue` from
+`hooks/use-settled-value.ts`, so dragging around the picker saves once, after
+it stops.
 
 A short list of named items, like the projects a dialog asks about, is a
 `DetailList` from `ui/detail-list.tsx`. Each item gets a `key`, a `title` and
@@ -908,6 +918,10 @@ the backdrop, the panel, and the same focus and Escape handling as the kit
 dialogs. Its `layer` prop picks one of three stacking levels: `dialog` for
 most dialogs, `raised` for one that opens over Settings, and `nested` for a
 dialog opened from inside another.
+
+Select lists, dropdown menus, context menus and popovers render in a portal at
+`z-[130]`, above every modal level, so one opened from inside a dialog always
+shows. Don't pass a `z-` class to them.
 
 Every modal has the same surface. `DialogContent`, `ModalShell` and the New
 Project dialog carry `data-modal-surface`, which is `#181818` in the dark

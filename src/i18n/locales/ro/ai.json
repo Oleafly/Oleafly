@@ -250,7 +250,6 @@
     "dictation": {
       "dictate": "Dictează",
       "bar": "Dictare",
-      "insert": "Inserează textul",
       "starting": "Se așteaptă microfonul…",
       "transcribing": "Se transcrie…",
       "transcribingPart": "Se transcrie partea {{chunk}} din {{chunks}}…",
@@ -259,6 +258,7 @@
       "deniedLinux": "Accesul la microfon este dezactivat. Permite-l în setările de sunet sau de confidențialitate ale sistemului, apoi încearcă din nou.",
       "openPrivacy": "Deschide setările de confidențialitate",
       "noMicrophone": "Nu a fost găsit niciun microfon.",
+      "noSpeech": "Nu s-a auzit nicio vorbire. Verifică dacă în setările de dictare este ales microfonul potrivit.",
       "modelMissing": "Modelul de dictare nu este descărcat.",
       "download": "Descarcă modelul ({{size}})",
       "size": "{{value}} MB",

@@ -59,9 +59,8 @@ import { CollabShareSlot, CollabToolbarSlot, ShareDialogHost } from "@/component
 import "./top-toolbar.css";
 import { engineErrorMessage, useFilesStore } from "@/store/files";
 import { useCompileStore } from "@/store/compile";
-import { useProjectColorsStore } from "@/store/project-colors";
+import { useProjectColorOf } from "@/store/project-colors";
 import { useSaveAsTemplateStore } from "@/store/save-as-template";
-import { DEFAULT_BOOK_COLOR } from "@/components/library/Book";
 import { useSettingsStore, type LayoutPreset, type ViewMode } from "@/store/settings";
 import { isDefaultPaneLayout, resetPaneLayout, usePaneLayoutStore, withLiveSizes } from "@/store/pane-layout";
 import {
@@ -529,10 +528,8 @@ export function TopToolbar() {
   const projectName = useFilesStore((s) => s.projectName);
   const projectId = useFilesStore((s) => s.projectId);
   const projects = useFilesStore((s) => s.projects);
-  const projectColors = useProjectColorsStore((s) => s.colors);
-  const currentProject = projects.find((p) => p.id === projectId);
-  const coverColor =
-    (projectId ? projectColors[projectId] : undefined) ?? (currentProject?.color || DEFAULT_BOOK_COLOR);
+  const colorOf = useProjectColorOf();
+  const coverColor = colorOf(projects.find((p) => p.id === projectId) ?? { id: projectId ?? "" });
   const projectKind = useFilesStore((s) => s.projectKind);
   const isSingleFigureProject = projectKind === "image" || projectKind === "diagram";
   const engine = useFilesStore((s) => s.engine);

@@ -323,7 +323,7 @@ export function AddCitationDialog() {
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="z-[100]">
+                    <SelectContent>
                       {bibliographies.map((path) => (
                         <SelectItem key={path} value={path} className="text-xs">
                           {path}

@@ -18,7 +18,8 @@
     "aqua": "Aqua",
     "cyan": "Cyan",
     "mint": "Mint",
-    "spring": "Spring"
+    "spring": "Spring",
+    "custom": "Custom color"
   },
   "home": {
     "searchLabel": "Search projects",
@@ -396,12 +397,12 @@
         }
       },
       "put": {
-        "menu": "Put on Overleaf",
-        "title": "Put on Overleaf",
+        "menu": "Upload to Overleaf",
+        "title": "Upload to Overleaf",
         "description": "Oleafly uploads this project as a new Overleaf project, then keeps both in sync while you edit live.",
         "name": "Name on Overleaf",
         "account": "Overleaf account",
-        "submit": "Put on Overleaf",
+        "submit": "Upload",
         "working": "Uploading",
         "signedOut": "Sign in to Overleaf in Settings first.",
         "openSettings": "Open Settings",

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
+import { useId, useState, type ReactNode, type Ref } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, type LucideIcon } from "lucide-react";
@@ -31,6 +31,7 @@ import {
   type VisualAppearanceKey,
 } from "@/lib/visual-appearance";
 import { SELECTED_BORDER } from "@/components/ui/selected-border";
+import { useSettledValue } from "@/hooks/use-settled-value";
 import { cn } from "@/lib/utils";
 import { ACCENTS, useSettingsStore } from "@/store/settings";
 
@@ -112,30 +113,6 @@ export function ResetSetting({
       </Button>
     </Tooltip>
   );
-}
-
-const SETTLE_MS = 150;
-
-export function useSettledValue(commit: (value: string) => void): readonly [string | null, (value: string) => void] {
-  const [draft, setDraft] = useState<string | null>(null);
-  const latest = useRef({ draft, commit });
-  latest.current = { draft, commit };
-  useEffect(() => {
-    if (draft === null) return;
-    const timer = window.setTimeout(() => {
-      latest.current.commit(draft);
-      setDraft(null);
-    }, SETTLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [draft]);
-  useEffect(
-    () => () => {
-      const pending = latest.current.draft;
-      if (pending !== null) latest.current.commit(pending);
-    },
-    [],
-  );
-  return [draft, setDraft];
 }
 
 function Controls({ children }: Readonly<{ children: ReactNode }>) {
@@ -432,7 +409,7 @@ export function LineHeightRow<K extends KeysOf<string>>({
             <SelectTrigger className={width} aria-label={label} data-testid={`settings-${testId}-trigger`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {options.map((option) => (
                 <SelectItem key={option} value={option}>
                   {optionLabel(option)}
@@ -492,7 +469,7 @@ export function ChoiceRow<K extends KeysOf<string | number>>({
             <SelectTrigger className={width} aria-label={label} data-testid={`${testId}-trigger`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {options.map((option) => (
                 <SelectItem key={String(option)} value={String(option)}>
                   {optionLabel(option)}

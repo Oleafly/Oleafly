@@ -1301,6 +1301,10 @@
         "loadFailed": "Billedet kunne ikke indlæses.",
         "edit": "Rediger figuren"
       },
+      "picture": {
+        "drawing": "Tegner billedet",
+        "failed": "Billedet kunne ikke tegnes. {{error}}"
+      },
       "preamble": {
         "show": "Vis dokumentets præambel",
         "hide": "Skjul dokumentets præambel"

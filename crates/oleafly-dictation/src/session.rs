@@ -65,6 +65,7 @@ pub struct StartRequest {
     pub model: ModelId,
     pub device: Option<String>,
     pub language: Option<String>,
+    pub fallback_language: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -206,6 +207,7 @@ impl Session {
             &model,
             &samples,
             active.request.language.as_deref(),
+            active.request.fallback_language.as_deref(),
             &cancelled,
             &mut |chunk, chunks| {
                 if chunks > 1 {

@@ -137,6 +137,18 @@ describe("annotationPrompt", () => {
     expect(prompt).toContain("```latex\nWe show that\nthe result holds\n```");
   });
 
+  it("fences the source in the language of its file", () => {
+    for (const [path, language] of [
+      ["refs.bib", "bibtex"],
+      ["paper.typ", "typst"],
+      ["notes.qmd", "markdown"],
+      ["data.csv", ""],
+    ]) {
+      const note = annotation({ source: { path, startLine: 3, endLine: 4, excerpt: "We show that\nthe result holds" } });
+      expect(annotationPrompt(note, currentSource(note, TEXT))).toContain(`\`\`\`${language}\nWe show that\nthe result holds\n\`\`\``);
+    }
+  });
+
   it("asks to change only the selected words, with the new text exactly as typed", () => {
     const replace = annotation({
       kind: "replace",

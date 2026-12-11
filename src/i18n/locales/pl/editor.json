@@ -1331,6 +1331,10 @@
         "loadFailed": "Nie udało się wczytać tego obrazu.",
         "edit": "Edytuj rysunek"
       },
+      "picture": {
+        "drawing": "Rysowanie obrazu",
+        "failed": "Nie udało się narysować tego obrazu. {{error}}"
+      },
       "preamble": {
         "show": "Pokaż preambułę dokumentu",
         "hide": "Ukryj preambułę dokumentu"

@@ -1301,6 +1301,10 @@
         "loadFailed": "Tätä kuvaa ei voitu ladata.",
         "edit": "Muokkaa kuvaa"
       },
+      "picture": {
+        "drawing": "Piirretään kuvaa",
+        "failed": "Tätä kuvaa ei voitu piirtää. {{error}}"
+      },
       "preamble": {
         "show": "Näytä dokumentin esittelyosa",
         "hide": "Piilota dokumentin esittelyosa"

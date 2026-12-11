@@ -424,7 +424,7 @@ function ProjectSpellLanguage() {
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100] max-h-[280px]">
+        <SelectContent className="max-h-[280px]">
           <SelectItem value={APP_SETTING} data-dictionary-id={APP_SETTING}>
             {t(($) => $.editor.projectInfo.spellLanguageAppSetting)}
           </SelectItem>
@@ -479,7 +479,7 @@ function OverleafChoice({
         <SelectTrigger data-testid={testId} aria-label={ariaLabel} className="h-8 w-full text-xs">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100] max-h-[280px]">
+        <SelectContent className="max-h-[280px]">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value} disabled={option.value === NO_BIBLIOGRAPHY}>
               {option.label}

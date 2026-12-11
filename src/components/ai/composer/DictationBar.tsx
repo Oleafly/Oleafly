@@ -21,7 +21,7 @@ function Levels({ meter }: Readonly<{ meter: DictationMeter }>) {
   const { levels, elapsedMs } = useSyncExternalStore(meter.subscribe, meter.snapshot);
   return (
     <>
-      <span aria-hidden className="flex h-5 min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
+      <span aria-hidden className="flex h-5 min-w-0 flex-1 items-center justify-end gap-0.5 overflow-hidden">
         {BAR_IDS.map((id, position) => (
           <span
             key={id}
@@ -67,8 +67,9 @@ export function DictationBar({
   onInsert: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }>) {
-  const { t } = useTranslation(["common", "ai"]);
+  const { t } = useTranslation(["common", "ai", "settings"]);
   const recording = phase === "recording";
+  const enterInserts = useDictationStore((state) => state.enter === "insert");
   return (
     <fieldset
       aria-label={t(($) => $.ai.composer.dictation.bar)}
@@ -85,15 +86,15 @@ export function DictationBar({
           </Button>
         </Tooltip>
         {phase !== "transcribing" && (
-          <Tooltip label={t(($) => $.ai.composer.dictation.insert)} keys="Enter" side="top">
+          <Tooltip label={t(($) => $.settings.ai.dictation.enter.insert)} keys={enterInserts ? "Enter" : undefined} side="top">
             <Button
               size="compact"
-              aria-keyshortcuts="Enter"
+              aria-keyshortcuts={enterInserts ? "Enter" : undefined}
               disabled={!recording}
               onClick={onInsert}
               data-testid="dictation-insert"
             >
-              {t(($) => $.ai.composer.dictation.insert)}
+              {t(($) => $.ai.composer.stop)}
             </Button>
           </Tooltip>
         )}
@@ -157,6 +158,8 @@ function noticeText(problem: DictationProblem, t: ComposerT): string {
       return deniedText(t);
     case "noMicrophone":
       return t(($) => $.ai.composer.dictation.noMicrophone);
+    case "noSpeech":
+      return t(($) => $.ai.composer.dictation.noSpeech);
     case "modelMissing":
       return t(($) => $.ai.composer.dictation.modelMissing);
     default:

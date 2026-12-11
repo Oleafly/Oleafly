@@ -256,7 +256,6 @@
     "dictation": {
       "dictate": "Diktovat",
       "bar": "Diktování",
-      "insert": "Vložit text",
       "starting": "Čeká se na mikrofon…",
       "transcribing": "Přepisuje se řeč…",
       "transcribingPart": "Přepisuje se část {{chunk}} z {{chunks}}…",
@@ -265,6 +264,7 @@
       "deniedLinux": "Přístup k mikrofonu je vypnutý. Povolte ho v nastavení zvuku nebo soukromí vašeho systému a zkuste to znovu.",
       "openPrivacy": "Otevřít nastavení soukromí",
       "noMicrophone": "Nebyl nalezen žádný mikrofon.",
+      "noSpeech": "Nebyla zachycena žádná řeč. Zkontrolujte, zda je v nastavení diktování vybrán správný mikrofon.",
       "modelMissing": "Model pro diktování není stažený.",
       "download": "Stáhnout model ({{size}})",
       "size": "{{value}} MB",

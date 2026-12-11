@@ -1,7 +1,7 @@
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, Copy, Download, FolderOpen, Lock, Logs, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { EmptyMedia, EmptyState, LoadingState } from "@/components/ui/empty";
@@ -27,7 +27,7 @@ import {
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
-type LevelFilter = "all" | "warning" | "error";
+type LevelFilter = "all" | LogLevel;
 
 type Field = readonly [string, string];
 
@@ -53,10 +53,10 @@ type LoadState =
   | { status: "failed" }
   | { status: "ready"; entries: LogEntry[] };
 
-const LEVEL_FILTERS: readonly LevelFilter[] = ["all", "warning", "error"];
+const LEVEL_FILTERS: readonly LevelFilter[] = ["all", "info", "warning", "error"];
 
-const LEVEL_BADGE: Record<LogLevel, "muted" | "warning" | "destructive"> = {
-  info: "muted",
+const LEVEL_BADGE: Record<LogLevel, BadgeVariant> = {
+  info: "info",
   warning: "warning",
   error: "destructive",
 };
@@ -120,6 +120,12 @@ function toRows(entries: readonly LogEntry[]): LogRow[] {
       };
     })
     .reverse();
+}
+
+function tally(entries: readonly LogEntry[]): Record<LevelFilter, number> {
+  const counts = { all: entries.length, info: 0, warning: 0, error: 0 };
+  for (const entry of entries) counts[entry.level] += 1;
+  return counts;
 }
 
 function sameEntries(left: readonly LogEntry[], right: readonly LogEntry[]): boolean {
@@ -336,15 +342,8 @@ export function LogsSection() {
     () => (needle ? rows.filter((row) => row.haystack.includes(needle)) : rows),
     [rows, needle],
   );
-  const counts = useMemo<Record<LevelFilter, number>>(() => {
-    let warning = 0;
-    let error = 0;
-    for (const row of searched) {
-      if (row.entry.level === "warning") warning += 1;
-      else if (row.entry.level === "error") error += 1;
-    }
-    return { all: searched.length, warning, error };
-  }, [searched]);
+  const counts = useMemo(() => tally(searched.map((row) => row.entry)), [searched]);
+  const totals = useMemo(() => tally(entries), [entries]);
   const visible = useMemo(
     () => (level === "all" ? searched : searched.filter((row) => row.entry.level === level)),
     [searched, level],
@@ -399,13 +398,19 @@ export function LogsSection() {
     }
   };
 
-  const clearAll = async () => {
+  const clear = async () => {
     setConfirmClear(false);
     reads.current += 1;
     try {
-      await clearLogs();
+      await clearLogs(level === "all" ? undefined : level);
       setExpanded(null);
-      setState({ status: "ready", entries: [] });
+      setState((current) => ({
+        status: "ready",
+        entries:
+          current.status === "ready" && level !== "all"
+            ? current.entries.filter((entry) => entry.level !== level)
+            : [],
+      }));
     } catch (error) {
       void logError("clear logs", error);
       toast.error(t(($) => $.settings.logs.toast.clearFailed));
@@ -512,10 +517,10 @@ export function LogsSection() {
         </TooltipIconButton>
         <TooltipIconButton
           danger
-          label={t(($) => $.settings.logs.actions.clear)}
+          label={t(($) => $.settings.logs.actions.clear[level])}
           variant="outline"
           className="size-9"
-          disabled={!hasEntries}
+          disabled={totals[level] === 0}
           onClick={() => setConfirmClear(true)}
         >
           <Trash2 aria-hidden />
@@ -539,12 +544,16 @@ export function LogsSection() {
       </TabsContent>
       <ConfirmationDialog
         open={confirmClear}
-        title={t(($) => $.settings.logs.clear.title)}
-        description={t(($) => $.settings.logs.clear.description, { count: total })}
-        confirmLabel={t(($) => $.settings.logs.clear.confirm)}
+        title={t(($) => $.settings.logs.clear.title[level])}
+        description={
+          level === "all"
+            ? t(($) => $.settings.logs.clear.description, { count: total })
+            : t(($) => $.settings.logs.clear.levelDescription, { count: totals[level] })
+        }
+        confirmLabel={t(($) => $.settings.logs.actions.clear[level])}
         destructive
         onCancel={() => setConfirmClear(false)}
-        onConfirm={() => void clearAll()}
+        onConfirm={() => void clear()}
       />
     </Tabs>
   );

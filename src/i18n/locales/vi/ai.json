@@ -238,7 +238,6 @@
     "dictation": {
       "dictate": "Đọc chính tả",
       "bar": "Đọc chính tả",
-      "insert": "Chèn văn bản",
       "starting": "Đang chờ micrô…",
       "transcribing": "Đang chép lời…",
       "transcribingPart": "Đang chép lời phần {{chunk}}/{{chunks}}…",
@@ -247,6 +246,7 @@
       "deniedLinux": "Quyền truy cập micrô đang tắt. Hãy cho phép trong cài đặt âm thanh hoặc quyền riêng tư của hệ thống, rồi thử lại.",
       "openPrivacy": "Mở cài đặt quyền riêng tư",
       "noMicrophone": "Không tìm thấy micrô nào.",
+      "noSpeech": "Không nghe thấy giọng nói. Hãy kiểm tra xem đã chọn đúng micrô trong cài đặt đọc chính tả chưa.",
       "modelMissing": "Chưa tải xuống mô hình đọc chính tả.",
       "download": "Tải xuống mô hình ({{size}})",
       "size": "{{value}} MB",

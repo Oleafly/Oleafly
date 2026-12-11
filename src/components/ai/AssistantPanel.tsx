@@ -32,7 +32,7 @@ const OVERLAY_HEIGHT = "--composer-overlay-height";
 const STATUS_HEIGHT = "--assistant-status-height";
 const FLOOR_HEIGHT = "--composer-floor-height";
 const NO_NOTICES: readonly AttachedNoticeItem[] = [];
-const LANE = "mx-auto w-full max-w-[52rem] px-3 @min-[40rem]:px-12";
+const LANE = "w-full px-3 @min-[40rem]:px-12";
 const END_SPACER = `calc(var(${OVERLAY_HEIGHT}, 0px) + 0.75rem + var(${STATUS_HEIGHT}, 0px) + var(--timeline-anchor-space, 0px))`;
 
 function Notices(props: AttachedNoticeStackProps) {

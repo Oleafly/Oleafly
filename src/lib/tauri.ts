@@ -919,7 +919,7 @@ export interface LogEntry {
 
 export const readLogEntries = () => invoke<LogEntry[]>("read_log_entries");
 
-export const clearLogs = () => invoke<void>("clear_logs");
+export const clearLogs = (level?: LogLevel) => invoke<void>("clear_logs", { level: level ?? null });
 
 export const revealAppLog = () => invoke<void>("reveal_app_log");
 

@@ -22,7 +22,7 @@ export async function documentPackages(mainDoc: string): Promise<Set<string>> {
   return loadedPackageNames(sources.texts);
 }
 
-function readMainText(projectId: string, mainDoc: string): Promise<string> {
+export function readMainText(projectId: string, mainDoc: string): Promise<string> {
   const files = useFilesStore.getState();
   const view = getEditorView();
   if (view && files.activePath === mainDoc) return Promise.resolve(view.state.doc.toString());

@@ -19,6 +19,7 @@ import {
   Library,
   NotebookPen,
   Palette,
+  Pipette,
   Shapes,
   TextSearch,
   History,
@@ -99,6 +100,13 @@ export interface ProjectSearchState {
 export type ProjectSearchExtension = SearchExtension<ProjectInfo, QueryMeta>;
 
 const icon = (Icon: typeof Eye): ReactNode => <Icon className="size-4" />;
+
+const CUSTOM_COLOR = "custom";
+
+function presetColorName(hex: string): string | undefined {
+  const color = hex.toLowerCase();
+  return BOOK_COLOR_OPTIONS.find((option) => option.hex === color)?.name;
+}
 
 function swatch(hex: string): ReactNode {
   return <ColorDot color={hex} />;
@@ -210,13 +218,16 @@ function valueFields(t: Translate, state: ProjectSearchState): SearchField<Proje
       aliases: ["colour"],
       meta: { label: t(($) => $.library.home.search.fields.color), icon: icon(Palette) },
       type: "enum",
-      options: BOOK_COLOR_OPTIONS.map(({ name, hex }) => ({
-        value: name.toLowerCase(),
-        meta: { label: state.colorLabels[name] ?? name, icon: swatch(hex) },
-      })),
+      options: [
+        ...BOOK_COLOR_OPTIONS.map(({ name, hex }) => ({
+          value: name.toLowerCase(),
+          meta: { label: state.colorLabels[name] ?? name, icon: swatch(hex) },
+        })),
+        { value: CUSTOM_COLOR, meta: { label: t(($) => $.library.colors.custom), icon: icon(Pipette) } },
+      ],
       test: (project, value) => {
-        const hex = BOOK_COLOR_OPTIONS.find((option) => option.name.toLowerCase() === value)?.hex;
-        return hex?.toLowerCase() === state.colorOf(project).toLowerCase();
+        const name = presetColorName(state.colorOf(project));
+        return value === CUSTOM_COLOR ? name === undefined : name?.toLowerCase() === value;
       },
     },
     {
@@ -246,6 +257,7 @@ function valueFields(t: Translate, state: ProjectSearchState): SearchField<Proje
 
 function textScopes(t: Translate, state: ProjectSearchState): TextScope<ProjectInfo, QueryMeta>[] {
   const text = icon(TextSearch);
+  const customColor = t(($) => $.library.colors.custom);
   return [
     { value: "name", aliases: ["title"], meta: { label: t(($) => $.library.home.columns.name), icon: text }, get: (project) => project.name },
     { value: "id", meta: { label: t(($) => $.library.home.search.values.id), icon: text }, get: (project) => project.id },
@@ -271,8 +283,8 @@ function textScopes(t: Translate, state: ProjectSearchState): TextScope<ProjectI
       value: "details",
       hidden: true,
       get: (project) => {
-        const name = BOOK_COLOR_OPTIONS.find((option) => option.hex === state.colorOf(project))?.name;
-        return [projectEngineLabel(project), project.kind, name, name ? state.colorLabels[name] : undefined].filter(
+        const name = presetColorName(state.colorOf(project));
+        return [projectEngineLabel(project), project.kind, name, name ? state.colorLabels[name] : customColor].filter(
           (part): part is string => Boolean(part),
         );
       },

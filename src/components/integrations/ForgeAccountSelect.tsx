@@ -51,7 +51,7 @@ export function ForgeAccountSelect({
           ) : null}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent className="z-[100]">
+      <SelectContent>
         {accounts.map((account) => (
           <SelectItem key={account.base} value={account.base} icon={<AccountLogo account={account} />}>
             {optionLabel(account)}

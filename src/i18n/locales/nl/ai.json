@@ -244,7 +244,6 @@
     "dictation": {
       "dictate": "Dicteren",
       "bar": "Dicteren",
-      "insert": "Tekst invoegen",
       "starting": "Wachten op de microfoon…",
       "transcribing": "Transcriberen…",
       "transcribingPart": "Deel {{chunk}} van {{chunks}} transcriberen…",
@@ -253,6 +252,7 @@
       "deniedLinux": "Microfoontoegang staat uit. Sta die toe in de geluids- of privacyinstellingen van je systeem en probeer het opnieuw.",
       "openPrivacy": "Privacyinstellingen openen",
       "noMicrophone": "Er is geen microfoon gevonden.",
+      "noSpeech": "Er werd geen spraak gehoord. Controleer of de juiste microfoon is gekozen in de instellingen voor dicteren.",
       "modelMissing": "Het dicteermodel is niet gedownload.",
       "download": "Model downloaden ({{size}})",
       "size": "{{value}} MB",

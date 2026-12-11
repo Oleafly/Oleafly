@@ -1286,6 +1286,10 @@
         "loadFailed": "Không thể tải ảnh này.",
         "edit": "Sửa hình"
       },
+      "picture": {
+        "drawing": "Đang vẽ ảnh",
+        "failed": "Không thể vẽ ảnh này. {{error}}"
+      },
       "preamble": {
         "show": "Hiện phần mở đầu tài liệu",
         "hide": "Ẩn phần mở đầu tài liệu"

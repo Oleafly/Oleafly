@@ -186,7 +186,7 @@ export function AllowlistTab({
           <SelectTrigger aria-label={t(($) => $.collab.admin.allowlist.matchLabel)} className="h-8 w-[10rem] text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             <SelectItem value="email">{t(($) => $.collab.admin.allowlist.match.email)}</SelectItem>
             <SelectItem value="login" disabled={loginProviders.length === 0}>
               {t(($) => $.collab.admin.allowlist.match.login)}
@@ -201,7 +201,7 @@ export function AllowlistTab({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {loginProviders.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
                   {item.label}

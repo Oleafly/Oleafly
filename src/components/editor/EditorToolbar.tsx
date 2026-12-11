@@ -53,7 +53,7 @@ import { runCiteOleaflyAction } from "@/features/cite-oleafly";
 import { LatexPackagesButton } from "@/components/packages/packages-popover";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
-import { cn, FROSTED } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
@@ -464,7 +464,7 @@ export function EditorToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="editor-toolbar" className={cn("flex h-9 items-center gap-0.5 border-b pl-2 pr-1", FROSTED)}>
+    <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
       <WysiwygModeSwitch
         wysiwyg={wysiwyg}
         onToggle={onToggleWysiwyg}

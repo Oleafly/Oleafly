@@ -18,7 +18,8 @@
     "aqua": "아쿠아",
     "cyan": "청록",
     "mint": "민트",
-    "spring": "연두"
+    "spring": "연두",
+    "custom": "사용자 지정 색상"
   },
   "home": {
     "searchLabel": "프로젝트 검색",
@@ -386,12 +387,12 @@
         }
       },
       "put": {
-        "menu": "Overleaf에 올리기",
-        "title": "Overleaf에 올리기",
+        "menu": "Overleaf에 업로드",
+        "title": "Overleaf에 업로드",
         "description": "Oleafly가 이 프로젝트를 새 Overleaf 프로젝트로 업로드한 뒤, 실시간으로 편집하는 동안 양쪽을 동기화된 상태로 유지합니다.",
         "name": "Overleaf에서 사용할 이름",
         "account": "Overleaf 계정",
-        "submit": "Overleaf에 올리기",
+        "submit": "업로드",
         "working": "업로드 중",
         "signedOut": "먼저 설정에서 Overleaf에 로그인하세요.",
         "openSettings": "설정 열기",

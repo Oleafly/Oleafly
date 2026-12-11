@@ -5,11 +5,14 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use oleafly_dictation::capture::CpalMicrophone;
 use oleafly_dictation::engine::ModelCache;
 use oleafly_dictation::session::EventSink;
-use oleafly_dictation::whisper::{known_language, supported, WhisperEngine};
+use oleafly_dictation::whisper::{
+    known_language, supported, unsupported, Unsupported, WhisperEngine,
+};
 use oleafly_dictation::{
     DictationEvent, DictationFailure, InputDevice, ModelId, Session, StartRequest, MODELS,
 };
 use serde::Serialize;
+use serde_json::json;
 use tauri::ipc::Channel;
 use tauri::webview::{PageLoadEvent, PageLoadPayload};
 use tauri::{Runtime, Webview};
@@ -76,6 +79,20 @@ where
         .map_err(|error| DictationFailure::failed(format!("Dictation stopped: {error}")))?
 }
 
+fn logged<T>(action: &str, result: Result<T, DictationFailure>) -> Result<T, DictationFailure> {
+    if let Err(failure) = &result {
+        let message = format!("dictation: {action} failed: {failure}");
+        match failure {
+            DictationFailure::Cancelled | DictationFailure::NotRecording => {}
+            DictationFailure::Failed { .. } => {
+                crate::logsafe::error(&message, json!({}), json!({}))
+            }
+            _ => crate::logsafe::warning(&message, json!({}), json!({})),
+        }
+    }
+    result
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum ModelState {
@@ -114,6 +131,7 @@ fn start_request(
     model: ModelId,
     device: Option<String>,
     language: Option<String>,
+    fallback: Option<String>,
 ) -> Result<StartRequest, DictationFailure> {
     let language = language.filter(|code| !code.is_empty());
     if let Some(code) = language.as_deref() {
@@ -128,6 +146,7 @@ fn start_request(
         model,
         device: device.filter(|id| !id.is_empty()),
         language,
+        fallback_language: fallback.filter(|code| known_language(code)),
     })
 }
 
@@ -135,6 +154,7 @@ fn start_request(
 #[serde(rename_all = "camelCase")]
 pub struct DictationStatus {
     supported: bool,
+    unsupported: Option<Unsupported>,
     privacy_settings: bool,
 }
 
@@ -142,6 +162,7 @@ pub struct DictationStatus {
 pub fn dictation_status() -> DictationStatus {
     DictationStatus {
         supported: supported(),
+        unsupported: unsupported(),
         privacy_settings: oleafly_dictation::privacy_settings_url().is_some(),
     }
 }
@@ -180,7 +201,14 @@ pub async fn dictation_download_model(
     match outcome {
         Ok(_) => Ok(true),
         Err(error) if error.kind() == ToolchainInstallErrorKind::Cancelled => Ok(false),
-        Err(error) => Err(error.message().to_string()),
+        Err(error) => {
+            crate::logsafe::error(
+                &format!("dictation: model download failed: {}", error.message()),
+                json!({ "model": spec.id.as_str() }),
+                json!({}),
+            );
+            Err(error.message().to_string())
+        }
     }
 }
 
@@ -212,7 +240,10 @@ pub async fn dictation_remove_model(model: ModelId) -> Result<(), String> {
 #[tauri::command]
 pub async fn dictation_devices() -> Result<Vec<InputDevice>, DictationFailure> {
     let service = service().map_err(DictationFailure::failed)?;
-    blocking(move || service.session.devices()).await
+    logged(
+        "listing microphones",
+        blocking(move || service.session.devices()).await,
+    )
 }
 
 #[tauri::command]
@@ -221,20 +252,52 @@ pub async fn dictation_start<R: Runtime>(
     model: ModelId,
     device: Option<String>,
     language: Option<String>,
+    fallback_language: Option<String>,
     on_event: Channel<DictationEvent>,
 ) -> Result<(), DictationFailure> {
     let service = service().map_err(DictationFailure::failed)?;
-    let request = start_request(webview.label(), model, device, language)?;
+    let request = logged(
+        "start",
+        start_request(webview.label(), model, device, language, fallback_language),
+    )?;
     let events: EventSink = Arc::new(move |event| {
+        if let DictationEvent::Interrupted { message } = &event {
+            crate::logsafe::warning(
+                &format!("dictation: recording interrupted: {message}"),
+                json!({}),
+                json!({}),
+            );
+        }
         let _ = on_event.send(event);
     });
-    blocking(move || service.session.start(request, events)).await
+    logged(
+        "start",
+        blocking(move || service.session.start(request, events)).await,
+    )
 }
 
 #[tauri::command]
 pub async fn dictation_stop() -> Result<String, DictationFailure> {
     let service = service().map_err(DictationFailure::failed)?;
-    blocking(move || service.session.stop()).await
+    let started = std::time::Instant::now();
+    let text = logged(
+        "transcription",
+        blocking(move || service.session.stop()).await,
+    )?;
+    if text.trim().is_empty() {
+        crate::logsafe::warning(
+            "dictation: no speech was heard",
+            json!({ "duration_ms": started.elapsed().as_millis() as u64 }),
+            json!({}),
+        );
+        return Ok(text);
+    }
+    crate::logsafe::info(
+        "dictation transcribed",
+        json!({ "characters": text.chars().count(), "duration_ms": started.elapsed().as_millis() as u64 }),
+        json!({}),
+    );
+    Ok(text)
 }
 
 #[tauri::command]
@@ -290,6 +353,7 @@ mod tests {
             serde_json::to_value(dictation_status()).unwrap(),
             serde_json::json!({
                 "supported": true,
+                "unsupported": null,
                 "privacySettings": cfg!(any(target_os = "macos", windows)),
             })
         );
@@ -302,22 +366,26 @@ mod tests {
             ModelId::Base,
             Some(String::new()),
             Some(String::new()),
+            Some("klingon".into()),
         )
         .unwrap();
         assert_eq!(request.owner, "main");
         assert_eq!(request.device, None);
         assert_eq!(request.language, None);
+        assert_eq!(request.fallback_language, None);
         let request = start_request(
             "main",
             ModelId::Small,
             Some("mic".into()),
             Some("de".into()),
+            Some("ja".into()),
         )
         .unwrap();
         assert_eq!(request.device.as_deref(), Some("mic"));
         assert_eq!(request.language.as_deref(), Some("de"));
+        assert_eq!(request.fallback_language.as_deref(), Some("ja"));
         assert!(matches!(
-            start_request("main", ModelId::Base, None, Some("klingon".into())),
+            start_request("main", ModelId::Base, None, Some("klingon".into()), None),
             Err(DictationFailure::Failed { .. })
         ));
     }

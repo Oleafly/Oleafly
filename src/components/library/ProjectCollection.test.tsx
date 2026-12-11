@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n";
@@ -231,7 +231,7 @@ describe("project kind label", () => {
     expect(projectKindLabel(i18n.t.bind(i18n) as never, "note")).toBe(enLibrary.projects.kind.note);
   });
 
-  it("offers Put on Overleaf only for projects not yet on Overleaf or a server", async () => {
+  it("offers Upload to Overleaf only for projects not yet on Overleaf or a server", async () => {
     const putOnOverleaf = vi.fn();
     const projects = [
       project(1),
@@ -332,5 +332,58 @@ describe("open in new window", () => {
   it("leaves a middle click alone where new windows cannot be opened", () => {
     render(<Collection layout="list" projects={[project(1)]} extra={{}} />);
     expect(auxClick("Open Project 1", 1).defaultPrevented).toBe(false);
+  });
+});
+
+describe("custom project colour", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function Grid({ color, setColor }: Readonly<{ color: string; setColor: ProjectCardActions["setColor"] }>) {
+    const scrollRef = useRef<HTMLDivElement>(null);
+    return (
+      <div ref={scrollRef}>
+        <ProjectGrid
+          projects={[project(1)]}
+          data={{ ...data, colorOf: () => color, actions: { ...actions, setColor } }}
+          scrollRef={scrollRef}
+        />
+      </div>
+    );
+  }
+
+  async function openColors() {
+    fireEvent.pointerDown(screen.getByRole("button", { name: enLibrary.projects.actions.replace("{{name}}", "Project 1") }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    });
+    fireEvent.keyDown(await screen.findByRole("menuitem", { name: enLibrary.projects.changeColor }), { key: "ArrowRight" });
+    return screen.findByRole("menuitem", { name: enLibrary.colors.custom });
+  }
+
+  it("opens the picker without closing the menu and sets the exact colour picked", async () => {
+    const setColor = vi.fn();
+    const openPicker = vi.spyOn(HTMLInputElement.prototype, "click");
+    render(<Grid color="#1982c4" setColor={setColor} />);
+    const custom = await openColors();
+    expect(custom.querySelector('[data-slot="check-badge"]')).toBeNull();
+
+    fireEvent.keyDown(custom, { key: "Enter" });
+
+    expect(openPicker).toHaveBeenCalled();
+    expect(screen.getByRole("menuitem", { name: enLibrary.colors.custom })).toBe(custom);
+    fireEvent.change(screen.getByLabelText(enLibrary.colors.custom, { selector: "input" }), {
+      target: { value: "#3f7fbf" },
+    });
+    await waitFor(() => expect(setColor).toHaveBeenCalledWith("project-1", "#3f7fbf"));
+  });
+
+  it("checks Custom color when the cover is not one of the named colours", async () => {
+    render(<Grid color="#3f7fbf" setColor={vi.fn()} />);
+    const custom = await openColors();
+    expect(custom.querySelector('[data-slot="check-badge"]')).not.toBeNull();
+    expect(screen.getByLabelText(enLibrary.colors.custom, { selector: "input" })).toHaveValue("#3f7fbf");
   });
 });

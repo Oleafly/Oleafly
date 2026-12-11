@@ -171,7 +171,7 @@ function FilterSelect({
       <SelectTrigger aria-label={label} data-testid={testId} className="h-8 w-auto min-w-32 gap-2 text-xs">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="z-[100] max-h-80">
+      <SelectContent className="max-h-80">
         <SelectItem value={ANY}>{allLabel}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>

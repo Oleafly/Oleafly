@@ -18,7 +18,8 @@
     "aqua": "水藍色",
     "cyan": "青色",
     "mint": "薄荷綠",
-    "spring": "嫩綠色"
+    "spring": "嫩綠色",
+    "custom": "自訂顏色"
   },
   "home": {
     "searchLabel": "搜尋專案",
@@ -391,7 +392,7 @@
         "description": "Oleafly 會將這個專案上傳為新的 Overleaf 專案，然後在你即時編輯時讓兩者保持同步。",
         "name": "在 Overleaf 上的名稱",
         "account": "Overleaf 帳號",
-        "submit": "上傳到 Overleaf",
+        "submit": "上傳",
         "working": "上傳中",
         "signedOut": "請先在設定中登入 Overleaf。",
         "openSettings": "開啟設定",

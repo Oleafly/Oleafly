@@ -1316,6 +1316,10 @@
         "loadFailed": "No se pudo cargar esta imagen.",
         "edit": "Editar la figura"
       },
+      "picture": {
+        "drawing": "Dibujando la imagen",
+        "failed": "No se pudo dibujar esta imagen. {{error}}"
+      },
       "preamble": {
         "show": "Mostrar el preámbulo del documento",
         "hide": "Ocultar el preámbulo del documento"

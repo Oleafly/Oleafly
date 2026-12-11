@@ -250,7 +250,6 @@
     "dictation": {
       "dictate": "Detta",
       "bar": "Dettatura",
-      "insert": "Inserisci il testo",
       "starting": "In attesa del microfono…",
       "transcribing": "Trascrizione…",
       "transcribingPart": "Trascrizione della parte {{chunk}} di {{chunks}}…",
@@ -259,6 +258,7 @@
       "deniedLinux": "L'accesso al microfono è disattivato. Consentilo nelle impostazioni audio o della privacy del sistema, poi riprova.",
       "openPrivacy": "Apri le impostazioni della privacy",
       "noMicrophone": "Nessun microfono trovato.",
+      "noSpeech": "Non è stata sentita nessuna voce. Controlla che nelle impostazioni della dettatura sia scelto il microfono giusto.",
       "modelMissing": "Il modello di dettatura non è stato scaricato.",
       "download": "Scarica il modello ({{size}})",
       "size": "{{value}} MB",

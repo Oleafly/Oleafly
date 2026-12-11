@@ -1316,6 +1316,10 @@
         "loadFailed": "Această imagine nu a putut fi încărcată.",
         "edit": "Editează figura"
       },
+      "picture": {
+        "drawing": "Se desenează imaginea",
+        "failed": "Această imagine nu a putut fi desenată. {{error}}"
+      },
       "preamble": {
         "show": "Arată preambulul documentului",
         "hide": "Ascunde preambulul documentului"

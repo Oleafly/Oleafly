@@ -12,7 +12,7 @@ import { useDismiss } from "@/components/ui/use-dismiss";
 import { cn, FROSTED } from "@/lib/utils";
 
 export const POPOVER_MOTION =
-  "z-50 shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95";
+  "z-[130] shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95";
 export const POPOVER_CONTENT = `${POPOVER_MOTION} min-w-42 rounded-md border p-1 text-popover-foreground ${FROSTED}`;
 const NESTED_POPUP = '[role="listbox"], [data-radix-popper-content-wrapper]';
 const HOVER_OPEN_MS = 250;

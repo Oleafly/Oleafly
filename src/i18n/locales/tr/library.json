@@ -18,7 +18,8 @@
     "aqua": "Deniz mavisi",
     "cyan": "Camgöbeği",
     "mint": "Nane yeşili",
-    "spring": "Bahar yeşili"
+    "spring": "Bahar yeşili",
+    "custom": "Özel renk"
   },
   "home": {
     "searchLabel": "Projelerde ara",
@@ -401,7 +402,7 @@
         "description": "Oleafly bu projeyi yeni bir Overleaf projesi olarak yükler, ardından siz canlı düzenlerken ikisini eşitlenmiş tutar.",
         "name": "Overleaf üzerindeki ad",
         "account": "Overleaf hesabı",
-        "submit": "Overleaf projesi olarak yükle",
+        "submit": "Yükle",
         "working": "Yükleniyor",
         "signedOut": "Önce Ayarlar bölümünde Overleaf hesabınızla oturum açın.",
         "openSettings": "Ayarlar'ı aç",

@@ -63,7 +63,7 @@ export function FontSizeControl({
         <SelectTrigger className={automatic ? "w-[168px]" : "w-[112px]"} aria-label={ariaLabel} data-testid={triggerTestId}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100]">
+        <SelectContent>
           {automatic ? <SelectItem value={String(automatic.value)}>{automatic.label}</SelectItem> : null}
           {presets.map((option) => (
             <SelectItem key={option} value={String(option)}>

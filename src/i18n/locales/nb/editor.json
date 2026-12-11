@@ -1301,6 +1301,10 @@
         "loadFailed": "Dette bildet kunne ikke lastes.",
         "edit": "Rediger figuren"
       },
+      "picture": {
+        "drawing": "Tegner bildet",
+        "failed": "Dette bildet kunne ikke tegnes. {{error}}"
+      },
       "preamble": {
         "show": "Vis innledningen i dokumentet",
         "hide": "Skjul innledningen i dokumentet"

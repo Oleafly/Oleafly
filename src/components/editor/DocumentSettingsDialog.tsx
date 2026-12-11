@@ -240,7 +240,7 @@ export function DocumentSettingsDialog({ onClose }: Readonly<{ onClose: () => vo
           <SelectTrigger id={id} aria-label={label} className="h-8 w-full text-sm">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="z-[100]">
+          <SelectContent>
             <SelectItem value={DEFAULT_OPTION}>{t(($) => $.editor.typstSettings.options.default)}</SelectItem>
             {choices.map((option) => (
               <SelectItem key={option} value={option}>{provider.option(key, option)}</SelectItem>

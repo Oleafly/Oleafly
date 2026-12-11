@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useRef, type ReactNode } from "react";
-import { cn, FROSTED } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -217,7 +216,7 @@ export function TypstToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="typst-toolbar" className={cn("flex h-9 items-center gap-0.5 border-b pl-2 pr-1", FROSTED)}>
+    <div data-testid="typst-toolbar" className="flex h-9 items-center gap-0.5 border-b pl-2 pr-1">
       {onToggleWysiwyg ? (
         <>
           <WysiwygModeSwitch

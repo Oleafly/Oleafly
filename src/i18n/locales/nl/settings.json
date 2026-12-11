@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Spreek in het berichtvak van de assistent. Spraak wordt op deze computer getranscribeerd en verlaat die nooit. Dicteren werkt het best voor lopende tekst. Uitgesproken formules en LaTeX-opdrachten komen er slecht uit.",
       "unsupported": "Dicteren vereist macOS 13.3 of later.",
+      "unsupportedProcessor": "Dicteren vereist een processor met AVX2, en de processor van deze computer heeft dat niet.",
       "model": {
         "label": "Dicteermodel",
         "description": "Wordt eenmalig gedownload van Hugging Face en op deze computer bewaard. Grotere modellen zijn nauwkeuriger maar trager.",
@@ -735,7 +736,6 @@
         "accurate": "Nauwkeurig (small, {{size}})",
         "best": "Beste kwaliteit (large-v3-turbo, {{size}})",
         "ready": "Gedownload",
-        "missing": "Niet gedownload",
         "downloading": "Downloaden {{progress}}",
         "download": "Downloaden",
         "downloadFailed": "Het downloaden is mislukt: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Alle",
+      "info": "Info",
       "warning": "Waarschuwingen",
       "error": "Fouten"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Exporteren",
       "openFolder": "Logmap openen",
-      "clear": "Wissen"
+      "clear": {
+        "all": "Alle logboeken wissen",
+        "info": "Infovermeldingen wissen",
+        "warning": "Waarschuwingen wissen",
+        "error": "Fouten wissen"
+      }
     },
     "groups": {
       "today": "Vandaag",
@@ -3125,10 +3131,16 @@
       "showAll": "Alle niveaus tonen"
     },
     "clear": {
-      "title": "Alle logboeken wissen?",
+      "title": {
+        "all": "Alle logboeken wissen?",
+        "info": "Infovermeldingen wissen?",
+        "warning": "Waarschuwingen wissen?",
+        "error": "Fouten wissen?"
+      },
       "description_one": "Hiermee verwijder je {{count}} vermelding en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
       "description_other": "Hiermee verwijder je alle {{count}} vermeldingen en het logbestand op deze computer. Logboeken die je al hebt geëxporteerd, blijven staan waar je ze hebt opgeslagen.",
-      "confirm": "Logboeken wissen"
+      "levelDescription_one": "Hiermee verwijder je {{count}} vermelding op dit niveau. Al het andere blijft staan.",
+      "levelDescription_other": "Hiermee verwijder je alle {{count}} vermeldingen op dit niveau. Al het andere blijft staan."
     },
     "toast": {
       "exported": "Logboeken opgeslagen in {{name}}.",

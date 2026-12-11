@@ -110,6 +110,7 @@ describe("dictation commands", () => {
       model: "small",
       device: null,
       language: null,
+      fallbackLanguage: "en",
       onEvent: lastChannel(),
     });
     lastChannel().onmessage({ kind: "limit" });
@@ -122,6 +123,7 @@ describe("dictation commands", () => {
       model: "base",
       device: "usb-mic",
       language: "de",
+      fallbackLanguage: "en",
       onEvent: lastChannel(),
     });
   });

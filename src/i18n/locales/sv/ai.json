@@ -244,7 +244,6 @@
     "dictation": {
       "dictate": "Diktera",
       "bar": "Diktering",
-      "insert": "Infoga text",
       "starting": "Väntar på mikrofonen…",
       "transcribing": "Transkriberar…",
       "transcribingPart": "Transkriberar del {{chunk}} av {{chunks}}…",
@@ -253,6 +252,7 @@
       "deniedLinux": "Åtkomst till mikrofonen är avstängd. Tillåt den i systemets ljud- eller integritetsinställningar och försök igen.",
       "openPrivacy": "Öppna integritetsinställningar",
       "noMicrophone": "Ingen mikrofon hittades.",
+      "noSpeech": "Inget tal hördes. Kontrollera att rätt mikrofon är vald i inställningarna för diktering.",
       "modelMissing": "Dikteringsmodellen är inte nedladdad.",
       "download": "Ladda ner modell ({{size}})",
       "size": "{{value}} MB",

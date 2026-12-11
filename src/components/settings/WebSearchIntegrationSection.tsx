@@ -212,7 +212,7 @@ export function WebSearchIntegrationSection() {
                 </span>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value={AUTOMATIC} icon={AUTOMATIC_LOGO} indicator="right-circle">
                 {automaticLabel}
               </SelectItem>

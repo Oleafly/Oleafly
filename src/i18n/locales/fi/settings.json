@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Puhu avustajan viestikenttään. Puhe litteroidaan tällä tietokoneella, eikä se koskaan poistu siltä. Sanelu toimii parhaiten leipätekstille. Sanellut kaavat ja LaTeX-komennot tunnistuvat huonosti.",
       "unsupported": "Sanelu vaatii macOS-version 13.3 tai uudemman.",
+      "unsupportedProcessor": "Sanelu vaatii AVX2-tuen sisältävän suorittimen, eikä tämän tietokoneen suorittimessa ole sitä.",
       "model": {
         "label": "Sanelumalli",
         "description": "Ladataan kerran Hugging Face -palvelusta ja säilytetään tällä tietokoneella. Suuremmat mallit ovat tarkempia mutta hitaampia.",
@@ -735,7 +736,6 @@
         "accurate": "Tarkka (small, {{size}})",
         "best": "Paras (large-v3-turbo, {{size}})",
         "ready": "Ladattu",
-        "missing": "Ei ladattu",
         "downloading": "Ladataan {{progress}}",
         "download": "Lataa",
         "downloadFailed": "Lataus epäonnistui: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Taso",
       "all": "Kaikki",
+      "info": "Tiedot",
       "warning": "Varoitukset",
       "error": "Virheet"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Vie",
       "openFolder": "Avaa lokikansio",
-      "clear": "Tyhjennä"
+      "clear": {
+        "all": "Tyhjennä kaikki lokit",
+        "info": "Tyhjennä tietomerkinnät",
+        "warning": "Tyhjennä varoitukset",
+        "error": "Tyhjennä virheet"
+      }
     },
     "groups": {
       "today": "Tänään",
@@ -3125,10 +3131,16 @@
       "showAll": "Näytä kaikki tasot"
     },
     "clear": {
-      "title": "Tyhjennetäänkö kaikki lokit?",
+      "title": {
+        "all": "Tyhjennetäänkö kaikki lokit?",
+        "info": "Tyhjennetäänkö tietomerkinnät?",
+        "warning": "Tyhjennetäänkö varoitukset?",
+        "error": "Tyhjennetäänkö virheet?"
+      },
       "description_one": "Tämä poistaa {{count}} merkinnän ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
       "description_other": "Tämä poistaa kaikki {{count}} merkintää ja lokitiedoston tästä tietokoneesta. Jo viedyt lokit säilyvät siellä, minne ne tallensit.",
-      "confirm": "Tyhjennä lokit"
+      "levelDescription_one": "Tämä poistaa {{count}} merkinnän tältä tasolta. Kaikki muu säilyy.",
+      "levelDescription_other": "Tämä poistaa kaikki {{count}} merkintää tältä tasolta. Kaikki muu säilyy."
     },
     "toast": {
       "exported": "Lokit tallennettu: {{name}}",

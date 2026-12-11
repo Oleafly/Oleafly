@@ -18,7 +18,8 @@
     "aqua": "Morski",
     "cyan": "Cyjanowy",
     "mint": "Miętowy",
-    "spring": "Wiosenny"
+    "spring": "Wiosenny",
+    "custom": "Własny kolor"
   },
   "home": {
     "searchLabel": "Szukaj projektów",
@@ -416,12 +417,12 @@
         }
       },
       "put": {
-        "menu": "Umieść w Overleaf",
-        "title": "Umieść w Overleaf",
+        "menu": "Prześlij do Overleaf",
+        "title": "Prześlij do Overleaf",
         "description": "Oleafly przesyła ten projekt do Overleaf jako nowy projekt, a potem synchronizuje oba projekty podczas edycji na żywo.",
         "name": "Nazwa w Overleaf",
         "account": "Konto Overleaf",
-        "submit": "Umieść w Overleaf",
+        "submit": "Prześlij",
         "working": "Przesyłanie",
         "signedOut": "Najpierw zaloguj się do Overleaf w Ustawieniach.",
         "openSettings": "Otwórz Ustawienia",

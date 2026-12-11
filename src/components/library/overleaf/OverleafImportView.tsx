@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { RotateCw, Search } from "lucide-react";
-import { Book, BOOK_SWATCHES } from "@/components/library/Book";
+import { Book, BOOK_COLOR_OPTIONS } from "@/components/library/Book";
 import { LayoutToggle } from "@/components/library/LayoutToggle";
 import { OverleafBrandIcon } from "@/components/settings/IntegrationBrandIcons";
 import { ManageSignInsDialog } from "@/components/settings/browser-sign-in/ManageSignInsDialog";
@@ -61,7 +61,7 @@ function withViewTransition(update: () => void): void {
 function bookColor(id: string): string {
   let hash = 0;
   for (const character of id) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
-  return BOOK_SWATCHES[hash % BOOK_SWATCHES.length];
+  return BOOK_COLOR_OPTIONS[hash % BOOK_COLOR_OPTIONS.length].hex;
 }
 
 function editedLabel(project: OverleafProject): string | undefined {

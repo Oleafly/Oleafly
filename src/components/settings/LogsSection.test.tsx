@@ -126,6 +126,7 @@ describe("LogsSection", () => {
     expect(screen.getByText("5 entries")).toBeInTheDocument();
     expect(screen.getByText("Newest first")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /All/ })).toHaveTextContent("5");
+    expect(screen.getByRole("tab", { name: /Info/ })).toHaveTextContent("2");
     expect(screen.getByRole("tab", { name: /Warnings/ })).toHaveTextContent("1");
     expect(screen.getByRole("tab", { name: /Errors/ })).toHaveTextContent("2");
   });
@@ -149,6 +150,11 @@ describe("LogsSection", () => {
     await user.click(screen.getByRole("tab", { name: /Warnings/ }));
     expect(screen.getByText("compiled output not shared")).toBeInTheDocument();
     expect(screen.queryByText("build failed")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /Info/ }));
+    expect(screen.getByText("build succeeded")).toBeInTheDocument();
+    expect(screen.getByText("subagent hook")).toBeInTheDocument();
+    expect(screen.queryByText("compiled output not shared")).not.toBeInTheDocument();
   });
 
   it("searches messages and fields, highlights matches and updates the counts", async () => {
@@ -267,20 +273,45 @@ describe("LogsSection", () => {
     const { user } = renderSection();
     await screen.findByText("build failed");
 
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear all logs" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Clear all logs?")).toBeInTheDocument();
     expect(within(dialog).getByText(/This deletes all 5 entries/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /Cancel/ }));
     expect(mocks.clearLogs).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Clear" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: /Clear logs/ }));
+    await user.click(screen.getByRole("button", { name: "Clear all logs" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Clear all logs" }));
     expect(await screen.findByText("No log entries")).toBeInTheDocument();
     expect(mocks.clearLogs).toHaveBeenCalledTimes(1);
+    expect(mocks.clearLogs).toHaveBeenCalledWith(undefined);
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Clear all logs" })).toBeDisabled();
     expect(screen.queryByText("Newest first")).not.toBeInTheDocument();
+  });
+
+  it("clears only the entries of the chosen level, whatever the search shows", async () => {
+    const { user } = renderSection();
+    await screen.findByText("build failed");
+
+    await user.type(screen.getByRole("searchbox", { name: "Search logs" }), "pdf preview");
+    await user.click(screen.getByRole("tab", { name: /Errors/ }));
+    expect(await screen.findByText("1 of 5 entries")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear errors" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Clear errors?")).toBeInTheDocument();
+    expect(within(dialog).getByText("This deletes all 2 entries at this level. Everything else stays.")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Clear errors" }));
+
+    expect(await screen.findByText('No entries match "pdf preview"')).toBeInTheDocument();
+    expect(mocks.clearLogs).toHaveBeenCalledWith("error");
+    expect(screen.getByRole("button", { name: "Clear errors" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    await user.click(screen.getByRole("tab", { name: /All/ }));
+    expect(screen.getByText("3 entries")).toBeInTheDocument();
+    expect(screen.queryByText("build failed")).not.toBeInTheDocument();
+    expect(screen.getByText("compiled output not shared")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear all logs" })).toBeEnabled();
   });
 
   it("keeps the entries when clearing fails", async () => {
@@ -288,8 +319,8 @@ describe("LogsSection", () => {
     await screen.findByText("build failed");
     mocks.clearLogs.mockRejectedValueOnce(new Error("locked"));
 
-    await user.click(screen.getByRole("button", { name: "Clear" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: /Clear logs/ }));
+    await user.click(screen.getByRole("button", { name: "Clear all logs" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Clear all logs" }));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("Couldn't clear the logs."));
     expect(screen.getByText("build failed")).toBeInTheDocument();
     expect(mocks.logError).toHaveBeenCalledWith("clear logs", expect.any(Error));
@@ -450,8 +481,8 @@ describe("LogsSection refresh", () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5_000);
       });
-      await user.click(screen.getByRole("button", { name: "Clear" }));
-      await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: /Clear logs/ }));
+      await user.click(screen.getByRole("button", { name: "Clear all logs" }));
+      await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Clear all logs" }));
       expect(await screen.findByText("No log entries")).toBeInTheDocument();
       await act(async () => {
         finish(ENTRIES);

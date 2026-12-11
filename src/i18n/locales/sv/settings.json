@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Tala in i assistentens meddelanderuta. Talet transkriberas på den här datorn och lämnar den aldrig. Diktering fungerar bäst för löptext. Upplästa ekvationer och LaTeX-kommandon blir dåligt återgivna.",
       "unsupported": "Diktering kräver macOS 13.3 eller senare.",
+      "unsupportedProcessor": "Diktering kräver en processor med AVX2, och den här datorns processor saknar det.",
       "model": {
         "label": "Dikteringsmodell",
         "description": "Laddas ner en gång från Hugging Face och sparas på den här datorn. Större modeller är mer exakta men långsammare.",
@@ -735,7 +736,6 @@
         "accurate": "Exakt (small, {{size}})",
         "best": "Bästa kvalitet (large-v3-turbo, {{size}})",
         "ready": "Nedladdad",
-        "missing": "Inte nedladdad",
         "downloading": "Laddar ner {{progress}}",
         "download": "Ladda ner",
         "downloadFailed": "Nedladdningen misslyckades: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Nivå",
       "all": "Alla",
+      "info": "Info",
       "warning": "Varningar",
       "error": "Fel"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Exportera",
       "openFolder": "Öppna loggmappen",
-      "clear": "Rensa"
+      "clear": {
+        "all": "Rensa alla loggar",
+        "info": "Rensa infoposter",
+        "warning": "Rensa varningar",
+        "error": "Rensa fel"
+      }
     },
     "groups": {
       "today": "I dag",
@@ -3125,10 +3131,16 @@
       "showAll": "Visa alla nivåer"
     },
     "clear": {
-      "title": "Rensa alla loggar?",
+      "title": {
+        "all": "Rensa alla loggar?",
+        "info": "Rensa infoposter?",
+        "warning": "Rensa varningar?",
+        "error": "Rensa fel?"
+      },
       "description_one": "Det här raderar {{count}} post och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
       "description_other": "Det här raderar alla {{count}} poster och loggfilen på den här datorn. Loggar som du redan har exporterat ligger kvar där du sparade dem.",
-      "confirm": "Rensa loggar"
+      "levelDescription_one": "Det här raderar {{count}} post på den här nivån. Allt annat ligger kvar.",
+      "levelDescription_other": "Det här raderar alla {{count}} poster på den här nivån. Allt annat ligger kvar."
     },
     "toast": {
       "exported": "Loggarna sparades i {{name}}.",

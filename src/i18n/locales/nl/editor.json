@@ -1301,6 +1301,10 @@
         "loadFailed": "Deze afbeelding kon niet worden geladen.",
         "edit": "Figuur bewerken"
       },
+      "picture": {
+        "drawing": "Afbeelding tekenen",
+        "failed": "Deze afbeelding kon niet worden getekend. {{error}}"
+      },
       "preamble": {
         "show": "Documentpreambule tonen",
         "hide": "Documentpreambule verbergen"

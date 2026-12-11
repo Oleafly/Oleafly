@@ -355,7 +355,7 @@ function AppAppearanceTab() {
             <SelectTrigger className="w-[88px]">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {APP_FONT_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {t(($) => $.settings.appearance.fontSizeOption, { size })}
@@ -375,7 +375,7 @@ function AppAppearanceTab() {
             <SelectTrigger className="w-[96px]" data-testid="settings-app-zoom-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {APP_ZOOM_LEVELS.map((level) => (
                 <SelectItem key={level} value={String(level)}>
                   {t(($) => $.settings.appearance.app.zoom.option, { value: level })}
@@ -579,7 +579,7 @@ function EditorLetterSpacingControl() {
         <SelectTrigger className="w-[168px]" data-testid="settings-editor-letter-spacing-trigger">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="z-[100]">
+        <SelectContent>
           {EDITOR_LETTER_SPACING_OPTIONS.map((option) => (
             <SelectItem key={option} value={option}>
               {optionLabel(option)}
@@ -751,7 +751,7 @@ function EditorAppearanceTab() {
               <SelectTrigger className="w-[168px]" data-testid={`settings-editor-theme-${mode}-trigger`}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {EDITOR_THEMES.map((editorThemeOption) => (
                   <SelectItem
                     key={editorThemeOption.id}
@@ -780,7 +780,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-editor-keymap-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_KEYMAP_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.editor.keymap.options[mode])}
@@ -803,7 +803,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[88px]" data-testid="settings-editor-tab-size-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_TAB_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {String(size)}
@@ -827,7 +827,7 @@ function EditorAppearanceTab() {
               <SelectTrigger className="w-[168px]" data-testid="settings-editor-line-height-trigger">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {EDITOR_LINE_HEIGHT_OPTIONS.map((option) => (
                   <SelectItem key={option} value={option}>
                     {t(($) => $.settings.appearance.editor.lineHeight.options[option])}
@@ -868,7 +868,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[88px]" data-testid="settings-editor-cursor-width-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_WIDTHS.map((width) => (
                 <SelectItem key={width} value={String(width)}>
                   {t(($) => $.settings.appearance.editor.cursorWidth.option, { width })}
@@ -891,7 +891,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[112px]" data-testid="settings-editor-cursor-height-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_HEIGHTS.map((height) => (
                 <SelectItem key={height} value={height}>
                   {t(($) => $.settings.appearance.editor.cursorHeight.options[height])}
@@ -914,7 +914,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-editor-cursor-blinking-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {EDITOR_CURSOR_BLINKING.map((style) => (
                 <SelectItem key={style} value={style}>
                   {t(($) => $.settings.appearance.editor.cursorBlinking.options[style])}
@@ -936,7 +936,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-collaborator-names-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {PEER_NAME_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.editor.collaboratorNames.options[mode])}
@@ -1031,7 +1031,7 @@ function EditorAppearanceTab() {
             <SelectTrigger className="w-[168px]" data-testid="settings-file-move-references-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {FILE_MOVE_REFERENCE_OPTIONS.map((option) => (
                 <SelectItem key={option} value={option}>
                   {t(($) => $.settings.appearance.editor.fileMove.options[option])}
@@ -1083,7 +1083,7 @@ function TypstEditorSettings() {
             <SelectTrigger className="w-[88px]" data-testid="settings-typst-line-width-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TYPST_FORMATTER_LINE_WIDTHS.map((width) => (
                 <SelectItem key={width} value={String(width)}>
                   {String(width)}
@@ -1105,7 +1105,7 @@ function TypstEditorSettings() {
             <SelectTrigger className="w-[88px]" data-testid="settings-typst-indent-trigger">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TYPST_FORMATTER_INDENT_SIZES.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {String(size)}
@@ -1228,7 +1228,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[11, 12, 13, 14, 15, 16, 18, 20, 22, 24].map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {t(($) => $.settings.appearance.fontSizeOption, { size })}
@@ -1250,7 +1250,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {TERMINAL_FONTS.map((font) => (
                 <SelectItem key={font.name} value={font.value}>
                   {font.name}
@@ -1275,7 +1275,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[400, 500, 600, 700].map((weight) => (
                 <SelectItem key={weight} value={String(weight)}>
                   {weight}
@@ -1300,7 +1300,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {[600, 700, 800, 900].map((weight) => (
                 <SelectItem key={weight} value={String(weight)}>
                   {weight}
@@ -1327,7 +1327,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="block">
                 {t(($) => $.settings.appearance.terminal.cursorStyle.block)}
               </SelectItem>
@@ -1374,7 +1374,7 @@ function TerminalAppearanceTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {Object.values(TERMINAL_COLOR_THEMES).map((theme) => (
                 <SelectItem key={theme.id} value={theme.id}>
                   {terminalThemeLabel(theme)}
@@ -1482,7 +1482,7 @@ function PdfPreviewTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {PDF_DARK_MODES.map((mode) => (
                 <SelectItem key={mode} value={mode}>
                   {t(($) => $.settings.appearance.preview.darkMode.modes[mode])}
@@ -1512,7 +1512,7 @@ function PdfPreviewTab() {
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {PDF_DARK_MODES.map((mode) => (
                   <SelectItem key={mode} value={mode}>
                     {t(($) => $.settings.appearance.preview.darkMode.modes[mode])}
@@ -1576,7 +1576,7 @@ function FileManagementTab() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="grid">
                 {t(($) => $.settings.appearance.files.homeView.grid)}
               </SelectItem>
@@ -1600,7 +1600,7 @@ function FileManagementTab() {
             <SelectTrigger className="w-[200px]">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               {LAYOUT_OPTIONS.map((option) => (
                 <SelectItem key={option.preset} value={option.preset}>
                   {option.label}
@@ -1627,7 +1627,7 @@ function FileManagementTab() {
             <SelectTrigger className="w-[140px]" aria-label={t(($) => $.settings.appearance.files.markers.label)}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[100]">
+            <SelectContent>
               <SelectItem value="icons">{t(($) => $.settings.appearance.files.markers.icons)}</SelectItem>
               <SelectItem value="badges">{t(($) => $.settings.appearance.files.markers.badges)}</SelectItem>
             </SelectContent>

@@ -728,6 +728,7 @@
     "dictation": {
       "description": "Asistanın ileti kutusuna konuşun. Konuşma bu bilgisayarda yazıya dökülür ve bilgisayardan hiç çıkmaz. Dikte en iyi düz metinde çalışır. Sesli söylenen denklemler ve LaTeX komutları kötü sonuç verir.",
       "unsupported": "Dikte için macOS 13.3 veya sonrası gerekir.",
+      "unsupportedProcessor": "Dikte için AVX2 destekli bir işlemci gerekir ve bu bilgisayarın işlemcisinde bu destek yok.",
       "model": {
         "label": "Dikte modeli",
         "description": "Hugging Face üzerinden bir kez indirilir ve bu bilgisayarda saklanır. Büyük modeller daha doğru ama daha yavaştır.",
@@ -735,7 +736,6 @@
         "accurate": "Hassas (small, {{size}})",
         "best": "En iyi (large-v3-turbo, {{size}})",
         "ready": "İndirildi",
-        "missing": "İndirilmedi",
         "downloading": "İndiriliyor {{progress}}",
         "download": "İndir",
         "downloadFailed": "İndirme başarısız oldu: {{message}}"
@@ -3085,6 +3085,7 @@
     "levels": {
       "label": "Düzey",
       "all": "Tümü",
+      "info": "Bilgi",
       "warning": "Uyarılar",
       "error": "Hatalar"
     },
@@ -3096,7 +3097,12 @@
     "actions": {
       "export": "Dışa aktar",
       "openFolder": "Günlük klasörünü aç",
-      "clear": "Temizle"
+      "clear": {
+        "all": "Tüm günlükleri temizle",
+        "info": "Bilgi kayıtlarını temizle",
+        "warning": "Uyarıları temizle",
+        "error": "Hataları temizle"
+      }
     },
     "groups": {
       "today": "Bugün",
@@ -3125,10 +3131,16 @@
       "showAll": "Tüm düzeyleri göster"
     },
     "clear": {
-      "title": "Tüm günlükler temizlensin mi?",
+      "title": {
+        "all": "Tüm günlükler temizlensin mi?",
+        "info": "Bilgi kayıtları temizlensin mi?",
+        "warning": "Uyarılar temizlensin mi?",
+        "error": "Hatalar temizlensin mi?"
+      },
       "description_one": "Bu işlem bu bilgisayardaki {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
       "description_other": "Bu işlem bu bilgisayardaki tüm {{count}} kaydı ve günlük dosyasını siler. Daha önce dışa aktardığınız günlükler kaydettiğiniz yerde kalır.",
-      "confirm": "Günlükleri temizle"
+      "levelDescription_one": "Bu işlem bu düzeydeki {{count}} kaydı siler. Geri kalan her şey kalır.",
+      "levelDescription_other": "Bu işlem bu düzeydeki tüm {{count}} kaydı siler. Geri kalan her şey kalır."
     },
     "toast": {
       "exported": "Günlükler kaydedildi: {{name}}",

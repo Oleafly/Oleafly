@@ -18,6 +18,7 @@ pub enum EngineError {
 
 pub struct Decode<'a> {
     pub language: Option<&'a str>,
+    pub fallback: Option<&'a str>,
     pub prompt: &'a str,
 }
 
@@ -74,6 +75,7 @@ impl ModelCache {
         model: &Path,
         audio: &[f32],
         language: Option<&str>,
+        fallback: Option<&str>,
         cancel: &Arc<AtomicBool>,
         progress: &mut dyn FnMut(usize, usize),
     ) -> Result<String, EngineError> {
@@ -96,6 +98,7 @@ impl ModelCache {
             loaded.transcriber.as_mut(),
             audio,
             language,
+            fallback,
             cancel,
             progress,
         );
@@ -157,6 +160,7 @@ pub fn transcribe_chunks(
     transcriber: &mut dyn Transcriber,
     audio: &[f32],
     language: Option<&str>,
+    fallback: Option<&str>,
     cancel: &Arc<AtomicBool>,
     progress: &mut dyn FnMut(usize, usize),
 ) -> Result<String, EngineError> {
@@ -173,9 +177,10 @@ pub fn transcribe_chunks(
         }
         let decode = Decode {
             language,
+            fallback,
             prompt: tail(&text, PROMPT_CHARS),
         };
-        let piece = transcriber.transcribe(chunk, &decode, cancel)?;
+        let piece = transcriber.transcribe(&audio::leveled(chunk), &decode, cancel)?;
         append(&mut text, piece.trim());
     }
     if cancel.load(Ordering::SeqCst) {
@@ -283,8 +288,15 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn speech(seconds: usize) -> Vec<f32> {
+        let syllable = audio::SAMPLE_RATE as usize / 4;
         (0..audio::SAMPLE_RATE as usize * seconds)
-            .map(|index| 0.3 * (index as f32 * 0.07).sin())
+            .map(|index| {
+                if (index / syllable).is_multiple_of(2) {
+                    0.3 * (index as f32 * 0.07).sin()
+                } else {
+                    0.0
+                }
+            })
             .collect()
     }
 
@@ -307,6 +319,7 @@ pub(crate) mod tests {
                     model,
                     &speech(2),
                     Some("de"),
+                    None,
                     &not_cancelled(),
                     &mut |_, _| {},
                 )
@@ -327,10 +340,24 @@ pub(crate) mod tests {
         let cache = ModelCache::new(Box::new(engine));
         let cancel = not_cancelled();
         cache
-            .transcribe(Path::new("/a"), &speech(1), None, &cancel, &mut |_, _| {})
+            .transcribe(
+                Path::new("/a"),
+                &speech(1),
+                None,
+                None,
+                &cancel,
+                &mut |_, _| {},
+            )
             .unwrap();
         cache
-            .transcribe(Path::new("/b"), &speech(1), None, &cancel, &mut |_, _| {})
+            .transcribe(
+                Path::new("/b"),
+                &speech(1),
+                None,
+                None,
+                &cancel,
+                &mut |_, _| {},
+            )
             .unwrap();
         assert_eq!(calls.loads.load(Ordering::SeqCst), 2);
         assert_eq!(cache.loaded_model().as_deref(), Some(Path::new("/b")));
@@ -345,6 +372,7 @@ pub(crate) mod tests {
             .transcribe(
                 Path::new("/a"),
                 &speech(1),
+                None,
                 None,
                 &not_cancelled(),
                 &mut |_, _| {},
@@ -364,6 +392,7 @@ pub(crate) mod tests {
                 Path::new("/a"),
                 &speech(1),
                 None,
+                None,
                 &not_cancelled(),
                 &mut |_, _| {},
             )
@@ -382,7 +411,14 @@ pub(crate) mod tests {
         let cache = ModelCache::with_idle(Box::new(engine), Duration::from_millis(40));
         let cancel = not_cancelled();
         cache
-            .transcribe(Path::new("/a"), &speech(1), None, &cancel, &mut |_, _| {})
+            .transcribe(
+                Path::new("/a"),
+                &speech(1),
+                None,
+                None,
+                &cancel,
+                &mut |_, _| {},
+            )
             .unwrap();
         let deadline = Instant::now() + Duration::from_secs(10);
         while cache.loaded_model().is_some() && Instant::now() < deadline {
@@ -393,7 +429,14 @@ pub(crate) mod tests {
             std::thread::sleep(Duration::from_millis(5));
         }
         cache
-            .transcribe(Path::new("/a"), &speech(1), None, &cancel, &mut |_, _| {})
+            .transcribe(
+                Path::new("/a"),
+                &speech(1),
+                None,
+                None,
+                &cancel,
+                &mut |_, _| {},
+            )
             .unwrap();
         assert_eq!(calls.loads.load(Ordering::SeqCst), 2);
         while cache.loaded_model().is_some() && Instant::now() < deadline {
@@ -411,6 +454,7 @@ pub(crate) mod tests {
                 Path::new("/a"),
                 &speech(1),
                 None,
+                None,
                 &not_cancelled(),
                 &mut |_, _| {},
             )
@@ -423,6 +467,7 @@ pub(crate) mod tests {
             .transcribe(
                 Path::new("/a"),
                 &speech(1),
+                None,
                 None,
                 &not_cancelled(),
                 &mut |_, _| {},
@@ -440,6 +485,7 @@ pub(crate) mod tests {
         let text = transcribe_chunks(
             transcriber.as_mut(),
             &speech(70),
+            None,
             None,
             &not_cancelled(),
             &mut |index, total| seen.push((index, total)),
@@ -465,6 +511,7 @@ pub(crate) mod tests {
             transcriber.as_mut(),
             &vec![0.0; audio::SAMPLE_RATE as usize * 5],
             None,
+            None,
             &not_cancelled(),
             &mut |_, _| {},
         )
@@ -482,6 +529,7 @@ pub(crate) mod tests {
         let result = transcribe_chunks(
             transcriber.as_mut(),
             &speech(70),
+            None,
             None,
             &cancel,
             &mut |index, _| {
@@ -501,6 +549,7 @@ pub(crate) mod tests {
             transcriber.as_mut(),
             &speech(2),
             None,
+            None,
             &not_cancelled(),
             &mut |_, _| {},
         );
@@ -509,10 +558,12 @@ pub(crate) mod tests {
         let mut transcriber = engine.load(Path::new("/a")).unwrap();
         let late = not_cancelled();
         let set = late.clone();
-        let result = transcribe_chunks(transcriber.as_mut(), &[], None, &late, &mut |_, _| {});
+        let result =
+            transcribe_chunks(transcriber.as_mut(), &[], None, None, &late, &mut |_, _| {});
         assert_eq!(result, Ok(String::new()));
         set.store(true, Ordering::SeqCst);
-        let result = transcribe_chunks(transcriber.as_mut(), &[], None, &late, &mut |_, _| {});
+        let result =
+            transcribe_chunks(transcriber.as_mut(), &[], None, None, &late, &mut |_, _| {});
         assert_eq!(result, Err(EngineError::Cancelled));
     }
 

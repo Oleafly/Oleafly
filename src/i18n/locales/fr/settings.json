@@ -736,6 +736,7 @@
     "dictation": {
       "description": "Parlez dans la zone de message de l'assistant. La voix est transcrite sur cet ordinateur et ne le quitte jamais. La dictée convient surtout à la prose. Les équations et les commandes LaTeX dictées sont mal transcrites.",
       "unsupported": "La dictée nécessite macOS 13.3 ou une version ultérieure.",
+      "unsupportedProcessor": "La dictée nécessite un processeur compatible AVX2, ce que n'est pas celui de cet ordinateur.",
       "model": {
         "label": "Modèle de dictée",
         "description": "Téléchargé une seule fois depuis Hugging Face et conservé sur cet ordinateur. Les modèles plus grands sont plus précis mais plus lents.",
@@ -743,7 +744,6 @@
         "accurate": "Précis (small, {{size}})",
         "best": "Meilleur (large-v3-turbo, {{size}})",
         "ready": "Téléchargé",
-        "missing": "Non téléchargé",
         "downloading": "Téléchargement {{progress}}",
         "download": "Télécharger",
         "downloadFailed": "Le téléchargement a échoué : {{message}}"
@@ -3111,6 +3111,7 @@
     "levels": {
       "label": "Niveau",
       "all": "Tous",
+      "info": "Infos",
       "warning": "Avertissements",
       "error": "Erreurs"
     },
@@ -3122,7 +3123,12 @@
     "actions": {
       "export": "Exporter",
       "openFolder": "Ouvrir le dossier des journaux",
-      "clear": "Effacer"
+      "clear": {
+        "all": "Effacer tous les journaux",
+        "info": "Effacer les infos",
+        "warning": "Effacer les avertissements",
+        "error": "Effacer les erreurs"
+      }
     },
     "groups": {
       "today": "Aujourd'hui",
@@ -3153,11 +3159,18 @@
       "showAll": "Afficher tous les niveaux"
     },
     "clear": {
-      "title": "Effacer tous les journaux ?",
+      "title": {
+        "all": "Effacer tous les journaux ?",
+        "info": "Effacer les infos ?",
+        "warning": "Effacer les avertissements ?",
+        "error": "Effacer les erreurs ?"
+      },
       "description_one": "Cela supprime {{count}} entrée et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
       "description_many": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
       "description_other": "Cela supprime les {{count}} entrées et le fichier journal sur cet ordinateur. Les journaux déjà exportés restent là où vous les avez enregistrés.",
-      "confirm": "Effacer les journaux"
+      "levelDescription_one": "Cela supprime {{count}} entrée de ce niveau. Tout le reste est conservé.",
+      "levelDescription_many": "Cela supprime les {{count}} entrées de ce niveau. Tout le reste est conservé.",
+      "levelDescription_other": "Cela supprime les {{count}} entrées de ce niveau. Tout le reste est conservé."
     },
     "toast": {
       "exported": "Journaux enregistrés : {{name}}",

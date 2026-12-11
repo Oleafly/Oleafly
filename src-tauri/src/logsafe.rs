@@ -239,6 +239,38 @@ fn clear_entries(ring: &mut VecDeque<LogEntry>, dir: Option<&Path>) -> Result<()
     }
 }
 
+fn persisted_without(path: &Path, level: Level) -> std::io::Result<()> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    let mut kept = Vec::with_capacity(bytes.len());
+    for line in bytes.split_inclusive(|byte| *byte == b'\n') {
+        if !matches!(serde_json::from_slice::<LogEntry>(line), Ok(entry) if entry.level == level) {
+            kept.extend_from_slice(line);
+        }
+    }
+    if kept.len() == bytes.len() {
+        return Ok(());
+    }
+    oleafly_core::atomic::write_atomic(path, &kept)
+}
+
+fn clear_level(
+    ring: &mut VecDeque<LogEntry>,
+    dir: Option<&Path>,
+    level: Level,
+) -> Result<(), String> {
+    if let Some(dir) = dir {
+        let path = dir.join(PERSISTED_FILE);
+        persisted_without(&path, level)
+            .map_err(|error| format!("failed to clear {}: {error}", path.display()))?;
+    }
+    ring.retain(|entry| entry.level != level);
+    Ok(())
+}
+
 fn ensure_app_log(dir: &Path) -> Result<PathBuf, String> {
     std::fs::create_dir_all(dir)
         .map_err(|error| format!("failed to create log folder: {error}"))?;
@@ -506,9 +538,12 @@ pub fn read_log_entries() -> Vec<LogEntry> {
 }
 
 #[tauri::command(async)]
-pub fn clear_logs() -> Result<(), String> {
+pub fn clear_logs(level: Option<Level>) -> Result<(), String> {
     let dir = log_dir();
-    with_ring(dir.as_deref(), |ring| clear_entries(ring, dir.as_deref()))
+    with_ring(dir.as_deref(), |ring| match level {
+        Some(level) => clear_level(ring, dir.as_deref(), level),
+        None => clear_entries(ring, dir.as_deref()),
+    })
 }
 
 #[tauri::command(async)]
@@ -703,6 +738,54 @@ mod tests {
         clear_entries(&mut ring, Some(empty.path())).unwrap();
         assert!(!empty.path().join(APP_LOG_FILE).exists());
         clear_entries(&mut ring, None).unwrap();
+    }
+
+    #[test]
+    fn clearing_one_level_keeps_the_others_in_the_ring_and_on_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(PERSISTED_FILE);
+        let mut ring = VecDeque::new();
+        for (ts, level) in [
+            (1, Level::Info),
+            (2, Level::Warning),
+            (3, Level::Error),
+            (4, Level::Warning),
+        ] {
+            push_entry(&mut ring, Some(dir.path()), entry(ts, level, "x"));
+        }
+        let mut text = std::fs::read_to_string(&path).unwrap();
+        text.insert_str(0, "not json\n");
+        std::fs::write(&path, text).unwrap();
+        std::fs::write(dir.path().join(APP_LOG_FILE), "[1] something\n").unwrap();
+
+        clear_level(&mut ring, Some(dir.path()), Level::Warning).unwrap();
+        let in_ring: Vec<u64> = ring.iter().map(|entry| entry.ts_ms).collect();
+        assert_eq!(in_ring, [1, 3]);
+        assert_eq!(ring[0].sensitive, json!({ "secret": "SECRET-1" }));
+        let on_disk: Vec<u64> = load_persisted(&path).iter().map(|e| e.ts_ms).collect();
+        assert_eq!(on_disk, [1, 3]);
+        assert!(std::fs::read_to_string(&path)
+            .unwrap()
+            .starts_with("not json\n"));
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(APP_LOG_FILE)).unwrap(),
+            "[1] something\n"
+        );
+
+        push_entry(&mut ring, Some(dir.path()), entry(5, Level::Warning, "x"));
+        let on_disk: Vec<u64> = load_persisted(&path).iter().map(|e| e.ts_ms).collect();
+        assert_eq!(on_disk, [1, 3, 5]);
+
+        let empty = tempfile::tempdir().unwrap();
+        clear_level(&mut ring, Some(empty.path()), Level::Info).unwrap();
+        assert!(!empty.path().join(PERSISTED_FILE).exists());
+        clear_level(&mut ring, None, Level::Error).unwrap();
+        assert_eq!(ring.iter().map(|e| e.ts_ms).collect::<Vec<_>>(), [5]);
+
+        std::fs::create_dir(empty.path().join(PERSISTED_FILE)).unwrap();
+        let error = clear_level(&mut ring, Some(empty.path()), Level::Warning).unwrap_err();
+        assert!(error.contains("failed to clear"), "{error}");
+        assert_eq!(ring.len(), 1);
     }
 
     #[test]

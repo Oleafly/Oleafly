@@ -310,7 +310,7 @@ export function SnippetEditor({ start, onClose }: Readonly<{ start: SnippetEdito
               <SelectTrigger className="w-56" aria-label={t(($) => $.settings.snippets.editor.collection)}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="z-[100]">
+              <SelectContent>
                 {collections.map((collection) => (
                   <SelectItem key={collection} value={collection}>
                     {collectionName(collection, files)}

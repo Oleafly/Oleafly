@@ -14,7 +14,7 @@ describe("stores that persist to localStorage", () => {
     const { useFavoritesStore } = await import("./favorites");
     const { useProjectColorsStore } = await import("./project-colors");
     expect(useFavoritesStore.getState().favs).toEqual(["p1"]);
-    expect(useProjectColorsStore.getState().get("p1")).toBe("#123456");
+    expect(useProjectColorsStore.getState().colors.p1).toBe("#123456");
 
     useFavoritesStore.getState().toggle("p2");
     useProjectColorsStore.getState().setColor("p2", "#abcdef");

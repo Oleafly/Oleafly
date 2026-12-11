@@ -142,6 +142,7 @@ fn base() -> StartRequest {
         model: ModelId::Base,
         device: None,
         language: None,
+        fallback_language: None,
     }
 }
 
