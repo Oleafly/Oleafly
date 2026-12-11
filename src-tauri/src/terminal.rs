@@ -103,8 +103,22 @@ impl Default for SessionDetails {
     }
 }
 
+#[derive(Clone, Debug)]
+struct SessionExit {
+    code: Option<u32>,
+    signal: Option<String>,
+}
+
+impl From<SessionExit> for TerminalEvent {
+    fn from(SessionExit { code, signal }: SessionExit) -> Self {
+        Self::Exit { code, signal }
+    }
+}
+
 struct OutputState {
     channel: Option<Channel<TerminalEvent>>,
+    shown: bool,
+    exit: Option<SessionExit>,
     history: History,
     attached_at: Instant,
     activity: Activity,
@@ -124,7 +138,9 @@ impl SessionOutput {
     ) -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(OutputState {
+                shown: channel.is_some(),
                 channel,
+                exit: None,
                 history: History::default(),
                 attached_at: Instant::now(),
                 activity: Activity::default(),
@@ -178,8 +194,23 @@ impl SessionOutput {
             return Err("terminal view is gone".into());
         }
         state.channel = Some(channel);
+        state.shown = true;
         state.attached_at = Instant::now();
+        if let Some(exit) = state.exit.clone() {
+            self.send_locked(&mut state, exit.into());
+        }
         Ok(state.activity.clone())
+    }
+
+    fn was_shown(&self) -> bool {
+        self.lock().shown
+    }
+
+    fn finish(&self, exit: SessionExit) -> bool {
+        let mut state = self.lock();
+        state.exit = Some(exit.clone());
+        self.send_locked(&mut state, exit.into());
+        state.shown && state.channel.is_none()
     }
 
     fn detach(&self, channel: Option<u32>) {
@@ -535,9 +566,16 @@ impl<T> SessionRegistry<T> {
     }
 
     fn owned<'a>(&'a self, owner: &'a SessionOwner) -> impl Iterator<Item = (&'a str, &'a T)> {
+        self.matching(move |candidate| candidate == owner)
+    }
+
+    fn matching<'a>(
+        &'a self,
+        wanted: impl Fn(&SessionOwner) -> bool + 'a,
+    ) -> impl Iterator<Item = (&'a str, &'a T)> {
         self.sessions
             .iter()
-            .filter(move |(_, record)| &record.owner == owner)
+            .filter(move |(_, record)| wanted(&record.owner))
             .map(|(id, record)| (id.as_str(), &record.session))
     }
 
@@ -655,7 +693,47 @@ fn draining() -> std::sync::MutexGuard<'static, BTreeMap<String, OwnedSession<Ar
     DRAINING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+const MAX_EXITED_SESSIONS: usize = 16;
+
+struct ExitedSession {
+    id: String,
+    details: SessionDetails,
+    output: Arc<SessionOutput>,
+}
+
+static EXITED: Mutex<VecDeque<OwnedSession<ExitedSession>>> = Mutex::new(VecDeque::new());
+
+fn exited() -> MutexGuard<'static, VecDeque<OwnedSession<ExitedSession>>> {
+    EXITED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn keep_exited(record: OwnedSession<ExitedSession>) {
+    let mut exited = exited();
+    exited.push_back(record);
+    while exited.len() > MAX_EXITED_SESSIONS {
+        exited.pop_front();
+    }
+}
+
+fn attach_exited(
+    owner: &SessionOwner,
+    id: &str,
+    channel: &Channel<TerminalEvent>,
+) -> Result<Option<TerminalSessionInfo>, String> {
+    let mut exited = exited();
+    let Some(at) = exited
+        .iter()
+        .position(|record| &record.owner == owner && record.session.id == id)
+    else {
+        return Ok(None);
+    };
+    exited[at].session.output.attach(channel.clone())?;
+    let session = exited.remove(at).map(|record| record.session);
+    Ok(session.map(|session| session_info(id, &session.details, &session.output)))
+}
+
 fn close_draining(closing: impl Fn(&SessionOwner) -> bool) {
+    exited().retain(|record| !closing(&record.owner));
     let flows: Vec<Arc<OutputFlow>> = {
         let mut draining = draining();
         let ids: Vec<String> = draining
@@ -725,10 +803,15 @@ fn random_session_id() -> String {
 
 fn command_owner(window_label: &str, project_id: &str) -> Result<SessionOwner, String> {
     crate::paths::validate_project_id(project_id)?;
+    require_terminal_window(window_label)?;
+    Ok(SessionOwner::new(window_label, project_id))
+}
+
+fn require_terminal_window(window_label: &str) -> Result<(), String> {
     if !crate::project_windows::is_project_window(window_label) {
         return Err("terminal is unavailable from this window".to_string());
     }
-    Ok(SessionOwner::new(window_label, project_id))
+    Ok(())
 }
 
 fn webview_command_owner<R: Runtime>(
@@ -1088,6 +1171,8 @@ fn open_terminal_with_ticket(
         shell_pid: pid,
         details,
     };
+    let owner = ticket.owner.clone();
+    let details = session.details.clone();
     let (id, evicted) = {
         let mut sessions = SESSIONS.lock().expect("terminal registry poisoned");
         let registry = sessions.get_or_insert_with(SessionRegistry::default);
@@ -1123,7 +1208,15 @@ fn open_terminal_with_ticket(
     );
 
     spawn_exit_poller(id.clone(), Arc::clone(&child));
-    if let Err(error) = spawn_output_pump(id.clone(), reader, output, flow, child) {
+    let record = OwnedSession {
+        owner,
+        session: ExitedSession {
+            id: id.clone(),
+            details,
+            output,
+        },
+    };
+    if let Err(error) = spawn_output_pump(record, reader, flow, child) {
         if let Some(session) = take_session(&id) {
             stop_session(session);
         }
@@ -1239,9 +1332,8 @@ fn take_exited_session(session_id: &str) -> Option<TermSession> {
 }
 
 fn spawn_output_pump(
-    session_id: String,
+    record: OwnedSession<ExitedSession>,
     reader: Box<dyn Read + Send>,
-    output: Arc<SessionOutput>,
     flow: Arc<OutputFlow>,
     child: SharedChild,
 ) -> std::io::Result<()> {
@@ -1252,8 +1344,9 @@ fn spawn_output_pump(
     std::thread::Builder::new()
         .name("oleafly-terminal-output".into())
         .spawn(move || {
-            emit_output(&session_id, &chunks, &output, &flow);
-            finish_output(&session_id, &output, &child);
+            let ExitedSession { id, output, .. } = &record.session;
+            emit_output(id, &chunks, output, &flow);
+            finish_output(record, &child);
         })?;
     Ok(())
 }
@@ -1302,11 +1395,14 @@ fn emit_output(
     }
 }
 
-fn finish_output(session_id: &str, output: &SessionOutput, child: &SharedChild) {
-    if let Some(session) = take_session(session_id) {
+fn finish_output(record: OwnedSession<ExitedSession>, child: &SharedChild) {
+    let session_id = record.session.id.as_str();
+    let session = take_session(session_id);
+    let open = session.is_some();
+    if let Some(session) = session {
         stop_session(session);
     }
-    draining().remove(session_id);
+    let drained = draining().remove(session_id).is_some();
     activity::forget(session_id);
     let status = child
         .lock()
@@ -1314,7 +1410,10 @@ fn finish_output(session_id: &str, output: &SessionOutput, child: &SharedChild) 
         .and_then(|mut child| child.try_wait().ok().flatten());
     let (code, signal) = exit_details(status.as_ref());
     eprintln!("term: session {session_id} exited code={code:?} signal={signal:?}");
-    output.send(TerminalEvent::Exit { code, signal });
+    let unseen = record.session.output.finish(SessionExit { code, signal });
+    if unseen && (open || drained) {
+        keep_exited(record);
+    }
 }
 
 fn exit_details(status: Option<&portable_pty::ExitStatus>) -> (Option<u32>, Option<String>) {
@@ -1543,11 +1642,11 @@ fn ack_terminal(owner: &SessionOwner, id: &str, bytes: u64) -> Result<(), String
 #[tauri::command]
 pub async fn term_foreground<R: Runtime>(
     webview: Webview<R>,
-    project_id: String,
+    project_id: Option<String>,
     ids: Option<Vec<String>>,
 ) -> Result<Vec<TerminalJob>, String> {
-    let owner = webview_command_owner(&webview, &project_id)?;
-    let probes = foreground_probes(&owner, ids.as_deref());
+    let window_label = crate::caller::own_window_label(&webview).unwrap_or_default();
+    let probes = foreground_probes(&window_label, project_id.as_deref(), ids.as_deref())?;
     tauri::async_runtime::spawn_blocking(move || {
         probes
             .into_iter()
@@ -1584,16 +1683,28 @@ impl TermSession {
     }
 }
 
-fn foreground_probes(owner: &SessionOwner, ids: Option<&[String]>) -> Vec<ForegroundProbe> {
+fn foreground_probes(
+    window_label: &str,
+    project_id: Option<&str>,
+    ids: Option<&[String]>,
+) -> Result<Vec<ForegroundProbe>, String> {
+    require_terminal_window(window_label)?;
+    if let Some(project_id) = project_id {
+        crate::paths::validate_project_id(project_id)?;
+    }
     let sessions = SESSIONS.lock().expect("terminal registry poisoned");
     let Some(registry) = sessions.as_ref() else {
-        return Vec::new();
+        return Ok(Vec::new());
     };
-    registry
-        .owned(owner)
+    Ok(registry
+        .matching(|owner| {
+            owner.window_label == window_label
+                && project_id.is_none_or(|wanted| owner.project_id == wanted)
+        })
         .filter(|(id, _)| ids.is_none_or(|wanted| wanted.iter().any(|candidate| candidate == id)))
+        .filter(|(_, session)| session.output.was_shown())
         .map(|(id, session)| session.probe(id))
-        .collect()
+        .collect())
 }
 
 impl ForegroundProbe {
@@ -1674,22 +1785,24 @@ pub(crate) struct TerminalSessionInfo {
     pub busy: bool,
     pub program: Option<String>,
     pub attached: bool,
+    pub exited: bool,
 }
 
-fn session_info(id: &str, session: &TermSession) -> TerminalSessionInfo {
-    let state = session.output.lock();
+fn session_info(id: &str, details: &SessionDetails, output: &SessionOutput) -> TerminalSessionInfo {
+    let state = output.lock();
     TerminalSessionInfo {
         id: id.to_string(),
-        slot: session.details.slot,
-        shell: session.details.shell,
-        shell_id: session.details.shell_id,
-        shell_name: session.details.shell_name.clone(),
-        root: session.details.root.clone(),
+        slot: details.slot,
+        shell: details.shell,
+        shell_id: details.shell_id,
+        shell_name: details.shell_name.clone(),
+        root: details.root.clone(),
         cols: state.size.0,
         rows: state.size.1,
-        busy: state.activity.busy,
+        busy: state.activity.busy && state.exit.is_none(),
         program: state.activity.program.clone(),
         attached: state.channel.is_some(),
+        exited: state.exit.is_some(),
     }
 }
 
@@ -1703,14 +1816,21 @@ pub fn term_list<R: Runtime>(
 }
 
 fn list_terminals(owner: &SessionOwner) -> Vec<TerminalSessionInfo> {
-    let sessions = SESSIONS.lock().expect("terminal registry poisoned");
-    let Some(registry) = sessions.as_ref() else {
-        return Vec::new();
-    };
-    let mut list: Vec<TerminalSessionInfo> = registry
-        .owned(owner)
-        .map(|(id, session)| session_info(id, session))
+    let mut list: Vec<TerminalSessionInfo> = exited()
+        .iter()
+        .filter(|record| &record.owner == owner)
+        .map(|OwnedSession { session, .. }| {
+            session_info(&session.id, &session.details, &session.output)
+        })
         .collect();
+    let sessions = SESSIONS.lock().expect("terminal registry poisoned");
+    if let Some(registry) = sessions.as_ref() {
+        list.extend(
+            registry
+                .owned(owner)
+                .map(|(id, session)| session_info(id, &session.details, &session.output)),
+        );
+    }
     list.sort_by(|left, right| {
         left.slot
             .cmp(&right.slot)
@@ -1742,6 +1862,9 @@ fn attach_terminal(
     (cols, rows): (u16, u16),
     channel: Channel<TerminalEvent>,
 ) -> Result<TerminalSessionInfo, String> {
+    if let Some(ended) = attach_exited(owner, id, &channel)? {
+        return Ok(ended);
+    }
     if cols > 0 && rows > 0 {
         resize_terminal(owner, id, cols, rows)?;
     }
@@ -1761,7 +1884,7 @@ fn attach_terminal(
         .as_ref()
         .ok_or_else(|| "terminal session is not open".to_string())?
         .get(id, owner)?;
-    Ok(session_info(id, session))
+    Ok(session_info(id, &session.details, &session.output))
 }
 
 #[tauri::command]
@@ -1847,6 +1970,7 @@ fn kill_terminal(owner: &SessionOwner, id: &str) -> Result<(), String> {
         }
     };
     if session.is_none() {
+        exited().retain(|record| &record.owner != owner || record.session.id != id);
         let flow = {
             let mut draining = draining();
             match draining.get(id) {

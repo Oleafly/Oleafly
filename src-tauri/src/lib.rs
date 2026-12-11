@@ -236,6 +236,7 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     if let tauri::WindowEvent::Destroyed = event {
         use tauri::Manager;
         folder_watch::release_window(window.label());
+        dictation::release_window(window.label());
         if project_windows::is_project_window(window.label()) {
             if let Some(project_id) = closed_project.filter(|_| other_project_windows(window) > 0) {
                 tauri::async_runtime::spawn(async move {
@@ -610,6 +611,7 @@ pub fn run() {
         .on_page_load(|webview, payload| {
             project_windows::on_page_load(webview, payload);
             terminal::on_page_load(webview, payload);
+            dictation::on_page_load(webview, payload);
             folder_watch::on_page_load(webview, payload);
             deep_link::on_page_load(webview, payload);
         })

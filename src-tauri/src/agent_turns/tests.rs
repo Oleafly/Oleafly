@@ -1541,6 +1541,90 @@ fn a_turn_review_folder_lives_and_dies_with_its_snapshot() {
 }
 
 #[test]
+fn a_turn_that_expired_gets_no_new_review_folder() {
+    let project = Project::new("expired-review");
+    let snapshot = project.begin();
+    let dir = review_dir(&project.id, &snapshot).unwrap();
+    let decide = || {
+        tauri::async_runtime::block_on(crate::pdf_review::pdf_review_decide(
+            project.id.clone(),
+            crate::pdf_review::ReviewRef::Turn {
+                snapshot_id: snapshot.clone(),
+            },
+            Vec::new(),
+        ))
+    };
+    decide().unwrap();
+    assert!(dir.is_dir());
+
+    Store::lock(&project.id, Instant::now() + STORE_WAIT, false)
+        .ok()
+        .flatten()
+        .unwrap()
+        .remove_snapshot(&snapshot);
+
+    assert_eq!(decide().unwrap_err(), EXPIRED);
+    assert!(!dir.exists());
+}
+
+#[test]
+fn kept_review_pdfs_are_dropped_oldest_first_and_never_the_newest_turns() {
+    let project = Project::new("review-budget");
+    let limits = Limits {
+        store_bytes: 100 * 1024,
+        ..Limits::DEFAULT
+    };
+    let keep = |snapshot: &str| {
+        let dir = review_dir(&project.id, snapshot).unwrap();
+        std::fs::create_dir_all(dir.join("build")).unwrap();
+        for file in [
+            "review.pdf",
+            "review.json",
+            "before.pdf",
+            "decisions.json",
+            "build/x",
+        ] {
+            std::fs::write(dir.join(file), [0_u8; 8 * 1024]).unwrap();
+        }
+        dir
+    };
+    let turns: Vec<(String, PathBuf)> = (0..4)
+        .map(|turn| {
+            let began = begin_with(&project.id, "Test agent", &limits, now_ms() + turn);
+            let snapshot = began.snapshot_id.unwrap();
+            let dir = keep(&snapshot);
+            (snapshot, dir)
+        })
+        .collect();
+    let store = Store::lock(&project.id, Instant::now() + STORE_WAIT, false)
+        .ok()
+        .flatten()
+        .unwrap();
+    let (newest, _) = turns.last().unwrap();
+
+    store.trim_reviews(100 * 1024, newest);
+
+    let kept: Vec<bool> = turns
+        .iter()
+        .map(|(_, dir)| dir.join("review.pdf").is_file())
+        .collect();
+    assert_eq!(kept, [false, false, true, true]);
+    for (snapshot, dir) in &turns {
+        assert!(dir.join("decisions.json").is_file());
+        assert_eq!(dir.join("build").exists(), dir.join("review.pdf").exists());
+        assert!(store.load_snapshot(snapshot).is_some());
+    }
+
+    store.trim_reviews(1, newest);
+
+    let kept: Vec<bool> = turns
+        .iter()
+        .map(|(_, dir)| dir.join("review.pdf").is_file())
+        .collect();
+    assert_eq!(kept, [false, false, false, true]);
+}
+
+#[test]
 fn a_turn_keeps_the_shown_pdf_when_every_file_is_older_than_its_compile() {
     let project = Project::new("pinned-turn");
     project.write(

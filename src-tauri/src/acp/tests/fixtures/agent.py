@@ -264,6 +264,14 @@ for line in sys.stdin:
         if own_turn:
             thread_status("active")
         result(request, {"outcome": late_steer})
+        if own_turn and "--early-output" in sys.argv:
+            update("tool_call", toolCallId="early-read", title="Read the abstract", kind="read", status="in_progress")
+            update("agent_message_chunk", content={"type": "text", "text": "Already working"})
+            send({"id": "early-permission", "method": "session/request_permission", "params": {"sessionId": native_id, "toolCall": {"toolCallId": "early-write", "title": "Update paper", "locations": [{"path": os.path.join(os.getcwd(), "paper.tex")}]}, "options": [{"optionId": "yes", "name": "Allow once", "kind": "allow_once"}, {"optionId": "no", "name": "Reject", "kind": "reject_once"}]}})
+    elif request.get("id") == "early-permission":
+        own_turn = False
+        update("agent_message_chunk", content={"type": "text", "text": "Answered: " + json.dumps(request["result"]["outcome"])})
+        thread_status("idle")
     elif method == "_session/steering":
         if pending_prompt is not None:
             result(request, {"outcome": "injected"})

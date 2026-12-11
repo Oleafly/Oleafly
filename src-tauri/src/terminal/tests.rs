@@ -1640,12 +1640,216 @@ fn an_idle_shell_is_not_busy() {
     .unwrap();
     let session = TerminalTestSession { owner, id };
     std::thread::sleep(Duration::from_millis(200));
-    let jobs: Vec<TerminalJob> =
-        foreground_probes(&session.owner, Some(std::slice::from_ref(&session.id)))
+    let jobs: Vec<TerminalJob> = foreground_probes(
+        &session.owner.window_label,
+        Some(&session.owner.project_id),
+        Some(std::slice::from_ref(&session.id)),
+    )
+    .unwrap()
+    .into_iter()
+    .filter_map(ForegroundProbe::job)
+    .collect();
+    assert_eq!(jobs, Vec::new());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_window_lists_its_shells_whatever_their_project() {
+    use std::collections::BTreeSet;
+
+    let folder = tempfile::tempdir().unwrap();
+    let open = |window: &str, project: &str| {
+        let mut shell = CommandBuilder::new("/bin/sh");
+        shell.args(["-c", "sleep 30"]);
+        let owner = SessionOwner::new(window, project);
+        let id = open_terminal(
+            folder.path(),
+            owner.clone(),
+            80,
+            24,
+            Channel::new(|_| Ok(())),
+            shell,
+        )
+        .unwrap();
+        TerminalTestSession { owner, id }
+    };
+    let paper = open("project-9061", "job-paper");
+    let thesis = open("project-9061", "job-thesis");
+    let elsewhere = open("project-9062", "job-paper");
+    let listed = |project: Option<&str>, ids: Option<&[String]>| -> BTreeSet<String> {
+        foreground_probes("project-9061", project, ids)
+            .unwrap()
+            .into_iter()
+            .map(|probe| probe.id)
+            .collect()
+    };
+
+    assert_eq!(
+        listed(None, None),
+        BTreeSet::from([paper.id.clone(), thesis.id.clone()])
+    );
+    assert_eq!(
+        listed(Some("job-paper"), None),
+        BTreeSet::from([paper.id.clone()])
+    );
+    assert_eq!(
+        listed(None, Some(&[thesis.id.clone(), elsewhere.id.clone()])),
+        BTreeSet::from([thesis.id.clone()])
+    );
+    for label in ["preview", "project-x", ""] {
+        assert_eq!(
+            foreground_probes(label, None, None).err().as_deref(),
+            Some("terminal is unavailable from this window")
+        );
+    }
+    assert!(foreground_probes("project-9061", Some("../job"), None).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_no_view_has_shown_never_asks_about_its_job() {
+    let project = tempfile::tempdir().unwrap();
+    let mut shell = CommandBuilder::new("/bin/sh");
+    shell.arg("-i");
+    shell.env("ENV", "/dev/null");
+    let owner = SessionOwner::new("project-9063", "autostarted");
+    let id = open_terminal_with_ticket(
+        project.path(),
+        terminal_open_ticket(owner.clone()),
+        (80, 24),
+        None,
+        shell,
+        SessionDetails::default(),
+    )
+    .unwrap();
+    let session = TerminalTestSession { owner, id };
+    write_terminal(&session.owner, &session.id, "sleep 30\n").unwrap();
+    let jobs = || -> Vec<String> {
+        foreground_probes(&session.owner.window_label, None, None)
+            .unwrap()
             .into_iter()
             .filter_map(ForegroundProbe::job)
-            .collect();
-    assert_eq!(jobs, Vec::new());
+            .map(|job| job.id)
+            .collect()
+    };
+    let running = || {
+        let sessions = SESSIONS.lock().unwrap();
+        let found = sessions
+            .as_ref()
+            .unwrap()
+            .sessions
+            .get(&session.id)
+            .unwrap();
+        found.session.probe(&session.id)
+    };
+    let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+    while running().job().is_none() && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(running().job().is_some());
+    assert_eq!(jobs(), Vec::<String>::new());
+
+    attach_terminal(
+        &session.owner,
+        &session.id,
+        (0, 0),
+        Channel::new(|_| Ok(())),
+    )
+    .unwrap();
+    detach_terminal(&session.owner, &session.id, None);
+    assert_eq!(jobs(), vec![session.id.clone()]);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_that_exits_out_of_sight_can_still_be_shown_once() {
+    let project = tempfile::tempdir().unwrap();
+    let open = |label: &str| {
+        let mut shell = CommandBuilder::new("/bin/sh");
+        shell.args(["-c", "IFS= read -r line; echo last words; exit 3"]);
+        let owner = SessionOwner::new(label, "exits-hidden");
+        let id = open_terminal(
+            project.path(),
+            owner.clone(),
+            80,
+            24,
+            Channel::new(|_| Ok(())),
+            shell,
+        )
+        .unwrap();
+        detach_terminal(&owner, &id, None);
+        TerminalTestSession { owner, id }
+    };
+    let finished = open("project-9064");
+    let closed = open("project-9064");
+    let wait_until_exited = |id: &str| {
+        let deadline = Instant::now() + test_wait::CHILD_PATIENCE;
+        loop {
+            let listed = list_terminals(&finished.owner);
+            if listed.iter().any(|info| info.id == id && info.exited) {
+                return;
+            }
+            assert!(Instant::now() < deadline, "{listed:?}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    for session in [&finished, &closed] {
+        write_terminal(&session.owner, &session.id, "go\n").unwrap();
+        wait_until_exited(&session.id);
+    }
+    assert!(foreground_probes("project-9064", None, None)
+        .unwrap()
+        .is_empty());
+
+    let (events, received) = std::sync::mpsc::channel();
+    let info = attach_terminal(
+        &finished.owner,
+        &finished.id,
+        (100, 40),
+        Channel::new(move |body| {
+            let _ = events.send(body.deserialize::<serde_json::Value>().unwrap());
+            Ok(())
+        }),
+    )
+    .unwrap();
+    assert!(info.exited);
+    let snapshot = received.recv_timeout(test_wait::CHILD_PATIENCE).unwrap();
+    assert!(snapshot["data"].as_str().unwrap().contains("last words"));
+    let exit = received.recv_timeout(test_wait::CHILD_PATIENCE).unwrap();
+    assert_eq!(exit["event"], "exit");
+    assert_eq!(exit["code"], 3);
+
+    kill_terminal(&closed.owner, &closed.id).unwrap();
+    assert!(list_terminals(&finished.owner).is_empty());
+    assert!(attach_terminal(
+        &finished.owner,
+        &finished.id,
+        (0, 0),
+        Channel::new(|_| Ok(())),
+    )
+    .is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_shell_that_was_closed_is_not_kept_after_it_exits() {
+    let project = tempfile::tempdir().unwrap();
+    let mut shell = CommandBuilder::new("/bin/sh");
+    shell.args(["-c", "sleep 30"]);
+    let owner = SessionOwner::new("project-9065", "closed");
+    let id = open_terminal(
+        project.path(),
+        owner.clone(),
+        80,
+        24,
+        Channel::new(|_| Ok(())),
+        shell,
+    )
+    .unwrap();
+    detach_terminal(&owner, &id, None);
+    kill_terminal(&owner, &id).unwrap();
+    std::thread::sleep(HANGUP_GRACE + Duration::from_millis(500));
+    assert!(list_terminals(&owner).is_empty());
 }
 
 #[cfg(windows)]
@@ -1668,7 +1872,8 @@ fn a_running_command_makes_the_terminal_busy() {
     let deadline = Instant::now() + Duration::from_secs(10);
     let mut jobs: Vec<TerminalJob> = Vec::new();
     while Instant::now() < deadline {
-        jobs = foreground_probes(&session.owner, None)
+        jobs = foreground_probes("main", Some(&session.owner.project_id), None)
+            .unwrap()
             .into_iter()
             .filter_map(ForegroundProbe::job)
             .collect();

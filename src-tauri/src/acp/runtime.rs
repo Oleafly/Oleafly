@@ -43,6 +43,8 @@ use tokio::sync::{broadcast, oneshot, watch, Mutex as AsyncMutex};
 pub(super) const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 const OPEN_CARD_MS: u64 = 24 * 60 * 60 * 1000;
 const CANCEL_GRACE: Duration = Duration::from_secs(10);
+const ADOPT_GRACE: Duration = Duration::from_secs(30);
+const MAX_HELD_ITEMS: usize = 4096;
 const RELEASE_WAIT: Duration = Duration::from_secs(25);
 const MAX_SESSION_BYTES: usize = 64 * 1024 * 1024;
 const MAX_LIVE_SESSIONS: usize = 8;
@@ -52,6 +54,7 @@ const MAX_TITLE: usize = 80;
 const MAX_OUTCOME: usize = 64;
 pub(super) const STEER_REFUSED: &str = "acp.steer.refused";
 pub(super) const STEER_UNANSWERED: &str = "acp.steer.unanswered";
+const STARTED_NEW_TURN: &str = "startedNewTurn";
 pub(super) const DISCONNECTED_TURN: &str = "acp.notice.disconnected_turn";
 pub(super) const DISCONNECTED_TURN_ADVICE: &str = "acp.notice.disconnected_turn_advice";
 
@@ -88,6 +91,59 @@ pub(super) struct LiveState {
     pub(super) turn_output: bool,
     pub(super) refused_paths: HashSet<String>,
     pub(super) system_error: Option<String>,
+    pub(super) held_turn: Option<HeldTurn>,
+}
+
+impl LiveState {
+    pub(super) fn between_turns(&self) -> bool {
+        self.turn_closed
+            || !matches!(
+                self.record.status,
+                SessionStatus::Running | SessionStatus::Cancelling
+            )
+    }
+
+    pub(super) fn hold(&mut self, item: Held) -> Option<Held> {
+        let between = self.between_turns();
+        match self
+            .held_turn
+            .as_mut()
+            .filter(|held| between && held.items.len() < MAX_HELD_ITEMS)
+        {
+            Some(held) => {
+                held.items.push(item);
+                None
+            }
+            None => Some(item),
+        }
+    }
+}
+
+pub(super) enum Held {
+    Output(String, Value),
+    Permission(IncomingRequest),
+}
+
+#[derive(Default)]
+pub(super) struct HeldTurn {
+    adopting: bool,
+    items: Vec<Held>,
+}
+
+fn cancel_held(items: Vec<Held>) {
+    for item in items {
+        if let Held::Permission(request) = item {
+            let _ = request.respond(json!({"outcome":{"outcome":"cancelled"}}));
+        }
+    }
+}
+
+fn steer_outcome(answer: &Value) -> &str {
+    answer["outcome"]
+        .as_str()
+        .or(answer["status"].as_str())
+        .or(answer["result"].as_str())
+        .unwrap_or("")
 }
 
 pub(super) struct TaskTemp(pub(super) PathBuf, bool);
@@ -1584,6 +1640,7 @@ impl AcpRuntime {
                 turn_output: false,
                 refused_paths: HashSet::new(),
                 system_error: None,
+                held_turn: None,
             }),
             client,
             operation: AsyncMutex::new(()),
@@ -2459,19 +2516,23 @@ impl AcpRuntime {
         let watch = session
             .client
             .watch_turn(&native, own_turn_ends(Arc::downgrade(&session)));
+        if let Ok(mut state) = session.state.lock() {
+            state.held_turn.get_or_insert_default();
+        }
         let answer = session
             .client
             .steer(&native, vec![json!({"type": "text", "text": text})])
-            .await
-            .map_err(|error| redacted(&session.redactor, &rpc_message(&error)))?;
-        let outcome = answer["outcome"]
-            .as_str()
-            .or(answer["status"].as_str())
-            .or(answer["result"].as_str())
-            .unwrap_or("");
-        match outcome {
+            .await;
+        if !answer
+            .as_ref()
+            .is_ok_and(|answer| steer_outcome(answer) == STARTED_NEW_TURN)
+        {
+            Self::drop_held_turn(&session, false);
+        }
+        let answer = answer.map_err(|error| redacted(&session.redactor, &rpc_message(&error)))?;
+        match steer_outcome(&answer) {
             "injected" | "accepted" | "queued" => self.record_steer(&session, &text)?,
-            "startedNewTurn" => self.adopt_turn(&session, text, watch).await?,
+            STARTED_NEW_TURN => self.adopt_turn(&session, text, watch).await?,
             "promptRequired" => return Ok(SteerOutcome::PromptRequired),
             "" => return Err(coded(STEER_UNANSWERED)),
             word => {
@@ -2487,6 +2548,15 @@ impl AcpRuntime {
             }
         }
         Ok(SteerOutcome::Injected)
+    }
+
+    fn drop_held_turn(session: &LiveSession, adopter: bool) {
+        let dropped = session
+            .state
+            .lock()
+            .ok()
+            .and_then(|mut state| state.held_turn.take_if(|held| adopter || !held.adopting));
+        cancel_held(dropped.map(|held| held.items).unwrap_or_default());
     }
 
     fn record_steer(&self, session: &LiveSession, text: &str) -> Result<(), String> {
@@ -2510,19 +2580,25 @@ impl AcpRuntime {
     ) -> Result<(), String> {
         let (stored, opened) = oneshot::channel();
         let (runtime, session) = (self.clone(), session.clone());
+        if let Ok(mut state) = session.state.lock() {
+            state.held_turn.get_or_insert_default().adopting = true;
+        }
         tokio::spawn(async move {
-            let Ok(_turn) = tokio::time::timeout(CANCEL_GRACE, session.operation.lock()).await
+            let Ok(_turn) = tokio::time::timeout(ADOPT_GRACE, session.operation.lock()).await
             else {
+                Self::drop_held_turn(&session, true);
                 let _ = stored.send(runtime.record_steer(&session, &text));
                 return;
             };
             let record = match runtime.open_own_turn(&session, &text) {
                 Ok(Some(record)) => record,
                 Ok(None) => {
+                    Self::drop_held_turn(&session, true);
                     let _ = stored.send(runtime.record_steer(&session, &text));
                     return;
                 }
                 Err(error) => {
+                    Self::drop_held_turn(&session, true);
                     let _ = stored.send(Err(error));
                     return;
                 }
@@ -2544,8 +2620,8 @@ impl AcpRuntime {
     }
 
     fn open_own_turn(
-        &self,
-        session: &LiveSession,
+        self: &Arc<Self>,
+        session: &Arc<LiveSession>,
         text: &str,
     ) -> Result<Option<SessionRecord>, String> {
         let mut state = session
@@ -2562,7 +2638,21 @@ impl AcpRuntime {
             "user_message",
             json!({"text": text, "images": []}),
         )?;
-        Ok(Some(state.record.clone()))
+        let mut permissions = Vec::new();
+        for item in state.held_turn.take().unwrap_or_default().items {
+            match item {
+                Held::Output(kind, update) => {
+                    let _ = self.agent_output(session, &mut state, &kind, &update);
+                }
+                Held::Permission(request) => permissions.push(request),
+            }
+        }
+        let record = state.record.clone();
+        drop(state);
+        for request in permissions {
+            let _ = self.permission_requested(session, request);
+        }
+        Ok(Some(record))
     }
 
     pub async fn cancel(self: &Arc<Self>, id: &str) -> Result<(), String> {
@@ -2594,6 +2684,16 @@ impl AcpRuntime {
         self.expire_permissions(&session).await;
         if let Ok(record) = self.copy_record(&session) {
             if let Some(native) = record.native_session_id {
+                cancel_held(session.state.lock().map_or_else(
+                    |_| Vec::new(),
+                    |mut state| {
+                        state.held_turn.as_mut().map_or_else(Vec::new, |held| {
+                            held.items
+                                .extract_if(.., |item| matches!(item, Held::Permission(_)))
+                                .collect()
+                        })
+                    },
+                ));
                 let _ = session.client.cancel(&native);
             }
         }
@@ -3256,12 +3356,16 @@ impl AcpRuntime {
         let params = &incoming.params().clone();
         let wire_id = incoming.wire_id();
         let record = self.copy_record(session)?;
-        let (remembered, skill_folder, hidden) = {
-            let state = session
+        let (incoming, remembered, skill_folder, hidden) = {
+            let mut state = session
                 .state
                 .lock()
                 .map_err(|_| "The ACP session is unavailable.")?;
+            let Some(Held::Permission(incoming)) = state.hold(Held::Permission(incoming)) else {
+                return Ok(());
+            };
             (
+                incoming,
                 params["toolCall"]["toolCallId"]
                     .as_str()
                     .and_then(|id| state.tool_calls.get(id).cloned()),
@@ -4470,6 +4574,7 @@ mod handoff_tests {
             turn_output: false,
             refused_paths: Default::default(),
             system_error: None,
+            held_turn: None,
         };
         state.record.usage.as_mut().unwrap().updated_at = 2;
         assert!(!record_changed(&mut state));

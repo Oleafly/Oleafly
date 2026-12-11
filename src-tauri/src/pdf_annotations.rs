@@ -712,6 +712,11 @@ fn load_store(location: &ProjectLocation) -> Result<Loaded, String> {
 
 fn write_store(location: &ProjectLocation, store: &Store) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(store).map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
+        return Err(
+            "This project has too many PDF annotations to save more. Delete some first.".to_owned(),
+        );
+    }
     let path = crate::paths::private_state_file(location, STATE_FILE)?;
     crate::sandbox::atomic_write(&path, &bytes)
         .map_err(|error| format!("Could not save the PDF annotations: {error}"))
@@ -1005,6 +1010,28 @@ mod tests {
             restore: Some(restore(id, number)),
             ..note("restored")
         }
+    }
+
+    #[test]
+    fn annotations_that_would_outgrow_the_readable_size_are_refused() {
+        let fixture = Fixture::new("pdf-annotations-full");
+        let mut large = note(&"\u{1d11e}".repeat(MAX_COMMENT));
+        large.quote.text = "\u{1d11e}".repeat(MAX_QUOTE);
+        large.source.as_mut().unwrap().excerpt = "\u{1d11e}".repeat(MAX_EXCERPT);
+        let mut kept = 0;
+        let refused = (0..20).find_map(|_| {
+            let added = add(fixture.id, vec![large.clone(); MAX_ADDS]);
+            kept += added.as_ref().map_or(0, |added| added.added.len());
+            added.err()
+        });
+
+        assert!(refused.is_some_and(|error| error.contains("too many PDF annotations")));
+        assert!(kept > 0);
+        let listed = list(fixture.id).unwrap();
+        assert!(!listed.set_aside);
+        assert_eq!(listed.items.len(), kept);
+        let ids: Vec<String> = listed.items.iter().map(|item| item.id.clone()).collect();
+        assert!(delete(fixture.id, &ids[..1]).is_ok());
     }
 
     fn add_one(project_id: &str, annotation: NewPdfAnnotation) -> Result<PdfAnnotation, String> {

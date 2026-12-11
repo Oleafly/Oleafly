@@ -305,6 +305,24 @@ mod live {
     }
 
     #[tokio::test]
+    async fn a_restart_that_fails_leaves_the_session_disconnected() {
+        let (temp, runtime, snapshot) = codex_session(&[]).await;
+        let id = snapshot.session.id.clone();
+        std::fs::remove_file(temp.path().join("codex-acp")).unwrap();
+        let error = runtime
+            .set_launch_options(&id, Some(OWNER), limit(24_000))
+            .await
+            .unwrap_err();
+        let record = runtime.record(&id).unwrap();
+        assert_eq!(record.status, SessionStatus::Disconnected, "{error}");
+        assert_eq!(record.error.as_deref(), Some(error.as_str()));
+        let last = runtime.events_all(&id).unwrap().pop().unwrap();
+        assert_eq!(last.kind, "status");
+        assert_eq!(last.data["status"], "disconnected");
+        assert_eq!(last.sequence, record.last_sequence);
+    }
+
+    #[tokio::test]
     async fn another_window_and_other_agents_cannot_change_the_limit() {
         let (_temp, runtime, snapshot) = codex_session(&[]).await;
         let id = snapshot.session.id.clone();

@@ -8,6 +8,8 @@ use crate::app_error::AppError;
 
 const MAX_TREE_FILES: usize = 40_000;
 const MAX_TREE_BYTES: u64 = 8 * 1024 * 1024 * 1024;
+const MAX_IGNORED_FILES: usize = 500;
+const MAX_IGNORED_BYTES: u64 = 512 * 1024 * 1024;
 const COMPARE_CHUNK: usize = 64 * 1024;
 const SETTLED_AFTER: Duration = Duration::from_secs(2);
 
@@ -114,6 +116,61 @@ pub(super) fn list(
         files.insert(path, stamp);
     }
     Ok(files)
+}
+
+pub(super) fn list_new(root: &Path, main_doc: &str, base: &Listing) -> Result<Listing, String> {
+    let mut found = list(root, IgnoreFiles::Skip, main_doc, Limits::Unbounded)?;
+    found.retain(|path, _| !base.contains_key(path));
+    if found.is_empty() {
+        return Ok(found);
+    }
+    let shown = list(root, IgnoreFiles::Honor, main_doc, Limits::Unbounded)?;
+    let (mut new, ignored): (Listing, Listing) = found
+        .into_iter()
+        .partition(|(path, _)| shown.contains_key(path));
+    new.extend(ignored_inputs(root, ignored));
+    Ok(new)
+}
+
+fn ignored_inputs(root: &Path, ignored: Listing) -> impl Iterator<Item = (String, Stamp)> {
+    let mut folders: BTreeMap<String, Vec<(String, Stamp)>> = BTreeMap::new();
+    for (path, stamp) in ignored {
+        let folder = path.rsplit_once('/').map_or("", |(folder, _)| folder);
+        let output = folder
+            .split('/')
+            .any(oleafly_core::exclude::is_linked_skipped_directory)
+            || made_from_a_source(root, &path);
+        if !output {
+            folders
+                .entry(folder.to_owned())
+                .or_default()
+                .push((path, stamp));
+        }
+    }
+    let mut folders: Vec<_> = folders.into_values().collect();
+    folders.sort_by_key(Vec::len);
+    let mut room = MAX_IGNORED_BYTES;
+    folders
+        .into_iter()
+        .flatten()
+        .filter(move |(_, stamp)| {
+            let fits = stamp.len <= room;
+            if fits {
+                room -= stamp.len;
+            }
+            fits
+        })
+        .take(MAX_IGNORED_FILES)
+}
+
+fn made_from_a_source(root: &Path, path: &str) -> bool {
+    let Some((stem, _)) = path.rsplit_once('.') else {
+        return false;
+    };
+    ["tex", "typ"].into_iter().any(|extension| {
+        let source = format!("{stem}.{extension}");
+        source != path && join(root, &source).is_file()
+    })
 }
 
 fn decision(root: &Path, entry: &ignore::DirEntry, main_doc: &str) -> Decision {

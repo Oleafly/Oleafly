@@ -3,7 +3,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::decisions::{self, DecisionChange, ReviewDecision};
-use super::stored::materialize;
+use super::stored::{fingerprint, materialize, review_options};
 use super::*;
 use crate::collab::testing::TempLibrary;
 
@@ -215,6 +215,128 @@ fn materializing_copies_sources_applies_overrides_and_skips_build_output() {
     );
 }
 
+#[cfg(unix)]
+#[test]
+fn materializing_copies_what_a_link_inside_the_project_points_at() {
+    use std::os::unix::fs::symlink;
+    let outside = tempfile::tempdir().unwrap();
+    std::fs::write(outside.path().join("private.bib"), "secret").unwrap();
+    let from = tempfile::tempdir().unwrap();
+    let root = from.path();
+    for (path, text) in [
+        ("main.tex", "main"),
+        ("shared/refs.bib", "refs"),
+        ("shared/figures/plot.png", "png"),
+        ("shared/figures/old.png", "old"),
+        (".git/config", "git"),
+    ] {
+        let path = root.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    std::fs::create_dir(root.join("chapter")).unwrap();
+    for (target, link) in [
+        (root.join("shared/refs.bib"), "refs.bib"),
+        (root.join("shared/figures"), "figures"),
+        (root.join("shared"), "shared/figures/loop"),
+        (root.join("chapter"), "shared/figures/chapter"),
+        (root.join("shared/figures"), "chapter/figures"),
+        (root.to_path_buf(), "chapter/project"),
+        (root.join(".git"), "history"),
+        (root.join("missing"), "broken"),
+        (outside.path().join("private.bib"), "private.bib"),
+        (outside.path().to_path_buf(), "elsewhere"),
+    ] {
+        symlink(target, root.join(link)).unwrap();
+    }
+    let overrides = BTreeMap::from([
+        (
+            "shared/figures/plot.png".to_owned(),
+            Override::Bytes(b"redrawn".to_vec()),
+        ),
+        ("shared/figures/old.png".to_owned(), Override::Remove),
+        (
+            "shared/figures/new.png".to_owned(),
+            Override::Bytes(b"new".to_vec()),
+        ),
+    ]);
+    let into = tempfile::tempdir().unwrap();
+    let copy = into.path().join("source");
+    materialize(root, &copy, &overrides).unwrap();
+    let read = |path: &str| std::fs::read_to_string(copy.join(path)).ok();
+    assert_eq!(read("refs.bib").as_deref(), Some("refs"));
+    for folder in ["figures", "shared/figures"] {
+        assert_eq!(
+            read(&format!("{folder}/plot.png")).as_deref(),
+            Some("redrawn"),
+            "{folder}"
+        );
+        assert_eq!(
+            read(&format!("{folder}/new.png")).as_deref(),
+            Some("new"),
+            "{folder}"
+        );
+        assert_eq!(read(&format!("{folder}/old.png")), None, "{folder}");
+    }
+    for left_out in [
+        "shared/figures/loop",
+        "chapter/project",
+        "history",
+        "broken",
+        "private.bib",
+        "elsewhere",
+    ] {
+        assert!(!copy.join(left_out).exists(), "{left_out}");
+    }
+    assert!(!std::fs::symlink_metadata(copy.join("figures"))
+        .unwrap()
+        .is_symlink());
+    assert_eq!(
+        std::fs::read_to_string(root.join("shared/figures/plot.png")).unwrap(),
+        "png"
+    );
+}
+
+#[test]
+fn a_task_review_is_out_of_date_once_the_project_or_the_proposal_changes() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    std::fs::write(root.join("main.tex"), "one").unwrap();
+    std::fs::write(root.join("project.json"), "{}").unwrap();
+    std::fs::write(root.join("main.log"), "log").unwrap();
+    let proposal =
+        |text: &str| BTreeMap::from([("main.tex".to_owned(), Override::Bytes(text.into()))]);
+    let marked = |text: &str| fingerprint(root, "project.json", &proposal(text)).unwrap();
+    let first = marked("two");
+    std::fs::write(root.join("project.json"), "{\"name\":\"Thesis\"}").unwrap();
+    std::fs::write(root.join("main.log"), "a longer log").unwrap();
+    assert_eq!(marked("two"), first);
+    assert_ne!(marked("six"), first);
+    std::fs::write(root.join("refs.bib"), "@book{a}").unwrap();
+    let with_refs = marked("two");
+    assert_ne!(with_refs, first);
+    std::fs::write(root.join("refs.bib"), "@book{b, year}").unwrap();
+    assert_ne!(marked("two"), with_refs);
+}
+
+#[test]
+fn a_task_proposal_never_compiles_with_shell_escape() {
+    let allowed = crate::document_engine::CompileOptions {
+        allow_shell_escape: true,
+        ..Default::default()
+    };
+    let task = ReviewRef::Task {
+        task_id: "task-1".into(),
+        generation: 1,
+    };
+    let turn = ReviewRef::Turn {
+        snapshot_id: "0001-ab".into(),
+    };
+    assert!(!review_options(&task, &allowed).allow_shell_escape);
+    assert!(review_options(&turn, &allowed).allow_shell_escape);
+    assert!(!review_options(&turn, &Default::default()).allow_shell_escape);
+}
+
 #[test]
 fn decisions_are_saved_cleared_and_checked() {
     let dir = tempfile::tempdir().unwrap();
@@ -256,6 +378,66 @@ fn decisions_are_saved_cleared_and_checked() {
         }],
     )
     .is_err());
+}
+
+#[test]
+fn a_whole_file_decision_is_saved_under_the_files_own_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let review = dir.path().join("review");
+    let deep = format!("file:{}/plot.pdf", "chapters and figures/".repeat(20));
+    let ids = [
+        "file:main.tex",
+        "file:figures/Übersicht 1.pdf",
+        "file:../x",
+        &deep,
+    ];
+    let revert = |id: &str| DecisionChange {
+        id: id.to_owned(),
+        decision: Some(ReviewDecision::Revert),
+    };
+    for id in ids {
+        decisions::apply(&review, &[revert(id)]).unwrap();
+    }
+    let saved = decisions::load(&review).unwrap().decisions;
+    assert!(ids.iter().all(|id| saved.contains_key(*id)));
+    let entries = std::fs::read_dir(dir.path()).unwrap().count();
+    assert_eq!(entries, 1, "an id names an entry, never a file");
+    for refused in [
+        "figures/plot.pdf",
+        "file:a\nb",
+        &format!("file:{}", "x".repeat(2_000)),
+    ] {
+        assert!(
+            decisions::apply(&review, &[revert(refused)]).is_err(),
+            "{refused}"
+        );
+    }
+}
+
+#[test]
+fn decisions_made_at_the_same_time_are_all_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let review = dir.path().join("review");
+    let start = std::sync::Barrier::new(6);
+    std::thread::scope(|scope| {
+        for writer in 0..6 {
+            let (review, start) = (&review, &start);
+            scope.spawn(move || {
+                start.wait();
+                for change in 0..20 {
+                    decisions::apply(
+                        review,
+                        &[DecisionChange {
+                            id: format!("{writer}-{change}"),
+                            decision: Some(ReviewDecision::Revert),
+                        }],
+                    )
+                    .unwrap();
+                }
+            });
+        }
+    });
+    assert_eq!(decisions::load(&review).unwrap().decisions.len(), 120);
 }
 
 #[test]

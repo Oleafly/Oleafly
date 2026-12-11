@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use super::coalesce::{chunk_text, Pushed};
 use super::permission_view;
 use super::redact::Redactor;
-use super::runtime::{AcpRuntime, LiveSession, LiveState};
+use super::runtime::{AcpRuntime, Held, LiveSession, LiveState};
 use super::types::{now_ms, AvailableCommand, SessionStatus, SessionUsage, UsageCounters};
 
 const MAX_COMMANDS: usize = 128;
@@ -264,19 +264,15 @@ impl AcpRuntime {
         self.emit_locked(session, state, "session_info", json!({"title": title}))
     }
 
-    fn agent_output(
+    pub(super) fn agent_output(
         self: &Arc<Self>,
         session: &Arc<LiveSession>,
         state: &mut LiveState,
         kind: &str,
         update: &Value,
     ) -> Result<(), String> {
-        if state.turn_closed
-            || !matches!(
-                state.record.status,
-                SessionStatus::Running | SessionStatus::Cancelling
-            )
-        {
+        if state.between_turns() {
+            state.hold(Held::Output(kind.to_owned(), update.clone()));
             return Ok(());
         }
         state.turn_output = true;

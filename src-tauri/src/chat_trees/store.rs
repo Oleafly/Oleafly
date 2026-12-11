@@ -237,6 +237,13 @@ pub(super) fn list() -> Result<Vec<Record>, String> {
     Ok(records)
 }
 
+fn has_record(dir: &Path) -> bool {
+    !matches!(
+        std::fs::symlink_metadata(dir.join(RECORD_FILE)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound
+    )
+}
+
 pub(super) fn orphans(older_than_ms: u64) -> Result<Vec<String>, String> {
     let Some(trees) = crate::paths::existing_chat_trees_root()? else {
         return Ok(Vec::new());
@@ -249,7 +256,7 @@ pub(super) fn orphans(older_than_ms: u64) -> Result<Vec<String>, String> {
         let Some(tree) = entry.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        if !crate::paths::is_tree_id(&tree) || read_in(&trees, &tree)?.is_some() {
+        if !crate::paths::is_tree_id(&tree) || has_record(&trees.join(&tree)) {
             continue;
         }
         let old_enough = entry

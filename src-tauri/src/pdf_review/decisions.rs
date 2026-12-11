@@ -1,11 +1,15 @@
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
+static STORE_LOCK: Mutex<()> = Mutex::new(());
+
 const DECISIONS: &str = "decisions.json";
 const VERSION: u32 = 1;
-const MAX_ID_LEN: usize = 80;
+const MAX_ID_LEN: usize = 1024;
+const WHOLE_FILE: &str = "file:";
 const MAX_CHANGES: usize = 10_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -43,9 +47,12 @@ pub struct DecisionChange {
 fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= MAX_ID_LEN
-        && id
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b':' | b'-' | b'_'))
+        && match id.strip_prefix(WHOLE_FILE) {
+            Some(path) => !path.chars().any(char::is_control),
+            None => id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b':' | b'-' | b'_')),
+        }
 }
 
 pub(super) fn load(review: &Path) -> Result<ReviewDecisions, String> {
@@ -72,6 +79,7 @@ pub(super) fn apply(review: &Path, changes: &[DecisionChange]) -> Result<ReviewD
     if let Some(bad) = changes.iter().find(|change| !valid_id(&change.id)) {
         return Err(format!("invalid change id {:?}", bad.id));
     }
+    let _store = STORE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let mut current = load(review)?;
     let at = super::now_ns().max(0).unsigned_abs() / 1_000_000;
     for change in changes {

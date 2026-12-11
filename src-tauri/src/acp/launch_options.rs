@@ -261,15 +261,45 @@ impl AcpRuntime {
         session.restarting.store(true, Ordering::Release);
         session.client.shutdown().await;
         self.release_live(session).await;
-        let reopened = self
+        let reopened = match self
             .reconnect_with_mcp(&id, session.owner.clone(), servers)
-            .await?;
+            .await
+        {
+            Ok(reopened) => reopened,
+            Err(error) => {
+                self.relaunch_failed(session, &id, &error);
+                return Err(error);
+            }
+        };
         if let Some(resources) = resources {
             if let Ok(mut kept) = self.resources.lock() {
                 kept.insert(id.clone(), resources);
             }
         }
         Ok(reopened)
+    }
+
+    fn relaunch_failed(&self, session: &LiveSession, id: &str, error: &str) {
+        let connecting = self
+            .store
+            .get(id)
+            .is_ok_and(|record| record.status == SessionStatus::Connecting);
+        let Ok(mut state) = session.state.lock() else {
+            return;
+        };
+        if !connecting {
+            return;
+        }
+        let written = self.store.last_sequence(id).unwrap_or_default();
+        state.record.last_sequence = state.record.last_sequence.max(written);
+        state.record.status = SessionStatus::Disconnected;
+        state.record.error = Some(session.redactor.text(error));
+        let _ = self.emit_locked(
+            session,
+            &mut state,
+            "status",
+            json!({"status": "disconnected", "error": error}),
+        );
     }
 }
 

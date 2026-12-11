@@ -179,6 +179,10 @@ async fn late_steer(outcome: &str) -> LateSteer {
 }
 
 async fn late_steer_with(outcome: &str, extra: &[&str]) -> LateSteer {
+    late_steer_settling(outcome, extra, Duration::ZERO).await
+}
+
+async fn late_steer_settling(outcome: &str, extra: &[&str], settle: Duration) -> LateSteer {
     let temp = fixture_temp();
     let arguments = ["--caps-v126", "--record-requests", "--late-steer", outcome]
         .iter()
@@ -187,7 +191,13 @@ async fn late_steer_with(outcome: &str, extra: &[&str]) -> LateSteer {
         .collect();
     let definition = fixture_definition(arguments, temp.path());
     let copies = Arc::new(AtomicUsize::new(0));
-    let (temp, runtime, snapshot) = runtime_for(temp, definition, counted_copies(&copies)).await;
+    let mut hooks = counted_copies(&copies);
+    let finish = hooks.turn_finish.clone();
+    hooks.turn_finish = Arc::new(move |project, snapshot| {
+        std::thread::sleep(settle);
+        finish(project, snapshot)
+    });
+    let (temp, runtime, snapshot) = runtime_for(temp, definition, hooks).await;
     let id = snapshot.session.id;
     let turn = {
         let runtime = runtime.clone();
@@ -325,6 +335,54 @@ async fn a_late_steer_the_agent_starts_a_turn_with_runs_once_as_its_own_turn() {
         .await
         .unwrap();
     assert_eq!(steer_messages(&runtime, &id).len(), 1);
+    runtime.close(&id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_turn_the_agent_starts_keeps_what_arrives_before_the_last_turn_settles() {
+    let LateSteer {
+        temp: _temp,
+        runtime,
+        id,
+        steered,
+        ..
+    } = late_steer_settling(
+        "startedNewTurn",
+        &["--early-output"],
+        Duration::from_millis(800),
+    )
+    .await;
+    assert_eq!(steered, Ok(SteerOutcome::Injected));
+    let own = steer_messages(&runtime, &id)[0].turn_id.clone();
+    until_event(&runtime, &id, |event| {
+        event.kind == "tool_call" && event.turn_id == own
+    })
+    .await;
+    until_event(&runtime, &id, |event| {
+        event.turn_id == own
+            && event.kind == "agent_message_chunk"
+            && event.data["content"]["text"] == "Already working"
+    })
+    .await;
+    let permissions = runtime.snapshot(&id).await.unwrap().permissions;
+    assert_eq!(permissions.len(), 1);
+    assert_eq!(Some(&permissions[0].turn_id), own.as_ref());
+    runtime
+        .resolve_permission(&id, &permissions[0].id, Some("yes".into()))
+        .await
+        .unwrap();
+    let finished = until_event(&runtime, &id, |event| {
+        event.kind == "turn_complete" && event.turn_id == own
+    })
+    .await;
+    assert_eq!(finished.data["stopReason"], "end_turn");
+    let events = runtime.events_all(&id).unwrap();
+    assert!(events.iter().any(|event| event.turn_id == own
+        && event.kind == "agent_message_chunk"
+        && event.data["content"]["text"]
+            .as_str()
+            .is_some_and(|text| text.contains("\"yes\""))));
+    assert!(!events.iter().any(|event| event.kind == "notice"));
     runtime.close(&id).await.unwrap();
 }
 

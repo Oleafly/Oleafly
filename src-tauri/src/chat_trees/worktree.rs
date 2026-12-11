@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::app_error::AppError;
@@ -94,7 +95,7 @@ pub(super) fn add(
     crate::git::ok_or_err(output)
 }
 
-pub(super) fn remove(project_root: &Path, checkout: &Path, branch: Option<&str>) {
+pub(super) fn remove(project_root: &Path, checkout: &Path) {
     let root = project_root.to_path_buf();
     let checkout = git_path(checkout);
     let _ = crate::git::run_git(
@@ -108,10 +109,40 @@ pub(super) fn remove(project_root: &Path, checkout: &Path, branch: Option<&str>)
             &checkout,
         ],
     );
+}
+
+pub(super) fn forget(project_root: &Path, branch: Option<&str>) {
+    let root = project_root.to_path_buf();
     let _ = crate::git::run_git(&root, &["worktree", "prune"]);
     if let Some(branch) = branch {
         let _ = crate::git::run_git(&root, &["branch", "-D", branch]);
     }
+}
+
+pub(super) fn committable(checkout: &Path, paths: &[String]) -> Vec<String> {
+    let mut args = vec![
+        "--literal-pathspecs",
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--",
+    ];
+    args.extend(paths.iter().map(String::as_str));
+    let listing = crate::git::run_git_read_only(&checkout.to_path_buf(), &args)
+        .ok()
+        .filter(|output| output.status.success());
+    let Some(listing) = listing else {
+        return paths.to_vec();
+    };
+    let listing = String::from_utf8_lossy(&listing.stdout);
+    let seen: BTreeSet<&str> = listing.split('\0').collect();
+    paths
+        .iter()
+        .filter(|path| seen.contains(path.as_str()))
+        .cloned()
+        .collect()
 }
 
 pub(super) fn head(checkout: &Path) -> Option<String> {

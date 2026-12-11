@@ -19,7 +19,8 @@ const LOOKUP_BYTES: usize = 2 * 1024 * 1024;
 const FRESH: Duration = Duration::from_secs(60 * 60);
 const FAILED_FRESH: Duration = Duration::from_secs(5 * 60);
 const PARALLEL: usize = 4;
-const UPDATE_LIMIT: Duration = Duration::from_secs(120);
+const UPDATE_QUIET: Duration = Duration::from_secs(10 * 60);
+const UPDATE_LIMIT: Duration = Duration::from_secs(60 * 60);
 const VERSION_LIMIT: Duration = Duration::from_secs(5);
 const MANIFEST_LIMIT: u64 = 512 * 1024;
 const REPORTED_LINES: usize = 6;
@@ -30,7 +31,7 @@ const NO_CLI: &str = "This agent has no command line tool to update.";
 const NOT_FOUND: &str = "Oleafly couldn't find this agent's command line tool.";
 const NO_ONE_CLICK: &str =
     "Oleafly can't run this update for you. Copy the command and run it in a terminal.";
-const TIMED_OUT: &str = "The update didn't finish within 2 minutes and was stopped.";
+const TIMED_OUT: &str = "The update didn't finish and was stopped.";
 const SILENT_FAILURE: &str = "The update failed without printing anything.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -407,15 +408,21 @@ fn lookup_cache() -> &'static Mutex<LookupCache> {
     CACHE.get_or_init(Mutex::default)
 }
 
-fn client() -> Result<&'static reqwest::Client, ()> {
+fn client(plain_registry: bool) -> Result<&'static reqwest::Client, ()> {
     static CLIENT: OnceLock<Result<reqwest::Client, ()>> = OnceLock::new();
-    CLIENT
+    static PLAIN: OnceLock<Result<reqwest::Client, ()>> = OnceLock::new();
+    let (client, redirects) = if plain_registry {
+        (&PLAIN, 0)
+    } else {
+        (&CLIENT, 3)
+    };
+    client
         .get_or_init(|| {
             reqwest::Client::builder()
                 .user_agent("Oleafly")
                 .timeout(LOOKUP_LIMIT)
-                .https_only(true)
-                .redirect(reqwest::redirect::Policy::limited(3))
+                .https_only(!plain_registry)
+                .redirect(reqwest::redirect::Policy::limited(redirects))
                 .build()
                 .map_err(|_| ())
         })
@@ -424,7 +431,8 @@ fn client() -> Result<&'static reqwest::Client, ()> {
 }
 
 async fn fetch(lookup: &Lookup, npm_registry: &str) -> Latest {
-    let response = client()?
+    let plain_registry = matches!(lookup, Lookup::Npm(_)) && npm_registry.starts_with("http://");
+    let response = client(plain_registry)?
         .get(lookup.url(npm_registry))
         .header("accept", "application/json")
         .send()
@@ -835,7 +843,8 @@ fn run_update(root: &Path, run: &Run) -> Result<(), String> {
         .args(&run.args)
         .current_dir(folder.path())
         .envs(run.env.iter().map(|(name, value)| (name, value)));
-    match crate::proc::output_contained_with_timeout(command, UPDATE_LIMIT) {
+    let bounds = crate::proc::OutputBounds::stalled_after(UPDATE_QUIET, UPDATE_LIMIT);
+    match crate::proc::output_contained_with_bounds(command, bounds) {
         Ok(output) if output.status.success() => Ok(()),
         Ok(output) => Err(failure_text(&output.stdout, &output.stderr)),
         Err(error) if error.kind() == std::io::ErrorKind::TimedOut => Err(TIMED_OUT.into()),
@@ -1186,6 +1195,28 @@ mod tests {
         assert!(!newer("1.9.0", "1.10.0"));
         assert!(!newer("latest", "1.0.0"));
         assert!(!newer("1.0.0", "unknown"));
+    }
+
+    #[tokio::test]
+    async fn a_plain_registry_is_asked_only_when_npm_itself_is_set_to_use_it() {
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let registry = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let _ = stream.read(&mut [0_u8; 4096]).await;
+            let body = r#"{"version":"1.2.3"}"#;
+            let reply = format!(
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(reply.as_bytes()).await.unwrap();
+        });
+        assert_eq!(
+            fetch(&Lookup::Npm("codex".into()), &registry).await,
+            Ok(Some("1.2.3".into()))
+        );
+        assert!(client(false).unwrap().get(&registry).send().await.is_err());
     }
 
     #[test]

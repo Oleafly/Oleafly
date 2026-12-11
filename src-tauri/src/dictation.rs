@@ -11,6 +11,8 @@ use oleafly_dictation::{
 };
 use serde::Serialize;
 use tauri::ipc::Channel;
+use tauri::webview::{PageLoadEvent, PageLoadPayload};
+use tauri::{Runtime, Webview};
 
 use crate::toolchain_download::{
     install_toolchain, CancelToken, InstallProgress, ToolchainInstallErrorKind,
@@ -42,6 +44,19 @@ fn service() -> Result<&'static Service, String> {
         ),
         downloads: Mutex::new(BTreeMap::new()),
     }))
+}
+
+pub(crate) fn release_window(label: &str) {
+    if let Some(service) = SERVICE.get() {
+        let label = label.to_owned();
+        tauri::async_runtime::spawn_blocking(move || service.session.cancel_started_by(&label));
+    }
+}
+
+pub(crate) fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<'_>) {
+    if matches!(payload.event(), PageLoadEvent::Started) {
+        release_window(webview.label());
+    }
 }
 
 fn downloads(service: &Service) -> MutexGuard<'_, BTreeMap<&'static str, CancelToken>> {
@@ -95,6 +110,7 @@ fn model_list(root: &Path, downloading: &[&str]) -> Vec<DictationModelInfo> {
 }
 
 fn start_request(
+    owner: &str,
     model: ModelId,
     device: Option<String>,
     language: Option<String>,
@@ -108,6 +124,7 @@ fn start_request(
         }
     }
     Ok(StartRequest {
+        owner: owner.to_owned(),
         model,
         device: device.filter(|id| !id.is_empty()),
         language,
@@ -199,14 +216,15 @@ pub async fn dictation_devices() -> Result<Vec<InputDevice>, DictationFailure> {
 }
 
 #[tauri::command]
-pub async fn dictation_start(
+pub async fn dictation_start<R: Runtime>(
+    webview: Webview<R>,
     model: ModelId,
     device: Option<String>,
     language: Option<String>,
     on_event: Channel<DictationEvent>,
 ) -> Result<(), DictationFailure> {
     let service = service().map_err(DictationFailure::failed)?;
-    let request = start_request(model, device, language)?;
+    let request = start_request(webview.label(), model, device, language)?;
     let events: EventSink = Arc::new(move |event| {
         let _ = on_event.send(event);
     });
@@ -279,15 +297,27 @@ mod tests {
 
     #[test]
     fn start_requests_drop_empty_choices_and_refuse_unknown_languages() {
-        let request =
-            start_request(ModelId::Base, Some(String::new()), Some(String::new())).unwrap();
+        let request = start_request(
+            "main",
+            ModelId::Base,
+            Some(String::new()),
+            Some(String::new()),
+        )
+        .unwrap();
+        assert_eq!(request.owner, "main");
         assert_eq!(request.device, None);
         assert_eq!(request.language, None);
-        let request = start_request(ModelId::Small, Some("mic".into()), Some("de".into())).unwrap();
+        let request = start_request(
+            "main",
+            ModelId::Small,
+            Some("mic".into()),
+            Some("de".into()),
+        )
+        .unwrap();
         assert_eq!(request.device.as_deref(), Some("mic"));
         assert_eq!(request.language.as_deref(), Some("de"));
         assert!(matches!(
-            start_request(ModelId::Base, None, Some("klingon".into())),
+            start_request("main", ModelId::Base, None, Some("klingon".into())),
             Err(DictationFailure::Failed { .. })
         ));
     }

@@ -353,8 +353,8 @@ impl Store {
     }
 
     fn count_messages(&self, sessions: &mut [SessionRecord]) -> Result<(), String> {
-        let db = self.lock()?;
         for session in sessions.iter_mut() {
+            let db = self.lock()?;
             let (seen, counted): (i64, i64) = db
                 .query_row(
                     "SELECT seen_sequence, count FROM session_messages WHERE session_id=?1",

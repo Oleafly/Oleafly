@@ -81,6 +81,8 @@ pub struct StoredPdf {
     pub synctex: bool,
     #[serde(default)]
     pub size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fingerprint: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -234,6 +236,7 @@ fn pin_output(project_id: &str, review: &Path, output: &Output) -> Result<(), St
             roots: oleafly_doctools::synctex::project_roots(&root),
             synctex: has_synctex,
             size: metadata.len(),
+            fingerprint: None,
         },
     )
 }
@@ -271,6 +274,15 @@ pub(crate) fn review_dir(project_id: &str, review: &ReviewRef) -> Result<PathBuf
             task_id,
             generation,
         } => crate::research_tasks::review::review_dir(task_id, *generation),
+    }
+}
+
+fn live_review_dir(project_id: &str, review: &ReviewRef) -> Result<PathBuf, String> {
+    match review {
+        ReviewRef::Turn { snapshot_id } => {
+            crate::agent_turns::live_review_dir(project_id, snapshot_id)
+        }
+        ReviewRef::Task { .. } => review_dir(project_id, review),
     }
 }
 
@@ -357,6 +369,15 @@ pub(crate) fn remove_review(dir: &Path) {
     }
 }
 
+pub(crate) fn drop_kept_pdfs(review: &Path) {
+    for file in [STORED_STATE, STORED_PDF, STORED_SYNCTEX, KEPT_BEFORE] {
+        let _ = std::fs::remove_file(review.join(file));
+    }
+    for folder in [stored::SOURCE_DIR, stored::BUILD_DIR] {
+        let _ = std::fs::remove_dir_all(review.join(folder));
+    }
+}
+
 async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, String> {
@@ -372,10 +393,12 @@ pub fn pdf_review_enable(enabled: bool) {
 
 #[tauri::command]
 pub async fn pdf_review_stored(
+    tasks: tauri::State<'_, crate::research_tasks::ResearchTaskState>,
     project_id: String,
     review: ReviewRef,
 ) -> Result<Option<StoredPdf>, String> {
-    blocking(move || Ok(read_state(&review_dir(&project_id, &review)?))).await?
+    let tasks = tasks.inner().clone();
+    blocking(move || stored::current(&tasks, &project_id, &review)).await?
 }
 
 fn read_stored(project_id: &str, review: &ReviewRef) -> Result<Vec<u8>, String> {
@@ -428,7 +451,7 @@ fn kept_request(
 #[tauri::command]
 pub async fn pdf_review_keep_before(request: tauri::ipc::Request<'_>) -> Result<(), String> {
     let (project_id, review, bytes) = kept_request(request.headers(), request.body())?;
-    blocking(move || keep_before(&review_dir(&project_id, &review)?, &bytes)).await?
+    blocking(move || keep_before(&live_review_dir(&project_id, &review)?, &bytes)).await?
 }
 
 #[tauri::command]
@@ -477,5 +500,5 @@ pub async fn pdf_review_decide(
     review: ReviewRef,
     changes: Vec<DecisionChange>,
 ) -> Result<ReviewDecisions, String> {
-    blocking(move || decisions::apply(&review_dir(&project_id, &review)?, &changes)).await?
+    blocking(move || decisions::apply(&live_review_dir(&project_id, &review)?, &changes)).await?
 }

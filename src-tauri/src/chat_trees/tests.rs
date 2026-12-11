@@ -1319,11 +1319,119 @@ fn a_copy_without_git_keeps_figures_its_ignore_files_leave_out() {
     assert!(!root.join("paper.pdf").exists());
     assert!(statuses(&tree).is_empty());
     std::fs::write(root.join("figures/plot.pdf"), "%PDF redrawn").unwrap();
-    std::fs::write(root.join("figures/extra.pdf"), "%PDF scratch").unwrap();
+    for (path, text) in [
+        ("figures/extra.pdf", "%PDF new"),
+        ("paper.pdf", "%PDF output"),
+        ("sections/intro.tex", "Intro\n"),
+        ("sections/intro.pdf", "%PDF of a section"),
+        (".gitignore", "*.pdf\n*.bbl\nbuild/\n.cache/\n"),
+        ("paper.bbl", "\\begin{thebibliography}"),
+        ("build/extra.pdf", "%PDF build"),
+        (".cache/extra.pdf", "%PDF cache"),
+        ("node_modules/extra.pdf", "%PDF package"),
+        (".oleafly/build/extra.pdf", "%PDF state"),
+    ] {
+        let path = root.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let added = |path: &str| (path.to_string(), ChatTreeFileStatus::Added);
+    let modified = |path: &str| (path.to_string(), ChatTreeFileStatus::Modified);
     assert_eq!(
         statuses(&tree),
-        vec![("figures/plot.pdf".to_string(), ChatTreeFileStatus::Modified)]
+        vec![
+            modified(".gitignore"),
+            added("figures/extra.pdf"),
+            modified("figures/plot.pdf"),
+            added("sections/intro.tex"),
+        ]
     );
+}
+
+#[test]
+fn a_new_ignored_figure_reaches_the_project_and_stays_out_of_the_branch() {
+    let library = TempLibrary::new();
+    let Some(base) = git_project(&library, "paper") else {
+        return;
+    };
+    std::fs::write(base.join(".gitignore"), "*.pdf\n").unwrap();
+    let tree = create("paper", "builtin:one", ChatTreeMode::Worktree, None).unwrap();
+    let root = PathBuf::from(&tree.root);
+    std::fs::create_dir_all(root.join("figures")).unwrap();
+    std::fs::write(root.join("figures/plot.pdf"), "%PDF drawn").unwrap();
+    std::fs::write(
+        root.join("sections/intro.tex"),
+        replace_line(&lines(10), 2, "see the plot"),
+    )
+    .unwrap();
+
+    let result = apply(&tree.id, None).unwrap();
+    assert_eq!(
+        result.applied,
+        vec!["figures/plot.pdf", "sections/intro.tex"]
+    );
+    assert_eq!(read(&base.join("figures/plot.pdf")), "%PDF drawn");
+    let commit = result.commit.expect("the text change is committed");
+    assert_eq!(
+        git(&base, &["show", "--pretty=", "--name-only", &commit]).trim(),
+        "sections/intro.tex"
+    );
+
+    std::fs::write(root.join("figures/plot.pdf"), "%PDF redrawn").unwrap();
+    std::fs::write(
+        root.join("sections/intro.tex"),
+        replace_line(&lines(10), 2, "see the new plot"),
+    )
+    .unwrap();
+    let again = apply(&tree.id, None).unwrap();
+    assert_eq!(read(&base.join("figures/plot.pdf")), "%PDF redrawn");
+    assert_ne!(again.commit, Some(commit));
+}
+
+#[test]
+fn a_flood_of_ignored_files_is_capped_without_hiding_a_figure() {
+    let library = TempLibrary::new();
+    library.project(
+        "paper",
+        &[
+            ("project.json", MANIFEST),
+            ("paper.tex", "body\n"),
+            (".gitignore", "data/\n*.pdf\n"),
+        ],
+    );
+    let tree = create("paper", "builtin:one", ChatTreeMode::Copy, None).unwrap();
+    let root = PathBuf::from(&tree.root);
+    std::fs::create_dir_all(root.join("data")).unwrap();
+    std::fs::create_dir_all(root.join("figures")).unwrap();
+    for index in 0..700 {
+        std::fs::write(root.join(format!("data/{index}.csv")), "1\n").unwrap();
+    }
+    std::fs::write(root.join("figures/plot.pdf"), "%PDF drawn").unwrap();
+    let listed = statuses(&tree);
+    assert_eq!(listed.len(), 500);
+    assert!(listed.contains(&("figures/plot.pdf".to_string(), ChatTreeFileStatus::Added)));
+}
+
+#[test]
+fn a_workspace_that_could_not_be_checked_out_leaves_no_branch() {
+    let library = TempLibrary::new();
+    let Some(base) = git_project(&library, "paper") else {
+        return;
+    };
+    std::fs::write(base.join(".gitattributes"), "*.tex filter=broken\n").unwrap();
+    for (key, value) in [
+        ("filter.broken.clean", "cat"),
+        ("filter.broken.smudge", "false"),
+        ("filter.broken.required", "true"),
+    ] {
+        git(&base, &["config", key, value]);
+    }
+
+    assert!(create("paper", "builtin:one", ChatTreeMode::Worktree, None).is_err());
+
+    assert_eq!(git(&base, &["branch", "--list", "oleafly/*"]).trim(), "");
+    assert_eq!(worktrees(&base), 1);
+    assert!(list("paper").unwrap().is_empty());
 }
 
 #[test]
@@ -1359,6 +1467,31 @@ fn deleting_a_library_project_discards_its_trees_and_their_branches() {
 }
 
 #[test]
+fn a_project_that_could_not_be_deleted_keeps_its_workspaces() {
+    let library = TempLibrary::new();
+    let base = paper(&library, "paper");
+    let tree = create("paper", "builtin:one", ChatTreeMode::Copy, None).unwrap();
+    let bin = crate::paths::oleafly_root().unwrap().join("recycle-bin");
+    std::fs::write(&bin, "in the way").unwrap();
+
+    let state = crate::state::AppState::default();
+    let recycle = || {
+        tauri::async_runtime::block_on(crate::project::recycle_project_synchronized(
+            &state,
+            "paper".into(),
+        ))
+    };
+    assert!(recycle().is_err());
+    assert!(base.is_dir());
+    assert_eq!(list("paper").unwrap(), vec![tree.clone()]);
+    assert!(Path::new(&tree.root).is_dir());
+
+    std::fs::remove_file(&bin).unwrap();
+    recycle().unwrap();
+    assert!(!Path::new(&tree.root).exists());
+}
+
+#[test]
 fn removing_a_linked_folder_discards_its_trees_unless_it_is_only_offline() {
     if !crate::git::git_available() {
         return;
@@ -1379,11 +1512,36 @@ fn removing_a_linked_folder_discards_its_trees_unless_it_is_only_offline() {
     std::fs::rename(&aside, &folder).unwrap();
     assert_eq!(list(&project_id).unwrap(), vec![tree.clone()]);
 
+    let marker = crate::project_location::locate(&project_id)
+        .unwrap()
+        .restore_marker();
+    std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
+    std::fs::write(&marker, "").unwrap();
+    assert!(crate::linked_removal::remove_folder_project(&project_id, 1_000).is_err());
+    std::fs::remove_file(&marker).unwrap();
+    assert_eq!(list(&project_id).unwrap(), vec![tree.clone()]);
+    assert!(Path::new(&tree.root).is_dir());
+
     crate::linked_removal::remove_folder_project(&project_id, 1_000).unwrap();
     assert!(list(&project_id).unwrap().is_empty());
     assert!(!Path::new(&tree.root).exists());
     assert!(!git(&folder, &["branch", "--list", &branch]).contains(&branch));
     assert_eq!(worktrees(&folder), 1);
+}
+
+#[test]
+fn only_a_folder_without_a_record_counts_as_an_orphan() {
+    let library = TempLibrary::new();
+    paper(&library, "paper");
+    let newer = create("paper", "builtin:one", ChatTreeMode::Copy, None).unwrap();
+    let damaged = create("paper", "builtin:two", ChatTreeMode::Copy, None).unwrap();
+    let (empty, trees) = store::reserve().unwrap();
+    std::fs::write(trees.join(&newer.id).join("tree.json"), r#"{"version":2}"#).unwrap();
+    let record = trees.join(&damaged.id).join("tree.json");
+    std::fs::remove_file(&record).unwrap();
+    std::fs::create_dir(&record).unwrap();
+
+    assert_eq!(store::orphans(0).unwrap(), vec![empty]);
 }
 
 #[test]

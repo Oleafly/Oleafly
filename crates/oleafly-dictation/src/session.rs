@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Instant;
 
 use serde::Serialize;
@@ -61,6 +61,7 @@ pub type EventSink = Arc<dyn Fn(DictationEvent) + Send + Sync>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StartRequest {
+    pub owner: String,
     pub model: ModelId,
     pub device: Option<String>,
     pub language: Option<String>,
@@ -76,7 +77,7 @@ pub enum Phase {
 }
 
 struct Active {
-    recording: Box<dyn Recording>,
+    recording: Option<Box<dyn Recording>>,
     capture: Arc<Mutex<Capture>>,
     request: StartRequest,
     events: EventSink,
@@ -93,7 +94,8 @@ pub struct Session {
     models: PathBuf,
     microphone: Arc<dyn Microphone>,
     cache: Arc<ModelCache>,
-    state: Mutex<State>,
+    owner: Mutex<String>,
+    state: Arc<Mutex<State>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -106,7 +108,8 @@ impl Session {
             models,
             microphone,
             cache,
-            state: Mutex::new(State::Idle),
+            owner: Mutex::default(),
+            state: Arc::new(Mutex::new(State::Idle)),
         }
     }
 
@@ -145,12 +148,13 @@ impl Session {
                     bytes: spec.bytes,
                 });
             }
+            lock(&self.owner).clone_from(&request.owner);
             *state = State::Starting(cancelled.clone());
         }
         let capture = Arc::new(Mutex::new(Capture::default()));
         let opened = self.microphone.open(
             request.device.as_deref(),
-            audio_sink(capture.clone(), events.clone()),
+            audio_sink(capture.clone(), events.clone(), Arc::downgrade(&self.state)),
             interrupt_sink(events.clone()),
         );
         let mut state = lock(&self.state);
@@ -168,7 +172,7 @@ impl Session {
             return Err(DictationFailure::Cancelled);
         }
         *state = State::Recording(Active {
-            recording,
+            recording: Some(recording),
             capture,
             request,
             events,
@@ -192,7 +196,9 @@ impl Session {
                 }
             }
         };
-        active.recording.stop();
+        if let Some(recording) = active.recording {
+            recording.stop();
+        }
         let samples = std::mem::take(&mut *lock(&active.capture)).into_samples();
         let model = active.request.model.spec().path(&self.models);
         let events = active.events;
@@ -218,26 +224,54 @@ impl Session {
     }
 
     pub fn cancel(&self) {
-        let mut state = lock(&self.state);
-        match std::mem::replace(&mut *state, State::Idle) {
-            State::Recording(active) => {
-                drop(state);
-                active.recording.stop();
-            }
-            State::Starting(flag) => {
-                flag.store(true, Ordering::SeqCst);
-                *state = State::Starting(flag);
-            }
-            State::Transcribing(flag) => {
-                flag.store(true, Ordering::SeqCst);
-                *state = State::Transcribing(flag);
-            }
-            State::Idle => {}
+        cancel(lock(&self.state));
+    }
+
+    pub fn cancel_started_by(&self, owner: &str) {
+        let state = lock(&self.state);
+        if *lock(&self.owner) == owner {
+            cancel(state);
         }
     }
 }
 
-fn audio_sink(capture: Arc<Mutex<Capture>>, events: EventSink) -> AudioSink {
+fn cancel(mut state: MutexGuard<'_, State>) {
+    match std::mem::replace(&mut *state, State::Idle) {
+        State::Recording(active) => {
+            drop(state);
+            if let Some(recording) = active.recording {
+                recording.stop();
+            }
+        }
+        State::Starting(flag) => {
+            flag.store(true, Ordering::SeqCst);
+            *state = State::Starting(flag);
+        }
+        State::Transcribing(flag) => {
+            flag.store(true, Ordering::SeqCst);
+            *state = State::Transcribing(flag);
+        }
+        State::Idle => {}
+    }
+}
+
+fn release_microphone(state: &Mutex<State>, capture: &Arc<Mutex<Capture>>) {
+    let recording = match &mut *lock(state) {
+        State::Recording(active) if Arc::ptr_eq(&active.capture, capture) => {
+            active.recording.take()
+        }
+        _ => None,
+    };
+    if let Some(recording) = recording {
+        recording.stop();
+    }
+}
+
+fn audio_sink(
+    capture: Arc<Mutex<Capture>>,
+    events: EventSink,
+    state: Weak<Mutex<State>>,
+) -> AudioSink {
     Box::new(move |block: AudioBlock<'_>| {
         let step = lock(&capture).accept(block.samples, block.channels, block.rate, Instant::now());
         if let Some(level) = step.level {
@@ -248,6 +282,12 @@ fn audio_sink(capture: Arc<Mutex<Capture>>, events: EventSink) -> AudioSink {
         }
         if step.reached_limit {
             events(DictationEvent::Limit);
+            let (state, capture) = (state.clone(), capture.clone());
+            std::thread::spawn(move || {
+                if let Some(state) = state.upgrade() {
+                    release_microphone(&state, &capture);
+                }
+            });
         }
     })
 }

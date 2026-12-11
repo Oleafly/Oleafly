@@ -9366,8 +9366,8 @@ async fn recycle_admitted(project_id: String, admission: MutationAdmission) -> R
         let overleaf = crate::overleaf::overleaf_link_of(&project_id)
             .ok()
             .flatten();
-        crate::chat_trees::discard_project(&project_id);
-        let ((), _) = admission.run_with_change_status(|| {
+        let repository = crate::chat_trees::repository_of(&project_id);
+        let (recycled, _) = admission.run_with_change_status(|| {
             with_project_metadata_lock_held(&project_id, || {
                 let root = paths::projects_root()?
                     .canonicalize()
@@ -9384,10 +9384,12 @@ async fn recycle_admitted(project_id: String, admission: MutationAdmission) -> R
                 if overleaf.is_some() {
                     let _ = crate::collab::live::overleaf::remove_folder_lock(verified.path());
                 }
-                crate::storage::recycle_project_directory(&verified, &project_name)?;
-                Ok(((), true))
+                let recycled = crate::storage::recycle_project_directory(&verified, &project_name)?;
+                Ok((recycled, true))
             })
         })?;
+        let moved = repository.and_then(|_| crate::storage::recycled_project(&recycled).ok());
+        crate::chat_trees::discard_project(&project_id, moved.as_deref());
         if let Some(link) = overleaf {
             let _ =
                 crate::collab::live::overleaf::forget_overleaf_project(&link, &project_id, None);

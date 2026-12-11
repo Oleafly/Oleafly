@@ -66,29 +66,45 @@ fn resolve<'a>(doc: &'a Document, object: &'a Object) -> Option<&'a Object> {
     }
 }
 
-fn inherited_box(doc: &Document, page: ObjectId) -> Option<[f32; 4]> {
+fn shown_box(doc: &Document, page: ObjectId) -> Option<[f32; 4]> {
+    let media = inherited_box(doc, page, b"MediaBox");
+    let Some(crop) = inherited_box(doc, page, b"CropBox") else {
+        return media;
+    };
+    let Some(media) = media else {
+        return Some(crop);
+    };
+    let shared = [
+        crop[0].max(media[0]),
+        crop[1].max(media[1]),
+        crop[2].min(media[2]),
+        crop[3].min(media[3]),
+    ];
+    let shown = shared[0] < shared[2] && shared[1] < shared[3];
+    Some(if shown { shared } else { media })
+}
+
+fn inherited_box(doc: &Document, page: ObjectId, key: &[u8]) -> Option<[f32; 4]> {
     let mut current = Some(page);
     let mut depth = 0;
     while let Some(id) = current.filter(|_| depth < 32) {
         let dictionary = doc.get_dictionary(id).ok()?;
-        for key in [b"CropBox".as_slice(), b"MediaBox".as_slice()] {
-            if let Some(Object::Array(values)) = dictionary
-                .get(key)
-                .ok()
-                .and_then(|value| resolve(doc, value))
-            {
-                let values: Vec<f32> = values
-                    .iter()
-                    .filter_map(|value| resolve(doc, value).and_then(number))
-                    .collect();
-                if values.len() == 4 {
-                    return Some([
-                        values[0].min(values[2]),
-                        values[1].min(values[3]),
-                        values[0].max(values[2]),
-                        values[1].max(values[3]),
-                    ]);
-                }
+        if let Some(Object::Array(values)) = dictionary
+            .get(key)
+            .ok()
+            .and_then(|value| resolve(doc, value))
+        {
+            let values: Vec<f32> = values
+                .iter()
+                .filter_map(|value| resolve(doc, value).and_then(number))
+                .collect();
+            if values.len() == 4 {
+                return Some([
+                    values[0].min(values[2]),
+                    values[1].min(values[3]),
+                    values[0].max(values[2]),
+                    values[1].max(values[3]),
+                ]);
             }
         }
         current = dictionary
@@ -219,7 +235,7 @@ pub(crate) fn annotate(bytes: &[u8], items: &[ExportedAnnotation]) -> Result<Vec
             let Some(&page) = pages.get(&item.page.max(1)) else {
                 continue;
             };
-            let Some(view) = inherited_box(&doc, page) else {
+            let Some(view) = shown_box(&doc, page) else {
                 continue;
             };
             let id = note(&mut doc, page, view, item);
@@ -230,7 +246,7 @@ pub(crate) fn annotate(bytes: &[u8], items: &[ExportedAnnotation]) -> Result<Vec
             let Some(&page) = pages.get(&number) else {
                 continue;
             };
-            let Some(view) = inherited_box(&doc, page) else {
+            let Some(view) = shown_box(&doc, page) else {
                 continue;
             };
             let id = markup(&mut doc, page, view, item, &boxes);
@@ -358,6 +374,28 @@ mod tests {
             Object::String(bytes, _) => assert_eq!(&bytes[..2], &[0xfe, 0xff]),
             other => panic!("unexpected contents {other:?}"),
         }
+    }
+
+    #[test]
+    fn highlights_start_from_the_part_of_the_page_that_is_shown() {
+        let mut doc = Document::load_mem(&sample_pdf()).unwrap();
+        let page = *doc.get_pages().get(&1).unwrap();
+        doc.get_dictionary_mut(page)
+            .unwrap()
+            .set("MediaBox", vec![0.into(), 0.into(), 600.into(), 800.into()]);
+        let parent = doc
+            .get_dictionary(page)
+            .unwrap()
+            .get(b"Parent")
+            .unwrap()
+            .as_reference()
+            .unwrap();
+        doc.get_dictionary_mut(parent).unwrap().set(
+            "CropBox",
+            vec![50.into(), 100.into(), 550.into(), 900.into()],
+        );
+
+        assert_eq!(shown_box(&doc, page), Some([50.0, 100.0, 550.0, 800.0]));
     }
 
     #[test]

@@ -350,8 +350,8 @@ fn create(
     match head {
         Some(head) => {
             let branch = worktree::branch_name(title, &tree);
-            worktree::add(&location.root, &pending.dirs.root, &branch, &head)?;
             pending.branch = Some(branch.clone());
+            worktree::add(&location.root, &pending.dirs.root, &branch, &head)?;
             let listed = files::list(
                 &pending.dirs.root,
                 IgnoreFiles::Skip,
@@ -434,9 +434,12 @@ impl Drop for Pending {
             return;
         }
         if self.branch.is_some() {
-            worktree::remove(&self.project_root, &self.dirs.root, self.branch.as_deref());
+            worktree::remove(&self.project_root, &self.dirs.root);
         }
         let _ = std::fs::remove_dir_all(&self.dirs.dir);
+        if self.branch.is_some() {
+            worktree::forget(&self.project_root, self.branch.as_deref());
+        }
     }
 }
 
@@ -481,7 +484,7 @@ fn managed(record: &Record, path: &str) -> bool {
 fn changed_files(record: &Record, dirs: &Dirs) -> Result<Vec<ChatTreeFileChange>, String> {
     let main = main_doc(record);
     let base = files::list(&dirs.base, IgnoreFiles::Skip, &main, Limits::Unbounded)?;
-    let current = files::list(&dirs.root, IgnoreFiles::Honor, &main, Limits::Unbounded)?;
+    let new = files::list_new(&dirs.root, &main, &base)?;
     let mut known = compare::Comparisons::begin(&record.id);
     let mut changes = Vec::new();
     for (path, stamp) in base.iter().filter(|(path, _)| !managed(record, path)) {
@@ -496,10 +499,7 @@ fn changed_files(record: &Record, dirs: &Dirs) -> Result<Vec<ChatTreeFileChange>
             .map(|(found, stamp)| (found.as_path(), *stamp));
         changes.extend(known.change(path, Some((&before, *stamp)), after)?);
     }
-    for (path, stamp) in current
-        .iter()
-        .filter(|(path, _)| !base.contains_key(*path) && !managed(record, path))
-    {
+    for (path, stamp) in new.iter().filter(|(path, _)| !managed(record, path)) {
         let after = files::join(&dirs.root, path);
         changes.extend(known.change(path, None, Some((&after, *stamp)))?);
     }
@@ -644,9 +644,10 @@ fn commit_branch(
     tree_project: &str,
     paths: &[String],
 ) -> Option<String> {
+    let paths = worktree::committable(&dirs.root, paths);
     if !paths.is_empty() {
         if let Err(error) =
-            crate::git::commit_paths_unattended_sync(tree_project, paths, COMMIT_MESSAGE)
+            crate::git::commit_paths_unattended_sync(tree_project, &paths, COMMIT_MESSAGE)
         {
             let _ = crate::project::append_app_log(format!(
                 "Could not commit a chat's changes to its branch: {error}"
@@ -792,23 +793,34 @@ fn discard(tree_id: &str) -> Result<(), String> {
     }
     let _tree = locks::tree(tree_id);
     let record = store::read(tree_id)?;
-    remove(tree_id, record.as_ref())
+    let repository = record
+        .as_ref()
+        .and_then(|record| repository_of(&record.project_id));
+    remove(tree_id, record.as_ref(), repository.as_deref())
 }
 
-fn remove(tree_id: &str, record: Option<&Record>) -> Result<(), String> {
+pub(crate) fn repository_of(project_id: &str) -> Option<PathBuf> {
+    let root = crate::project_location::locate(project_id).ok()?.root;
+    crate::trust::require_git(project_id, &root)
+        .is_ok()
+        .then_some(root)
+}
+
+fn remove(tree_id: &str, record: Option<&Record>, repository: Option<&Path>) -> Result<(), String> {
     let tree_project = record.map(virtual_id);
-    if let Some(record) = record.filter(|record| record.mode == ChatTreeMode::Worktree) {
-        if let (Ok(location), Ok(Some(trees))) = (
-            crate::project_location::locate(&record.project_id),
-            crate::paths::existing_chat_trees_root(),
-        ) {
-            if crate::trust::require_git(&record.project_id, &location.root).is_ok() {
-                let checkout = Dirs::planned(&trees, tree_id).root;
-                worktree::remove(&location.root, &checkout, record.branch.as_deref());
-            }
-        }
+    let registered = record
+        .filter(|record| record.mode == ChatTreeMode::Worktree)
+        .zip(repository);
+    if let (Some((_, repository)), Ok(Some(trees))) =
+        (registered, crate::paths::existing_chat_trees_root())
+    {
+        worktree::remove(repository, &Dirs::planned(&trees, tree_id).root);
     }
-    store::remove_dir(tree_id)?;
+    let removed = store::remove_dir(tree_id);
+    if let Some((record, repository)) = registered {
+        worktree::forget(repository, record.branch.as_deref());
+    }
+    removed?;
     compare::forget(tree_id);
     if let Some(tree_project) = tree_project {
         forget(&tree_project);
@@ -829,11 +841,15 @@ fn forget(tree_project: &str) {
     }
 }
 
-fn remove_held(record: &Record, gone: impl Fn(&Record) -> bool) -> Result<bool, String> {
+fn remove_held(
+    record: &Record,
+    repository: Option<&Path>,
+    gone: impl Fn(&Record) -> bool,
+) -> Result<bool, String> {
     let _tree = locks::tree(&record.id);
     match store::read(&record.id)? {
         Some(current) if gone(&current) => {
-            remove(&current.id, Some(&current))?;
+            remove(&current.id, Some(&current), repository)?;
             Ok(true)
         }
         _ => Ok(false),
@@ -849,7 +865,7 @@ fn remove_orphans() -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn discard_project(project_id: &str) {
+pub(crate) fn discard_project(project_id: &str, repository: Option<&Path>) {
     let failed = |error: String| {
         let _ = crate::project::append_app_log(format!(
             "Could not discard the chat workspaces of {project_id}: {error}"
@@ -863,7 +879,10 @@ pub(crate) fn discard_project(project_id: &str) {
         .iter()
         .filter(|record| record.project_id == project_id)
     {
-        if let Err(error) = remove_held(record, |current| current.project_id == project_id) {
+        let removed = remove_held(record, repository, |current| {
+            current.project_id == project_id
+        });
+        if let Err(error) = removed {
             failed(error);
         }
     }
@@ -884,8 +903,9 @@ fn sweep() -> Vec<String> {
                 .iter()
                 .filter(|record| project_gone(&record.project_id))
             {
-                if let Err(error) = remove_held(record, |current| project_gone(&current.project_id))
-                {
+                let removed =
+                    remove_held(record, None, |current| project_gone(&current.project_id));
+                if let Err(error) = removed {
                     failures.push(error);
                 }
             }

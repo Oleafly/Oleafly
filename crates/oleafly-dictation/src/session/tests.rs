@@ -138,6 +138,7 @@ fn rig() -> Rig {
 
 fn base() -> StartRequest {
     StartRequest {
+        owner: "main".into(),
         model: ModelId::Base,
         device: None,
         language: None,
@@ -216,6 +217,59 @@ fn cancelling_twice_drops_the_audio_once() {
     assert_eq!(rig.session.stop(), Err(DictationFailure::NotRecording));
     rig.session.start(base(), rig.sink()).unwrap();
     assert_eq!(rig.session.phase(), Phase::Recording);
+}
+
+#[test]
+fn a_window_that_goes_away_ends_only_its_own_recording() {
+    let rig = rig();
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.session.cancel_started_by("project-2");
+    assert_eq!(rig.session.phase(), Phase::Recording);
+    rig.session.cancel_started_by("main");
+    assert_eq!(rig.session.phase(), Phase::Idle);
+    assert_eq!(rig.wires.stops.load(Ordering::SeqCst), 1);
+    let other = StartRequest {
+        owner: "project-2".into(),
+        ..base()
+    };
+    rig.session.start(other, rig.sink()).unwrap();
+    rig.session.cancel_started_by("main");
+    assert_eq!(rig.session.phase(), Phase::Recording);
+}
+
+#[test]
+fn a_window_that_goes_away_while_the_microphone_opens_gets_no_recording() {
+    let gate = Arc::new((Mutex::new(false), std::sync::Condvar::new()));
+    let rig = rig_with(hello, None, Some(gate.clone()));
+    let session = rig.session.clone();
+    let sink = rig.sink();
+    let starting = std::thread::spawn(move || session.start(base(), sink));
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while rig.session.phase() != Phase::Starting && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    rig.session.cancel_started_by("main");
+    *gate.0.lock().unwrap() = true;
+    gate.1.notify_all();
+    assert_eq!(starting.join().unwrap(), Err(DictationFailure::Cancelled));
+    assert_eq!(rig.wires.stops.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn the_microphone_closes_at_the_limit_and_the_words_are_kept() {
+    let rig = rig();
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.speak(&speech(1));
+    rig.speak(&vec![0.0; crate::audio::MAX_SAMPLES]);
+    assert!(rig.events().contains(&DictationEvent::Limit));
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while rig.wires.stops.load(Ordering::SeqCst) == 0 && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert_eq!(rig.wires.stops.load(Ordering::SeqCst), 1);
+    assert_eq!(rig.session.phase(), Phase::Recording);
+    assert!(rig.session.stop().unwrap().starts_with("Hello there."));
+    assert_eq!(rig.wires.stops.load(Ordering::SeqCst), 1);
 }
 
 #[test]

@@ -636,6 +636,7 @@ fn take_before(
             });
         crate::pdf_review::pin_turn(project_id, &store.review_dir(&snapshot.id), newest);
     }
+    store.trim_reviews(limits.store_bytes, &snapshot.id);
     Ok(snapshot.id)
 }
 
@@ -649,6 +650,17 @@ pub(crate) fn review_dir(
     Ok(store::store_dir(project_id)?
         .join(store::REVIEWS)
         .join(snapshot_id))
+}
+
+pub(crate) fn live_review_dir(
+    project_id: &str,
+    snapshot_id: &str,
+) -> Result<std::path::PathBuf, String> {
+    let dir = review_dir(project_id, snapshot_id)?;
+    if !store::snapshot_file(project_id, snapshot_id)?.is_file() {
+        return Err(EXPIRED.into());
+    }
+    Ok(dir)
 }
 
 pub(crate) fn before_overrides(
