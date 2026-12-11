@@ -22,4 +22,6 @@ export const isWindows =
 export const isLinux =
   typeof navigator !== "undefined" && /Linux/.test(navigator.platform || navigator.userAgent);
 
-
+export const FROSTED = isLinux
+  ? "bg-surface-raised"
+  : "bg-surface-raised/80 backdrop-blur-lg backdrop-saturate-[1.08] supports-[not(backdrop-filter:blur(0))]:bg-surface-raised [@media(prefers-reduced-transparency:reduce)]:bg-surface-raised";

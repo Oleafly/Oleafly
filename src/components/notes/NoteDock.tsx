@@ -15,7 +15,6 @@ import {
 import { useTranslation } from "react-i18next";
 import type { AssistantHeaderModel, HeaderAction } from "@/components/ai/assistant-contracts";
 import type { AssistantLayoutParts, AssistantScopeLayout } from "@/components/ai/assistant-scope";
-import { composerSurface } from "@/components/ai/composer/composer-input";
 import { ConversationCrumb } from "@/components/ai/header/ConversationCrumb";
 import { HeaderActions } from "@/components/ai/header/HeaderActions";
 import {
@@ -27,7 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import type { AssistantRuntime } from "@/store/assistant-runtime";
 import { useSettingsStore } from "@/store/settings";
 import { CollapsePromptButton } from "./AgentPrompt";
@@ -103,7 +102,7 @@ function DockBar({
     <div
       className={cn(
         "relative z-[1] flex min-h-12 items-center gap-2.5 rounded-composer border py-2 pl-4 pr-2 text-sm text-muted-foreground shadow-xs dark:shadow-none",
-        composerSurface("raised"),
+        FROSTED,
       )}
     >
       <Icon aria-hidden className="size-4 shrink-0" />

@@ -6,6 +6,7 @@ import {
   NATIVE_SCROLLBAR_HIDDEN_CLASS,
   type OverlayScrollbarHandle,
 } from "./overlay-scrollbar";
+import { editorColor } from "./color-roles";
 
 const nativeScrollbarHidden = EditorView.baseTheme({
   [`.cm-scroller.${NATIVE_SCROLLBAR_HIDDEN_CLASS}`]: {
@@ -45,6 +46,37 @@ const overlayScrollbarPlugin = ViewPlugin.fromClass(
 
 export function editorOverlayScrollbars(): Extension {
   return [nativeScrollbarHidden, overlayScrollbarPlugin];
+}
+
+const END_ROOM = "--cm-end-room";
+const END_ROOM_PX = 36;
+
+const endRoomTheme = EditorView.baseTheme({
+  ".cm-scroller::after": {
+    content: '""',
+    flex: "none",
+    position: "sticky",
+    top: "0",
+    right: "0",
+    zIndex: "199",
+    width: `var(${END_ROOM}, 0px)`,
+    height: "100%",
+    backgroundColor: editorColor("background"),
+  },
+});
+
+const endRoomMargin = EditorView.scrollMargins.of((view) =>
+  view.dom.style.getPropertyValue(END_ROOM) ? { right: END_ROOM_PX } : null,
+);
+
+export function editorEndRoom(): Extension {
+  return [endRoomTheme, endRoomMargin];
+}
+
+export function setEditorEndRoom(view: EditorView, room: string | null): void {
+  if (room) view.dom.style.setProperty(END_ROOM, room);
+  else view.dom.style.removeProperty(END_ROOM);
+  view.requestMeasure();
 }
 
 export const FULL_PARSE_SLICE_MS = 4;

@@ -89,7 +89,7 @@ import {
 } from "./snippets/loader";
 import { type SnippetPort, snippetPortFacet } from "./snippets/port";
 import { tabOrderKeymap } from "./tab-order";
-import { backgroundFullParse, editorOverlayScrollbars } from "./scroll-surface";
+import { backgroundFullParse, editorEndRoom, editorOverlayScrollbars } from "./scroll-surface";
 import { foldMarkerDOM, foldMarkerTheme } from "./fold-marker";
 import { gateCompletionSource, type CompletionSyntax } from "./completion-trigger";
 import { editorCommandKeymap, type EditorCommandId } from "./editor-commands";
@@ -1104,6 +1104,7 @@ export function CodeMirrorEditor({
         visualCompartment.of(visualExtensionFor(initialVisual ? visualModule : null, host.visualPorts, initialPath)),
         editorTheme(),
         editorOverlayScrollbars(),
+        editorEndRoom(),
         backgroundFullParse(),
         historyCompartment.of(history()),
         vscodeSearch(host.t),

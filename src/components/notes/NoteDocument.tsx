@@ -1272,7 +1272,7 @@ function NoteEditor({
           viewOnly={collab.state.viewOnly}
         />
       </div>
-      <NoteOutlineRail editor={editor} title={title} />
+      <NoteOutlineRail editor={editor} />
     </div>
   );
 }

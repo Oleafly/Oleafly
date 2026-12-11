@@ -10,13 +10,12 @@ import type {
   PickerStatus,
 } from "@/components/ai/assistant-contracts";
 import { isImeEnter } from "@/components/ai/composer/ime";
-import { POPOVER_GLASS } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { TONES } from "@/components/ui/tones";
 import { Tooltip } from "@/components/ui/tooltip";
 import { isUnavailableModel } from "@/lib/ai-model-groups";
 import { lazy } from "@/lib/preloadable";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { COMPOSER_CHEVRON, COMPOSER_CONTROL, MODEL_POPUP_SIZE, usePromptFocusReturn } from "./composer-control";
 import { UnavailableBadge } from "./model-badges";
 
@@ -164,8 +163,8 @@ function AssistantModelPickerView({ model, open, onOpenChange, dataTour }: Assis
             onCloseAutoFocus={focusReturn.onCloseAutoFocus}
             data-glass=""
             className={cn(
-              "z-[80] rounded-lg border text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-              POPOVER_GLASS,
+              "z-[80] overflow-hidden rounded-lg border text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+              FROSTED,
             )}
           >
             <Suspense fallback={<PopupFallback />}>

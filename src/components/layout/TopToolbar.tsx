@@ -38,7 +38,6 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuItemText,
-  DropdownMenuPortal,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -398,23 +397,21 @@ function SavedLayoutActions({ layout, unchanged }: Readonly<{ layout: SavedLayou
         <SavedLayoutIcon tree={layout.tree} flags={layout.flags} className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate">{layout.name}</span>
       </DropdownMenuSubTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuSubContent className="w-60">
-          <DropdownMenuItem onSelect={() => store.startNaming(layout.id)}>
-            <PencilLine className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.rename)}
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={unchanged} onSelect={() => store.update(layout.id)}>
-            <RefreshCw className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.replaceWithCurrent)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void deleteSavedLayout(layout)}>
-            <Trash2 className="size-4 text-muted-foreground" />
-            {t(($) => $.shell.toolbar.savedLayouts.delete)}
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuPortal>
+      <DropdownMenuSubContent className="w-60">
+        <DropdownMenuItem onSelect={() => store.startNaming(layout.id)}>
+          <PencilLine className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.rename)}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={unchanged} onSelect={() => store.update(layout.id)}>
+          <RefreshCw className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.replaceWithCurrent)}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void deleteSavedLayout(layout)}>
+          <Trash2 className="size-4 text-muted-foreground" />
+          {t(($) => $.shell.toolbar.savedLayouts.delete)}
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
 }
@@ -457,13 +454,11 @@ function SavedLayoutMenuItems() {
             <Settings2 className="size-4 text-muted-foreground" />
             {t(($) => $.shell.toolbar.savedLayouts.manage)}
           </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-56">
-              {layouts.map((layout) => (
-                <SavedLayoutActions key={layout.id} layout={layout} unchanged={layout === same} />
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
+          <DropdownMenuSubContent className="w-56">
+            {layouts.map((layout) => (
+              <SavedLayoutActions key={layout.id} layout={layout} unchanged={layout === same} />
+            ))}
+          </DropdownMenuSubContent>
         </DropdownMenuSub>
       )}
     </>
@@ -962,14 +957,14 @@ export function TopToolbar() {
         <WorkspaceDockControls overflow={toolbarLayout.overflow} onFork={showForkDialog} layoutControl={layoutControl}>
           {hideExport && <DropdownMenuSub onOpenChange={(open) => { if (open) prepareExportMenu(); }}>
             <DropdownMenuSubTrigger><Download className="mr-2 size-4" />{t(($) => $.shell.toolbar.export)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent></DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-60">{exportMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}
           {hideHistory && <DropdownMenuItem onSelect={() => useSettingsStore.getState().openVersioning()}>
             <History className="size-4" />{t(($) => $.shell.toolbar.versioning)}
           </DropdownMenuItem>}
           {hideLayout && <DropdownMenuSub>
             <DropdownMenuSubTrigger><LayoutGrid className="mr-2 size-4" />{t(($) => $.shell.toolbar.layout)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent></DropdownMenuPortal>
+            <DropdownMenuSubContent className="min-w-56 max-w-sm">{layoutMenuItems}</DropdownMenuSubContent>
           </DropdownMenuSub>}
         </WorkspaceDockControls>
       </div>

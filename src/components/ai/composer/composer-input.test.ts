@@ -19,7 +19,6 @@ import {
   composerGrowMax,
   composerIsEmpty,
   composerKeyAction,
-  composerSurface,
   cutMiddle,
   dropEffectFor,
   historyStep,
@@ -170,16 +169,7 @@ describe("resting height", () => {
   });
 });
 
-describe("composer surface", () => {
-  it("frosts the card, painting it solid where blur is missing or on Linux", () => {
-    expect(composerSurface("raised")).toContain("bg-surface-raised/80");
-    expect(composerSurface("raised")).toContain("backdrop-blur-lg");
-    expect(composerSurface("raised")).toContain("supports-[not(backdrop-filter:blur(0))]:bg-surface-raised");
-    expect(composerSurface("raised")).toContain("[@media(prefers-reduced-transparency:reduce)]:bg-surface-raised");
-    platform.linux = true;
-    expect(composerSurface("raised")).toBe("bg-surface-raised");
-  });
-
+describe("composer draft", () => {
   it("calls a draft empty only when its text, attachments and context are all empty", () => {
     expect(composerIsEmpty("  \n", [], [])).toBe(true);
     expect(composerIsEmpty("hi", [], [])).toBe(false);

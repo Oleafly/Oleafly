@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { FROSTED } from "@/lib/utils";
 import { AnchoredPopover, sideWithRoom } from "./anchored-popover";
 
 const LABEL = "Comment";
@@ -75,7 +76,7 @@ describe("AnchoredPopover", () => {
     );
     await settle();
     const card = screen.getByRole("dialog", { name: LABEL });
-    expect(card).toHaveClass("border", "bg-card", "p-1", "shadow-xl");
+    expect(card).toHaveClass("border", FROSTED, "p-1", "shadow-xl");
     expect(card).not.toHaveAttribute("data-bare");
 
     rerender(
@@ -87,7 +88,7 @@ describe("AnchoredPopover", () => {
     const bare = screen.getByRole("dialog", { name: LABEL });
     expect(bare).toHaveAttribute("data-bare");
     expect(bare).toHaveClass("shadow-xl");
-    expect(bare).not.toHaveClass("border", "bg-card", "p-1");
+    expect(bare).not.toHaveClass("border", FROSTED, "p-1");
   });
 
   it("renders into the container it is given instead of the page body", async () => {

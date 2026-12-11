@@ -140,6 +140,7 @@ export function AnchoredPopover({
           onEscapeKeyDown={onEscapeKeyDown}
           onInteractOutside={onInteractOutside}
           data-bare={bare ? "" : undefined}
+          data-glass={bare ? undefined : ""}
           className={cn(bare ? `${POPOVER_MOTION} rounded-lg` : POPOVER_CONTENT, className)}
         >
           {children}

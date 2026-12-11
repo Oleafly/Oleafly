@@ -1,13 +1,12 @@
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Popover, PopoverItem } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { type ReactNode, useEffect, useMemo } from "react";
+import { MarkRail } from "@/components/ui/mark-rail";
 
 const OUTLINE_RAIL_MAX_MARKS = 32;
+export const OUTLINE_RAIL_ROOM = "2rem";
 export const OUTLINE_RAIL_ROOM_PX = 32;
 
-const MARK_WIDTH = ["w-3.5", "w-2.5", "w-1.5"] as const;
-const CURRENT_ROW = '[data-outline-rail-list] [aria-current="location"]';
-const ROW_INDENT = ["pl-2", "pl-6", "pl-10"] as const;
+const MARK_REM = [0.875, 0.625, 0.375] as const;
+const LENS_REM = 1.25;
 
 interface Leveled {
   readonly level: number;
@@ -36,102 +35,46 @@ export function railMarks(items: readonly Leveled[], maxMarks = OUTLINE_RAIL_MAX
 export interface OutlineRailRow {
   readonly label: string;
   readonly ariaLabel?: string;
-  readonly leading?: ReactNode;
-  readonly trailing?: ReactNode;
-  readonly onSelect: () => void;
+  readonly detail?: ReactNode;
 }
 
 interface OutlineRailProps<Item extends Leveled> {
   readonly items: readonly Item[];
   readonly itemKey: (item: Item) => string;
   readonly row: (item: Item, index: number) => OutlineRailRow;
+  readonly excerpt: (item: Item, index: number) => string;
+  readonly onSelect: (item: Item, index: number) => void;
   readonly activeIndex: number;
   readonly title: string;
-  readonly source?: string | null;
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
   readonly hidden?: boolean;
   readonly top?: number;
-}
-
-function OutlineRailList<Item extends Leveled>({
-  items,
-  itemKey,
-  row,
-  depths,
-  activeIndex,
-  title,
-  source,
-}: Readonly<{
-  items: readonly Item[];
-  itemKey: (item: Item) => string;
-  row: (item: Item, index: number) => OutlineRailRow;
-  depths: readonly number[];
-  activeIndex: number;
-  title: string;
-  source?: string | null;
-}>) {
-  const listRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    const current = list?.querySelector<HTMLElement>('[aria-current="location"]');
-    if (list && current) list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
-  }, []);
-
-  return (
-    <>
-      <div className="flex items-center justify-between gap-3 px-2 pb-1 pt-1.5 text-xs text-muted-foreground">
-        <span>{title}</span>
-        {source ? <span className="truncate">{source}</span> : null}
-      </div>
-      <div ref={listRef} data-outline-rail-list className="max-h-[min(60vh,28rem)] overflow-y-auto">
-        {items.map((item, index) => {
-          const depth = depths[index] ?? 0;
-          const current = index === activeIndex;
-          const { label, ariaLabel, leading, trailing, onSelect } = row(item, index);
-          return (
-            <PopoverItem
-              key={itemKey(item)}
-              onClick={onSelect}
-              aria-current={current ? "location" : undefined}
-              aria-label={ariaLabel}
-              className={cn("gap-2 pr-2", ROW_INDENT[depth], current && "bg-accent text-accent-foreground")}
-            >
-              {leading}
-              <span className={cn("min-w-0 flex-1 truncate", depth > 0 && !current && "text-muted-foreground")}>
-                {label}
-              </span>
-              {trailing}
-            </PopoverItem>
-          );
-        })}
-      </div>
-    </>
-  );
+  readonly onPointedChange?: (pointed: boolean) => void;
+  readonly onShownChange?: (shown: boolean) => void;
 }
 
 export function OutlineRail<Item extends Leveled>({
   items,
   itemKey,
   row,
+  excerpt,
+  onSelect,
   activeIndex,
   title,
-  source,
-  open,
-  onOpenChange,
   hidden = false,
   top = 0,
+  onPointedChange,
+  onShownChange,
 }: OutlineRailProps<Item>) {
   const { depths, shown, markOf } = useMemo(() => railMarks(items), [items]);
-  const gone = hidden || shown.length < 2;
+  const visible = !hidden && shown.length >= 2;
 
   useEffect(() => {
-    if (gone && open) onOpenChange(false);
-  }, [gone, open, onOpenChange]);
+    onShownChange?.(visible);
+    if (!visible) onPointedChange?.(false);
+  }, [visible, onPointedChange, onShownChange]);
 
-  if (gone) return null;
-  const currentMark = activeIndex < 0 ? -1 : markOf[activeIndex];
+  if (!visible) return null;
+  const rows = shown.map((index) => row(items[index], index));
 
   return (
     <div
@@ -139,45 +82,25 @@ export function OutlineRail<Item extends Leveled>({
       className="pointer-events-none absolute right-2.5 bottom-0 z-10 flex items-center"
       style={{ top }}
     >
-      <Popover
-        openOnHover
-        open={open}
-        onOpenChange={onOpenChange}
-        side="left"
-        align="center"
-        ariaLabel={title}
-        contentAriaLabel={title}
-        glass
-        className="w-80 p-1"
-        triggerClassName="pointer-events-auto h-auto flex-col items-end gap-1.5 rounded-md bg-background/85 px-1 py-2 backdrop-blur-sm"
-        onOpenAutoFocus={(event) => {
-          const current = document.querySelector<HTMLElement>(CURRENT_ROW);
-          if (!current) return;
-          event.preventDefault();
-          current.focus();
-        }}
-        trigger={shown.map((item, mark) => (
-          <span
-            key={itemKey(items[item])}
-            data-current={mark === currentMark ? "" : undefined}
-            className={cn(
-              "h-0.5 shrink-0 rounded-full bg-muted-foreground/40",
-              MARK_WIDTH[depths[item] ?? 0],
-              mark === currentMark && "bg-primary",
-            )}
-          />
-        ))}
-      >
-        <OutlineRailList
-          items={items}
-          itemKey={itemKey}
-          row={row}
-          depths={depths}
-          activeIndex={activeIndex}
-          title={title}
-          source={source}
-        />
-      </Popover>
+      <MarkRail
+        label={title}
+        edge="right"
+        marks={rows.map((entry, mark) => ({
+          key: itemKey(items[shown[mark]]),
+          label: entry.ariaLabel ?? entry.label,
+        }))}
+        current={activeIndex < 0 ? -1 : markOf[activeIndex]}
+        width={(mark, lens) => (mark === lens ? LENS_REM : MARK_REM[depths[shown[mark]]])}
+        preview={(mark) => ({
+          title: rows[mark].label,
+          detail: rows[mark].detail,
+          body: excerpt(items[shown[mark]], shown[mark]),
+        })}
+        onSelect={(mark) => onSelect(items[shown[mark]], shown[mark])}
+        onPointedChange={onPointedChange}
+        className="rounded-md py-2 hover:bg-background/85"
+        markClassName="w-5.5 pr-1 transition-[width] duration-150 group-hover/rail:w-7 group-focus-within/rail:w-7 motion-reduce:transition-none"
+      />
     </div>
   );
 }

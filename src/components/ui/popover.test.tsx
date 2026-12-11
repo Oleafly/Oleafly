@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { FROSTED } from "@/lib/utils";
 import { Popover, PopoverItem } from "./popover";
 
 const NESTED_LABEL = "Nested";
@@ -38,18 +39,16 @@ describe("Popover", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("draws the frosted glass surface when asked, and marks it so dark mode keeps it", () => {
+  it("draws the frosted surface, and marks it so dark mode keeps it", () => {
     render(
-      <Popover trigger="…" ariaLabel="Options" contentAriaLabel="Option list" glass className="p-4">
+      <Popover trigger="…" ariaLabel="Options" contentAriaLabel="Option list" className="p-4">
         <PopoverItem onClick={vi.fn()}>{"Rename"}</PopoverItem>
       </Popover>,
     );
     open();
     const panel = screen.getByRole("dialog", { name: "Option list" });
     expect(panel).toHaveAttribute("data-glass");
-    expect(panel).toHaveClass("backdrop-blur-2xl", "bg-background/70", "p-4");
-    expect(panel).not.toHaveClass("bg-card");
-    expect(panel).toHaveClass("dark:before:hidden");
+    expect(panel).toHaveClass(FROSTED, "p-4");
   });
 
   it.each([

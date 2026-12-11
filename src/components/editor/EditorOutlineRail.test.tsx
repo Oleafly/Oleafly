@@ -60,7 +60,7 @@ function fakeView(pos: number, { width = 800, panels = 0 } = {}) {
   dom.getBoundingClientRect = () => box(100);
   scrollDOM.getBoundingClientRect = () => box(100 + panels);
   Object.defineProperty(scrollDOM, "clientWidth", { value: width });
-  return { dom, scrollDOM, posAtCoords: () => pos };
+  return { dom, scrollDOM, posAtCoords: () => pos, requestMeasure: () => undefined };
 }
 
 const THESIS: readonly Section[] = [
@@ -91,7 +91,7 @@ function mount(
 }
 
 function marks() {
-  return [...screen.getByRole("button", { name: copy.title }).querySelectorAll("span")];
+  return within(screen.getByRole("toolbar", { name: copy.title })).getAllByRole("button");
 }
 
 afterEach(() => {
@@ -108,12 +108,12 @@ describe("EditorOutlineRail", () => {
   it("shows the whole manuscript from an included file and lights the section being read", async () => {
     mount("ch1.tex", { pos: 350 });
     expect(marks()).toHaveLength(4);
-    await waitFor(() => expect(marks()[2]).toHaveAttribute("data-current"));
+    await waitFor(() => expect(marks()[2]).toHaveAttribute("aria-current", "location"));
   });
 
   it("lights the included file's heading while reading the parent past the include", async () => {
     mount("main.tex", { pos: 600 });
-    await waitFor(() => expect(marks()[2]).toHaveAttribute("data-current"));
+    await waitFor(() => expect(marks()[2]).toHaveAttribute("aria-current", "location"));
   });
 
   it("sits halfway down the editor, below its top panels, and lets clicks past it reach the text", () => {
@@ -121,7 +121,7 @@ describe("EditorOutlineRail", () => {
     const rail = screen.getByTestId("outline-rail");
     expect(rail).toHaveStyle({ top: "40px" });
     expect(rail).toHaveClass("bottom-0", "items-center", "pointer-events-none");
-    expect(within(rail).getByRole("button")).toHaveClass("pointer-events-auto");
+    expect(within(rail).getByRole("toolbar")).toHaveClass("pointer-events-auto");
   });
 
   it("stays out of the way with one heading, in a file that is not a document, or in a narrow editor", () => {
@@ -135,7 +135,15 @@ describe("EditorOutlineRail", () => {
     expect(screen.queryByTestId("outline-rail")).toBeNull();
   });
 
-  it("lists numbers, pages and other files' headings, and jumps to the chosen one", async () => {
+  it("takes its own column while it is shown", () => {
+    const { unmount } = mount("main.tex");
+    const { style } = (editor.view as { dom: HTMLElement }).dom;
+    expect(style.getPropertyValue("--cm-end-room")).not.toBe("");
+    unmount();
+    expect(style.getPropertyValue("--cm-end-room")).toBe("");
+  });
+
+  it("previews a heading's number, page and file, and jumps to it", async () => {
     aux.toc = {
       projectId: "p1",
       mainDocument: "main.tex",
@@ -153,20 +161,11 @@ describe("EditorOutlineRail", () => {
         "ch1.tex": `\\section{Background}${" ".repeat(280)}\\subsection{Prior work}`,
       },
     });
-    await waitFor(() => expect(marks()[0]).toHaveAttribute("data-current"));
-    fireEvent.click(screen.getByRole("button", { name: copy.title }));
+    await waitFor(() => expect(marks()[0]).toHaveAttribute("aria-current", "location"));
+    fireEvent.mouseEnter(marks()[2]);
 
-    const outline = await screen.findByRole("dialog", { name: copy.title });
-    expect(outline).toHaveAttribute("data-align", "center");
-    const current = within(outline).getByRole("button", { name: "1 Introduction, page 1" });
-    await waitFor(() => expect(current).toHaveFocus());
-    expect(within(outline).getByText("main.tex")).toBeInTheDocument();
-    const prior = within(outline).getByRole("button", { name: "2.1 Prior work, page 4" });
-    expect(prior).toHaveTextContent("ch1");
-    expect(prior).toHaveTextContent("p.4");
-    expect(current).toHaveAttribute("aria-current", "location");
-
-    act(() => fireEvent.click(prior));
+    expect(screen.getByTestId("rail-preview")).toHaveTextContent("2.1 Prior workch1p.4");
+    act(() => fireEvent.click(screen.getByRole("button", { name: "2.1 Prior work, page 4" })));
     expect(navigateToProjectRange).toHaveBeenCalledWith({
       path: "ch1.tex",
       range: { from: 300, to: 310 },
@@ -207,21 +206,20 @@ describe("isOutlineDocument", () => {
 });
 
 describe("EditorOutlineRail numbering", () => {
-  it("works out heading numbers only while the outline is open", async () => {
+  it("works out heading numbers only while a mark is pointed at", async () => {
     aux.toc = NUMBERED_TOC;
     mount("main.tex", { texts: NUMBERED_TEXTS });
     await waitFor(() => expect(marks()).toHaveLength(4));
     reindex();
     expect(latexHeadingNumbers).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: copy.title }));
-    const outline = await screen.findByRole("dialog", { name: copy.title });
-    expect(within(outline).getByRole("button", { name: "1 Introduction, page 1" })).toBeInTheDocument();
+    fireEvent.mouseEnter(marks()[0]);
+    expect(screen.getByRole("button", { name: "1 Introduction, page 1" })).toBeInTheDocument();
     expect(latexHeadingNumbers).toHaveBeenCalledTimes(1);
     expect(vi.mocked(latexHeadingNumbers).mock.calls[0][0].documentSections).toHaveLength(4);
 
-    fireEvent.keyDown(outline, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: copy.title })).toBeNull());
+    fireEvent.mouseLeave(marks()[0]);
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
     vi.mocked(latexHeadingNumbers).mockClear();
     reindex();
     expect(latexHeadingNumbers).not.toHaveBeenCalled();
@@ -238,9 +236,8 @@ describe("EditorOutlineRail numbering", () => {
       </>,
     );
     await waitFor(() => expect(screen.getByRole("button", { name: "1 Introduction" })).toBeInTheDocument());
-    fireEvent.click(within(screen.getByTestId("outline-rail")).getByRole("button", { name: copy.title }));
-    const outline = await screen.findByRole("dialog", { name: copy.title });
-    expect(within(outline).getByRole("button", { name: "1 Introduction, page 1" })).toBeInTheDocument();
+    fireEvent.mouseEnter(marks()[0]);
+    expect(screen.getByRole("button", { name: "1 Introduction, page 1" })).toBeInTheDocument();
     expect(latexHeadingNumbers).toHaveBeenCalledTimes(1);
 
     vi.mocked(latexHeadingNumbers).mockClear();

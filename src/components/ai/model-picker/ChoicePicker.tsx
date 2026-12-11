@@ -202,7 +202,8 @@ function ChoicePickerView({ form, ...input }: Readonly<ChoiceInput & { form: Cho
               event.preventDefault();
               cycleChoice(input);
             }}
-            className={cn(POPOVER_CONTENT, "z-[100] rounded-lg bg-popover text-popover-foreground")}
+            data-glass=""
+            className={cn(POPOVER_CONTENT, "z-[100] rounded-lg")}
           >
             {menu}
           </PopoverPrimitive.Content>

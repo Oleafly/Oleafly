@@ -504,16 +504,20 @@ active row gets an accent border on its left edge over a quiet tint, in the
 sidebar colours. Hover help on long rows goes in `tooltip`, shown by
 `useDelegatedTooltips` on the list.
 
-The strip of short marks on the right edge of a document, one per heading,
-is an `OutlineRail` from `ui/outline-rail.tsx`. The code editor and Notes both
-use it. The host passes the headings with their `level`, a `row` function that
-gives each one its label and what a click does, and the index of the heading
-being read. That heading's mark turns the primary colour. Hovering the marks
-opens the list beside them. The marks sit on a small frosted pill that
-floats over the text, so the editor keeps its full width and only the few
-lines beside the pill run under it. The rail hides itself with fewer than two
-marks, and the host sets `hidden` when the pane is too narrow (code editor) or
-the margin is too small for the pill (Notes).
+The strip of short marks beside a document or a conversation is a `MarkRail`
+from `ui/mark-rail.tsx`. The mark for the place being read is in the primary
+colour. Pointing at a mark widens it and opens a small card with its title and
+first lines, and clicking it goes there. The assistant uses it for the
+conversation's turns. `OutlineRail` from `ui/outline-rail.tsx` uses it for a
+document's headings, in the code editor and in Notes: a lower heading gets a
+shorter mark. In the code editor the rail has its own column between the text
+and the scrollbar, so it never covers a line. It hides itself with fewer than
+two marks, and the host sets `hidden` when the pane is too narrow (code editor)
+or the margin is too small (Notes).
+
+Menus, dropdowns and popovers use the `FROSTED` surface from `lib/utils.ts`, the
+same one as the assistant's input. It is solid on Linux, and wherever the
+system can't blur or the reader asks for less transparency.
 
 A download is a `DownloadButton` from `ui/download-button.tsx`, a round primary
 arrow with the action in its tooltip. A button with words, such as Download
@@ -594,13 +598,10 @@ such as a scroller. The PDF review bar passes both so it stays over the PDF. `ar
 the card's border, background and padding but keeps its shadow, for content
 that brings its own box, such as a `CommentComposer`.
 
-A `Popover` that floats over busy content can take `glass` for the frosted
-surface the library's Advanced filters and the editor's Outline use. It blurs
-what's behind it and adds a soft sheen. It also sets `data-glass`, so the dark
-theme's solid dialog background leaves it alone. Put solid cards inside it when
-rows need to stand out from the blur. A popover built on Radix directly, like
-the model picker, gets the same surface by adding `POPOVER_GLASS` from
-`ui/popover.tsx` and setting `data-glass`.
+A popover built on Radix directly, like the model picker, adds `FROSTED` from
+`lib/utils.ts` and sets `data-glass`, so the dark theme's solid dialog
+background leaves it alone. A frosted panel holds any fixed element inside it
+in place and clips it, so submenus and nested popups open in a portal.
 
 A caption that lets people jump to any month is a `MonthPicker` from
 `ui/month-picker.tsx`. Its trigger reads like "November 2026" with a small
@@ -910,7 +911,7 @@ dialog opened from inside another.
 
 Every modal has the same surface. `DialogContent`, `ModalShell` and the New
 Project dialog carry `data-modal-surface`, which is `#181818` in the dark
-theme. Popovers and menus keep `--popover` (`#121212`). A new modal that
+theme. Popovers and menus are frosted instead. A new modal that
 draws its own panel adds the attribute. Don't tint the panel underneath it.
 
 A `Dialog` is on the same modal stack as `ModalShell`. A dialog opened from

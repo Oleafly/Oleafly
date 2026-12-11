@@ -40,7 +40,11 @@ function rows(element: HTMLElement, count: number, visible: (index: number) => b
 }
 
 function strips(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>("[data-minimap-strip]")];
+  return [...document.querySelectorAll<HTMLElement>("[data-rail-mark]")];
+}
+
+function marked(): number[] {
+  return strips().flatMap((strip, index) => (strip.hasAttribute("aria-current") ? [index] : []));
 }
 
 function jumps(element: HTMLElement) {
@@ -109,7 +113,7 @@ describe("ChatMinimap rail", () => {
     render(<ChatMinimap scrollRef={ref} messages={turns(30)} />);
 
     expect(strips()).toHaveLength(10);
-    expect(strips()[1]).toHaveAttribute("data-minimap-strip", "6");
+    expect(strips()[1]).toHaveAccessibleName(enAi.minimap.jumpTo.replace("{{text}}", "Question 3"));
   });
 
   it("never sets a native title", () => {
@@ -181,21 +185,26 @@ describe("ChatMinimap jumps", () => {
     render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
 
     await user.tab();
-    expect(screen.getByTestId("minimap-preview")).toBeInTheDocument();
+    expect(screen.getByTestId("rail-preview")).toBeInTheDocument();
     await user.keyboard("{Escape}");
 
     expect(strips()[0]).not.toHaveFocus();
-    expect(screen.queryByTestId("minimap-preview")).toBeNull();
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
   });
 });
 
 describe("ChatMinimap strips", () => {
-  it("lights the strips of the turns on screen", () => {
-    const { ref } = scroller();
+  it("marks the turn at the top of the screen, and the last one at the end", () => {
+    const { ref, size } = scroller();
+    const height = vi.fn(() => 4_000);
+    Object.defineProperty(ref.current, "scrollHeight", { configurable: true, get: height });
     rows(ref.current, 6, (index) => index === 3 || index === 4);
     render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
+    expect(marked()).toEqual([1]);
 
-    expect(strips().map((strip) => strip.dataset.lit ?? "")).toEqual(["", "true", "true"]);
+    height.mockReturnValue(size.height);
+    fireEvent.scroll(ref.current);
+    expect(marked()).toEqual([2]);
   });
 
   it("falls back to the row the list reports at the top before anything is laid out", () => {
@@ -207,14 +216,14 @@ describe("ChatMinimap strips", () => {
       ref.current.dispatchEvent(new Event("oleafly:chat-visible-index"));
     });
 
-    expect(strips().map((strip) => strip.dataset.lit ?? "")).toEqual(["", "true", ""]);
+    expect(marked()).toEqual([1]);
   });
 
-  it("widens the hovered strip and narrows its neighbours step by step", () => {
+  it("widens the marked turn, then the hovered one, and narrows their neighbours step by step", () => {
     const { ref } = scroller();
     render(<ChatMinimap scrollRef={ref} messages={turns(6)} />);
     const widths = () => strips().map((strip) => (strip.firstElementChild as HTMLElement).style.width);
-    expect(new Set(widths())).toEqual(new Set(["1.5rem"]));
+    expect(widths()).toEqual(["1.5rem", "1rem", "0.625rem", "0.5rem", "0.5rem", "0.5rem"]);
 
     fireEvent.mouseEnter(strips()[2]);
 
@@ -226,13 +235,13 @@ describe("ChatMinimap strips", () => {
     render(<ChatMinimap scrollRef={ref} messages={turns(3)} />);
 
     fireEvent.mouseEnter(strips()[1]);
-    const preview = screen.getByTestId("minimap-preview");
+    const preview = screen.getByTestId("rail-preview");
     expect(preview).toHaveTextContent("Question 1");
     expect(preview).not.toHaveTextContent("with more detail");
     expect(preview).toHaveTextContent("Answer 1");
 
     fireEvent.mouseLeave(strips()[1]);
-    expect(screen.queryByTestId("minimap-preview")).toBeNull();
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
   });
 
   it("shows no card for an empty prompt with no reply", () => {
@@ -245,6 +254,6 @@ describe("ChatMinimap strips", () => {
 
     fireEvent.mouseEnter(strips()[1]);
 
-    expect(screen.queryByTestId("minimap-preview")).toBeNull();
+    expect(screen.queryByTestId("rail-preview")).toBeNull();
   });
 });

@@ -36,7 +36,7 @@ import { type ToolbarControl, ToolbarDivider, ToolbarOverflow } from "@/componen
 import { ATTACHMENT_ACCEPT } from "@/lib/attachments";
 import type { ComposerContextItem } from "@/lib/composer-context";
 import { activeMentionQuery, mentionTokenEnd } from "@/lib/composer-tokens";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
 import { matchesShortcut, useShortcutKey, useShortcutStore } from "@/store/shortcuts";
 import { promptHistory, rememberPrompt } from "@/store/composer-drafts";
@@ -49,7 +49,6 @@ import {
   composerGrowMax,
   composerIsEmpty,
   composerKeyAction,
-  composerSurface,
   historyStep,
   pastedFiles,
   placeSkill,
@@ -639,7 +638,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(fu
       {...SHELL_MARKER}
       className={cn(
         "relative z-[1] rounded-composer border shadow-xs transition-colors dark:shadow-none",
-        composerSurface("raised"),
+        FROSTED,
       )}
     >
       <ComposerResizeHandle

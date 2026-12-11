@@ -17,7 +17,7 @@ describe("terminal scrollbar", () => {
     expect(withQuietScrollbar({ foreground: "#f2f2f2", background: "#1e1e1e" }, MIX)).toEqual({
       foreground: "#f2f2f2",
       background: "#1e1e1e",
-      overviewRulerBorder: "transparent",
+      overviewRulerBorder: "#00000000",
       scrollbarSliderBackground: "#f2f2f229",
       scrollbarSliderHoverBackground: "#f2f2f24d",
       scrollbarSliderActiveBackground: "#f2f2f24d",
@@ -28,10 +28,10 @@ describe("terminal scrollbar", () => {
   it("keeps xterm's own slider colours when the foreground or the app's mix cannot be read", () => {
     expect(withQuietScrollbar({ foreground: "rgb(1, 2, 3)" }, MIX)).toEqual({
       foreground: "rgb(1, 2, 3)",
-      overviewRulerBorder: "transparent",
+      overviewRulerBorder: "#00000000",
     });
-    expect(withQuietScrollbar({}, MIX)).toEqual({ overviewRulerBorder: "transparent" });
-    expect(withQuietScrollbar({ foreground: "#ffffff" }, null)).toEqual({ foreground: "#ffffff", overviewRulerBorder: "transparent" });
+    expect(withQuietScrollbar({}, MIX)).toEqual({ overviewRulerBorder: "#00000000" });
+    expect(withQuietScrollbar({ foreground: "#ffffff" }, null)).toEqual({ foreground: "#ffffff", overviewRulerBorder: "#00000000" });
   });
 
   it("reads the thumb mix the app's stylesheet sets for every scrollbar", () => {

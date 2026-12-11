@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Table as TableIcon } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
+import { MENU_ICON } from "@/components/ui/toolbar-overflow";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { insertTable } from "@/components/editor/latex-commands";
@@ -28,11 +29,11 @@ export function TableSizePicker({
     <Popover
       ariaLabel={t(($) => $.editor.table.trigger)}
       className="w-auto p-3"
-      triggerClassName={menuRow ? cn("w-full justify-start gap-2 pr-2 font-normal", inset ? "pl-8 text-sm" : "pl-2") : undefined}
+      triggerClassName={menuRow ? cn("w-full justify-start gap-2 pr-2 text-sm font-normal", inset ? "pl-8" : "pl-2") : undefined}
       trigger={
         menuRow ? (
           <>
-            <TableIcon className={cn("size-4", inset && "text-muted-foreground")} />
+            <TableIcon className={MENU_ICON} />
             <span className="flex-1 text-left">{t(($) => $.editor.table.menuLabel)}</span>
           </>
         ) : (

@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tooltip } from "@/components/ui/tooltip";
 import { lazy } from "@/lib/preloadable";
 import type { ModelMetadata, ModelTrust } from "@/lib/tauri";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 
 export { ModelCapabilityChips, ModelTrustBadge } from "@/components/ai/model-picker/model-badges";
 
@@ -120,11 +120,13 @@ export function ModelSelector({
 
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
+          data-glass=""
           align={compact ? "end" : "start"}
           sideOffset={4}
           collisionPadding={12}
           className={cn(
-            "z-[80] w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            "z-[80] w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-md border text-popover-foreground shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            FROSTED,
             contentClassName,
           )}
         >

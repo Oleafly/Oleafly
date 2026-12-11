@@ -35,7 +35,7 @@ import { applyRailOrder, useRailOrder } from "@/components/layout/rail-order";
 import { useStripReorder, type StripItemProps } from "@/components/layout/strip-reorder";
 import { CONTROL_GAP, ICON_BUTTON_WIDTH, MENU_ACTIVE, MENU_ICON, ToolbarOverflow, type ToolbarControl } from "@/components/ui/toolbar-overflow";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuPortal, DropdownMenuRadioGroup,
+  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuRadioGroup,
   DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import type { ThemePreference } from "@/lib/theme";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
@@ -388,7 +388,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
           </DropdownMenuItem>}
           {hideTheme && <DropdownMenuSub>
             <DropdownMenuSubTrigger>{themeMenuLabel(preference)}</DropdownMenuSubTrigger>
-            <DropdownMenuPortal><DropdownMenuSubContent>
+            <DropdownMenuSubContent>
               <DropdownMenuRadioGroup value={preference} onValueChange={(value) => setPreference(value as ThemePreference)}>
                 {THEME_PREFERENCES.map((value) => (
                   <DropdownMenuRadioItem key={value} value={value} data-testid={`theme-option-${value}`}>
@@ -396,7 +396,7 @@ export function WorkspaceDockControls({ onFork, layoutControl, children, overflo
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent></DropdownMenuPortal>
+            </DropdownMenuSubContent>
           </DropdownMenuSub>}
           {hideSettings && <DropdownMenuItem data-testid="open-settings" keys={settingsKey} onSelect={() => setSettingsOpen(true)}>
             <SettingsIcon className="size-4" />{settingsLabel}

@@ -1034,7 +1034,6 @@ export function Library() {
             ariaLabel={t(($) => $.library.home.advancedFilters)}
             align="right"
             closeOnClick={false}
-            glass
             className="flex w-96 flex-col gap-3 rounded-2xl p-4"
             triggerClassName={cn(
               HOME_CHROME_SURFACE,

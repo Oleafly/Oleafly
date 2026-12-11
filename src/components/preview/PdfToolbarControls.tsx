@@ -38,7 +38,7 @@ import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
-  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuPortal,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent,
   DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -366,23 +366,21 @@ export function PdfToolbarControls({
                   <RectangleVertical className="size-4" />
                   {t(($) => $.preview.pageLayout.group)}
                 </DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="min-w-44">
-                    <DropdownMenuRadioGroup
-                      value={layout}
-                      onValueChange={(value) =>
-                        setLayout(value === "double" ? "double" : "single")
-                      }
-                    >
-                      {PAGE_LAYOUTS.map(({ value, label, icon: Icon }) => (
-                        <DropdownMenuRadioItem key={value} value={value}>
-                          <Icon className="size-4" />
-                          {label()}
-                        </DropdownMenuRadioItem>
-                      ))}
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
+                <DropdownMenuSubContent className="min-w-44">
+                  <DropdownMenuRadioGroup
+                    value={layout}
+                    onValueChange={(value) =>
+                      setLayout(value === "double" ? "double" : "single")
+                    }
+                  >
+                    {PAGE_LAYOUTS.map(({ value, label, icon: Icon }) => (
+                      <DropdownMenuRadioItem key={value} value={value}>
+                        <Icon className="size-4" />
+                        {label()}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
               </DropdownMenuSub>
             ),
           },
@@ -451,24 +449,22 @@ export function PdfToolbarControls({
                   total: numPages,
                 })}
               </DropdownMenuSubTrigger>
-              <DropdownMenuPortal>
-                <DropdownMenuSubContent className="min-w-44">
-                  <DropdownMenuItem
-                    disabled={page <= 1}
-                    onSelect={() => pdfRef.current?.gotoPage(page - (layout === "double" ? 2 : 1))}
-                  >
-                    <ChevronUp className="size-4" />
-                    {t(($) => $.preview.pages.previous)}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={page >= numPages}
-                    onSelect={() => pdfRef.current?.gotoPage(page + (layout === "double" ? 2 : 1))}
-                  >
-                    <ChevronDown className="size-4" />
-                    {t(($) => $.preview.pages.next)}
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuPortal>
+              <DropdownMenuSubContent className="min-w-44">
+                <DropdownMenuItem
+                  disabled={page <= 1}
+                  onSelect={() => pdfRef.current?.gotoPage(page - (layout === "double" ? 2 : 1))}
+                >
+                  <ChevronUp className="size-4" />
+                  {t(($) => $.preview.pages.previous)}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={page >= numPages}
+                  onSelect={() => pdfRef.current?.gotoPage(page + (layout === "double" ? 2 : 1))}
+                >
+                  <ChevronDown className="size-4" />
+                  {t(($) => $.preview.pages.next)}
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
           ),
         },
@@ -578,11 +574,9 @@ export function PdfToolbarControls({
               percent: Math.round(scale * 100),
             })}
           </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent className="min-w-40">
-              {zoomMenuItems()}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
+          <DropdownMenuSubContent className="min-w-40">
+            {zoomMenuItems()}
+          </DropdownMenuSubContent>
         </DropdownMenuSub>
       ),
     });
@@ -766,15 +760,13 @@ export function PdfToolbarControls({
               <Presentation className="size-4" />
               {t(($) => $.preview.presentation.present)}
             </DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent className="min-w-52">
-                {PRESENT_MODES.map(({ mode, label }) => (
-                  <DropdownMenuItem key={mode} onSelect={() => onPresent(mode)}>
-                    {label()}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
+            <DropdownMenuSubContent className="min-w-52">
+              {PRESENT_MODES.map(({ mode, label }) => (
+                <DropdownMenuItem key={mode} onSelect={() => onPresent(mode)}>
+                  {label()}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
           </DropdownMenuSub>
         ),
       });

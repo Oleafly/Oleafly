@@ -535,14 +535,9 @@ describe("ChatComposer", () => {
     expect(screen.getByTestId("ai-composer-input")).toHaveAttribute("spellcheck", "false");
   });
 
-  it("frosts the card, and paints it solid on Linux", () => {
-    const view = render(<Harness />);
-    expect(card()).toHaveClass("rounded-composer", "bg-surface-raised/80", "backdrop-blur-lg", "relative");
-    view.unmount();
-    mocks.linux = true;
+  it("frosts the card", () => {
     render(<Harness />);
-    expect(card()).toHaveClass("bg-surface-raised");
-    expect(card()).not.toHaveClass("backdrop-blur-lg");
+    expect(card()).toHaveClass("rounded-composer", "bg-surface-raised/80", "backdrop-blur-lg", "relative");
   });
 
   it("shows context chips and attachments inside the card, above the prompt", () => {

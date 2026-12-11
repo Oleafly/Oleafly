@@ -10,19 +10,6 @@ export const COMPOSER_MAX_PANEL_SHARE = 0.6;
 const COMPOSER_GROW_MAX_REM = 13;
 export const COMPOSER_KEY_STEP = 20;
 
-const FROST = "backdrop-blur-lg backdrop-saturate-[1.08]";
-const FILLS = {
-  raised: [
-    "bg-surface-raised",
-    `bg-surface-raised/80 ${FROST} supports-[not(backdrop-filter:blur(0))]:bg-surface-raised [@media(prefers-reduced-transparency:reduce)]:bg-surface-raised`,
-  ],
-} as const;
-
-export function composerSurface(fill: keyof typeof FILLS): string {
-  const [solid, frosted] = FILLS[fill];
-  return isLinux ? solid : frosted;
-}
-
 export function clampComposerHeight(height: number, panelHeight: number, rootFontPx = 16): number {
   const min = Math.round(COMPOSER_MIN_REM * rootFontPx);
   const max = Math.max(min, Math.round(panelHeight * COMPOSER_MAX_PANEL_SHARE));

@@ -1,25 +1,17 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "@/store/chats";
+import { MarkRail } from "@/components/ui/mark-rail";
 import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import { CHAT_SCROLL_TO_INDEX_EVENT, prefersReducedMotion } from "@/components/ai/chat-scroll";
-import { cn, isLinux } from "@/lib/utils";
 
 const MIN_WIDTH_REM = 40;
 const RAIL_INSET_PX = 236;
 const MIN_RAIL_PX = 64;
 const MIN_PITCH_PX = 5;
-const MAX_PITCH_PX = 12;
+const MAX_PITCH_PX = 10;
+const END_PX = 4;
 const FISHEYE_REM = [1.5, 1, 0.625, 0.5];
 
 interface Prompt {
@@ -61,6 +53,10 @@ function remPixels(): number {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 }
 
+function atEnd(scroller: HTMLElement): boolean {
+  return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= END_PX;
+}
+
 function visibleIndexes(scroller: HTMLElement): readonly [number, number] | null {
   const box = scroller.getBoundingClientRect();
   let first = Number.POSITIVE_INFINITY;
@@ -72,7 +68,7 @@ function visibleIndexes(scroller: HTMLElement): readonly [number, number] | null
     first = Math.min(first, index);
     last = Math.max(last, index);
   }
-  if (last >= 0) return [first, last];
+  if (last >= 0) return atEnd(scroller) ? [last, last] : [first, last];
   const reported = Number(scroller.dataset.chatVisibleIndex);
   return Number.isInteger(reported) ? [reported, reported] : null;
 }
@@ -112,10 +108,6 @@ export function ChatMinimap({
   );
   const box = useScrollerBox(scrollRef);
   const [range, setRange] = useState<readonly [number, number] | null>(null);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [focused, setFocused] = useState<number | null>(null);
-  const [roving, setRoving] = useState(0);
-  const stripRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frameRef = useRef(0);
 
   const railHeight = Math.max(MIN_RAIL_PX, box.height - RAIL_INSET_PX);
@@ -162,11 +154,7 @@ export function ChatMinimap({
     return start <= range[1] && end > range[0];
   };
   const current = Math.max(0, strips.findIndex(lit));
-  const active = Math.min(roving, strips.length - 1);
   const pitch = Math.min(MAX_PITCH_PX, Math.max(MIN_PITCH_PX, railHeight / strips.length));
-  const lens = hovered ?? focused;
-  const preview = lens === null ? null : strips[lens];
-  const reply = preview ? replyAfter(messages, preview.index) : "";
 
   const jump = (index: number) => {
     scrollRef.current?.dispatchEvent(
@@ -176,113 +164,52 @@ export function ChatMinimap({
     );
   };
 
-  const moveTo = (position: number) => {
-    const next = Math.max(0, Math.min(strips.length - 1, position));
-    setRoving(next);
-    stripRefs.current[next]?.focus();
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, position: number) => {
-    if (event.key === "ArrowDown") moveTo(position + 1);
-    else if (event.key === "ArrowUp") moveTo(position - 1);
-    else if (event.key === "Home") moveTo(0);
-    else if (event.key === "End") moveTo(strips.length - 1);
-    else if (event.key === "Escape") {
-      setFocused(null);
-      event.currentTarget.blur();
-    } else return;
-    event.preventDefault();
-  };
-
   return (
     <div className="pointer-events-none absolute inset-y-0 left-0 z-20 flex w-12 items-center justify-center">
-      <div
-        role="toolbar"
-        aria-orientation="vertical"
-        aria-label={t(($) => $.ai.minimap.ariaLabel)}
-        className="pointer-events-auto relative flex flex-col items-center gap-1"
-      >
-        <TooltipIconButton
-          label={t(($) => $.ai.minimap.previousTurn)}
-          side="right"
-          tone="muted"
-          tabIndex={-1}
-          disabled={current <= 0}
-          onClick={() => jump(strips[current - 1].index)}
-          className="size-5 [&_svg]:size-3"
-        >
-          <ChevronUp />
-        </TooltipIconButton>
-        <div className="flex flex-col">
-          {strips.map((strip, position) => {
-            const distance = lens === null ? 0 : Math.abs(position - lens);
-            const width = FISHEYE_REM[Math.min(distance, FISHEYE_REM.length - 1)];
-            const onScreen = lit(strip);
-            let tone = "bg-muted-foreground/25";
-            if (onScreen) tone = "bg-foreground/55";
-            else if (position === lens) tone = "bg-muted-foreground/60";
-            return (
-              <button
-                type="button"
-                key={strip.index}
-                ref={(element) => {
-                  stripRefs.current[position] = element;
-                }}
-                data-minimap-strip={strip.index}
-                data-lit={onScreen ? "true" : undefined}
-                tabIndex={position === active ? 0 : -1}
-                aria-label={t(($) => $.ai.minimap.jumpTo, { text: firstLine(strip.text) })}
-                onClick={() => jump(strip.index)}
-                onKeyDown={(event) => onKeyDown(event, position)}
-                onFocus={() => {
-                  setFocused(position);
-                  setRoving(position);
-                }}
-                onBlur={() => setFocused((value) => (value === position ? null : value))}
-                onMouseEnter={() => setHovered(position)}
-                onMouseLeave={() => setHovered((value) => (value === position ? null : value))}
-                className="flex w-8 items-center justify-start rounded-sm pl-1 focus-visible:bg-focus"
-                style={{ height: pitch }}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "block h-0.5 rounded-full transition-[width,background-color] duration-150 motion-reduce:transition-none",
-                    tone,
-                  )}
-                  style={{ width: `${width}rem` }}
-                />
-              </button>
-            );
-          })}
-        </div>
-        <TooltipIconButton
-          label={t(($) => $.ai.minimap.nextTurn)}
-          side="right"
-          tone="muted"
-          tabIndex={-1}
-          disabled={current >= strips.length - 1}
-          onClick={() => jump(strips[current + 1].index)}
-          className="size-5 [&_svg]:size-3"
-        >
-          <ChevronDown />
-        </TooltipIconButton>
-        {preview && lens !== null && (preview.text.trim() || reply) && (
-          <div
-            data-testid="minimap-preview"
-            style={{ top: `calc(1.5rem + ${lens * pitch + pitch / 2}px)` }}
-            className={cn(
-              "pointer-events-none absolute left-full z-30 ml-2 w-80 max-w-[70vw] -translate-y-1/2 rounded-xl border p-3 text-xs shadow-lg",
-              isLinux
-                ? "bg-surface-raised"
-                : "bg-surface-raised/80 backdrop-blur-md supports-[not(backdrop-filter:blur(0))]:bg-surface-raised",
-            )}
+      <MarkRail
+        label={t(($) => $.ai.minimap.ariaLabel)}
+        edge="left"
+        marks={strips.map((strip) => ({
+          key: strip.index,
+          label: t(($) => $.ai.minimap.jumpTo, { text: firstLine(strip.text) }),
+        }))}
+        current={current}
+        rowHeight={pitch}
+        width={(mark, lens) => FISHEYE_REM[Math.min(Math.abs(mark - (lens ?? current)), FISHEYE_REM.length - 1)]}
+        preview={(mark) => {
+          const title = firstLine(strips[mark].text);
+          const body = replyAfter(messages, strips[mark].index);
+          return title || body ? { title, body } : null;
+        }}
+        onSelect={(mark) => jump(strips[mark].index)}
+        markClassName="w-8 pl-1"
+        before={
+          <TooltipIconButton
+            label={t(($) => $.ai.minimap.previousTurn)}
+            side="right"
+            tone="muted"
+            tabIndex={-1}
+            disabled={current <= 0}
+            onClick={() => jump(strips[current - 1].index)}
+            className="size-5 [&_svg]:size-3"
           >
-            <p className="truncate font-medium text-foreground">{firstLine(preview.text)}</p>
-            {reply && <p className="mt-1 line-clamp-3 whitespace-pre-wrap break-words text-muted-foreground">{reply}</p>}
-          </div>
-        )}
-      </div>
+            <ChevronUp />
+          </TooltipIconButton>
+        }
+        after={
+          <TooltipIconButton
+            label={t(($) => $.ai.minimap.nextTurn)}
+            side="right"
+            tone="muted"
+            tabIndex={-1}
+            disabled={current >= strips.length - 1}
+            onClick={() => jump(strips[current + 1].index)}
+            className="size-5 [&_svg]:size-3"
+          >
+            <ChevronDown />
+          </TooltipIconButton>
+        }
+      />
     </div>
   );
 }

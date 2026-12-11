@@ -8,7 +8,6 @@ import { NoteOutlineRail } from "./NoteOutlineRail";
 import "./tests/setup";
 
 const copy = enNotes.graph.outline;
-const NOTE_TITLE = "Field notes";
 
 class FakeResizeObserver {
   static last: FakeResizeObserver | null = null;
@@ -38,7 +37,7 @@ function note(html: string) {
 }
 
 function marks() {
-  return [...screen.getByRole("button", { name: copy.title }).querySelectorAll("span")];
+  return within(screen.getByRole("toolbar", { name: copy.title })).getAllByRole("button");
 }
 
 beforeEach(() => {
@@ -70,23 +69,21 @@ describe("NoteOutlineRail", () => {
       scrolled.push(this.textContent);
     });
     const { editor } = note("<h1>Intro</h1><p>a</p><h2>Methods</h2><p>b</p><h1>Results</h1>");
-    render(<NoteOutlineRail editor={editor} title={NOTE_TITLE} />);
+    render(<NoteOutlineRail editor={editor} />);
 
     expect(marks()).toHaveLength(3);
-    expect(marks()[1]).toHaveAttribute("data-current");
-    fireEvent.click(screen.getByRole("button", { name: copy.title }));
-    const outline = await screen.findByRole("dialog", { name: copy.title });
-    expect(within(outline).getByText(NOTE_TITLE)).toBeInTheDocument();
-    expect(within(outline).getByRole("button", { name: "Methods" })).toHaveAttribute("aria-current", "location");
+    expect(marks()[1]).toHaveAttribute("aria-current", "location");
+    fireEvent.mouseEnter(marks()[0]);
+    expect(screen.getByTestId("rail-preview")).toHaveTextContent("Introa");
 
-    fireEvent.click(within(outline).getByRole("button", { name: "Results" }));
+    fireEvent.click(screen.getByRole("button", { name: "Results" }));
     expect(scrolled).toEqual(["Results"]);
-    await waitFor(() => expect(marks()[2]).toHaveAttribute("data-current"));
+    await waitFor(() => expect(marks()[2]).toHaveAttribute("aria-current", "location"));
   });
 
   it("follows headings as they are written", async () => {
     const { root, editor } = note("<h1>Intro</h1><h2>Methods</h2>");
-    render(<NoteOutlineRail editor={editor} title={NOTE_TITLE} />);
+    render(<NoteOutlineRail editor={editor} />);
     expect(marks()).toHaveLength(2);
     const added = document.createElement("h1");
     added.textContent = "Results";
@@ -97,7 +94,7 @@ describe("NoteOutlineRail", () => {
   it("stays out of the text when the note leaves no room beside it", () => {
     geometry.textRight = 780;
     const { editor } = note("<h1>Intro</h1><h2>Methods</h2>");
-    render(<NoteOutlineRail editor={editor} title={NOTE_TITLE} />);
+    render(<NoteOutlineRail editor={editor} />);
     expect(screen.queryByTestId("outline-rail")).toBeNull();
 
     geometry.textRight = 700;
