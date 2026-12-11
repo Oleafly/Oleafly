@@ -12,12 +12,9 @@ import type {
 } from "@/components/ui/attached-notice";
 import { lazy } from "@/lib/preloadable";
 import { summaryRuns } from "./approval-text";
+import { ApprovalDetail } from "./ApprovalDetail";
 import { ApprovalRuns } from "./ApprovalRuns";
 
-const ApprovalDetail = lazy(
-  () => import("./ApprovalDetail").then((module) => ({ default: module.ApprovalDetail })),
-  { warm: true },
-);
 const AttachedNoticeStack = lazy(
   () => import("@/components/ui/attached-notice").then((module) => ({ default: module.AttachedNoticeStack })),
   { warm: true },
@@ -228,11 +225,7 @@ export function useApprovalStrip(
         initiallyOpen: reviewable || showsMoreThanItsLine(active),
         coversSummary: active.code !== undefined || (active.fields?.length ?? 0) > 0,
         hideLabel: t(($) => $.ai.approvalRow.hideDetails),
-        content: (
-          <Suspense fallback={null}>
-            <ApprovalDetail request={active} />
-          </Suspense>
-        ),
+        content: <ApprovalDetail request={active} />,
         toggleTestId: "approval-details",
         testId: "approval-detail",
       },
