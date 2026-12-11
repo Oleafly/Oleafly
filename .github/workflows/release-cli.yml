@@ -82,6 +82,8 @@ jobs:
       - name: Install the musl toolchain
         if: endsWith(matrix.target, '-musl')
         run: |
+          # A failing packages.microsoft.com fails the whole update.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update
           sudo apt-get install -y musl-tools
 
