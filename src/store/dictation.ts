@@ -23,6 +23,10 @@ export interface DictationPreferences {
   enter: DictationEnterAction;
 }
 
+export type SharedDictation = Omit<DictationPreferences, "device">;
+
+export const DICTATION_ENTER_ACTIONS: readonly DictationEnterAction[] = ["insert", "send"];
+
 const KEY = "oleafly.dictation";
 
 export const DEFAULT_DICTATION: DictationPreferences = {

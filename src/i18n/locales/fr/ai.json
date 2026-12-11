@@ -41,6 +41,7 @@
     "editProjectRules": "Modifier les règles du projet",
     "mcpNote": "Cela envoie les arguments ci-dessous au serveur MCP configuré.",
     "sessionAutoApprove": "L'autorisation automatique de session est active pour les écritures (les suppressions demandent toujours un clic).",
+    "workingDirectory": "Répertoire de travail",
     "mcpServer": "Serveur MCP",
     "toolLabel": "Outil",
     "figureAlt": "Aperçu de la figure",
@@ -933,6 +934,7 @@
     "skillsLoadFailed": "Impossible de charger les compétences activées. Réessayez.",
     "approvalModeLoadFailed": "Impossible de charger le mode d'autorisation.",
     "approvalRulesLoadFailed": "Impossible de charger les règles d'autorisation du projet.",
+    "restoreFailed": "Restauration impossible : {{error}}",
     "steerFailed": "Le tour en cours n'a pas pu être réorienté.",
     "approvalRuleSaveFailed": "Impossible d'enregistrer la règle d'autorisation du projet.",
     "tooManyTools": "{{enabled}} outils sont activés, mais une exécution en accepte au plus {{max}}. Désactivez-en au moins {{excess}} dans Outils et réessayez."
@@ -992,6 +994,10 @@
   },
   "conversation": {
     "renderFailed": "Cette conversation n'a pas pu s'afficher. Démarrez une nouvelle discussion ou rouvrez-la depuis l'historique.",
+    "checkpointRestored": "Projet restauré à ce point de contrôle",
+    "restoring": "Restauration…",
+    "restoreCheckpoint": "Restaurer le code tel qu'il était avant cette réponse",
+    "restoreConfirm": "Restaurer les fichiers du projet tels qu'ils étaient avant cette réponse ? Cela abandonne aussi les modifications de code faites par les réponses suivantes de l'IA. La conversation restera ici.",
     "noResponse": "Aucune réponse n'est arrivée pour ce message. Le flux a été interrompu. Renvoyez-le ou démarrez une nouvelle discussion.",
     "projectSubtitle": "Travail sur « {{project}} »",
     "noOutput": "Le modèle n'a renvoyé aucune sortie. Vérifiez Paramètres → Assistant IA.",
@@ -1159,6 +1165,10 @@
       "title": "Arrêter et fermer cette discussion ?",
       "description": "L'agent travaille encore dans cet onglet. Fermer l'onglet l'arrête. La discussion reste dans l'historique des discussions.",
       "confirm": "Arrêter et fermer"
+    },
+    "closeDraft": {
+      "title": "Fermer cet onglet ?",
+      "description": "Le message que vous n'avez pas envoyé sera perdu."
     },
     "view": {
       "label": "Afficher",

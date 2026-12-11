@@ -1,7 +1,7 @@
 import { keptViews, promoteShown } from "@oleafly/workspace/retention";
 import { useEffect, useState } from "react";
 import { agentTabChrome, useAgentTabChrome } from "./agent-tab-frame";
-import { agentTabStatus, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
+import { agentTabActive, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 
 export const KEPT_HIDDEN_AGENT_TABS = 2;
 
@@ -9,7 +9,7 @@ const NONE: readonly string[] = [];
 
 export function agentTabBusy(tabId: string): boolean {
   return (
-    agentTabStatus(useAgentTabStatus.getState(), tabId).running ||
+    agentTabActive(useAgentTabStatus.getState(), tabId) ||
     agentTabChrome(useAgentTabChrome.getState(), tabId)?.working === true
   );
 }

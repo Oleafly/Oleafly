@@ -300,7 +300,7 @@
       "reviewOnPdf": "Granska i PDF",
       "reviewLeavesOut_one": "{{count}} ändring som du återställde i PDF:en tas inte med.",
       "reviewLeavesOut_other": "{{count}} ändringar som du återställde i PDF:en tas inte med.",
-      "reviewDecisionsFailed": "Dina val i PDF-granskningen kunde inte läsas, så Tillämpa tar med alla ändringar.",
+      "reviewDecisionsFailed": "Dina val i PDF-granskningen kunde inte läsas. Försök igen innan du tillämpar ändringarna.",
       "reviewBeforeApply": "Gå igenom varje vald fil innan du tillämpar den."
     },
     "confirm": {

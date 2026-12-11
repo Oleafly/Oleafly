@@ -23,7 +23,7 @@ import { useDiffStore } from "@/store/diff";
 import { useFilesStore } from "@/store/files";
 import { useSettingsStore } from "@/store/settings";
 import { ChangesPanel } from "./ChangesPanel";
-import { type ChangesTarget, useChangesSession } from "./changes-session";
+import { type ChangesTarget, forgetScroll, rememberScroll, useChangesSession } from "./changes-session";
 import { resetPreviewCache } from "./preview-cache";
 import { useDiffViewPrefs } from "./view-prefs";
 
@@ -201,6 +201,19 @@ describe("ChangesPanel", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Turn shown: Turn 1" })).toBeInTheDocument());
     await waitFor(() => expect(HTMLElement.prototype.scrollTo).toHaveBeenCalled());
     expect(useChangesSession.getState().sessions[KEY].request).toBeNull();
+  });
+
+  it("drops a request for a file the turn doesn't list, instead of jumping to it in a later turn", async () => {
+    rememberScroll(KEY, "s1", 240);
+    useChangesSession.getState().request(KEY, "s1", "main.tex");
+    showChat();
+    await screen.findByRole("button", { name: "Turn shown: Turn 1" });
+    expect(screen.getByTestId("diff-file-list").scrollTop).toBe(240);
+    act(() => useChangesSession.getState().select(KEY, { mode: "latest" }));
+    await screen.findByRole("button", { name: "Turn shown: Latest turn" });
+    expect(section("main.tex")).toBeInTheDocument();
+    expect(HTMLElement.prototype.scrollTo).not.toHaveBeenCalled();
+    forgetScroll(KEY, "s1");
   });
 
   it("comes back to where the reader left a turn", () => {

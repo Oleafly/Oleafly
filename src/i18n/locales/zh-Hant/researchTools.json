@@ -298,7 +298,7 @@
       "olderActivity": "這次執行較早的活動未顯示。",
       "reviewOnPdf": "在 PDF 中審閱",
       "reviewLeavesOut_other": "你在 PDF 上還原的 {{count}} 項變更不會納入。",
-      "reviewDecisionsFailed": "無法讀取你在 PDF 審閱中所做的選擇，因此「套用」會包含所有變更。",
+      "reviewDecisionsFailed": "無法讀取你在 PDF 審閱中所做的選擇。請重試後再套用。",
       "reviewBeforeApply": "套用前請逐一查看所有選取的檔案。"
     },
     "confirm": {

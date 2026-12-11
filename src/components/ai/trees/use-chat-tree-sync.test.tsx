@@ -86,6 +86,22 @@ describe("usePruneAgentTabs", () => {
     expect(tabs().some((tab) => tab.id === deleted.id || tab.id === ended.id)).toBe(false);
   });
 
+  it("keeps a tab whose conversation began while the lists loaded, in a new tab or in place of a gone one", async () => {
+    const reused = useAgentTabs.getState().openTab(PROJECT, { conversation: { kind: "acp", sessionId: "gone", agentId: "codex" } });
+    const ended = useAgentTabs.getState().openTab(PROJECT, { conversation: { kind: "acp", sessionId: "ended", agentId: "codex" } });
+    let answer: (page: unknown) => void = () => {};
+    backend({ acp_sessions: () => new Promise((resolve) => (answer = resolve)) });
+    renderHook(() => usePruneAgentTabs(PROJECT));
+    await vi.waitFor(() => expect(call).toHaveBeenCalled());
+
+    const handed = useAgentTabs.getState().openTab(PROJECT, { conversation: { kind: "builtin", chatId: "just-made" } });
+    useAgentTabs.getState().updateTab(PROJECT, reused.id, { conversation: { kind: "acp", sessionId: "new", agentId: "codex" } });
+    answer({ sessions: [], hasMore: false });
+
+    await vi.waitFor(() => expect(tabs().some((tab) => tab.id === ended.id)).toBe(false));
+    expect(tabs().map((tab) => tab.id)).toEqual(expect.arrayContaining([handed.id, reused.id]));
+  });
+
   it("keeps CLI tabs when the session list is cut short or cannot be read", async () => {
     const tab = useAgentTabs.getState().openTab(PROJECT, { conversation: { kind: "acp", sessionId: "older", agentId: "codex" } });
     backend({ acp_sessions: () => ({ sessions: [{ id: "s1" }], hasMore: true }) });

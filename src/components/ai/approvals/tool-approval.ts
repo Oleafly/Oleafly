@@ -210,6 +210,14 @@ function noteDraftView(draft: NoteDraftDetails): Partial<ApprovalRequestView> {
   };
 }
 
+function commandView(req: ToolApprovalRequest): Partial<ApprovalRequestView> {
+  const cwd = req.projectId === useFilesStore.getState().projectId ? undefined : req.cwd;
+  return {
+    code: req.command ?? req.summary,
+    ...(cwd ? { fields: [{ label: i18n.t(($) => $.ai.approval.workingDirectory), value: cwd, mono: true }] } : {}),
+  };
+}
+
 function mcpView(mcp: McpApprovalDetails): Partial<ApprovalRequestView> {
   return {
     code: mcp.argumentsPreview,
@@ -239,7 +247,7 @@ function detailsOf(
   if (parsed.mcp) return mcpView(parsed.mcp);
   if (parsed.researchTask) return researchTaskView(parsed.researchTask);
   if (parsed.noteDraft) return noteDraftView(parsed.noteDraft);
-  if (kind === "command") return { code: req.command ?? req.summary };
+  if (kind === "command") return commandView(req);
   const file = changedFile(req);
   if (file && req.diff) {
     const counts = diffLineCounts(req.diff.oldText, req.diff.newText);

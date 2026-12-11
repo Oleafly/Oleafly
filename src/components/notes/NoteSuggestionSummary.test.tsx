@@ -47,6 +47,7 @@ const TOTALS = { placed: 2, added: 2, removed: 2, unplaced: 0 };
 const DOCK = { noteId: "note-1", viewOnly: false, strip: [], notices: [], collapse: vi.fn(), onStatus: vi.fn() };
 
 let source = BEFORE;
+let propose = vi.fn((_edits: readonly unknown[]) => 0);
 let listeners: Listener[] = [];
 let stops: (() => void)[] = [];
 
@@ -61,7 +62,7 @@ function openNote(root: HTMLElement | null = null) {
     },
   };
   stops.push(registerOpenEditor("note-1", { editor, root } as never));
-  stops.push(registerNoteEditor("note-1", { readSource: () => source, propose: () => 0, pending: () => 0 }));
+  stops.push(registerNoteEditor("note-1", { readSource: () => source, propose, pending: () => 0 }));
   return editor;
 }
 
@@ -113,8 +114,9 @@ beforeEach(() => {
   review.index = 1;
   review.moveReview.mockClear();
   source = BEFORE;
+  propose = vi.fn(() => 0);
   listeners = [];
-  useAcpSessionsStore.setState({ activeByProject: {}, events: {} });
+  useAcpSessionsStore.setState({ activeByProject: {}, events: {}, sessions: {} });
 });
 
 afterEach(() => {
@@ -318,6 +320,87 @@ describe("what happened to a turn's suggestions", () => {
     render(<AgentTurnSuggestions noteId="note-1" slot="paper#note-note-1" turnId="t1" />);
     expect(screen.getByText(enNotes.assistant.suggested_other.replace("{{count}}", "2"))).toBeInTheDocument();
     expect(screen.getByText(enNotes.assistant.suggestionsUnplaced_one.replace("{{count}}", "1"))).toBeInTheDocument();
+  });
+});
+
+describe("a linked note's reply that finished while the note was closed", () => {
+  const SLOT = "paper#note-note-1";
+  const block = ({ find, replace }: { find: string; replace: string }) => `<<<<<<< FIND\n${find}\n=======\n${replace}\n>>>>>>> REPLACE`;
+  const MISSING = { find: "not in the note", replace: "Lost paragraph." };
+
+  function reload(edits = EDITS, status = "ready") {
+    review.pending = false;
+    const text = ["Fixed.", ...edits.map(block)].join("\n");
+    const events: AcpEvent[] = [
+      { sessionId: "s1", projectId: "paper", agentId: "claude", modelId: null, taskId: null, turnId: "t1", sequence: 1, timestamp: 1, kind: "agent_message_chunk", data: { content: { type: "text", text } } },
+      { sessionId: "s1", projectId: "paper", agentId: "claude", modelId: null, taskId: null, turnId: "t1", sequence: 2, timestamp: 1, kind: "turn_complete", data: {} },
+    ];
+    useAcpSessionsStore.setState({
+      activeByProject: { [SLOT]: "s1" },
+      events: { s1: events },
+      sessions: { s1: { id: "s1", projectId: "paper", agentId: "claude", status } as never },
+    });
+    return render(<AgentTurnSuggestions noteId="note-1" slot={SLOT} turnId="t1" />);
+  }
+
+  it("puts the suggested edits back in the note", async () => {
+    const editor = openNote();
+    propose.mockImplementation(() => {
+      review.pending = true;
+      return 2;
+    });
+    reload();
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(propose).toHaveBeenCalledExactlyOnceWith(EDITS);
+    expect(review.moveReview).toHaveBeenCalledWith(editor, -1);
+    await act(async () => {});
+    fire();
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(propose).toHaveBeenCalledOnce();
+  });
+
+  it("leaves out the edits the note already has, and says so when it has them all", () => {
+    openNote();
+    source = BEFORE.replace("0.75", "0.60");
+    const view = reload();
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(propose).toHaveBeenCalledExactlyOnceWith([EDITS[1]]);
+    view.unmount();
+    act(() => forgetSuggestionsForTest());
+    source = ACCEPTED;
+    reload();
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(propose).toHaveBeenCalledOnce();
+    expect(outcomeOf()).toHaveAttribute("data-suggestion-outcome", "accepted");
+  });
+
+  it("waits for a reply that is still being written", () => {
+    openNote();
+    const view = reload(EDITS, "running");
+    expect(reviewButton()).toBeNull();
+    act(() => useAcpSessionsStore.setState((state) => ({ sessions: { s1: { ...state.sessions.s1, status: "ready" } } })));
+    expect(reviewButton()).toBeInTheDocument();
+    view.unmount();
+  });
+
+  it("hands over the text of an edit that has no place in the note", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    openNote();
+    reload([EDITS[0], MISSING]);
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(propose).toHaveBeenCalledExactlyOnceWith([EDITS[0]]);
+    expect(screen.getByText(enNotes.assistant.suggestionsUnplaced_one.replace("{{count}}", "1"))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith("Lost paragraph."));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
+  });
+
+  it("offers the text of every edit when the note takes no suggestions", () => {
+    reload();
+    fireEvent.click(reviewButton() as HTMLElement);
+    expect(screen.getByText(enNotes.assistant.suggestionsUnplaced_other.replace("{{count}}", "2"))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
   });
 });
 

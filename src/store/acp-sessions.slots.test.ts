@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpSession } from "@/lib/acp";
 
 const mocks = vi.hoisted(() => ({
+  acpCancel: vi.fn(),
+  acpCancelStart: vi.fn(),
+  acpSessionDelete: vi.fn(),
   acpDisconnect: vi.fn(),
   acpStart: vi.fn(),
   acpSnapshot: vi.fn(),
@@ -65,6 +68,10 @@ function session(id: string, status: AcpSession["status"] = "ready"): AcpSession
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.acpEvents.mockResolvedValue({ events: [], hasMore: false });
+  mocks.acpCancel.mockResolvedValue(undefined);
+  mocks.acpCancelStart.mockResolvedValue(true);
+  mocks.acpDisconnect.mockResolvedValue(undefined);
+  mocks.acpSessionDelete.mockResolvedValue({ agentDeleted: false, agentError: null });
   useAcpSessionsStore.setState({
     sessions: {},
     activeByProject: {},
@@ -204,5 +211,110 @@ describe("ACP slots", () => {
     const refs = draftAttachmentRefs("paper");
     expect(refs).toContain("sha-slot");
     expect(refs).not.toContain("sha-other");
+  });
+});
+
+describe("closing a tab's slot", () => {
+  const TAB = acpSlot("paper", "tab-t1");
+  const DRAFT = { text: "Hello", attachments: [], mentions: [], selections: [], skill: null };
+  const store = () => useAcpSessionsStore.getState();
+
+  function heldStart() {
+    const settle: { finish: (id: string) => void; fail: (error: unknown) => void } = { finish: () => {}, fail: () => {} };
+    mocks.acpStart.mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          settle.finish = (id) => resolve({ session: session(id), permissions: [] });
+          settle.fail = reject;
+        }),
+    );
+    return settle;
+  }
+
+  it("cancels a start under way, and sends nothing to an agent that starts anyway", async () => {
+    const start = heldStart();
+    const started = store().startWithPrompt(TAB, "agent", DRAFT);
+    await vi.waitFor(() => expect(mocks.acpStart).toHaveBeenCalled());
+
+    await store().closeSlot(TAB);
+    expect(mocks.acpCancelStart).toHaveBeenCalledExactlyOnceWith("paper", TAB);
+    start.finish("late");
+    await started;
+
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+    expect(mocks.acpSessionDelete).toHaveBeenCalledExactlyOnceWith("paper", "late", false);
+    expect(store().activeByProject[TAB] ?? null).toBeNull();
+    expect(store().sessions.late).toBeUndefined();
+    expect(store().queues.late).toBeUndefined();
+  });
+
+  it("disconnects an agent that started too late and could not be removed, and swallows the cancelled start", async () => {
+    const start = heldStart();
+    const started = store().start(TAB, "agent");
+    await vi.waitFor(() => expect(mocks.acpStart).toHaveBeenCalled());
+    mocks.acpCancelStart.mockRejectedValueOnce(new Error("The runtime is closing."));
+    mocks.acpSessionDelete.mockRejectedValueOnce(new Error("busy"));
+    await store().closeSlot(TAB);
+    start.finish("late");
+    await started;
+    expect(mocks.acpDisconnect).toHaveBeenCalledExactlyOnceWith("paper", "late");
+
+    const next = heldStart();
+    const other = store().start(acpSlot("paper", "tab-t2"), "agent");
+    await vi.waitFor(() => expect(mocks.acpStart).toHaveBeenCalledTimes(2));
+    await store().closeSlot(acpSlot("paper", "tab-t2"));
+    next.fail(new Error("The start was cancelled."));
+    await expect(other).resolves.toBeUndefined();
+  });
+
+  it("starts no agent for a start that was still waiting its turn, and leaves the slot's next start alone", async () => {
+    const first = heldStart();
+    const starting = store().start(TAB, "agent");
+    await vi.waitFor(() => expect(mocks.acpStart).toHaveBeenCalledTimes(1));
+    const waiting = store().startWithPrompt(TAB, "other", DRAFT);
+
+    await store().closeSlot(TAB);
+    mocks.acpStart.mockResolvedValueOnce({ session: session("next"), permissions: [] });
+    const again = store().start(TAB, "agent");
+    await again;
+    expect(store().activeByProject[TAB]).toBe("next");
+
+    first.finish("late");
+    await Promise.all([starting, waiting]);
+    expect(mocks.acpStart).toHaveBeenCalledTimes(2);
+    expect(store().activeByProject[TAB]).toBe("next");
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+  });
+
+  it("stops and disconnects whatever the slot shows, and never sends what was still queued", async () => {
+    for (const status of ["running", "connecting", "ready"] as const) {
+      mocks.acpCancel.mockClear();
+      mocks.acpDisconnect.mockClear();
+      useAcpSessionsStore.setState({ sessions: { s: session("s", status) }, activeByProject: { [TAB]: "s" }, queues: {}, sending: {} });
+      store().enqueue("s", DRAFT);
+
+      await store().closeSlot(TAB);
+
+      expect(mocks.acpCancel).toHaveBeenCalledTimes(status === "running" ? 1 : 0);
+      expect(mocks.acpDisconnect).toHaveBeenCalledExactlyOnceWith("paper", "s");
+      expect(store().activeByProject[TAB]).toBeNull();
+      store().setSnapshot({ session: { ...session("s"), lastSequence: 5 }, permissions: [] });
+      await store().dispatchQueued("paper", "s");
+      expect(store().queues.s).toEqual([expect.objectContaining({ text: "Hello", failed: true })]);
+    }
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+  });
+
+  it("leaves a conversation that another tab took over in the meantime connected", async () => {
+    const other = acpSlot("paper", "tab-t2");
+    useAcpSessionsStore.setState({ sessions: { s: session("s", "running") }, activeByProject: { [TAB]: "s" } });
+    mocks.acpCancel.mockImplementationOnce(async () => {
+      store().setActive(other, "s");
+    });
+
+    await store().closeSlot(TAB);
+
+    expect(mocks.acpDisconnect).not.toHaveBeenCalled();
+    expect(store().activeByProject).toEqual({ [TAB]: null, [other]: "s" });
   });
 });

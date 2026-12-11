@@ -1,33 +1,37 @@
 import { pageLines, type PdfLine } from "@oleafly/preview/pdfWords";
 import { mapPool } from "@/lib/map-pool";
 import type { SynctexRect } from "@/lib/tauri";
+import { useCompileStore } from "@/store/compile";
 import type { SideMapper } from "./map";
-import type { WordSource } from "./words";
+import { lineBoxes, type WordSource } from "./words";
 
 const MAX_PARAGRAPH_LINES = 40;
 const PARALLEL_LOOKUPS = 4;
 const PARAGRAPH_GAP = 0.85;
-
-function lineBox(line: PdfLine): SynctexRect {
-  const first = line.words[0];
-  const last = line.words.at(-1) ?? first;
-  return { page: line.page, x: first.x, y: line.top, width: last.x + last.width - first.x, height: line.bottom - line.top };
-}
 
 export function paragraphAt(lines: readonly PdfLine[], point: SynctexRect): SynctexRect[] {
   const centre = point.y + point.height / 2;
   const sorted = [...lines].sort((a, b) => a.top - b.top);
   const start = sorted.findIndex((line) => line.top - 2 <= centre && line.bottom + 2 >= centre);
   if (start < 0) return [point];
-  const boxes = [lineBox(sorted[start])];
+  const boxes = lineBoxes(sorted[start].words);
   for (let index = start + 1; index < sorted.length && boxes.length < MAX_PARAGRAPH_LINES; index += 1) {
     const previous = sorted[index - 1];
     const line = sorted[index];
     const height = previous.bottom - previous.top;
     if (line.top - previous.bottom > height * PARAGRAPH_GAP) break;
-    boxes.push(lineBox(line));
+    boxes.push(...lineBoxes(line.words));
   }
   return boxes;
+}
+
+const placedLines = new WeakMap<object, Map<string, SynctexRect>>();
+
+function placedInBuild(): Map<string, SynctexRect> {
+  const build = useCompileStore.getState().compiledSources;
+  const placed = (build && placedLines.get(build)) ?? new Map<string, SynctexRect>();
+  if (build) placedLines.set(build, placed);
+  return placed;
 }
 
 export function typstMapper(projectId: string, mainDoc: string, source: WordSource | null): SideMapper {
@@ -46,10 +50,16 @@ export function typstMapper(projectId: string, mainDoc: string, source: WordSour
       sync.watchTypstSyncProject(projectId);
       let failure: unknown = null;
       const boxes = await mapPool(lines, PARALLEL_LOOKUPS, async (line) => {
-        const point = await sync.typstForward({ projectId, mainDoc, file: path, line, column: null }).catch((error: unknown) => {
-          failure = error;
-          return null;
-        });
+        const placed = placedInBuild();
+        const key = JSON.stringify([projectId, mainDoc, path, line]);
+        const target = { projectId, mainDoc, file: path, line, column: null };
+        const point =
+          placed.get(key) ??
+          (await sync.typstForward(target).catch((error: unknown) => {
+            failure = error;
+            return null;
+          }));
+        if (point) placed.set(key, point);
         return point ? paragraphAt(await linesOn(point.page), point) : [];
       });
       if (failure !== null && boxes.every((found) => found.length === 0)) {

@@ -539,6 +539,25 @@ describe("keys in the annotations list", () => {
     expect(mocks.remove).toHaveBeenCalledWith("p", ["f"]);
   });
 
+  it("takes the focus when its list is clicked, and keeps it when the control that had it is gone", () => {
+    seed([note(), finding()]);
+    renderPanel();
+    const list = document.querySelector<HTMLElement>("[data-annotation-list]");
+    expect(list).toHaveAttribute("tabindex", "-1");
+    const button = within(card("f")).getAllByRole("button")[0];
+    act(() => button.focus());
+    act(() => usePdfAnnotationsStore.setState({ items: [note()] }));
+    expect(button.isConnected).toBe(false);
+    expect(document.activeElement).toBe(list);
+
+    const elsewhere = document.body.appendChild(document.createElement("button"));
+    act(() => within(card("a")).getAllByRole("button")[0].focus());
+    elsewhere.focus();
+    act(() => usePdfAnnotationsStore.setState({ items: [finding()] }));
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+  });
+
   it("does nothing for keys that need an active note when there is none", () => {
     seed([note({ status: "resolved" }), finding({ decision: "rejected" })]);
     const { onEdit, onShow } = renderPanel();

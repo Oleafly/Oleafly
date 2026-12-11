@@ -17,6 +17,7 @@ export interface PdfTextRun {
   height: number;
   hasEOL?: boolean;
   fontFamily?: string;
+  rtl?: boolean;
 }
 
 export interface PdfPageGeometry {

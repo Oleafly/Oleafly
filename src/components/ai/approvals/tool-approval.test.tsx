@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn() }));
 vi.mock("@/lib/open-location", () => ({ openProjectLocation: mocks.openProjectLocation }));
-vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ tree: mocks.tree }) } }));
+vi.mock("@/store/files", () => ({ useFilesStore: { getState: () => ({ projectId: "project", tree: mocks.tree }) } }));
 
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
@@ -176,15 +176,20 @@ describe("toolApprovalView", () => {
     expect(all.onDecline).toHaveBeenCalledOnce();
   });
 
-  it("puts the whole command in the detail box and leaves its folder out", () => {
-    const view = toolApprovalView(
-      { tool: "run_command", summary: "$ make pdf", command: "make pdf", cwd: "/Users/ada/paper" } as ToolApprovalRequest,
-      handlers(),
-    );
+  it("puts the whole command in the detail box, with its folder only when it is not the open project's own", () => {
+    const command = { tool: "run_command", summary: "$ make pdf", command: "make pdf", cwd: "/Users/ada/paper", projectId: "project" };
+    const view = toolApprovalView(command, handlers());
 
     expect(view.code).toBe("make pdf");
     expect(view.note).toBeUndefined();
     expect(JSON.stringify(view)).not.toContain("/Users/ada/paper");
+
+    const elsewhere = toolApprovalView({ ...command, cwd: "/Users/ada/trees/one", projectId: "project~0123456789ab" }, handlers());
+    expect(elsewhere.fields).toEqual([{ label: approval.workingDirectory, value: "/Users/ada/trees/one", mono: true }]);
+    expect(toolApprovalView({ ...command, projectId: undefined }, handlers()).fields).toEqual([
+      { label: approval.workingDirectory, value: "/Users/ada/paper", mono: true },
+    ]);
+    expect(toolApprovalView({ ...command, cwd: undefined, projectId: undefined }, handlers()).fields).toBeUndefined();
   });
 
   it("shows an MCP call's server, tool and arguments with the note about where they go", () => {

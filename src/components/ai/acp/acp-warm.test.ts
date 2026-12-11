@@ -214,6 +214,26 @@ describe("starting a CLI agent's session before the first message", () => {
     expect(mocks.acpSessionDelete).toHaveBeenCalledExactlyOnceWith("paper", "s1", false);
   });
 
+  it("sends nothing once the tab closes while the first message waits for a background start", async () => {
+    let finish: () => void = () => {};
+    mocks.acpStart.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve({ session: session("slow"), permissions: [] });
+    }));
+    const warming = startWarm(SLOT, "claude", "paper");
+    await flush();
+    const started = startConversation(SLOT, "claude", "paper", DRAFT);
+
+    await store().closeSlot(SLOT);
+    dropWarm(SLOT);
+    finish();
+    await Promise.all([warming, started]);
+
+    expect(mocks.acpStart).toHaveBeenCalledOnce();
+    expect(mocks.acpPrompt).not.toHaveBeenCalled();
+    expect(mocks.acpSessionDelete).toHaveBeenCalledExactlyOnceWith("paper", "slow", false);
+    expect(active()).toBeNull();
+  });
+
   it("leaves a real conversation alone when the tab no longer shows it", async () => {
     await startConversation(SLOT, "claude", null);
 

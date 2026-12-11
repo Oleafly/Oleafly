@@ -4,7 +4,7 @@ import { acpSessionPage } from "@/lib/acp";
 import { logError } from "@/lib/log";
 import { savedChatIds } from "@/store/chats";
 import { loadChatTrees, loadWorktreeSupport, useChatTreesStore } from "@/store/chat-trees";
-import { type AgentConversationRef, useAgentTabs } from "../tabs/agent-tabs";
+import { type AgentConversationRef, conversationKey, useAgentTabs } from "../tabs/agent-tabs";
 import { syncTabTrees, type TreeSight } from "./tab-trees";
 
 const SESSION_PAGE = 200;
@@ -58,10 +58,13 @@ export function usePruneAgentTabs(projectId: string | null): void {
   useEffect(() => {
     if (!projectId) return;
     let live = true;
+    const open = useAgentTabs.getState().tabs(projectId);
+    const known = new Set(open.flatMap(({ conversation }) => (conversation ? [conversationKey(conversation)] : [])));
     void Promise.all([savedChatIds(projectId), liveSessions(projectId)]).then(([chats, sessions]) => {
       if (!live) return;
-      const alive = (ref: AgentConversationRef) =>
+      const saved = (ref: AgentConversationRef) =>
         ref.kind === "builtin" ? (chats?.has(ref.chatId) ?? true) : (sessions?.(ref.sessionId) ?? true);
+      const alive = (ref: AgentConversationRef) => !known.has(conversationKey(ref)) || saved(ref);
       useAgentTabs.getState().pruneTabs(projectId, alive);
     });
     return () => {

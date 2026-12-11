@@ -647,9 +647,9 @@ describe("TaskDetailDialog", () => {
     await page().findByText("before -> main.tex");
     await page().findByText("before -> intro.tex");
     expect(await page().findByText("2 changes you reverted on the PDF are left out.")).toBeInTheDocument();
-    fireEvent.click(page().getByRole("button", { name: "Apply 2 selected" }));
+    fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     expect(input.onApply).toHaveBeenCalledWith(["main.tex"], { "main.tex": ["u2", "u3"] });
-    await page().findByRole("button", { name: "Apply 2 selected" });
+    await page().findByRole("button", { name: "Apply 1 selected" });
   });
 
   it("counts a reverted change once however many edits it spans", async () => {
@@ -687,9 +687,9 @@ describe("TaskDetailDialog", () => {
     await page().findByText("before -> main.tex");
     await page().findByText("before -> intro.tex");
     expect(await page().findByText("1 change you reverted on the PDF is left out.")).toBeInTheDocument();
-    fireEvent.click(page().getByRole("button", { name: "Apply 2 selected" }));
+    fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
     expect(input.onApply).toHaveBeenCalledWith(["intro.tex"]);
-    await page().findByRole("button", { name: "Apply 2 selected" });
+    await page().findByRole("button", { name: "Apply 1 selected" });
   });
 
   it("reads a review without saved choices as no choices", async () => {
@@ -707,17 +707,64 @@ describe("TaskDetailDialog", () => {
     await page().findByRole("button", { name: "Apply 1 selected" });
   });
 
-  it("says when the PDF review choices can't be read, and then applies every change", async () => {
+  it("waits for the PDF review choices before it applies anything", async () => {
+    const current = task("loading-choices");
+    previewMocks.file.mockImplementation(async (_id: string, path: string) => ({ ...preview(path), path }));
+    let found: (choices: { version: number; decisions: Record<string, unknown> }) => void = () => {};
+    reviewDecisions.mockReturnValueOnce(new Promise((resolve) => { found = resolve; }));
+    const input = props(current);
+    render(<TaskDetailDialog {...input} />);
+    await page().findByText("before -> main.tex");
+    await act(async () => {});
+    expect(page().getByRole("button", { name: "Apply 1 selected" })).toBeDisabled();
+
+    await act(async () => found({ version: 1, decisions: {} }));
+    fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
+    expect(input.onApply).toHaveBeenCalledWith(["main.tex"]);
+    await page().findByRole("button", { name: "Apply 1 selected" });
+  });
+
+  it("applies nothing while the PDF review choices can't be read, and reads them again on Retry", async () => {
     const current = task("unreadable");
     previewMocks.file.mockImplementation(async (_id: string, path: string) => ({ ...preview(path), path }));
     reviewDecisions.mockRejectedValueOnce(new Error("the review decisions couldn't be read"));
     const input = props(current);
     render(<TaskDetailDialog {...input} />);
-    expect(await page().findByText(enResearchTools.tasks.detail.reviewDecisionsFailed)).toBeInTheDocument();
+    const alert = await page().findByText(enResearchTools.tasks.detail.reviewDecisionsFailed);
     await page().findByText("before -> main.tex");
-    fireEvent.click(page().getByRole("button", { name: "Apply 1 selected" }));
+    const apply = page().getByRole("button", { name: "Apply 1 selected" });
+    expect(apply).toBeDisabled();
+
+    fireEvent.click(within(alert).getByRole("button", { name: enCommon.actions.retry }));
+    await waitFor(() => expect(apply).toBeEnabled());
+    expect(page().queryByText(enResearchTools.tasks.detail.reviewDecisionsFailed)).toBeNull();
+    fireEvent.click(apply);
     expect(input.onApply).toHaveBeenCalledWith(["main.tex"]);
     await page().findByRole("button", { name: "Apply 1 selected" });
+  });
+
+  it("reads the PDF review choices again when the task is opened again", async () => {
+    const current = task("reopened-choices");
+    previewMocks.file.mockImplementation(async (_id: string, path: string) => ({ ...preview(path), path }));
+    const input = props(current);
+    const view = render(<TaskDetailDialog {...input} />);
+    await waitFor(() => expect(page().getByRole("button", { name: "Apply 1 selected" })).toBeEnabled());
+    view.rerender(<TaskDetailDialog {...input} open={false} />);
+    reviewDecisions.mockResolvedValueOnce({ version: 1, decisions: { "file:main.tex": { decision: "revert", at: 1 } } });
+    view.rerender(<TaskDetailDialog {...input} open />);
+    await page().findByText("1 change you reverted on the PDF is left out.");
+    expect(page().getByRole("button", { name: "Apply 0 selected" })).toBeDisabled();
+  });
+
+  it("notices a change reverted in the PDF's own window when the person comes back", async () => {
+    const current = task("other-window");
+    previewMocks.file.mockImplementation(async (_id: string, path: string) => ({ ...preview(path), path }));
+    render(<TaskDetailDialog {...props(current)} />);
+    await waitFor(() => expect(page().getByRole("button", { name: "Apply 1 selected" })).toBeEnabled());
+    reviewDecisions.mockResolvedValueOnce({ version: 1, decisions: { "file:main.tex": { decision: "revert", at: 1 } } });
+    act(() => void window.dispatchEvent(new window.Event("focus")));
+    await page().findByText("1 change you reverted on the PDF is left out.");
+    expect(page().getByRole("button", { name: "Apply 0 selected" })).toBeDisabled();
   });
 
   it("lists the research record under its own heading and needs only the project's files loaded", async () => {

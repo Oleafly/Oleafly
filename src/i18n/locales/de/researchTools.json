@@ -300,7 +300,7 @@
       "reviewOnPdf": "Im PDF prüfen",
       "reviewLeavesOut_one": "{{count}} Änderung, die Sie im PDF zurückgesetzt haben, wird ausgelassen.",
       "reviewLeavesOut_other": "{{count}} Änderungen, die Sie im PDF zurückgesetzt haben, werden ausgelassen.",
-      "reviewDecisionsFailed": "Ihre Entscheidungen aus der PDF-Prüfung konnten nicht gelesen werden, daher bezieht „Übernehmen“ alle Änderungen ein.",
+      "reviewDecisionsFailed": "Ihre Entscheidungen aus der PDF-Prüfung konnten nicht gelesen werden. Versuchen Sie es erneut, bevor Sie die Änderungen übernehmen.",
       "reviewBeforeApply": "Sehen Sie sich jede ausgewählte Datei an, bevor Sie sie übernehmen."
     },
     "confirm": {

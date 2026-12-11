@@ -17,6 +17,10 @@ function source(pages: Record<number, string[]>): WordSource {
   };
 }
 
+function spliced(lines: readonly string[], at: number, removed: number, ...added: string[]): string[] {
+  return [...lines.slice(0, at), ...added, ...lines.slice(at + removed)];
+}
+
 function change(overrides: Partial<ReviewChange>): ReviewChange {
   return {
     key: "c1",
@@ -204,6 +208,27 @@ describe("attachWords", () => {
     ]);
   });
 
+  it("marks only the characters that changed in a Chinese paragraph, and writes them without spaces", async () => {
+    const typeset = (text: string) => source({ 1: text.match(/.{1,12}/gu) ?? [] });
+    const before = "本文研究深度学习模型的泛化能力，实验表明更大的数据集可以提高准确率。";
+    const after = before.replace("深度", "大型深度");
+    const boxes = [line(1, 0), line(1, 1), line(1, 2)];
+    const [result] = await attachWords([change({ afterBoxes: boxes, beforeBoxes: boxes })], typeset(after), typeset(before), align, live);
+    expect(result).toMatchObject({ addedText: "大型", removedText: "" });
+    expect(result.afterRuns?.map((run) => run.text)).toEqual(["本文研究", "大型", "深度学习模型的泛化能力，实验表明更大的数据集可以提高准确率。"]);
+  });
+
+  it("puts the caret for a removed word at the left end of the word before it in right-to-left text", async () => {
+    const rtl = (text: string): WordSource => ({
+      pages: 1,
+      text: async () => [{ str: text, x: 100, top: 100, width: text.length * 10, height: 10, hasEOL: true, rtl: true }],
+    });
+    const box = { page: 1, x: 90, y: 95, width: 200, height: 20 };
+    const [result] = await attachWords([change({ afterBoxes: [box], beforeBoxes: [box] })], rtl("שלום יפה"), rtl("שלום עולם יפה"), align, live);
+    expect(result.removedText).toBe("עולם");
+    expect(result.removedAt).toEqual([{ page: 1, x: 140, y: 100, width: 0.5, height: 10 }]);
+  });
+
   it("says when a typeset change has no word difference", async () => {
     const text = { 1: ["same words", "same line"] };
     const [result] = await attachWords(
@@ -225,6 +250,26 @@ describe("attachWords", () => {
   it("leaves changes without boxes untouched", async () => {
     const input = [change({})];
     expect(await attachWords(input, source({ 1: ["a"] }), source({ 1: ["a"] }), align, live)).toEqual(input);
+  });
+});
+
+describe("a change far behind one that moved the pages", () => {
+  const text = Array.from({ length: 800 }, (_, index) => `Sentence ${index} says something`);
+  const pages = (lines: readonly string[]) =>
+    source(Object.fromEntries(Array.from({ length: Math.ceil(lines.length / 40) }, (_, page) => [page + 1, lines.slice(page * 40, (page + 1) * 40)])));
+  const boxAt = (index: number) => line(Math.floor(index / 40) + 1, index % 40);
+
+  it.each([3, 60, 130])("marks only its own words when %i lines came in before it", async (count) => {
+    const longer = spliced(spliced(text, 400, 0, "A late claim"), 50, 0, ...Array.from({ length: count }, (_, index) => `New line ${index}`));
+    const added = change({ key: "early", afterBoxes: Array.from({ length: count }, (_, index) => boxAt(50 + index)) });
+    const insertion = change({ key: "late", afterBoxes: [boxAt(400 + count)] });
+    const [, late] = await attachWords([added, insertion], pages(longer), pages(text), align, live);
+    expect(late).toMatchObject({ addedText: "A late claim", removedText: "" });
+
+    const deletion = change({ key: "late", beforeBoxes: [boxAt(400 + count)] });
+    const removed = change({ key: "early", beforeBoxes: Array.from({ length: count }, (_, index) => boxAt(50 + index)) });
+    const [, taken] = await attachWords([removed, deletion], pages(text), pages(longer), align, live);
+    expect(taken).toMatchObject({ addedText: "", removedText: "A late claim" });
   });
 });
 
@@ -305,6 +350,79 @@ describe("findElsewhere", () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ page: 1, addedText: "4", removedText: "3" });
     expect(progress.at(-1)).toBe(2);
+  });
+
+  describe("after text moved across pages", () => {
+    const sentence = (index: number) => `Sentence ${index} says something about topic${index} and nothing more`;
+    const document = (count: number) => Array.from({ length: count }, (_, index) => sentence(index));
+    const paginated = (text: readonly string[], furniture: (page: number, body: string[]) => string[] = (_, body) => body) =>
+      source(
+        Object.fromEntries(
+          Array.from({ length: Math.ceil(text.length / 40) }, (_, page) => [page + 1, furniture(page + 1, text.slice(page * 40, (page + 1) * 40))]),
+        ),
+      );
+    const inserted = (text: readonly string[], at: number, count: number) =>
+      spliced(text, at, 0, ...Array.from({ length: count }, (_, index) => `Inserted ${index} brand new claim number${index} here`));
+    const headed = (page: number, body: string[]) => ["A long running head with the title of this paper", ...body, String(page)];
+
+    it.each([3, 25, 45, 130])("reports nothing but the %i inserted lines", async (count) => {
+      const before = document(1200);
+      const found = await findElsewhere([], paginated(inserted(before, 90, count)), paginated(before), align, live);
+      expect(found.map((entry) => entry.removedText).filter(Boolean)).toEqual([]);
+      expect(found.every((entry) => entry.addedText.startsWith("Inserted"))).toBe(true);
+      expect(found).toHaveLength(count);
+    });
+
+    it("reports nothing but what moved out when lines are taken away", async () => {
+      const before = document(1200);
+      const after = spliced(before, 90, 45);
+      const found = await findElsewhere([], paginated(after), paginated(before), align, live);
+      expect(found).toHaveLength(1);
+      expect(found[0].addedText).toBe("");
+      expect(found[0].removedText.split(" says ")).toHaveLength(46);
+    });
+
+    it("reports nothing but the inserted lines when pages have a running head and a number", async () => {
+      const before = document(1190);
+      for (const count of [1, 2, 3]) {
+        const found = await findElsewhere([], paginated(inserted(before, 90, count), headed), paginated(before, headed), align, live);
+        expect(found).toHaveLength(count);
+      }
+    });
+
+    it("finds a difference on every page of a long document without reading a page twice or aligning more than a few at once", async () => {
+      const before = document(400 * 40);
+      const after = inserted(before, 90, 3).map((text, index) => (index % 400 === 203 ? text.replace("nothing", "something") : text));
+      const reads = new Map<string, number>();
+      const counted = (name: string, from: WordSource): WordSource => ({
+        pages: from.pages,
+        text: (page) => {
+          reads.set(`${name}:${page}`, (reads.get(`${name}:${page}`) ?? 0) + 1);
+          return from.text(page);
+        },
+      });
+      const sizes: number[] = [];
+      const progress: number[] = [];
+      const found = await findElsewhere(
+        [],
+        counted("after", paginated(after)),
+        counted("before", paginated(before)),
+        (a, b) => {
+          sizes.push(Math.max(a.length, b.length));
+          return align(a, b);
+        },
+        live,
+        (done) => progress.push(done),
+      );
+      expect(found.filter((entry) => !entry.addedText.startsWith("Inserted")).map((entry) => [entry.addedText, entry.removedText])).toEqual(
+        Array.from({ length: 40 }, () => ["something", "nothing"]),
+      );
+      expect([...reads.values()].every((count) => count === 1)).toBe(true);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(26 * 40);
+      expect(sizes.length).toBeLessThanOrEqual(40);
+      expect(progress).toEqual([...progress].sort((a, b) => a - b));
+      expect(progress.at(-1)).toBe(401);
+    });
   });
 
   it("skips differences a change already covers", async () => {

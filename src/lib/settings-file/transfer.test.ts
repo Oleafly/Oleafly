@@ -24,6 +24,7 @@ import { useDictionary } from "@/lib/dictionary";
 import { readThemeCustomization } from "@/lib/theme-customization";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
+import { DEFAULT_DICTATION, useDictationStore } from "@/store/dictation";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { TERMINAL_COLOR_THEMES, useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
@@ -122,6 +123,45 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+});
+
+describe("dictation", () => {
+  beforeEach(() => useDictationStore.getState().setPreference({ ...DEFAULT_DICTATION, device: "usb-mic" }));
+
+  it("goes into the file without the microphone, and comes back from it", async () => {
+    useDictationStore.getState().setPreference({ model: "small", language: "de", enter: "send" });
+    const document = buildSettingsDocument(snapshot());
+    expect(document.ai).toMatchObject({ dictation: { model: "small", language: "de", enter: "send" } });
+    expect(JSON.stringify(document)).not.toContain("usb-mic");
+
+    useDictationStore.getState().setPreference({ ...DEFAULT_DICTATION, device: "usb-mic" });
+    const read = readSettingsFile(serializeSettingsDocument(document), snapshot());
+    if (!read.ok) throw new Error("expected a plan");
+    expect(read.changed).toEqual(["ai.dictation.model", "ai.dictation.language", "ai.dictation.enter"]);
+    await applySettingsPlan(read.plan, THEME);
+    expect(useDictationStore.getState()).toMatchObject({ model: "small", language: "de", enter: "send", device: "usb-mic" });
+    expect(JSON.parse(localStorage.getItem("oleafly.dictation") ?? "{}")).toMatchObject({ model: "small", device: "usb-mic" });
+  });
+
+  it("ignores what it does not know, and still takes the rest of the file", async () => {
+    const file = fileWith({ ai: { dictation: { model: "huge", language: "klingon", enter: 3, device: "other" } }, snippets: { tab: false } });
+    const read = readSettingsFile(file, snapshot());
+    if (!read.ok) throw new Error("expected a plan");
+    expect(read.changed).toEqual(["snippets.tab"]);
+    expect(read.ignored).toEqual(["ai.dictation.device"]);
+    await applySettingsPlan(read.plan, THEME);
+    expect(useDictationStore.getState()).toMatchObject({ ...DEFAULT_DICTATION, device: "usb-mic" });
+  });
+
+  it("counts as a change to save, unless only the microphone changed", () => {
+    const listener = vi.fn();
+    const stop = watchSettingsSources(listener);
+    useDictationStore.getState().setPreference({ device: "desk-mic" });
+    expect(listener).not.toHaveBeenCalled();
+    useDictationStore.getState().setPreference({ enter: "send" });
+    expect(listener).toHaveBeenCalledOnce();
+    stop();
+  });
 });
 
 describe("toggle values", () => {
@@ -272,7 +312,7 @@ describe("settings document", () => {
 
   it("leaves AI and checkpoint settings out when the config can't be read", () => {
     const document = buildSettingsDocument(readLocalSnapshot(null, "system"));
-    expect(document.ai).toBeUndefined();
+    expect(Object.keys(document.ai ?? {})).toEqual(["dictation"]);
     expect(document.data).toBeUndefined();
   });
 

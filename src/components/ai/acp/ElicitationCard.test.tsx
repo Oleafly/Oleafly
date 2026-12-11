@@ -120,10 +120,27 @@ describe("ElicitationCard", () => {
     expect(onRespond).not.toHaveBeenCalled();
   });
 
+  it("takes one answer, and another only when the first did not reach the agent", async () => {
+    const onRespond = show(request({ fields: [field("name", text(), { title: "Name" })] }));
+    onRespond.mockResolvedValueOnce(false);
+    const buttons = () => screen.getAllByRole("button");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(buttons()[0]).toBeEnabled());
+
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(onRespond).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    for (const button of buttons()) expect(button).toBeDisabled();
+    fireEvent.submit(screen.getByRole("button", { name: "Send" }).closest("form") as HTMLFormElement);
+    expect(onRespond).toHaveBeenCalledTimes(2);
+  });
+
   it("declines or cancels without content", async () => {
     const onRespond = show(request({ fields: [field("name", text(), { required: true })] }));
+    onRespond.mockResolvedValueOnce(false);
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     await waitFor(() => expect(onRespond).toHaveBeenCalledWith("decline", undefined));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(onRespond).toHaveBeenLastCalledWith("cancel", undefined));
   });

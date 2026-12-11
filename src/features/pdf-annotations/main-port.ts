@@ -57,9 +57,11 @@ export async function sendAnnotations(projectId: string, annotations: readonly P
   return "sent";
 }
 
-export async function editInSource(annotation: PdfAnnotation, mode: EditMode): Promise<EditOutcome> {
-  const { editAnnotation } = await import("./apply");
-  return editAnnotation(annotation, mode);
+export async function editInSource(projectId: string, annotation: PdfAnnotation, mode: EditMode): Promise<EditOutcome> {
+  const here = () => useFilesStore.getState().projectId === projectId;
+  if (!here()) return "noSource";
+  const [{ editAnnotation }] = await Promise.all([import("./apply"), usePdfAnnotationsStore.getState().load(projectId)]);
+  return here() ? editAnnotation(annotation, mode) : "noSource";
 }
 
 export async function mainSectionHeadings(): Promise<SectionHeadings> {
@@ -81,7 +83,7 @@ export const mainAnnotationPort: AnnotationPort = {
     (await synctexForward()).typesetLinesOf(path, startLine, endLine, checkpoint),
   commentOn: (_projectId, selection, checkpoint) => commentOnSelection(selection, checkpoint),
   send: sendAnnotations,
-  edit: (_projectId, annotation, mode) => editInSource(annotation, mode),
+  edit: editInSource,
   sectionHeadings: mainSectionHeadings,
   startAiReview,
   stopAiReview: () => stopAiReview(),

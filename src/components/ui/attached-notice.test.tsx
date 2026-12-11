@@ -629,6 +629,40 @@ describe("AttachedNoticeStack approval layout", () => {
     expect(screen.queryByTestId("detail")).toBeNull();
   });
 
+  it("opens the detail by itself when the one line is cut, drops the copy the detail repeats, and lets the user close it", () => {
+    const sizes = { line: 400, text: 300 };
+    const observer = sizeObserver();
+    const line = () => document.querySelector("span[dir='ltr']");
+    geometry("clientWidth", (element) => (element.getAttribute("dir") === "ltr" ? sizes.line : 300));
+    geometry("scrollWidth", (element) => (element.getAttribute("dir") === "ltr" ? sizes.text : 300));
+    const detail = { showLabel: "Show details", hideLabel: "Hide details", content: <p>{COMMAND}</p>, coversSummary: true, testId: "detail" };
+    render(<AttachedNoticeStack items={[approval({ summary: COMMAND, detail })]} />);
+    expect(screen.queryByTestId("detail")).toBeNull();
+    expect(line()).toHaveTextContent(COMMAND);
+
+    sizes.line = 90;
+    act(observer.resize);
+    expect(screen.getByTestId("detail")).toHaveTextContent(COMMAND);
+    expect(line()).toBeNull();
+    expect(screen.getAllByText(COMMAND)).toHaveLength(1);
+    act(observer.resize);
+    expect(screen.getByTestId("detail")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide details" }));
+    act(observer.resize);
+    expect(screen.queryByTestId("detail")).toBeNull();
+    expect(line()).toHaveTextContent(COMMAND);
+  });
+
+  it("opens the detail before the first paint when the one line starts out cut", () => {
+    geometry("clientWidth", (element) => (element.getAttribute("dir") === "ltr" ? 0 : 300));
+    geometry("scrollWidth", (element) => (element.getAttribute("dir") === "ltr" ? 200 : 300));
+    const detail = { showLabel: "Show details", hideLabel: "Hide details", content: <p>{COMMAND}</p>, testId: "detail" };
+    render(<AttachedNoticeStack items={[approval({ summary: "main.tex", detail })]} />);
+    expect(screen.getByTestId("detail")).toBeInTheDocument();
+    expect(screen.getByText("main.tex")).toBeInTheDocument();
+  });
+
   it("drops the buttons under the text when the strip is narrower than 35rem", () => {
     render(<AttachedNoticeStack items={[approval()]} />);
 

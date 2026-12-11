@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { minimalReplacement } from "@oleafly/editor/CodeMirrorEditor";
 import { Lock } from "lucide-react";
 import { gitShow, readFileContent } from "@/lib/tauri";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
@@ -144,6 +145,30 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
     const { oldRev, newRev, editable } = diffSides(side);
 
     let synchronizing = false;
+    let shownText: string | null = null;
+    const newerText = () => {
+      const files = useFilesStore.getState();
+      const text = editable && files.projectId === projectId ? files.files[path]?.content : undefined;
+      return text === shownText ? undefined : text;
+    };
+    const showText = (text: string) => {
+      const view = navViewRef.current;
+      if (!view) return;
+      shownText = text;
+      const shown = view.state.doc.toString();
+      if (shown === text) return;
+      synchronizing = true;
+      try {
+        view.dispatch({ filter: false, changes: minimalReplacement(shown, text) });
+      } finally {
+        synchronizing = false;
+      }
+    };
+    const follow = () => {
+      const text = newerText();
+      if (mounted && text !== undefined) showText(text);
+    };
+    const unfollow = useFilesStore.subscribe(follow);
     const editability = new Compartment();
     const editabilityExtensions = (locked: boolean) => {
       const writable = editable && !locked && !diffFileReadOnly(projectId, path);
@@ -154,7 +179,9 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
     });
     const onEdit = EditorView.updateListener.of((update) => {
       if (update.docChanged && !synchronizing && useFilesStore.getState().projectId === projectId) {
-        useFilesStore.getState().setContent(path, update.state.doc.toString());
+        shownText = update.state.doc.toString();
+        useFilesStore.getState().setContent(path, shownText);
+        follow();
       }
     });
     const unregisterMutationOwner = registerEditorMutationOwner({
@@ -179,14 +206,7 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
           throw error;
         });
         if (cancelled || useFilesStore.getState().projectId !== projectId) return;
-        const current = navViewRef.current;
-        if (!current || current.state.doc.toString() === content) return;
-        synchronizing = true;
-        try {
-          current.dispatch({ filter: false, changes: { from: 0, to: current.state.doc.length, insert: content } });
-        } finally {
-          synchronizing = false;
-        }
+        showText(content);
       },
     });
 
@@ -231,7 +251,8 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
           newExtensions: [
             editability.of(editabilityExtensions(isEditorMutationLocked(projectId))),
             EditorState.transactionFilter.of((transaction) =>
-              transaction.docChanged && (isEditorMutationLocked(projectId) || diffFileReadOnly(projectId, path))
+              transaction.docChanged &&
+              (isEditorMutationLocked(projectId) || diffFileReadOnly(projectId, path) || newerText() !== undefined)
                 ? []
                 : transaction),
             ...(editable ? [onEdit, functionKeyTextInput] : readOnly),
@@ -240,6 +261,8 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
         });
         navViewRef.current = mounted.nav;
         mountedRef.current = mounted;
+        shownText = newText;
+        follow();
         if (mode === "split") detachResizer = attachSplitResizer(host);
         setLoading(false);
       } catch (e) {
@@ -254,6 +277,7 @@ function GitDiffView({ diff }: Readonly<{ diff: OpenDiff }>) {
     return () => {
       cancelled = true;
       refreshEditabilityRef.current = null;
+      unfollow();
       unregisterMutationOwner();
       detachResizer();
       detachResizer = () => {};

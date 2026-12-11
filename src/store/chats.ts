@@ -89,6 +89,8 @@ export interface ChatMessage {
   content: string;
   createdAt?: number;
   subagents?: SubagentEntry[];
+  checkpointOid?: string;
+  checkpointRestored?: boolean;
   turnChanges?: ChatTurnChanges;
   toolCalls?: ToolEntry[];
   attachments?: AttachmentMeta[];
@@ -556,11 +558,11 @@ async function readAll(pid: string): Promise<{ chats: StoredChat[]; skipped: num
 }
 
 export async function savedChatIds(projectId: string): Promise<ReadonlySet<string> | null> {
-  const remembered = (memoryByProject.get(projectId) ?? []).map((chat) => chat.id);
-  if (!isTauri()) return new Set([...readLegacyLocal(projectId).map((chat) => chat.id), ...remembered]);
+  const remembered = () => (memoryByProject.get(projectId) ?? []).map((chat) => chat.id);
+  if (!isTauri()) return new Set([...readLegacyLocal(projectId).map((chat) => chat.id), ...remembered()]);
   try {
     const loaded = await chatsLoad(projectId);
-    return new Set([...parseChats(loaded.json).map((chat) => chat.id), ...remembered]);
+    return new Set([...parseChats(loaded.json).map((chat) => chat.id), ...remembered()]);
   } catch {
     return null;
   }

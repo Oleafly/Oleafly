@@ -232,11 +232,12 @@ export function ElicitationCard({
   const set = (name: string, value: Value | undefined) => setValues((current) => ({ ...current, [name]: value }));
   const problems = request.fields.filter((field) => fieldProblem(field, values[field.name]));
 
-  const respond = (action: Action, content?: Record<string, unknown>) => {
+  const respond = async (action: Action, content?: Record<string, unknown>) => {
+    if (sending) return false;
     setSending(true);
-    return onRespond(action, content)
-      .catch(() => false)
-      .finally(() => setSending(false));
+    const sent = await onRespond(action, content).catch(() => false);
+    if (!sent) setSending(false);
+    return sent;
   };
   const submit = () => {
     setChecked(true);

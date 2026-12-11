@@ -184,8 +184,10 @@ optional `stat` of lines added and removed. The `actions` are compact buttons:
 an `outline` one to decline and a `primary` one to accept. Every other answer
 goes in the `menu`, behind a square "…" button that opens above the strip at its
 end, and a menu item's `warning` becomes its accessible description. A `detail`
-adds a chevron that opens the full request above the row, already open when the
-detail sets `initiallyOpen`. Set `busy` while an
+adds a chevron that opens the full request above the row. It starts open when
+the detail sets `initiallyOpen`, and opens by itself when the `summary` doesn't
+fit its line. With `coversSummary`, the line hides while the detail that repeats
+it is open. Set `busy` while an
 answer is being sent, `error` to show a failed answer as an alert under the
 buttons, and `note` to replace the buttons with a sentence once the request
 can't be answered. Narrower than 35rem, the strip puts its buttons under the

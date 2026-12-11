@@ -1,10 +1,14 @@
-import type { ReviewDecisionKind } from "@/lib/pdf-review";
+import type { ReviewDecisionKind, ReviewDecisions } from "@/lib/pdf-review";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { decisionId, type ReviewChange, type ReviewFileChange, type ReviewTarget } from "./model";
 import type { ReviewLayout, ReviewSession, ReviewViewChoice } from "./store";
 
 type Decisions = Readonly<Record<string, ReviewDecisionKind>>;
 type Judged = Pick<ReviewChange, "unitIds" | "fileKey" | "whole" | "state">;
+
+export function savedVerdicts({ decisions }: ReviewDecisions): Record<string, ReviewDecisionKind> {
+  return Object.fromEntries(Object.entries(decisions).map(([id, entry]) => [id, entry.decision]));
+}
 
 export function recordedVerdict(decisions: Decisions, change: Judged): ReviewDecisionKind | null {
   const ids = decisionId(change);
@@ -103,14 +107,18 @@ function skippedOf(session: ReviewSession): ReadonlySet<string> {
 
 export function taskSelection(session: ReviewSession): { paths: string[]; units: Record<string, string[]> } {
   const skipped = skippedOf(session);
-  const reverted = new Set(
-    session.changes.filter((change) => reviewDecisionOf(session, change) === "revert").flatMap((change) => decisionId(change)),
-  );
+  const reverted = new Set(Object.keys(session.decisions).filter((id) => session.decisions[id] === "revert"));
   const { paths, units } = appliedSelection(
     session.files.filter((file) => !skipped.has(file.path)),
     reverted,
   );
   return { paths: [...paths, ...session.extraPaths], units };
+}
+
+export function hidesReverted({ files, decisions, extraPaths }: ReviewSession): boolean {
+  if (extraPaths.length === 0) return false;
+  const shown = new Set(files.flatMap((file) => [`file:${file.key}`, ...file.units.map((unit) => unit.id)]));
+  return Object.entries(decisions).some(([id, decision]) => decision === "revert" && !shown.has(id));
 }
 
 export function taskApplyCounts(session: ReviewSession): { changes: number; files: number } {

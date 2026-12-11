@@ -38,14 +38,38 @@ export function hasAcpControls(controls: AcpControls): boolean {
   return controls.models.length > 0 || (controls.options?.length ?? 0) > 0 || (controls.modes?.length ?? 0) > 0;
 }
 
-export function rememberAcpControls(session: AcpSession): void {
-  if (session.status !== "ready" || session.taskId || session.parentSessionId) return;
-  if (session.surface?.includes(NOTE_SURFACE) || !hasAcpControls(session.controls)) return;
+function setAcpControls(agentId: string, next: AcpControls): void {
   const known = useAcpAgentMemory.getState().controls;
-  if (JSON.stringify(known[session.agentId]) === JSON.stringify(session.controls)) return;
-  const controls = { ...known, [session.agentId]: session.controls };
+  if (JSON.stringify(known[agentId]) === JSON.stringify(next)) return;
+  const controls = { ...known, [agentId]: next };
   useAcpAgentMemory.setState({ controls });
   writeJson(STORAGE_KEY, controls);
+}
+
+function currentChoices({ modelId, modeId, options = [] }: AcpControls): AcpChoices {
+  const choices: Record<string, AcpConfigValue> = {};
+  if (modelId) choices[MODEL_CHOICE] = modelId;
+  if (modeId) choices[MODE_CHOICE] = modeId;
+  for (const { id, kind } of options) {
+    if (kind.type === "boolean") choices[id] = { type: "boolean", value: kind.currentValue };
+    else if (kind.type === "select" && kind.currentValue !== null) choices[id] = kind.currentValue;
+  }
+  return choices;
+}
+
+export function rememberAcpControls(session: AcpSession, unstarted = false): void {
+  if (session.status !== "ready" || session.taskId || session.parentSessionId) return;
+  if (session.surface?.includes(NOTE_SURFACE) || !hasAcpControls(session.controls)) return;
+  const known = useAcpAgentMemory.getState().controls[session.agentId];
+  const startsWith = known && !unstarted ? currentChoices(known) : null;
+  setAcpControls(session.agentId, withAcpChoices(session.controls, startsWith));
+}
+
+export function rememberAcpPick(agentId: string, key: string, value: AcpConfigValue): void {
+  const known = useAcpAgentMemory.getState().controls[agentId];
+  if (!known) return;
+  const effort = known.options?.some((option) => option.id === key && option.category === "thought_level");
+  if (key === MODEL_CHOICE || key === MODE_CHOICE || effort) setAcpControls(agentId, withAcpChoices(known, { [key]: value }));
 }
 
 export function chooseAcpControl(slot: string, agentId: string, key: string, value: AcpConfigValue): void {

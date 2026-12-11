@@ -298,7 +298,7 @@
       "olderActivity": "この実行の以前の経過は表示していません。",
       "reviewOnPdf": "PDF でレビュー",
       "reviewLeavesOut_other": "PDF 上で元に戻した {{count}} 件の変更は除外されます。",
-      "reviewDecisionsFailed": "PDF レビューでの選択を読み取れなかったため、「適用」にはすべての変更が含まれます。",
+      "reviewDecisionsFailed": "PDF レビューでの選択を読み取れませんでした。適用する前にもう一度お試しください。",
       "reviewBeforeApply": "適用する前に、選択したファイルをすべて確認してください。"
     },
     "confirm": {

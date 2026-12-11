@@ -300,7 +300,7 @@
       "reviewOnPdf": "PDF'de incele",
       "reviewLeavesOut_one": "PDF'de geri döndürdüğünüz {{count}} değişiklik dışarıda bırakılıyor.",
       "reviewLeavesOut_other": "PDF'de geri döndürdüğünüz {{count}} değişiklik dışarıda bırakılıyor.",
-      "reviewDecisionsFailed": "PDF incelemesinde yaptığınız seçimler okunamadı, bu yüzden uyguladığınızda tüm değişiklikler dahil edilir.",
+      "reviewDecisionsFailed": "PDF incelemesinde yaptığınız seçimler okunamadı. Uygulamadan önce yeniden deneyin.",
       "reviewBeforeApply": "Uygulamadan önce seçili her dosyayı gözden geçirin."
     },
     "confirm": {

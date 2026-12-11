@@ -71,7 +71,8 @@ shows the provider's or agent's logo and the chat's title, a spinner while the
 agent works, and an amber dot when it waits for your approval. Press + for a
 new chat in a new tab. Double-click a tab to rename its chat, or right-click it
 for Rename, Export chat, Delete chat and Close tab. Drag tabs to reorder them.
-Closing a tab whose agent is still working asks first, and the chat stays in
+Closing a tab asks first while its agent is starting or working, or when its
+message box holds something you haven't sent. The chat stays in
 Chat history. When an approval waits in a tab you can't see, a notice in the
 corner offers Show. The buttons at the right end of the line are Chat history,
 Float the assistant, Tools, Usage report, MCP servers and the assistant's
@@ -175,12 +176,18 @@ and [model-specific context settings](https://docs.ollama.com/api/openai-compati
   access included. An allow rule only takes effect in Custom.
 - When the assistant needs your approval, a strip docks on top of the
   message box. It says what kind of request it is, such as Command approval or
-  File change approval, and shows the command or the file on one line. Decline
+  File change approval, and shows the command or the file on one line. When
+  that line is too short for the whole command, or for what an MCP tool will
+  be sent, all of it opens above the line. A command that won't run in the open
+  project's own folder also shows its working directory. Decline
   skips that one step and the assistant carries on. Approve runs it. The …
   menu has Cancel, which also stops the run, and Always allow this session,
-  which lets that tool through for the rest of the chat until you change the
-  approval mode. For commands and file edits in Custom mode, it also has
-  Always allow in this project, which saves an allow rule for that tool. The
+  which lets the same request through for the rest of the chat until you
+  change the approval mode. Only the exact same command in the same folder
+  counts as the same request, and for an MCP tool the arguments have to match
+  too. With file edits and the other tools, the whole tool is let through. For
+  commands and file edits in Custom mode, the menu also has Always allow in
+  this project, which saves an allow rule for that tool. The
   arrow opens the whole request with hidden characters spelled out, and Review
   change opens a changed file at its first changed line. You can keep typing
   while a request waits, but nothing is sent until you answer it. Requests

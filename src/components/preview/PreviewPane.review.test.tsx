@@ -15,6 +15,7 @@ const viewer = vi.hoisted(() => ({
   scales: [] as number[],
   getFitScale: vi.fn((_mode: "width" | "height") => 1.41),
 }));
+const notes = vi.hoisted(() => ({ open: false }));
 const observers = vi.hoisted(() => ({ callbacks: new Set<ResizeObserverCallback>() }));
 const actions = vi.hoisted(() => ({
   decide: vi.fn(async () => ({ value: true, notices: [] })),
@@ -56,7 +57,19 @@ vi.mock("@/components/ui/toolbar-overflow", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useAvailableWidth: () => ({ containerRef: () => {}, availableWidth: Number.POSITIVE_INFINITY }),
 }));
-vi.mock("./use-pdf-annotations", () => ({ annotationsHostFor: () => () => null }));
+vi.mock("./use-pdf-annotations", async () => {
+  const react = await import("react");
+  const toolbar = { count: 0, panelOpen: true, regionMode: false, marksShown: true, togglePanel() {}, toggleRegionMode() {}, toggleMarks() {} };
+  return {
+    annotationsHostFor: () =>
+      function NotesHost({ onView }: { onView: (view: unknown) => void }) {
+        react.useEffect(() => {
+          if (notes.open) onView({ viewerProps: {}, toolbar });
+        }, [onView]);
+        return null;
+      },
+  };
+});
 vi.mock("@/features/pdf-annotations/main-port", () => ({ mainAnnotationPort: {} }));
 vi.mock("@/features/pdf-review/actions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/pdf-review/actions")>()),
@@ -204,6 +217,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
+  notes.open = false;
   viewer.mounts = 0;
   viewer.identity = "";
   viewer.scales = [];
@@ -311,6 +325,25 @@ describe("PreviewPane with a PDF review", () => {
     await resized();
     await waitFor(() => expect(viewer.getFitScale).toHaveBeenCalledWith("width"));
     await waitFor(() => expect(screen.getByLabelText(zoomLabel(110))).toBeInTheDocument());
+  });
+
+  it("leaves the changes alone for letters typed in the annotation list, on the toolbar or over the compile log", async () => {
+    notes.open = true;
+    await reviewing();
+    const list = await screen.findByTestId("pdf-annotations-dock");
+    const search = screen.getByRole("button", { name: enPreview.search.open });
+    const typeOn = (place: HTMLElement) => {
+      place.focus();
+      expect(document.activeElement).toBe(place);
+      for (const key of ["a", "r", "u", "e"]) fireEvent.keyDown(place, { key });
+    };
+    typeOn(list);
+    typeOn(search);
+    fireEvent.click(screen.getByRole("button", { name: enPreview.toolbar.showLogs }));
+    await waitFor(() => expect(document.getElementById("pdf-review")).toBeNull());
+    typeOn(screen.getByTestId("preview-pane"));
+    expect(actions.decide).not.toHaveBeenCalled();
+    expect(actions.undoLastDecision).not.toHaveBeenCalled();
   });
 
   it("keeps the zoom when changes are accepted and reverted from the bar and by keys", async () => {

@@ -15,9 +15,8 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { useElementColumns } from "@/hooks/use-element-columns";
 import { useAppTheme } from "@/lib/theme";
-import { registerProjectLeaveGuard } from "@/lib/project-leave-guards";
 import { createTerminalFocusTracker, type TerminalFocusTracker } from "@/lib/terminal-focus";
-import { closeTerminalTabs, confirmStopTerminals, forgetConfirmedLeave } from "@/lib/terminal-lifecycle";
+import { closeTerminalTabs } from "@/lib/terminal-lifecycle";
 import { termKill, termList, type TerminalExit } from "@/lib/terminal-ipc";
 import { projectTerminalStarted } from "@/lib/terminal-open";
 import { terminalSessionFor } from "@/lib/terminal-sessions";
@@ -291,18 +290,6 @@ export function TerminalDock({
     const tracker = focusTrackerRef.current;
     if (tracker?.focusWasInDock()) tracker.restore();
   }, [visible]);
-
-  useEffect(() => {
-    const unregister = registerProjectLeaveGuard((leave) =>
-      leave.projectId === projectId && leave.reason === "close"
-        ? confirmStopTerminals({ reason: "close-project", projectId })
-        : Promise.resolve(true),
-    );
-    return () => {
-      unregister();
-      forgetConfirmedLeave(projectId);
-    };
-  }, [projectId]);
 
   const reopenTab = (id: string) => {
     useFolderAccessStore.getState().forgetTerminal(id);

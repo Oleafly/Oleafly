@@ -49,7 +49,7 @@ import {
 } from "./model";
 import { textMapper } from "./text-map";
 import { typstMapper } from "./typst";
-import { acceptedSkipped, chosenLayout, nextActiveKey, reviewVerdict, taskPicks } from "./verdict";
+import { acceptedSkipped, chosenLayout, nextActiveKey, reviewVerdict, savedVerdicts, taskPicks } from "./verdict";
 import { attachWords, findElsewhere, type WordSource } from "./words";
 
 type ReviewView = "preview" | "diff";
@@ -431,14 +431,10 @@ export const usePdfReviewStore = create<PdfReviewState>((set, get, api) => {
     update(session.id, { files, phase: "compiling" });
     const [compiled, decisions] = await Promise.all([
       ensureCompiled(request.projectId, files),
-      pdfReviewDecisions(request.projectId, reviewRef(session.target)).catch(() => null),
+      pdfReviewDecisions(request.projectId, reviewRef(session.target)),
     ]);
     if (!isLive()) return;
-    update(session.id, {
-      decisions: Object.fromEntries(
-        Object.entries(decisions?.decisions ?? {}).map(([id, entry]) => [id, entry.decision]),
-      ),
-    });
+    update(session.id, { decisions: savedVerdicts(decisions) });
     if (compiled === "failed") {
       update(session.id, { phase: "failed", failure: "afterFailed" });
       return;
@@ -462,14 +458,10 @@ export const usePdfReviewStore = create<PdfReviewState>((set, get, api) => {
     update(session.id, { files, phase: "compiling", ...taskFilePicks(task, files) });
     const [compiled, decisions] = await Promise.all([
       ensureCompiled(task.projectId),
-      pdfReviewDecisions(task.projectId, reviewRef(session.target)).catch(() => null),
+      pdfReviewDecisions(task.projectId, reviewRef(session.target)),
     ]);
     if (!isLive()) return;
-    update(session.id, {
-      decisions: Object.fromEntries(
-        Object.entries(decisions?.decisions ?? {}).map(([id, entry]) => [id, entry.decision]),
-      ),
-    });
+    update(session.id, { decisions: savedVerdicts(decisions) });
     const current = compiled === "failed" ? null : useCompileStore.getState().pdfBytes;
     if (current) {
       const kept = pdfReviewKeepBefore(task.projectId, reviewRef(session.target), current)

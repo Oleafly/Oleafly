@@ -73,6 +73,10 @@ export function setScrollTop(element: HTMLElement, top: number, behavior?: Scrol
   else element.scrollTop = top;
 }
 
+export function isLaidOut(scroller: HTMLElement): boolean {
+  return scroller.isConnected && scroller.clientHeight > 0;
+}
+
 export function contentOffset(element: HTMLElement, scroller: HTMLElement): number {
   let top = 0;
   let node: HTMLElement | null = element;
@@ -267,6 +271,7 @@ export function attachConversationFollow(
   };
 
   const scrolled = () => {
+    if (!isLaidOut(scroller)) return;
     sync();
     const signature = `${scroller.scrollTop}:${scroller.scrollHeight}:${scroller.clientHeight}:${control.mode}`;
     if (signature === seen) return;
@@ -284,6 +289,7 @@ export function attachConversationFollow(
   };
 
   const resized = () => {
+    if (!isLaidOut(scroller)) return;
     sync();
     if (pending) {
       tryAnchor();

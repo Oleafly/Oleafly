@@ -124,6 +124,12 @@ describe("a task review's selection", () => {
     expect(taskSelection(taskSession({ skippedPaths: undefined }))).toEqual({ paths: ["main.tex", "intro.tex"], units: {} });
   });
 
+  it("leaves out a reverted part of a change that was decided in two steps", () => {
+    const both = { ...unit("u1"), unitIds: ["u1", "u2"] };
+    const session = taskSession({ changes: [both as never], decisions: { u1: "revert" } });
+    expect(taskSelection(session)).toEqual({ paths: ["main.tex", "intro.tex"], units: { "main.tex": ["u2"] } });
+  });
+
   it("counts the changes and the other files an apply writes", () => {
     expect(taskApplyCounts(taskSession())).toEqual({ changes: 3, files: 0 });
     expect(

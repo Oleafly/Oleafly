@@ -41,6 +41,7 @@
     "editProjectRules": "Edytuj reguły projektu",
     "mcpNote": "Spowoduje to wysłanie poniższych argumentów do skonfigurowanego serwera MCP.",
     "sessionAutoApprove": "Automatyczne zatwierdzanie zapisu jest włączone dla tej sesji (usunięcia nadal wymagają kliknięcia).",
+    "workingDirectory": "Katalog roboczy",
     "mcpServer": "Serwer MCP",
     "toolLabel": "Narzędzie",
     "figureAlt": "Podgląd rysunku",
@@ -944,6 +945,7 @@
     "skillsLoadFailed": "Nie udało się wczytać włączonych umiejętności. Spróbuj ponownie.",
     "approvalModeLoadFailed": "Nie udało się wczytać trybu zatwierdzania.",
     "approvalRulesLoadFailed": "Nie udało się wczytać reguł zatwierdzania dla projektu.",
+    "restoreFailed": "Nie udało się przywrócić: {{error}}",
     "steerFailed": "Nie udało się pokierować trwającą turą.",
     "approvalRuleSaveFailed": "Nie udało się zapisać reguły zatwierdzania dla projektu.",
     "tooManyTools": "Włączonych narzędzi jest {{enabled}}, a jedno uruchomienie obsługuje najwyżej {{max}}. Wyłącz co najmniej {{excess}} w sekcji Narzędzia i spróbuj ponownie."
@@ -1004,6 +1006,10 @@
   },
   "conversation": {
     "renderFailed": "Nie udało się wyświetlić tej rozmowy. Rozpocznij nowy czat albo otwórz ją ponownie z historii.",
+    "checkpointRestored": "Projekt przywrócony do tego punktu kontrolnego",
+    "restoring": "Przywracanie…",
+    "restoreCheckpoint": "Przywróć kod sprzed tej odpowiedzi",
+    "restoreConfirm": "Przywrócić pliki projektu do stanu sprzed tej odpowiedzi? Odrzuci to również zmiany w kodzie wprowadzone przez późniejsze odpowiedzi AI. Rozmowa zostanie zachowana.",
     "noResponse": "Na tę wiadomość nie nadeszła odpowiedź. Strumień został przerwany. Wyślij ją ponownie albo rozpocznij nowy czat.",
     "projectSubtitle": "Praca nad projektem \"{{project}}\"",
     "noOutput": "Model nie zwrócił żadnych danych. Sprawdź Ustawienia → Asystent AI.",
@@ -1173,6 +1179,10 @@
       "title": "Zatrzymać i zamknąć ten czat?",
       "description": "Agent nadal pracuje w tej karcie. Zamknięcie karty go zatrzyma. Czat pozostanie w historii czatów.",
       "confirm": "Zatrzymaj i zamknij"
+    },
+    "closeDraft": {
+      "title": "Zamknąć tę kartę?",
+      "description": "Niewysłana wiadomość zostanie utracona."
     },
     "view": {
       "label": "Pokaż",

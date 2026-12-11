@@ -364,6 +364,40 @@ describe("MessageItem footer", () => {
     expect(container).not.toHaveTextContent("Invalid Date");
   });
 
+  it("copies everything the assistant wrote in the message, in order, not only its last part", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const parts = ["I'll read the paper first.", "Now the references.", "Both are fine."];
+    const content = parts.join("\n\n");
+    const tool = { name: "read_file", args: {}, status: "done" as const };
+    const { rerender } = render(
+      <MessageItem
+        msg={{
+          role: "assistant",
+          content,
+          toolCalls: [{ ...tool, id: "a" }, { ...tool, id: "b" }],
+          textMarks: [{ end: parts[0].length, beforeTool: 0 }, { end: parts[0].length + 2 + parts[1].length, beforeTool: 1 }],
+        }}
+      />,
+    );
+    const copy = () => act(async () => void fireEvent.click(screen.getByRole("button", { name: enAi.chat.copyMessage })));
+    await copy();
+    expect(writeText).toHaveBeenLastCalledWith(content);
+
+    rerender(
+      <MessageItem
+        msg={{
+          role: "assistant",
+          content: parts[2],
+          toolCalls: [{ ...tool, id: "a" }],
+          interimText: [{ id: "i", text: parts[0], beforeTool: 0 }, { id: "j", text: parts[1], beforeTool: 1 }],
+        }}
+      />,
+    );
+    await copy();
+    expect(writeText).toHaveBeenLastCalledWith(content);
+  });
+
   it("swaps the copy icon for a check while the copy shows", async () => {
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });

@@ -41,6 +41,7 @@
     "editProjectRules": "编辑项目规则",
     "mcpNote": "这会将以下参数发送到已配置的 MCP 服务器。",
     "sessionAutoApprove": "本次会话已开启写入自动批准（删除仍需点击确认）。",
+    "workingDirectory": "工作目录",
     "mcpServer": "MCP 服务器",
     "toolLabel": "工具",
     "figureAlt": "图片预览",
@@ -911,6 +912,7 @@
     "skillsLoadFailed": "无法加载已启用的技能。请重试。",
     "approvalModeLoadFailed": "无法加载审批模式。",
     "approvalRulesLoadFailed": "无法加载项目审批规则。",
+    "restoreFailed": "无法恢复：{{error}}",
     "steerFailed": "无法调整正在运行的轮次。",
     "approvalRuleSaveFailed": "无法保存项目审批规则。",
     "tooManyTools": "已启用 {{enabled}} 个工具，但单次运行最多支持 {{max}} 个。请在“工具”中至少禁用 {{excess}} 个后重试。"
@@ -968,6 +970,10 @@
   },
   "conversation": {
     "renderFailed": "此对话渲染失败。请新建聊天，或从历史记录中重新打开。",
+    "checkpointRestored": "项目已恢复到此检查点。",
+    "restoring": "正在恢复…",
+    "restoreCheckpoint": "将代码恢复到此回复之前。",
+    "restoreConfirm": "要将项目文件恢复到此回复之前吗？这也会丢弃后续 AI 回复所做的代码更改。对话将保留在这里。",
     "noResponse": "此消息未收到任何回复。响应流已中断。请重新发送，或新建聊天。",
     "projectSubtitle": "正在处理“{{project}}”",
     "noOutput": "模型未返回任何输出。请检查设置 → AI 助手。",
@@ -1131,6 +1137,10 @@
       "title": "停止并关闭此对话？",
       "description": "代理仍在此标签页中工作。关闭标签页会让它停止。对话会保留在对话历史中。",
       "confirm": "停止并关闭"
+    },
+    "closeDraft": {
+      "title": "关闭此标签页？",
+      "description": "尚未发送的消息将会丢失。"
     },
     "view": {
       "label": "显示",

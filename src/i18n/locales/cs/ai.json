@@ -41,6 +41,7 @@
     "editProjectRules": "Upravit pravidla projektu",
     "mcpNote": "Tím se níže uvedené argumenty odešlou nastavenému serveru MCP.",
     "sessionAutoApprove": "Pro zápisy je zapnuté automatické schvalování v této relaci (mazání stále vyžaduje kliknutí).",
+    "workingDirectory": "Pracovní adresář",
     "mcpServer": "Server MCP",
     "toolLabel": "Nástroj",
     "figureAlt": "Náhled obrázku",
@@ -944,6 +945,7 @@
     "skillsLoadFailed": "Zapnuté dovednosti se nepodařilo načíst. Zkuste to znovu.",
     "approvalModeLoadFailed": "Režim schvalování se nepodařilo načíst.",
     "approvalRulesLoadFailed": "Pravidla schvalování pro projekt se nepodařilo načíst.",
+    "restoreFailed": "Obnovení se nezdařilo: {{error}}",
     "steerFailed": "Probíhající tah se nepodařilo nasměrovat.",
     "approvalRuleSaveFailed": "Pravidlo schvalování pro projekt se nepodařilo uložit.",
     "tooManyTools": "Zapnuto je {{enabled}} nástrojů, ale jeden běh jich zvládne nejvýše {{max}}. Vypněte v Nástrojích alespoň {{excess}} a zkuste to znovu."
@@ -1004,6 +1006,10 @@
   },
   "conversation": {
     "renderFailed": "Tuto konverzaci se nepodařilo vykreslit. Začněte nový chat nebo ji znovu otevřete z historie.",
+    "checkpointRestored": "Projekt byl obnoven do tohoto záchytného bodu",
+    "restoring": "Obnovuje se…",
+    "restoreCheckpoint": "Obnovit kód do stavu před touto odpovědí",
+    "restoreConfirm": "Obnovit soubory projektu do stavu před touto odpovědí? Zahodí se tím i změny kódu z pozdějších odpovědí AI. Konverzace zůstane zachována.",
     "noResponse": "Na tuto zprávu nepřišla žádná odpověď. Přenos byl přerušen. Odešlete ji znovu, nebo začněte nový chat.",
     "projectSubtitle": "Pracuje se na projektu „{{project}}“",
     "noOutput": "Model nevrátil žádný výstup. Zkontrolujte Nastavení → Asistent AI.",
@@ -1173,6 +1179,10 @@
       "title": "Zastavit a zavřít tento chat?",
       "description": "Agent v této kartě stále pracuje. Zavřením karty ho zastavíte. Chat zůstane v historii chatů.",
       "confirm": "Zastavit a zavřít"
+    },
+    "closeDraft": {
+      "title": "Zavřít tuto kartu?",
+      "description": "Neodeslaná zpráva se ztratí."
     },
     "view": {
       "label": "Zobrazit",

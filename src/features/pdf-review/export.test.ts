@@ -1,9 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-const invoke = vi.hoisted(() => vi.fn(async () => undefined));
+const onDisk = vi.hoisted(() => ({ pdf: new Uint8Array([37, 80, 68, 70]) }));
+const invoke = vi.hoisted(() => vi.fn(async (command: string) => (command === "read_compiled_pdf" ? onDisk.pdf.buffer : undefined)));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 import { loadNamespace } from "@/i18n";
+import { createCompileSuccessCheckpoint, fingerprintCompileOutput } from "@/lib/compile-checkpoint";
 import type { PdfAnnotation } from "@/lib/tauri";
 import { exportAnnotatedPdf, exportedAnnotations, exportFileName, exportText } from "./export";
 
@@ -60,8 +62,26 @@ describe("annotated export", () => {
     expect(entries[0]).toMatchObject({ number: 2, kind: "comment", page: 3 });
   });
 
+  const shown = (bytes: Uint8Array) =>
+    createCompileSuccessCheckpoint({
+      projectId: "p",
+      mainDocument: "main.tex",
+      outputKind: "standard",
+      producerId: "test",
+      outputRevision: 1,
+      outputId: fingerprintCompileOutput(bytes),
+      previousCompletedAt: null,
+    });
+
+  it("refuses to put the notes of the shown PDF on one compiled after it", async () => {
+    invoke.mockClear();
+    expect(await exportAnnotatedPdf(shown(new Uint8Array([1, 2, 3])), "/tmp/out.pdf", [annotation({})], "b1")).toBe(false);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith("read_compiled_pdf", { projectId: "p" });
+  });
+
   it("sends the export to Rust", async () => {
-    await exportAnnotatedPdf("p", "main.tex", "/tmp/out.pdf", [annotation({})], "b1");
+    expect(await exportAnnotatedPdf(shown(onDisk.pdf), "/tmp/out.pdf", [annotation({})], "b1")).toBe(true);
     expect(invoke).toHaveBeenCalledWith("pdf_annotations_export", {
       projectId: "p",
       mainDocument: "main.tex",

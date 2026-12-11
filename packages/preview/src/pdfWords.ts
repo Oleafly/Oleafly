@@ -10,6 +10,7 @@ export interface PdfWord {
   height: number;
   line: number;
   joinsNext?: boolean;
+  rtl?: boolean;
 }
 
 export interface PdfLine {
@@ -19,7 +20,10 @@ export interface PdfLine {
   words: PdfWord[];
 }
 
-const WORD = /\S+/gu;
+const UNSPACED = String.raw`\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}ー`;
+export const UNSPACED_CHARACTER = `[${UNSPACED}]`;
+const WORD = new RegExp(String.raw`${UNSPACED_CHARACTER}|[^\s${UNSPACED}]+`, "gu");
+const ONE_UNSPACED = new RegExp(`^${UNSPACED_CHARACTER}$`, "u");
 const SOFT_HYPHEN = /\u00AD/gu;
 const TRAILING_HYPHEN = /\p{L}-$/u;
 const LOWER_START = /^\p{Ll}/u;
@@ -32,6 +36,10 @@ export function wordKey(text: string): string {
   return text.normalize("NFKC").replaceAll(SOFT_HYPHEN, "");
 }
 
+export function unspaced(text: string): boolean {
+  return ONE_UNSPACED.test(text);
+}
+
 function overlapsLine(line: PdfLine, top: number, bottom: number): boolean {
   const overlap = Math.min(line.bottom, bottom) - Math.max(line.top, top);
   const smaller = Math.min(line.bottom - line.top, bottom - top);
@@ -40,10 +48,11 @@ function overlapsLine(line: PdfLine, top: number, bottom: number): boolean {
 
 function pushWord(line: PdfLine, word: Omit<PdfWord, "key" | "line">, glue: boolean, index: number) {
   const last = line.words.at(-1);
-  if (glue && last) {
+  if (glue && last && !unspaced(last.text) && !unspaced(word.text)) {
     const right = Math.max(last.x + last.width, word.x + word.width);
     last.text += word.text;
     last.key = wordKey(last.text);
+    last.x = Math.min(last.x, word.x);
     last.y = Math.min(last.y, word.y);
     last.height = Math.max(last.height, word.height);
     last.width = right - last.x;
@@ -93,11 +102,18 @@ function addRunWords(line: PdfLine, run: PdfTextRun, index: number, glueFirst: b
   let first = true;
   for (const match of run.str.matchAll(WORD)) {
     const start = match.index ?? 0;
-    const left = offset(start);
-    const word = { text: match[0], page: line.page, x: run.x + left, y: run.top, width: offset(start + match[0].length) - left, height: run.height };
-    pushWord(line, word, first && start === 0 && glueFirst, index);
+    const from = offset(start);
+    const to = offset(start + match[0].length);
+    const x = run.rtl ? run.x + run.width - to : run.x + from;
+    const word = { text: match[0], page: line.page, x, y: run.top, width: to - from, height: run.height };
+    pushWord(line, run.rtl ? { ...word, rtl: true } : word, first && start === 0 && glueFirst, index);
     first = false;
   }
+}
+
+function gapAfter(previous: PdfTextRun, run: PdfTextRun): number {
+  if (!run.rtl) return run.x - (previous.x + previous.width);
+  return run.x < previous.x ? previous.x - (run.x + run.width) : Number.POSITIVE_INFINITY;
 }
 
 function markHyphenJoins(lines: readonly PdfLine[]) {
@@ -111,19 +127,19 @@ function markHyphenJoins(lines: readonly PdfLine[]) {
 export function pageLines(page: number, runs: readonly PdfTextRun[]): PdfLine[] {
   const lines: PdfLine[] = [];
   let current: PdfLine | null = null;
-  let previousEnd: number | null = null;
+  let previous: PdfTextRun | null = null;
   let previousSpace = true;
   for (const run of runs) {
     if (usable(run)) {
       const line = lineFor(lines, current, page, run);
       if (line !== current) {
-        previousEnd = null;
+        previous = null;
         previousSpace = true;
       }
       current = line;
-      const touching = previousEnd !== null && run.x - previousEnd < run.height * SAME_WORD_GAP;
+      const touching = previous !== null && gapAfter(previous, run) < run.height * SAME_WORD_GAP;
       addRunWords(line, run, lines.length - 1, touching && !previousSpace);
-      previousEnd = run.x + run.width;
+      previous = run;
       previousSpace = TRAILING_SPACE.test(run.str);
     }
     if (run.hasEOL) {
@@ -156,14 +172,19 @@ export function wordRect(word: PdfWord): SynctexRect {
   return { page: word.page, x: word.x, y: word.y, width: word.width, height: word.height };
 }
 
+function gapBetween(a: SynctexRect, b: PdfWord): number {
+  return Math.max(b.x - (a.x + a.width), a.x - (b.x + b.width));
+}
+
 export function mergeWordRects(words: readonly PdfWord[]): SynctexRect[] {
   const rects: SynctexRect[] = [];
   let open: (SynctexRect & { line: number }) | null = null;
   for (const word of words) {
-    if (open?.page === word.page && open.line === word.line && word.x - (open.x + open.width) < word.height) {
+    if (open?.page === word.page && open.line === word.line && gapBetween(open, word) < word.height) {
       const right = Math.max(open.x + open.width, word.x + word.width);
       const top = Math.min(open.y, word.y);
       const bottom = Math.max(open.y + open.height, word.y + word.height);
+      open.x = Math.min(open.x, word.x);
       open.width = right - open.x;
       open.y = top;
       open.height = bottom - top;

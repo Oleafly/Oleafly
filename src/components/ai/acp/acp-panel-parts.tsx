@@ -25,7 +25,7 @@ import { cliResearchPresets, type ResearchPreset } from "@/lib/research-presets"
 import { isSkillAvailable, useSkills, type SkillEntry } from "@/lib/skills";
 import type { FileEntry } from "@/lib/tauri";
 import {
-  acpPickComposerId, isDelegatedSession, useAcpSessionView, useAcpSessionsStore, type AcpPromptDraft, type AcpSelection,
+  acpPickComposerId, acpSlotLife, isDelegatedSession, useAcpSessionView, useAcpSessionsStore, type AcpPromptDraft, type AcpSelection,
 } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
@@ -189,6 +189,14 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
       setConnecting(false);
     }
   }, [perform]);
+  const performStart = useCallback(async (action: () => Promise<void>) => {
+    const release = work?.hold();
+    try {
+      await perform(action);
+    } finally {
+      release?.();
+    }
+  }, [perform, work]);
   const performVoid = useCallback((action: () => Promise<void>) => void perform(action), [perform]);
 
   useAcpLifecycle(key, projectId, setError);
@@ -230,7 +238,7 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
   }, [projectId, sessionId, setError]);
 
   const canStart = !!selectedAgent && acpUsable(selectedAgent) && !busy && !running;
-  const start = useCallback(() => void perform(async () => {
+  const start = useCallback(() => void performStart(async () => {
     if (!agentId) return;
     const workProjectId = work ? await work.prepare(null, true) : null;
     if (work && !workProjectId) return;
@@ -239,27 +247,31 @@ export function useAcpPanelParts(props: Readonly<AcpWorkspaceAssistantProps>): A
     const state = useAcpSessionsStore.getState();
     const started = state.sessions[state.activeByProject[key] ?? ""];
     if (started) useComposerDrafts.getState().moveDraft(shownDraft, acpDraftId(key, null, started));
-  }), [agentId, key, perform, session, work]);
+  }), [agentId, key, performStart, session, work]);
   const startWithDraft = useCallback((draft: AcpPromptDraft) => {
     if (!agentId) return;
     followSentMessage();
     setOpeningText(draft.text);
-    void perform(async () => {
+    const life = acpSlotLife(key);
+    const giveBack = () => {
+      if (!life.aborted) restoreDraft(key, acpPickComposerId(key, agentId), draft);
+    };
+    void performStart(async () => {
       try {
         const workProjectId = work ? await work.prepare(draft.text, true) : null;
         if (work && !workProjectId) {
-          restoreDraft(key, acpPickComposerId(key, agentId), draft);
+          giveBack();
           return;
         }
         await startConversation(key, agentId, workProjectId, draft);
       } catch (error_) {
-        restoreDraft(key, acpPickComposerId(key, agentId), draft);
+        giveBack();
         throw error_;
       } finally {
         setOpeningText("");
       }
     });
-  }, [agentId, followSentMessage, key, perform, work]);
+  }, [agentId, followSentMessage, key, performStart, work]);
 
   useAcpHandoff({
     enabled: acceptsHandoff === true,

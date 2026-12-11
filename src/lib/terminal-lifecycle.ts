@@ -18,7 +18,7 @@ export type TerminalPrompt =
   | {
       kind: "stop";
       reason: TerminalStopReason;
-      jobs: ReadonlyArray<{ title: string; process: string | null }>;
+      jobs: ReadonlyArray<{ title: string | null; process: string | null }>;
     }
   | { kind: "launch"; title: string; description: string; commandLine: string };
 
@@ -26,13 +26,15 @@ export type ActiveTerminalPrompt = TerminalPrompt & { id: number };
 
 interface TerminalPromptState {
   prompt: ActiveTerminalPrompt | null;
+  host: symbol | null;
   answer(id: number, ok: boolean): void;
 }
 
 const CONFIRMED_LEAVE_MS = 60_000;
+const PROMPT_HOST_WAIT_MS = 5_000;
 
 let nextPromptId = 1;
-let hosts = 0;
+const hosts: symbol[] = [];
 const resolvers = new Map<number, (ok: boolean) => void>();
 const hostWaiters = new Set<() => void>();
 const confirmedLeaves = new Map<string, number>();
@@ -43,6 +45,7 @@ function unattendedAnswer(prompt: TerminalPrompt): boolean {
 
 export const useTerminalPromptStore = create<TerminalPromptState>((set, get) => ({
   prompt: null,
+  host: null,
   answer: (id, ok) => {
     const resolve = resolvers.get(id);
     resolvers.delete(id);
@@ -52,7 +55,7 @@ export const useTerminalPromptStore = create<TerminalPromptState>((set, get) => 
 }));
 
 export function requestTerminalPrompt(prompt: TerminalPrompt): Promise<boolean> {
-  if (hosts === 0) return Promise.resolve(unattendedAnswer(prompt));
+  if (hosts.length === 0) return Promise.resolve(unattendedAnswer(prompt));
   const store = useTerminalPromptStore.getState();
   if (store.prompt) store.answer(store.prompt.id, false);
   const id = nextPromptId;
@@ -63,22 +66,23 @@ export function requestTerminalPrompt(prompt: TerminalPrompt): Promise<boolean> 
   });
 }
 
-export function registerTerminalPromptHost(): () => void {
-  hosts += 1;
+export function registerTerminalPromptHost(id = Symbol("terminal prompts")): () => void {
+  hosts.push(id);
+  useTerminalPromptStore.setState({ host: hosts[0] });
   for (const wake of hostWaiters) wake();
-  let registered = true;
   return () => {
-    if (!registered) return;
-    registered = false;
-    hosts -= 1;
-    if (hosts > 0) return;
+    const index = hosts.indexOf(id);
+    if (index < 0) return;
+    hosts.splice(index, 1);
+    useTerminalPromptStore.setState({ host: hosts[0] ?? null });
+    if (hosts.length > 0) return;
     const open = useTerminalPromptStore.getState().prompt;
     if (open) useTerminalPromptStore.getState().answer(open.id, unattendedAnswer(open));
   };
 }
 
 export function waitForTerminalPromptHost(timeoutMs: number): Promise<boolean> {
-  if (hosts > 0) return Promise.resolve(true);
+  if (hosts.length > 0) return Promise.resolve(true);
   return new Promise<boolean>((resolve) => {
     const wake = () => {
       clearTimeout(timer);
@@ -87,7 +91,7 @@ export function waitForTerminalPromptHost(timeoutMs: number): Promise<boolean> {
     };
     const timer = setTimeout(() => {
       hostWaiters.delete(wake);
-      resolve(hosts > 0);
+      resolve(hosts.length > 0);
     }, timeoutMs);
     hostWaiters.add(wake);
   });
@@ -97,25 +101,29 @@ export async function confirmStopTerminals(request: {
   reason: TerminalStopReason;
   projectId?: string;
   tabIds?: readonly string[];
+  mountPrompts?: () => void;
 }): Promise<boolean> {
   if (!useSettingsStore.getState().terminalConfirmClose) return true;
-  const projectId = request.projectId ?? useTerminalsStore.getState().projectId;
-  if (!projectId) return true;
-  const leaving = request.reason === "close-project";
-  const confirmedAt = confirmedLeaves.get(projectId);
-  if (leaving && confirmedAt !== undefined && Date.now() - confirmedAt < CONFIRMED_LEAVE_MS) return true;
+  const projectId = request.projectId ?? (request.tabIds ? useTerminalsStore.getState().projectId : null);
+  const leaving = request.reason === "close-project" ? projectId : null;
+  const confirmedAt = leaving ? confirmedLeaves.get(leaving) : undefined;
+  if (confirmedAt !== undefined && Date.now() - confirmedAt < CONFIRMED_LEAVE_MS) return true;
   const jobs = await terminalJobs(projectId, request.tabIds).catch(() => []);
   if (jobs.length === 0) return true;
+  if (hosts.length === 0 && request.mountPrompts) {
+    request.mountPrompts();
+    await waitForTerminalPromptHost(PROMPT_HOST_WAIT_MS);
+  }
   const tabs = useTerminalsStore.getState().tabs;
   const ok = await requestTerminalPrompt({
     kind: "stop",
     reason: request.reason,
     jobs: jobs.map((job) => ({
-      title: tabs.find((tab) => tab.id === job.tabId)?.title ?? job.tabId,
+      title: tabs.find((tab) => tab.id === job.tabId)?.title ?? null,
       process: job.process,
     })),
   });
-  if (ok && leaving) confirmedLeaves.set(projectId, Date.now());
+  if (ok && leaving) confirmedLeaves.set(leaving, Date.now());
   return ok;
 }
 

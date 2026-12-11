@@ -47,6 +47,7 @@ export interface McpApprovalDetails {
   server: string;
   tool: string;
   argumentsPreview: string;
+  argumentsKey?: string;
 }
 
 interface McpToolsetOptions {
@@ -205,6 +206,7 @@ export function createMcpRuntimeToolsets(
                 server: server.name,
                 tool: tool.tool_handle,
                 argumentsPreview: createMcpArgumentPreview(argumentsRecord),
+                argumentsKey: JSON.stringify(argumentsRecord),
               },
             };
             const approved = await options.confirm(approvalRequest);

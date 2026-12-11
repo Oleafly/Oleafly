@@ -70,6 +70,9 @@ export function startProjectTerminal(projectId: string): () => void {
     void started.then(() => autostarts.delete(projectId));
   }
   return () => {
+    void import("@/lib/terminal-lifecycle")
+      .then(({ forgetConfirmedLeave }) => forgetConfirmedLeave(projectId))
+      .catch((error: unknown) => logError("forget the closed project", error));
     if (useFilesStore.getState().projectId !== null) return;
     if (useTerminalsStore.getState().projectId === projectId) useTerminalsStore.getState().setProject(null);
     void import("@/components/dock/terminal-layout")

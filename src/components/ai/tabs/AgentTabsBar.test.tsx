@@ -6,9 +6,12 @@ import type { AssistantHeaderModel, HeaderAction } from "@/components/ai/assista
 import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import enCommon from "@/i18n/locales/en/common.json" with { type: "json" };
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
+import type { DraftAttachment } from "@/components/ai/composer/types";
 import { useChatTreesStore } from "@/store/chat-trees";
+import { useComposerDrafts } from "@/store/composer-drafts";
 import { type AgentTabChrome, stopAgentTab, takeAgentTabComposerFocus, useAgentTabChrome } from "./agent-tab-frame";
-import { selectActiveAgentTabId, selectAgentTabs, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
+import { agentTabKeys, type AgentTabKeys } from "./agent-tab-keys";
+import { holdAgentTab, selectActiveAgentTabId, selectAgentTabs, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 import { AgentTabsBar } from "./AgentTabsBar";
 
 vi.mock("./agent-tab-frame", async (importOriginal) => ({
@@ -78,7 +81,7 @@ beforeEach(() => {
   useAgentTabs.setState({ layouts: {} });
   useAgentTabStatus.setState({ byTab: {} });
   useAgentTabChrome.setState({ byTab: {} });
-  useChatTreesStore.setState({ creating: {} });
+  useComposerDrafts.setState({ drafts: {} });
   vi.mocked(stopAgentTab).mockClear();
 });
 
@@ -227,10 +230,10 @@ describe("AgentTabsBar", () => {
     expect(tabIds()).toEqual([second]);
   });
 
-  it("asks before closing a tab whose workspace is still being created, and stopping closes it", async () => {
+  it("asks before closing a tab whose agent is still starting, and stopping closes it", async () => {
     const [first] = tabIds();
     const second = useAgentTabs.getState().openTab(PROJECT).id;
-    useChatTreesStore.setState({ creating: { [second]: "worktree" } });
+    act(() => void holdAgentTab(second));
     render(<Bar />);
 
     fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "Delete" });
@@ -240,6 +243,43 @@ describe("AgentTabsBar", () => {
     expect(stopAgentTab).toHaveBeenCalledWith(second);
     expect(tabIds()).toEqual([first]);
     await waitFor(() => expect(screen.getByRole("tab")).toHaveFocus());
+  });
+
+  it.each([
+    ["typed text in Oleafly Agent", (keys: AgentTabKeys) => useComposerDrafts.getState().setText(keys.draftId, "Half a thought")],
+    ["typed text for a CLI agent", (keys: AgentTabKeys) => useComposerDrafts.getState().setText(`${keys.acpSlot}:acp:codex`, "Half a thought")],
+    ["an attachment", (keys: AgentTabKeys) => useComposerDrafts.getState().addAttachments(`${keys.acpSlot}:acp:codex:s1`, [{ id: "a" } as DraftAttachment])],
+    ["added context", (keys: AgentTabKeys) => useComposerDrafts.getState().addContext(keys.draftId, [{ id: "n", kind: "note", refId: "n", label: "Note" }])],
+  ])("asks before closing an idle tab with %s that was not sent", async (_what, write) => {
+    const [first] = tabIds();
+    const second = useAgentTabs.getState().openTab(PROJECT);
+    write(agentTabKeys(second));
+    render(<Bar />);
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "Delete" });
+    const dialog = await screen.findByRole("alertdialog", { name: enAi.tabs.closeDraft.title });
+    expect(dialog).toHaveTextContent(enAi.tabs.closeDraft.description);
+    fireEvent.click(within(dialog).getByRole("button", { name: enCommon.actions.cancel }));
+    expect(tabIds()).toEqual([first, second.id]);
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "Delete" });
+    const again = await screen.findByRole("alertdialog", { name: enAi.tabs.closeDraft.title });
+    fireEvent.click(within(again).getByRole("button", { name: enAi.tabs.closeTab }));
+    expect(stopAgentTab).not.toHaveBeenCalled();
+    expect(tabIds()).toEqual([first]);
+  });
+
+  it("closes a tab at once when its message box holds only spaces, or the draft is another tab's or a saved chat's", () => {
+    const [first] = tabIds();
+    const second = useAgentTabs.getState().openTab(PROJECT);
+    const drafts = useComposerDrafts.getState();
+    drafts.setText(agentTabKeys(second).draftId, "  \n");
+    drafts.setText(agentTabKeys({ id: first, projectId: PROJECT }).draftId, "In the first tab");
+    drafts.setText(`${PROJECT}:builtin:chat-1`, "In a saved chat");
+    render(<Bar />);
+
+    fireEvent.keyDown(screen.getAllByRole("tab")[1], { key: "Delete" });
+    expect(tabIds()).toEqual([first]);
   });
 
   it("moves focus to the tab that is active after a close, from the keyboard, the x and the menu", async () => {

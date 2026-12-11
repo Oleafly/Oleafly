@@ -125,7 +125,7 @@ function BuildLog({ log }: Readonly<{ log: string }>) {
   );
 }
 
-function Failure({ session }: Readonly<{ session: ReviewSession }>) {
+export function ReviewFailed({ session }: Readonly<{ session: ReviewSession }>) {
   const { t } = useTranslation(["annotations"]);
   if (session.phase !== "failed") return null;
   let text = t(($) => $.annotations.review.failure.error);
@@ -803,7 +803,7 @@ export function PdfReviewPanel({
     >
       <div ref={panelRef}>
         <PhaseLine session={session} />
-        <Failure session={session} />
+        <ReviewFailed session={session} />
         <ReviewNotices session={session} />
         {ready
           ? groups.map((group) => (

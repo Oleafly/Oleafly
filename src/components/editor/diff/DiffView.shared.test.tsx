@@ -245,3 +245,82 @@ describe("the git diff view of a file Oleafly manages", () => {
     expect(useFilesStore.getState().files["project.json"].dirty).toBe(false);
   });
 });
+
+describe("the git diff view beside an editor on the same file", () => {
+  function typeInEditor(text: string): void {
+    useFilesStore.getState().setContent("main.tex", text);
+  }
+
+  it.each(["split", "unified"] as const)("follows what is typed in the editor in the %s layout", async (mode) => {
+    useDiffStore.setState({ mode });
+    useDiffStore.getState().openDiff("main.tex", "working");
+    render(<DiffView entry="working:main.tex" />);
+    await waitFor(() => expect(document.querySelector(".cm-content[contenteditable=true]")).not.toBeNull());
+    const content = document.querySelector<HTMLElement>(".cm-content[contenteditable=true]");
+    const view = content && EditorView.findFromDOM(content);
+    if (!view) throw new Error("the editable side of the diff is not mounted");
+    view.dispatch({ selection: { anchor: 5 } });
+
+    act(() => typeInEditor("My Intro\n"));
+
+    expect(view.state.doc.toString()).toBe("My Intro\n");
+    expect(view.state.selection.main.head).toBe("My Intro".length);
+    expect(useFilesStore.getState().files["main.tex"].edits).toBe(1);
+  });
+
+  it("drops text onto the newest version of the file", async () => {
+    await openWorkingDiff();
+    act(() => typeInEditor("Intro\nnewer text\n"));
+
+    const view = editableView();
+    act(() => view.dispatch({ changes: { from: view.state.doc.length, insert: "dropped\n" }, userEvent: "input.drop" }));
+
+    expect(useFilesStore.getState().files["main.tex"].content).toBe("Intro\nnewer text\ndropped\n");
+    act(() => typeInEditor("Intro\nnewest text\n"));
+    expect(sideText("b")).toBe("Intro\nnewest text\n");
+  });
+
+  it("refuses an edit made before the newer text reached the diff", async () => {
+    let tried = false;
+    const unsubscribe = useFilesStore.subscribe((state) => {
+      if (tried || state.files["main.tex"]?.content !== "Newer\n") return;
+      tried = true;
+      typeInDiff("Dropped ");
+    });
+    try {
+      await openWorkingDiff();
+      act(() => typeInEditor("Newer\n"));
+    } finally {
+      unsubscribe();
+    }
+
+    expect(tried).toBe(true);
+    expect(useFilesStore.getState().files["main.tex"].content).toBe("Newer\n");
+    expect(sideText("b")).toBe("Newer\n");
+  });
+
+  it("shows text typed while the diff was loading", async () => {
+    let resolve: (value: string) => void = () => {};
+    useFilesStore.setState({ files: {} });
+    mocks.readFileContent.mockReturnValueOnce(new Promise<string>((done) => { resolve = done; }));
+    await act(async () => {
+      useDiffStore.getState().openDiff("main.tex", "working");
+      render(<DiffView />);
+    });
+    act(() => typeInEditor("Typed meanwhile\n"));
+    await act(async () => resolve(INDEX));
+
+    await waitFor(() => expect(sideText("b")).toBe("Typed meanwhile\n"));
+  });
+
+  it("leaves a staged diff alone", async () => {
+    mocks.gitShow.mockImplementation(async (_project: string, rev: string) => (rev === "HEAD" ? "Old\n" : INDEX));
+    useDiffStore.getState().openDiff("main.tex", "staged");
+    render(<DiffView />);
+    await waitFor(() => expect(sideText("a")).toBe("Old\n"));
+
+    act(() => typeInEditor("Newer\n"));
+
+    expect(sideText("b")).toBe(INDEX);
+  });
+});

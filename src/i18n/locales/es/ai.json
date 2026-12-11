@@ -41,6 +41,7 @@
     "editProjectRules": "Editar las reglas del proyecto",
     "mcpNote": "Esto envía los argumentos de abajo al servidor MCP configurado.",
     "sessionAutoApprove": "La aprobación automática de la sesión está activada para las escrituras (las eliminaciones siguen pidiendo un clic).",
+    "workingDirectory": "Directorio de trabajo",
     "mcpServer": "Servidor MCP",
     "toolLabel": "Herramienta",
     "figureAlt": "Vista previa de la figura",
@@ -933,6 +934,7 @@
     "skillsLoadFailed": "No se pudieron cargar las habilidades activadas. Inténtalo de nuevo.",
     "approvalModeLoadFailed": "No se pudo cargar el modo de aprobación.",
     "approvalRulesLoadFailed": "No se pudieron cargar las reglas de aprobación del proyecto.",
+    "restoreFailed": "No se pudo restaurar: {{error}}",
     "steerFailed": "No se pudo redirigir el turno en marcha.",
     "approvalRuleSaveFailed": "No se pudo guardar la regla de aprobación del proyecto.",
     "tooManyTools": "Hay {{enabled}} herramientas activadas, pero una ejecución admite hasta {{max}}. Desactiva al menos {{excess}} en Herramientas e inténtalo de nuevo."
@@ -992,6 +994,10 @@
   },
   "conversation": {
     "renderFailed": "Esta conversación no se pudo mostrar. Empieza un chat nuevo o vuelve a abrirla desde el historial.",
+    "checkpointRestored": "El proyecto se restauró a este punto de control",
+    "restoring": "Restaurando…",
+    "restoreCheckpoint": "Restaurar el código a como estaba antes de esta respuesta",
+    "restoreConfirm": "¿Restaurar los archivos del proyecto a como estaban antes de esta respuesta? Esto también descarta los cambios de código de las respuestas posteriores de la IA. La conversación se queda aquí.",
     "noResponse": "No llegó ninguna respuesta a este mensaje. El flujo se interrumpió. Vuelve a enviarlo o empieza un chat nuevo.",
     "projectSubtitle": "Trabajando en \"{{project}}\"",
     "noOutput": "El modelo no devolvió nada. Revisa Ajustes → Asistente de IA.",
@@ -1159,6 +1165,10 @@
       "title": "¿Detener y cerrar este chat?",
       "description": "El agente sigue trabajando en esta pestaña. Si la cierras, se detiene. El chat se queda en el historial de chats.",
       "confirm": "Detener y cerrar"
+    },
+    "closeDraft": {
+      "title": "¿Cerrar esta pestaña?",
+      "description": "Se perderá el mensaje que no has enviado."
     },
     "view": {
       "label": "Mostrar",

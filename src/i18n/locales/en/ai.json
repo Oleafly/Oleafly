@@ -41,6 +41,7 @@
     "editProjectRules": "Edit project rules",
     "mcpNote": "This sends the arguments below to the configured MCP server.",
     "sessionAutoApprove": "Session auto-approve is on for writes (deletes still need a click).",
+    "workingDirectory": "Working directory",
     "mcpServer": "MCP server",
     "toolLabel": "Tool",
     "figureAlt": "Figure preview",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Could not load enabled skills. Try again.",
     "approvalModeLoadFailed": "Could not load the approval mode.",
     "approvalRulesLoadFailed": "Could not load the project approval rules.",
+    "restoreFailed": "Could not restore: {{error}}",
     "steerFailed": "The running turn could not be steered.",
     "approvalRuleSaveFailed": "Could not save the project approval rule.",
     "tooManyTools": "{{enabled}} tools are enabled, but a run supports up to {{max}}. Disable at least {{excess}} in Tools and try again."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "This conversation failed to render. Start a new chat or reopen it from history.",
+    "checkpointRestored": "Project restored to this checkpoint",
+    "restoring": "Restoring…",
+    "restoreCheckpoint": "Restore code to before this response",
+    "restoreConfirm": "Restore project files to before this response? This also discards code changes made by later AI responses. The conversation will stay here.",
     "noResponse": "No response arrived for this message. The stream was interrupted. Send it again, or start a new chat.",
     "projectSubtitle": "Working on \"{{project}}\"",
     "noOutput": "The model returned no output. Check Settings → AI Assistant.",
@@ -1145,6 +1151,10 @@
       "title": "Stop and close this chat?",
       "description": "The agent is still working in this tab. Closing the tab stops it. The chat stays in Chat history.",
       "confirm": "Stop and close"
+    },
+    "closeDraft": {
+      "title": "Close this tab?",
+      "description": "The message you haven't sent will be lost."
     },
     "view": {
       "label": "Show",

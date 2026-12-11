@@ -41,6 +41,7 @@
     "editProjectRules": "Rediger projektets regler",
     "mcpNote": "Det sender argumenterne nedenfor til den konfigurerede MCP-server.",
     "sessionAutoApprove": "Automatisk godkendelse i denne session er slået til for skrivninger (sletninger kræver stadig et klik).",
+    "workingDirectory": "Arbejdsmappe",
     "mcpServer": "MCP-server",
     "toolLabel": "Værktøj",
     "figureAlt": "Forhåndsvisning af figuren",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Kunne ikke indlæse de aktive færdigheder. Prøv igen.",
     "approvalModeLoadFailed": "Kunne ikke indlæse godkendelsestilstanden.",
     "approvalRulesLoadFailed": "Kunne ikke indlæse projektets godkendelsesregler.",
+    "restoreFailed": "Kunne ikke gendanne: {{error}}",
     "steerFailed": "Den igangværende tur kunne ikke styres.",
     "approvalRuleSaveFailed": "Kunne ikke gemme projektets godkendelsesregel.",
     "tooManyTools": "{{enabled}} værktøjer er slået til, men en kørsel understøtter op til {{max}}. Slå mindst {{excess}} fra under Værktøjer, og prøv igen."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Denne samtale kunne ikke vises. Start en ny chat, eller åbn den igen fra historikken.",
+    "checkpointRestored": "Projektet er gendannet til dette kontrolpunkt",
+    "restoring": "Gendanner…",
+    "restoreCheckpoint": "Gendan koden til før dette svar",
+    "restoreConfirm": "Vil du gendanne projektets filer til før dette svar? Det kasserer også kodeændringer fra senere AI-svar. Samtalen bliver stående.",
     "noResponse": "Der kom intet svar på denne besked. Strømmen blev afbrudt. Send den igen, eller start en ny chat.",
     "projectSubtitle": "Arbejder på \"{{project}}\"",
     "noOutput": "Modellen gav intet resultat. Se Indstillinger → AI-assistent.",
@@ -1145,6 +1151,10 @@
       "title": "Vil du stoppe og lukke denne chat?",
       "description": "Agenten arbejder stadig i denne fane. Hvis du lukker fanen, stopper den. Chatten bliver i Chathistorik.",
       "confirm": "Stop og luk"
+    },
+    "closeDraft": {
+      "title": "Vil du lukke denne fane?",
+      "description": "Beskeden, du ikke har sendt, går tabt."
     },
     "view": {
       "label": "Vis",

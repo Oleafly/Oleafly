@@ -204,8 +204,9 @@ describe("the CLI panel's parts", () => {
     vi.mocked(acpStart).mockResolvedValue({ session: session(), permissions: [] });
     const prepare = vi.fn(async () => "paper~0123456789ab");
     const notice = { id: "chat-tree", group: "environment", tone: "neutral", title: "Creating", busy: true } as const;
+    const hold = () => () => {};
     const ui = panel({
-      work: { projectId: null, prepare, menu: { mode: "worktree", git: true, onChange: vi.fn() }, notice },
+      work: { projectId: null, prepare, hold, menu: { mode: "worktree", git: true, onChange: vi.fn() }, notice },
     });
     await waitFor(() => expect(canStartChat()).toBe(true));
     expect(shown().notices).toContainEqual(notice);
@@ -221,13 +222,38 @@ describe("the CLI panel's parts", () => {
     snapshot = null;
     useAcpSessionsStore.setState({ activeByProject: {} });
     const prepare = vi.fn(async () => null);
-    panel({ work: { projectId: null, prepare, notice: null } });
+    const release = vi.fn();
+    panel({ work: { projectId: null, prepare, hold: () => release, notice: null } });
     await waitFor(() => expect(canStartChat()).toBe(true));
 
     await act(async () => shown().newChat());
 
     await waitFor(() => expect(prepare).toHaveBeenCalled());
     expect(acpStart).not.toHaveBeenCalled();
+    await waitFor(() => expect(release).toHaveBeenCalledOnce());
+  });
+
+  it.each([
+    ["starts", (started: ReturnType<typeof deferred<AcpSnapshot>>) => started.resolve({ session: session(), permissions: [] })],
+    ["fails to start", (started: ReturnType<typeof deferred<AcpSnapshot>>) => started.reject(new Error("No agent."))],
+  ])("holds the tab from the first message until the agent %s", async (_how, settle) => {
+    snapshot = null;
+    useAcpSessionsStore.setState({ activeByProject: {} });
+    const started = deferred<AcpSnapshot>();
+    vi.mocked(acpStart).mockReturnValue(started.promise);
+    const release = vi.fn();
+    const hold = vi.fn(() => release);
+    const ui = panel({ work: { projectId: null, prepare: async () => "paper~0123456789ab", hold, notice: null } });
+    await waitFor(() => expect(canStartChat()).toBe(true));
+
+    typeMessage(ui.getByTestId("ai-composer-input"), "Rewrite the abstract");
+    fireEvent.keyDown(ui.getByTestId("ai-composer-input"), { key: "Enter" });
+    await waitFor(() => expect(acpStart).toHaveBeenCalled());
+    expect(hold).toHaveBeenCalledOnce();
+    expect(release).not.toHaveBeenCalled();
+
+    await act(async () => settle(started));
+    await waitFor(() => expect(release).toHaveBeenCalledOnce());
   });
 
   it("names a ready conversation in the header, offers its menu and the default placeholder once it has messages", async () => {

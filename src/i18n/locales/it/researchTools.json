@@ -302,7 +302,7 @@
       "reviewLeavesOut_one": "{{count}} modifica che hai ripristinato nel PDF viene esclusa.",
       "reviewLeavesOut_many": "{{count}} modifiche che hai ripristinato nel PDF vengono escluse.",
       "reviewLeavesOut_other": "{{count}} modifiche che hai ripristinato nel PDF vengono escluse.",
-      "reviewDecisionsFailed": "Non è stato possibile leggere le scelte fatte nella revisione del PDF, quindi Applica include tutte le modifiche.",
+      "reviewDecisionsFailed": "Non è stato possibile leggere le scelte fatte nella revisione del PDF. Riprova prima di applicare le modifiche.",
       "reviewBeforeApply": "Controlla ogni file selezionato prima di applicarlo."
     },
     "confirm": {

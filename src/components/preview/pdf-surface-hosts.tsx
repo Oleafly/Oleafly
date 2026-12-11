@@ -18,6 +18,7 @@ export function PdfSurfaceHosts({
       {options && (options.annotate || options.comment) ? (
         <Suspense fallback={null}>
           <options.host
+            key={projectId}
             projectId={projectId}
             annotate={options.annotate}
             comment={options.comment}
@@ -35,6 +36,7 @@ export function PdfSurfaceHosts({
       {ReviewHost ? (
         <Suspense fallback={null}>
           <ReviewHost
+            key={projectId}
             projectId={projectId}
             build={reviewDocument?.identity ?? identity}
             documentReady={

@@ -204,9 +204,25 @@ describe("useDictation", () => {
     expect(result.current.phase).toBe("starting");
     act(() => result.current.cancel());
     expect(result.current.phase).toBe("starting");
+    backend.cancel.mockClear();
     await act(async () => opening.resolve(detach));
     expect(result.current.phase).toBe("idle");
     expect(detach).toHaveBeenCalled();
+    expect(backend.cancel).toHaveBeenCalledOnce();
+  });
+
+  it("closes a microphone that opens after the message box is gone", async () => {
+    const opening = deferred<() => void>();
+    backend.start.mockReturnValueOnce(opening.promise);
+    const { result, unmount } = mount();
+    await waitFor(() => expect(result.current.available).toBe(true));
+    act(() => result.current.start());
+    unmount();
+    backend.cancel.mockReset().mockRejectedValue("gone");
+    await act(async () => opening.resolve(detach));
+    expect(detach).toHaveBeenCalled();
+    expect(backend.cancel).toHaveBeenCalledOnce();
+    await waitFor(() => expect(backend.logError).toHaveBeenCalledWith("cancel dictation", "gone"));
   });
 
   it("cancels while transcribing and drops the text", async () => {

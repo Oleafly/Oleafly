@@ -298,7 +298,7 @@
       "olderActivity": "此次运行较早的活动未显示。",
       "reviewOnPdf": "在 PDF 中审阅",
       "reviewLeavesOut_other": "你在 PDF 上还原的 {{count}} 处更改不会被应用。",
-      "reviewDecisionsFailed": "无法读取你在 PDF 审阅中所做的选择，因此应用时会包含全部更改。",
+      "reviewDecisionsFailed": "无法读取你在 PDF 审阅中所做的选择。请重试后再应用。",
       "reviewBeforeApply": "应用前请逐一查看所有选中的文件。"
     },
     "confirm": {

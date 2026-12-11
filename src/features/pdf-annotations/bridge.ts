@@ -102,7 +102,7 @@ async function answer(projectId: string, payload: AnnotationRequest): Promise<un
     case "annotations:apply": {
       const annotation = annotationOf(payload.annotation);
       if (!annotation || !EDIT_MODES.has(payload.mode)) return "noSource";
-      const outcome = await editInSource(annotation, payload.mode as EditMode);
+      const outcome = await editInSource(projectId, annotation, payload.mode as EditMode);
       if (outcome === "inline") await raiseMain();
       return outcome;
     }

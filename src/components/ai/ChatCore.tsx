@@ -21,6 +21,7 @@ import type { AssistantContent, ModelMessage, ToolSet } from "@/lib/chat-types";
 import { appendStepText, runAgentHarness, toAgentMessages, type HarnessToolCall } from "./agent-turn";
 import { settledToolStatus, toolCallInput, toolResultMeta } from "@/lib/chat-activity";
 import { PlanNote } from "./PlanNote";
+import { RestoreCheckpoint } from "./RestoreCheckpoint";
 import {
   DeltaQueues,
   effortChoicesFor,
@@ -244,7 +245,7 @@ import { describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
 import { withoutFunctionKeyText } from "@oleafly/wysiwyg/function-key-text";
 import { isProviderConfigured, mergeCustomProviders, pickActiveProvider } from "@/lib/ai-providers";
-import { rememberedModel } from "./scope-model-memory";
+import { rememberedModel, usableModel } from "./scope-model-memory";
 import {
   configuredModelGroups,
   configuredProviders as listConfiguredProviders,
@@ -584,6 +585,12 @@ const CODE_EDIT_TOOLS = new Set([
 ]);
 
 const BUILT_IN_TURN_LABEL = "Oleafly assistant";
+
+function editedFiles(message: ChatMessage): boolean {
+  return message.toolCalls?.some(
+    (call) => CODE_EDIT_TOOLS.has(call.name) && call.approval !== "rejected" && call.status === "done",
+  ) === true;
+}
 
 function noTurnChanges(unavailable: TurnBegin["unavailable"]): ChatTurnChanges {
   return { snapshotId: null, files: [], moreFiles: 0, skipped: [], overlapped: false, unavailable };
@@ -1685,8 +1692,12 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     let active = true;
     const apply = (cfg: AppConfig) => {
       if (!active || cfgRef.current === cfg) return;
+      const { provider: providerId, model: modelId } = pickedModelRef.current;
+      const before = cfgRef.current ? deriveProviderState(cfgRef.current) : null;
+      const onDefault = before?.provider === providerId && before.model === modelId;
       cfgRef.current = cfg;
       const next = deriveProviderState(cfg);
+      const shown = onDefault ? { providerId: next.provider, modelId: next.model } : { providerId, modelId };
       setCustomPrompt(next.customPrompt);
       customPromptRef.current = next.customPrompt;
       setPersonas(next.personas);
@@ -1703,7 +1714,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         return merged;
       });
       setCustomProviders(next.customProviders);
-      const kept = rememberedModel(scopeRef.current.modelMemory, cfg);
+      const kept = (before && usableModel(shown, cfg)) ?? rememberedModel(scopeRef.current.modelMemory, cfg);
       setProvider(kept?.providerId ?? next.provider);
       setModel(kept?.modelId ?? next.model);
       setProviderConfigReady(true);
@@ -2284,7 +2295,7 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
   const pickedModelRef = useRef({ provider, model, modelName: selectedModelLabel, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders });
   pickedModelRef.current = { provider, model, modelName: selectedModelLabel, providerModelsMap, providerReady, activeProviderName, ollamaThinking, customProviders };
 
-  const send = useCallback(async (
+  const runTurn = useCallback(async (
     typed: string,
     queued?: QueuedFollowUp,
     options?: {
@@ -2313,11 +2324,10 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
         : queued?.context ?? options?.context ?? draftContext(sendComposerId)),
     ];
     if (!text.trim() && outgoing.length === 0 && outgoingContext.length === 0) return;
-    const sendSequence = sendSequenceRef.current + 1;
-    sendSequenceRef.current = sendSequence;
-    const inputRevision = inputRevisionRef.current;
     const runScope = scopeRef.current;
-    if (streaming || activeChatRun(scopeKey)) {
+    const liveRun = activeChatRun(scopeKey);
+    if (liveRun && !liveRun.chatId) return;
+    if (streaming || liveRun) {
       if (!queued && !options?.replay && activeChatId) {
         useAgentTurnsStore.getState().queueFollowUp(activeChatId, text, outgoing, outgoingContext);
         setInput("");
@@ -2335,6 +2345,9 @@ function ChatCoreBody({ scope }: Readonly<{ scope: AssistantScopeValue }>) {
     if (!engineLoaded) return;
     if (!providerReady) { openAISettings(); return; }
     if (sendPreparingRef.current) return;
+    const sendSequence = sendSequenceRef.current + 1;
+    sendSequenceRef.current = sendSequence;
+    const inputRevision = inputRevisionRef.current;
     sendPreparingRef.current = true;
     setApprovalModeLocked(true);
     const cancelSendPreparation = () => {
@@ -3719,7 +3732,7 @@ ${sandboxedCustom}`;
         if (next) {
           sendingFollowUpIdRef.current = next.id;
           setSendingFollowUpId(next.id);
-          void send(next.text, next).finally(() => {
+          void runTurn(next.text, next).finally(() => {
             if (sendingFollowUpIdRef.current !== next.id) return;
             sendingFollowUpIdRef.current = null;
             setSendingFollowUpId(null);
@@ -3729,6 +3742,13 @@ ${sandboxedCustom}`;
     }
   }, [streaming, scopeKey, chatScopeOptions, projectId, stateKey, planKey, newChatDraftId, projectName, currentHead, figureToolsAvailable, engineLoaded, documentEngine, projectKind, openAISettings, flushStreamPatches, updateLast, setMessages, setInput, activeChatId, trackRunRequestId, markRunSteerable, persistDebounced, dropPendingPersist, refreshChatCost]);
 
+  const send = useCallback(
+    (...turn: Parameters<typeof runTurn>) => {
+      const release = scopeRef.current.work?.hold();
+      return runTurn(...turn).finally(release);
+    },
+    [runTurn],
+  );
   sendRef.current = (text: string) => send(text);
 
   const stop = useCallback(() => {
@@ -4286,8 +4306,22 @@ ${sandboxedCustom}`;
   const renderTurnExtras = scope.renderTurnExtras;
   const workProjectId = scope.work?.projectId ?? projectId;
   const ownTree = workProjectId !== projectId;
+  const markRestored = useCallback(
+    (messageId: string) => {
+      if (scopeRef.current.currentProjectId() !== projectId) return;
+      setMessages((current) =>
+        current.map((message) => (message.id === messageId ? { ...message, checkpointRestored: true } : message)),
+      );
+      useAgentTodoStore.getState().clear(scopeKey);
+      if (!activeChatId) return;
+      useChatsStore.getState().saveMessages(activeChatId, messagesRef.current, chatScopeOptions());
+      const approval = usePlanApprovalStore.getState();
+      if (approval.status(activeChatId) === "awaiting") approval.setStatus(activeChatId, "planning");
+    },
+    [activeChatId, chatScopeOptions, projectId, scopeKey, setMessages],
+  );
   const renderExtras = useCallback(
-    ({ live, msg }: RenderedMessage) => {
+    ({ live, msg, isLatestAssistant }: RenderedMessage) => {
       if (msg.role !== "assistant" || live) return null;
       return (
         <>
@@ -4301,11 +4335,14 @@ ${sandboxedCustom}`;
               conversation={activeChatId ? { kind: "chat", chatId: activeChatId } : null}
             />
           )}
+          {msg.checkpointOid && projectId && !ownTree && editedFiles(msg) && (
+            <RestoreCheckpoint projectId={projectId} message={msg} latest={isLatestAssistant} onRestored={markRestored} />
+          )}
           {renderTurnExtras?.(msg)}
         </>
       );
     },
-    [activeChatId, firstUnavailableTurnId, renderTurnExtras, workProjectId],
+    [activeChatId, firstUnavailableTurnId, markRestored, ownTree, projectId, renderTurnExtras, workProjectId],
   );
   const projectRoot = useFilesStore((state) => linkedProjectRoot(state.projects, projectId));
   const openArtifact = chatActions.openArtifact;
@@ -4370,7 +4407,7 @@ ${sandboxedCustom}`;
       const { provider: runProvider, model: runModel, providerModelsMap: runModels } = pickedModelRef.current;
       const metadata = runModels[runProvider]?.find((stored) => stored.id === runModel)?.metadata;
       Promise.all([
-        mentionAttachments(projectId, item.text, scopeRef.current.currentTree()),
+        mentionAttachments(workProjectId, item.text, scopeRef.current.currentTree()),
         import("@/lib/chat-attachments"),
       ])
         .then(async ([mentioned, chatAttachments]) => {
@@ -4399,7 +4436,7 @@ ${sandboxedCustom}`;
           setSteeringFollowUpIds(new Set(steeringFollowUpIdsRef.current));
         });
     },
-    [activeChatId, projectId],
+    [activeChatId, workProjectId],
   );
   const discardFollowUp = useCallback(
     (item: QueuedFollowUp) => {

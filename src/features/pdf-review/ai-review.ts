@@ -348,7 +348,7 @@ export async function reviewWithAi(
   const texts = documentTexts(sourceTexts(), index && mainDoc ? documentSourcePaths(index, mainDoc) : []);
   const { pieces, files, total } = reviewPieces(texts, mainDoc);
   onProgress?.({ files, findings: 0 });
-  const ready = Promise.all([loadAnnotations(projectId), reviewModelName()]).then(([, model]) => model);
+  const ready = Promise.all([stop.signal.aborted ? null : loadAnnotations(projectId), reviewModelName()]).then(([, model]) => model);
   const tally: Tally = { added: 0, dropped: 0 };
   const saver = findingSaver(projectId, texts, ready, signal, tally, () => onProgress?.({ files, findings: tally.added }));
   const failures: unknown[] = [];

@@ -302,7 +302,7 @@
       "reviewLeavesOut_one": "{{count}} alteração que você reverteu no PDF fica de fora.",
       "reviewLeavesOut_many": "{{count}} alterações que você reverteu no PDF ficam de fora.",
       "reviewLeavesOut_other": "{{count}} alterações que você reverteu no PDF ficam de fora.",
-      "reviewDecisionsFailed": "Não foi possível ler as escolhas que você fez na revisão do PDF, então Aplicar inclui todas as alterações.",
+      "reviewDecisionsFailed": "Não foi possível ler as escolhas que você fez na revisão do PDF. Tente de novo antes de aplicar as alterações.",
       "reviewBeforeApply": "Confira cada arquivo selecionado antes de aplicá-lo."
     },
     "confirm": {

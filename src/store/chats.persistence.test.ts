@@ -118,6 +118,17 @@ describe("chat persistence on disk", () => {
     expect(store.getState().skippedOnLoad).toBe(2);
   });
 
+  it("counts a chat that was created while the saved ones were read", async () => {
+    putOnDisk(chat("p1", "a", 1));
+    let answer: (loaded: { json: string; skipped: number }) => void = () => {};
+    mocks.chatsLoad.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const ids = chatsModule.savedChatIds("p1");
+    const made = store.getState().create("p1", null);
+    answer({ json: JSON.stringify([chat("p1", "a", 1)]), skipped: 0 });
+
+    expect(await ids).toEqual(new Set(["a", made.id]));
+  });
+
   it("saves only the chat that changed", async () => {
     putOnDisk(chat("p1", "a", 1), chat("p1", "b", 2));
     await store.getState().load("p1");

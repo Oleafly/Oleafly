@@ -27,9 +27,9 @@ import { PdfReviewBar } from "./PdfReviewBar";
 import { PdfReviewCompare } from "./PdfReviewCompare";
 import { DOCK_PANEL, DOCK_SEPARATOR, PAGE_PANEL } from "./PdfReviewDock";
 import { PdfReviewMarkers, type ReviewMarker } from "./PdfReviewMarkers";
-import { FeedbackStrip, PdfReviewPanel } from "./PdfReviewPanel";
+import { FeedbackStrip, PdfReviewPanel, ReviewFailed } from "./PdfReviewPanel";
 import { type PdfReviewDockView, useReviewDock, useSizeOf } from "./pdf-review-dock";
-import { focusReviewView, ReviewViewSwitch } from "./pdf-review-view";
+import { focusReviewView, REVIEW_VIEW_SWITCH, ReviewViewSwitch } from "./pdf-review-view";
 import {
   comfortInsets,
   cropMaxHeight,
@@ -67,6 +67,7 @@ interface Options {
   containerRef: RefObject<HTMLElement | null>;
   rootRef: RefObject<HTMLElement | null>;
   scroller: HTMLElement | null;
+  strip: HTMLElement | null;
   body: HTMLElement | null;
   groupRef: RefObject<GroupImperativeHandle | null>;
   sidePanels: PdfReviewSidePanels;
@@ -77,6 +78,7 @@ const NO_MARKS: PdfMark[] = [];
 const NO_ANNOTATIONS: PdfAnnotation[] = [];
 const PANEL_ID = "pdf-review-panel";
 const SETTLE_MS = 150;
+const CHANGES = `#${DOCK_PANEL}, #${DOCK_SEPARATOR}`;
 
 function hits(point: { page: number; x: number; y: number }, rects: readonly SynctexRect[], slack = 2): boolean {
   return rects.some(
@@ -191,6 +193,11 @@ function handleReviewKey(event: KeyboardEvent, keys: ReviewKeys): boolean {
   }
 }
 
+function ownsReviewKeys(target: EventTarget | null, root: HTMLElement, page: HTMLElement, strip: HTMLElement | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return target === root || page.contains(target) || strip?.contains(target) === true || target.closest(`${CHANGES}, #${REVIEW_VIEW_SWITCH}`) !== null;
+}
+
 function focusScroller(scroller: HTMLElement | null) {
   if (!scroller) return;
   if (!scroller.hasAttribute("tabindex")) scroller.tabIndex = -1;
@@ -216,6 +223,7 @@ export function usePdfReview({
   containerRef,
   rootRef,
   scroller,
+  strip,
   body,
   groupRef,
   sidePanels,
@@ -602,10 +610,13 @@ export function usePdfReview({
   );
 
   useEffect(() => {
-    if (!root || !ready) return;
-    root.addEventListener("keydown", onReviewKey);
-    return () => root.removeEventListener("keydown", onReviewKey);
-  }, [root, ready, onReviewKey]);
+    if (!root || !ready || !scroller) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (ownsReviewKeys(event.target, root, scroller, strip)) onReviewKey(event);
+    };
+    root.addEventListener("keydown", onKey);
+    return () => root.removeEventListener("keydown", onKey);
+  }, [root, ready, scroller, strip, onReviewKey]);
 
   useEffect(() => {
     if (!scroller || !ready) return;
@@ -754,10 +765,13 @@ export function usePdfReview({
   const onApply = kind === "task" ? () => void apply() : undefined;
   const sendFeedback = () => void port.sendFeedback().then(({ notices }) => showNotices(notices));
   const barShown = activeOnPage && active !== null && !pageHidden;
-  const footer =
-    session && stringsReady && !pageHidden && shown === "preview" && session.phase === "ready" ? (
-      <FeedbackStrip session={session} annotations={annotations} applying={applying} onSend={sendFeedback} onApply={onApply} />
-    ) : null;
+  let footer: ReactNode = null;
+  if (session && stringsReady && !pageHidden && shown === "preview") {
+    if (session.phase === "failed") footer = <ReviewFailed session={session} />;
+    else if (session.phase === "ready") {
+      footer = <FeedbackStrip session={session} annotations={annotations} applying={applying} onSend={sendFeedback} onApply={onApply} />;
+    }
+  }
   const bar =
     session && stringsReady && !pageHidden ? (
       <PdfReviewBar
@@ -836,7 +850,6 @@ export function usePdfReview({
 
 export type PdfReviewHostProps = Omit<Options, "port"> & {
   slot: HTMLElement | null;
-  strip: HTMLElement | null;
   dock: HTMLElement | null;
   onView: (view: PdfReviewView | null) => void;
 };
@@ -847,9 +860,9 @@ export function reviewHostFor(port: ReviewPort) {
   };
 }
 
-export function PdfReviewHost({ slot, strip, dock, onView, ...options }: PdfReviewHostProps & { port: ReviewPort }) {
+export function PdfReviewHost({ slot, dock, onView, ...options }: PdfReviewHostProps & { port: ReviewPort }) {
   const { view, overlay, panel, bar } = usePdfReview(options);
-  const { scroller, body } = options;
+  const { scroller, strip, body } = options;
   const pageHidden = view?.dock?.fill === true;
   useLayoutEffect(() => {
     onView(view);
@@ -864,7 +877,7 @@ export function PdfReviewHost({ slot, strip, dock, onView, ...options }: PdfRevi
     if (!body) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || typingIn(event.target)) return;
-      if (pageHidden || !(event.target as Element | null)?.closest?.(`#${DOCK_PANEL}, #${DOCK_SEPARATOR}`)) return;
+      if (pageHidden || !(event.target as Element | null)?.closest?.(CHANGES)) return;
       event.preventDefault();
       focusScroller(scroller);
     };

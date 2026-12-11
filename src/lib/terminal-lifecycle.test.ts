@@ -154,29 +154,53 @@ describe("terminal lifecycle", () => {
     expect(await stop).toBe(true);
   });
 
-  it("stops without asking while asking is off or no project is open", async () => {
+  it("stops without asking while asking is off", async () => {
     unhost = registerTerminalPromptHost();
     terminalJobs.mockResolvedValue([{ tabId: tabs()[0].id, process: "node" }]);
     useSettingsStore.setState({ terminalConfirmClose: false });
-    expect(await confirmStopTerminals({ reason: "quit" })).toBe(true);
-    useSettingsStore.setState({ terminalConfirmClose: true });
-    useTerminalsStore.setState({ projectId: null });
     expect(await confirmStopTerminals({ reason: "quit" })).toBe(true);
     expect(terminalJobs).not.toHaveBeenCalled();
     expect(useTerminalPromptStore.getState().prompt).toBeNull();
   });
 
-  it("names a running program by its shell when its tab is gone", async () => {
+  it("asks about shells left running in other projects before the window goes, whatever is open now", async () => {
     unhost = registerTerminalPromptHost();
-    terminalJobs.mockResolvedValue([{ tabId: "terminal-gone", process: "make" }]);
-    const asked = confirmStopTerminals({ reason: "quit" });
-    await waitFor(() =>
-      expect(useTerminalPromptStore.getState().prompt).toMatchObject({
-        jobs: [{ title: "terminal-gone", process: "make" }],
-      }),
-    );
+    terminalJobs.mockResolvedValue([{ tabId: null, process: "make" }]);
+    for (const projectId of ["p", null]) {
+      useTerminalsStore.setState({ projectId });
+      for (const reason of ["quit", "restart", "close-project"] as const) {
+        const asked = confirmStopTerminals({ reason });
+        await waitFor(() =>
+          expect(useTerminalPromptStore.getState().prompt).toMatchObject({ reason, jobs: [{ title: null, process: "make" }] }),
+        );
+        answerOpenPrompt(true);
+        expect(await asked).toBe(true);
+        expect(terminalJobs).toHaveBeenLastCalledWith(null, undefined);
+      }
+    }
+  });
+
+  it("brings the prompts up itself when nothing on screen shows them", async () => {
+    terminalJobs.mockResolvedValue([{ tabId: null, process: "make" }]);
+    const mountPrompts = vi.fn(() => {
+      unhost = registerTerminalPromptHost();
+    });
+    const asked = confirmStopTerminals({ reason: "close-project", projectId: "p", mountPrompts });
+    await waitFor(() => expect(useTerminalPromptStore.getState().prompt).not.toBeNull());
     answerOpenPrompt(false);
     expect(await asked).toBe(false);
+
+    const again = confirmStopTerminals({ reason: "quit", mountPrompts });
+    await waitFor(() => expect(useTerminalPromptStore.getState().prompt).not.toBeNull());
+    answerOpenPrompt(true);
+    expect(await again).toBe(true);
+    expect(mountPrompts).toHaveBeenCalledTimes(1);
+
+    terminalJobs.mockResolvedValue([]);
+    unhost?.();
+    unhost = null;
+    expect(await confirmStopTerminals({ reason: "quit", mountPrompts })).toBe(true);
+    expect(mountPrompts).toHaveBeenCalledTimes(1);
   });
 
   it("never blocks quitting when no prompt host is mounted", async () => {

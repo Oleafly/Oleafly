@@ -300,7 +300,7 @@
       "reviewOnPdf": "Tarkista PDF:ssä",
       "reviewLeavesOut_one": "Jätetään pois {{count}} muutos, jonka peruit PDF:ssä.",
       "reviewLeavesOut_other": "Jätetään pois {{count}} muutosta, jotka peruit PDF:ssä.",
-      "reviewDecisionsFailed": "PDF-tarkistuksessa tekemiäsi valintoja ei voitu lukea, joten käyttöönotto sisältää kaikki muutokset.",
+      "reviewDecisionsFailed": "PDF-tarkistuksessa tekemiäsi valintoja ei voitu lukea. Yritä uudelleen ennen kuin otat muutokset käyttöön.",
       "reviewBeforeApply": "Käy jokainen valittu tiedosto läpi ennen kuin otat sen käyttöön."
     },
     "confirm": {

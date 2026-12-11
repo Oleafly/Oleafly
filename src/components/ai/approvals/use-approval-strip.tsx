@@ -25,6 +25,7 @@ const AttachedNoticeStack = lazy(
 
 const LONGEST_TIMER_MS = 2_147_483_647;
 const NO_FAILURES: Readonly<Record<string, string>> = {};
+const LINE_BREAK = /[\r\n\u2028\u2029]/u;
 const STRIP = "[data-notice-layout='approval']";
 const STRIP_OR_ITS_MENU = `${STRIP}, [role='menu']`;
 
@@ -126,6 +127,10 @@ function inlineOptions(options: readonly ApprovalOptionView[]) {
   return { decline, accept, rest: options.filter((option) => option !== decline && option !== accept) };
 }
 
+function showsMoreThanItsLine({ kind, code, fields = [] }: ApprovalRequestView): boolean {
+  return kind === "task" || (kind === "command" && fields.length > 0) || LINE_BREAK.test(code?.trim() ?? "");
+}
+
 export function approvalBlocks(notice: AttachedNoticeItem | null): boolean {
   return notice !== null && notice.note === undefined;
 }
@@ -220,7 +225,8 @@ export function useApprovalStrip(
       ...(menu.length > 0 ? { menu: { label: t(($) => $.ai.approvalRow.more), items: menu, testId: "approval-more" } } : {}),
       detail: {
         showLabel: reviewable ? t(($) => $.ai.approvalRow.review) : t(($) => $.ai.approvalRow.showDetails),
-        initiallyOpen: reviewable,
+        initiallyOpen: reviewable || showsMoreThanItsLine(active),
+        coversSummary: active.code !== undefined || (active.fields?.length ?? 0) > 0,
         hideLabel: t(($) => $.ai.approvalRow.hideDetails),
         content: (
           <Suspense fallback={null}>

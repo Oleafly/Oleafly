@@ -562,6 +562,7 @@ export function TerminalPane({
     let sessionLive = false;
     let sessionExited = false;
     let adopted = false;
+    let endedUnseen = false;
     let replaying = false;
     let startedAt: number | null = null;
     let unregisterSession: (() => void) | null = null;
@@ -662,6 +663,7 @@ export function TerminalPane({
         return;
       }
       const exit: TerminalExit = { code: message.code ?? null, signal: message.signal ?? null };
+      endedUnseen ||= adopted && !sessionLive;
       sessionExited = true;
       resizer?.dispose();
       resizerRef.current = null;
@@ -673,10 +675,12 @@ export function TerminalPane({
       unregisterSession = null;
       acks.dispose();
       const now = Date.now();
-      const status = terminalExitMessage(titleRef.current ?? "", exit);
+      const title = titleRef.current ?? "";
+      const status =
+        terminalExitMessage(title, exit) ?? (endedUnseen ? i18n.t(($) => $.workspace.terminal.exited, { title }) : null);
       const early =
         !adopted && !userInputRef.current && now - Math.max(startedAt ?? now, shownAtRef.current ?? 0) < EARLY_EXIT_MS;
-      if (early || (launchRef.current && status)) {
+      if (early || endedUnseen || (launchRef.current && status)) {
         const notice = [early ? i18n.t(($) => $.workspace.terminal.earlyExit) : null, status]
           .filter(Boolean)
           .join(" ");
@@ -779,8 +783,9 @@ export function TerminalPane({
             outputWritten,
           );
         });
-    const attachSession = (id: string) =>
-      termAttach({
+    const attachSession = (id: string) => {
+      adopted = true;
+      return termAttach({
         projectId,
         id,
         cols: openedRef.current ? terminal.cols : 0,
@@ -793,14 +798,16 @@ export function TerminalPane({
             void termDetach(projectId, id, channel.id).catch(() => {});
             return;
           }
-          adopted = true;
+          endedUnseen = session.exited;
           begin(session);
           onActivityRef.current?.(session.busy, session.program ?? null);
         })
         .catch(() => {
           if (disposed || sessionExited) return;
+          adopted = false;
           void openSession();
         });
+    };
     const adoptId = adoptedSessionRef.current;
     let openTimer: number | null = window.setTimeout(() => {
       openTimer = null;

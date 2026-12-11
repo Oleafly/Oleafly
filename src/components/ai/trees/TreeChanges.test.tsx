@@ -23,7 +23,7 @@ import enAi from "@/i18n/locales/en/ai.json" with { type: "json" };
 import type { ChatTreeApplyResult, ChatTreeFileChange } from "@/lib/chat-trees";
 import { useChatTreesStore } from "@/store/chat-trees";
 import { useFilesStore } from "@/store/files";
-import { type AgentTab, useAgentTabs } from "../tabs/agent-tabs";
+import { type AgentTab, holdAgentTab, useAgentTabs, useAgentTabStatus } from "../tabs/agent-tabs";
 import { chatTree } from "./tests/fixtures";
 import { TreeChanges } from "./TreeChanges";
 
@@ -88,6 +88,7 @@ beforeEach(() => {
   calls.toastError.mockReset();
   calls.stopAgentTab.mockReset();
   useAgentTabs.setState({ layouts: {} });
+  useAgentTabStatus.setState({ byTab: {} });
   tab = useAgentTabs.getState().openTab(PROJECT, {
     conversation: { kind: "builtin", chatId: "c1" },
     tree: { mode: "worktree", treeId: tree.id },
@@ -103,6 +104,18 @@ afterEach(() => {
 });
 
 describe("TreeChanges", () => {
+  it("offers no Discard while an agent starts in the tree, and offers it again once it runs", async () => {
+    observer = installIntersectionObserverStub(() => false);
+    backend({ applied: [], conflicts: [], commit: null, projectState: null });
+    show();
+    const discard = await screen.findByTestId("chat-tree-discard");
+    expect(discard).toBeEnabled();
+    act(() => void holdAgentTab(tab.id));
+    expect(discard).toBeDisabled();
+    act(() => useAgentTabStatus.getState().report(tab.id, { running: true }));
+    expect(discard).toBeEnabled();
+  });
+
   it("lists the tree's changed files under the worktree heading with Apply to project and Discard", async () => {
     observer = installIntersectionObserverStub(() => false);
     backend({ applied: [], conflicts: [], commit: null, projectState: null });

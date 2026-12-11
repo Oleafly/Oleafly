@@ -187,17 +187,22 @@ export function ChangesFiles({
 
   useEffect(() => () => anchor?.disconnect(), [anchor]);
 
-  const revealRef = useRef(reveal);
-  revealRef.current = reveal;
+  const listed = reveal !== null && files.some((file) => file.path === reveal.path);
+  const revealingRef = useRef(listed);
+  revealingRef.current = listed;
 
   useLayoutEffect(() => {
-    if (!scroller || revealRef.current) return;
+    if (!scroller || revealingRef.current) return;
     const top = rememberedScroll(tabKey, group);
     if (top !== null) scroller.scrollTop = top;
   }, [scroller, group, tabKey]);
 
   useLayoutEffect(() => {
     if (!scroller || !reveal) return;
+    if (!listed) {
+      onRevealed();
+      return;
+    }
     const section = sectionFor(scroller, reveal.path);
     if (!section) return;
     forgetScroll(tabKey, group);

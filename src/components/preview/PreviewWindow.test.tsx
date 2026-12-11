@@ -259,6 +259,23 @@ describe("source and PDF navigation in the PDF window", () => {
     });
   });
 
+  it("asks for the review again when the main window reloads", async () => {
+    const asked = () =>
+      vi.mocked(emitTo).mock.calls.filter(([, , command]) => (command as { action?: string }).action === "review:sync").length;
+    vi.mocked(emitTo).mockClear();
+    await showBuild();
+    await vi.waitFor(() => expect(asked()).toBe(1));
+    vi.mocked(emitTo).mockClear();
+    const published = (epoch: string, seq: number) =>
+      act(() => mocks.listeners.get("preview:workspace")?.({ payload: { ...workspace, epoch, seq } }));
+    published("first-load", 1);
+    published("first-load", 2);
+    await act(async () => {});
+    expect(asked()).toBe(0);
+    published("second-load", 1);
+    await vi.waitFor(() => expect(asked()).toBe(1));
+  });
+
   it("talks only to the project window that opened it", async () => {
     vi.mocked(emitTo).mockClear();
     window.history.replaceState({}, "", "/?view=preview&project=alpha&owner=project-2");

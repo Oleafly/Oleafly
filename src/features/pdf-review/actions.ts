@@ -14,7 +14,7 @@ import { useResearchTasksStore } from "@/store/research-tasks";
 import { decisionId, linkedNotes, type ReviewChange, type ReviewDecisionEvent, reviewRef } from "./model";
 import { outcome, type ReviewNotice, type ReviewOutcome } from "./port";
 import { type ReviewSession, usePdfReviewStore } from "./store";
-import { decidableAll, reviewDecisionOf, taskSelection } from "./verdict";
+import { decidableAll, hidesReverted, reviewDecisionOf, savedVerdicts, taskSelection } from "./verdict";
 
 const MAX_QUOTE = 2_000;
 const MAX_BOXES = 400;
@@ -38,9 +38,7 @@ async function persist(session: ReviewSession, changes: readonly ReviewChange[],
   usePdfReviewStore.getState().patch((latest) =>
     latest.id === session.id
       ? {
-          decisions: Object.fromEntries(
-            Object.entries(saved.decisions).map(([id, entry]) => [id, entry.decision]),
-          ),
+          decisions: savedVerdicts(saved),
         }
       : {},
   );
@@ -85,7 +83,12 @@ async function runTurn(session: ReviewSession, changes: readonly ReviewChange[],
           generation,
         ),
       );
-      done.push(...group.filter((change) => change.unitIds.some((id) => result.done.includes(id))));
+      const kept = new Set(result.skipped.map((entry) => entry.id));
+      done.push(
+        ...group.filter(
+          (change) => change.unitIds.some((id) => result.done.includes(id)) && !change.unitIds.some((id) => kept.has(id)),
+        ),
+      );
       edited ||= result.skipped.some((entry) => entry.reason === "edited");
     }
   } catch (error) {
@@ -140,6 +143,7 @@ function turnAction(decision: ReviewDecisionKind, change: ReviewChange): "undo" 
 }
 
 const SAVE_FAILED: ReviewNotice = { tone: "error", key: "saveFailed" };
+const APPLY_FAILED: ReviewNotice = { tone: "error", key: "applyFailed" };
 const EDITED_SINCE: ReviewNotice = { tone: "info", key: "editedSince" };
 
 async function writeTurnDecisions(
@@ -294,6 +298,7 @@ export async function commentOn(key: string, comment: string): Promise<PdfAnnota
 export async function applyTaskReview(): Promise<ReviewOutcome<boolean>> {
   const session = current();
   if (session?.target.kind !== "task") return outcome(false);
+  if (session.phase !== "ready" || hidesReverted(session)) return outcome(false, APPLY_FAILED);
   const { paths, units } = taskSelection(session);
   try {
     await useResearchTasksStore.getState().applyTask(session.target.taskId, paths, units);
@@ -301,6 +306,6 @@ export async function applyTaskReview(): Promise<ReviewOutcome<boolean>> {
     return outcome(true, { tone: "success", key: "applied" });
   } catch (error) {
     void logError("apply the reviewed task changes", error);
-    return outcome(false, { tone: "error", key: "applyFailed" });
+    return outcome(false, APPLY_FAILED);
   }
 }

@@ -302,7 +302,7 @@
       "reviewLeavesOut_one": "{{count}} modificare pe care ai revocat-o în PDF este omisă.",
       "reviewLeavesOut_few": "{{count}} modificări pe care le-ai revocat în PDF sunt omise.",
       "reviewLeavesOut_other": "{{count}} de modificări pe care le-ai revocat în PDF sunt omise.",
-      "reviewDecisionsFailed": "Alegerile pe care le-ai făcut la verificarea în PDF nu au putut fi citite, așa că „Aplică” include toate modificările.",
+      "reviewDecisionsFailed": "Alegerile pe care le-ai făcut la verificarea în PDF nu au putut fi citite. Încearcă din nou înainte de a aplica modificările.",
       "reviewBeforeApply": "Parcurge fiecare fișier selectat înainte să-l aplici."
     },
     "confirm": {

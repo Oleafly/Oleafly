@@ -304,7 +304,7 @@
       "reviewLeavesOut_few": "{{count}} zmiany wycofane w PDF zostaną pominięte.",
       "reviewLeavesOut_many": "{{count}} zmian wycofanych w PDF zostanie pominiętych.",
       "reviewLeavesOut_other": "{{count}} zmiany wycofanej w PDF zostanie pominięte.",
-      "reviewDecisionsFailed": "Nie udało się odczytać decyzji z przeglądu PDF, więc zastosowanie obejmie wszystkie zmiany.",
+      "reviewDecisionsFailed": "Nie udało się odczytać decyzji z przeglądu PDF. Spróbuj ponownie przed zastosowaniem zmian.",
       "reviewBeforeApply": "Przejrzyj każdy wybrany plik, zanim go zastosujesz."
     },
     "confirm": {

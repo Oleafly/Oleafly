@@ -18,15 +18,22 @@ export interface EditDeps {
   update: (updates: PdfAnnotationUpdate[]) => Promise<boolean>;
 }
 
-interface Change {
+interface Range {
   from: number;
   to: number;
+}
+
+interface Change extends Range {
   insert: string;
 }
 
 const NEAR_LINES = 8;
 const CONTEXT_CHARS = 24;
+const SIDE_CHARS = 120;
 const CLOSING = /^[.,;:!?)\]}]/u;
+const LAST_WORD = /(\\?)([\p{L}\p{N}]+)$/u;
+const FIRST_WORD = /^()([\p{L}\p{N}]+)/u;
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 
 function pattern(text: string): RegExp | null {
   const words = text.trim().split(/\s+/u).filter(Boolean);
@@ -40,7 +47,7 @@ function matchesIn(text: string, needle: string): { at: number; length: number }
   return [...text.matchAll(search)].map((match) => ({ at: match.index, length: match[0].length }));
 }
 
-export function findOnce(doc: Text, startLine: number, endLine: number, needle: string): { from: number; to: number } | null {
+export function findOnce(doc: Text, startLine: number, endLine: number, needle: string): Range | null {
   const first = doc.line(Math.max(1, Math.min(doc.lines, startLine - NEAR_LINES)));
   const last = doc.line(Math.max(1, Math.min(doc.lines, endLine + NEAR_LINES)));
   const found = matchesIn(doc.sliceString(first.from, last.to), needle);
@@ -48,7 +55,34 @@ export function findOnce(doc: Text, startLine: number, endLine: number, needle: 
   return { from: first.from + found[0].at, to: first.from + found[0].at + found[0].length };
 }
 
-function tidyDeletion(doc: Text, from: number, to: number): { from: number; to: number } {
+function neighbour(text: string, word: RegExp): string | null {
+  const [, command, found] = text.trim().normalize("NFKC").toLowerCase().match(word) ?? [];
+  return found && !command ? found : null;
+}
+
+function neighbourAgrees(quoted: string | null, source: string | null, side: "before" | "after"): boolean | null {
+  if (!quoted || !source) return null;
+  return side === "before" ? source.endsWith(quoted) : source.startsWith(quoted);
+}
+
+function isQuotedPassage(quote: PdfAnnotation["quote"], doc: Text, found: Range, startLine: number, endLine: number): boolean {
+  const lead = doc.sliceString(Math.max(0, found.from - SIDE_CHARS), found.from);
+  const tail = doc.sliceString(found.to, Math.min(doc.length, found.to + SIDE_CHARS));
+  const sides = [
+    neighbourAgrees(neighbour(quote.before, LAST_WORD), neighbour(lead, LAST_WORD), "before"),
+    neighbourAgrees(neighbour(quote.after, FIRST_WORD), neighbour(tail, FIRST_WORD), "after"),
+  ];
+  if (sides.includes(false)) return false;
+  return sides.includes(true) || (doc.lineAt(found.from).number <= endLine && doc.lineAt(found.to).number >= startLine);
+}
+
+function spacedInsert(found: string, text: string): string {
+  const last = /[\p{L}\p{N}]$/u.exec(found)?.[0];
+  const first = /^[\p{L}\p{N}]/u.exec(text)?.[0];
+  return last && first && !UNSPACED.test(last + first) ? ` ${text}` : text;
+}
+
+function tidyDeletion(doc: Text, from: number, to: number): Range {
   const before = doc.sliceString(Math.max(0, from - 1), from);
   const after = doc.sliceString(to, Math.min(doc.length, to + 1));
   if (before === " " && after === " ") return { from, to: to + 1 };
@@ -56,8 +90,10 @@ function tidyDeletion(doc: Text, from: number, to: number): { from: number; to: 
   return { from, to };
 }
 
-function changeOf(annotation: PdfAnnotation, found: { from: number; to: number }, doc: Text): Change {
-  if (annotation.kind === "insert") return { from: found.to, to: found.to, insert: annotation.comment };
+function changeOf(annotation: PdfAnnotation, found: Range, doc: Text): Change {
+  if (annotation.kind === "insert") {
+    return { from: found.to, to: found.to, insert: spacedInsert(doc.sliceString(found.from, found.to), annotation.comment) };
+  }
   if (annotation.kind === "delete") return { ...tidyDeletion(doc, found.from, found.to), insert: "" };
   return { ...found, insert: annotation.comment };
 }
@@ -77,7 +113,7 @@ export function directEdit(
 ): { change: Change; applied: PdfAnnotationApplied } | null {
   if (annotation.kind === "comment" || annotation.kind === "region") return null;
   const found = findOnce(doc, startLine, endLine, annotation.quote.text);
-  if (!found) return null;
+  if (!found || !isQuotedPassage(annotation.quote, doc, found, startLine, endLine)) return null;
   const change = changeOf(annotation, found, doc);
   return { change, applied: appliedOf(path, doc, change) };
 }
@@ -123,6 +159,16 @@ function reviseIn(
   return started ? "inline" : "busy";
 }
 
+async function editAndRecord(view: EditorView, change: Change, update: PdfAnnotationUpdate, deps: EditDeps): Promise<void> {
+  const replaced = view.state.doc.sliceString(change.from, change.to);
+  const dispatch = (changes: Change) => view.dispatch({ changes, userEvent: "input.annotation", scrollIntoView: true });
+  dispatch(change);
+  const edited = view.state.doc;
+  if (await deps.update([update])) return;
+  if (view.state.doc.eq(edited)) dispatch({ from: change.from, to: change.from + change.insert.length, insert: replaced });
+  throw new Error("the annotation was not saved");
+}
+
 async function apply(annotation: PdfAnnotation, deps: EditDeps): Promise<EditOutcome> {
   const target = await sourceView(annotation, deps, "behind");
   if (!target) return "noSource";
@@ -131,8 +177,7 @@ async function apply(annotation: PdfAnnotation, deps: EditDeps): Promise<EditOut
     const beside = await sourceView(annotation, deps, "beside");
     return beside ? reviseIn(annotation, beside, editInstruction(annotation), deps) : "noSource";
   }
-  target.view.dispatch({ changes: edit.change, userEvent: "input.annotation", scrollIntoView: true });
-  await deps.update([doneUpdate(annotation, edit.applied)]);
+  await editAndRecord(target.view, edit.change, doneUpdate(annotation, edit.applied), deps);
   return "applied";
 }
 
@@ -156,8 +201,7 @@ async function revert(annotation: PdfAnnotation, deps: EditDeps): Promise<EditOu
   if (!view) return "noSource";
   const change = revertEdit(applied, view.state.doc);
   if (!change) return "changed";
-  view.dispatch({ changes: change, userEvent: "input.annotation", scrollIntoView: true });
-  await deps.update([{ id: annotation.id, status: "draft", applied: null, decision: null }]);
+  await editAndRecord(view, change, { id: annotation.id, status: "draft", applied: null, decision: null }, deps);
   return "applied";
 }
 

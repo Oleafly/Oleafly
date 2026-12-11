@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { lineSpan } from "@/features/pdf-annotations/label";
 import { i18n } from "@/i18n";
+import { type CompileSuccessCheckpoint, fingerprintCompileOutput } from "@/lib/compile-checkpoint";
 import { exportFileStem } from "@/lib/path-utils";
-import type { PdfAnnotation } from "@/lib/tauri";
+import { type PdfAnnotation, readCompiledPdf } from "@/lib/tauri";
 
 export interface ExportedAnnotation {
   number: number;
@@ -39,17 +40,19 @@ export function exportedAnnotations(items: readonly PdfAnnotation[], build: stri
     }));
 }
 
-export function exportAnnotatedPdf(
-  projectId: string,
-  mainDocument: string,
+export async function exportAnnotatedPdf(
+  { projectId, mainDocument, outputId }: CompileSuccessCheckpoint,
   dest: string,
   items: readonly PdfAnnotation[],
   build: string | null,
-): Promise<void> {
-  return invoke<void>("pdf_annotations_export", {
+): Promise<boolean> {
+  const compiled = new Uint8Array(await readCompiledPdf(projectId));
+  if (fingerprintCompileOutput(compiled) !== outputId) return false;
+  await invoke<void>("pdf_annotations_export", {
     projectId,
     mainDocument,
     dest,
     annotations: exportedAnnotations(items, build),
   });
+  return true;
 }

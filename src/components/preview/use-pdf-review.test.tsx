@@ -143,6 +143,7 @@ interface HostState {
   notes: boolean;
   build?: string;
   ready?: boolean;
+  logs?: boolean;
 }
 
 function sized(element: HTMLElement, width: number, height: number) {
@@ -197,7 +198,7 @@ function mount({ build = "build-1", ready = true, width = 1200, height = 800, ou
       scale={1.41}
       containerRef={{ current: container }}
       rootRef={rootRef}
-      scroller={scroller}
+      scroller={state.logs ? null : scroller}
       body={body}
       groupRef={groupRef}
       sidePanels={{ outlineOpen: state.outline, closeOutline, notes: { ...notes, panelOpen: state.notes } }}
@@ -209,7 +210,7 @@ function mount({ build = "build-1", ready = true, width = 1200, height = 800, ou
     />
   );
   const result = render(host({ outline: outlineOpen, notes: notesOpen }));
-  return { views, root, scroller, separator, page, slot, strip, dock, result, closeOutline, notes, host, onPickView };
+  return { views, root, container, scroller, separator, page, slot, strip, dock, result, closeOutline, notes, host, onPickView };
 }
 
 function press(target: EventTarget, key: string) {
@@ -541,6 +542,66 @@ describe("PdfReviewHost", () => {
       root.dispatchEvent(new KeyboardEvent("keydown", { key: "j", metaKey: true, bubbles: true }));
     });
     expect(usePdfReviewStore.getState().session?.activeKey).toBe("a");
+  });
+
+  it.each(["preview", "diff"] as const)("says in the %s view that the review failed, with nothing to decide or apply", async (view) => {
+    usePdfReviewStore.setState({
+      session: session({
+        target: { kind: "task", projectId: "p", taskId: "t", generation: 1 },
+        phase: "failed",
+        failure: "error",
+        changes: [],
+        elsewhere: [],
+        extraPaths: ["notes.md"],
+        view,
+        split: false,
+      }),
+    });
+    const { root } = mount();
+    expect(await screen.findAllByText("The review couldn't be opened.")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /Apply|Accept|Revert/u })).toBeNull();
+    press(root, "a");
+    press(root, "r");
+    expect(actions.decide).not.toHaveBeenCalled();
+  });
+
+  it("leaves the changes alone for letters typed outside the page, the strip and the changes", async () => {
+    const view = mount();
+    await screen.findByRole("heading", { name: "Changes (2)" });
+    const before = usePdfReviewStore.getState().session;
+    const header = document.createElement("header");
+    const toolbar = document.createElement("div");
+    const notes = document.createElement("aside");
+    const search = document.createElement("div");
+    view.root.prepend(header, toolbar);
+    view.container.parentElement?.append(notes);
+    view.container.append(search);
+    for (const place of [header, toolbar, notes, search]) {
+      const button = document.createElement("button");
+      place.append(button);
+      button.focus();
+      for (const key of ["a", "r", "u", "c", "o", "j", "k", "n", "e"]) press(button, key);
+    }
+    expect(actions.decide).not.toHaveBeenCalled();
+    expect(actions.undoLastDecision).not.toHaveBeenCalled();
+    expect(usePdfReviewStore.getState().session).toBe(before);
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    view.result.rerender(view.host({ outline: false, notes: false, logs: true }));
+    press(view.root, "r");
+    press(view.root, "a");
+    expect(actions.decide).not.toHaveBeenCalled();
+    view.result.rerender(view.host({ outline: false, notes: false }));
+
+    const inPage = document.createElement("button");
+    const inStrip = document.createElement("button");
+    view.page.append(inPage);
+    view.strip.append(inStrip);
+    const places = [view.root, view.scroller, inPage, inStrip, view.separator, screen.getByRole("button", { name: "End review" }), viewSwitch(view.root)];
+    places.forEach((place, at) => {
+      press(place, "a");
+      expect(actions.decide).toHaveBeenCalledTimes(at + 1);
+    });
   });
 
   it("selects a change clicked on the page without scrolling", async () => {

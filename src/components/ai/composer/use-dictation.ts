@@ -108,6 +108,10 @@ function quietFailure(failure: DictationFailure): failure is Extract<DictationFa
   return failure.code === "busy" || failure.code === "notRecording" || failure.code === "cancelled";
 }
 
+function stopRecording(): void {
+  cancelDictation().catch((error: unknown) => void logError("cancel dictation", error));
+}
+
 export function useDictation({ composerId, shell, insert }: DictationOptions): DictationController {
   const status = useDictationStatus();
   const available = status?.supported === true;
@@ -166,6 +170,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
         else void finishRef.current(false);
       });
       if (cancelled.current) {
+        stopRecording();
         release();
         setPhase("idle");
         return;
@@ -183,7 +188,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
     const current = phaseRef.current;
     if (current === "idle") return;
     cancelled.current = true;
-    cancelDictation().catch((error: unknown) => void logError("cancel dictation", error));
+    stopRecording();
     if (current === "recording") {
       release();
       setPhase("idle");
@@ -221,6 +226,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
 
   useEffect(
     () => () => {
+      cancelled.current = true;
       if (phaseRef.current !== "idle") cancelDictation().catch(() => undefined);
       detach.current?.();
     },

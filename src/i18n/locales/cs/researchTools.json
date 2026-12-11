@@ -304,7 +304,7 @@
       "reviewLeavesOut_few": "Vynechají se {{count}} změny, které jste vrátili v PDF.",
       "reviewLeavesOut_many": "Vynechá se {{count}} změny, které jste vrátili v PDF.",
       "reviewLeavesOut_other": "Vynechá se {{count}} změn, které jste vrátili v PDF.",
-      "reviewDecisionsFailed": "Vaše volby z kontroly PDF se nepodařilo načíst, takže Použít zahrne všechny změny.",
+      "reviewDecisionsFailed": "Vaše volby z kontroly PDF se nepodařilo načíst. Než změny použijete, zkuste to znovu.",
       "reviewBeforeApply": "Před použitím si projděte každý vybraný soubor."
     },
     "confirm": {

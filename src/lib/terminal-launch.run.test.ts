@@ -69,6 +69,18 @@ describe("runInTerminal", () => {
     expect(typedIn(terminalId)).toBe("pwd");
   });
 
+  it("leaves a terminal alone whose own program has only just started", async () => {
+    const store = useTerminalsStore.getState();
+    store.setProject("p");
+    const shell = useTerminalsStore.getState().tabs[0] as TerminalTab;
+    const agent = store.addTerminal({ title: "Agent", launch: { command: "opencode", args: [] } }) as TerminalTab;
+    expect(useTerminalsStore.getState().activeId).toBe(agent.id);
+    expect((await runInTerminal("ls")).terminalId).toBe(shell.id);
+    store.activateTerminal(agent.id);
+    setBusy(agent.id, false);
+    expect((await runInTerminal("ls")).terminalId).toBe(agent.id);
+  });
+
   it("waits for the dock to adopt the project's terminals before choosing one", async () => {
     useTerminalsStore.getState().setProject("p", true);
     const run = runInTerminal("make");

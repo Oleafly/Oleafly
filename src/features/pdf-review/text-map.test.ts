@@ -45,6 +45,7 @@ describe("sourceTokens", () => {
       "is",
       "fit",
     ]);
+    expect(sourceTokens("使用BERT 模型\\cite{key}。")).toEqual(["使用", "用", "bert", "模型", "型", "key"]);
     expect(sourceTokens('#set math.equation(numbering: "(1)")')).toEqual(["set", "math", "equation", "numbering"]);
   });
 });
@@ -79,6 +80,20 @@ describe("textMapper", () => {
     const mapper = textMapper(repeated, () => "We report the median of each run and the spread.");
     const [boxes] = await mapper.lines("main.tex", [1]);
     expect(rows(boxes)).toEqual([[1, 1]]);
+  });
+
+  it.each([
+    ["Chinese", ["本文研究深度学习模型的泛化能力与训练数据之间的关系。", "实验结果表明更大的数据集可以提高模型的准确率。"], 14],
+    ["Japanese", ["本研究では深層学習モデルの汎化性能を調べる。", "実験の結果、データの量が精度を高めることがわかった。"], 13],
+    ["Thai", ["งานวิจัยนี้ศึกษาความสามารถของแบบจำลองการเรียนรู้", "ผลการทดลองแสดงว่าข้อมูลมากขึ้นช่วยเพิ่มความแม่นยำ"], 25],
+  ])("places the lines of a %s source, which puts no spaces between words", async (_language, clauses, width) => {
+    const typeset = clauses.flatMap((clause) => clause.match(new RegExp(`.{1,${width}}`, "gu")) ?? []);
+    const filler = Array.from({ length: 60 }, () => [...clauses.join("")].reverse().join(""));
+    const mapper = textMapper(source({ 1: typeset, 2: filler }), () => ["\\section{x}", ...clauses].join("\n"));
+    const [first, second] = await mapper.lines("main.tex", [2, 3]);
+    const perClause = Math.ceil([...clauses[0]].length / width);
+    expect(rows(first)).toEqual(Array.from({ length: perClause }, (_, index) => [1, index]));
+    expect(rows(second)).toEqual(Array.from({ length: typeset.length - perClause }, (_, index) => [1, perClause + index]));
   });
 
   it("reads each page once however many lines it places", async () => {

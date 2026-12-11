@@ -41,6 +41,7 @@
     "editProjectRules": "Proje kurallarını düzenle",
     "mcpNote": "Bu işlem, aşağıdaki argümanları yapılandırılmış MCP sunucusuna gönderir.",
     "sessionAutoApprove": "Yazma işlemleri için oturum boyunca otomatik onay açık (silmeler yine de bir tıklama gerektirir).",
+    "workingDirectory": "Çalışma dizini",
     "mcpServer": "MCP sunucusu",
     "toolLabel": "Araç",
     "figureAlt": "Şekil önizlemesi",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Etkin beceriler yüklenemedi. Yeniden deneyin.",
     "approvalModeLoadFailed": "Onay kipi yüklenemedi.",
     "approvalRulesLoadFailed": "Proje onay kuralları yüklenemedi.",
+    "restoreFailed": "Geri yüklenemedi: {{error}}",
     "steerFailed": "Çalışan tur yönlendirilemedi.",
     "approvalRuleSaveFailed": "Proje onay kuralı kaydedilemedi.",
     "tooManyTools": "{{enabled}} araç açık, ancak bir çalıştırma en fazla {{max}} aracı destekler. Araçlar bölümünden en az {{excess}} tanesini kapatıp yeniden deneyin."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Bu konuşma işlenemedi. Yeni bir sohbet başlatın veya geçmişten yeniden açın.",
+    "checkpointRestored": "Proje bu kontrol noktasına geri yüklendi",
+    "restoring": "Geri yükleniyor…",
+    "restoreCheckpoint": "Kodu bu yanıttan önceki haline geri yükle",
+    "restoreConfirm": "Proje dosyaları bu yanıttan önceki haline geri yüklensin mi? Bu işlem, sonraki yapay zeka yanıtlarının yaptığı kod değişikliklerini de siler. Konuşma burada kalır.",
     "noResponse": "Bu ileti için yanıt gelmedi. Akış kesildi. Yeniden gönderin veya yeni bir sohbet başlatın.",
     "projectSubtitle": "\"{{project}}\" üzerinde çalışılıyor",
     "noOutput": "Model hiçbir çıktı döndürmedi. Ayarlar → Yapay zeka asistanı bölümüne bakın.",
@@ -1145,6 +1151,10 @@
       "title": "Bu sohbet durdurulup kapatılsın mı?",
       "description": "Ajan bu sekmede hâlâ çalışıyor. Sekmeyi kapatmak ajanı durdurur. Sohbet, Sohbet geçmişi'nde kalır.",
       "confirm": "Durdur ve kapat"
+    },
+    "closeDraft": {
+      "title": "Bu sekme kapatılsın mı?",
+      "description": "Göndermediğiniz ileti kaybolur."
     },
     "view": {
       "label": "Göster",

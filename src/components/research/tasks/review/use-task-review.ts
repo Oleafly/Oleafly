@@ -47,7 +47,9 @@ export interface TaskReviewState {
   readonly unread: boolean;
   readonly applied: AppliedSelection;
   readonly leftOut: number;
+  readonly decided: boolean;
   readonly decisionsFailed: boolean;
+  readonly readDecisions: () => Promise<void>;
   readonly applying: boolean;
   readonly inRecord: (path: string) => boolean;
   readonly toggle: (path: string, checked: boolean) => void;
@@ -80,34 +82,38 @@ function patchRun(runKey: string, change: (state: PreviewState) => PreviewState)
   return (current: PreviewState) => change(current.runKey === runKey ? current : emptyPreviews(runKey));
 }
 
-function useReviewDecisions(task: ResearchTask, open: boolean) {
-  const [decisions, setDecisions] = useState<ReviewDecisions | null>(null);
-  const [failed, setFailed] = useState(false);
-  const awaiting = task.status === "awaiting_review";
+type Decisions = ReviewDecisions["decisions"];
+
+const NOT_READ: Readonly<{ decisions: Decisions | null; failed: boolean }> = { decisions: null, failed: false };
+
+function useReviewDecisions({ projectId, id: taskId, executionGeneration: generation, status }: ResearchTask, open: boolean) {
+  const [state, setState] = useState(NOT_READ);
+  const latest = useRef(0);
+  const reading = open && status === "awaiting_review";
+  const read = useCallback(async () => {
+    latest.current += 1;
+    const run = latest.current;
+    let next: typeof NOT_READ;
+    try {
+      const found = await pdfReviewDecisions(projectId, { kind: "task", taskId, generation });
+      next = { decisions: found?.decisions ?? {}, failed: false };
+    } catch {
+      next = { ...NOT_READ, failed: true };
+    }
+    if (run === latest.current) setState(next);
+  }, [projectId, taskId, generation]);
   useEffect(() => {
-    if (!open || !awaiting) return;
-    let current = true;
-    void Promise.resolve()
-      .then(() =>
-        pdfReviewDecisions(task.projectId, { kind: "task", taskId: task.id, generation: task.executionGeneration }),
-      )
-      .then(
-        (next) => {
-          if (!current) return;
-          setDecisions(next ?? null);
-          setFailed(false);
-        },
-        () => {
-          if (!current) return;
-          setDecisions(null);
-          setFailed(true);
-        },
-      );
+    if (!reading) return;
+    const again = () => void read();
+    again();
+    window.addEventListener("focus", again);
     return () => {
-      current = false;
+      window.removeEventListener("focus", again);
+      latest.current += 1;
+      setState(NOT_READ);
     };
-  }, [open, awaiting, task.projectId, task.id, task.executionGeneration]);
-  return { decisions, failed };
+  }, [reading, read]);
+  return { ...state, read };
 }
 
 function useTaskSelection(task: ResearchTask, runKey: string) {
@@ -254,7 +260,7 @@ export function useTaskReview({
   const previews = state.byPath;
   const [applying, setApplying] = useState(false);
   const applyRunning = useRef(false);
-  const { decisions, failed: decisionsFailed } = useReviewDecisions(task, open);
+  const { decisions, failed: decisionsFailed, read: readDecisions } = useReviewDecisions(task, open);
   const awaiting = task.status === "awaiting_review";
   const written = useMemo(() => appliedFiles(task), [task]);
 
@@ -264,7 +270,7 @@ export function useTaskReview({
   );
   const selectable = useMemo(() => paths.filter((path) => !drifted.includes(path)), [paths, drifted]);
   const counted = paths.every((path) => previews[path] !== undefined || state.failed.has(path));
-  const reverted = decisions ? revertedIds(decisions.decisions) : null;
+  const reverted = decisions ? revertedIds(decisions) : null;
   const applied = appliedSelection(
     selected.map((path) => {
       const preview = previews[path];
@@ -273,11 +279,11 @@ export function useTaskReview({
     }),
     reverted ?? new Set<string>(),
   );
-  const leftOut = decisions ? revertedChanges(applied.leftOut, decisions.decisions) : 0;
+  const leftOut = decisions ? revertedChanges(applied.leftOut, decisions) : 0;
   const unread = selected.some((path) => !inRecord(path) && !(previews[path] && state.seen.has(path)));
 
   const apply = async () => {
-    if (applyRunning.current) return;
+    if (applyRunning.current || !decisions) return;
     applyRunning.current = true;
     setApplying(true);
     try {
@@ -304,7 +310,9 @@ export function useTaskReview({
     unread,
     applied,
     leftOut,
+    decided: decisions !== null,
     decisionsFailed,
+    readDecisions,
     applying,
     inRecord,
     toggle,

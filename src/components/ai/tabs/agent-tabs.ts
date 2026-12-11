@@ -289,7 +289,10 @@ function patched(tab: AgentTab, patch: AgentTabPatch): AgentTab {
     if (next.conversation.kind === "acp") next.agentId = next.conversation.agentId;
   }
   if (next.runtime === "builtin") next.agentId = null;
-  if (patch.title === undefined && keyOf(tab.conversation) !== keyOf(next.conversation)) next.title = null;
+  if (keyOf(tab.conversation) !== keyOf(next.conversation)) {
+    if (patch.title === undefined) next.title = null;
+    if (patch.view === undefined) next.view = "chat";
+  }
   return next;
 }
 
@@ -438,6 +441,7 @@ interface AgentTabStatus {
   queued: boolean;
   providerId: string | null;
   chatHidden?: boolean;
+  starting?: number;
 }
 
 export const IDLE_AGENT_TAB: AgentTabStatus = { running: false, approval: false, queued: false, providerId: null };
@@ -474,7 +478,25 @@ export function agentTabStatus(state: Pick<AgentTabStatusState, "byTab">, tabId:
   return state.byTab[tabId] ?? IDLE_AGENT_TAB;
 }
 
+export function agentTabActive(state: Pick<AgentTabStatusState, "byTab">, tabId: string): boolean {
+  const status = agentTabStatus(state, tabId);
+  return status.running || (status.starting ?? 0) > 0;
+}
+
 export function agentTabHeld(state: Pick<AgentTabStatusState, "byTab">, tabId: string): boolean {
   const status = agentTabStatus(state, tabId);
-  return status.running || status.approval || status.queued;
+  return agentTabActive(state, tabId) || status.approval || status.queued;
+}
+
+export function holdAgentTab(tabId: string): () => void {
+  const change = (by: number) => {
+    const starting = agentTabStatus(useAgentTabStatus.getState(), tabId).starting ?? 0;
+    useAgentTabStatus.getState().report(tabId, { starting: Math.max(0, starting + by) });
+  };
+  change(1);
+  let held = true;
+  return () => {
+    if (held && tabId in useAgentTabStatus.getState().byTab) change(-1);
+    held = false;
+  };
 }

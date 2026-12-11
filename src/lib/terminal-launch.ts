@@ -180,7 +180,7 @@ function focusTerminalDock(): void {
 }
 
 function idle(tab: TerminalTab): boolean {
-  return tab.busy !== true;
+  return tab.busy === undefined ? !tab.launch : !tab.busy;
 }
 
 export async function runInTerminal(command: string): Promise<{ terminalId: string }> {

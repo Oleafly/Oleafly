@@ -182,6 +182,13 @@ describe("decide", () => {
     expect(turns.agentTurnRedoUnits).toHaveBeenCalledWith("p", "s", 0, ["u1", "u2"], 7);
   });
 
+  it("does not call a change reverted while a part of it is still in the file", async () => {
+    usePdfReviewStore.setState({ session: session({ changes: [change("u1", { unitIds: ["u1", "u2"] })] }) });
+    turns.agentTurnRevertUnits.mockResolvedValue({ done: ["u1"], skipped: [{ id: "u2", reason: "edited" }], projectState: {} });
+    expect(await decide("u1", "revert")).toEqual({ value: false, notices: [{ tone: "info", key: "editedSince" }] });
+    expect(review.pdfReviewDecide).not.toHaveBeenCalled();
+  });
+
   it("waits for the refreshed turn before it moves on, so the next undecided change is the right one", async () => {
     let settle: () => void = () => {};
     const settled = vi.spyOn(usePdfReviewStore.getState(), "settled").mockReturnValue(
@@ -459,6 +466,24 @@ describe("applyTaskReview", () => {
     });
     expect((await applyTaskReview()).value).toBe(true);
     expect(applyTask).toHaveBeenCalledWith("t", ["research/r/ledger.tsv"], {});
+  });
+
+  it.each(["failed", "mapping"] as const)("writes nothing while the review is %s", async (phase) => {
+    applyTask.mockClear();
+    usePdfReviewStore.setState({ session: session({ target: { kind: "task", projectId: "p", taskId: "t", generation: 1 }, phase, changes: [] }) });
+    expect(await applyTaskReview()).toEqual({ value: false, notices: [{ tone: "error", key: "applyFailed" }] });
+    expect(applyTask).not.toHaveBeenCalled();
+    expect(usePdfReviewStore.getState().session).not.toBeNull();
+  });
+
+  it("writes nothing when a file it could not read holds a change the reader reverted", async () => {
+    applyTask.mockClear();
+    const target = { kind: "task", projectId: "p", taskId: "t", generation: 1 } as const;
+    usePdfReviewStore.setState({ session: session({ target, decisions: { gone: "revert" }, extraPaths: ["notes/log.md"] }) });
+    expect(await applyTaskReview()).toEqual({ value: false, notices: [{ tone: "error", key: "applyFailed" }] });
+    expect(applyTask).not.toHaveBeenCalled();
+    usePdfReviewStore.setState({ session: session({ target, decisions: { gone: "accept" }, extraPaths: ["notes/log.md"] }) });
+    expect((await applyTaskReview()).value).toBe(true);
   });
 
   it("keeps the review open and says it failed when the task can't be applied, and does nothing for a turn", async () => {

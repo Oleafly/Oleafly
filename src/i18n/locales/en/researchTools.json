@@ -300,7 +300,7 @@
       "reviewOnPdf": "Review on PDF",
       "reviewLeavesOut_one": "{{count}} change you reverted on the PDF is left out.",
       "reviewLeavesOut_other": "{{count}} changes you reverted on the PDF are left out.",
-      "reviewDecisionsFailed": "The choices you made in the PDF review couldn't be read, so Apply includes every change.",
+      "reviewDecisionsFailed": "The choices you made in the PDF review couldn't be read. Try again before you apply.",
       "reviewBeforeApply": "Look through every selected file before applying it."
     },
     "confirm": {

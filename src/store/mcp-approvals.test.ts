@@ -41,6 +41,22 @@ describe("mcp approval store", () => {
     expect(useMcpApprovalStore.getState().sessionAutoApprove).toBe(true);
   });
 
+  it("approveSession also lets through the waiting requests it covers, and only those", async () => {
+    const { request } = useMcpApprovalStore.getState();
+    const first = request(req("write_file"));
+    const removal = request(req("delete_file"));
+    const rename = request(req("rename_file"));
+    const [, deletion] = useMcpApprovalStore.getState().queue;
+
+    useMcpApprovalStore.getState().approveSession(useMcpApprovalStore.getState().queue[0].id);
+
+    expect(useMcpApprovalStore.getState().queue).toEqual([deletion]);
+    await expect(first).resolves.toBe(true);
+    await expect(rename).resolves.toBe(true);
+    useMcpApprovalStore.getState().decide(deletion.id, false);
+    await expect(removal).resolves.toBe(false);
+  });
+
   it("queues concurrent requests in order", async () => {
     const s = useMcpApprovalStore.getState();
     const p1 = s.request(req("write_file"));

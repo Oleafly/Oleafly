@@ -6,12 +6,12 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TerminalDock } from "./TerminalDock";
 import { TERMINAL_SWATCHES } from "./TerminalList";
+import { TerminalPrompts } from "./TerminalPrompts";
 import { splitLimitMessage, useTerminalGroupsStore } from "./terminal-groups";
 import { BOOK_COLOR_OPTIONS } from "@/components/library/Book";
 import { TERMINAL_LIMIT, terminalLimitMessage, useTerminalsStore } from "@/store/terminals";
 import { useFolderAccessStore } from "@/store/folder-access";
-import { projectLeaveAllowed } from "@/lib/project-leave-guards";
-import { closeTerminalTabs, resetTerminalLifecycleForTest } from "@/lib/terminal-lifecycle";
+import { closeTerminalTabs, requestTerminalPrompt, resetTerminalLifecycleForTest } from "@/lib/terminal-lifecycle";
 import { startProjectTerminal } from "@/lib/terminal-open";
 import enShell from "@/i18n/locales/en/shell.json" with { type: "json" };
 import enWorkspace from "@/i18n/locales/en/workspace.json" with { type: "json" };
@@ -44,7 +44,7 @@ const mocks = vi.hoisted(() => ({
 
 const sessions = vi.hoisted(() => ({
   terminalJobs: vi.fn(async (_projectId: string, _tabIds?: readonly string[]) =>
-    [] as Array<{ tabId: string; process: string | null }>,
+    [] as Array<{ tabId: string | null; process: string | null }>,
   ),
   terminalSessionFor: vi.fn(
     (_tabId: string) => undefined as { projectId: string; sessionId: string } | undefined,
@@ -1021,6 +1021,18 @@ describe("TerminalDock", () => {
     expect(sessions.terminalJobs).toHaveBeenCalledWith("project-1", [second.id]);
   });
 
+  it("shows one question when another part of the app can ask it too, and hands it over when the dock goes", async () => {
+    mocks.settings.terminalConfirmClose = true;
+    const dock = render(<TerminalDock projectId="project-1" visible />);
+    render(<TerminalPrompts />);
+    const asked = requestTerminalPrompt({ kind: "stop", reason: "quit", jobs: [{ title: null, process: "make" }] });
+    expect(await screen.findAllByRole("alertdialog")).toHaveLength(1);
+    dock.unmount();
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Cancel/ }));
+    expect(await asked).toBe(false);
+  });
+
   it("closes a terminal whose shell exited without asking", () => {
     mocks.settings.terminalConfirmClose = true;
     sessions.terminalJobs.mockResolvedValue([{ tabId: "anything", process: "node" }]);
@@ -1066,51 +1078,6 @@ describe("TerminalDock", () => {
     expect(paneBar.onPointerDown).toHaveBeenCalledOnce();
     fireEvent.pointerMove(header, { clientX: 510, clientY: 16 });
     expect(paneBar.onPointerMove).toHaveBeenCalled();
-  });
-
-  it("registers a project leave guard while mounted", async () => {
-    mocks.settings.terminalConfirmClose = true;
-    const view = render(<TerminalDock projectId="project-1" visible />);
-    const first = useTerminalsStore.getState().tabs[0];
-    sessions.terminalJobs.mockResolvedValue([{ tabId: first.id, process: "node" }]);
-
-    const leaving = projectLeaveAllowed({ projectId: "project-1", reason: "close", targetProjectId: null });
-    const dialog = await screen.findByRole("alertdialog");
-    expect(within(dialog).getByRole("button", { name: enWorkspace.terminal.stop.closeProject })).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: /^Cancel/ }));
-    expect(await leaving).toBe(false);
-
-    expect(await projectLeaveAllowed({ projectId: "other", reason: "switch", targetProjectId: "x" })).toBe(true);
-    view.unmount();
-    expect(await projectLeaveAllowed({ projectId: "project-1", reason: "close", targetProjectId: null })).toBe(true);
-  });
-
-  it("asks once about running programs when the project closes and never on a switch", async () => {
-    mocks.settings.terminalConfirmClose = true;
-    const view = render(<TerminalDock projectId="project-1" visible />);
-    sessions.terminalJobs.mockImplementation(async () => [
-      { tabId: useTerminalsStore.getState().tabs[0].id, process: "latexmk" },
-    ]);
-    const leave = (reason: "close" | "switch") =>
-      projectLeaveAllowed({ projectId: "project-1", reason, targetProjectId: null });
-
-    expect(await leave("switch")).toBe(true);
-    expect(sessions.terminalJobs).not.toHaveBeenCalled();
-
-    const first = leave("close");
-    const dialog = await screen.findByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: enWorkspace.terminal.stop.closeProject }));
-    expect(await first).toBe(true);
-    expect(await leave("close")).toBe(true);
-    expect(sessions.terminalJobs).toHaveBeenCalledTimes(1);
-
-    view.rerender(<TerminalDock projectId="project-2" visible />);
-    view.rerender(<TerminalDock projectId="project-1" visible />);
-
-    const second = leave("close");
-    const again = await screen.findByRole("alertdialog");
-    fireEvent.click(within(again).getByRole("button", { name: /^Cancel/ }));
-    expect(await second).toBe(false);
   });
 
   it("adopts the shells a reload left running, in their old layout, without starting another", async () => {

@@ -363,6 +363,10 @@
       "description": "Body of the confirmation before closing a chat tab whose agent is still working",
       "confirm": "Confirm button that stops the agent and closes its chat tab"
     },
+    "closeDraft": {
+      "title": "Title of the confirmation shown before closing a chat tab with a message that was typed but not sent",
+      "description": "Body of the confirmation before closing a chat tab with a message that was typed but not sent"
+    },
     "view": {
       "label": "Accessible name of the switch at the top of a chat tab that shows either the chat or its diff",
       "chat": "Option of the switch at the top of a chat tab: show the conversation",

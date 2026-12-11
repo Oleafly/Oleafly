@@ -73,7 +73,7 @@ function boxesFor(runs: readonly PdfTextRun[], map: KeyCharacter[], page: number
     const run = runs[index];
     const length = run.str.length;
     if (length === 0) continue;
-    const x = run.x + (run.width * from) / length;
+    const x = run.x + (run.width * (run.rtl ? length - to : from)) / length;
     const width = (run.width * (to - from)) / length;
     if (![x, run.top, width, run.height].every(Number.isFinite)) continue;
     boxes.push({ page, x, y: run.top, width, height: run.height });
@@ -149,7 +149,7 @@ function joinPieces(pieces: readonly Piece[]): string {
     if (previous && !sameLine(previous, piece)) {
       lines.push(line);
       line = "";
-    } else if (previous && piece.left - previous.right > piece.height * WORD_GAP && !/\s$/u.test(line) && !/^\s/u.test(piece.text)) {
+    } else if (previous && Math.max(piece.left - previous.right, previous.left - piece.right) > piece.height * WORD_GAP && !/\s$/u.test(line) && !/^\s/u.test(piece.text)) {
       line += " ";
     }
     line += piece.text;
@@ -192,8 +192,9 @@ export function quoteInBox(runs: readonly PdfTextRun[], box: PageBox): Required<
     const from = Math.max(0, Math.ceil((box.x - run.x) / step - 0.5));
     const to = Math.min(run.str.length, Math.floor((right - run.x) / step - 0.5) + 1);
     if (to <= from) continue;
+    const { length } = run.str;
     pieces.push({
-      text: run.str.slice(from, to),
+      text: run.rtl ? run.str.slice(length - to, length - from) : run.str.slice(from, to),
       top: run.top,
       height: run.height,
       left: run.x + from * step,

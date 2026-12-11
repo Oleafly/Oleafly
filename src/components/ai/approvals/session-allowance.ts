@@ -1,5 +1,6 @@
 import type { ApprovalMode } from "@oleafly/ai-tools/approval-risk";
 import type { ToolApprovalRequest } from "@/lib/ai-tools";
+import type { McpApprovalDetails } from "@/lib/mcp-agent-tools";
 
 interface Allowance {
   readonly projectId: string | null;
@@ -10,8 +11,11 @@ interface Allowance {
 const allowances = new Map<string, Allowance>();
 
 export function approvalSessionKey(req: ToolApprovalRequest): string {
-  const mcp = (req as ToolApprovalRequest & { mcp?: { server?: unknown; tool?: unknown } }).mcp;
-  if (mcp && typeof mcp.server === "string" && typeof mcp.tool === "string") return `mcp:${mcp.server}:${mcp.tool}`;
+  const { mcp } = req as ToolApprovalRequest & { mcp?: Partial<McpApprovalDetails> };
+  if (mcp && typeof mcp.server === "string" && typeof mcp.tool === "string") {
+    return JSON.stringify(["mcp", mcp.server, mcp.tool, mcp.argumentsKey ?? mcp.argumentsPreview]);
+  }
+  if (req.tool === "run_command") return JSON.stringify([req.tool, req.command ?? req.summary, req.cwd ?? req.projectId]);
   return req.tool;
 }
 

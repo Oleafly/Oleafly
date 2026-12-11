@@ -197,7 +197,7 @@ test("the outline, Find and the PDF keys work the same in both windows", async (
   for (const side of parity.sides) {
     await side.frame.getByRole("button", { name: "Close document outline" }).click();
     const scroller = side.frame.locator("[data-pdf-scroll-root]");
-    await scroller.focus();
+    await scroller.click({ position: { x: 4, y: 4 } });
     await scroller.press(`${modifier}+f`);
     await expect(side.frame.locator("#pdf-search-panel input"), side.name).toBeFocused();
     await side.frame.locator("#pdf-search-panel input").fill("capillary");

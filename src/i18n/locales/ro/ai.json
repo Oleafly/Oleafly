@@ -41,6 +41,7 @@
     "editProjectRules": "Modifică regulile proiectului",
     "mcpNote": "Aceasta trimite argumentele de mai jos către serverul MCP configurat.",
     "sessionAutoApprove": "Aprobarea automată pe sesiune este activă pentru scrieri (ștergerile încă cer un clic).",
+    "workingDirectory": "Director de lucru",
     "mcpServer": "Server MCP",
     "toolLabel": "Instrument",
     "figureAlt": "Previzualizarea figurii",
@@ -933,6 +934,7 @@
     "skillsLoadFailed": "Abilitățile activate nu au putut fi încărcate. Încearcă din nou.",
     "approvalModeLoadFailed": "Modul de aprobare nu a putut fi încărcat.",
     "approvalRulesLoadFailed": "Regulile de aprobare ale proiectului nu au putut fi încărcate.",
+    "restoreFailed": "Restabilirea nu a reușit: {{error}}",
     "steerFailed": "Rularea în curs nu a putut fi direcționată.",
     "approvalRuleSaveFailed": "Regula de aprobare a proiectului nu a putut fi salvată.",
     "tooManyTools": "Sunt activate {{enabled}} instrumente, dar o rulare acceptă cel mult {{max}}. Dezactivează cel puțin {{excess}} în Instrumente și încearcă din nou."
@@ -992,6 +994,10 @@
   },
   "conversation": {
     "renderFailed": "Această conversație nu a putut fi afișată. Începe o conversație nouă sau redeschide-o din istoric.",
+    "checkpointRestored": "Proiectul a fost restabilit la acest punct de control",
+    "restoring": "Se restabilește…",
+    "restoreCheckpoint": "Restabilește codul la starea dinaintea acestui răspuns",
+    "restoreConfirm": "Restabilești fișierele proiectului la starea dinaintea acestui răspuns? Se pierd și modificările de cod făcute de răspunsurile AI ulterioare. Conversația rămâne aici.",
     "noResponse": "Nu a sosit niciun răspuns la acest mesaj. Fluxul a fost întrerupt. Trimite-l din nou sau începe o conversație nouă.",
     "projectSubtitle": "Lucrează la „{{project}}”",
     "noOutput": "Modelul nu a returnat nimic. Verifică Setări → Asistentul AI.",
@@ -1159,6 +1165,10 @@
       "title": "Oprești și închizi această conversație?",
       "description": "Agentul încă lucrează în această filă. Dacă închizi fila, agentul se oprește. Conversația rămâne în Istoricul conversațiilor.",
       "confirm": "Oprește și închide"
+    },
+    "closeDraft": {
+      "title": "Închizi această filă?",
+      "description": "Mesajul netrimis se va pierde."
     },
     "view": {
       "label": "Afișează",

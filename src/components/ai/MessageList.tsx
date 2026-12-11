@@ -20,6 +20,7 @@ import {
   attachConversationFollow,
   CHAT_SCROLL_TO_INDEX_EVENT,
   contentOffset,
+  isLaidOut,
   JUMP_GAP_PX,
   onHoldChatAnchor,
   rememberReadingPosition,
@@ -374,7 +375,7 @@ export function MessageList({
 
   const updateWindow = useCallback((urgent = false) => {
     const element = scrollRef.current;
-    if (!element) return;
+    if (!element || !isLaidOut(element)) return;
     const offsetsNow = currentOffsets();
     const next = visibleRange(offsetsNow, element.scrollTop, element.clientHeight);
     element.dataset.chatVisibleIndex = String(next.visible);
@@ -516,7 +517,7 @@ export function MessageList({
     const element = scrollRef.current;
     if (!element) return;
     let frame = 0;
-    widthRef.current = element.clientWidth;
+    if (isLaidOut(element)) widthRef.current = element.clientWidth;
     const takeHeld = () => {
       const held = heldRef.current;
       heldRef.current = null;
@@ -530,6 +531,7 @@ export function MessageList({
       return null;
     };
     const observer = new ResizeObserver((entries) => {
+      if (!isLaidOut(element)) return;
       const offsets = currentOffsets();
       const top = element.scrollTop;
       const width = element.clientWidth;

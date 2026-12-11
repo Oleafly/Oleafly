@@ -381,6 +381,23 @@ describe("an agent tab's status", () => {
 });
 
 describe("closing an agent tab", () => {
+  it("forgets every draft of the tab, and no other tab's", () => {
+    const [first] = tabs().tabs(PROJECT);
+    const tab = tabs().openTab(PROJECT);
+    const { acpSlot, draftId } = agentTabKeys(tab);
+    const kept = agentTabKeys(first).draftId;
+    const drafts = useComposerDrafts.getState();
+    for (const id of [draftId, `${acpSlot}:acp:codex`, `${acpSlot}:acp:codex:s1`, kept]) {
+      drafts.setText(id, "Unsent");
+      drafts.addAttachments(id, [{ id: "a" } as never]);
+      drafts.addContext(id, [{ id: "n", kind: "note", refId: "n", label: "Note" }]);
+    }
+
+    act(() => tabs().closeTab(PROJECT, tab.id));
+
+    expect(Object.keys(useComposerDrafts.getState().drafts)).toEqual([kept]);
+  });
+
   it("stops its run, then forgets its chats and clears its draft and CLI slot", async () => {
     const [first] = tabs().tabs(PROJECT);
     const tab = tabs().openTab(PROJECT);

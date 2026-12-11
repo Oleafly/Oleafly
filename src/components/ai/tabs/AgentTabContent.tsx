@@ -16,10 +16,10 @@ import { useTabWork } from "@/components/ai/trees/use-tab-work";
 import { forgetTabModel, tabModelMemory } from "@/components/ai/scope-model-memory";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/ui/button";
-import { acpCancel, acpDisconnect, acpError } from "@/lib/acp";
+import { acpDisconnect, acpError } from "@/lib/acp";
 import { moveKey } from "@/lib/local-storage";
 import { lazy } from "@/lib/preloadable";
-import { acpSlotProject, useAcpSessionsStore } from "@/store/acp-sessions";
+import { useAcpSessionsStore } from "@/store/acp-sessions";
 import { handoffWaitsFor, useAgentHandoffStore } from "@/store/agent-handoff";
 import { useAgentTurnsStore } from "@/store/agent-turns";
 import { type AssistantRuntime, handleScopeRuntime } from "@/store/assistant-runtime";
@@ -29,7 +29,7 @@ import { useComposerDrafts } from "@/store/composer-drafts";
 import { useFilesStore } from "@/store/files";
 import { planModeStorageKey, usePlanModeStore } from "@/store/plan-mode";
 import { agentTabChrome, useAgentTabChrome } from "./agent-tab-frame";
-import { agentTabKeys, assistantRuntimeOf, setAgentTabRuntime, type AgentTabKeys } from "./agent-tab-keys";
+import { agentTabDrafts, agentTabKeys, assistantRuntimeOf, setAgentTabRuntime, type AgentTabKeys } from "./agent-tab-keys";
 import { onAgentTabClosed, useAgentTabs, useAgentTabStatus, type AgentTab } from "./agent-tabs";
 
 const AcpWorkspaceAssistant = lazy(() =>
@@ -44,15 +44,6 @@ const tabHolds = new Map<string, () => void>();
 
 type TabIdentity = Pick<AgentTab, "id" | "projectId">;
 
-async function stopSlot(slot: string): Promise<void> {
-  const store = useAcpSessionsStore.getState();
-  const id = store.activeByProject[slot];
-  if (!id) return;
-  if (store.sessions[id]?.status === "running") await acpCancel(acpSlotProject(slot), id).catch(() => {});
-  await useAcpSessionsStore.getState().releaseSlot(slot);
-  useAcpSessionsStore.getState().setActive(slot, null);
-}
-
 function releaseTab(tab: AgentTab): void {
   const keys = agentTabKeys(tab);
   tabHolds.get(tab.id)?.();
@@ -61,10 +52,12 @@ function releaseTab(tab: AgentTab): void {
   usePlanModeStore.getState().forget(keys.planKey);
   useChatGoalStore.getState().forget(keys.planKey);
   const drafts = useComposerDrafts.getState();
-  drafts.setText(keys.draftId, "");
-  drafts.setAttachments(keys.draftId, []);
-  drafts.clearContext(keys.draftId);
-  void stopSlot(keys.acpSlot);
+  for (const [draftId] of agentTabDrafts(tab)) {
+    drafts.setText(draftId, "");
+    drafts.setAttachments(draftId, []);
+    drafts.clearContext(draftId);
+  }
+  void useAcpSessionsStore.getState().closeSlot(keys.acpSlot);
 }
 
 onAgentTabClosed(releaseTab);

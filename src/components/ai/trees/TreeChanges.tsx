@@ -14,7 +14,7 @@ import type { TurnChange } from "@/lib/agent-turns";
 import { type ChatTree, type ChatTreeConflict, type ChatTreeFileChange, chatTreeFile } from "@/lib/chat-trees";
 import { toast } from "@/lib/toast";
 import { useChatTreesStore } from "@/store/chat-trees";
-import { type AgentTab, agentTabStatus, useAgentTabStatus } from "../tabs/agent-tabs";
+import { type AgentTab, agentTabActive, agentTabStatus, useAgentTabStatus } from "../tabs/agent-tabs";
 import { discardTabTree, resolveTreeConflict } from "./tab-trees";
 import { applyTabChanges, useChatTreeChanges } from "./use-tab-work";
 
@@ -152,6 +152,7 @@ export function TreeChanges({ tab, tree, tabKey }: Readonly<{ tab: AgentTab; tre
   const { t } = useTranslation(["ai"]);
   const projectId = tree.projectId;
   const running = useAgentTabStatus((state) => agentTabStatus(state, tab.id).running);
+  const active = useAgentTabStatus((state) => agentTabActive(state, tab.id));
   const changes = useChatTreeChanges(tree.id, running);
   const revision = useRevision(changes);
   const busy = useChatTreesStore((state) => state.busy[tree.id] ?? null);
@@ -195,7 +196,7 @@ export function TreeChanges({ tab, tree, tabKey }: Readonly<{ tab: AgentTab; tre
           type="button"
           variant="outline"
           size="xs"
-          disabled={busy !== null}
+          disabled={busy !== null || (active && !running)}
           onClick={() => setConfirming(true)}
           data-testid="chat-tree-discard"
         >

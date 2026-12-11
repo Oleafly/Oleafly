@@ -78,6 +78,21 @@ describe("the Workspace menu of a tab", () => {
     expect(stored(tab.id).tree).toEqual({ mode: "worktree", treeId: tree.id });
   });
 
+  it("locks while the tab's first message is on its way, and opens again when it did not start", () => {
+    useChatTreesStore.setState({ worktrees: { [PROJECT]: true } });
+    const tab = useAgentTabs.getState().openTab(PROJECT, { tree: { mode: "worktree", treeId: null } });
+    const { result } = work(tab.id);
+    let release = () => {};
+    act(() => {
+      release = result.current?.hold() ?? release;
+    });
+    expect(result.current?.menu?.disabled).toBe(true);
+    act(() => result.current?.menu?.onChange("checkout"));
+    expect(stored(tab.id).tree).toEqual({ mode: "worktree", treeId: null });
+    act(() => release());
+    expect(result.current?.menu?.disabled).toBe(false);
+  });
+
   it("tells the menu when the project has uncommitted edits a new worktree takes along", () => {
     useChatTreesStore.setState({ worktrees: { [PROJECT]: true } });
     const tab = useAgentTabs.getState().openTab(PROJECT, { tree: { mode: "worktree", treeId: null } });

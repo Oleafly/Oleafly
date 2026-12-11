@@ -300,7 +300,7 @@
       "reviewOnPdf": "Gennemgå i PDF",
       "reviewLeavesOut_one": "{{count}} ændring, du tilbageførte i PDF'en, bliver udeladt.",
       "reviewLeavesOut_other": "{{count}} ændringer, du tilbageførte i PDF'en, bliver udeladt.",
-      "reviewDecisionsFailed": "De valg, du traf i gennemgangen af PDF'en, kunne ikke læses, så »Anvend« tager alle ændringer med.",
+      "reviewDecisionsFailed": "De valg, du traf i gennemgangen af PDF'en, kunne ikke læses. Prøv igen, før du anvender ændringerne.",
       "reviewBeforeApply": "Gennemse hver valgt fil, før du anvender den."
     },
     "confirm": {

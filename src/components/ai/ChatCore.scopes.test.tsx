@@ -405,6 +405,7 @@ vi.mock("@/components/ai/SubagentActivity", () => ({
 vi.mock("@/store/acp-sessions", () => {
   const state = {
     open: async () => undefined,
+    closeSlot: async () => undefined,
     permissions: {} as Record<string, unknown[]>,
     activeByProject: {} as Record<string, string | null>,
     composers: {} as Record<string, { agentId: string | null }>,
@@ -483,6 +484,8 @@ let shownChats: typeof import("@/store/chats").shownChats;
 let AgentTabContent: typeof import("./tabs/AgentTabContent").AgentTabContent;
 let useAgentTabs: typeof import("./tabs/agent-tabs").useAgentTabs;
 let useAgentTabStatus: typeof import("./tabs/agent-tabs").useAgentTabStatus;
+let agentTabHeld: typeof import("./tabs/agent-tabs").agentTabHeld;
+let chooseTabTree: typeof import("./trees/tab-trees").chooseTabTree;
 let Fragment: typeof import("react").Fragment;
 
 beforeAll(async () => {
@@ -541,7 +544,8 @@ beforeAll(async () => {
   ({ AssistantScopeProvider, WORKSPACE_FEATURES } = await import("./assistant-scope"));
   ({ shownChats } = await import("@/store/chats"));
   ({ AgentTabContent } = await import("./tabs/AgentTabContent"));
-  ({ useAgentTabs, useAgentTabStatus } = await import("./tabs/agent-tabs"));
+  ({ useAgentTabs, useAgentTabStatus, agentTabHeld } = await import("./tabs/agent-tabs"));
+  ({ chooseTabTree } = await import("./trees/tab-trees"));
   ({ Fragment } = await import("react"));
   ({ resetProviderConfigCache } = await import("./provider-config"));
   ({ LATEX_ENGINE } = await import("@/lib/document-engine"));
@@ -1009,6 +1013,36 @@ describe("two assistant scopes side by side", () => {
     expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
   });
 
+  it("keeps the model it shows when the settings change after another tab picked one, until that model is gone", async () => {
+    const memory = { saved: null as null | { providerId: string; modelId: string } };
+    await renderBoth(noteScope({ modelMemory: { read: () => memory.saved, save: () => {} } }));
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+    const config = await mocks.getConfig();
+    const settings = (models: Record<string, { id: string; enabled: boolean }[]>) =>
+      act(() => {
+        window.dispatchEvent(
+          new CustomEvent("oleafly:ai-config-changed", { detail: { ...config, ai_provider_models: models } }),
+        );
+      });
+
+    memory.saved = { providerId: "openai", modelId: "gpt-4o-mini" };
+    settings({});
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+
+    settings({ openai: [{ id: "gpt-4o", enabled: false }, { id: "gpt-4o-mini", enabled: true }] });
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
+  });
+
+  it("follows a new default model set in Settings while it shows the old one", async () => {
+    await renderBoth(noteScope({ modelMemory: { read: () => null, save: () => {} } }));
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o");
+    const config = await mocks.getConfig();
+    act(() => {
+      window.dispatchEvent(new CustomEvent("oleafly:ai-config-changed", { detail: { ...config, ai_model: "gpt-4o-mini" } }));
+    });
+    expect(mocks.modelSelectorProps?.modelId).toBe("gpt-4o-mini");
+  });
+
   it("renders the scope's turn extras after a settled reply, not while it streams", async () => {
     const renderTurnExtras = vi.fn((msg: ChatMessage) =>
       createElement("p", { "data-testid": "note-turn-extras" }, msg.content),
@@ -1208,6 +1242,13 @@ describe("agent tabs of one project", () => {
     expect(entry?.projectId).toBe(projectId);
     expect(useChatsStore.getState().byId(entry?.chatId ?? "", `workspace:${tab.id}`)?.projectId).toBe(projectId);
     expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id });
+
+    act(() => useFilesStore.setState({ tree: [{ path: "main.tex", name: "main.tex", is_dir: false } as never] }));
+    sendIn(tabBoxes()[1], "Match @main.tex");
+    mocks.readFileContent.mockClear();
+    fireEvent.click(await screen().findByRole("button", { name: "Send now" }));
+    await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalled());
+    expect(mocks.readFileContent.mock.calls).toEqual([[tree.virtualProjectId, "main.tex"]]);
     await finish(0, "Rewritten.");
 
     sendIn(tabBoxes()[0], "Check the build");
@@ -1217,6 +1258,45 @@ describe("agent tabs of one project", () => {
     expect(trees.hosts.at(-1)).toBeUndefined();
     expect(trees.create).toHaveBeenCalledTimes(1);
     await finish(1, "Built.");
+  });
+
+  it("keeps the tree a message is about to work in when the Workspace menu changes, and lets go of it when the send fails", async () => {
+    const projectId = useFilesStore.getState().projectId as string;
+    const [checkout] = useAgentTabs.getState().tabs(projectId);
+    const tab = useAgentTabs.getState().openTab(projectId, { tree: { mode: "worktree", treeId: null } });
+    const tree = {
+      id: "0123456789ab",
+      projectId,
+      conversationKey: `tab:${tab.id}`,
+      mode: "worktree",
+      root: "/trees/0123456789ab/tree",
+      branch: "oleafly/abstract-1a2b3c",
+      baseRef: "abc",
+      createdAt: 1,
+      virtualProjectId: `${projectId}~0123456789ab`,
+    };
+    trees.create.mockReset().mockResolvedValue(tree);
+    trees.discard.mockReset().mockResolvedValue(undefined);
+    let carryOn: () => void = () => {};
+    mocks.checkProjectBudget.mockResolvedValue("blocked");
+    await renderTabs(projectId, [checkout.id, tab.id]);
+    await act(async () => {});
+    mocks.mcpAgentToolsList.mockClear().mockImplementation(() => new Promise((resolve) => { carryOn = () => resolve([]); }));
+    const held = () => agentTabHeld(useAgentTabStatus.getState(), tab.id);
+
+    sendIn(tabBoxes()[1], "Rewrite the abstract");
+    await waitFor(() => expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id }));
+    await waitFor(() => expect(mocks.mcpAgentToolsList).toHaveBeenCalled());
+    expect(held()).toBe(true);
+    act(() => chooseTabTree(projectId, tab.id, "checkout"));
+    expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "worktree", treeId: tree.id });
+    expect(trees.discard).not.toHaveBeenCalled();
+
+    await act(async () => carryOn());
+    await waitFor(() => expect(held()).toBe(false));
+    act(() => chooseTabTree(projectId, tab.id, "checkout"));
+    expect(tabOf(projectId, tab.id)?.tree).toEqual({ mode: "checkout" });
+    await waitFor(() => expect(trees.discard).toHaveBeenCalledWith(tree.id));
   });
 
   it("starts no run and discards the tree when the tab closes while its tree is created", async () => {

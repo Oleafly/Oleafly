@@ -19,6 +19,7 @@ vi.mock("./ai-review", () => ({
 }));
 vi.mock("@/lib/log", () => ({ logError: mocks.logError }));
 
+import { useFilesStore } from "@/store/files";
 import { startAiReview, stopAiReview, useAiReviewRun } from "./ai-review-run";
 
 function held() {
@@ -42,6 +43,7 @@ function held() {
 beforeEach(() => {
   vi.clearAllMocks();
   stopAiReview();
+  useFilesStore.setState({ projectId: "p" });
   useAiReviewRun.setState({ projectId: null, status: null, done: null });
 });
 
@@ -99,6 +101,39 @@ describe("the AI review run in the main window", () => {
     stopAiReview();
     answer(true);
     await expect(started).resolves.toBe("started");
+    expect(mocks.reviewWithAi).not.toHaveBeenCalled();
+    expect(useAiReviewRun.getState().status).toBeNull();
+  });
+
+  it("stops when the main window opens another project, which can then start its own", async () => {
+    const run = held();
+    await startAiReview("p");
+    await vi.waitFor(() => expect(run.signal).toBeDefined());
+    useFilesStore.setState({ projectName: "Renamed" });
+    expect(run.signal?.aborted).toBe(false);
+    useFilesStore.setState({ projectId: "q" });
+    expect(run.signal?.aborted).toBe(true);
+    expect(useAiReviewRun.getState().status).toBeNull();
+
+    const second = held();
+    await expect(startAiReview("q")).resolves.toBe("started");
+    await vi.waitFor(() => expect(second.signal).toBeDefined());
+    second.finish({ added: 0, dropped: 0, files: 1, total: 1 });
+    await vi.waitFor(() => expect(useAiReviewRun.getState().done).toMatchObject({ files: 1 }));
+    const done = useAiReviewRun.getState();
+    useFilesStore.setState({ projectId: "p" });
+    expect(useAiReviewRun.getState()).toBe(done);
+  });
+
+  it("starts nothing when another project opens while it checks the provider", async () => {
+    let answer: (configured: boolean) => void = () => {};
+    mocks.ensure.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    const started = startAiReview("p");
+    await vi.waitFor(() => expect(mocks.ensure).toHaveBeenCalled());
+    useFilesStore.setState({ projectId: "q" });
+    answer(true);
+    await started;
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(mocks.reviewWithAi).not.toHaveBeenCalled();
     expect(useAiReviewRun.getState().status).toBeNull();
   });

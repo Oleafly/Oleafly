@@ -83,16 +83,21 @@ function ReviewBar({ review, busy, onDiscard, onReviewPdf }: Readonly<ReviewBarP
         ) : null}
         <Button
           size="xs"
-          disabled={busy || review.applying || review.applied.paths.length === 0 || review.unread}
+          disabled={busy || review.applying || !review.decided || review.applied.paths.length === 0 || review.unread}
           onClick={() => void review.apply()}
         >
           {review.applying
             ? t(($) => $.researchTools.tasks.detail.applying)
-            : t(($) => $.researchTools.tasks.detail.applySelected, { selected: review.selected.length })}
+            : t(($) => $.researchTools.tasks.detail.applySelected, { selected: review.applied.paths.length })}
         </Button>
       </div>
       {review.decisionsFailed ? (
-        <InlineAlert tone="warning">{t(($) => $.researchTools.tasks.detail.reviewDecisionsFailed)}</InlineAlert>
+        <InlineAlert tone="warning" className="flex items-center justify-between gap-2 py-1">
+          {t(($) => $.researchTools.tasks.detail.reviewDecisionsFailed)}
+          <Button size="xs" variant="ghost" onClick={() => void review.readDecisions()}>
+            {t(($) => $.common.actions.retry)}
+          </Button>
+        </InlineAlert>
       ) : null}
       {review.leftOut > 0 ? (
         <p className="text-xs text-muted-foreground">

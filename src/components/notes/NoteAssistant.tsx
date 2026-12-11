@@ -21,12 +21,12 @@ import { shownChats, useChatsStore } from "@/store/chats";
 import { builtinComposerId, draftText, useComposerDrafts } from "@/store/composer-drafts";
 import { CollapsePromptButton, GlowFrame, PromptDock, type PromptDockHandle } from "./AgentPrompt";
 import { NOTE_LAYOUT, NoteDockContext, type NoteDockUi } from "./NoteDock";
-import { AgentTurnSuggestions, agentTurnKey, onNoteEditor, rememberSuggestions, watchSuggestionOutcomes } from "./NoteSuggestionSummary";
+import { AgentTurnSuggestions, agentTurnKey, onNoteEditor, rememberSuggestions, suggestReplyEdits, watchSuggestionOutcomes } from "./NoteSuggestionSummary";
 import { noteAcpTarget, noteContextSelection, noteReplyProse, reviewAfterClose, useNoteAcpEdits, type ClosedNoteReview } from "./note-acp";
 import { useNoteAcpReadOnly, useNoteAcpWriteGuard } from "./note-acp-read-only";
 import { actsOnPassage, hiddenResearchActions, researchTask, type NotePassage, type NotePromptFacts } from "./note-assistant-prompt";
 import { createNoteScope, noteContextBlock, noteMentions, noteScopeKey, noteStateKey } from "./note-assistant-scope";
-import { planNoteEdits, type NoteToolDeps } from "./note-assistant-tools";
+import type { NoteToolDeps } from "./note-assistant-tools";
 import type { NoteEdit } from "./note-edits";
 import { linkIdsOf } from "./app-notes";
 import { readNoteFacts } from "./note-file";
@@ -218,13 +218,7 @@ function NoteAgentHost({
       : null,
   );
   useNoteAcpEdits(slot, related, (edits, turnId, sessionId) => {
-    const plan = planNoteEdits(bridge.current.readSource(), edits);
-    if (plan.valid.length > 0) bridge.current.propose(plan.valid);
-    rememberSuggestions(agentTurnKey(sessionId, turnId), {
-      noteId: note.id,
-      edits: plan.valid,
-      unplaced: plan.skipped.length,
-    });
+    suggestReplyEdits(note.id, agentTurnKey(sessionId, turnId), edits, dock.viewOnly ? null : bridge.current);
   });
   const shared = note.shared === true;
   const extraSelections = useCallback((): readonly AcpSelection[] => {

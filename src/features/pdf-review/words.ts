@@ -1,4 +1,4 @@
-import { mergeWordRects, pageLines, type PdfLine, type PdfWord, wordInRects } from "@oleafly/preview/pdfWords";
+import { mergeWordRects, pageLines, type PdfLine, type PdfWord, UNSPACED_CHARACTER, wordInRects } from "@oleafly/preview/pdfWords";
 import type { PdfTextRun } from "@/components/pdf/pdfController";
 import type { SynctexRect } from "@/lib/tauri";
 import type { AlignLine, AlignResult } from "./align";
@@ -16,9 +16,30 @@ interface SideText {
   lines: AlignLine[];
 }
 
+interface Place {
+  page: number;
+  skip: number;
+}
+
+interface Cut {
+  after: number;
+  before: number;
+}
+
+interface Aligned {
+  afterText: SideText;
+  beforeText: SideText;
+  result: AlignResult;
+  inverse: Map<number, number>;
+}
+
 const WINDOW_PADDING = 1;
-const ELSEWHERE_CHUNK = 24;
+const WINDOW_PAGES = 24;
 const CARET_WIDTH = 0.5;
+const SHARED_WORDS = 8;
+const MOVED_WORDS = 3;
+const WIDE = String.raw`(?:${UNSPACED_CHARACTER}|[\u3001-\u303F\uFF01-\uFF65])`;
+const WIDE_GAP = new RegExp(String.raw`(${WIDE})\s(?=${WIDE})`, "gu");
 
 type PageCache = Map<number, Promise<PdfLine[]>>;
 
@@ -31,16 +52,20 @@ function linesOf(source: WordSource, page: number, cache: PageCache): Promise<Pd
   return lines;
 }
 
-async function sideText(source: WordSource, from: number, to: number, cache: PageCache): Promise<SideText> {
-  const first = Math.max(1, from);
+async function sideText(source: WordSource, { page, skip }: Place, to: number, cache: PageCache): Promise<SideText> {
+  const first = Math.max(1, page);
   const count = Math.min(source.pages, to) - first + 1;
   const pages = Array.from({ length: Math.max(0, count) }, (_, offset) => first + offset);
-  const perPage = await Promise.all(pages.map((page) => linesOf(source, page, cache)));
+  const perPage = await Promise.all(pages.map((each) => linesOf(source, each, cache)));
   const words: PdfWord[] = [];
   const lines: AlignLine[] = [];
+  let left = skip;
   for (const line of perPage.flat()) {
-    lines.push({ keys: line.words.map((word) => word.key), joins: line.words.map((word) => word.joinsNext === true) });
-    words.push(...line.words);
+    const kept = line.words.slice(left);
+    left = Math.max(0, left - line.words.length);
+    if (kept.length === 0) continue;
+    lines.push({ keys: kept.map((word) => word.key), joins: kept.map((word) => word.joinsNext === true) });
+    words.push(...kept);
   }
   return { words, lines };
 }
@@ -68,7 +93,7 @@ function pagesOf(change: ReviewChange): [number, number] | null {
 function caretAt(word: PdfWord, side: "after" | "before"): SynctexRect {
   return {
     page: word.page,
-    x: side === "after" ? word.x + word.width : word.x,
+    x: (side === "after") === !word.rtl ? word.x + word.width : word.x,
     y: word.y,
     width: CARET_WIDTH,
     height: word.height,
@@ -79,7 +104,8 @@ function textOf(words: readonly PdfWord[]): string {
   return words
     .map((word) => word.text)
     .join(" ")
-    .replaceAll(/-\s(\p{Ll})/gu, "$1");
+    .replaceAll(/-\s(\p{Ll})/gu, "$1")
+    .replaceAll(WIDE_GAP, "$1");
 }
 
 function passage(words: readonly PdfWord[], region: readonly number[], changed: ArrayLike<number>): WordRun[] {
@@ -278,7 +304,7 @@ function attribute(
     beforeBoxes,
     afterWords: mergeWordRects(added),
     beforeWords: mergeWordRects(removed),
-    removedAt: added.length > 0 ? removedAt.filter((caret) => !added.some((word) => word.page === caret.page && Math.abs(word.x - caret.x) < 1)) : removedAt,
+    removedAt: added.length > 0 ? removedAt.filter((caret) => !added.some((word) => word.page === caret.page && Math.abs(caretAt(word, "before").x - caret.x) < 1)) : removedAt,
     addedText: textOf(added),
     removedText: textOf(removed),
     beforeRuns: passage(before.words, beforeRegion, result.beforeChanged),
@@ -297,10 +323,10 @@ interface Sides {
   align: Aligner;
 }
 
-async function alignWindow(sides: Sides, from: number, to: number) {
+async function alignWindow(sides: Sides, after: Place, afterTo: number, before: Place, beforeTo: number): Promise<Aligned | null> {
   const [afterText, beforeText] = await Promise.all([
-    sideText(sides.after, from, to, sides.afterCache),
-    sideText(sides.before, from, to, sides.beforeCache),
+    sideText(sides.after, after, afterTo, sides.afterCache),
+    sideText(sides.before, before, beforeTo, sides.beforeCache),
   ]);
   if (afterText.words.length === 0 && beforeText.words.length === 0) return null;
   const result = await sides.align(beforeText.lines, afterText.lines);
@@ -317,13 +343,15 @@ export async function attachWords(
 ): Promise<ReviewChange[]> {
   const ranges = changes.map(pagesOf).filter((range): range is [number, number] => range !== null);
   const windows = pageWindows(ranges, Math.max(after.pages, before.pages));
+  const grown = Math.min(WINDOW_PAGES, Math.max(0, after.pages - before.pages));
+  const shrunk = Math.min(WINDOW_PAGES, Math.max(0, before.pages - after.pages));
   const sides: Sides = { after, before, afterCache: new Map(), beforeCache: new Map(), align };
   const updated = new Map<string, ReviewChange>();
   await windows.reduce<Promise<void>>(
     (chain, [from, to]) =>
       chain.then(async () => {
         if (!live()) return;
-        const aligned = await alignWindow(sides, from, to);
+        const aligned = await alignWindow(sides, { page: from - shrunk, skip: 0 }, to + grown, { page: from - grown, skip: 0 }, to + shrunk);
         if (!aligned) return;
         for (const change of changes) {
           const range = pagesOf(change);
@@ -350,7 +378,14 @@ interface ElsewhereGroup {
   carets: SynctexRect[];
 }
 
-function changedOutside(text: SideText, changed: Uint8Array, changes: readonly ReviewChange[], side: "after" | "before", to: number): number[] {
+function changedOutside(
+  text: SideText,
+  changed: Uint8Array,
+  changes: readonly ReviewChange[],
+  side: "after" | "before",
+  end: number,
+  still: ReadonlySet<number>,
+): number[] {
   const indices: number[] = [];
   text.words.forEach((_, index) => {
     if (changed[index] === 1) indices.push(index);
@@ -358,16 +393,54 @@ function changedOutside(text: SideText, changed: Uint8Array, changes: readonly R
   return runsOf(indices)
     .filter((run) => !run.some((index) => covered(text.words[index], changes, side)))
     .flat()
-    .filter((index) => text.words[index].page <= to);
+    .filter((index) => index < end && !still.has(index));
 }
 
-function elsewhereIn(
-  changes: readonly ReviewChange[],
-  aligned: { afterText: SideText; beforeText: SideText; result: AlignResult; inverse: Map<number, number> },
-  to: number,
-): ElsewhereChange[] {
+function changedLines(text: SideText, changed: Uint8Array): Map<string, number[][]> {
+  const found = new Map<string, number[][]>();
+  let start = 0;
+  for (const { keys } of text.lines) {
+    const line = keys.map((_, offset) => start + offset);
+    start += keys.length;
+    if (keys.length < MOVED_WORDS || !line.every((index) => changed[index] === 1)) continue;
+    const key = keys.join(" ");
+    const same = found.get(key);
+    if (same) same.push(line);
+    else found.set(key, [line]);
+  }
+  return found;
+}
+
+function inPlace({ words }: SideText, changed: Uint8Array): Map<string, number> {
+  const spots = new Map<string, number>();
+  words.forEach((word, index) => {
+    if (changed[index] === 1) spots.set(`${word.page}:${Math.round(word.x)}:${Math.round(word.y)}:${word.key}`, index);
+  });
+  return spots;
+}
+
+function unchangedWords({ afterText, beforeText, result }: Aligned): { after: Set<number>; before: Set<number> } {
+  const still = { after: new Set<number>(), before: new Set<number>() };
+  const beforeSpots = inPlace(beforeText, result.beforeChanged);
+  for (const [spot, index] of inPlace(afterText, result.afterChanged)) {
+    const same = beforeSpots.get(spot);
+    if (same === undefined) continue;
+    still.after.add(index);
+    still.before.add(same);
+  }
+  const beforeLines = changedLines(beforeText, result.beforeChanged);
+  for (const [key, lines] of changedLines(afterText, result.afterChanged)) {
+    const same = beforeLines.get(key) ?? [];
+    for (let at = 0; at < Math.min(lines.length, same.length); at += 1) {
+      for (const index of lines[at]) still.after.add(index);
+      for (const index of same[at]) still.before.add(index);
+    }
+  }
+  return still;
+}
+
+function collectElsewhere(groups: Map<string, ElsewhereGroup>, changes: readonly ReviewChange[], aligned: Aligned, end: Cut) {
   const { afterText, beforeText, result, inverse } = aligned;
-  const groups = new Map<string, ElsewhereGroup>();
   const groupFor = (page: number, line: number) => {
     const key = `${page}:${line}`;
     let group = groups.get(key);
@@ -377,11 +450,12 @@ function elsewhereIn(
     }
     return group;
   };
-  for (const index of changedOutside(afterText, result.afterChanged, changes, "after", to)) {
+  const still = unchangedWords(aligned);
+  for (const index of changedOutside(afterText, result.afterChanged, changes, "after", end.after, still.after)) {
     const word = afterText.words[index];
     groupFor(word.page, word.line).added.push(word);
   }
-  for (const run of runsOf(changedOutside(beforeText, result.beforeChanged, changes, "before", to))) {
+  for (const run of runsOf(changedOutside(beforeText, result.beforeChanged, changes, "before", end.before, still.before))) {
     const [caret] = caretsFor([run], beforeText, afterText, inverse);
     if (!caret) continue;
     const anchor = afterText.words.find((word) => word.page === caret.page && Math.abs(word.y - caret.y) < 1);
@@ -389,6 +463,9 @@ function elsewhereIn(
     group.removed.push(...run.map((index) => beforeText.words[index]));
     group.carets.push(caret);
   }
+}
+
+function elsewhereChanges(groups: ReadonlyMap<string, ElsewhereGroup>): ElsewhereChange[] {
   return [...groups].flatMap(([key, group]): ElsewhereChange[] => {
     const page = group.added[0]?.page ?? group.carets[0]?.page ?? 0;
     if (page <= 0) return [];
@@ -406,6 +483,58 @@ function elsewhereIn(
   });
 }
 
+function sharedRuns({ afterToBefore }: AlignResult, wanted: (after: number, before: number) => boolean): { start: number; length: number }[] {
+  const runs: { start: number; length: number }[] = [];
+  afterToBefore.forEach((before, after) => {
+    if (before < 0 || !wanted(after, before)) return;
+    const last = runs.at(-1);
+    if (last && last.start + last.length === after && afterToBefore[after - 1] === before - 1) last.length += 1;
+    else runs.push({ start: after, length: 1 });
+  });
+  return runs.filter((run) => run.length >= SHARED_WORDS);
+}
+
+function cutInside({ afterText, beforeText, result }: Aligned): Cut | null {
+  const late = sharedRuns(result, (after, before) => after * 2 >= afterText.words.length || before * 2 >= beforeText.words.length);
+  if (late.length === 0) return null;
+  const { start, length } = late.reduce((longest, run) => (run.length > longest.length ? run : longest));
+  const after = start + Math.floor(length / 2);
+  return { after, before: result.afterToBefore[after] };
+}
+
+function pastShared({ result }: Aligned): Cut {
+  const last = sharedRuns(result, () => true).at(-1);
+  if (!last) return { after: 0, before: 0 };
+  const after = last.start + last.length;
+  return { after, before: result.afterToBefore[after - 1] + 1 };
+}
+
+function endOfPages({ words }: SideText, page: number): number {
+  const end = words.findIndex((word) => word.page >= page);
+  return end < 0 ? words.length : end;
+}
+
+function wholeWindow({ afterText, beforeText }: Aligned): Cut {
+  return { after: afterText.words.length, before: beforeText.words.length };
+}
+
+function cutOff(aligned: Aligned, afterTo: number, beforeTo: number, { after, before }: Sides): Cut {
+  const past = pastShared(aligned);
+  const afterLeft = after.pages - afterTo;
+  const beforeLeft = before.pages - beforeTo;
+  return {
+    after: afterLeft < beforeLeft ? past.after : endOfPages(aligned.afterText, afterTo),
+    before: beforeLeft < afterLeft ? past.before : endOfPages(aligned.beforeText, beforeTo),
+  };
+}
+
+function placeAt({ words }: SideText, index: number, from: Place, to: number): Place {
+  if (index >= words.length) return { page: to + 1, skip: 0 };
+  const { page } = words[index];
+  const first = words.findIndex((word) => word.page === page);
+  return { page, skip: index - first + (page === from.page ? from.skip : 0) };
+}
+
 export async function findElsewhere(
   changes: readonly ReviewChange[],
   after: WordSource,
@@ -415,19 +544,26 @@ export async function findElsewhere(
   onProgress?: (done: number, total: number) => void,
 ): Promise<ElsewhereChange[]> {
   const total = Math.max(after.pages, before.pages);
-  const found: ElsewhereChange[] = [];
+  const groups = new Map<string, ElsewhereGroup>();
   const sides: Sides = { after, before, afterCache: new Map(), beforeCache: new Map(), align };
-  const starts = Array.from({ length: Math.ceil(total / ELSEWHERE_CHUNK) }, (_, chunk) => 1 + chunk * ELSEWHERE_CHUNK);
-  await starts.reduce<Promise<void>>(
-    (chain, from) =>
-      chain.then(async () => {
-        if (!live()) return;
-        const to = Math.min(total, from + ELSEWHERE_CHUNK - 1);
-        const aligned = await alignWindow(sides, from, to + 1);
-        if (aligned) found.push(...elsewhereIn(changes, aligned, to));
-        onProgress?.(to, total);
-      }),
-    Promise.resolve(),
-  );
-  return found.sort((a, b) => a.page - b.page || (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0));
+  let afterFrom: Place = { page: 1, skip: 0 };
+  let beforeFrom: Place = { page: 1, skip: 0 };
+  let done = total === 0;
+  while (!done && live()) {
+    const afterTo = Math.min(after.pages, afterFrom.page + WINDOW_PAGES);
+    const beforeTo = Math.min(before.pages, beforeFrom.page + WINDOW_PAGES);
+    const aligned = await alignWindow(sides, afterFrom, afterTo, beforeFrom, beforeTo);
+    done = afterTo >= after.pages && beforeTo >= before.pages;
+    if (aligned) {
+      const cut = done ? wholeWindow(aligned) : (cutInside(aligned) ?? cutOff(aligned, afterTo, beforeTo, sides));
+      collectElsewhere(groups, changes, aligned, cut);
+      afterFrom = placeAt(aligned.afterText, cut.after, afterFrom, afterTo);
+      beforeFrom = placeAt(aligned.beforeText, cut.before, beforeFrom, beforeTo);
+    } else {
+      afterFrom = { page: afterTo + 1, skip: 0 };
+      beforeFrom = { page: beforeTo + 1, skip: 0 };
+    }
+    onProgress?.(done ? total : Math.min(total, Math.max(afterFrom.page, beforeFrom.page) - 1), total);
+  }
+  return elsewhereChanges(groups).sort((a, b) => a.page - b.page || (a.rects[0]?.y ?? 0) - (b.rects[0]?.y ?? 0));
 }

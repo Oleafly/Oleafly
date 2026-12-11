@@ -32,7 +32,7 @@ const files: FilesState = {
 vi.mock("@/store/files", () => ({
   useFilesStore: Object.assign(
     (selector: (state: FilesState) => unknown) => selector(files),
-    { getState: () => files },
+    { getState: () => files, subscribe: () => () => {} },
   ),
 }));
 vi.mock("@/lib/tauri", () => ({

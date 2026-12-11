@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -592,6 +592,7 @@ export function PdfAnnotationsPanel({
   const groups = useGroupsOpen(projectId);
   const activeRef = useRef<HTMLLIElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const focusedRef = useRef<EventTarget | null>(null);
   const store = usePdfAnnotationsStore.getState;
   const isPicked = (item: PdfAnnotation) => picked[item.id] ?? item.status === "draft";
   const included = items.filter(isPicked);
@@ -728,9 +729,23 @@ export function PdfAnnotationsPanel({
     const list = listRef.current;
     if (!list) return;
     const listen = (event: KeyboardEvent) => keysRef.current(event);
+    const onFocus = (event: FocusEvent) => {
+      focusedRef.current = event.target;
+    };
     list.addEventListener("keydown", listen);
-    return () => list.removeEventListener("keydown", listen);
+    list.addEventListener("focusin", onFocus);
+    return () => {
+      list.removeEventListener("keydown", listen);
+      list.removeEventListener("focusin", onFocus);
+    };
   }, []);
+
+  useLayoutEffect(() => {
+    const last = focusedRef.current;
+    if (!(last instanceof Node) || last.isConnected) return;
+    focusedRef.current = null;
+    if (document.activeElement === document.body) listRef.current?.focus({ preventScroll: true });
+  });
 
   const groupTitle = (group: Group, count: number) => t(($) => $.annotations.panel.groups[group], { count });
 
@@ -873,7 +888,7 @@ export function PdfAnnotationsPanel({
         ) : null
       }
     >
-      <div ref={listRef} data-annotation-list="">
+      <div ref={listRef} tabIndex={-1} data-annotation-list="">
         {error ? (
           <div className="mb-2">
             <InlineAlert>{t(($) => $.annotations.panel.failed, { error })}</InlineAlert>

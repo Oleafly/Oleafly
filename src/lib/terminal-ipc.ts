@@ -79,6 +79,7 @@ export interface TerminalSessionInfo extends TerminalOpened {
   busy: boolean;
   program: string | null;
   attached: boolean;
+  exited: boolean;
 }
 
 export function termOpen(args: {
@@ -112,7 +113,7 @@ export function termAck(projectId: string, id: string, bytes: number): Promise<v
   return invoke<void>("term_ack", { id, projectId, bytes });
 }
 
-export function termForeground(projectId: string, ids?: readonly string[]): Promise<TerminalJob[]> {
+export function termForeground(projectId: string | null, ids?: readonly string[]): Promise<TerminalJob[]> {
   return invoke<TerminalJob[]>("term_foreground", { projectId, ids });
 }
 

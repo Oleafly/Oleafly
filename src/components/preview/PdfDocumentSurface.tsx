@@ -191,7 +191,7 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
               )}
           </div>
           {notesShown ? (
-            <div ref={setNotes} data-testid="pdf-annotations-dock" className={cn("h-full w-80 shrink-0", outlineShown ? "max-w-[30%]" : "max-w-[50%]")} />
+            <div ref={setNotes} tabIndex={-1} data-testid="pdf-annotations-dock" className={cn("h-full w-80 shrink-0", outlineShown ? "max-w-[30%]" : "max-w-[50%]")} />
           ) : null}
           </div>
         </PdfReviewDock>

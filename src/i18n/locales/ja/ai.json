@@ -41,6 +41,7 @@
     "editProjectRules": "プロジェクトのルールを編集",
     "mcpNote": "以下の引数が、設定済みの MCP サーバーに送信されます。",
     "sessionAutoApprove": "このセッションでは書き込みの自動承認が有効です（削除は毎回クリックが必要です）。",
+    "workingDirectory": "作業ディレクトリ",
     "mcpServer": "MCP サーバー",
     "toolLabel": "ツール",
     "figureAlt": "図のプレビュー",
@@ -911,6 +912,7 @@
     "skillsLoadFailed": "有効なスキルを読み込めませんでした。もう一度お試しください。",
     "approvalModeLoadFailed": "承認モードを読み込めませんでした。",
     "approvalRulesLoadFailed": "プロジェクトの承認ルールを読み込めませんでした。",
+    "restoreFailed": "復元できませんでした: {{error}}",
     "steerFailed": "実行中のやり取りに指示を差し込めませんでした。",
     "approvalRuleSaveFailed": "プロジェクトの承認ルールを保存できませんでした。",
     "tooManyTools": "{{enabled}} 件のツールが有効ですが、1 回の実行で使えるのは {{max}} 件までです。「ツール」で少なくとも {{excess}} 件を無効にしてからもう一度お試しください。"
@@ -968,6 +970,10 @@
   },
   "conversation": {
     "renderFailed": "この会話を表示できませんでした。新しいチャットを始めるか、履歴から開き直してください。",
+    "checkpointRestored": "プロジェクトをこのチェックポイントに戻しました",
+    "restoring": "復元しています…",
+    "restoreCheckpoint": "この応答より前の状態にコードを戻す",
+    "restoreConfirm": "プロジェクトのファイルを、この応答より前の状態に戻しますか？これ以降の AI の応答による変更も取り消されます。会話はそのまま残ります。",
     "noResponse": "このメッセージへの応答が届きませんでした。通信が中断されています。もう一度送るか、新しいチャットを始めてください。",
     "projectSubtitle": "「{{project}}」で作業中",
     "noOutput": "モデルから出力が返りませんでした。設定 → AI アシスタントを確認してください。",
@@ -1131,6 +1137,10 @@
       "title": "このチャットを停止して閉じますか？",
       "description": "このタブではエージェントがまだ作業中です。タブを閉じると停止します。チャットはチャット履歴に残ります。",
       "confirm": "停止して閉じる"
+    },
+    "closeDraft": {
+      "title": "このタブを閉じますか？",
+      "description": "まだ送信していないメッセージは失われます。"
     },
     "view": {
       "label": "表示",

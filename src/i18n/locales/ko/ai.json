@@ -41,6 +41,7 @@
     "editProjectRules": "프로젝트 규칙 편집",
     "mcpNote": "아래 인자를 설정된 MCP 서버로 보냅니다.",
     "sessionAutoApprove": "쓰기 작업에 세션 자동 승인이 켜져 있습니다(삭제는 여전히 클릭이 필요합니다).",
+    "workingDirectory": "작업 디렉터리",
     "mcpServer": "MCP 서버",
     "toolLabel": "도구",
     "figureAlt": "그림 미리보기",
@@ -911,6 +912,7 @@
     "skillsLoadFailed": "켜 놓은 스킬을 불러오지 못했습니다. 다시 시도하세요.",
     "approvalModeLoadFailed": "승인 모드를 불러오지 못했습니다.",
     "approvalRulesLoadFailed": "프로젝트 승인 규칙을 불러오지 못했습니다.",
+    "restoreFailed": "복원하지 못했습니다: {{error}}",
     "steerFailed": "실행 중인 차례의 방향을 조정하지 못했습니다.",
     "approvalRuleSaveFailed": "프로젝트 승인 규칙을 저장하지 못했습니다.",
     "tooManyTools": "도구 {{enabled}}개가 켜져 있지만 한 번 실행에는 최대 {{max}}개까지 지원합니다. 도구에서 최소 {{excess}}개를 끄고 다시 시도하세요."
@@ -968,6 +970,10 @@
   },
   "conversation": {
     "renderFailed": "이 대화를 표시하지 못했습니다. 새 채팅을 시작하거나 기록에서 다시 여세요.",
+    "checkpointRestored": "이 체크포인트로 프로젝트를 복원했습니다",
+    "restoring": "복원하는 중…",
+    "restoreCheckpoint": "이 응답 이전 상태로 코드 복원",
+    "restoreConfirm": "프로젝트 파일을 이 응답 이전 상태로 복원할까요? 이후 AI 응답이 만든 코드 변경도 함께 사라집니다. 대화는 그대로 남습니다.",
     "noResponse": "이 메시지에 대한 응답이 오지 않았습니다. 스트림이 중단되었습니다. 다시 보내거나 새 채팅을 시작하세요.",
     "projectSubtitle": "\"{{project}}\" 작업 중",
     "noOutput": "모델이 아무 출력도 내놓지 않았습니다. 설정 → AI 어시스턴트를 확인하세요.",
@@ -1131,6 +1137,10 @@
       "title": "이 채팅을 중지하고 닫을까요?",
       "description": "이 탭에서 에이전트가 아직 작업 중입니다. 탭을 닫으면 작업이 중지됩니다. 채팅은 채팅 기록에 남습니다.",
       "confirm": "중지하고 닫기"
+    },
+    "closeDraft": {
+      "title": "이 탭을 닫을까요?",
+      "description": "아직 보내지 않은 메시지가 사라집니다."
     },
     "view": {
       "label": "표시",

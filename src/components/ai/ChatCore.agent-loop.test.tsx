@@ -296,13 +296,12 @@ vi.mock("@oleafly/registry", () => ({
             }),
           },
           run_command: {
-            execute: async () => ({
+            execute: async ({ command = "echo unsafe" }: { command?: string } = {}) => ({
               approved: await confirm({
                 tool: "run_command",
-                summary: "$ echo unsafe",
+                summary: `$ ${command}`,
                 projectId: "project",
-                command: "echo unsafe",
-                cwd: "/project",
+                command,
               }),
             }),
           },
@@ -2185,11 +2184,16 @@ describe("ChatCore agent turns", () => {
     await act(async () => finishRun(0, "Not searched"));
   });
 
-  function callTool(tool: "write_file" | "run_command" | "literature_search", id: string, context?: ToolContext) {
+  function callTool(
+    tool: "write_file" | "run_command" | "literature_search",
+    id: string,
+    context?: ToolContext,
+    args: { command?: string } = {},
+  ) {
     const handlers = mocks.runs[0].options.handlers;
-    handlers.onToolCall({ id, name: tool, args: {} });
-    handlers.onToolRequest?.({ id, name: tool, args: {} }, context);
-    return Promise.resolve(mocks.runs[0].options.tools[tool].execute?.({}));
+    handlers.onToolCall({ id, name: tool, args });
+    handlers.onToolRequest?.({ id, name: tool, args }, context);
+    return Promise.resolve(mocks.runs[0].options.tools[tool].execute?.(args));
   }
 
   function toolContext(signal = new AbortController().signal): ToolContext {
@@ -2379,6 +2383,29 @@ describe("ChatCore agent turns", () => {
     expect(secondContext.started).toHaveBeenCalledOnce();
     await waitFor(() => expect(rendered.queryByTestId("approval-strip")).toBeNull());
     await act(async () => finishRun(0, "Ran twice"));
+  });
+
+  it("keeps asking about every other command after one is allowed for this session", async () => {
+    mocks.approvalsModeGet.mockResolvedValue("ask-for-approval");
+    mocks.approvalsList.mockResolvedValue({});
+    const rendered = await renderChat();
+    submit(rendered, "Clean up");
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+
+    const build = callTool("run_command", "call-1", toolContext(), { command: "make pdf" });
+    const remove = callTool("run_command", "call-2", toolContext(), { command: "rm -rf ." });
+    const strip = await rendered.findByTestId("approval-strip");
+    expect(within(strip).getByText("make pdf")).toBeInTheDocument();
+    openApprovalMenu(rendered);
+    fireEvent.click(await rendered.findByTestId("approval-session"));
+    await expect(build).resolves.toEqual({ approved: true });
+
+    await waitFor(() => expect(within(rendered.getByTestId("approval-strip")).getByText("rm -rf .")).toBeInTheDocument());
+    fireEvent.click(rendered.getByTestId("approval-decline"));
+    await expect(remove).resolves.toEqual({ approved: false });
+    await expect(callTool("run_command", "call-3", toolContext(), { command: "make pdf" })).resolves.toEqual({ approved: true });
+    expect(rendered.queryByTestId("approval-strip")).toBeNull();
+    await act(async () => finishRun(0, "Built"));
   });
 
   it("records where each note falls between the tools, so the reply reads in order", async () => {
@@ -5728,6 +5755,70 @@ describe("ChatCore turn snapshot failures", () => {
         unavailable: "error",
       }),
     );
+  });
+});
+
+describe("ChatCore checkpoints of older chats", () => {
+  const edit = (id: string, extra: object = {}) => [{ id, name: "write_file", status: "done" as const, ...extra }];
+
+  function seedCheckpoints() {
+    const messages: ChatMessage[] = [
+      { id: "u1", role: "user", content: "Rename the intro" },
+      { id: "a1", role: "assistant", content: "Renamed it.", checkpointOid: "cp-1", toolCalls: edit("t1") },
+      { id: "u2", role: "user", content: "Rename the outro" },
+      { id: "a2", role: "assistant", content: "Renamed that too.", checkpointOid: "cp-2", toolCalls: edit("t2") },
+      { id: "u3", role: "user", content: "And the title" },
+      { id: "a3", role: "assistant", content: "You declined.", checkpointOid: "cp-3", toolCalls: edit("t3", { approval: "rejected" }) },
+    ];
+    useChatsStore.setState((state) => ({
+      chats: state.chats.map((chat) => (chat.id === "chat-1" ? { ...chat, messages } : chat)),
+    }));
+  }
+
+  async function withRestore(restoreFromGit: (projectId: string, oid: string) => Promise<void>, check: () => Promise<void>) {
+    const original = useFilesStore.getState().restoreFromGit;
+    useFilesStore.setState({ restoreFromGit });
+    seedCheckpoints();
+    try {
+      await check();
+    } finally {
+      useFilesStore.setState({ restoreFromGit: original });
+    }
+  }
+
+  it("asks before rolling back past later responses and restores only on yes", async () => {
+    const projectId = useFilesStore.getState().projectId;
+    const restoreFromGit = vi.fn(async (_projectId: string, _oid: string) => {});
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await withRestore(restoreFromGit, async () => {
+      const rendered = await renderChat();
+      const buttons = await rendered.findAllByTestId("ai-restore-checkpoint");
+      expect(buttons.map((button) => button.textContent)).toEqual([enAi.conversation.restoreCheckpoint, enAi.conversation.restoreCheckpoint]);
+
+      fireEvent.click(buttons[0]);
+      await waitFor(() => expect(confirm).toHaveBeenCalledWith(enAi.conversation.restoreConfirm));
+      expect(restoreFromGit).not.toHaveBeenCalled();
+
+      fireEvent.click(buttons[0]);
+      await waitFor(() => expect(restoreFromGit).toHaveBeenCalledExactlyOnceWith(projectId, "cp-1"));
+      expect(await rendered.findByText(enAi.conversation.checkpointRestored)).toBeInTheDocument();
+      expect(
+        useChatsStore.getState().byId("chat-1")?.messages.filter((message) => message.checkpointRestored).map((message) => message.id),
+      ).toEqual(["a1"]);
+    });
+    confirm.mockRestore();
+  });
+
+  it("reports a restore that fails and keeps the restore button", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    await withRestore(() => Promise.reject(new Error("dirty tree")), async () => {
+      const rendered = await renderChat();
+      const buttons = await rendered.findAllByTestId("ai-restore-checkpoint");
+      fireEvent.click(buttons[1]);
+      await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(expect.stringContaining("dirty tree")));
+      await waitFor(() => expect(rendered.getAllByTestId("ai-restore-checkpoint")[1]).toBeEnabled());
+    });
+    confirm.mockRestore();
   });
 });
 

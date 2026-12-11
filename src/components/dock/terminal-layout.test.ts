@@ -43,6 +43,7 @@ function session(id: string, slot: number): TerminalSessionInfo {
     busy: false,
     program: null,
     attached: false,
+    exited: false,
   };
 }
 

@@ -162,6 +162,14 @@ describe("opening a turn review", () => {
     expect(ipc.pdfReviewForward).toHaveBeenCalledWith("p", { kind: "turn", snapshotId: "s" }, "main.tex", [2]);
   });
 
+  it("doesn't open while the saved decisions can't be read, and opens once they can", async () => {
+    ipc.pdfReviewDecisions.mockRejectedValueOnce(new Error("the review decisions couldn't be read"));
+    await openTurn();
+    expect(usePdfReviewStore.getState().session).toMatchObject({ phase: "failed", failure: "error", changes: [] });
+    await openTurn();
+    expect(usePdfReviewStore.getState().session).toMatchObject({ phase: "waiting", failure: null, decisions: { u1: "accept" } });
+  });
+
   it("maps a build only once and keeps the active change across builds", async () => {
     await openTurn();
     await usePdfReviewStore.getState().map("build-1");
@@ -432,6 +440,20 @@ describe("opening a task review", () => {
     expect(standalone.opened).toBe(2);
     expect(ipc.pdfReviewKeepBefore).toHaveBeenCalledWith("p", { kind: "task", taskId: "t", generation: 4 }, compile.bytes);
     expect(reviewBeforeSource()).toBe("kept");
+  });
+
+  it("doesn't open a task while the saved decisions can't be read, so nothing it reverted can be applied", async () => {
+    tasks.previewResearchTaskFile.mockResolvedValue({
+      path: "main.tex",
+      change: "modified",
+      before: { text: "a", binary: false },
+      after: { text: "b", binary: false },
+      units: preview().units,
+    });
+    ipc.pdfReviewDecisions.mockRejectedValueOnce(new Error("the review decisions couldn't be read"));
+    const task = { id: "t", projectId: "p", executionGeneration: 4, recordDir: "", result: { changedFiles: [{ path: "main.tex" }] } } as never;
+    await usePdfReviewStore.getState().open({ kind: "task", task });
+    expect(usePdfReviewStore.getState().session).toMatchObject({ phase: "failed", failure: "error", changes: [], afterDocument: null });
   });
 
   it("follows the files ticked in the task's Review tab, both ways", async () => {

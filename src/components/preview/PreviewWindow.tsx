@@ -155,6 +155,7 @@ export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Rea
   const [artifactFailure, setArtifactFailure] = useState<string | null>(null);
   const [artifactRetry, setArtifactRetry] = useState(0);
   const [resets, setResets] = useState(0);
+  const [mainReloads, setMainReloads] = useState(0);
   const [tab, setTab] = useState<PreviewTab>("pdf");
   const host = useMemo(() => windowPreviewHost(projectId), [projectId]);
   usePreviewGeometry(projectId, native);
@@ -254,11 +255,14 @@ export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Rea
     let disposed = false;
     let held: SentLog | null = null;
     let resyncing = false;
+    let followed = false;
     const gate = envelopeGate();
     const off = listenHere<Partial<PreviewWorkspace & PreviewLogWire>>("preview:workspace", ({ payload }) => {
       if (disposed || !payload) return;
       const verdict = gate(payload);
       if (verdict === "version" || verdict === "stale") return;
+      if (verdict === "reset" && followed) setMainReloads((count) => count + 1);
+      followed = true;
       const received = receivedWorkspace(payload, projectId, verdict === "reset" ? null : held);
       held = received.held;
       if (received.gap && !resyncing) void sendToMain(projectId, { action: "ready" }).catch(() => {});
@@ -279,9 +283,10 @@ export function PreviewWindow({ harnessBytes, disableNativeBridge = false }: Rea
   }, [projectId, native, acceptCompileState]);
 
   useEffect(() => {
+    void mainReloads;
     if (!native || !projectId) return;
     return startReviewMirror(projectId);
-  }, [projectId, native]);
+  }, [projectId, native, mainReloads]);
 
   useEffect(() => {
     if (disableNativeBridge) return;

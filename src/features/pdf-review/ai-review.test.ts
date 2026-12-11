@@ -489,8 +489,10 @@ describe("reviewWithAi", () => {
   it("makes no request when stopped before it starts", async () => {
     const controller = new AbortController();
     controller.abort();
+    annotations.state.projectId = "other";
     expect(await reviewWithAi("p", controller.signal)).toEqual({ added: 0, dropped: 0, files: 2, total: 2 });
     expect(streamText).not.toHaveBeenCalled();
+    expect(annotations.state.load).not.toHaveBeenCalled();
   });
 
   it("counts findings the store could not save, or that belong to a project no longer open", async () => {

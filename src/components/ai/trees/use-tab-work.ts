@@ -8,7 +8,9 @@ import { type ChatTree, type ChatTreeChanges, chatTreeProjectId } from "@/lib/ch
 import { toast } from "@/lib/toast";
 import { chatTreeById, loadChatTreeChanges, setTabTreeFailure, useChatTreesStore } from "@/store/chat-trees";
 import { useGitStatusStore } from "@/store/git-status";
-import { agentTabStatus, type AgentTab, useAgentTabs, useAgentTabStatus } from "../tabs/agent-tabs";
+import {
+  agentTabActive, agentTabStatus, type AgentTab, holdAgentTab, useAgentTabs, useAgentTabStatus,
+} from "../tabs/agent-tabs";
 import { applyChatTree, chooseTabTree, otherTreeMode, prepareTabTree, tabTreeId } from "./tab-trees";
 
 type Translate = ReturnType<typeof useTranslation<["ai"]>>["t"];
@@ -68,14 +70,17 @@ export function useTabWork(tab: AgentTab): AssistantScopeWork | undefined {
   const failure = useChatTreesStore((state) => state.failures[id] ?? null);
   const busy = useChatTreesStore((state) => (treeId ? (state.busy[treeId] ?? null) : null));
   const running = useAgentTabStatus((state) => agentTabStatus(state, id).running);
+  const active = useAgentTabStatus((state) => agentTabActive(state, id));
   const changes = useChatTreeChanges(tree ? tree.id : null, running);
   const started = conversation !== null;
+  const locked = started || active;
   const uncommitted = useGitStatusStore((state) => projectId !== null && state.projectId === projectId && state.count > 0);
 
   const prepare = useCallback(
     (title: string | null, fresh?: boolean) => (projectId ? prepareTabTree(projectId, id, title, fresh) : Promise.resolve(null)),
     [id, projectId],
   );
+  const hold = useCallback(() => holdAgentTab(id), [id]);
   const onChange = useCallback(
     (next: WorkspaceMenuProps["mode"]) => {
       if (projectId) chooseTabTree(projectId, id, next);
@@ -86,9 +91,9 @@ export function useTabWork(tab: AgentTab): AssistantScopeWork | undefined {
   const menu = useMemo<WorkspaceMenuProps | undefined>(
     () =>
       projectId
-        ? { mode, git: worktrees, disabled: started || creating !== null, detail, uncommitted, onChange }
+        ? { mode, git: worktrees, disabled: locked || creating !== null, detail, uncommitted, onChange }
         : undefined,
-    [creating, detail, mode, onChange, projectId, started, uncommitted, worktrees],
+    [creating, detail, locked, mode, onChange, projectId, uncommitted, worktrees],
   );
 
   const notice = useMemo<AttachedNoticeItem | null>(() => {
@@ -107,7 +112,7 @@ export function useTabWork(tab: AgentTab): AssistantScopeWork | undefined {
             id: "switch",
             label: switchLabel(other, t),
             variant: "primary",
-            disabled: started,
+            disabled: locked,
             onSelect: () => chooseTabTree(projectId, id, other),
             testId: "chat-tree-switch",
           },
@@ -146,11 +151,11 @@ export function useTabWork(tab: AgentTab): AssistantScopeWork | undefined {
       ],
       testId: "chat-tree-notice",
     };
-  }, [busy, changes, creating, failure, id, projectId, running, started, t, tree, worktrees]);
+  }, [busy, changes, creating, failure, id, locked, projectId, running, t, tree, worktrees]);
 
   const workProjectId = projectId && treeId ? chatTreeProjectId(projectId, treeId) : null;
   return useMemo(
-    () => (projectId ? { projectId: workProjectId, prepare, menu, notice } : undefined),
-    [menu, notice, prepare, projectId, workProjectId],
+    () => (projectId ? { projectId: workProjectId, prepare, hold, menu, notice } : undefined),
+    [hold, menu, notice, prepare, projectId, workProjectId],
   );
 }

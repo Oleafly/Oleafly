@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { describeError } from "@/lib/app-error";
 import { logError } from "@/lib/log";
+import { useFilesStore } from "@/store/files";
 
 export interface AiReviewStatus {
   running: boolean;
@@ -65,6 +66,9 @@ export async function startAiReview(projectId: string): Promise<AiReviewStart> {
   if (current) return "busy";
   const run = new AbortController();
   current = run;
+  const leave = useFilesStore.subscribe((files, before) => {
+    if (current === run && files.projectId !== before.projectId) stopAiReview();
+  });
   let configured = false;
   try {
     const { ensureAiProviderOrOpenSettings } = await import("@/features/assistant-handoff");
@@ -73,11 +77,12 @@ export async function startAiReview(projectId: string): Promise<AiReviewStart> {
     void logError("check the AI provider for a review", error);
   }
   if (!configured || current !== run || run.signal.aborted) {
+    leave();
     if (current === run) current = null;
     return configured ? "started" : "noProvider";
   }
   useAiReviewRun.setState({ projectId, status: STARTING });
-  void review(projectId, run);
+  void review(projectId, run).finally(leave);
   return "started";
 }
 

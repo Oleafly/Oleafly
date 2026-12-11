@@ -97,7 +97,7 @@ describe("main-window answers to the PDF window's annotation requests", () => {
     const annotation = { id: "a1", number: 1 };
     mocks.edit.mockResolvedValueOnce("applied").mockResolvedValueOnce("inline");
     await answerAnnotations("p", { action: "annotations:apply", id: "e1", annotation, mode: "apply" });
-    expect(mocks.edit).toHaveBeenCalledWith(annotation, "apply");
+    expect(mocks.edit).toHaveBeenCalledWith("p", annotation, "apply");
     expect(mocks.focus).not.toHaveBeenCalled();
     expect(mocks.reply).toHaveBeenLastCalledWith("p", { id: "e1", ok: true, value: "applied" });
     await answerAnnotations("p", { action: "annotations:apply", id: "e2", annotation, mode: "revise" });

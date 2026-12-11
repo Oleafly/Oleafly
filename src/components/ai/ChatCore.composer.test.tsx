@@ -2097,6 +2097,30 @@ describe("ChatCore drafts per chat and queued follow-ups", () => {
     await completeRun(1, "Second answer.");
   });
 
+  it.each([
+    ["while the send is still preparing", "tools"],
+    ["while the run is being set up", "budget"],
+  ])("sends once and empties the box when Enter is pressed again %s", async (_when, step) => {
+    let release: () => void = () => {};
+    const held = step === "tools" ? mocks.mcpAgentToolsList : mocks.checkProjectBudget;
+    await renderChat();
+    await waitFor(() => expect(mocks.mcpAgentToolsList).toHaveBeenCalled());
+    await act(async () => {});
+    held.mockClear().mockImplementation(
+      () => new Promise((resolve) => { release = () => resolve(step === "tools" ? [] : "ok"); }),
+    );
+    sendFromComposer("Only once");
+    await waitFor(() => expect(held).toHaveBeenCalled());
+    pressEnter();
+
+    await act(async () => release());
+    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    expect(composerBox().value).toBe("");
+    expect(Object.values(useAgentTurnsStore.getState().queuedByChat).flat()).toEqual([]);
+    await completeRun(0, "Done.");
+    expect(mocks.runs).toHaveLength(1);
+  });
+
   it("does not switch chats while a send is still preparing", async () => {
     let release: () => void = () => {};
     mocks.mcpAgentToolsList.mockImplementation(

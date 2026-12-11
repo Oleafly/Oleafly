@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mocks = vi.hoisted(() => ({
@@ -17,10 +17,13 @@ const mocks = vi.hoisted(() => ({
   flushForQuit: vi.fn(async () => {}),
   notifyError: vi.fn(),
   logError: vi.fn(async () => {}),
-  confirmStopTerminals: vi.fn(async (_request: { reason: string }) => true),
+  confirmStopTerminals: vi.fn(async (_request: { reason: string; mountPrompts?: () => void }) => true),
 }));
 
-vi.mock("@/lib/terminal-lifecycle", () => ({ confirmStopTerminals: mocks.confirmStopTerminals }));
+vi.mock("@/lib/terminal-lifecycle", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/terminal-lifecycle")>()),
+  confirmStopTerminals: mocks.confirmStopTerminals,
+}));
 
 vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: mocks.isTauri, invoke: mocks.invoke }));
@@ -35,6 +38,8 @@ vi.mock("@/store/files", () => ({
   useFilesStore: { getState: () => ({ flushForQuit: mocks.flushForQuit, projectId: null }) },
 }));
 
+import { projectLeaveAllowed } from "@/lib/project-leave-guards";
+import { requestTerminalPrompt, waitForTerminalPromptHost } from "@/lib/terminal-lifecycle";
 import { QuitGuard } from "./QuitGuard";
 
 function deferred<T>() {
@@ -75,6 +80,8 @@ beforeEach(() => {
   mocks.confirmStopTerminals.mockReset().mockResolvedValue(true);
 });
 
+const asked = (reason: string) => ({ reason, projectId: undefined, mountPrompts: expect.any(Function) });
+
 describe("QuitGuard", () => {
   it("flushes dirty buffers and confirms the quit when every save succeeds", async () => {
     render(<QuitGuard />);
@@ -98,7 +105,7 @@ describe("QuitGuard", () => {
     await fireQuitRequest(false);
 
     await waitFor(() => expect(mocks.cancelQuitFlush).toHaveBeenCalledTimes(1));
-    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "quit" });
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith(asked("quit"));
     expect(mocks.flushForQuit.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.confirmStopTerminals.mock.invocationCallOrder[0],
     );
@@ -106,12 +113,33 @@ describe("QuitGuard", () => {
     expect(screen.queryByText(/could not be saved/i)).toBeNull();
   });
 
+  it("asks before a project closes with the terminal panel closed, and not on a switch", async () => {
+    mocks.confirmStopTerminals.mockImplementation(async ({ mountPrompts }) => {
+      mountPrompts?.();
+      await waitForTerminalPromptHost(5_000);
+      return requestTerminalPrompt({ kind: "stop", reason: "close-project", jobs: [{ title: null, process: "make" }] });
+    });
+    render(<QuitGuard />);
+    expect(await projectLeaveAllowed({ projectId: "p", reason: "switch", targetProjectId: "q" })).toBe(true);
+    expect(mocks.confirmStopTerminals).not.toHaveBeenCalled();
+
+    for (const [button, allowed] of [["Cancel", false], ["Close project", true]] as const) {
+      const leaving = projectLeaveAllowed({ projectId: "p", reason: "close", targetProjectId: null });
+      const dialog = await screen.findByRole("alertdialog", {}, { timeout: 5_000 });
+      expect(dialog).toHaveTextContent("A program is still running in 1 terminal.");
+      fireEvent.click(within(dialog).getByRole("button", { name: new RegExp(`^${button}`) }));
+      expect(await leaving).toBe(allowed);
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    }
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ ...asked("close-project"), projectId: "p" });
+  });
+
   it("passes restart as the reason", async () => {
     render(<QuitGuard />);
     await fireQuitRequest(true);
 
     await waitFor(() => expect(mocks.confirmQuitFlush).toHaveBeenCalledWith(true));
-    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "restart" });
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith(asked("restart"));
   });
 
   it("quits when the terminal check itself fails", async () => {
@@ -221,7 +249,7 @@ describe("QuitGuard", () => {
     fireEvent.click(screen.getByRole("button", { name: /quit anyway/i }));
 
     await waitFor(() => expect(mocks.confirmQuitFlush).toHaveBeenCalledWith(false));
-    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "quit" });
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith(asked("quit"));
   });
 
   it("still asks about running terminals after quit anyway, and stays on no", async () => {
@@ -234,7 +262,7 @@ describe("QuitGuard", () => {
     await waitFor(() => expect(mocks.cancelQuitFlush).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole("button", { name: /restart anyway/i }));
 
-    await waitFor(() => expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "restart" }));
+    await waitFor(() => expect(mocks.confirmStopTerminals).toHaveBeenCalledWith(asked("restart")));
     await waitFor(() => expect(mocks.cancelQuitFlush).toHaveBeenCalledTimes(2));
     expect(mocks.confirmQuitFlush).not.toHaveBeenCalled();
   });
@@ -330,7 +358,7 @@ describe("QuitGuard window close", () => {
     await fireCloseRequest();
 
     await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("confirm_window_close"));
-    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith({ reason: "close-project" });
+    expect(mocks.confirmStopTerminals).toHaveBeenCalledWith(asked("close-project"));
     expect(mocks.flushForQuit.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.confirmStopTerminals.mock.invocationCallOrder[0],
     );

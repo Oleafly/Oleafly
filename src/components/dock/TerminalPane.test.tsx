@@ -2166,6 +2166,32 @@ describe("TerminalPane", () => {
       expect(onExit).toHaveBeenCalledWith({ code: 0, signal: null });
     });
 
+    it.each([
+      ["before the shell answers", true, { code: 0, signal: null }, "Build exited"],
+      ["after the shell answers", false, { code: 2, signal: null }, "Build exited with code 2"],
+    ])("keeps the last output of a shell that ended out of sight, with the exit %s", async (_when, first, exit, notice) => {
+      let answer: (session: unknown) => void = () => {};
+      mocks.invoke.mockImplementation((command: string) =>
+        command === "term_attach" ? new Promise((resolve) => (answer = resolve)) : Promise.resolve(undefined),
+      );
+      const onExit = vi.fn();
+      const title = "Build";
+      render(<TerminalPane projectId="project-1" title={title} sessionId="term-9" visible onExit={onExit} />);
+      await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("term_attach", expect.anything()));
+      const ended = () =>
+        act(() => {
+          mocks.channels[0].onmessage?.({ event: "snapshot", data: "built in 3s", bytes: 11 });
+          mocks.channels[0].onmessage?.({ event: "exit", ...exit });
+        });
+      if (first) ended();
+      await act(async () => answer({ ...ADOPTED, busy: false, program: null, exited: true }));
+      if (!first) ended();
+      expect(mocks.terminals[0].write).toHaveBeenCalledWith("built in 3s", expect.any(Function));
+      expect(onExit).not.toHaveBeenCalled();
+      expect(screen.getByTestId("dock-terminal-early-exit").textContent).toContain(notice);
+      expect(screen.getByTestId("dock-terminal-early-exit").textContent).not.toContain("right after it started");
+    });
+
     it("keeps a launched command's tab when it fails and says how", async () => {
       afterStartWindow();
       const onExit = vi.fn();

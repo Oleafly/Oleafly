@@ -41,6 +41,7 @@
     "editProjectRules": "Projectregels bewerken",
     "mcpNote": "Hiermee gaan de argumenten hieronder naar de ingestelde MCP-server.",
     "sessionAutoApprove": "Automatisch goedkeuren staat aan voor schrijfacties in deze sessie (verwijderen vraagt nog wel om een klik).",
+    "workingDirectory": "Werkmap",
     "mcpServer": "MCP-server",
     "toolLabel": "Tool",
     "figureAlt": "Voorbeeld van de figuur",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Kon de ingeschakelde vaardigheden niet laden. Probeer het opnieuw.",
     "approvalModeLoadFailed": "Kon de goedkeuringsmodus niet laden.",
     "approvalRulesLoadFailed": "Kon de goedkeuringsregels van het project niet laden.",
+    "restoreFailed": "Kon niet herstellen: {{error}}",
     "steerFailed": "De lopende beurt kon niet worden bijgestuurd.",
     "approvalRuleSaveFailed": "Kon de goedkeuringsregel van het project niet opslaan.",
     "tooManyTools": "Er staan {{enabled}} tools aan, maar een run ondersteunt er maximaal {{max}}. Schakel er minstens {{excess}} uit bij Tools en probeer het opnieuw."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Dit gesprek kon niet worden weergegeven. Begin een nieuwe chat of open hem opnieuw vanuit de geschiedenis.",
+    "checkpointRestored": "Project teruggezet naar dit checkpoint",
+    "restoring": "Herstellen…",
+    "restoreCheckpoint": "Code terugzetten naar vóór dit antwoord",
+    "restoreConfirm": "De projectbestanden terugzetten naar vóór dit antwoord? Daarmee vervallen ook de codewijzigingen uit latere AI-antwoorden. Het gesprek blijft staan.",
     "noResponse": "Er kwam geen antwoord op dit bericht. De stream is onderbroken. Stuur het opnieuw of begin een nieuwe chat.",
     "projectSubtitle": "Bezig met \"{{project}}\"",
     "noOutput": "Het model gaf geen uitvoer terug. Kijk bij Instellingen → AI-assistent.",
@@ -1145,6 +1151,10 @@
       "title": "Deze chat stoppen en sluiten?",
       "description": "De agent is nog bezig in dit tabblad. Als je het tabblad sluit, stopt de agent. De chat blijft bewaard in Chatgeschiedenis.",
       "confirm": "Stoppen en sluiten"
+    },
+    "closeDraft": {
+      "title": "Dit tabblad sluiten?",
+      "description": "Het bericht dat je nog niet hebt verstuurd, gaat verloren."
     },
     "view": {
       "label": "Weergeven",

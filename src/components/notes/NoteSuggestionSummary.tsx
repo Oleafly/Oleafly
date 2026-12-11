@@ -6,15 +6,16 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DiffStat } from "@/components/ui/diff-stat";
+import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { createEmitter } from "@/lib/emitter";
 import { openNoteEditor, waitForNoteEditor } from "@/lib/open-note-editors";
 import { useAcpSessionsStore } from "@/store/acp-sessions";
 import type { ChatMessage, ToolEntry } from "@/store/chats";
 import { NoteDockContext } from "./NoteDock";
-import { replyEdits, turnReplyText } from "./note-acp";
-import { editsStat } from "./note-assistant-tools";
+import { agentBusy, replyEdits, turnReplyText } from "./note-acp";
+import { editsStat, planNoteEdits } from "./note-assistant-tools";
 import type { NoteEdit } from "./note-edits";
-import { noteEditorLink } from "./note-pending-suggestions";
+import { noteEditorLink, type NoteEditorLink } from "./note-pending-suggestions";
 import { hasPending, isReviewNavigation, moveReview, reviewSummary } from "./note-suggestions";
 
 interface SuggestionTotals {
@@ -33,6 +34,7 @@ interface RememberedSuggestions {
   readonly noteId: string;
   readonly edits: readonly NoteEdit[];
   readonly unplaced: number;
+  readonly missed?: readonly NoteEdit[];
   readonly outcome?: SuggestionOutcome;
 }
 
@@ -130,6 +132,33 @@ export function suggestionOutcome(edits: readonly NoteEdit[], source: string): S
   return { accepted: edits.filter((edit) => landed(edit, note)).length, total: edits.length };
 }
 
+export function suggestReplyEdits(
+  noteId: string,
+  key: string,
+  edits: readonly NoteEdit[],
+  link: NoteEditorLink | null,
+  had: readonly NoteEdit[] = [],
+): void {
+  const rest = edits.filter((edit) => !had.includes(edit));
+  const valid = link ? planNoteEdits(link.readSource(), rest).valid : [];
+  if (valid.length > 0) link?.propose(valid);
+  const missed = rest.filter((edit) => !valid.includes(edit));
+  const settled = had.length > 0 && valid.length === 0 && link?.pending() === 0;
+  rememberSuggestions(key, {
+    noteId,
+    edits: [...had, ...valid],
+    unplaced: missed.length,
+    missed,
+    outcome: settled ? { accepted: had.length, total: had.length } : undefined,
+  });
+}
+
+function bringBack(noteId: string, key: string, edits: readonly NoteEdit[], viewOnly: boolean): void {
+  const link = viewOnly ? null : noteEditorLink(noteId);
+  const note = link ? flat(link.readSource()) : null;
+  suggestReplyEdits(noteId, key, edits, link, note === null ? [] : edits.filter((edit) => landed(edit, note)));
+}
+
 function unsettled(noteId: string): string[] {
   const keys: string[] = [];
   for (const [key, entry] of remembered) if (entry.noteId === noteId && !entry.outcome) keys.push(key);
@@ -144,7 +173,7 @@ export function watchSuggestionOutcomes(noteId: string, editor: Editor): () => v
   const reopen = () => {
     for (const key of settledLast) {
       const entry = remembered.get(key);
-      if (entry?.outcome) remembered.set(key, { noteId: entry.noteId, edits: entry.edits, unplaced: entry.unplaced });
+      if (entry?.outcome) remembered.set(key, { ...entry, outcome: undefined });
     }
     settledLast = [];
     changed();
@@ -292,9 +321,18 @@ export function NoteSuggestionSummary({
   noteId,
   totals,
   outcome,
-}: Readonly<{ noteId: string; totals: SuggestionTotals; outcome: SuggestionOutcome | null }>) {
-  const { t } = useTranslation(["notes"]);
+  missed = [],
+  onReview,
+}: Readonly<{
+  noteId: string;
+  totals: SuggestionTotals;
+  outcome: SuggestionOutcome | null;
+  missed?: readonly NoteEdit[];
+  onReview?: () => void;
+}>) {
+  const { t } = useTranslation(["common", "notes"]);
   const pending = useAgentPending(noteId);
+  const { copied, copy } = useCopyStatus();
   if (totals.placed === 0 && totals.unplaced === 0) return null;
   return (
     <div data-suggestion-summary className="mx-1 mt-1.5 min-w-0 space-y-1">
@@ -307,17 +345,35 @@ export function NoteSuggestionSummary({
           <DiffStat added={totals.added} removed={totals.removed} className="text-[0.6875rem]" />
           <span aria-hidden className="flex-1" />
           {outcome && <OutcomeBadge outcome={outcome} />}
-          {!outcome && pending && (
-            <Button type="button" variant="ghost" size="xs" onClick={() => reviewNoteSuggestions(noteId)}>
+          {!outcome && (pending || onReview) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                onReview?.();
+                reviewNoteSuggestions(noteId);
+              }}
+            >
               {t(($) => $.notes.assistant.reviewSuggestions)}
             </Button>
           )}
         </div>
       )}
       {totals.unplaced > 0 && (
-        <p className="px-1 text-[0.6875rem] text-muted-foreground">
-          {t(($) => $.notes.assistant.suggestionsUnplaced, { count: totals.unplaced })}
-        </p>
+        <div className="flex min-w-0 items-center gap-1.5 px-1 text-[0.6875rem] text-muted-foreground">
+          <p className="min-w-0">{t(($) => $.notes.assistant.suggestionsUnplaced, { count: totals.unplaced })}</p>
+          {missed.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => void copy(missed.map((edit) => edit.replace || edit.find).join("\n\n"))}
+            >
+              {copied ? t(($) => $.common.actions.copied) : t(($) => $.common.actions.copy)}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -338,14 +394,25 @@ export function AgentTurnSuggestions({
   const sessionId = useAcpSessionsStore((state) => state.activeByProject[slot] ?? null);
   const keys = useMemo(() => (sessionId ? [agentTurnKey(sessionId, turnId)] : []), [sessionId, turnId]);
   const known = useRemembered(keys)?.[0];
+  const busy = useAcpSessionsStore((state) => sessionId !== null && agentBusy(state, sessionId));
+  const viewOnly = useContext(NoteDockContext)?.viewOnly ?? false;
   const edits = useMemo(() => {
+    void busy;
     if (known) return known.edits;
     const events = sessionId ? (useAcpSessionsStore.getState().events[sessionId] ?? []) : [];
     return replyEdits(turnReplyText(events, turnId));
-  }, [known, sessionId, turnId]);
+  }, [busy, known, sessionId, turnId]);
   const totals = useMemo(
     () => ({ placed: edits.length, ...editsStat(edits), unplaced: known?.unplaced ?? 0 }),
     [edits, known],
   );
-  return <NoteSuggestionSummary noteId={noteId} totals={totals} outcome={known?.outcome ?? null} />;
+  return (
+    <NoteSuggestionSummary
+      noteId={noteId}
+      totals={totals}
+      outcome={known?.outcome ?? null}
+      missed={known?.missed}
+      onReview={known || busy ? undefined : () => bringBack(noteId, keys[0], edits, viewOnly)}
+    />
+  );
 }

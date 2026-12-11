@@ -41,6 +41,7 @@
     "editProjectRules": "Rediger prosjektreglene",
     "mcpNote": "Dette sender argumentene nedenfor til MCP-serveren som er satt opp.",
     "sessionAutoApprove": "Automatisk godkjenning for økten er på for skriving (sletting krever fortsatt et klikk).",
+    "workingDirectory": "Arbeidsmappe",
     "mcpServer": "MCP-server",
     "toolLabel": "Verktøy",
     "figureAlt": "Forhåndsvisning av figuren",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Kunne ikke laste de påslåtte ferdighetene. Prøv igjen.",
     "approvalModeLoadFailed": "Kunne ikke laste godkjenningsmodusen.",
     "approvalRulesLoadFailed": "Kunne ikke laste godkjenningsreglene for prosjektet.",
+    "restoreFailed": "Kunne ikke gjenopprette: {{error}}",
     "steerFailed": "Kunne ikke styre runden som pågår.",
     "approvalRuleSaveFailed": "Kunne ikke lagre godkjenningsregelen for prosjektet.",
     "tooManyTools": "{{enabled}} verktøy er på, men en kjøring støtter opptil {{max}}. Slå av minst {{excess}} under Verktøy og prøv igjen."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Denne samtalen kunne ikke vises. Start en ny samtale, eller åpne den på nytt fra historikken.",
+    "checkpointRestored": "Prosjektet er gjenopprettet til dette sjekkpunktet",
+    "restoring": "Gjenoppretter…",
+    "restoreCheckpoint": "Gjenopprett koden til slik den var før dette svaret",
+    "restoreConfirm": "Gjenopprette prosjektfilene til slik de var før dette svaret? Det forkaster også kodeendringer fra senere AI-svar. Samtalen blir stående.",
     "noResponse": "Det kom ikke noe svar på denne meldingen. Strømmen ble avbrutt. Send den på nytt, eller start en ny samtale.",
     "projectSubtitle": "Jobber med \"{{project}}\"",
     "noOutput": "Modellen ga ingenting tilbake. Se Innstillinger → AI-assistent.",
@@ -1145,6 +1151,10 @@
       "title": "Vil du stoppe og lukke denne samtalen?",
       "description": "Agenten jobber fortsatt i denne fanen. Hvis du lukker fanen, stopper den. Samtalen blir liggende i Samtalehistorikk.",
       "confirm": "Stopp og lukk"
+    },
+    "closeDraft": {
+      "title": "Vil du lukke denne fanen?",
+      "description": "Meldingen du ikke har sendt, går tapt."
     },
     "view": {
       "label": "Vis",

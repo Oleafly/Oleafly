@@ -4,6 +4,7 @@ import { EDITOR_CURSOR_HEIGHTS } from "@oleafly/editor/cursor-height";
 import { SUPPORTED_LOCALES, type LocalePreference } from "@oleafly/i18n-contract";
 import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
 import { COMMENT_COLORS } from "@/lib/comment-color";
+import { AUTO_LANGUAGE, DICTATION_MODELS, WHISPER_LANGUAGES } from "@/lib/dictation";
 import { canStoreWord, normalizeDictionaryWord } from "@/lib/dictionary";
 import type { EditorColorSettings, EditorThemeId } from "@/lib/editor-themes";
 import { PEER_NAME_MODES } from "@/lib/peer-name-modes";
@@ -60,6 +61,7 @@ import { parseThemeCustomizationImport, type ThemeCustomization } from "@/lib/th
 import { themePresetIds } from "@/lib/theme-presets";
 import type { AppConfig, Persona, SavedInstruction } from "@/lib/tauri";
 import type { CompileMode } from "@/store/compile";
+import { DICTATION_ENTER_ACTIONS, type SharedDictation } from "@/store/dictation";
 import {
   EDITOR_KEY_DEFINITIONS,
   normalizeEditorKey,
@@ -155,6 +157,7 @@ export interface SettingsSnapshot {
   words: readonly string[];
   snippetFiles: readonly SnippetFileText[];
   compile: CompilePreferences;
+  dictation: SharedDictation;
   config: ConfigPreferences | null;
 }
 
@@ -167,6 +170,7 @@ export interface SettingsPlan {
   words?: string[];
   snippetFiles?: SnippetFileText[];
   compile: Partial<CompilePreferences>;
+  dictation: Partial<SharedDictation>;
   config: Partial<ConfigPreferences>;
 }
 
@@ -217,6 +221,16 @@ function config<K extends keyof ConfigPreferences>(
 ): SettingField {
   return field(path, type, (snapshot) => snapshot.config?.[key], (value, plan) => {
     plan.config[key] = value;
+  });
+}
+
+function dictation<K extends keyof SharedDictation>(key: K, values: readonly SharedDictation[K][]): SettingField {
+  const known: ValueType<SharedDictation[K] | null> = {
+    parse: (raw) => ok(values.find((value) => value === raw) ?? null),
+    same: (left, right) => right === null || left === right,
+  };
+  return field(`ai.dictation.${key}`, known, (snapshot) => snapshot.dictation[key], (value, plan) => {
+    if (value !== null) plan.dictation[key] = value;
   });
 }
 
@@ -828,6 +842,9 @@ export const SETTINGS_FIELDS: readonly SettingField[] = [
   config("ai.personas", "ai_personas", personas),
   config("ai.savedInstructions", "ai_saved_instructions", savedInstructions),
   config("ai.modelFavorites", "ai_model_favorites", modelFavorites),
+  dictation("model", DICTATION_MODELS),
+  dictation("language", [AUTO_LANGUAGE, ...WHISPER_LANGUAGES]),
+  dictation("enter", DICTATION_ENTER_ACTIONS),
 
   config("research.keepAwake", "research_keep_awake", bool),
   config("research.notifications", "research_notifications", bool),

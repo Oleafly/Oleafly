@@ -22,20 +22,22 @@ function layoutOf(state: PaneLayout): PaneLayout {
 }
 
 export function maximizeDiff(key: string): void {
-  if (useDiffStore.getState().maximized) return;
+  const { maximized, setMaximized } = useDiffStore.getState();
+  if (maximized) return;
   const saved = layoutOf(useSettingsStore.getState());
-  useSettingsStore.setState(MAXIMIZED);
-  const stop = useSettingsStore.subscribe((state) => {
-    if (PANES.every((pane) => state[pane] === MAXIMIZED[pane])) return;
-    stop();
-    useDiffStore.getState().setMaximized(null);
-  });
-  useDiffStore.getState().setMaximized({
+  let stop = () => {};
+  setMaximized({
     key,
     restore: () => {
       stop();
       useSettingsStore.setState(saved);
     },
+  });
+  useSettingsStore.setState(MAXIMIZED);
+  stop = useSettingsStore.subscribe((state) => {
+    if (PANES.every((pane) => state[pane] === MAXIMIZED[pane])) return;
+    stop();
+    useDiffStore.getState().setMaximized(null);
   });
 }
 

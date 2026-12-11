@@ -1,6 +1,7 @@
-import { acpDisconnect, acpEvents, acpSessionDelete } from "@/lib/acp";
+import { acpEvents } from "@/lib/acp";
 import {
-  acpCancelStartInSlot, acpComposerId, acpSlotProject, acpStartInSlot, mergeAcpEvents, useAcpSessionsStore, type AcpPromptDraft,
+  acpCancelStartInSlot, acpComposerId, acpSlotLife, acpSlotProject, acpStartInSlot, mergeAcpEvents, removeAcpSession,
+  useAcpSessionsStore, type AcpPromptDraft,
 } from "@/store/acp-sessions";
 import { useComposerDrafts } from "@/store/composer-drafts";
 
@@ -21,11 +22,7 @@ function wantsWarm(slot: string, key: string, agentId: string): boolean {
 
 function removeWarm(slot: string, session: State["sessions"][string]): void {
   useComposerDrafts.getState().moveDraft(acpComposerId(slot, session.agentId, session.id), acpComposerId(slot, session.agentId));
-  const project = acpSlotProject(slot);
-  void acpSessionDelete(project, session.id, false)
-    .catch(() => acpDisconnect(project, session.id))
-    .catch(() => {})
-    .finally(() => useAcpSessionsStore.getState().forgetSession(project, session.id));
+  void removeAcpSession(acpSlotProject(slot), session.id);
 }
 
 function dropReplaced(state: State, previous: State): void {
@@ -58,7 +55,7 @@ async function launch(slot: string, agentId: string, workspace: string, key: str
   if (!snapshot) return;
   const id = snapshot.session.id;
   if (!wantsWarm(slot, key, agentId)) {
-    await acpSessionDelete(project, id, false).catch(() => {});
+    await removeAcpSession(project, id);
     return;
   }
   const store = useAcpSessionsStore.getState();
@@ -109,7 +106,9 @@ export async function startConversation(
   workProjectId: string | null,
   draft?: AcpPromptDraft,
 ): Promise<void> {
+  const life = acpSlotLife(slot);
   await flights.get(slot)?.done.catch(() => {});
+  if (life.aborted) return;
   const store = useAcpSessionsStore.getState();
   const id = adoptWarm(slot, agentId, workProjectId ?? acpSlotProject(slot));
   if (!id) {

@@ -300,7 +300,7 @@
       "reviewOnPdf": "Controleren in PDF",
       "reviewLeavesOut_one": "{{count}} wijziging die je in de PDF hebt teruggedraaid, wordt weggelaten.",
       "reviewLeavesOut_other": "{{count}} wijzigingen die je in de PDF hebt teruggedraaid, worden weggelaten.",
-      "reviewDecisionsFailed": "De keuzes die je in de PDF-controle hebt gemaakt, konden niet worden gelezen, dus Toepassen neemt elke wijziging mee.",
+      "reviewDecisionsFailed": "De keuzes die je in de PDF-controle hebt gemaakt, konden niet worden gelezen. Probeer het opnieuw voordat je de wijzigingen toepast.",
       "reviewBeforeApply": "Bekijk elk geselecteerd bestand voordat je het toepast."
     },
     "confirm": {

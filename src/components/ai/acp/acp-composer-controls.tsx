@@ -16,8 +16,8 @@ import {
   type AcpSession, type AcpSessionStatus, type AcpSnapshot,
 } from "@/lib/acp";
 import {
-  type AcpChoices, type AcpControls, acpChoicesDeferred, chooseAcpControl, MODE_CHOICE, MODEL_CHOICE, slotChoices,
-  takeAcpChoices, useAcpAgentMemory, withAcpChoices,
+  type AcpChoices, type AcpControls, acpChoicesDeferred, chooseAcpControl, MODE_CHOICE, MODEL_CHOICE, rememberAcpPick,
+  slotChoices, takeAcpChoices, useAcpAgentMemory, withAcpChoices,
 } from "@/store/acp-agent-memory";
 import { acpPickComposerId, useAcpSessionsStore } from "@/store/acp-sessions";
 import { useAssistantRuntimeStore } from "@/store/assistant-runtime";
@@ -110,18 +110,19 @@ export function useAcpComposerControls(input: AcpComposerControlsInput): AcpComp
     if ((sessionId !== owner || status !== "ready") && agentId) takeAcpChoices(slot, agentId);
   }, [agentId, sessionId, slot, status]);
 
-  const apply = useCallback((request: Promise<AcpSnapshot> | null) => {
+  const apply = useCallback((request: Promise<AcpSnapshot> | null, applied?: () => void) => {
     if (!request) return;
     onError(null);
     setPending(true);
     void request
       .then((snapshot) => useAcpSessionsStore.getState().setSnapshot(snapshot))
+      .then(applied)
       .catch((error: unknown) => onError(acpError(error)))
       .finally(() => setPending(false));
   }, [onError]);
 
   const choose = useCallback((key: string, value: AcpConfigValue, request: (live: AcpSession) => Promise<AcpSnapshot> | null) => {
-    if (session?.status === "ready") apply(request(session));
+    if (session?.status === "ready") apply(request(session), () => rememberAcpPick(session.agentId, key, value));
     else if (agentId && acpChoicesDeferred(session)) chooseAcpControl(slot, agentId, key, value);
   }, [agentId, apply, session, slot]);
 

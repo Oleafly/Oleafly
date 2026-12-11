@@ -1,3 +1,4 @@
+import { useTerminalsStore } from "@/store/terminals";
 import { termForeground } from "./terminal-ipc";
 
 interface TerminalSessionRecord {
@@ -20,25 +21,24 @@ export function terminalSessionFor(tabId: string): { projectId: string; sessionI
 }
 
 export interface TerminalTabJob {
-  tabId: string;
+  tabId: string | null;
   process: string | null;
 }
 
-export async function terminalJobs(projectId: string, tabIds?: readonly string[]): Promise<TerminalTabJob[]> {
-  const entries = [...sessions].filter(
-    ([tabId, record]) => record.projectId === projectId && (!tabIds || tabIds.includes(tabId)),
-  );
-  if (entries.length === 0) return [];
-  const tabBySession = new Map(entries.map(([tabId, record]) => [record.sessionId, tabId]));
+function tabsBySession(): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const tab of useTerminalsStore.getState().tabs) if (tab.sessionId) found.set(tab.sessionId, tab.id);
+  for (const [tabId, record] of sessions) found.set(record.sessionId, tabId);
+  return found;
+}
+
+export async function terminalJobs(projectId: string | null, tabIds?: readonly string[]): Promise<TerminalTabJob[]> {
+  const tabs = tabsBySession();
+  const asked = tabIds && [...tabs].flatMap(([sessionId, tabId]) => (tabIds.includes(tabId) ? [sessionId] : []));
+  if (asked?.length === 0) return [];
   try {
-    const jobs = await termForeground(
-      projectId,
-      entries.map(([, record]) => record.sessionId),
-    );
-    return jobs.flatMap((job) => {
-      const tabId = tabBySession.get(job.id);
-      return tabId ? [{ tabId, process: job.process }] : [];
-    });
+    const jobs = await termForeground(projectId, asked);
+    return jobs.map((job) => ({ tabId: tabs.get(job.id) ?? null, process: job.process }));
   } catch {
     return [];
   }

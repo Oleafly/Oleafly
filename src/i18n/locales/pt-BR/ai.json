@@ -41,6 +41,7 @@
     "editProjectRules": "Editar as regras do projeto",
     "mcpNote": "Isso envia os argumentos abaixo para o servidor MCP configurado.",
     "sessionAutoApprove": "A aprovação automática da sessão está ligada para gravações (exclusões ainda precisam de um clique).",
+    "workingDirectory": "Diretório de trabalho",
     "mcpServer": "Servidor MCP",
     "toolLabel": "Ferramenta",
     "figureAlt": "Prévia da figura",
@@ -933,6 +934,7 @@
     "skillsLoadFailed": "Não foi possível carregar as habilidades ativas. Tente de novo.",
     "approvalModeLoadFailed": "Não foi possível carregar o modo de aprovação.",
     "approvalRulesLoadFailed": "Não foi possível carregar as regras de aprovação do projeto.",
+    "restoreFailed": "Não foi possível restaurar: {{error}}",
     "steerFailed": "Não foi possível redirecionar o turno em andamento.",
     "approvalRuleSaveFailed": "Não foi possível salvar a regra de aprovação do projeto.",
     "tooManyTools": "{{enabled}} ferramentas estão ativas, mas uma execução comporta no máximo {{max}}. Desative ao menos {{excess}} em Ferramentas e tente de novo."
@@ -992,6 +994,10 @@
   },
   "conversation": {
     "renderFailed": "Não foi possível renderizar esta conversa. Comece uma nova ou reabra pelo histórico.",
+    "checkpointRestored": "Projeto restaurado para este ponto de verificação",
+    "restoring": "Restaurando…",
+    "restoreCheckpoint": "Restaurar o código para antes desta resposta",
+    "restoreConfirm": "Restaurar os arquivos do projeto para antes desta resposta? Isso também descarta as mudanças de código feitas por respostas posteriores da IA. A conversa continua aqui.",
     "noResponse": "Nenhuma resposta chegou para esta mensagem. O fluxo foi interrompido. Envie de novo ou comece uma nova conversa.",
     "projectSubtitle": "Trabalhando em \"{{project}}\"",
     "noOutput": "O modelo não devolveu saída alguma. Confira em Configurações → Assistente de IA.",
@@ -1159,6 +1165,10 @@
       "title": "Parar e fechar esta conversa?",
       "description": "O agente ainda está trabalhando nesta aba. Fechar a aba faz ele parar. A conversa continua no Histórico de conversas.",
       "confirm": "Parar e fechar"
+    },
+    "closeDraft": {
+      "title": "Fechar esta aba?",
+      "description": "A mensagem que você não enviou será perdida."
     },
     "view": {
       "label": "Mostrar",

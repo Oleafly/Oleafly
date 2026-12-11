@@ -514,6 +514,89 @@ describe("useConversationFollow", () => {
     expect(restoredPosition("thread-a")).toBeNull();
   });
 
+  describe("while the panel is closed", () => {
+    function hide(element: HTMLElement, values: Geometry) {
+      const home = element.parentElement as HTMLElement;
+      const shown = { ...values };
+      element.remove();
+      Object.assign(values, { top: 0, height: 0, scrollHeight: 0 });
+      resized();
+      act(() => {
+        fireEvent.scroll(element);
+      });
+      return (next: Partial<Geometry> = {}) => {
+        home.append(element);
+        Object.assign(values, shown, next);
+        act(() => {
+          fireEvent.scroll(element);
+        });
+        resized();
+      };
+    }
+
+    function readingAt(top: number) {
+      const thread = crypto.randomUUID();
+      const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+      const element = scroller(values);
+      const view = renderHook(() => useConversationFollow({ current: element }, { working: false, resetKey: thread }));
+      act(() => {
+        attachConversationFollow(element, view.result.current.control, () => thread);
+      });
+      act(() => {
+        fireEvent.wheel(element, { deltaY: -100 });
+      });
+      values.top = top;
+      act(() => {
+        fireEvent.scroll(element);
+      });
+      rememberReadingPosition(thread, "m-3", 12);
+      return { element, view, values, thread };
+    }
+
+    it("keeps the place the reader left", () => {
+      const { element, view, values, thread } = readingAt(400);
+
+      const show = hide(element, values);
+      expect(view.result.current.released).toBe(true);
+      expect(view.result.current.atEnd).toBe(false);
+      expect(restoredPosition(thread)).toEqual({ key: "m-3", offset: 12 });
+
+      show();
+      expect(values.top).toBe(400);
+      expect(view.result.current.released).toBe(true);
+      expect(view.result.current.atEnd).toBe(false);
+      expect(restoredPosition(thread)).toEqual({ key: "m-3", offset: 12 });
+    });
+
+    it("goes on following, and shows the end of what arrived meanwhile", () => {
+      const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+      const { element, view } = setup(values);
+
+      const show = hide(element, values);
+      expect(view.result.current.following).toBe(true);
+
+      show({ scrollHeight: 5_000 });
+      expect(view.result.current.following).toBe(true);
+      expect(values.top).toBe(4_500);
+    });
+
+    it("keeps a new prompt where it was anchored", () => {
+      const values = { top: 1_500, height: 500, scrollHeight: 2_000 };
+      const { element, view } = setup(values);
+      act(() => view.result.current.followNewTurn());
+      userRow(element, "u2", 1_900);
+      act(() => flushFrames());
+      expect(view.result.current.anchored).toBe(true);
+
+      const show = hide(element, values);
+      expect(view.result.current.anchored).toBe(true);
+
+      show();
+      expect(view.result.current.anchored).toBe(true);
+      expect(values.top).toBe(1_880);
+    });
+  });
+
   it("scrolls to the end itself before a list attaches", () => {
     const values = { top: 0, height: 500, scrollHeight: 2_000 };
     const element = scroller(values);

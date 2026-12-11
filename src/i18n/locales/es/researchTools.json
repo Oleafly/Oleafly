@@ -302,7 +302,7 @@
       "reviewLeavesOut_one": "Se omite {{count}} cambio que revertiste en el PDF.",
       "reviewLeavesOut_many": "Se omiten {{count}} cambios que revertiste en el PDF.",
       "reviewLeavesOut_other": "Se omiten {{count}} cambios que revertiste en el PDF.",
-      "reviewDecisionsFailed": "No se pudieron leer las decisiones que tomaste en la revisión del PDF, así que Aplicar incluye todos los cambios.",
+      "reviewDecisionsFailed": "No se pudieron leer las decisiones que tomaste en la revisión del PDF. Vuelve a intentarlo antes de aplicar los cambios.",
       "reviewBeforeApply": "Revisa cada archivo seleccionado antes de aplicarlo."
     },
     "confirm": {

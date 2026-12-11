@@ -7,7 +7,9 @@ import {
   type AgentTab,
   agentLayoutStorageKey,
   agentTabStatus,
+  agentTabHeld,
   conversationKey,
+  holdAgentTab,
   IDLE_AGENT_TAB,
   onAgentTabClosed,
   sameConversation,
@@ -169,6 +171,23 @@ describe("a project's agent tabs", () => {
     expect(useAgentTabs.getState().layouts).toBe(before);
   });
 
+  it("goes back to the chat when a tab's conversation changes, unless the change says which view to show", () => {
+    const [id] = ids();
+    store().updateTab(PROJECT, id, { conversation: CHAT });
+    store().showDiff(PROJECT, id);
+    store().updateTab(PROJECT, id, { title: "Renamed" });
+    store().updateTab(PROJECT, id, { conversation: { ...CHAT } as AgentConversationRef, tree: { mode: "copy", treeId: null } });
+    expect(store().tabs(PROJECT)[0].view).toBe("diff");
+
+    store().updateTab(PROJECT, id, { conversation: null });
+    expect(store().tabs(PROJECT)[0].view).toBe("chat");
+
+    store().updateTab(PROJECT, id, { conversation: SESSION, view: "diff" });
+    expect(store().tabs(PROJECT)[0].view).toBe("diff");
+    store().updateTab(PROJECT, id, { runtime: "builtin" });
+    expect(store().tabs(PROJECT)[0]).toMatchObject({ conversation: null, view: "chat" });
+  });
+
   it("focuses the tab that already shows a conversation instead of opening it twice", () => {
     const [first] = ids();
     store().updateTab(PROJECT, first, { conversation: CHAT });
@@ -227,6 +246,25 @@ describe("a project's agent tabs", () => {
       expect(agentTabStatus(useAgentTabStatus.getState(), busy).approval).toBe(true);
       useAgentTabStatus.setState({ byTab: {} });
     }
+  });
+
+  it("holds a tab while something starts in it, until every start let go", () => {
+    const [id] = ids();
+    const held = () => agentTabHeld(useAgentTabStatus.getState(), id);
+    const first = holdAgentTab(id);
+    const second = holdAgentTab(id);
+    expect(held()).toBe(true);
+    expect(store().showConversation(PROJECT, SESSION).id).not.toBe(id);
+    first();
+    first();
+    expect(held()).toBe(true);
+    second();
+    expect(held()).toBe(false);
+
+    const late = holdAgentTab(id);
+    store().closeTab(PROJECT, id);
+    late();
+    expect(useAgentTabStatus.getState().byTab).not.toHaveProperty(id);
   });
 
   it("opens a tab's diff and activates the tab", () => {

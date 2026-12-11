@@ -50,7 +50,10 @@ export const useMcpApprovalStore = create<McpApprovalState>((set, get) => ({
   },
   approveSession(id) {
     set({ sessionAutoApprove: true });
-    get().decide(id, true);
+    const { queue, decide } = get();
+    for (const waiting of queue) {
+      if (waiting.id === id || isAutoApprovable(waiting.req.tool)) decide(waiting.id, true);
+    }
   },
   setSessionAutoApprove(v) {
     set({ sessionAutoApprove: v });

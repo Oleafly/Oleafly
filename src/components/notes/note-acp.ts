@@ -212,7 +212,7 @@ type SessionsState = ReturnType<typeof useAcpSessionsStore.getState>;
 
 const BUSY_STATUSES: ReadonlySet<string> = new Set(["connecting", "running", "cancelling"]);
 
-function agentBusy(state: SessionsState, sessionId: string): boolean {
+export function agentBusy(state: SessionsState, sessionId: string): boolean {
   const session = state.sessions[sessionId];
   if (!session) return false;
   return (

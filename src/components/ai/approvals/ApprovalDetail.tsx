@@ -97,8 +97,8 @@ export function ApprovalDetail({ request }: Readonly<{ request: ApprovalRequestV
   const displayText = useDisplayText();
   return (
     <div data-approval-kind={request.kind} className="flex min-w-0 flex-col gap-1.5 text-xs">
-      {request.code !== undefined && <ApprovalText text={request.code} label={noun(request.kind, t)} />}
       {request.note && <p className="select-text text-muted-foreground">{displayText(request.note)}</p>}
+      {request.code !== undefined && <ApprovalText text={request.code} label={noun(request.kind, t)} />}
       {request.fields && request.fields.length > 0 && (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
           {request.fields.map((field) => (

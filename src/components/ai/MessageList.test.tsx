@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentTodo } from "@/store/agent-todos";
 import type { ChatMessage, TurnTiming } from "@/store/chats";
 import { createLiveMessageStore, type LiveMessageStore } from "./live-message";
-import { CHAT_SCROLL_TO_INDEX_EVENT, holdChatAnchor } from "./chat-scroll";
+import { CHAT_SCROLL_TO_INDEX_EVENT, holdChatAnchor, restoredPosition } from "./chat-scroll";
 import { useConversationFollow } from "./use-conversation-follow";
 import { PathResolverProvider } from "@/components/ui/path-resolver";
 import {
@@ -584,12 +584,14 @@ describe("MessageList windowing", () => {
 
     values.top = 2;
     fireEvent.scroll(scroll);
+    values.top = 4;
+    fireEvent.scroll(scroll);
     values.top = 15_000;
     fireEvent.scroll(scroll);
     fireEvent.scroll(scroll);
 
     const expected = visibleRange(messageOffsets(conversation(200), new Map()), 15_000, 500).visible;
-    expect(announced).toEqual([expected]);
+    expect(announced).toEqual([0, expected]);
   });
 
   it("leaves the reader in place while a row they are reading grows below them", () => {
@@ -918,6 +920,61 @@ describe("MessageList with conversation follow", () => {
     expect(view.container.querySelector('[data-mm-index="20"]')).not.toBeNull();
     expect(scroll).toHaveAttribute("data-follow", "released");
     expect(scroll).toHaveAttribute("data-at-end", "false");
+  });
+
+  it("keeps the reader's place and the measured rows while the panel is closed", () => {
+    const observers: { callback: ResizeObserverCallback; elements: Set<Element> }[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      elements = new Set<Element>();
+      constructor(readonly callback: ResizeObserverCallback) {
+        observers.push(this);
+      }
+      observe = (element: Element) => { this.elements.add(element); };
+      unobserve = (element: Element) => { this.elements.delete(element); };
+      disconnect = () => { this.elements.clear(); };
+    });
+    const resizeAll = (height: (row: HTMLElement) => number) =>
+      act(() => {
+        for (const observer of observers) {
+          const entries = [...observer.elements].map((target) => {
+            const blockSize = height(target as HTMLElement);
+            return { target, contentRect: { height: blockSize }, borderBoxSize: [{ blockSize }] };
+          });
+          if (entries.length > 0) observer.callback(entries as unknown as ResizeObserverEntry[], observer as unknown as ResizeObserver);
+        }
+      });
+    const rowHeight = (row: HTMLElement) => estimateMessageHeight(messages[Number(row.dataset.mmIndex ?? 0)].msg);
+
+    const messages = conversation(40);
+    const offsets = messageOffsets(messages, new Map());
+    const place = { top: offsets[20] + 30, height: 500, scrollHeight: offsets[40] };
+    const view = render(<FollowHarness messages={messages} chatId="closed-panel" />);
+    const scroll = view.getByTestId("scroll");
+    const values = { top: offsets[39], height: 500, scrollHeight: offsets[40] };
+    geometry(scroll, values);
+    fireEvent.wheel(scroll, { deltaY: -120 });
+    values.top = place.top;
+    fireEvent.scroll(scroll);
+    const mounted = [...scroll.querySelectorAll("[data-mm-index]")].map((row) => row.getAttribute("data-mm-index"));
+
+    view.container.remove();
+    Object.assign(values, { top: 0, height: 0, scrollHeight: 0 });
+    resizeAll(() => 0);
+    fireEvent.scroll(scroll);
+    view.rerender(<FollowHarness messages={conversation(40)} chatId="closed-panel" />);
+    expect(restoredPosition("closed-panel")).toEqual({ key: "m-20", offset: 30 });
+
+    document.body.append(view.container);
+    Object.assign(values, place);
+    resizeAll(rowHeight);
+    fireEvent.scroll(scroll);
+
+    expect(values.top).toBe(place.top);
+    expect([...scroll.querySelectorAll("[data-mm-index]")].map((row) => row.getAttribute("data-mm-index"))).toEqual(mounted);
+    expect(scroll.querySelector("[data-message-spacer=top]")).toHaveStyle({ height: `${offsets[Number(mounted[0])]}px` });
+    expect(scroll).toHaveAttribute("data-follow", "released");
+    expect(scroll).toHaveAttribute("data-at-end", "false");
+    expect(restoredPosition("closed-panel")).toEqual({ key: "m-20", offset: 30 });
   });
 
   it("mounts a new turn at once when the reader sends from far up the thread", () => {

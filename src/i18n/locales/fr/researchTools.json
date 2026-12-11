@@ -302,7 +302,7 @@
       "reviewLeavesOut_one": "{{count}} modification rejetée dans le PDF est laissée de côté.",
       "reviewLeavesOut_many": "{{count}} modifications rejetées dans le PDF sont laissées de côté.",
       "reviewLeavesOut_other": "{{count}} modifications rejetées dans le PDF sont laissées de côté.",
-      "reviewDecisionsFailed": "Les choix faits dans la relecture du PDF n'ont pas pu être lus, Appliquer inclut donc toutes les modifications.",
+      "reviewDecisionsFailed": "Les choix faits dans la relecture du PDF n'ont pas pu être lus. Réessayez avant d'appliquer les modifications.",
       "reviewBeforeApply": "Parcourez chaque fichier sélectionné avant de l'appliquer."
     },
     "confirm": {

@@ -41,6 +41,7 @@
     "editProjectRules": "Projektregeln bearbeiten",
     "mcpNote": "Damit gehen die Argumente unten an den eingerichteten MCP-Server.",
     "sessionAutoApprove": "Die automatische Freigabe für diese Sitzung ist für Schreibvorgänge aktiv (Löschungen brauchen weiterhin einen Klick).",
+    "workingDirectory": "Arbeitsverzeichnis",
     "mcpServer": "MCP-Server",
     "toolLabel": "Werkzeug",
     "figureAlt": "Vorschau der Abbildung",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Die aktivierten Skills konnten nicht geladen werden. Versuchen Sie es erneut.",
     "approvalModeLoadFailed": "Der Freigabemodus konnte nicht geladen werden.",
     "approvalRulesLoadFailed": "Die Freigaberegeln des Projekts konnten nicht geladen werden.",
+    "restoreFailed": "Wiederherstellen nicht möglich: {{error}}",
     "steerFailed": "Der laufende Beitrag konnte nicht gelenkt werden.",
     "approvalRuleSaveFailed": "Die Freigaberegel des Projekts konnte nicht gespeichert werden.",
     "tooManyTools": "{{enabled}} Werkzeuge sind aktiv, ein Lauf unterstützt aber höchstens {{max}}. Deaktivieren Sie mindestens {{excess}} unter Werkzeuge und versuchen Sie es erneut."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Dieses Gespräch ließ sich nicht darstellen. Beginnen Sie einen neuen Chat oder öffnen Sie es aus dem Verlauf erneut.",
+    "checkpointRestored": "Projekt auf diesen Checkpoint zurückgesetzt",
+    "restoring": "Wird wiederhergestellt…",
+    "restoreCheckpoint": "Code auf den Stand vor dieser Antwort zurücksetzen",
+    "restoreConfirm": "Projektdateien auf den Stand vor dieser Antwort zurücksetzen? Damit verfallen auch Codeänderungen aus späteren KI-Antworten. Das Gespräch bleibt erhalten.",
     "noResponse": "Auf diese Nachricht kam keine Antwort. Der Datenstrom wurde unterbrochen. Senden Sie sie erneut oder beginnen Sie einen neuen Chat.",
     "projectSubtitle": "Arbeitet an „{{project}}“",
     "noOutput": "Das Modell hat keine Ausgabe geliefert. Prüfen Sie Einstellungen → KI-Assistent.",
@@ -1145,6 +1151,10 @@
       "title": "Chat stoppen und schließen?",
       "description": "Der Agent arbeitet in diesem Tab noch. Wenn Sie den Tab schließen, wird er gestoppt. Der Chat bleibt im Chatverlauf.",
       "confirm": "Stoppen und schließen"
+    },
+    "closeDraft": {
+      "title": "Diesen Tab schließen?",
+      "description": "Ihre nicht gesendete Nachricht geht dabei verloren."
     },
     "view": {
       "label": "Anzeigen",

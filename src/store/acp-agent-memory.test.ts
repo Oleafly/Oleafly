@@ -48,6 +48,42 @@ describe("the remembered controls of each CLI agent", () => {
     expect(restarted.useAcpAgentMemory.getState().controls.claude).toEqual(controls());
   });
 
+  it("shows a new conversation what the agent starts with, not what another conversation switched to", async () => {
+    const { MODE_CHOICE, MODEL_CHOICE, rememberAcpControls, rememberAcpPick, useAcpAgentMemory } = await memory();
+    const values = () => {
+      const { modelId, modeId, options } = useAcpAgentMemory.getState().controls.claude;
+      return [modelId, modeId ?? null, ...(options ?? []).map(({ kind }) => (kind.type === "unsupported" ? null : kind.currentValue))];
+    };
+    const switched: AcpSession["controls"] = {
+      ...controls(),
+      models: [...controls().models, { modelId: "haiku", name: "Haiku" }],
+      modelId: "opus",
+      modeId: "plan",
+      options: [
+        select("model", "model", "opus", ["default", "opus", "haiku"]),
+        select("mode", "mode", "plan", ["default", "plan"]),
+        { id: "fast", name: "Fast", description: null, category: "model_config", kind: { type: "boolean", currentValue: true } },
+        select("effort", "thought_level", "high", ["low", "high"]),
+      ],
+    };
+    rememberAcpControls(session({ controls: { ...controls(), modeId: "default" } }), true);
+
+    rememberAcpControls(session({ controls: switched }));
+    expect(values()).toEqual(["default", "default", "default", "default", false, "high"]);
+    expect(useAcpAgentMemory.getState().controls.claude.models.map((model) => model.modelId)).toContain("haiku");
+
+    rememberAcpPick("claude", MODEL_CHOICE, "opus");
+    rememberAcpPick("claude", MODE_CHOICE, "plan");
+    rememberAcpPick("claude", "effort", "low");
+    rememberAcpPick("claude", "fast", { type: "boolean", value: true });
+    rememberAcpPick("codex", MODEL_CHOICE, "gpt");
+    expect(values()).toEqual(["opus", "plan", "opus", "plan", false, "low"]);
+    expect(Object.keys(useAcpAgentMemory.getState().controls)).toEqual(["claude"]);
+
+    rememberAcpControls(session({ controls: switched }), true);
+    expect(values()).toEqual(["opus", "plan", "opus", "plan", true, "high"]);
+  });
+
   it("ignores sessions that are not ready, delegated, in a note, or report nothing", async () => {
     const { rememberAcpControls, useAcpAgentMemory } = await memory();
     rememberAcpControls(session({ status: "connecting" }));

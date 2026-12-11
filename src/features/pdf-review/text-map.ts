@@ -1,9 +1,10 @@
-import { pageLines, type PdfWord } from "@oleafly/preview/pdfWords";
+import { pageLines, type PdfWord, UNSPACED_CHARACTER, unspaced } from "@oleafly/preview/pdfWords";
 import { mapPool } from "@/lib/map-pool";
 import type { SideMapper } from "./map";
 import { lineBoxes, type WordSource } from "./words";
 
-const TOKEN = /\\?\p{L}[\p{L}\p{N}]*/gu;
+const SPACED_LETTER = String.raw`(?!${UNSPACED_CHARACTER})\p{L}`;
+const TOKEN = new RegExp(String.raw`${UNSPACED_CHARACTER}|\\?${SPACED_LETTER}(?:${SPACED_LETTER}|\p{N})*`, "gu");
 const NEWLINE = /\r?\n/u;
 const MIN_TOKEN = 2;
 const SINGLE_TOKEN = 4;
@@ -17,12 +18,18 @@ interface TextIndex {
   positions: Map<string, number[]>;
 }
 
+function tokensIn(text: string): { token: string; at: number }[] {
+  const pieces = [...text.matchAll(TOKEN)];
+  return pieces.flatMap(({ 0: piece, index }, order) => {
+    if (!unspaced(piece)) return piece.startsWith("\\") || piece.length < MIN_TOKEN ? [] : [{ token: piece.toLowerCase(), at: index }];
+    const next = pieces[order + 1];
+    const followed = next && unspaced(next[0]) && text.slice(index + piece.length, next.index).trim() === "";
+    return [{ token: followed ? piece + next[0] : piece, at: index }];
+  });
+}
+
 export function sourceTokens(text: string): string[] {
-  const tokens: string[] = [];
-  for (const [token] of text.normalize("NFKC").matchAll(TOKEN)) {
-    if (!token.startsWith("\\") && token.length >= MIN_TOKEN) tokens.push(token.toLowerCase());
-  }
-  return tokens;
+  return tokensIn(text.normalize("NFKC")).map(({ token }) => token);
 }
 
 async function buildIndex(source: WordSource): Promise<TextIndex> {
@@ -34,14 +41,18 @@ async function buildIndex(source: WordSource): Promise<TextIndex> {
   const words = perPage.flat();
   const owners: number[] = [];
   const positions = new Map<string, number[]>();
-  words.forEach((word, index) => {
-    for (const token of sourceTokens(word.text)) {
-      const at = positions.get(token);
-      if (at) at.push(owners.length);
-      else positions.set(token, [owners.length]);
-      owners.push(index);
+  let owner = 0;
+  let end = words[0]?.key.length ?? 0;
+  for (const { token, at } of tokensIn(words.map((word) => word.key).join(" "))) {
+    while (at > end) {
+      owner += 1;
+      end += 1 + words[owner].key.length;
     }
-  });
+    const found = positions.get(token);
+    if (found) found.push(owners.length);
+    else positions.set(token, [owners.length]);
+    owners.push(owner);
+  }
   return { words, owners, positions };
 }
 

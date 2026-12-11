@@ -16,8 +16,9 @@ type StopPrompt = Extract<ActiveTerminalPrompt, { kind: "stop" }>;
 type LaunchPrompt = Extract<ActiveTerminalPrompt, { kind: "launch" }>;
 
 export function TerminalPrompts() {
-  const prompt = useTerminalPromptStore((state) => state.prompt);
-  useEffect(() => registerTerminalPromptHost(), []);
+  const [host] = useState(() => Symbol("terminal prompts"));
+  const prompt = useTerminalPromptStore((state) => (state.host === host ? state.prompt : null));
+  useEffect(() => registerTerminalPromptHost(host), [host]);
   if (!prompt || typeof document === "undefined") return null;
   return createPortal(
     prompt.kind === "stop" ? (
@@ -53,12 +54,12 @@ function StopDialog({ prompt }: Readonly<{ prompt: StopPrompt }>) {
   const confirmLabel = useStopConfirmLabel(prompt.reason, many);
   const [job] = prompt.jobs;
   let description: string;
-  if (many) {
+  if (many || !job?.title) {
     description = t(($) => $.workspace.terminal.stop.many, { count: prompt.jobs.length });
-  } else if (job?.process) {
+  } else if (job.process) {
     description = t(($) => $.workspace.terminal.stop.named, { process: job.process, title: job.title });
   } else {
-    description = t(($) => $.workspace.terminal.stop.unnamed, { title: job?.title ?? "" });
+    description = t(($) => $.workspace.terminal.stop.unnamed, { title: job.title });
   }
   const answer = (ok: boolean) => {
     if (ok && dontAsk) useSettingsStore.getState().setTerminalConfirmClose(false);

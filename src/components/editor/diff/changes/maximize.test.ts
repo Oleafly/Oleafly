@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useDiffStore } from "@/store/diff";
+import { readWorkspaceLayout, restoreWorkspaceLayout } from "@/lib/workspace-layout";
 import { useSettingsStore } from "@/store/settings";
 import { maximizeDiff, restoreDiff } from "./maximize";
 
@@ -52,6 +53,21 @@ describe("maximizeDiff", () => {
     expect(useDiffStore.getState().maximized?.key).toBe(KEY);
     restoreDiff();
     expect(panes()).toEqual({ ...START, viewMode: "editor" });
+  });
+
+  it("leaves the project's saved layout alone", () => {
+    const stop = restoreWorkspaceLayout("maximize-project");
+    try {
+      useSettingsStore.setState(START);
+      const saved = readWorkspaceLayout("maximize-project");
+      expect(saved).toMatchObject({ showTree: true, workspaceHidden: false });
+      maximizeDiff(KEY);
+      expect(readWorkspaceLayout("maximize-project")).toEqual(saved);
+      restoreDiff();
+      expect(readWorkspaceLayout("maximize-project")).toEqual(saved);
+    } finally {
+      stop();
+    }
   });
 
   it("forgets the saved layout once the user changes a pane meanwhile", () => {

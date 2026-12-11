@@ -14,8 +14,8 @@ import { withoutFunctionKeyText } from "@oleafly/wysiwyg/function-key-text";
 import { useChatTreesStore } from "@/store/chat-trees";
 import { registerAttachmentHolder, useComposerDrafts } from "@/store/composer-drafts";
 import {
-  acpBufferReply, acpCancelStart, acpCatalog, acpDisconnect, acpError, acpEvents, acpPrompt, acpPromptDelivered, acpSessionPage,
-  acpSessions, acpSnapshot, acpStart, acpSteer, onAcpBufferRequest, onAcpEvent, onAcpResync, onAcpSession,
+  acpBufferReply, acpCancel, acpCancelStart, acpCatalog, acpDisconnect, acpError, acpEvents, acpPrompt, acpPromptDelivered,
+  acpSessionDelete, acpSessionPage, acpSessions, acpSnapshot, acpStart, acpSteer, onAcpBufferRequest, onAcpEvent, onAcpResync, onAcpSession,
   type AcpAgentStatus, type AcpBufferRequest, type AcpCommand, type AcpElicitation, type AcpEvent, type AcpPermission,
   type AcpSession, type AcpSessionSummary, type AcpSessionUsage, type AcpSnapshot, type AcpTurnCommit,
 } from "@/lib/acp";
@@ -143,6 +143,7 @@ interface AcpState {
   applySummary: (summary: AcpSessionSummary) => void;
   releaseProject: (projectId: string) => Promise<void>;
   releaseSlot: (slot: string) => Promise<void>;
+  closeSlot: (slot: string) => Promise<void>;
 }
 
 export function isDelegatedSession(session: AcpSession): boolean {
@@ -299,9 +300,13 @@ function leftQueue(
   state: Pick<AcpState, "queues" | "sessions">,
   sessionId: string,
 ): Partial<Pick<AcpState, "queues">> {
+  if (QUEUE_FLUSHES_ITSELF.has(state.sessions[sessionId]?.status ?? "")) return {};
+  return unsentQueue(state, sessionId);
+}
+
+function unsentQueue(state: Pick<AcpState, "queues">, sessionId: string): Partial<Pick<AcpState, "queues">> {
   const queue = state.queues[sessionId];
   if (!queue?.some((item) => !item.failed && !item.sending)) return {};
-  if (QUEUE_FLUSHES_ITSELF.has(state.sessions[sessionId]?.status ?? "")) return {};
   return {
     queues: {
       ...state.queues,
@@ -426,10 +431,35 @@ export function acpCancelStartInSlot(slot: string): Promise<boolean> {
   return slot === project ? acpCancelStart(project) : acpCancelStart(project, slot);
 }
 
-let promptPrep: ((sessionId: string) => Promise<void>) | null = null;
+let promptPrep: ((sessionId: string) => Promise<boolean>) | null = null;
 
-export function setAcpPromptPrep(prep: (sessionId: string) => Promise<void>): void {
+export function setAcpPromptPrep(prep: (sessionId: string) => Promise<boolean>): void {
   promptPrep = prep;
+}
+
+export async function removeAcpSession(projectId: string, sessionId: string): Promise<void> {
+  await acpSessionDelete(projectId, sessionId, false)
+    .catch(() => acpDisconnect(projectId, sessionId))
+    .catch(() => {});
+  useAcpSessionsStore.getState().forgetSession(projectId, sessionId);
+}
+
+export async function stopAcpSession(slot: string, sessionId: string): Promise<void> {
+  const project = acpSlotProject(slot);
+  const status = () => useAcpSessionsStore.getState().sessions[sessionId]?.status;
+  const elsewhere = () =>
+    Object.entries(useAcpSessionsStore.getState().activeByProject).some(([key, id]) => key !== slot && id === sessionId);
+  if (status() === "running" || status() === "cancelling") await acpCancel(project, sessionId).catch(() => {});
+  if (status() === "disconnected" || status() === "failed" || elsewhere()) return;
+  await acpDisconnect(project, sessionId).catch(() => {});
+}
+
+const slotLives = new Map<string, AbortController>();
+
+export function acpSlotLife(slot: string): AbortSignal {
+  const life = slotLives.get(slot) ?? new AbortController();
+  slotLives.set(slot, life);
+  return life.signal;
 }
 
 const startsUnderWay = new Map<string, { agentId: string; done: Promise<void> }>();
@@ -494,30 +524,40 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
     return { activeByProject, composers, ...withoutEvents(state, previous), ...leftQueue(state, previous) };
   }),
   setComposer: (projectId, patch) => set((state) => ({ composers: { ...state.composers, [projectId]: { ...EMPTY_COMPOSER, ...state.composers[projectId], ...patch } } })),
-  start: (projectId, agentId, workProjectId) => singleStart(projectId, agentId, async () => {
-    const project = acpSlotProject(projectId);
-    const workspace = workProjectId ?? project;
-    set((state) => ({ starting: { ...state.starting, [projectId]: true } }));
-    try {
-      const openId = get().activeByProject[projectId];
-      const open = openId ? get().sessions[openId] : undefined;
-      if (openId && open && ["ready", "auth_required"].includes(open.status)) {
-        await acpDisconnect(project, openId);
-      }
-      const snapshot = await acpStartInSlot(projectId, workspace, agentId);
-      get().setSnapshot(snapshot);
-      const id = snapshot.session.id;
-      get().setActive(projectId, id);
+  start: (projectId, agentId, workProjectId) => {
+    const life = acpSlotLife(projectId);
+    return singleStart(projectId, agentId, async () => {
+      if (life.aborted) return;
+      const project = acpSlotProject(projectId);
+      const workspace = workProjectId ?? project;
+      set((state) => ({ starting: { ...state.starting, [projectId]: true } }));
       try {
-        const page = await acpEvents(project, id, Math.max(0, snapshot.session.lastSequence - 300));
-        set((state) => ({ events: { ...state.events, [id]: mergeAcpEvents(state.events[id] ?? [], page.events) } }));
-      } catch {
-        return;
+        const openId = get().activeByProject[projectId];
+        const open = openId ? get().sessions[openId] : undefined;
+        if (openId && open && ["ready", "auth_required"].includes(open.status)) {
+          await acpDisconnect(project, openId);
+        }
+        const snapshot = await acpStartInSlot(projectId, workspace, agentId);
+        const id = snapshot.session.id;
+        if (life.aborted) {
+          await removeAcpSession(project, id);
+          return;
+        }
+        get().setSnapshot(snapshot);
+        get().setActive(projectId, id);
+        try {
+          const page = await acpEvents(project, id, Math.max(0, snapshot.session.lastSequence - 300));
+          set((state) => ({ events: { ...state.events, [id]: mergeAcpEvents(state.events[id] ?? [], page.events) } }));
+        } catch {
+          return;
+        }
+      } catch (error) {
+        if (!life.aborted) throw error;
+      } finally {
+        set((state) => ({ starting: { ...state.starting, [projectId]: false } }));
       }
-    } finally {
-      set((state) => ({ starting: { ...state.starting, [projectId]: false } }));
-    }
-  }),
+    });
+  },
   open: async (projectId, id) => {
     const project = acpSlotProject(projectId);
     get().setActive(projectId, id);
@@ -667,7 +707,7 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       }
       if (!get().sessions[sessionId] || !(await passesPromptGates(sessionId, required))) return false;
       get().setSessionError(sessionId, null);
-      await promptPrep?.(sessionId);
+      if (promptPrep && !(await promptPrep(sessionId))) return false;
       const session = get().sessions[sessionId];
       if (!session) return false;
       await syncPdfReviewFlag();
@@ -705,9 +745,10 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
     }
   },
   startWithPrompt: async (projectId, agentId, draft, workProjectId) => {
+    const life = acpSlotLife(projectId);
     await get().start(projectId, agentId, workProjectId);
     const id = get().activeByProject[projectId];
-    if (!id) return;
+    if (!id || life.aborted) return;
     get().enqueue(id, draft);
     if (get().sessions[id]?.status === "ready") await get().dispatchQueued(projectId, id);
   },
@@ -786,6 +827,16 @@ export const useAcpSessionsStore = create<AcpState>((set, get) => ({
       && !state.sending[id]
       && !state.queues[id]?.some((item) => !item.failed);
     if (idle) await acpDisconnect(acpSlotProject(slot), id).catch(() => {});
+  },
+  closeSlot: async (slot) => {
+    slotLives.get(slot)?.abort();
+    slotLives.delete(slot);
+    if (startsUnderWay.delete(slot)) void acpCancelStartInSlot(slot).catch(() => {});
+    const id = get().activeByProject[slot];
+    if (!id) return;
+    set((state) => unsentQueue(state, id));
+    await stopAcpSession(slot, id);
+    if (get().activeByProject[slot] === id) get().setActive(slot, null);
   },
 }));
 

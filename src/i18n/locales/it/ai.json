@@ -41,6 +41,7 @@
     "editProjectRules": "Modifica le regole del progetto",
     "mcpNote": "Questo invia gli argomenti qui sotto al server MCP configurato.",
     "sessionAutoApprove": "L'approvazione automatica di sessione è attiva per le scritture (le eliminazioni richiedono comunque un clic).",
+    "workingDirectory": "Cartella di lavoro",
     "mcpServer": "Server MCP",
     "toolLabel": "Strumento",
     "figureAlt": "Anteprima della figura",
@@ -933,6 +934,7 @@
     "skillsLoadFailed": "Impossibile caricare le skill abilitate. Riprova.",
     "approvalModeLoadFailed": "Impossibile caricare la modalità di approvazione.",
     "approvalRulesLoadFailed": "Impossibile caricare le regole di approvazione del progetto.",
+    "restoreFailed": "Impossibile ripristinare: {{error}}",
     "steerFailed": "Non è stato possibile indirizzare il turno in corso.",
     "approvalRuleSaveFailed": "Impossibile salvare la regola di approvazione del progetto.",
     "tooManyTools": "Sono abilitati {{enabled}} strumenti, ma un'esecuzione ne supporta al massimo {{max}}. Disabilitane almeno {{excess}} in Strumenti e riprova."
@@ -992,6 +994,10 @@
   },
   "conversation": {
     "renderFailed": "Non è stato possibile visualizzare questa conversazione. Avvia una nuova chat oppure riaprila dalla cronologia.",
+    "checkpointRestored": "Progetto ripristinato a questo checkpoint",
+    "restoring": "Ripristino…",
+    "restoreCheckpoint": "Ripristina il codice a prima di questa risposta",
+    "restoreConfirm": "Vuoi ripristinare i file del progetto a prima di questa risposta? Questo scarta anche le modifiche al codice fatte dalle risposte successive dell'AI. La conversazione resta qui.",
     "noResponse": "Per questo messaggio non è arrivata nessuna risposta. Lo stream è stato interrotto. Invialo di nuovo oppure avvia una nuova chat.",
     "projectSubtitle": "Stai lavorando su \"{{project}}\"",
     "noOutput": "Il modello non ha restituito nessun output. Controlla in Impostazioni → Assistente AI.",
@@ -1159,6 +1165,10 @@
       "title": "Fermare e chiudere questa chat?",
       "description": "L'agente sta ancora lavorando in questa scheda. Chiudendo la scheda lo fermi. La chat resta nella Cronologia delle chat.",
       "confirm": "Ferma e chiudi"
+    },
+    "closeDraft": {
+      "title": "Chiudere questa scheda?",
+      "description": "Il messaggio non inviato andrà perso."
     },
     "view": {
       "label": "Mostra",

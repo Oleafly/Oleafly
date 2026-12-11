@@ -418,7 +418,7 @@ feedback. The ticks are shared: untick a file in the Review tab
 and the PDF review leaves it out, and accepting a change in an unticked file
 ticks it. Papers the task downloaded start unticked. **Apply** in the task's
 dialog leaves reverted changes out too and says how many. If the dialog can't
-read your review choices, it says so, and Apply then includes every change.
+read your review choices, it says so and keeps Apply off until **Retry** works.
 After an apply, the files the task wrote show as applied, not as changed in
 your project. **Send feedback** sends the task back to work in its own
 workspace with your notes.

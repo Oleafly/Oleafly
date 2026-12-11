@@ -38,6 +38,7 @@ const mocks = vi.hoisted(() => ({
   logError: vi.fn(async () => undefined),
   toastInfo: vi.fn(),
   toastSuccess: vi.fn(),
+  toastError: vi.fn(),
   notifyError: vi.fn(),
   reviewWithAi: vi.fn(),
   edit: vi.fn(async (): Promise<string> => "inline"),
@@ -83,7 +84,7 @@ vi.mock("@/lib/toast", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/toast")>();
   return {
     ...original,
-    toast: { ...original.toast, info: mocks.toastInfo, success: mocks.toastSuccess },
+    toast: { ...original.toast, info: mocks.toastInfo, success: mocks.toastSuccess, error: mocks.toastError },
     notifyError: mocks.notifyError,
   };
 });
@@ -742,6 +743,14 @@ describe("AI review and export from the annotations list", () => {
     await userEvent.click(screen.getByRole("button", { name: strings.panel.ai.retry }));
     await waitFor(() => expect(mocks.reviewWithAi).toHaveBeenCalledTimes(2));
   });
+  it("says so when a review can't start because one is running", async () => {
+    mocks.list.mockResolvedValue({ items: [note()], readOnly: false, setAside: false });
+    render(<Harness port={{ ...mainAnnotationPort, startAiReview: async () => "busy" }} />);
+    await waitFor(() => expect(latest?.toolbar).not.toBeNull());
+    act(() => latest?.toolbar?.togglePanel());
+    await userEvent.click(await screen.findByRole("button", { name: strings.panel.aiReview }));
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(strings.panel.aiBusy));
+  });
   it("says the review is running and stops it on Stop", async () => {
     let signal: AbortSignal | undefined;
     mocks.reviewWithAi.mockImplementationOnce((_project: string, given: AbortSignal) => {
@@ -762,6 +771,7 @@ describe("AI review and export from the annotations list", () => {
   });
   it("exports the shown PDF with its notes to the file the user picks", async () => {
     const items = [note()];
+    mocks.exportAnnotatedPdf.mockResolvedValue(true);
     await openPanel(items, true);
     const button = await screen.findByRole("button", { name: strings.panel.export });
     mocks.pickSavePath.mockResolvedValueOnce(null).mockResolvedValueOnce("/papers/paper-annotated.pdf");
@@ -774,7 +784,13 @@ describe("AI review and export from the annotations list", () => {
       defaultPath: "paper-annotated.pdf",
       filters: [{ name: "PDF", extensions: ["pdf"] }],
     });
-    expect(mocks.exportAnnotatedPdf).toHaveBeenCalledWith("project", "main.tex", "/papers/paper-annotated.pdf", items, "build-1");
+    expect(mocks.exportAnnotatedPdf).toHaveBeenCalledWith(checkpoint, "/papers/paper-annotated.pdf", items, "build-1");
+    mocks.toastSuccess.mockClear();
+    mocks.pickSavePath.mockResolvedValueOnce("/papers/older.pdf");
+    mocks.exportAnnotatedPdf.mockResolvedValueOnce(false);
+    await userEvent.click(button);
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith(strings.panel.exportStale));
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
     const error = new Error("disk full");
     mocks.pickSavePath.mockResolvedValueOnce("/papers/again.pdf");
     mocks.exportAnnotatedPdf.mockRejectedValueOnce(error);

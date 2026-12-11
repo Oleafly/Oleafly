@@ -300,7 +300,7 @@
       "reviewOnPdf": "Gå gjennom i PDF",
       "reviewLeavesOut_one": "{{count}} endring du tilbakestilte i PDF-en, blir utelatt.",
       "reviewLeavesOut_other": "{{count}} endringer du tilbakestilte i PDF-en, blir utelatt.",
-      "reviewDecisionsFailed": "Valgene du gjorde i PDF-gjennomgangen, kunne ikke leses, så alle endringene blir tatt med når du tar dem i bruk.",
+      "reviewDecisionsFailed": "Valgene du gjorde i PDF-gjennomgangen, kunne ikke leses. Prøv igjen før du tar endringene i bruk.",
       "reviewBeforeApply": "Se gjennom hver valgte fil før du tar den i bruk."
     },
     "confirm": {

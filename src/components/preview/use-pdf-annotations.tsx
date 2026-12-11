@@ -507,8 +507,10 @@ export function usePdfAnnotations({
   const save = async (current: Draft, kind: PdfAnnotationKind, comment: string, mode: ComposerSave = "save"): Promise<boolean> => {
     const { build: madeOn } = current;
     const store = usePdfAnnotationsStore.getState();
+    const elsewhere = () => usePdfAnnotationsStore.getState().projectId !== projectId;
     const prepared = prepare(current);
     const quote = await prepared.quote;
+    if (elsewhere()) return false;
     const page = current.from === "text" ? current.selection.page : current.region.page;
     const boxes: PdfAnnotationBox[] = current.from === "text" ? current.selection.rects : [current.region.rect];
     if (placingId) {
@@ -521,6 +523,7 @@ export function usePdfAnnotations({
       return true;
     }
     const source = await prepared.source;
+    if (elsewhere()) return false;
     const intent = current.intent && (kind === "comment" || kind === "region") ? { intent: current.intent } : {};
     const added = await store.add({ kind, comment, quote, page, source, boxes, build: madeOn, origin: "pdf", ...intent });
     if (!added) return false;
@@ -569,7 +572,12 @@ export function usePdfAnnotations({
 
   const reviewWithAi = () => {
     watchingRef.current = true;
-    port.startAiReview(projectId).catch((error: unknown) => logError("review the document with AI", error));
+    port
+      .startAiReview(projectId)
+      .then((outcome) => {
+        if (outcome === "busy") toast.info(i18n.t(($) => $.annotations.panel.aiBusy));
+      })
+      .catch((error: unknown) => logError("review the document with AI", error));
   };
 
   const exportAnnotated = async () => {
@@ -585,8 +593,8 @@ export function usePdfAnnotations({
         filters: [{ name: "PDF", extensions: ["pdf"] }],
       });
       if (!dest) return;
-      await exportAnnotatedPdf(projectId, shown.mainDocument, dest, items, build);
-      toast.success(i18n.t(($) => $.annotations.panel.exported));
+      if (await exportAnnotatedPdf(shown, dest, items, build)) toast.success(i18n.t(($) => $.annotations.panel.exported));
+      else toast.error(i18n.t(($) => $.annotations.panel.exportStale));
     } catch (error) {
       notifyError("export the PDF with annotations", error, i18n.t(($) => $.annotations.panel.exportFailed));
     }

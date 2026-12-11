@@ -25,6 +25,14 @@ describe("pageLines", () => {
     expect(line.words[0].width).toBeCloseTo(25.5);
   });
 
+  it("takes each character of a script that puts no spaces between words as a word, however its runs are split", () => {
+    const whole = pageLines(1, [run("使用BERT模型", 10, 100, 80)])[0].words;
+    expect(whole.map((word) => word.text)).toEqual(["使", "用", "BERT", "模", "型"]);
+    expect(whole[3]).toMatchObject({ x: 70, width: 10 });
+    const split = pageLines(1, [run("使", 10, 100, 10), run("用BERT模", 20, 100, 60), run("型", 80, 100, 10)])[0].words;
+    expect(split.map((word) => word.text)).toEqual(["使", "用", "BERT", "模", "型"]);
+  });
+
   it("marks a hyphenated line end that continues in lower case", () => {
     const lines = pageLines(1, [run("a differ-", 10, 100, 45, true), run("ent result", 10, 112, 50)]);
     expect(lines[0].words.at(-1)?.joinsNext).toBe(true);
@@ -58,6 +66,35 @@ describe("word boxes in a proportional font", () => {
     expect(line.words[1]).toMatchObject({ text: "ab", x: 50, width: 10 });
     const [even] = pageLines(1, [run("mmm ab", 0, 100, 60)]);
     expect(even.words[1]).toMatchObject({ x: 40, width: 20 });
+  });
+});
+
+describe("right-to-left runs", () => {
+  const rtl = (str: string, x: number, top: number, width = str.length * 5, hasEOL = false): PdfTextRun => ({
+    ...run(str, x, top, width, hasEOL),
+    rtl: true,
+  });
+
+  it("places words from the right edge of the run", () => {
+    const [line] = pageLines(1, [rtl("שלום עולם", 10, 100)]);
+    expect(line.words).toEqual([
+      expect.objectContaining({ text: "שלום", x: 35, width: 20, rtl: true }),
+      expect.objectContaining({ text: "עולם", x: 10, width: 20, rtl: true }),
+    ]);
+  });
+
+  it("glues a word split across touching runs and keeps the ones apart separate", () => {
+    const [line] = pageLines(1, [rtl("ראשון של", 100, 100, 40), rtl("ום", 89.5, 100, 10), rtl("סוף", 60, 100, 15)]);
+    expect(line.words.map((word) => word.text)).toEqual(["ראשון", "שלום", "סוף"]);
+    expect(line.words[1]).toMatchObject({ x: 89.5, width: 20.5 });
+  });
+
+  it("merges neighbouring words into one box and leaves a far one out", () => {
+    const [line] = pageLines(1, [rtl("אחת שתים", 100, 100, 40), rtl("רחוק", 20, 100, 20)]);
+    expect(mergeWordRects(line.words)).toEqual([
+      { page: 1, x: 100, y: 100, width: 40, height: 10 },
+      { page: 1, x: 20, y: 100, width: 20, height: 10 },
+    ]);
   });
 });
 

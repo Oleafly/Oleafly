@@ -41,6 +41,7 @@
     "editProjectRules": "編輯專案規則",
     "mcpNote": "這會把下方的引數傳送到已設定的 MCP 伺服器。",
     "sessionAutoApprove": "本次工作階段已對寫入啟用自動核准（刪除仍需點按確認）。",
+    "workingDirectory": "工作目錄",
     "mcpServer": "MCP 伺服器",
     "toolLabel": "工具",
     "figureAlt": "圖片預覽",
@@ -911,6 +912,7 @@
     "skillsLoadFailed": "無法載入已啟用的技能。請再試一次。",
     "approvalModeLoadFailed": "無法載入核准模式。",
     "approvalRulesLoadFailed": "無法載入專案的核准規則。",
+    "restoreFailed": "無法還原：{{error}}",
     "steerFailed": "無法介入正在執行的輪次。",
     "approvalRuleSaveFailed": "無法儲存專案的核准規則。",
     "tooManyTools": "已啟用 {{enabled}} 個工具，但單次執行最多支援 {{max}} 個。請在「工具」中至少停用 {{excess}} 個後再試一次。"
@@ -968,6 +970,10 @@
   },
   "conversation": {
     "renderFailed": "這個對話無法顯示。請開始新的聊天，或從歷史記錄中重新開啟。",
+    "checkpointRestored": "專案已還原到這個檢查點",
+    "restoring": "還原中…",
+    "restoreCheckpoint": "把程式碼還原到這則回覆之前",
+    "restoreConfirm": "要把專案檔案還原到這則回覆之前嗎？這也會捨棄之後的 AI 回覆所做的程式碼變更。對話會留在這裡。",
     "noResponse": "這則訊息沒有收到任何回應，串流已中斷。請重新傳送，或開始新的聊天。",
     "projectSubtitle": "正在處理「{{project}}」",
     "noOutput": "模型沒有傳回任何輸出。請檢查設定 → AI 助理。",
@@ -1131,6 +1137,10 @@
       "title": "要停止並關閉這個聊天嗎？",
       "description": "代理程式仍在這個分頁中工作。關閉分頁會讓它停止。聊天會保留在聊天歷史記錄中。",
       "confirm": "停止並關閉"
+    },
+    "closeDraft": {
+      "title": "要關閉這個分頁嗎？",
+      "description": "尚未傳送的訊息將會遺失。"
     },
     "view": {
       "label": "顯示",

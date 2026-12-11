@@ -118,6 +118,33 @@ describe("finding the passage to edit", () => {
     expect(directEdit(note({ quote: { text: "nowhere", before: "", after: "" } }), doc, 2, 3, "main.tex")).toBeNull();
   });
 
+  it("leaves a look-alike alone when the passage itself is written differently in the source", () => {
+    const deep = { text: "deep model", before: "We use a ", after: " for parsing." };
+    const marked = Text.of(["We use a \\emph{deep} model for parsing.", "", "The deep model is slow."]);
+    const removal = (quote: PdfAnnotation["quote"], source: Text, start = 1, end = start) =>
+      directEdit(note({ kind: "delete", quote }), source, start, end, "main.tex");
+    expect(removal(deep, marked)).toBeNull();
+    expect(removal({ ...deep, before: "", after: "" }, marked)).toBeNull();
+    expect(removal({ ...deep, after: "" }, Text.of(["We use a \\emph{deep} model, and the deep model is slow."]))).toBeNull();
+
+    const near = Text.of(["\\section{Intro}", "", "", "We use a deep model for parsing."]);
+    expect(removal(deep, near)?.applied.after).toContain("We use a for parsing.");
+    expect(removal({ ...deep, before: "We use a ", after: "\u200b" }, near)).not.toBeNull();
+    expect(removal({ ...deep, before: "", after: " for pars-\nting." }, near)).not.toBeNull();
+    const cited = Text.of(["\\item deep model~\\cite{a} wins."]);
+    expect(removal({ ...deep, before: "Earlier words ", after: " [1] wins." }, cited)).not.toBeNull();
+    expect(removal({ ...deep, before: "the last line", after: " is slow" }, Text.of(["The deep model is slow."]))).toBeNull();
+  });
+
+  it("puts a space before inserted words, but not before punctuation or where words run together", () => {
+    const inserted = (comment: string, source = "We show that the result holds here.", text = "result holds") =>
+      directEdit(note({ kind: "insert", comment, quote: { text, before: "", after: "" } }), Text.of([source]), 1, 1, "main.tex")?.change.insert;
+    expect(inserted("always")).toBe(" always");
+    expect(inserted(" always")).toBe(" always");
+    expect(inserted(", as before")).toBe(", as before");
+    expect(inserted("总是", "结果成立。", "结果")).toBe("总是");
+  });
+
   it("reverts an edit only when the edited text is still there once", () => {
     const applied = { path: "main.tex", before: "the result holds", after: "the claim" };
     const change = revertEdit(applied, Text.of(["We show the claim here."]));
@@ -144,6 +171,20 @@ describe("editing the source from an annotation", () => {
     const finding = deps(editorOf(SOURCE));
     await editAnnotation(note({ origin: "aiReview" }), "apply", finding);
     expect(finding.update.mock.calls[0][0][0]).toMatchObject({ decision: "accepted" });
+  });
+
+  it("takes the edit back out when the annotation cannot record it", async () => {
+    const view = editorOf(SOURCE);
+    await expect(editAnnotation(note(), "apply", deps(view, { update: vi.fn(async () => false) }))).rejects.toThrow();
+    expect(view.state.doc.toString()).toBe(SOURCE);
+
+    const moved = editorOf(SOURCE);
+    const typed = async () => {
+      moved.dispatch({ changes: { from: 0, insert: "x" } });
+      return false;
+    };
+    await expect(editAnnotation(note({ kind: "delete" }), "apply", deps(moved, { update: vi.fn(typed) }))).rejects.toThrow();
+    expect(moved.state.doc.toString()).toBe(`x${SOURCE.replace(" result\nholds", "")}`);
   });
 
   it("hands an edit it cannot place exactly to the inline AI edit, and records it once accepted", async () => {

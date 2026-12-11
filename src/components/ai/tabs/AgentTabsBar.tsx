@@ -33,7 +33,6 @@ import { useOverflowing } from "@/hooks/use-overflowing";
 import { SIDEWAYS_FADE, type SidewaysScrollActive, useSidewaysScroll } from "@/hooks/use-sideways-scroll";
 import { lazy } from "@/lib/preloadable";
 import { cn } from "@/lib/utils";
-import { useChatTreesStore } from "@/store/chat-trees";
 import {
   type AgentTabChrome,
   agentTabChrome,
@@ -41,6 +40,7 @@ import {
   stopAgentTab,
   useAgentTabChrome,
 } from "./agent-tab-frame";
+import { agentTabDrafts } from "./agent-tab-keys";
 import { type AgentTab, agentTabStatus, useAgentTabs, useAgentTabStatus } from "./agent-tabs";
 import { tabsReserveRem } from "./agent-tab-fit";
 import { agentTabBusy } from "./use-kept-agent-tabs";
@@ -79,8 +79,10 @@ export function agentTabPanelId(tabId: string): string {
   return `agent-tab-panel-${tabId}`;
 }
 
-function closingAsks(tabId: string): boolean {
-  return agentTabBusy(tabId) || useChatTreesStore.getState().creating[tabId] !== undefined;
+function hasDraft(tab: AgentTab): boolean {
+  return agentTabDrafts(tab).some(
+    ([, { text, attachments, context }]) => text.trim() !== "" || attachments.length > 0 || context.length > 0,
+  );
 }
 
 function TabIcon({ tab, chrome, running }: Readonly<{ tab: AgentTab; chrome: AgentTabChrome | null; running: boolean }>) {
@@ -272,6 +274,7 @@ export function AgentTabsBar({
   const [editing, setEditing] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [closing, setClosing] = useState<AgentTab | null>(null);
+  const [stopsRun, setStopsRun] = useState(false);
   const ids = useMemo(() => tabs.map((tab) => tab.id), [tabs]);
   const idsRef = useRef(ids);
   idsRef.current = ids;
@@ -318,11 +321,13 @@ export function AgentTabsBar({
   );
   const close = useCallback(
     (tab: AgentTab) => {
-      if (closingAsks(tab.id)) {
-        setClosing(tab);
+      const busy = agentTabBusy(tab.id);
+      if (!busy && !hasDraft(tab)) {
+        closeNow(tab);
         return;
       }
-      closeNow(tab);
+      setStopsRun(busy);
+      setClosing(tab);
     },
     [closeNow],
   );
@@ -425,14 +430,14 @@ export function AgentTabsBar({
       <ConfirmationDialog
         open={closing !== null}
         destructive
-        title={t(($) => $.ai.tabs.closeRunning.title)}
-        description={t(($) => $.ai.tabs.closeRunning.description)}
-        confirmLabel={t(($) => $.ai.tabs.closeRunning.confirm)}
+        title={stopsRun ? t(($) => $.ai.tabs.closeRunning.title) : t(($) => $.ai.tabs.closeDraft.title)}
+        description={stopsRun ? t(($) => $.ai.tabs.closeRunning.description) : t(($) => $.ai.tabs.closeDraft.description)}
+        confirmLabel={stopsRun ? t(($) => $.ai.tabs.closeRunning.confirm) : t(($) => $.ai.tabs.closeTab)}
         onConfirm={() => {
           const tab = closing;
           setClosing(null);
           if (!tab) return;
-          stopAgentTab(tab.id);
+          if (agentTabBusy(tab.id)) stopAgentTab(tab.id);
           closeNow(tab);
         }}
         onCancel={() => setClosing(null)}

@@ -10,6 +10,7 @@ import { getConfig, setAiModelFavorites, setConfig, type AppConfig } from "@/lib
 import { importSnippetSettingsFiles, snippetSettingsFiles, snippetsReady, useSnippetStore } from "@/features/snippets/store";
 import { useCompileStore } from "@/store/compile";
 import { useCompileRootStore } from "@/store/compile-root";
+import { useDictationStore } from "@/store/dictation";
 import { useEditorKeymapStore } from "@/store/editor-keymap";
 import { useSettingsStore } from "@/store/settings";
 import { useShortcutStore } from "@/store/shortcuts";
@@ -37,6 +38,7 @@ const PDF_CAPTURE_KEY = "oleafly:ai_pdf_capture";
 const AI_CONFIG_CHANGED_EVENT = "oleafly:ai-config-changed";
 const BYTE_ORDER_MARK = 0xfeff;
 const COMPILE_KEYS = ["autoCompile", "compileMode", "checkSyntaxBeforeCompile", "stopOnFirstError"] as const;
+const DICTATION_KEYS = ["model", "language", "enter"] as const;
 
 const configListeners = new Set<() => void>();
 
@@ -66,6 +68,9 @@ export function watchSettingsSources(listener: () => void): () => void {
     }),
     useCompileRootStore.subscribe((state, previous) => {
       if (state.followOpenFile !== previous.followOpenFile) listener();
+    }),
+    useDictationStore.subscribe((state, previous) => {
+      if (DICTATION_KEYS.some((key) => state[key] !== previous[key])) listener();
     }),
     useSnippetStore.subscribe((state, previous) => {
       if (state.disk !== previous.disk) listener();
@@ -136,6 +141,7 @@ export function readLocalSnapshot(config: ConfigPreferences | null, theme: Theme
     words: useDictionary.getState().global,
     snippetFiles: snippetSettingsFiles(),
     compile: compilePreferences(),
+    dictation: useDictationStore.getState(),
     config,
   };
 }
@@ -233,7 +239,7 @@ function walk(
 
 
 function emptyPlan(): SettingsPlan {
-  return { preferences: {}, shortcuts: {}, editorKeys: {}, compile: {}, config: {} };
+  return { preferences: {}, shortcuts: {}, editorKeys: {}, compile: {}, dictation: {}, config: {} };
 }
 
 export function readSettingsFile(text: string, snapshot: SettingsSnapshot): SettingsFileRead {
@@ -337,6 +343,7 @@ export async function applySettingsPlan(plan: SettingsPlan, theme: ThemeControl)
   applyEditorKeys(plan.editorKeys);
   if (plan.words) replaceGlobalWords(plan.words);
   applyCompile(plan.compile);
+  if (Object.keys(plan.dictation).length > 0) useDictationStore.getState().setPreference(plan.dictation);
   await applyConfig(plan.config);
   if (plan.snippetFiles && plan.snippetFiles.length > 0) await importSnippetSettingsFiles(plan.snippetFiles);
 }

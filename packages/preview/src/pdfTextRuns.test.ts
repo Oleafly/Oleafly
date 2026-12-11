@@ -23,4 +23,10 @@ describe("PDF text runs in SyncTeX's frame", () => {
     ]);
     expect(runs[1]).not.toHaveProperty("fontFamily");
   });
+
+  it("says which runs read right to left", () => {
+    const item = (str: string, dir: string) => ({ str, dir, transform: [10, 0, 0, 10, 0, 0], width: 20, fontName: "f" });
+    const runs = pdfTextRuns({ items: [item("שלום", "rtl"), item("word", "ltr")], styles: {} }, unrotated);
+    expect(runs.map((run) => run.rtl)).toEqual([true, undefined]);
+  });
 });

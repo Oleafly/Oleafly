@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pageLines } from "@oleafly/preview/pdfWords";
 import { alignWords, type AlignLine } from "./align";
 
 function lines(...texts: string[]): AlignLine[] {
@@ -52,6 +53,38 @@ describe("alignWords", () => {
     const result = alignWords(before, after);
     expect(changed(result.beforeChanged)).toEqual([]);
     expect(changed(result.afterChanged)).toEqual([]);
+  });
+
+  describe("a word that breaks at the end of a line", () => {
+    const typeset = (...texts: string[]): AlignLine[] =>
+      pageLines(
+        1,
+        texts.map((str, index) => ({ str, x: 72, top: 100 + index * 14, width: str.length * 5, height: 10, hasEOL: true })),
+      ).map(({ words }) => ({ keys: words.map((word) => word.key), joins: words.map((word) => word.joinsNext === true) }));
+    const differs = (before: AlignLine[], after: AlignLine[]) => {
+      const result = alignWords(before, after);
+      return [changed(result.beforeChanged), changed(result.afterChanged)];
+    };
+
+    it.each([
+      ["a compound at its own hyphen", ["This is a well-known result"], ["This is a well-", "known result"]],
+      ["a compound with more hyphens", ["The state-of-the-art model wins"], ["The state-of-", "the-art model wins"]],
+      ["a compound at another of its hyphens", ["The state-", "of-the-art model wins"], ["The state-of-", "the-art model wins"]],
+      ["a word hyphenated in one place and whole in another", ["An exam-", "ple and an example here"], ["An example and an exam-", "ple here"]],
+      ["a word hyphenated at another syllable", ["One ex-", "ample here"], ["One exam-", "ple here"]],
+      ["two names", ["The Navier-Stokes equation"], ["The Navier-", "Stokes equation"]],
+      ["a name with a number", ["We run GPT-4 on it"], ["We run GPT-", "4 on it"]],
+      ["words joined by a dash", ["An encoder\u2013decoder model"], ["An encoder\u2013", "decoder model"]],
+    ])("is the same word: %s", (_name, before, after) => {
+      expect(differs(typeset(...before), typeset(...after))).toEqual([[], []]);
+      expect(differs(typeset(...after), typeset(...before))).toEqual([[], []]);
+    });
+
+    it("is still a change when the hyphen itself is taken out or the line ends in a dash of its own", () => {
+      expect(differs(typeset("We re-use it"), typeset("We reuse it"))).toEqual([[1], [1]]);
+      expect(differs(typeset("We run GPT-", "4 on it"), typeset("We run GPT-", "5 on it"))).toEqual([[3], [3]]);
+      expect(differs(typeset("This is a well-known result"), typeset("This is a well-", "shown result"))).toEqual([[3], [3, 4]]);
+    });
   });
 
   it("handles empty sides", () => {

@@ -1,5 +1,5 @@
 import { AlertCircle, AlertTriangle, ChevronUp, Ellipsis, Info, X } from "lucide-react";
-import { type ComponentType, type ReactElement, type ReactNode, useId, useState } from "react";
+import { type ComponentType, type ReactElement, type ReactNode, useId, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { DiffStat } from "@/components/ui/diff-stat";
@@ -49,6 +49,7 @@ interface AttachedNoticeDetail {
   readonly hideLabel: string;
   readonly content: ReactNode;
   readonly initiallyOpen?: boolean;
+  readonly coversSummary?: boolean;
   readonly toggleTestId?: string;
   readonly testId?: string;
 }
@@ -251,6 +252,10 @@ function NoticeMenu({ menu, disabled }: Readonly<{ menu: AttachedNoticeMenu; dis
 
 function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem; separate: boolean }>) {
   const [open, setOpen] = useState(item.detail?.initiallyOpen === true);
+  const [line, cut] = useOverflowing<HTMLSpanElement>(item.id, !open);
+  useLayoutEffect(() => {
+    if (cut) setOpen(true);
+  }, [cut]);
   const detailId = useId();
   const [border, ink, fallback] = TONE[item.tone];
   const Icon = item.icon ?? fallback;
@@ -258,6 +263,7 @@ function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
   const actions = item.actions ?? [];
   const primary = actions.find((action) => action.variant === "primary");
   const { detail, menu } = item;
+  const summary = open && detail?.coversSummary ? null : item.summary;
   return (
     <fieldset
       aria-label={item.title}
@@ -276,9 +282,9 @@ function ApprovalNotice({ item, separate }: Readonly<{ item: AttachedNoticeItem;
             <div className="flex h-7 min-w-0 items-center gap-1.5">
               <span className={cn("shrink-0 font-medium", TITLE_INK[item.tone])}>{item.title}</span>
               {item.count && <span className="shrink-0 tabular-nums text-muted-foreground">{item.count}</span>}
-              {item.summary && (
-                <span dir="ltr" className="min-w-0 select-text truncate font-mono">
-                  {item.summary}
+              {summary && (
+                <span ref={line} dir="ltr" className="min-w-0 select-text truncate font-mono">
+                  {summary}
                 </span>
               )}
               {item.stat && <DiffStat added={item.stat.added} removed={item.stat.removed} />}

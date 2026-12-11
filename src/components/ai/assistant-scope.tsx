@@ -84,6 +84,7 @@ export interface AssistantScopeConversation {
 export interface AssistantScopeWork {
   projectId: string | null;
   prepare: (title: string | null, fresh?: boolean) => Promise<string | null>;
+  hold: () => () => void;
   menu?: WorkspaceMenuProps;
   notice: AttachedNoticeItem | null;
 }

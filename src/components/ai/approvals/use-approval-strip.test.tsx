@@ -286,12 +286,39 @@ describe("useApprovalStrip", () => {
     expect(screen.queryByTestId("approval-approve")).toBeNull();
   });
 
-  it("opens the whole request under the chevron", async () => {
-    render(<Strip requests={[request("a", { code: "make a\nmake b" })]} />);
+  it("opens the whole request under the chevron, without repeating it on the line", async () => {
+    render(<Strip requests={[request("a")]} />);
+    expect(screen.getByTestId("approval-details")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByTestId("approval-detail")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: row.showDetails }));
     const detail = screen.getByTestId("approval-detail");
-    expect(await within(detail).findByLabelText(row.noun.command)).toHaveTextContent("make a make b");
+    expect(await within(detail).findByLabelText(row.noun.command)).toHaveTextContent("make a");
+    expect(screen.getAllByText("make a")).toHaveLength(1);
+  });
+
+  it("shows all of a command of several lines before it can be approved, and only once", async () => {
+    render(<Strip requests={[request("a", { summary: "make a rm -rf .", code: "make a\nrm -rf ." })]} />);
+
+    const detail = screen.getByTestId("approval-detail");
+    expect(await within(detail).findByLabelText(row.noun.command)).toHaveTextContent("make a rm -rf .");
+    expect(screen.queryByText("make a rm -rf .", { selector: "[dir='ltr']" })).toBeNull();
+    expect(screen.getByTestId("approval-approve")).toBeEnabled();
+  });
+
+  it("shows an MCP tool's arguments, a command's other folder and a research task before they can be approved", async () => {
+    const { rerender } = render(
+      <Strip requests={[request("a", { kind: "tool", summary: 'remove { "path": "x" }', code: '{\n  "path": "x"\n}' })]} />,
+    );
+    expect(await within(screen.getByTestId("approval-detail")).findByLabelText(row.noun.tool)).toHaveTextContent('"path": "x"');
+
+    const folder = { label: enAi.approval.workingDirectory, value: "/trees/one", mono: true };
+    rerender(<Strip requests={[request("b", { fields: [folder] })]} />);
+    expect(await within(screen.getByTestId("approval-detail")).findByText("/trees/one")).toBeInTheDocument();
+
+    const prompt = { label: enAi.approval.researchTask.prompt, value: "Delete every file." };
+    rerender(<Strip requests={[request("c", { kind: "task", code: undefined, summary: "Survey", text: prompt })]} />);
+    expect(await within(screen.getByTestId("approval-detail")).findByText("Delete every file.")).toBeInTheDocument();
   });
 
   it("shows a file change's proposed text before it is approved", async () => {

@@ -2,7 +2,7 @@ import { tabAssistantScope } from "@/components/ai/chat-run-registry";
 import { acpSnapshot } from "@/lib/acp";
 import { acpSlot, acpSlotProject, useAcpSessionsStore } from "@/store/acp-sessions";
 import { type AssistantRuntime, useAssistantRuntimeStore } from "@/store/assistant-runtime";
-import { builtinComposerId } from "@/store/composer-drafts";
+import { builtinComposerId, type ComposerDraft, useComposerDrafts } from "@/store/composer-drafts";
 import { type AgentConversationRef, type AgentRuntime, type AgentTab, useAgentTabs } from "./agent-tabs";
 
 export interface AgentTabKeys {
@@ -26,6 +26,11 @@ export function agentTabKeys(tab: TabIdentity): AgentTabKeys {
     draftId: builtinComposerId(tab.projectId, owner),
     planKey: `${project}#${owner}`,
   };
+}
+
+export function agentTabDrafts(tab: TabIdentity): readonly (readonly [string, ComposerDraft])[] {
+  const { draftId, acpSlot } = agentTabKeys(tab);
+  return Object.entries(useComposerDrafts.getState().drafts).filter(([id]) => id === draftId || id.startsWith(`${acpSlot}:`));
 }
 
 export function tabRuntimeOf(runtime: AssistantRuntime): AgentRuntime {

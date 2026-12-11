@@ -41,6 +41,7 @@
     "editProjectRules": "Sửa quy tắc dự án",
     "mcpNote": "Thao tác này gửi các đối số bên dưới tới máy chủ MCP đã cấu hình.",
     "sessionAutoApprove": "Tự phê duyệt trong phiên đang bật cho thao tác ghi (xoá vẫn cần nhấp).",
+    "workingDirectory": "Thư mục làm việc",
     "mcpServer": "Máy chủ MCP",
     "toolLabel": "Công cụ",
     "figureAlt": "Bản xem trước hình",
@@ -911,6 +912,7 @@
     "skillsLoadFailed": "Không thể tải kỹ năng đã bật. Hãy thử lại.",
     "approvalModeLoadFailed": "Không thể tải chế độ phê duyệt.",
     "approvalRulesLoadFailed": "Không thể tải quy tắc phê duyệt của dự án.",
+    "restoreFailed": "Không thể khôi phục: {{error}}",
     "steerFailed": "Không thể điều hướng lượt đang chạy.",
     "approvalRuleSaveFailed": "Không thể lưu quy tắc phê duyệt của dự án.",
     "tooManyTools": "Đã bật {{enabled}} công cụ, nhưng một lượt hỗ trợ tối đa {{max}}. Hãy tắt ít nhất {{excess}} trong Công cụ và thử lại."
@@ -968,6 +970,10 @@
   },
   "conversation": {
     "renderFailed": "Không kết xuất được cuộc trò chuyện này. Hãy bắt đầu trò chuyện mới hoặc mở lại từ lịch sử.",
+    "checkpointRestored": "Đã khôi phục dự án về điểm lưu này",
+    "restoring": "Đang khôi phục…",
+    "restoreCheckpoint": "Khôi phục mã về trước câu trả lời này",
+    "restoreConfirm": "Khôi phục tệp dự án về trước câu trả lời này? Thao tác này cũng bỏ thay đổi mã của các câu trả lời AI sau đó. Cuộc trò chuyện vẫn ở đây.",
     "noResponse": "Không có phản hồi cho tin nhắn này. Luồng bị gián đoạn. Hãy gửi lại, hoặc bắt đầu trò chuyện mới.",
     "projectSubtitle": "Đang làm việc trên \"{{project}}\"",
     "noOutput": "Mô hình không trả về đầu ra. Hãy kiểm tra Cài đặt → Trợ lý AI.",
@@ -1131,6 +1137,10 @@
       "title": "Dừng và đóng cuộc trò chuyện này?",
       "description": "Agent vẫn đang làm việc trong tab này. Đóng tab sẽ dừng agent. Cuộc trò chuyện vẫn còn trong Lịch sử trò chuyện.",
       "confirm": "Dừng và đóng"
+    },
+    "closeDraft": {
+      "title": "Đóng tab này?",
+      "description": "Tin nhắn bạn chưa gửi sẽ bị mất."
     },
     "view": {
       "label": "Hiện",

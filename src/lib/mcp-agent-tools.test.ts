@@ -80,6 +80,7 @@ describe("Assistant MCP tool adapter", () => {
           server: "Papers",
           tool: "search_papers",
           argumentsPreview: '{\n  "query": "tool managers"\n}',
+          argumentsKey: '{"query":"tool managers"}',
         },
       }),
     );

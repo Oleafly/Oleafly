@@ -5,6 +5,7 @@ interface TextItemLike {
   transform: number[];
   width: number;
   fontName: string;
+  dir?: string;
   hasEOL?: boolean;
 }
 
@@ -35,6 +36,7 @@ export function pdfTextRuns(content: TextContentLike, unrotated: ViewportLike): 
     const [x, baseline] = unrotated.convertToViewportPoint(e, f);
     const run: PdfTextRun = { str: item.str, x, top: baseline - height * ascent, width: item.width, height, hasEOL: item.hasEOL };
     if (style?.fontFamily) run.fontFamily = style.fontFamily;
+    if (item.dir === "rtl") run.rtl = true;
     return [run];
   });
 }

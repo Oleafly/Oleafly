@@ -298,7 +298,7 @@
       "olderActivity": "Hoạt động trước đó của lượt chạy này không được hiển thị.",
       "reviewOnPdf": "Xem xét trên PDF",
       "reviewLeavesOut_other": "{{count}} thay đổi bạn đã hoàn nguyên trên PDF sẽ bị bỏ qua.",
-      "reviewDecisionsFailed": "Không đọc được các lựa chọn bạn đã đưa ra khi xem xét PDF, nên Áp dụng sẽ gồm mọi thay đổi.",
+      "reviewDecisionsFailed": "Không đọc được các lựa chọn bạn đã đưa ra khi xem xét PDF. Hãy thử lại trước khi áp dụng.",
       "reviewBeforeApply": "Hãy xem qua mọi tệp đã chọn trước khi áp dụng."
     },
     "confirm": {

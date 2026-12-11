@@ -198,6 +198,19 @@ describe("InlineEditPanel", () => {
     expect(view?.state.doc.toString().startsWith("hello")).toBe(true);
   });
 
+  it.each(["  hello", "hello  ", "hello\n\n"])("offers a change of spaces or blank lines alone (%j)", async (proposed) => {
+    useFilesStore.setState({ engineLoaded: false });
+    openSession();
+    await renderPanel();
+    inline.runInlineCompletion.mockImplementation(async ({ onToken }) => {
+      onToken(proposed);
+    });
+    fireEvent.change(promptBox(), { target: { value: "Fix the spacing" } });
+    fireEvent.click(screen.getByLabelText(inlineAi.submit));
+    fireEvent.click(await screen.findByRole("button", { name: inlineAi.accept }));
+    expect(view?.state.doc.toString().startsWith(proposed)).toBe(true);
+  });
+
   it("asks about the text as it is when the run starts, after someone changed it", async () => {
     useFilesStore.setState({ engineLoaded: false });
     openSession();

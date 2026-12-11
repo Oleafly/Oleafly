@@ -373,7 +373,8 @@ function AssistantMessage({
     outputLimit: t(($) => $.ai.conversation.outputLimit),
   };
   const stopped = turn?.status === "stopped";
-  const copyText = localizeMarkers(stopped ? withoutStoppedMarker(msg.content) : msg.content, markerLabels);
+  const answerText = localizeMarkers(stopped ? withoutStoppedMarker(msg.content) : msg.content, markerLabels);
+  const written = [...(msg.interimText ?? []).map((run) => run.text), answerText].filter(Boolean).join("\n\n");
   const trailing = msg.answerBeforeTool !== undefined;
   const messageId = msg.id;
   const regenerate = !live && messageId && onMessageAction ? regenerateKind : undefined;
@@ -398,15 +399,15 @@ function AssistantMessage({
       {msg.notices?.map((notice) => (
         <RunNotice key={notice} text={notice} />
       ))}
-      {copyText && (
+      {answerText && (
         <div data-select-all-scope className="min-w-0 select-text px-1 text-sm text-foreground/90">
           <Markdown className="chat-markdown" streaming={live} paths>
-            {outsideCodeFences(copyText, displayText)}
+            {outsideCodeFences(answerText, displayText)}
           </Markdown>
         </div>
       )}
       {trailing && work("afterAnswer")}
-      {!live && (copyText || regenerate || stopped) && (
+      {!live && (answerText || regenerate || stopped) && (
         <MessageFooter
           pinned={trailing || regenerate === "retry"}
           status={
@@ -423,7 +424,7 @@ function AssistantMessage({
           }
         >
           <div className="flex items-center gap-0.5">
-            {copyText && <CopyMessageButton text={copyText} />}
+            {written && <CopyMessageButton text={written} />}
             {regenerate && messageId && (
               <MessageActionButton
                 label={

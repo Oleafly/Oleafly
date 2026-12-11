@@ -21,7 +21,7 @@ const files = {
 vi.mock("@/store/files", () => ({
   useFilesStore: Object.assign(
     (selector: (state: typeof files) => unknown) => selector(files),
-    { getState: () => files },
+    { getState: () => files, subscribe: () => () => {} },
   ),
 }));
 vi.mock("@/lib/tauri", () => ({

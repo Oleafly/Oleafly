@@ -41,6 +41,7 @@
     "editProjectRules": "Redigera projektets regler",
     "mcpNote": "Det här skickar argumenten nedan till den konfigurerade MCP-servern.",
     "sessionAutoApprove": "Automatiskt godkännande för sessionen är på för skrivningar (raderingar kräver fortfarande ett klick).",
+    "workingDirectory": "Arbetskatalog",
     "mcpServer": "MCP-server",
     "toolLabel": "Verktyg",
     "figureAlt": "Förhandsvisning av figur",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Det gick inte att läsa in aktiverade färdigheter. Försök igen.",
     "approvalModeLoadFailed": "Det gick inte att läsa in godkännandeläget.",
     "approvalRulesLoadFailed": "Det gick inte att läsa in projektets godkännanderegler.",
+    "restoreFailed": "Det gick inte att återställa: {{error}}",
     "steerFailed": "Den pågående turen kunde inte styras.",
     "approvalRuleSaveFailed": "Det gick inte att spara projektets godkännanderegel.",
     "tooManyTools": "{{enabled}} verktyg är aktiverade, men en körning stöder högst {{max}}. Stäng av minst {{excess}} under Verktyg och försök igen."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Den här konversationen kunde inte renderas. Starta en ny chatt eller öppna den igen från historiken.",
+    "checkpointRestored": "Projektet är återställt till den här kontrollpunkten",
+    "restoring": "Återställer…",
+    "restoreCheckpoint": "Återställ koden till läget före det här svaret",
+    "restoreConfirm": "Vill du återställa projektfilerna till läget före det här svaret? Det slänger också kodändringar från senare AI-svar. Konversationen ligger kvar.",
     "noResponse": "Inget svar kom på det här meddelandet. Strömmen avbröts. Skicka det igen, eller starta en ny chatt.",
     "projectSubtitle": "Arbetar med \"{{project}}\"",
     "noOutput": "Modellen gav ingen utdata. Kontrollera Inställningar → AI-assistent.",
@@ -1145,6 +1151,10 @@
       "title": "Vill du stoppa och stänga den här chatten?",
       "description": "Agenten arbetar fortfarande i den här fliken. Om du stänger fliken stoppas den. Chatten finns kvar i Chatthistorik.",
       "confirm": "Stoppa och stäng"
+    },
+    "closeDraft": {
+      "title": "Vill du stänga den här fliken?",
+      "description": "Meddelandet som du inte har skickat går förlorat."
     },
     "view": {
       "label": "Visa",

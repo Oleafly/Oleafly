@@ -41,6 +41,7 @@
     "editProjectRules": "Muokkaa projektin sääntöjä",
     "mcpNote": "Tämä lähettää alla olevat argumentit määritetylle MCP-palvelimelle.",
     "sessionAutoApprove": "Istunnon automaattinen hyväksyntä on päällä kirjoituksille (poistot vaativat yhä napsautuksen).",
+    "workingDirectory": "Työhakemisto",
     "mcpServer": "MCP-palvelin",
     "toolLabel": "Työkalu",
     "figureAlt": "Kuvan esikatselu",
@@ -922,6 +923,7 @@
     "skillsLoadFailed": "Käytössä olevia taitoja ei voitu ladata. Yritä uudelleen.",
     "approvalModeLoadFailed": "Hyväksyntätilaa ei voitu ladata.",
     "approvalRulesLoadFailed": "Projektin hyväksyntäsääntöjä ei voitu ladata.",
+    "restoreFailed": "Palautus ei onnistunut: {{error}}",
     "steerFailed": "Käynnissä olevaa vuoroa ei voitu ohjata.",
     "approvalRuleSaveFailed": "Projektin hyväksyntäsääntöä ei voitu tallentaa.",
     "tooManyTools": "Käytössä on {{enabled}} työkalua, mutta yksi ajo tukee enintään {{max}}. Poista käytöstä vähintään {{excess}} kohdassa Työkalut ja yritä uudelleen."
@@ -980,6 +982,10 @@
   },
   "conversation": {
     "renderFailed": "Tätä keskustelua ei voitu piirtää. Aloita uusi keskustelu tai avaa se uudelleen historiasta.",
+    "checkpointRestored": "Projekti palautettiin tähän tarkistuspisteeseen",
+    "restoring": "Palautetaan…",
+    "restoreCheckpoint": "Palauta koodi tätä vastausta edeltäneeseen tilaan",
+    "restoreConfirm": "Palautetaanko projektitiedostot tätä vastausta edeltäneeseen tilaan? Tämä hylkää myös myöhempien tekoälyvastausten tekemät koodimuutokset. Keskustelu jää tähän.",
     "noResponse": "Tähän viestiin ei saapunut vastausta. Tietovirta katkesi. Lähetä se uudelleen tai aloita uusi keskustelu.",
     "projectSubtitle": "Työn alla \"{{project}}\"",
     "noOutput": "Malli ei palauttanut tulostetta. Tarkista Asetukset → Tekoälyavustaja.",
@@ -1145,6 +1151,10 @@
       "title": "Pysäytetäänkö ja suljetaanko tämä keskustelu?",
       "description": "Agentti työskentelee vielä tässä välilehdessä. Välilehden sulkeminen pysäyttää sen. Keskustelu säilyy keskusteluhistoriassa.",
       "confirm": "Pysäytä ja sulje"
+    },
+    "closeDraft": {
+      "title": "Suljetaanko tämä välilehti?",
+      "description": "Lähettämätön viesti katoaa."
     },
     "view": {
       "label": "Näytä",

@@ -24,9 +24,12 @@ import { initTestI18n } from "@/components/ai/acp/tests/ui-fixtures";
 import { loadNamespace } from "@/i18n";
 import { APP_ERROR_PREFIX } from "@/lib/app-error";
 import type { ChatTree } from "@/lib/chat-trees";
+import { useCollabEditorGate } from "@/lib/collab-live-bridge";
+import { SharedReadOnlyError } from "@/lib/shared-document-writes";
 import { useChatTreesStore } from "@/store/chat-trees";
 import { useFilesStore } from "@/store/files";
-import { type AgentTab, useAgentTabs } from "../tabs/agent-tabs";
+import { readOnlyFolderMessage, useFolderAccessStore } from "@/store/folder-access";
+import { type AgentTab, holdAgentTab, useAgentTabs, useAgentTabStatus } from "../tabs/agent-tabs";
 import {
   applyChatTree,
   chooseTabTree,
@@ -73,7 +76,7 @@ function listed(trees: ChatTree[]) {
 
 beforeAll(async () => {
   await initTestI18n();
-  await loadNamespace("errors");
+  await Promise.all([loadNamespace("errors"), loadNamespace("collab"), loadNamespace("shell")]);
 });
 
 beforeEach(() => {
@@ -82,6 +85,7 @@ beforeEach(() => {
   calls.stopAgentTab.mockReset();
   calls.flushOpenFilesToDisk.mockReset().mockResolvedValue(undefined);
   useAgentTabs.setState({ layouts: {} });
+  useAgentTabStatus.setState({ byTab: {} });
   useChatTreesStore.setState({ trees: {}, worktrees: {}, changes: {}, applied: {}, busy: {}, creating: {}, failures: {} });
   useFilesStore.setState({ projectId: PROJECT });
 });
@@ -315,6 +319,56 @@ describe("creating a tab's tree before its first message", () => {
   });
 });
 
+describe("a tree that a starting or failed conversation works in", () => {
+  function provisional() {
+    const tab = useAgentTabs.getState().openTab(PROJECT, { tree: { mode: "worktree", treeId: "aaaaaaaaaaaa" } });
+    const tree = chatTree({ id: "aaaaaaaaaaaa", conversationKey: `tab:${tab.id}` });
+    listed([tree]);
+    answer({ chat_tree_discard: () => undefined, chat_tree_set_conversation: () => tree });
+    return { tab, tree };
+  }
+
+  it("is not discarded from the Workspace menu while an agent starts in it, and is once the start is over", async () => {
+    const { tab, tree } = provisional();
+    const release = holdAgentTab(tab.id);
+
+    chooseTabTree(PROJECT, tab.id, "checkout");
+    expect(tabOf(tab.id).tree).toEqual({ mode: "worktree", treeId: tree.id });
+    expect(commands("chat_tree_discard")).toEqual([]);
+
+    release();
+    chooseTabTree(PROJECT, tab.id, "checkout");
+    expect(tabOf(tab.id).tree).toEqual({ mode: "checkout" });
+    await vi.waitFor(() => expect(commands("chat_tree_discard")).toEqual([{ treeId: tree.id }]));
+  });
+
+  it("is not discarded from the Workspace menu while the first turn runs", () => {
+    const { tab, tree } = provisional();
+    useAgentTabStatus.getState().report(tab.id, { running: true });
+    chooseTabTree(PROJECT, tab.id, "copy");
+    expect(tabOf(tab.id).tree).toEqual({ mode: "worktree", treeId: tree.id });
+  });
+
+  it("is given to the tab's conversation when the tab closes before that worked, and never discarded", async () => {
+    const { tab, tree } = provisional();
+    useAgentTabs.getState().updateTab(PROJECT, tab.id, { conversation: { kind: "acp", sessionId: "s1", agentId: "codex" } });
+
+    useAgentTabs.getState().closeTab(PROJECT, tab.id);
+
+    await vi.waitFor(() =>
+      expect(commands("chat_tree_set_conversation")).toEqual([{ treeId: tree.id, conversationKey: "acp:s1" }]),
+    );
+    expect(commands("chat_tree_discard")).toEqual([]);
+  });
+
+  it("is discarded with an unused tab", async () => {
+    const { tab, tree } = provisional();
+    useAgentTabs.getState().closeTab(PROJECT, tab.id);
+    await vi.waitFor(() => expect(commands("chat_tree_discard")).toEqual([{ treeId: tree.id }]));
+    expect(commands("chat_tree_set_conversation")).toEqual([]);
+  });
+});
+
 describe("applying and discarding a tree", () => {
   it("saves the project's open buffers first, applies, refreshes the project and keeps the outcome", async () => {
     const tree = chatTree();
@@ -341,6 +395,25 @@ describe("applying and discarding a tree", () => {
     expect(applyState).toHaveBeenCalledWith(projectState);
     expect(result.conflicts).toHaveLength(1);
     expect(useChatTreesStore.getState().applied[tree.id]).toBe(result);
+    expect(useChatTreesStore.getState().busy[tree.id]).toBeUndefined();
+  });
+
+  it("writes nothing into a project the user can only view or whose folder is read-only, and says why", async () => {
+    const tree = chatTree();
+    const prepare = vi.fn(async () => 1);
+    useFilesStore.setState({ prepareExternalMutation: prepare });
+    answer({ chat_tree_changes: () => ({ files: [] }) });
+
+    useCollabEditorGate.setState({ projectId: PROJECT, viewer: true });
+    await expect(applyChatTree(PROJECT, tree)).rejects.toThrow(SharedReadOnlyError);
+    useCollabEditorGate.setState({ projectId: null, viewer: false });
+
+    useFolderAccessStore.setState({ projectId: PROJECT, status: { read_only: true } as never });
+    await expect(applyChatTree(PROJECT, tree)).rejects.toThrow(readOnlyFolderMessage());
+    useFolderAccessStore.setState({ projectId: null, status: null });
+
+    expect(prepare).not.toHaveBeenCalled();
+    expect(commands("chat_tree_apply")).toEqual([]);
     expect(useChatTreesStore.getState().busy[tree.id]).toBeUndefined();
   });
 

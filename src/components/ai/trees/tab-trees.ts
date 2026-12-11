@@ -1,5 +1,4 @@
 import { describeError } from "@/lib/app-error";
-import { acpCancel, acpDisconnect } from "@/lib/acp";
 import {
   type ChatTree,
   type ChatTreeApplyResult,
@@ -11,8 +10,9 @@ import {
 } from "@/lib/chat-trees";
 import { flushOpenFilesToDisk } from "@/lib/external-file-changes";
 import { logError } from "@/lib/log";
+import { sharedWriteRefusal } from "@/lib/shared-document-writes";
 import { announceGitChange } from "@/components/git/use-branch-switcher";
-import { useAcpSessionsStore } from "@/store/acp-sessions";
+import { stopAcpSession, useAcpSessionsStore } from "@/store/acp-sessions";
 import {
   bindChatTree,
   chatTreeById,
@@ -28,14 +28,17 @@ import {
   useChatTreesStore,
 } from "@/store/chat-trees";
 import { useFilesStore } from "@/store/files";
+import { projectFolderIsReadOnly, readOnlyFolderMessage } from "@/store/folder-access";
 import { closeTreeTerminals, treeConversationKey } from "./conversation-tree";
 import { stopAgentTab } from "../tabs/agent-tab-frame";
 import { agentTabKeys } from "../tabs/agent-tab-keys";
 import {
   type AgentTab,
+  agentTabActive,
   type AgentTreeRef,
   onAgentTabClosed,
   useAgentTabs,
+  useAgentTabStatus,
 } from "../tabs/agent-tabs";
 
 const TAB_KEY_PREFIX = "tab:";
@@ -122,6 +125,10 @@ export function treeVerdict(
   return gone;
 }
 
+function bindTree(tree: ChatTree, key: string): void {
+  void bindChatTree(tree, key).catch((error: unknown) => logError("bind a chat workspace", error));
+}
+
 const freshStarts = new Map<string, string | null>();
 
 export function syncTabTrees(projectId: string, seen: Map<string, TreeSight>): void {
@@ -138,9 +145,8 @@ export function syncTabTrees(projectId: string, seen: Map<string, TreeSight>): v
     seen.set(tab.id, { key });
     const verdict = treeVerdict(tab, trees, previous);
     if (verdict.kind === "set") useAgentTabs.getState().updateTab(projectId, tab.id, { tree: verdict.tree });
-    else if (verdict.kind === "bind") {
-      void bindChatTree(verdict.tree, verdict.key).catch((error: unknown) => logError("bind a chat workspace", error));
-    } else if (verdict.kind === "reset") {
+    else if (verdict.kind === "bind") bindTree(verdict.tree, verdict.key);
+    else if (verdict.kind === "reset") {
       const others = useAgentTabs.getState().tabs(projectId).filter((entry) => entry.id !== tab.id);
       const worktrees = useChatTreesStore.getState().worktrees[projectId] === true;
       useAgentTabs.getState().updateTab(projectId, tab.id, { tree: defaultTabTree(projectId, others, worktrees) });
@@ -212,7 +218,7 @@ const chosenTrees = new Set<string>();
 
 export function chooseTabTree(projectId: string, tabId: string, mode: AgentTreeRef["mode"]): void {
   const tab = findTab(projectId, tabId);
-  if (!tab || tab.conversation || preparing.has(tabId)) return;
+  if (!tab || tab.conversation || preparing.has(tabId) || agentTabActive(useAgentTabStatus.getState(), tabId)) return;
   chosenTrees.add(tabId);
   setTabTreeFailure(tabId, null);
   if (tab.tree.mode === mode) return;
@@ -227,6 +233,9 @@ export function otherTreeMode(mode: ChatTreeMode, worktrees: boolean): AgentTree
 }
 
 export async function applyChatTree(projectId: string, tree: ChatTree, paths?: readonly string[]): Promise<ChatTreeApplyResult> {
+  if (projectFolderIsReadOnly(projectId)) throw new Error(readOnlyFolderMessage());
+  const refusal = sharedWriteRefusal(projectId);
+  if (refusal) throw refusal;
   setChatTreeBusy(tree.id, "apply");
   try {
     const files = useFilesStore.getState();
@@ -275,21 +284,18 @@ export async function resolveTreeConflict(
   }
 }
 
-async function closeTabSession(projectId: string, tab: AgentTab): Promise<void> {
+async function closeTabSession(tab: AgentTab): Promise<void> {
   if (tab.runtime !== "acp") return;
-  const store = useAcpSessionsStore.getState();
-  const id = store.activeByProject[agentTabKeys(tab).acpSlot];
-  if (!id) return;
-  const status = store.sessions[id]?.status;
-  if (status === "running" || status === "cancelling") await acpCancel(projectId, id).catch(() => {});
-  if (status !== "disconnected" && status !== "failed") await acpDisconnect(projectId, id).catch(() => {});
+  const { acpSlot } = agentTabKeys(tab);
+  const id = useAcpSessionsStore.getState().activeByProject[acpSlot];
+  if (id) await stopAcpSession(acpSlot, id);
 }
 
 export async function discardTabTree(projectId: string, tab: AgentTab, tree: ChatTree): Promise<void> {
   setChatTreeBusy(tree.id, "discard");
   try {
     stopAgentTab(tab.id);
-    await closeTabSession(projectId, tab);
+    await closeTabSession(tab);
     await closeTreeTerminals(tree);
     await discardChatTree(tree);
   } finally {
@@ -319,7 +325,8 @@ onAgentTabClosed((tab) => {
   chosenTrees.delete(tab.id);
   setTabTreeFailure(tab.id, null);
   if (!tab.projectId) return;
-  const unused = provisionalTree(tab.projectId, tab);
-  if (unused) void discardChatTree(unused).catch((error: unknown) => logError("discard a chat workspace", error));
+  const own = provisionalTree(tab.projectId, tab);
+  if (own && tab.conversation) bindTree(own, treeConversationKey(tab.conversation));
+  else if (own) void discardChatTree(own).catch((error: unknown) => logError("discard a chat workspace", error));
   handBackCheckout(tab.projectId);
 });

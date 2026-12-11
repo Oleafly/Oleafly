@@ -298,7 +298,7 @@
       "olderActivity": "이 실행의 이전 활동은 표시되지 않습니다.",
       "reviewOnPdf": "PDF에서 검토",
       "reviewLeavesOut_other": "PDF에서 되돌린 변경 사항 {{count}}개는 제외됩니다.",
-      "reviewDecisionsFailed": "PDF 검토에서 선택한 내용을 읽지 못해 적용할 때 모든 변경 사항이 포함됩니다.",
+      "reviewDecisionsFailed": "PDF 검토에서 선택한 내용을 읽지 못했습니다. 적용하기 전에 다시 시도하세요.",
       "reviewBeforeApply": "적용하기 전에 선택한 파일을 모두 살펴보세요."
     },
     "confirm": {
