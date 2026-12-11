@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Zone de défilement continu du PDF",
+    "resizeAnnotations": "Redimensionner le panneau des annotations",
     "crashedTitle": "L'aperçu PDF a planté",
     "crashedDetail": "Recompilez la révision actuelle ou relancez la visionneuse.",
     "retry": "Relancer la visionneuse",

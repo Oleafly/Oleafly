@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Kontinuerligt rullningsområde för PDF",
+    "resizeAnnotations": "Ändra storlek på kommentarpanelen",
     "crashedTitle": "PDF-förhandsvisningen kraschade",
     "crashedDetail": "Kompilera om den aktuella revisionen eller försök med visaren igen.",
     "retry": "Försök med visaren igen",

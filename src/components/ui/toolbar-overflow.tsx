@@ -67,6 +67,7 @@ export const MORE_BUTTON_WIDTH = 28;
 export const CONTROL_GAP = 2;
 
 const BAR_METRICS: ToolbarMetrics = { gap: CONTROL_GAP, more: MORE_BUTTON_WIDTH, frame: 0 };
+const TAIL_METRICS: ToolbarMetrics = { gap: CONTROL_GAP, more: 0, frame: MORE_BUTTON_WIDTH + CONTROL_GAP };
 
 const TOOLBAR_TRIGGER_CLASS =
   "flex h-7 w-auto shrink-0 items-center justify-center gap-0.5 rounded px-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground data-[state=open]:bg-accent";
@@ -77,8 +78,8 @@ export const MENU_ACTIVE = "bg-primary/10 text-foreground";
 const MENU_SCROLL = "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto";
 const MENU_WAITING = "cursor-not-allowed opacity-40";
 
-export function ToolbarDivider(): ReactElement {
-  return <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />;
+export function ToolbarDivider({ className }: Readonly<{ className?: string }> = {}): ReactElement {
+  return <span aria-hidden className={cn("mx-1 h-5 w-px shrink-0 bg-border", className)} />;
 }
 
 export function dividerControl(id: string): ToolbarControl {
@@ -420,9 +421,11 @@ export function ToolbarMore({
   onOpenChange,
   onCloseAutoFocus,
   className,
+  tail,
 }: Readonly<{
   label: string;
   hidden: readonly ToolbarControl[];
+  tail?: ReactNode;
   separated?: boolean;
   compact?: boolean;
   side?: "top" | "bottom";
@@ -454,6 +457,8 @@ export function ToolbarMore({
           {control.renderMenu()}
         </Fragment>
       ))}
+      {tail && hidden.length > 0 ? <DropdownMenuSeparator /> : null}
+      {tail}
     </ToolbarMenuButton>
   );
 }
@@ -705,12 +710,14 @@ export function ToolbarOverflow({
   moreBadge,
   showAllUntilMeasured,
   side,
+  menuTail,
   className,
   ...rest
 }: Readonly<
   {
     controls: readonly ToolbarControl[];
     label: string;
+    menuTail?: ReactNode;
     moreBadge?: (hidden: readonly ToolbarControl[]) => ReactNode;
     separated?: boolean;
     open?: boolean;
@@ -721,8 +728,11 @@ export function ToolbarOverflow({
     side?: "top" | "bottom";
   } & Omit<ComponentProps<"div">, "ref" | "children">
 >) {
-  const { containerRef, shown, hidden, collapsed } = useToolbarFit(controls, { showAllUntilMeasured });
-  const more = hidden.length > 0;
+  const { containerRef, shown, hidden, collapsed } = useToolbarFit(controls, {
+    showAllUntilMeasured,
+    metrics: menuTail ? TAIL_METRICS : undefined,
+  });
+  const more = hidden.length > 0 || Boolean(menuTail);
   return (
     <div ref={containerRef} {...rest} className={cn("flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-hidden", className)}>
       {shown.map((control) => (
@@ -738,6 +748,7 @@ export function ToolbarOverflow({
           open={open}
           onOpenChange={onOpenChange}
           onCloseAutoFocus={onCloseAutoFocus}
+          tail={menuTail}
           className={cn(pushMenu?.(shown) && "ml-auto")}
         />
       )}

@@ -54,11 +54,6 @@ function props(overrides: Partial<PdfToolbarControlsProps> = {}): PdfToolbarCont
     setSearchOpen: noop,
     searchInputRef: createRef(),
     setSearchInput: noop,
-    scale: 1,
-    setScale: noop,
-    setClampedScale: noop,
-    userZoom: (action: () => void) => action(),
-    fitPreview: noop,
     exporting: false,
     exportDisplayedPreview: noop,
     downloadActionLabel: () => "Download",
@@ -168,17 +163,6 @@ describe("PdfToolbarControls collapsed into the overflow menu", () => {
     expect(setLayout).toHaveBeenLastCalledWith("single");
   });
 
-  it("zooms to a preset percentage", async () => {
-    const setClampedScale = vi.fn();
-    render(<PdfToolbarControls {...props({ setClampedScale })} />);
-    const user = userEvent.setup();
-
-    await openMore(user);
-    await user.click(await screen.findByRole("menuitem", { name: "Zoom · 100%" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "50%" }));
-
-    expect(setClampedScale).toHaveBeenCalledWith(0.5);
-  });
 
   it.each([
     [false, copy.actions.downloadPdf],

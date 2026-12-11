@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Vùng cuộn liên tục PDF",
+    "resizeAnnotations": "Đổi kích thước bảng chú thích",
     "crashedTitle": "Bản xem trước PDF gặp sự cố",
     "crashedDetail": "Hãy biên dịch lại bản sửa đổi hiện tại hoặc thử lại trình xem.",
     "retry": "Thử lại trình xem",

@@ -1250,7 +1250,7 @@ export function NewEntryInput({
             ? t(($) => $.workspace.files.newEntry.folderPlaceholder)
             : t(($) => $.workspace.files.newEntry.filePlaceholder)
         }
-        className="h-7 w-full rounded-md border border-input bg-background px-2 py-0 text-sm"
+        className="h-7 w-full rounded-md border border-input bg-background dark:bg-field px-2 py-0 text-sm"
       />
     </div>
   );
@@ -1289,7 +1289,7 @@ export function RenameEntryInput({
           if (e.key === "Escape") cancelOnce();
         }}
         onClick={(e) => e.stopPropagation()}
-        className="h-7 w-full rounded-md border border-input bg-background px-2 py-0 text-sm"
+        className="h-7 w-full rounded-md border border-input bg-background dark:bg-field px-2 py-0 text-sm"
       />
     </div>
   );

@@ -606,25 +606,16 @@ describe("Appearance settings tabs", () => {
     expect(useSettingsStore.getState().fileMoveReferences).toBe("never");
   });
 
-  it("offers system, light, and dark appearance with the active choice pressed", () => {
+  it("offers system, light, and dark appearance as icon tabs with the active one checked", () => {
     themeMocks.preference = "system";
     render(<AppearanceSection />);
 
     const row = screen.getByTestId("settings-row-appearance");
     expect(row).toHaveTextContent(appearance.app.theme.label);
     expect(row).toHaveTextContent(appearance.app.theme.description);
-    expect(within(row).getByRole("button", { name: "Use system theme" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(within(row).getByRole("button", { name: "Use light theme" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    expect(within(row).getByRole("button", { name: "Use dark theme" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(within(row).getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
+    expect(within(row).getByRole("radio", { name: "Light" })).toHaveAttribute("aria-checked", "false");
+    expect(within(row).getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByRole("switch", { name: "Dark mode" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("settings-appearance-dark"));

@@ -22,13 +22,15 @@ import { CommentBody } from "@/components/ui/comments/comment-body";
 import { CommentComposer } from "@/components/ui/comments/comment-composer";
 import { FloatingSidePanel } from "@/components/ui/floating-side-panel";
 import { InlineAlert } from "@/components/ui/inline-alert";
-import { Popover, PopoverItem } from "@/components/ui/popover";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Spinner } from "@/components/ui/spinner";
+import { ICON_BUTTON_WIDTH, type ToolbarControl, ToolbarMenuItem, ToolbarOverflow } from "@/components/ui/toolbar-overflow";
 import { TONES } from "@/components/ui/tones";
 import { Tooltip } from "@/components/ui/tooltip";
+import { TooltipIconButton } from "@/components/ui/tooltip-icon-button";
 import type { EditMode } from "@/features/pdf-annotations/apply";
-import { isDone, lineSpan } from "@/features/pdf-annotations/model";
+import { annotationTone, isDone, lineSpan } from "@/features/pdf-annotations/model";
 import type { SectionHeadings } from "@/features/pdf-annotations/port";
 import type { AiReviewDone, AiReviewStatus } from "@/features/pdf-review/ai-review-run";
 import { typingIn } from "@/features/pdf-review/review-keys";
@@ -38,7 +40,7 @@ import type { PdfAnnotation, PdfAnnotationUpdate } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { confirmAction } from "@/store/confirm-dialog";
 import { usePdfAnnotationsStore } from "@/store/pdf-annotations";
-import { annotationState, AnnotationChangeText, KindTag, proposes, StateBadge } from "./annotation-parts";
+import { annotationState, AnnotationChangeText, KindTag, proposes, StateBadge, TONE_CLASSES } from "./annotation-parts";
 import { AnnotationCommentKit } from "./annotation-comment-kit";
 import { ReviewDecisions } from "./PdfReviewBar";
 import { REMOVED_WORDS } from "./word-diff";
@@ -323,9 +325,8 @@ function PlaceAgain({ placing, onPlaceAgain }: Readonly<{ placing: boolean; onPl
 }
 
 function pillTone(item: PdfAnnotation, picked: boolean): string {
-  if (isDone(item)) return picked ? "bg-annotation-done-pin text-white" : "bg-annotation-done-tint text-annotation-done-ink";
-  if (item.origin === "aiReview") return picked ? "bg-annotation-finding-pin text-white" : "bg-annotation-finding-tint text-annotation-finding-ink";
-  return picked ? "bg-annotation-pin text-white" : "bg-annotation-tint text-annotation-ink";
+  const tone = TONE_CLASSES[annotationTone(item)];
+  return picked ? cn(tone.pin, "text-annotation-pin-ink") : cn(tone.tint, tone.ink);
 }
 
 function AnnotationCard({
@@ -371,8 +372,8 @@ function AnnotationCard({
       data-annotation-id={item.id}
       aria-current={active || undefined}
       className={cn(
-        "group/row flex gap-2 border-l-2 py-1.5 pl-2.5 pr-2 text-[0.8125rem] transition-colors",
-        active ? "border-l-annotation-ink bg-annotation-tint" : "border-l-transparent hover:bg-accent/50",
+        "group/row mx-1 flex gap-2 rounded-md py-1.5 pl-1.5 pr-2 text-[0.8125rem] transition-colors",
+        active ? TONE_CLASSES[annotationTone(item)].tint : "hover:bg-accent/50",
         done && "text-muted-foreground",
       )}
     >
@@ -610,9 +611,12 @@ export function PdfAnnotationsPanel({
     .filter(({ group, members }) => members.length > 0 || (group === "ai" && (aiReview !== null || aiDone !== null)));
   const ordered = sections.flatMap(({ group, members }) => (groups.isOpen(group) ? sectionsOf(members, headings).flatMap((section) => section.members) : []));
 
+  const revealedFor = useRef<string | null>(null);
   useEffect(() => {
+    if (revealedFor.current === activeId) return;
+    revealedFor.current = activeId;
     if (activeFolded && activeGroup) groups.setOpen(activeGroup, true);
-  }, [activeFolded, activeGroup, groups]);
+  }, [activeId, activeFolded, activeGroup, groups]);
 
   useEffect(() => {
     const item = activeRef.current;
@@ -828,6 +832,41 @@ export function PdfAnnotationsPanel({
   }
 
   const doneCount = items.length - openCount;
+  const aiLabel = t(($) => $.annotations.panel.aiReview);
+  const toolbarControls: ToolbarControl[] = [];
+  if (onAiReview) {
+    toolbarControls.push({
+      id: "ai-review",
+      width: ICON_BUTTON_WIDTH,
+      foldOrder: 2,
+      render: () => (
+        <TooltipIconButton
+          label={aiLabel}
+          tooltip={t(($) => $.annotations.panel.aiReviewHint)}
+          className="size-7 shrink-0"
+          aria-busy={aiReviewing || undefined}
+          disabled={aiReviewing || readOnly}
+          onClick={onAiReview}
+        >
+          {aiReviewing ? <Spinner size="xs" /> : <Sparkles aria-hidden />}
+        </TooltipIconButton>
+      ),
+      renderMenu: () => <ToolbarMenuItem icon={Sparkles} label={aiLabel} disabled={aiReviewing || readOnly} onSelect={onAiReview} />,
+    });
+  }
+  if (onExport && items.length > 0) {
+    toolbarControls.push({
+      id: "export",
+      width: ICON_BUTTON_WIDTH,
+      foldOrder: 1,
+      render: () => (
+        <TooltipIconButton label={t(($) => $.annotations.panel.export)} className="size-7 shrink-0" onClick={onExport}>
+          <FileDown aria-hidden />
+        </TooltipIconButton>
+      ),
+      renderMenu: () => <ToolbarMenuItem icon={FileDown} label={t(($) => $.annotations.panel.export)} onSelect={onExport} />,
+    });
+  }
   return (
     <FloatingSidePanel
       id={id}
@@ -839,7 +878,7 @@ export function PdfAnnotationsPanel({
       closeLabel={t(($) => $.annotations.panel.close)}
       onClose={onClose}
       toolbar={
-        <div className="flex flex-wrap items-center gap-1 px-2 py-1">
+        <div className="flex items-center gap-1 px-2 py-1">
           <SegmentedControl
             size="sm"
             value={filter}
@@ -851,39 +890,37 @@ export function PdfAnnotationsPanel({
               { value: "all", label: t(($) => $.annotations.panel.filter.all) },
             ]}
           />
-          <span aria-hidden className="flex-1" />
-          {onAiReview ? (
-            <Tooltip label={t(($) => $.annotations.panel.aiReviewHint)} wide>
-              <Button variant="ghost" size="xs" className="gap-1" aria-busy={aiReviewing || undefined} disabled={aiReviewing || readOnly} onClick={onAiReview}>
-                {aiReviewing ? <Spinner size="xs" /> : <Sparkles aria-hidden />}
-                {t(($) => $.annotations.panel.aiReview)}
-              </Button>
-            </Tooltip>
-          ) : null}
-          {onExport && items.length > 0 ? (
-            <Tooltip label={t(($) => $.annotations.panel.export)}>
-              <Button variant="ghost" size="xs" className="gap-1" aria-label={t(($) => $.annotations.panel.export)} onClick={onExport}>
-                <FileDown aria-hidden />
-                {t(($) => $.annotations.panel.exportButton)}
-              </Button>
-            </Tooltip>
-          ) : null}
-          {items.length > 0 ? (
-            <Popover align="right" trigger={t(($) => $.annotations.panel.more)} triggerClassName="h-6 px-2 text-xs">
-              <PopoverItem onClick={() => void clearAll()} className="text-destructive">
-                <Trash2 aria-hidden />
-                {t(($) => $.annotations.panel.clear)}
-              </PopoverItem>
-            </Popover>
-          ) : null}
+          <ToolbarOverflow
+            label={t(($) => $.annotations.panel.more)}
+            controls={toolbarControls}
+            showAllUntilMeasured
+            className="justify-end"
+            menuTail={
+              items.length > 0 ? (
+                <DropdownMenuItem onSelect={() => void clearAll()} className="text-destructive focus:text-destructive">
+                  <Trash2 aria-hidden className="size-4" />
+                  {t(($) => $.annotations.panel.clear)}
+                </DropdownMenuItem>
+              ) : undefined
+            }
+          />
         </div>
       }
       bodyClassName="px-0 pb-2 pt-0"
       footer={
         items.length > 0 ? (
-          <Button size="xs" className="ml-auto gap-1.5" disabled={included.length === 0} onClick={() => onSend(included)}>
-            <Send className="size-3.5" />
-            {t(($) => $.annotations.panel.send, { n: included.length })}
+          <Button
+            size="sm"
+            className="ml-auto"
+            disabled={included.length === 0}
+            aria-label={t(($) => $.annotations.panel.send, { n: included.length })}
+            onClick={() => onSend(included)}
+          >
+            <Send />
+            {t(($) => $.annotations.panel.sendLabel)}
+            <Badge variant="onPrimary" size="sm" className="tabular-nums">
+              {included.length}
+            </Badge>
           </Button>
         ) : null
       }

@@ -544,9 +544,9 @@ describe("detached preview zoom and settings", () => {
     await showDocument();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: enPreview.zoom.in }));
-    const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
     await user.click(screen.getByRole("radio", { name: enPreview.pageLayout.double }));
     await user.click(screen.getByRole("button", { name: enPreview.actions.rotate }));
+    const zoomed = screen.getByLabelText(/^Zoom \d+ percent$/).getAttribute("aria-label");
     loadState("ready");
     act(() => mocks.viewer?.onPageChange?.(3, 3));
     mocks.getFitScale.mockClear();

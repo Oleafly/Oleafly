@@ -42,21 +42,21 @@ describe("OpeningIndicator", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("fills its pane without a surface, in the colours of the app icon", () => {
+  it("shows a spinner in its pane without a surface, and over the window for other surfaces", () => {
     vi.useFakeTimers();
-    useSettingsStore.setState({ appIcon: "ocean" });
     render(
       <div data-testid="pane">
         <OpeningIndicator />
+        <OpeningIndicator surface="settings" />
       </div>,
     );
     act(() => void vi.advanceTimersByTime(OPENING_DELAY_MS));
-    const status = screen.getByRole("status", { name: enCommon.state.loading });
-    expect(screen.getByTestId("pane")).toContainElement(status);
-    expect([...status.querySelectorAll(".oleafly-splash-fill stop")].map((stop) => stop.getAttribute("stop-color"))).toEqual([
-      "#06B6D4",
-      "#2563EB",
-      "#1E3A8A",
-    ]);
+    const pane = screen.getByRole("status", { name: enCommon.state.loading });
+    expect(screen.getByTestId("pane")).toContainElement(pane);
+    expect(pane.querySelector(".animate-spin")).not.toBeNull();
+    expect(pane.querySelector(".oleafly-splash-fill")).toBeNull();
+    const settings = screen.getByRole("status", { name: enCommon.opening.settings });
+    expect(settings.querySelector(".animate-spin")).not.toBeNull();
+    expect(settings.querySelector(".oleafly-splash-fill")).toBeNull();
   });
 });

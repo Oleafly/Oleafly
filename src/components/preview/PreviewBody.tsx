@@ -18,12 +18,13 @@ import { opensWithoutRunningCode } from "@/lib/open-compile";
 import { basename, exportFileStem, UNSAFE_FILE_NAME_CHARACTERS } from "@/lib/path-utils";
 import { revealInDir, saveFileBase64, uint8ToBase64, writeBytesFile } from "@/lib/tauri";
 import { notifyError, toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { lazy, preloadIntent } from "@/lib/preloadable";
 import { useSettingsStore } from "@/store/settings";
 import { COMPILE_LOG_INTENT, CompileLogControls } from "./CompileLogControls";
 import { CompileOfferButton } from "./CompileOfferButton";
 import { openHtmlInBrowser } from "./open-compiled-html";
+import { PdfZoomBar } from "./PdfZoomBar";
 import { PdfDocumentSurface, type SurfaceDocument } from "./PdfDocumentSurface";
 import { PdfStateMessage } from "./PdfStateMessage";
 import { PdfShowToolbarButton, PdfToolbarControls, type PdfWindowToggle } from "./PdfToolbarControls";
@@ -168,7 +169,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
     fitPreview,
     userZoom,
     layout,
-    setLayout,
+    chooseLayout,
     rotation,
     setRotation,
     rotationPending,
@@ -591,6 +592,7 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
       {...props.toolbarProps}
       className={cn(
         "flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b px-2 py-0.5 [&_button]:shrink-0",
+        FROSTED,
         props.toolbarProps?.className,
         chromeHidden && "hidden",
       )}
@@ -626,18 +628,13 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           jumpToPage={jumpToPage}
           pdfRef={pdfRef}
           layout={layout}
-          setLayout={setLayout}
+          setLayout={chooseLayout}
           outlineOpen={outlineOpen}
           setOutlineOpen={setOutlineOpen}
           searchOpen={searchOpen}
           setSearchOpen={setSearchOpen}
           searchInputRef={searchInputRef}
           setSearchInput={setSearchInput}
-          scale={scale}
-          setScale={setScale}
-          setClampedScale={setClampedScale}
-          userZoom={userZoom}
-          fitPreview={fitPreview}
           exporting={exporting}
           exportDisplayedPreview={showHtmlOutput ? exportShownPage() : () => void exportDisplayedPreview()}
           downloadActionLabel={showHtmlOutput ? undefined : downloadActionLabel}
@@ -851,6 +848,17 @@ export function PreviewBody(props: Readonly<PreviewBodyProps>) {
           scrollTestId={props.scrollTestId}
         >
           {renderStaleMarker()}
+          {showHtmlOutput || pageHidden ? null : (
+            <PdfZoomBar
+              scale={scale}
+              setScale={setScale}
+              setClampedScale={setClampedScale}
+              userZoom={userZoom}
+              fitPreview={fitPreview}
+              disabled={!pageShownHere}
+              detached={props.detached}
+            />
+          )}
         </PdfDocumentSurface>
         {tab !== "logs" && !pageShownHere ? renderFallbackPreview() : null}
         <div className="sr-only" aria-live="polite">

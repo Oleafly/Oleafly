@@ -25,6 +25,7 @@ const badgeVariants = cva(
         destructive: "border-transparent bg-destructive/10 text-destructive",
         info: "border-transparent bg-sky-500/10 text-sky-700 dark:text-sky-300",
         comment: "border-transparent bg-comment-active text-comment-ink",
+        onPrimary: "border-transparent bg-primary-foreground/20 text-primary-foreground",
       },
       size: {
         default: "px-2 py-0.5 text-xs",

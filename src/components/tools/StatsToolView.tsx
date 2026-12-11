@@ -51,7 +51,7 @@ function NumberField({ label, value, onChange, placeholder }: {
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 rounded-lg bg-background/70"
+        className="h-10 rounded-lg bg-background/70 dark:bg-field"
       />
     </div>
   );
@@ -218,7 +218,7 @@ function PValueCalculator({ tab, onTabChange }: { tab: Tab; onTabChange: (tab: T
         <div className="mx-auto w-full max-w-md space-y-5 p-5 md:p-6">
           <label className="grid gap-1.5 text-sm">
             <span className="text-xs font-medium text-muted-foreground">{t(($) => $.researchTools.stats.test)}</span>
-            <select value={test} onChange={(event) => { invalidate(); setTest(event.target.value); }} data-testid="stats-p-test" className="h-10 rounded-lg border bg-background/70 px-3 text-sm">
+            <select value={test} onChange={(event) => { invalidate(); setTest(event.target.value); }} data-testid="stats-p-test" className="h-10 rounded-lg border bg-background/70 dark:bg-field px-3 text-sm">
               <option value="t-two">{t(($) => $.researchTools.stats.testTTwoOption)}</option>
               <option value="t-one">{t(($) => $.researchTools.stats.testTOneOption)}</option>
               <option value="z-two">{t(($) => $.researchTools.stats.testZTwoOption)}</option>

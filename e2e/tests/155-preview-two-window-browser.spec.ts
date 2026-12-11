@@ -647,7 +647,7 @@ test("every annotation action works in the detached window", async ({ page }, in
   await expect(composer(preview)).toBeHidden();
 
   await panel.getByRole("button", { name: "More", exact: true }).click();
-  await preview.getByRole("button", { name: "Delete all" }).click();
+  await preview.getByRole("menuitem", { name: "Delete all" }).click();
   const confirm = preview.getByRole("alertdialog");
   await expect(confirm).toContainText("Delete all annotations in this project?");
   await shot(page, info, "annotation-actions-3-delete-all");

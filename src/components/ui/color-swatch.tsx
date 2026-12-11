@@ -39,7 +39,7 @@ export function ColorSwatch({
         className={cn(
           "flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-110 focus-visible:border-2 focus-visible:border-foreground motion-reduce:transition-none",
           SWATCH_EDGE,
-          pressed && "border-foreground",
+          pressed && "border-2 border-foreground",
           SWATCH_SIZE[size],
           className,
         )}

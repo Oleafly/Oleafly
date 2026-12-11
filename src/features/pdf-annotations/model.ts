@@ -315,9 +315,16 @@ export function isDone(annotation: Pick<PdfAnnotation, "status" | "decision">): 
   return annotation.status === "addressed" || annotation.status === "resolved" || Boolean(annotation.decision);
 }
 
-function markTone(annotation: PdfAnnotation): NonNullable<PdfMark["tone"]> {
+export type AnnotationTone = "note" | "delete" | "replace" | "insert" | "finding" | "done";
+
+export function kindTone(kind: PdfAnnotation["kind"]): AnnotationTone {
+  return kind === "delete" || kind === "replace" || kind === "insert" ? kind : "note";
+}
+
+export function annotationTone(annotation: PdfAnnotation): AnnotationTone {
   if (annotation.status === "addressed" || annotation.decision === "accepted") return "done";
-  return annotation.origin === "aiReview" ? "finding" : "note";
+  if (annotation.origin === "aiReview") return "finding";
+  return kindTone(annotation.kind);
 }
 
 function hidden(annotation: PdfAnnotation): boolean {
@@ -343,7 +350,7 @@ export function annotationMarks(
       label: String(item.number),
       rects: item.boxes,
       active: item.id === activeId,
-      tone: markTone(item),
+      tone: annotationTone(item),
       tip: tipOf?.(item),
     }));
 }

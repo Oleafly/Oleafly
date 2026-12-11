@@ -219,6 +219,20 @@ export function usePdfReader({
     if (numPages <= 1 && layout === "double") setLayout("single");
   }, [layout, numPages]);
 
+  const layoutFit = useRef<PdfFitMode | null>(null);
+  const chooseLayout = useCallback((next: PdfLayout) => {
+    layoutFit.current = next === "double" ? "width" : "height";
+    setLayout(next);
+  }, []);
+
+  useEffect(() => {
+    void layout;
+    const mode = layoutFit.current;
+    if (mode === null) return;
+    layoutFit.current = null;
+    userZoom(() => fitPreview(mode));
+  }, [layout, fitPreview, userZoom]);
+
   useEffect(() => {
     void surfaceKey;
     const element = scrollBoxRef.current;
@@ -274,6 +288,7 @@ export function usePdfReader({
     userZoom,
     layout,
     setLayout,
+    chooseLayout,
     rotation,
     setRotation,
     rotationPending,

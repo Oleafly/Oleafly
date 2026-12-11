@@ -3,6 +3,7 @@ import { ArrowDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
+import { cn, FROSTED } from "@/lib/utils";
 
 const SHOW_DELAY_MS = 150;
 
@@ -30,10 +31,11 @@ export function ScrollToEndPill({ visible, onClick }: Readonly<{ visible: boolea
         <Button
           type="button"
           size="icon"
+          variant="ghost"
           aria-label={label}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onClick}
-          className="pointer-events-auto size-8 rounded-full shadow-md"
+          className={cn("pointer-events-auto size-8 rounded-full border text-foreground shadow-md", FROSTED)}
         >
           <ArrowDown aria-hidden />
         </Button>

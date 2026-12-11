@@ -16,7 +16,6 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
-  Package,
   Pencil,
   PenTool,
   Quote,
@@ -51,10 +50,10 @@ import { ProjectInfoButton } from "@/components/editor/ProjectInfo";
 import { useFilesStore } from "@/store/files";
 import { useActiveFileReadOnly } from "@/lib/read-only-files";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
-import { openLatexPackages } from "@/components/packages/open";
+import { LatexPackagesButton } from "@/components/packages/packages-popover";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
-import { cn } from "@/lib/utils";
+import { cn, FROSTED } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
@@ -465,7 +464,7 @@ export function EditorToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="editor-toolbar" className="flex h-9 items-center gap-0.5 border-b px-2">
+    <div data-testid="editor-toolbar" className={cn("flex h-9 items-center gap-0.5 border-b pl-2 pr-1", FROSTED)}>
       <WysiwygModeSwitch
         wysiwyg={wysiwyg}
         onToggle={onToggleWysiwyg}
@@ -514,9 +513,7 @@ export function EditorToolbar({
           </IconBtn>
         )}
         {latexProject && (
-          <IconBtn onClick={openLatexPackages} title={t(($) => $.editor.toolbar.latexPackages)}>
-            <Package className="size-4" />
-          </IconBtn>
+          <LatexPackagesButton label={t(($) => $.editor.toolbar.latexPackages)} loading={t(($) => $.common.state.loading)} />
         )}
         {latexDocument && (
           <IconBtn
@@ -540,7 +537,7 @@ export function EditorToolbar({
         </IconBtn>
         {syncTexSupported && (
           <>
-            <ToolbarDivider />
+            <ToolbarDivider className="mr-0" />
             <IconBtn onClick={goToSyncTex} title={t(($) => $.editor.toolbar.goToPdf)} keys={forwardSyncKey}>
               <ArrowRight className="size-4" />
             </IconBtn>

@@ -6,6 +6,7 @@ import { PdfOutlinePanel } from "@/components/preview/PdfOutlinePanel";
 import { PdfSearchBar } from "@/components/preview/PdfSearchBar";
 import { PdfStateMessage } from "@/components/preview/PdfStateMessage";
 import { PdfShowToolbarButton, PdfToolbarControls } from "@/components/preview/PdfToolbarControls";
+import { PdfZoomBar } from "@/components/preview/PdfZoomBar";
 import { PdfViewerOverlay } from "@/components/preview/PdfViewerOverlay";
 import { usePdfReader } from "@/components/preview/use-pdf-reader";
 import { LoadingState } from "@/components/ui/empty";
@@ -117,18 +118,13 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
           jumpToPage={reader.jumpToPage}
           pdfRef={reader.pdfRef}
           layout={reader.layout}
-          setLayout={reader.setLayout}
+          setLayout={reader.chooseLayout}
           outlineOpen={reader.outlineOpen}
           setOutlineOpen={reader.setOutlineOpen}
           searchOpen={reader.searchOpen}
           setSearchOpen={reader.setSearchOpen}
           searchInputRef={reader.searchInputRef}
           setSearchInput={reader.setSearchInput}
-          scale={reader.scale}
-          setScale={reader.setScale}
-          setClampedScale={reader.setClampedScale}
-          userZoom={reader.userZoom}
-          fitPreview={reader.fitPreview}
           inverted={reader.inverted}
           setInverted={reader.setInverted}
           screenReaderMode={reader.screenReaderMode}
@@ -193,6 +189,14 @@ export function PdfFileView({ projectId, path }: Readonly<{ projectId: string; p
             onPageChange={reader.markPage}
           />
         </section>
+        <PdfZoomBar
+          scale={reader.scale}
+          setScale={reader.setScale}
+          setClampedScale={reader.setClampedScale}
+          userZoom={reader.userZoom}
+          fitPreview={reader.fitPreview}
+          disabled={false}
+        />
         {overlay && (
           <PdfViewerOverlay
             loadState={load}

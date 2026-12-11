@@ -77,7 +77,7 @@ function Location({ page, location }: Readonly<{ page: number; location: Compose
 
 function Header({ draft, location }: Readonly<{ draft: ComposerDraft; location: ComposerLocation }>) {
   return (
-    <div className="flex min-w-0 items-start gap-2 rounded-sm border-s-2 border-annotation-ink bg-annotation-tint px-2 py-1.5 text-xs">
+    <div className="flex min-w-0 items-start gap-2 rounded-md bg-annotation-tint px-2 py-1.5 text-xs">
       {draft.quote.trim() ? (
         <q
           className={cn(

@@ -161,18 +161,18 @@ test("detached preview two-page layout, previous/input/next, and invalid bounds 
   );
 });
 
-test("the document outline docks beside the page and leaves with its close button", async ({ page }) => {
+test("the document outline floats over the page and leaves with its close button", async ({ page }) => {
   await openHarness(page, 1);
   const outline = page.locator("#pdf-outline-panel");
   const scroller = page.locator("[data-pdf-scroll-root]");
 
   await page.getByRole("button", { name: "Document outline", exact: true }).click();
   await expect(outline).toBeVisible();
-  await expect(outline).toHaveAttribute("data-docked", "true");
+  await expect(outline).not.toHaveAttribute("data-docked");
   await expect
     .poll(async () => {
       const [panel, pdf] = await Promise.all([outline.boundingBox(), scroller.boundingBox()]);
-      return panel && pdf ? pdf.x >= panel.x + panel.width - 1 : false;
+      return panel && pdf ? panel.x < pdf.x + pdf.width && panel.x + panel.width > pdf.x : false;
     })
     .toBe(true);
 

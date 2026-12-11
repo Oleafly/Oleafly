@@ -2,7 +2,9 @@ import type { SynctexRect } from "./pdfController";
 import { type ShownPageGeometry, shownBox } from "./pdfShownBox";
 import { wordRangeInText } from "./textHit";
 
-export type PdfMarkTone = "note" | "finding" | "done" | "change" | "removal";
+export type PdfMarkTone = "note" | "delete" | "replace" | "insert" | "finding" | "done" | "change" | "removal";
+
+type NoteTone = Exclude<PdfMarkTone, "change" | "removal">;
 
 export interface PdfMark {
   id: string;
@@ -52,24 +54,32 @@ interface ToneColors {
   pin: string;
 }
 
-function tinted(name: string, ink: string, tint: string, pin: string): ToneColors {
+function onPage(color: string): string {
+  return `color-mix(in srgb, ${color} var(--pdf-mark-strength, 100%), black)`;
+}
+
+function tinted(name: string, pastel: string, deep: string): ToneColors {
   const tone = name ? `${name}-` : "";
-  const shade = `var(--annotation-${tone}tint, ${tint})`;
-  const line = `var(--annotation-${tone}ink, ${ink})`;
+  const pin = `var(--annotation-${tone}pin, ${pastel})`;
+  const line = `var(--annotation-${tone}deep, ${deep})`;
   return {
-    fill: `color-mix(in srgb, ${shade} 70%, transparent)`,
-    activeFill: shade,
-    line: `color-mix(in srgb, ${line} 55%, transparent)`,
+    fill: onPage(pin),
+    activeFill: onPage(`color-mix(in srgb, ${pin} 75%, ${line})`),
+    line: `color-mix(in srgb, ${line} 70%, transparent)`,
     ink: line,
-    pin: `var(--annotation-${tone}pin, ${pin})`,
+    pin,
   };
 }
 
-const NOTE_COLORS: Readonly<Record<"note" | "finding" | "done", ToneColors>> = {
-  note: tinted("", "#b45309", "rgb(245 158 11 / 0.2)", "#b45309"),
-  finding: tinted("finding", "#6d28d9", "rgb(139 92 246 / 0.18)", "#6d28d9"),
-  done: tinted("done", "#047857", "rgb(16 185 129 / 0.18)", "#047857"),
+const NOTE_COLORS: Readonly<Record<NoteTone, ToneColors>> = {
+  note: tinted("", "#a9def9", "#2b8cc4"),
+  delete: tinted("delete", "#ffadad", "#e0525c"),
+  replace: tinted("replace", "#ffd6a5", "#e07b1f"),
+  insert: tinted("insert", "#fcf6bd", "#b89a16"),
+  finding: tinted("finding", "#e4c1f9", "#9b5cc9"),
+  done: tinted("done", "#d0f4de", "#3f9e66"),
 };
+const PIN_INK = "var(--annotation-pin-ink, #1f1f1f)";
 const CHANGE_COLORS = {
   fill: "color-mix(in srgb, var(--diff-insert-strong, #7fdfa2) 42%, transparent)",
   line: "var(--diff-insert-strong, #7fdfa2)",
@@ -81,8 +91,8 @@ const CHANGE_COLORS = {
 } as const;
 
 function noteColors(mark: PdfMark): ToneColors {
-  if (mark.tone === "finding" || mark.tone === "done") return NOTE_COLORS[mark.tone];
-  return NOTE_COLORS.note;
+  if (!mark.tone || mark.tone === "change" || mark.tone === "removal") return NOTE_COLORS.note;
+  return NOTE_COLORS[mark.tone];
 }
 
 function bandColors(mark: PdfMark): { fill: string; line: string } {
@@ -120,16 +130,16 @@ function badgeColors(mark: PdfMark): { resting: string; focused: string; ink: st
   if (mark.tone === "change" || mark.tone === "removal") {
     return { resting: CHANGE_COLORS.badge, focused: CHANGE_COLORS.activeLine, ink: CHANGE_COLORS.badgeInk };
   }
-  const { pin } = noteColors(mark);
-  const deep = `color-mix(in srgb, ${pin} 75%, black)`;
-  return mark.active ? { resting: deep, focused: pin, ink: "white" } : { resting: pin, focused: deep, ink: "white" };
+  const { pin, ink } = noteColors(mark);
+  const deeper = `color-mix(in srgb, ${ink} 80%, black)`;
+  return mark.active ? { resting: ink, focused: deeper, ink: "white" } : { resting: pin, focused: ink, ink: PIN_INK };
 }
 
 export const MARK_BADGE_CLASS = "pdf-mark-badge";
 const PAGE_WRAP_SELECTOR = "[data-page]";
 const MIN_MARK_HEIGHT = 4;
 const BADGE_EDGE = 0.012;
-const BADGE_STEP_REM = 1.125;
+const BADGE_STEP_REM = 1.5;
 const BADGE_ROW = 0.018;
 
 export function badgeSlot(placed: readonly number[], middle: number): number {
@@ -234,14 +244,14 @@ function drawBadge(
     left: `calc(${percent(BADGE_EDGE)} + ${slot * BADGE_STEP_REM}rem)`,
     top: percent(middle),
     transform: "translateY(-50%)",
-    minWidth: "1rem",
-    height: "1rem",
-    padding: "0 0.25rem",
-    borderRadius: "0.5rem",
+    minWidth: "1.375rem",
+    height: "1.375rem",
+    padding: "0 0.375rem",
+    borderRadius: "0.6875rem",
     border: "1px solid rgba(255, 255, 255, 0.9)",
     background: colors.resting,
     color: colors.ink,
-    font: "500 0.625rem/0.875rem system-ui, sans-serif",
+    font: "600 0.75rem/1.25rem system-ui, sans-serif",
     textAlign: "center",
     cursor: "pointer",
     pointerEvents: "auto",
@@ -256,9 +266,11 @@ function drawBadge(
   });
   badge.addEventListener("focus", () => {
     badge.style.background = current().focused;
+    badge.style.color = "white";
   });
   badge.addEventListener("blur", () => {
     badge.style.background = current().resting;
+    badge.style.color = current().ink;
   });
   return badge;
 }
@@ -290,6 +302,7 @@ export function paintPdfMarks(
     inset: "0",
     pointerEvents: "none",
     zIndex: "3",
+    mixBlendMode: "var(--pdf-mark-blend, multiply)",
   } as Partial<CSSStyleDeclaration>);
   const drawn: DrawnLayer = { key, drawn: [], marks: new Map(onPage.map((mark) => [mark.id, mark])) };
   const badgeRows: number[] = [];
@@ -604,6 +617,7 @@ export function watchRegionSelect(
       pointerEvents: "none",
       border: `1px dashed ${NOTE_COLORS.note.ink}`,
       background: NOTE_COLORS.note.fill,
+      mixBlendMode: "var(--pdf-mark-blend, multiply)",
     } as Partial<CSSStyleDeclaration>);
     wrap.appendChild(box);
     drag = { page, wrap, x: event.clientX, y: event.clientY, box, pointerId: event.pointerId };

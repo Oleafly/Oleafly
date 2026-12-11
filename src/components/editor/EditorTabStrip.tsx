@@ -391,7 +391,7 @@ export function EditorTabRow({
         </div>
       ) : null}
       {children}
-      {actions ? <div className="flex shrink-0 items-center gap-1 border-l border-border pl-1 pr-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 items-center gap-1 border-l border-border pl-1 pr-1">{actions}</div> : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FileText } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Tooltip } from "@/components/ui/tooltip";
+import { cn, FROSTED } from "@/lib/utils";
 import { sectionCrumbsForState, type SectionCrumb } from "./breadcrumbs-source";
 import {
   editorCursorRevision,
@@ -38,7 +39,7 @@ function BreadcrumbsBar({ visual = false }: Readonly<{ visual?: boolean }>) {
     <Breadcrumb
       data-testid="editor-breadcrumbs"
       aria-label={t(($) => $.editor.breadcrumbs.label)}
-      className="flex h-7 shrink-0 items-center overflow-x-auto border-b px-3 no-scrollbar"
+      className={cn("flex h-7 shrink-0 items-center overflow-x-auto border-b px-3 no-scrollbar", FROSTED)}
     >
       <BreadcrumbList className="shrink-0 whitespace-nowrap text-xs">
         <BreadcrumbItem className="gap-1">

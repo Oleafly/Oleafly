@@ -118,7 +118,7 @@ export function TableGeneratorPanel() {
                           prev.map((x, i) => (i === c ? (e.target.value as TableAlign) : x)),
                         )
                       }
-                      className="rounded-md border border-input bg-background px-1.5 py-1 text-xs"
+                      className="rounded-md border border-input bg-background dark:bg-field px-1.5 py-1 text-xs"
                     >
                       <option value="l">{t(($) => $.researchTools.table.alignLeft)}</option>
                       <option value="c">{t(($) => $.researchTools.table.alignCenter)}</option>

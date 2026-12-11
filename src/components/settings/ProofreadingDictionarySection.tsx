@@ -501,7 +501,7 @@ export function ProofreadingDictionarySection() {
           value={query}
         />
       </div>
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4 rounded-lg border bg-card p-3">
         <TabsList>
           <TabsTrigger
             value="global"
@@ -582,7 +582,7 @@ export function ProofreadingDictionarySection() {
             projectEntries.map(({ id, name, words }) => (
               <section
                 key={id}
-                className="space-y-3 rounded-lg border bg-card p-3"
+                className="space-y-3 rounded-md border p-3"
                 aria-labelledby={`dictionary-project-${id}`}
               >
                 <div className="flex items-center justify-between gap-3">

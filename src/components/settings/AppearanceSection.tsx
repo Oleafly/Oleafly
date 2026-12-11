@@ -21,7 +21,7 @@ import { cursorThemeFor, editorThemeCursorColor } from "@/lib/editor-cursor-colo
 import { formatNumber } from "@/lib/intl";
 import { PEER_NAME_MODES, type PeerNameMode } from "@/lib/peer-name-modes";
 import { isEditorThemeId, type EditorThemeId } from "@/lib/editor-themes";
-import { applyTheme, currentTheme, useTheme, type Theme } from "@/lib/theme";
+import { applyTheme, currentTheme, useTheme, type Theme, type ThemePreference } from "@/lib/theme";
 import {
   DEFAULT_ACCENT_COLOR,
   THEME_CUSTOMIZATION_CHANGED_EVENT,
@@ -73,7 +73,8 @@ import {
 import { LAYOUT_OPTIONS } from "@/components/layout/TopToolbar";
 import { intended, lazy } from "@/lib/preloadable";
 import { APP_FONT_SIZES } from "@/lib/app-font-sizes";
-import { ThemeSegmentedControl } from "@/components/layout/ThemeControls";
+import { THEME_ICONS, THEME_PREFERENCES, themePreferenceLabel } from "@/components/layout/ThemeControls";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { SettingsGroup } from "@/components/settings/AppearanceControls";
 import { SettingsToggleRow } from "@/components/settings/SettingsToggleRow";
@@ -190,6 +191,16 @@ function CommentColorSetting() {
   );
 }
 
+function HomePreview({ pattern, children }: Readonly<{ pattern: string; children?: ReactNode }>) {
+  return (
+    <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
+      {pattern === "dots" ? <DotPattern width={10} height={10} radius={0.75} /> : null}
+      {pattern === "grid" ? <GridPattern width={16} height={16} className="home-grid-fade" /> : null}
+      {children}
+    </div>
+  );
+}
+
 function AppAppearanceTab() {
   const { t } = useTranslation(["common", "settings"]);
   const { preference, setPreference, theme } = useTheme();
@@ -235,27 +246,27 @@ function AppAppearanceTab() {
             id: "left",
             label: t(($) => $.settings.appearance.app.dock.left),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-y-1 left-1 w-2 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
           {
             id: "bottom",
             label: t(($) => $.settings.appearance.app.dock.bottom),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-x-0 bottom-1 mx-auto h-2 w-10 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
           {
             id: "right",
             label: t(($) => $.settings.appearance.app.dock.right),
             preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-muted">
+              <HomePreview pattern={bgPattern}>
                 <div className="absolute inset-y-1 right-1 w-2 rounded bg-foreground/30" />
-              </div>
+              </HomePreview>
             ),
           },
         ]}
@@ -268,48 +279,35 @@ function AppAppearanceTab() {
         onChange={setBgPattern}
         optionTestId={(id) => `settings-bg-pattern-${id}`}
         options={[
-          {
-            id: "dots",
-            label: t(($) => $.settings.appearance.app.bgPattern.dots),
-            preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
-                <DotPattern width={10} height={10} radius={0.75} />
-              </div>
-            ),
-          },
-          {
-            id: "grid",
-            label: t(($) => $.settings.appearance.app.bgPattern.grid),
-            preview: (
-              <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]">
-                <GridPattern width={16} height={16} className="home-grid-fade" />
-              </div>
-            ),
-          },
-          {
-            id: "none",
-            label: t(($) => $.common.state.none),
-            preview: <div className="relative h-14 w-full overflow-hidden rounded bg-[var(--home-background)]" />,
-          },
+          { id: "dots", label: t(($) => $.settings.appearance.app.bgPattern.dots), preview: <HomePreview pattern="dots" /> },
+          { id: "grid", label: t(($) => $.settings.appearance.app.bgPattern.grid), preview: <HomePreview pattern="grid" /> },
+          { id: "none", label: t(($) => $.common.state.none), preview: <HomePreview pattern="none" /> },
         ]}
       />
 
-      <div
-        data-testid="settings-row-appearance"
-        className="rounded-lg border bg-card p-3"
-      >
-        <div className="text-sm font-medium">
-          {t(($) => $.settings.appearance.app.theme.label)}
-        </div>
-        <div className="mb-3 mt-1 text-xs text-muted-foreground">
-          {t(($) => $.settings.appearance.app.theme.description)}
-        </div>
-        <ThemeSegmentedControl
-          preference={preference}
-          onChange={setPreference}
-          testIdPrefix="settings-appearance"
-        />
-      </div>
+      <SettingsRow
+        testId="settings-row-appearance"
+        label={t(($) => $.settings.appearance.app.theme.label)}
+        description={t(($) => $.settings.appearance.app.theme.description)}
+        control={
+          <SegmentedControl<ThemePreference>
+            iconOnly
+            itemClassName="h-8 w-14 [&_svg]:size-4"
+            ariaLabel={t(($) => $.settings.appearance.app.theme.label)}
+            value={preference}
+            onValueChange={setPreference}
+            options={THEME_PREFERENCES.map((value) => {
+              const Icon = THEME_ICONS[value];
+              return {
+                value,
+                label: themePreferenceLabel(value),
+                icon: <Icon aria-hidden />,
+                testId: `settings-appearance-${value}`,
+              };
+            })}
+          />
+        }
+      />
 
       <ThemePresetSetting />
 

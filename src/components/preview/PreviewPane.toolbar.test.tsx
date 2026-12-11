@@ -235,14 +235,12 @@ describe("PreviewPane toolbar", () => {
     );
   });
 
-  it("offers every zoom choice in the zoom menu", async () => {
+  it("offers every zoom choice in the floating zoom menu", async () => {
     await renderWithPdf();
     const user = userEvent.setup();
     await user.click(screen.getByLabelText(zoomTriggerName(150)));
     const menu = await screen.findByRole("menu");
     for (const label of [
-      enPreview.zoom.in,
-      enPreview.zoom.out,
       enPreview.zoom.fitToWidth,
       enPreview.zoom.fitToHeight,
       enPreview.zoom.reset,
@@ -340,16 +338,10 @@ describe("PreviewPane toolbar", () => {
     await renderWithPdf();
     const user = userEvent.setup();
     await user.click(screen.getByLabelText(enPreview.outline.open));
-    const dock = screen.getByTestId("pdf-outline-dock");
-    const page = screen.getByLabelText(enPreview.viewer.scrollArea);
-    expect(dock.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(dock.contains(page)).toBe(false);
-    expect(screen.getByRole("complementary", { name: enPreview.outline.panel })).toHaveAttribute("data-docked", "true");
+    expect(await screen.findByRole("complementary", { name: enPreview.outline.panel })).not.toHaveAttribute("data-docked");
     await user.click(await screen.findByRole("button", { name: "Method" }));
     expect(viewerStub.activateOutlineItem).toHaveBeenCalledWith("sec-1");
-    expect(screen.getByRole("button", { name: "Method" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: enPreview.outline.close }));
-    expect(screen.queryByTestId("pdf-outline-dock")).toBeNull();
+    expect(screen.queryByRole("complementary", { name: enPreview.outline.panel })).toBeNull();
   });
 
   it("keeps the outline after the layout hides the preview and shows it again", async () => {

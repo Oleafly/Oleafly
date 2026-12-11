@@ -364,8 +364,8 @@ function ChangeRow({ session, change, active, section, notes, pressing, composer
       ref={ref}
       data-review-change={change.key}
       className={cn(
-        "border-l-2 py-1.5 pl-2.5 pr-2 transition-colors",
-        active ? "border-l-primary bg-primary/10" : "border-l-transparent hover:bg-accent/50",
+        "mx-1 rounded-md py-1.5 pl-1.5 pr-2 transition-colors",
+        active ? "bg-primary/10" : "hover:bg-accent/50",
       )}
     >
       <div className="flex min-w-0 items-start gap-2">

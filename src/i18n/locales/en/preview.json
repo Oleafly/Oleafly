@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF continuous scroll area",
+    "resizeAnnotations": "Resize the annotations panel",
     "crashedTitle": "The PDF preview crashed",
     "crashedDetail": "Recompile the current revision or retry the viewer.",
     "retry": "Retry viewer",

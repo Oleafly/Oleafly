@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF 连续滚动区域",
+    "resizeAnnotations": "调整批注面板的大小",
     "crashedTitle": "PDF 预览已崩溃",
     "crashedDetail": "重新编译当前版本，或重试查看器。",
     "retry": "重试查看器",

@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF:n jatkuva vieritysalue",
+    "resizeAnnotations": "Muuta merkintäpaneelin kokoa",
     "crashedTitle": "PDF-esikatselu kaatui",
     "crashedDetail": "Käännä nykyinen versio uudelleen tai yritä katselinta uudestaan.",
     "retry": "Yritä katselinta uudelleen",

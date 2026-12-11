@@ -47,6 +47,7 @@ export function SegmentedControl<Value extends string>({
   iconOnly = false,
   size = "default",
   className,
+  itemClassName,
 }: Readonly<{
   id?: string;
   value: Value;
@@ -56,6 +57,7 @@ export function SegmentedControl<Value extends string>({
   iconOnly?: boolean;
   size?: "sm" | "default";
   className?: string;
+  itemClassName?: string;
 }>) {
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = options.findIndex((option) => option.value === value);
@@ -106,6 +108,7 @@ export function SegmentedControl<Value extends string>({
               !iconOnly && "px-2.5",
               !checked && "hover:text-foreground",
               disabled && "cursor-not-allowed opacity-50 hover:text-muted-foreground",
+              itemClassName,
             )}
           >
             {option.icon}

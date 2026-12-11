@@ -764,7 +764,7 @@ export function NewProjectDialog({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("dialog.searchPlaceholder")}
-              className="h-10 w-full rounded-md border border-input bg-background pl-8 pr-3 text-sm focus:border-ring"
+              className="h-10 w-full rounded-md border border-input bg-background dark:bg-field pl-8 pr-3 text-sm focus:border-ring"
             />
           </div>
           <Select
@@ -898,7 +898,7 @@ export function NewProjectDialog({
               }
             }}
             placeholder={nameHint(selected, t)}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-ring"
+            className="rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm focus:border-ring"
           />
 
           <p className="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

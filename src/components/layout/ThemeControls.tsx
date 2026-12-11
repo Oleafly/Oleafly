@@ -25,7 +25,7 @@ const THEME_LABELS: Record<ThemePreference, () => string> = {
   dark: () => i18n.t(($) => $.shell.theme.dark),
 };
 
-const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
+export const THEME_ICONS: Record<ThemePreference, LucideIcon> = {
   system: Monitor,
   light: Sun,
   dark: Moon,

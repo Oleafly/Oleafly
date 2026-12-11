@@ -95,9 +95,9 @@ export function ModelSelector({
             onPointerEnter={preloadList}
             onFocus={preloadList}
             className={cn(
-              "ai-model-selector-trigger flex h-9 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-md border border-input bg-background px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring",
+              "ai-model-selector-trigger flex h-9 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus-visible:border-ring",
               compact
-                ? "h-6 max-w-44 border-0 bg-transparent px-1.5 py-0 text-xs leading-none text-muted-foreground shadow-none hover:bg-accent hover:text-foreground"
+                ? "h-6 max-w-44 border-0 bg-transparent dark:bg-transparent px-1.5 py-0 text-xs leading-none text-muted-foreground shadow-none hover:bg-accent hover:text-foreground"
                 : "w-48",
               open && "bg-accent text-foreground",
               className,

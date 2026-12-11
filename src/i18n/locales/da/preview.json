@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Løbende rulleområde for PDF",
+    "resizeAnnotations": "Tilpas størrelsen på panelet med kommentarer",
     "crashedTitle": "PDF-forhåndsvisningen gik ned",
     "crashedDetail": "Kompiler den aktuelle revision igen, eller prøv fremviseren igen.",
     "retry": "Prøv fremviseren igen",

@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Sammenhengende rulleområde for PDF-en",
+    "resizeAnnotations": "Endre størrelse på kommentarpanelet",
     "crashedTitle": "PDF-forhåndsvisningen krasjet",
     "crashedDetail": "Kompiler gjeldende revisjon på nytt, eller prøv visningen igjen.",
     "retry": "Prøv visningen igjen",

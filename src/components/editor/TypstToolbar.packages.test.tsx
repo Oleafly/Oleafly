@@ -4,9 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/locales/en/editor.json" with { type: "json" };
 
-const opener = vi.hoisted(() => ({ openTypstPackages: vi.fn() }));
-
-vi.mock("@/components/typst-packages/open", () => opener);
+vi.mock("@/components/packages/LatexPackagesDialog", () => ({ LatexPackagesPanel: () => null }));
+vi.mock("@/components/typst-packages/TypstPackagesDialog", () => ({ TypstPackagesPanel: () => null }));
 vi.mock("@oleafly/preview", () => ({
   registerPdfView: vi.fn(),
   clearPdfView: vi.fn(),
@@ -27,6 +26,6 @@ describe("TypstToolbar packages button", () => {
   it("opens the Typst packages browser", () => {
     render(<TypstToolbar />);
     fireEvent.click(screen.getByRole("button", { name: en.toolbar.typstPackages }));
-    expect(opener.openTypstPackages).toHaveBeenCalledOnce();
+    expect(screen.getByRole("dialog", { name: en.toolbar.typstPackages })).toBeInTheDocument();
   });
 });

@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF 連續捲動區域",
+    "resizeAnnotations": "調整註解面板大小",
     "crashedTitle": "PDF 預覽已當機",
     "crashedDetail": "請重新編譯目前的修訂版本，或重試檢視器。",
     "retry": "重試檢視器",

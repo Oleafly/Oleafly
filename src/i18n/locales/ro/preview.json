@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Zona de derulare continuă a PDF-ului",
+    "resizeAnnotations": "Redimensionează panoul de adnotări",
     "crashedTitle": "Previzualizarea PDF s-a blocat",
     "crashedDetail": "Recompilează revizia curentă sau reîncearcă vizualizatorul.",
     "retry": "Reîncearcă vizualizatorul",

@@ -1,13 +1,13 @@
 import { type ComponentType, type ReactNode, type RefObject, Suspense, useCallback, useMemo, useRef, useState } from "react";
-import type { GroupImperativeHandle } from "react-resizable-panels";
+import { Group, type GroupImperativeHandle, Panel, Separator } from "react-resizable-panels";
 import { useTranslation } from "react-i18next";
 import type { PdfViewerProps } from "@oleafly/preview";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { type PdfLoadState, PdfViewer } from "@/components/pdf/PdfViewer";
 import type { CompileSuccessCheckpoint } from "@/lib/compile-checkpoint";
 import { logWarning } from "@/lib/log";
+import { PANEL_STYLE, usePersistentPanelLayout, useSeparatorHitArea } from "@/lib/panel-layout";
 import { lazy } from "@/lib/preloadable";
-import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
 import { PdfReviewDock } from "./PdfReviewDock";
 import { PdfSearchBar } from "./PdfSearchBar";
@@ -67,6 +67,12 @@ const PdfOutlinePanel = lazy(
   { warm: true, intent: "pdf-outline" },
 );
 
+const NOTES_GROUP = "oleafly.pdf.notesSplit";
+const NOTES_PAGE = "oleafly.pdf.notesPage";
+const NOTES_PANEL = "oleafly.pdf.notes";
+const NOTES_ORDER = [NOTES_PAGE, NOTES_PANEL];
+const PAGE_ONLY = [NOTES_PAGE];
+
 export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
   const { reader, document, isImage = false, review, annotationsView: annotations, reloadKey } = props;
   const { t } = useTranslation(["preview"]);
@@ -89,6 +95,8 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
   );
   const outlineShown = outlineOpen && !isImage;
   const notesShown = annotations?.toolbar?.panelOpen === true;
+  const notesLayout = usePersistentPanelLayout(NOTES_GROUP, NOTES_ORDER, notesShown ? NOTES_ORDER : PAGE_ONLY);
+  const hitArea = useSeparatorHitArea(0.25);
   const reviewDocument = props.reviewHost ? (review?.document ?? null) : null;
   const marks = useMemo(() => {
     const own = review?.marks ?? [];
@@ -108,21 +116,27 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
       {props.shown && document && (
         <PdfReviewDock dock={review?.dock ?? null} groupRef={groupRef} bodyRef={setBody} slotRef={setDock}>
           <div className="flex h-full min-h-0 min-w-0">
-          {outlineShown ? (
-            <div data-testid="pdf-outline-dock" className={cn("h-full w-64 shrink-0", notesShown ? "max-w-[30%]" : "max-w-[50%]")}>
+          <Group
+            id={NOTES_GROUP}
+            orientation="horizontal"
+            defaultLayout={notesLayout.defaultLayout}
+            onLayoutChanged={notesLayout.onLayoutChanged}
+            resizeTargetMinimumSize={hitArea}
+            className="min-h-0 min-w-0 flex-1"
+          >
+          <Panel id={NOTES_PAGE} minSize={outlineShown ? "60%" : "50%"} style={PANEL_STYLE}>
+          <div ref={layerRef} className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+            {outlineShown ? (
               <Suspense fallback={null}>
                 <PdfOutlinePanel
                   id="pdf-outline-panel"
                   open
-                  docked
                   state={reader.outlineState}
                   pdfRef={pdfRef}
                   onClose={() => reader.setOutlineOpen(false)}
                 />
               </Suspense>
-            </div>
-          ) : null}
-          <div ref={layerRef} className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            ) : null}
             {props.children}
             <div ref={setSlot} className="contents" />
             {searchOpen && (
@@ -190,9 +204,21 @@ export function PdfDocumentSurface(props: Readonly<PdfDocumentSurfaceProps>) {
                 </PdfViewerOverlay>
               )}
           </div>
+          </Panel>
           {notesShown ? (
-            <div ref={setNotes} tabIndex={-1} data-testid="pdf-annotations-dock" className={cn("h-full w-80 shrink-0", outlineShown ? "max-w-[30%]" : "max-w-[50%]")} />
+            <>
+              <Separator
+                id={`${NOTES_GROUP}-handle`}
+                disableDoubleClick
+                aria-label={t(($) => $.preview.viewer.resizeAnnotations)}
+                className="resize-handle-col w-1 shrink-0 select-none hover:bg-border focus-visible:bg-focus"
+              />
+              <Panel id={NOTES_PANEL} defaultSize="20rem" minSize="14rem" maxSize={outlineShown ? "40%" : "50%"} style={PANEL_STYLE}>
+                <div ref={setNotes} tabIndex={-1} data-testid="pdf-annotations-dock" className="h-full" />
+              </Panel>
+            </>
           ) : null}
+          </Group>
           </div>
         </PdfReviewDock>
       )}

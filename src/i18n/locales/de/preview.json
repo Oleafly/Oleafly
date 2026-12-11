@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Durchlaufender Scrollbereich des PDF",
+    "resizeAnnotations": "Größe des Anmerkungsbereichs ändern",
     "crashedTitle": "Die PDF-Vorschau ist abgestürzt",
     "crashedDetail": "Kompilieren Sie die aktuelle Fassung neu oder starten Sie den Betrachter erneut.",
     "retry": "Betrachter neu laden",

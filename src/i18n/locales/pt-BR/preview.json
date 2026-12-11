@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Área de rolagem contínua do PDF",
+    "resizeAnnotations": "Redimensionar o painel de anotações",
     "crashedTitle": "A visualização do PDF travou",
     "crashedDetail": "Compile a revisão atual de novo ou tente reabrir o visualizador.",
     "retry": "Recarregar o visualizador",

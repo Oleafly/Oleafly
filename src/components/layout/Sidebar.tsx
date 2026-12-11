@@ -97,7 +97,7 @@ export function ProjectSearch() {
           }}
           placeholder={t(($) => $.shell.projectSearch.placeholder)}
           data-testid="project-search-input"
-          className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:border-input focus-visible:bg-accent/40"
+          className="h-10 w-full rounded-md border border-input bg-background dark:bg-field px-2 text-sm focus-visible:border-input focus-visible:bg-accent/40"
         />
         <SearchModeMenu value={mode} onChange={(next) => useSearchModeStore.getState().setMode("files", next)} />
       </div>

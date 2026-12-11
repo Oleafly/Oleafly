@@ -51,7 +51,7 @@ export function SearchField({
           "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
           variant === "underline" && "left-0 size-4",
           variant === "field" && "left-2 size-3.5",
-          variant === "large" && "left-3 size-4",
+          variant === "large" && "left-2.5 size-4",
         )}
       />
       <input
@@ -80,8 +80,8 @@ export function SearchField({
           variant === "underline" &&
             "h-8 rounded-none border-0 border-b border-border/70 bg-transparent pl-6 text-sm transition-colors placeholder:text-muted-foreground focus:border-focus",
           variant === "field" &&
-            "h-7 rounded-md border border-input bg-transparent pl-7 text-xs placeholder:text-muted-foreground/75",
-          variant === "large" && "h-9 rounded-md border border-input bg-transparent pl-9 text-sm placeholder:text-muted-foreground",
+            "h-7 rounded-md border border-input bg-field pl-7 text-xs placeholder:text-muted-foreground/75",
+          variant === "large" && "h-[2.375rem] rounded-md border border-input bg-field pl-9 text-sm placeholder:text-muted-foreground",
         )}
       />
       {value ? (

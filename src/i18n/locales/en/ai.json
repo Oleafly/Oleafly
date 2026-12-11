@@ -1003,7 +1003,7 @@
     "exportAssistant": "Assistant",
     "exportAttachments": "Attachments",
     "exportTools": "Tools used",
-    "scrollToEnd": "Scroll to end",
+    "scrollToEnd": "Scroll to bottom",
     "messageFailed": "Couldn't show this message."
   },
   "followUps": {

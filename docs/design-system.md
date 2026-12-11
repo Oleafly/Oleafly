@@ -36,7 +36,7 @@ rows, and a badge with an icon in it also needs `gap-1`. `size="count"` is
 the small number bubble pinned to the top right corner of an icon button (the
 button needs `relative`). With `asChild` the badge styles its child instead of
 a `span`, so a clickable or removable tag is a `<Badge asChild><button>` and a
-count that screen readers announce is a `<Badge asChild size="count"><output>`.
+count that screen readers announce is a `<Badge asChild size="count"><output>`. A count inside a primary button is `variant="onPrimary"`.
 If a component keeps a map from its own states to a tone, map to
 `BadgeVariant` names, not colour classes.
 
@@ -106,18 +106,16 @@ name into one of the coloured tones, so the same name always gets the same
 colour. Notes goes through `tagTone`, which ignores case and a leading `#`.
 
 A view or pane whose code loads on demand shows an `OpeningIndicator` from
-`ui/opening-indicator.tsx` while it loads: the quill from the start-up splash
-filling up in the colours of the user's app icon, with a label such as
-"Initializing Oleafly Notes…" under it. It reuses the splash's own classes from
-`styles/splash.css` (`oleafly-splash-track`, `oleafly-splash-fill` and
-`oleafly-splash-stage`), so the two look and move alike, and under reduced
-motion both show the filled quill and a still label. `surface` picks the label
-from `common.opening`; add a key there for a new window surface. It shows nothing for
-the first 150 ms, so fast loads don't flash. With a `surface` it covers the
-window above every page and dialog, for the `loading` of a `mountOnFirstOpen`
-surface. Without one it fills the pane it sits in and says "Loading…", for a
-`Suspense` fallback inside a pane, a sidebar panel or a Settings page. Small
-inline pieces keep `fallback={null}`.
+`ui/opening-indicator.tsx` while it loads. It shows nothing for the first
+150 ms, so fast loads don't flash. Only Notes, a whole workspace of its own,
+shows the start-up splash's quill filling up in the colours of the app icon,
+with "Initializing Oleafly Notes…" under it, using the splash's classes from
+`styles/splash.css`. Everything else shows a `Spinner`. With a `surface` it
+covers the window above every page and dialog, for the `loading` of a
+`mountOnFirstOpen` surface; `surface` picks the label from `common.opening`.
+Without one it fills the pane it sits in, for a `Suspense` fallback inside a
+pane, a sidebar panel or a Settings page. Small inline pieces keep
+`fallback={null}`.
 
 Anything that spins while work is running is a `Spinner` from
 `ui/spinner.tsx`. It takes `size` (`xs`, `sm`, `md`, `lg`, `xl`), stops
@@ -384,6 +382,8 @@ and a fitted toolbar lists one as `dividerControl(id)`. `groupControl(id,
 controls, divided)` joins single controls into one group that folds as a whole
 and, with `divided`, starts with its own divider.
 
+`ToolbarOverflow` takes `menuTail` for items that always live in its More menu,
+such as Delete all; More then always shows, and the row keeps room for it.
 `ToolbarOverflow` takes `side="top"` to open More and its tooltip above the row,
 for a toolbar near the bottom of a panel.
 

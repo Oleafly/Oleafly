@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Area di scorrimento continuo del PDF",
+    "resizeAnnotations": "Ridimensiona il pannello delle annotazioni",
     "crashedTitle": "L'anteprima PDF si è bloccata",
     "crashedDetail": "Ricompila la revisione attuale oppure riprova il visualizzatore.",
     "retry": "Riprova il visualizzatore",

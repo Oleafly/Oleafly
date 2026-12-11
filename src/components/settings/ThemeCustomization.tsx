@@ -4,6 +4,7 @@ import { Download, Palette, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { FilePickerButton } from "@/components/ui/file-picker-button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -243,29 +244,22 @@ export function ThemeCustomization() {
       title={t(($) => $.settings.appearance.customTheme.title)}
       description={t(($) => $.settings.appearance.customTheme.description)}
     >
-      <fieldset
-        className="flex flex-wrap items-center gap-2"
-        aria-label={t(($) => $.settings.appearance.customTheme.modeFieldsetAriaLabel)}
-      >
-        {(["light", "dark"] as const).map((mode) => (
-          <Button
-            key={mode}
-            type="button"
-            size="xs"
-            variant={editMode === mode ? "default" : "outline"}
-            aria-pressed={editMode === mode}
-            onClick={() => setEditMode(mode)}
-          >
-            {mode === "light"
-              ? t(($) => $.settings.appearance.customTheme.modeLight)
-              : t(($) => $.settings.appearance.customTheme.modeDark)}
-          </Button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <SegmentedControl<"light" | "dark">
+          size="sm"
+          ariaLabel={t(($) => $.settings.appearance.customTheme.modeFieldsetAriaLabel)}
+          value={editMode}
+          options={[
+            { value: "light", label: t(($) => $.settings.appearance.customTheme.modeLight) },
+            { value: "dark", label: t(($) => $.settings.appearance.customTheme.modeDark) },
+          ]}
+          onValueChange={setEditMode}
+        />
         <Button type="button" size="xs" variant="ghost" onClick={resetMode}>
           <RotateCcw aria-hidden />
           {t(($) => $.settings.appearance.customTheme.resetMode)}
         </Button>
-      </fieldset>
+      </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
         {THEME_TOKEN_NAMES.map((token) => (

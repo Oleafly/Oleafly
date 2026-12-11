@@ -135,7 +135,7 @@ describe("PdfAnnotationsPanel", () => {
     expect(within(ai).getByText(strings.state.proposed)).toBeTruthy();
     expect(within(ai).getByText("Says more than the proof shows.")).toBeTruthy();
     const mine = group(strings.panel.groups.mine, 2);
-    expect(within(mine).getByText(strings.kind.comment)).toHaveClass("rounded-full", "bg-muted");
+    expect(within(mine).getByText(strings.kind.comment)).toHaveClass("rounded-full", "bg-annotation-tint", "text-annotation-ink");
     expect(within(mine).getByRole("button", { name: /p\. 2 · proof\.tex:40-42/u })).toBeTruthy();
     expect(within(mine).getByText(label(strings.panel.quoted, { quote: "the bound holds" }))).toBeTruthy();
     expect(within(mine).getByText("Say what the bound depends on.")).toBeTruthy();
@@ -424,18 +424,18 @@ describe("PdfAnnotationsPanel", () => {
     expect(review.closest(".border-y")).toBe(screen.getByRole("radiogroup").closest(".border-y"));
   });
 
-  it("asks before deleting all notes from More, and offers to restore them", async () => {
+  it("asks before deleting all notes from the more menu, and offers to restore them", async () => {
     seed([note(), note({ id: "b", number: 2 })]);
     renderPanel();
     await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
-    await userEvent.click(await screen.findByRole("button", { name: strings.panel.clear }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
     expect(mocks.confirmAction).toHaveBeenCalled();
     expect(mocks.remove).toHaveBeenCalledWith("p", ["a", "b"]);
     expect(mocks.toastInfo).toHaveBeenCalledWith("2 annotations deleted.", expect.anything());
     mocks.confirmAction.mockResolvedValueOnce(false);
     seed([note()]);
     await userEvent.click(screen.getByRole("button", { name: strings.panel.more }));
-    await userEvent.click(await screen.findByRole("button", { name: strings.panel.clear }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: strings.panel.clear }));
     expect(mocks.remove).toHaveBeenCalledTimes(1);
   });
 });

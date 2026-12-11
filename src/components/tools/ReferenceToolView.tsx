@@ -222,7 +222,7 @@ function Field({
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 bg-background text-sm font-normal text-foreground"
+        className="h-9 bg-background text-sm font-normal text-foreground dark:bg-field"
       />
     </label>
   );
@@ -252,7 +252,7 @@ function ReferenceFields({
         <select
           value={form.type}
           onChange={(event) => update("type", event.target.value as ReferenceFormData["type"])}
-          className="h-9 rounded-md border border-input bg-background px-3 text-sm font-normal text-foreground shadow-xs"
+          className="h-9 rounded-md border border-input bg-background dark:bg-field px-3 text-sm font-normal text-foreground shadow-xs"
         >
           <option value="article">{t(($) => $.researchTools.references.typeArticle)}</option>
           <option value="book">{t(($) => $.researchTools.references.typeBook)}</option>
@@ -270,7 +270,7 @@ function ReferenceFields({
           onChange={(event) => update("authors", event.target.value)}
           placeholder={t(($) => $.researchTools.references.authorsPlaceholder)}
           rows={2}
-          className="min-h-16 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm font-normal text-foreground shadow-xs"
+          className="min-h-16 resize-y rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm font-normal text-foreground shadow-xs"
         />
       </label>
       {form.type !== "book" && (
@@ -400,7 +400,7 @@ function ReferenceOutput({
           aria-label={t(($) => $.researchTools.references.citationStyle)}
           value={style}
           onChange={(event) => setStyle(event.target.value as CitationStyleId)}
-          className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs font-medium"
+          className="ml-auto h-8 rounded-md border border-input bg-background dark:bg-field px-2 text-xs font-medium"
         >
           {CITATION_STYLES.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
         </select>

@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Doorlopend scrollgebied van de PDF",
+    "resizeAnnotations": "Grootte van het annotatiepaneel aanpassen",
     "crashedTitle": "Het PDF-voorbeeld is vastgelopen",
     "crashedDetail": "Compileer de huidige revisie opnieuw of probeer de viewer nog een keer.",
     "retry": "Viewer opnieuw laden",

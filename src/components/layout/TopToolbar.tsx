@@ -303,7 +303,7 @@ function NameDialog({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !busy) onSubmit(); }}
           placeholder={placeholder}
-          className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-input bg-background dark:bg-field px-3 py-2 text-sm"
         />
         <Button onClick={onSubmit} disabled={busy}>
           {busy ? <Spinner /> : submitIcon}

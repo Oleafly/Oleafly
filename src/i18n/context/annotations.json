@@ -73,7 +73,6 @@
     "loading": "Shimmering status line in the Annotations list while the project's annotations load",
     "resolveButton": "Button on an annotation row: marks it resolved",
     "reopenButton": "Button on a resolved annotation row: marks it open again",
-    "exportButton": "Header button in the Annotations list: saves a copy of the PDF with the annotations as PDF comments",
     "aiReviewHint": "Tooltip on the Review with AI button in the Annotations list: what the AI review does",
     "aiReviewingPlain": "Status line in the Annotations list while the AI review runs, when the model's name isn't known",
     "aiTimedOut": "Alert in the Annotations list when the AI model took too long and the review stopped",

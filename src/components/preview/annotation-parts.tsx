@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { isDone } from "@/features/pdf-annotations/model";
+import { annotationTone, type AnnotationTone, kindTone } from "@/features/pdf-annotations/model";
 import { i18n } from "@/i18n";
 import { formatRelativeTimeFrom } from "@/lib/intl";
 import type { PdfAnnotation } from "@/lib/tauri";
@@ -29,12 +29,21 @@ export function proposes(item: PdfAnnotation): boolean {
   return item.kind === "delete" || item.kind === "replace" || item.kind === "insert";
 }
 
+export const TONE_CLASSES: Readonly<Record<AnnotationTone, { pin: string; tint: string; ink: string }>> = {
+  note: { pin: "bg-annotation-pin", tint: "bg-annotation-tint", ink: "text-annotation-ink" },
+  delete: { pin: "bg-annotation-delete-pin", tint: "bg-annotation-delete-tint", ink: "text-annotation-delete-ink" },
+  replace: { pin: "bg-annotation-replace-pin", tint: "bg-annotation-replace-tint", ink: "text-annotation-replace-ink" },
+  insert: { pin: "bg-annotation-insert-pin", tint: "bg-annotation-insert-tint", ink: "text-annotation-insert-ink" },
+  finding: { pin: "bg-annotation-finding-pin", tint: "bg-annotation-finding-tint", ink: "text-annotation-finding-ink" },
+  done: { pin: "bg-annotation-done-pin", tint: "bg-annotation-done-tint", ink: "text-annotation-done-ink" },
+};
+
 export function NumberPill({ item, className }: Readonly<{ item: PdfAnnotation; className?: string }>) {
-  const tone = isDone(item) ? "bg-annotation-done-pin" : item.origin === "aiReview" ? "bg-annotation-finding-pin" : "bg-annotation-pin";
+  const tone = TONE_CLASSES[annotationTone(item)].pin;
   return (
     <span
       className={cn(
-        "inline-flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full px-1 text-[0.6875rem] font-medium tabular-nums text-white",
+        "inline-flex h-[1.125rem] min-w-[1.125rem] shrink-0 items-center justify-center rounded-full px-1 text-[0.6875rem] font-medium tabular-nums text-annotation-pin-ink",
         tone,
         className,
       )}
@@ -47,7 +56,7 @@ export function NumberPill({ item, className }: Readonly<{ item: PdfAnnotation; 
 export function KindTag({ item }: Readonly<{ item: PdfAnnotation }>) {
   const { t } = useTranslation(["annotations"]);
   return (
-    <Badge size="sm" variant="quiet">
+    <Badge size="sm" variant="quiet" className={cn("border-transparent", TONE_CLASSES[kindTone(item.kind)].tint, TONE_CLASSES[kindTone(item.kind)].ink)}>
       {t(($) => $.annotations.kind[item.kind])}
     </Badge>
   );

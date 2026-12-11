@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Área de desplazamiento continuo del PDF",
+    "resizeAnnotations": "Cambiar el tamaño del panel de anotaciones",
     "crashedTitle": "La vista previa del PDF se bloqueó",
     "crashedDetail": "Vuelve a compilar la revisión actual o reintenta el visor.",
     "retry": "Reintentar el visor",

@@ -145,24 +145,23 @@ test.afterEach(async ({ page }) => {
 });
 
 for (const width of [640, 900]) {
-  test(`fit to width gives the same zoom in both windows, and the outline docks beside the page in both at ${width}px`, async ({ page }, info) => {
+  test(`fit to width gives the same zoom in both windows, and the outline floats over the page in both at ${width}px`, async ({ page }, info) => {
     const harness = await open(page, { width, parity: true, extra: "&notes=1" });
     const [pane, win] = harness.sides;
     await expect.poll(() => zoomOf(win)).toBe(await zoomOf(pane));
     for (const side of harness.sides) {
       const fitted = await zoomOf(side);
       await side.root.getByRole("button", { name: "Document outline", exact: true }).click();
-      await expect(side.frame.getByTestId("pdf-outline-dock"), side.name).toBeVisible();
       await expect(side.frame.locator("#pdf-outline-panel"), side.name).toBeVisible();
       await expect(side.frame.getByText("This PDF does not contain a document outline."), side.name).toBeVisible();
-      await expect.poll(() => zoomOf(side), { message: side.name }).not.toBe(fitted);
+      expect(await zoomOf(side), side.name).toBe(fitted);
       const layout = await side.handle().evaluate(() => {
         const scroller = document.querySelector("[data-pdf-scroll-root]") as HTMLElement;
         const box = scroller.getBoundingClientRect();
         const outline = document.querySelector("#pdf-outline-panel")?.getBoundingClientRect();
-        return { besides: outline !== undefined && box.left >= outline.right - 1, sideways: scroller.scrollWidth > scroller.clientWidth };
+        return { over: outline !== undefined && outline.left < box.right && outline.right > box.left, sideways: scroller.scrollWidth > scroller.clientWidth };
       });
-      expect(layout, side.name).toEqual({ besides: true, sideways: false });
+      expect(layout, side.name).toEqual({ over: true, sideways: false });
     }
     await expect.poll(() => zoomOf(win)).toBe(await zoomOf(pane));
     await shot(page, info, `outline-${width}`);
@@ -171,10 +170,9 @@ for (const width of [640, 900]) {
       await expect(side.frame.locator("#pdf-annotations-panel"), side.name).toBeVisible();
       const share = await side.handle().evaluate(() => {
         const scroller = (document.querySelector("[data-pdf-scroll-root]") as HTMLElement).getBoundingClientRect();
-        const outline = (document.querySelector("#pdf-outline-panel") as HTMLElement).getBoundingClientRect();
         const notes = (document.querySelector("[data-testid=pdf-annotations-dock]") as HTMLElement).getBoundingClientRect();
-        const whole = notes.right - outline.left;
-        return { page: scroller.width / whole, clear: scroller.left >= outline.right - 1 && scroller.right <= notes.left + 1 };
+        const whole = notes.right - scroller.left;
+        return { page: scroller.width / whole, clear: scroller.right <= notes.left + 1 };
       });
       expect(share.clear, side.name).toBe(true);
       expect(share.page, side.name).toBeGreaterThanOrEqual(0.39);
@@ -448,7 +446,7 @@ test("the compile log loads when the project opens and shows at once on the firs
   await shot(page, info, "logs-first-click");
 });
 
-test("a first log load that is still on its way shows the app's loader in both windows, never a blank area", async ({ page }, info) => {
+test("a first log load that is still on its way shows a spinner in both windows, never a blank area", async ({ page }, info) => {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -461,7 +459,7 @@ test("a first log load that is still on its way shows the app's loader in both w
   for (const side of harness.sides) {
     await side.root.getByRole("button", { name: "Show compile logs" }).click();
     await expect(side.frame.getByRole("status", { name: "Loading…" }), side.name).toBeVisible();
-    await expect(side.frame.locator(".oleafly-splash-logo"), side.name).toBeVisible();
+    await expect(side.frame.getByRole("status", { name: "Loading…" }).locator(".animate-spin"), side.name).toBeVisible();
   }
   await shot(page, info, "logs-loading");
   release();

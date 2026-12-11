@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF の連続スクロール領域",
+    "resizeAnnotations": "注釈パネルのサイズを変更",
     "crashedTitle": "PDF プレビューがクラッシュしました",
     "crashedDetail": "現在のリビジョンを再コンパイルするか、ビューアを再試行してください。",
     "retry": "ビューアを再試行",

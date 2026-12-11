@@ -65,14 +65,14 @@ describe("ScrollToEndPill", () => {
     expect(strip?.style.bottom).toBe("calc(var(--composer-overlay-height, 0px) + 0.25rem)");
   });
 
-  it("is a round primary button with only an arrow", () => {
+  it("is a round frosted button with only an arrow", () => {
     render(<ScrollToEndPill visible onClick={() => {}} />);
     act(() => {
       vi.advanceTimersByTime(200);
     });
 
     const pill = screen.getByRole("button", { name: enAi.conversation.scrollToEnd });
-    expect(pill).toHaveClass("bg-primary", "text-primary-foreground", "size-8", "rounded-full");
+    expect(pill).toHaveClass("size-8", "rounded-full", "border", "text-foreground");
     expect(pill).toHaveTextContent("");
     expect(pill.querySelector(".lucide-arrow-down")).not.toBeNull();
   });

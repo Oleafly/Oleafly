@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF sürekli kaydırma alanı",
+    "resizeAnnotations": "Notlar panelini yeniden boyutlandır",
     "crashedTitle": "PDF önizlemesi çöktü",
     "crashedDetail": "Geçerli sürümü yeniden derleyin veya görüntüleyiciyi yeniden deneyin.",
     "retry": "Görüntüleyiciyi yeniden dene",

@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Oblast plynulého posuvu PDF",
+    "resizeAnnotations": "Změnit velikost panelu anotací",
     "crashedTitle": "Náhled PDF spadl",
     "crashedDetail": "Zkompilujte aktuální revizi znovu nebo zkuste prohlížeč načíst znovu.",
     "retry": "Načíst prohlížeč znovu",

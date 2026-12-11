@@ -171,7 +171,6 @@ describe("PreviewPane in Zen mode", () => {
     beginZen();
 
     expect(screen.queryByRole("button", { name: enPreview.toolbar.showLogs })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(enPreview.zoom.in)).not.toBeInTheDocument();
     expect(screen.getByTestId("mock-pdf-viewer")).toBeInTheDocument();
   });
 

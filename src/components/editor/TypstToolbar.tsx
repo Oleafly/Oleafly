@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, type ReactNode } from "react";
+import { cn, FROSTED } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -14,7 +15,6 @@ import {
   Italic,
   Link as LinkIcon,
   List,
-  Package,
   PenTool,
   Quote,
   Redo2,
@@ -83,7 +83,7 @@ import { imageToTypst } from "@/features/image-to-latex";
 import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
-import { openTypstPackages } from "@/components/typst-packages/open";
+import { TypstPackagesButton } from "@/components/packages/packages-popover";
 import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { goToSyncTex } from "@/features/synctex";
 import { openDiagramComposer } from "@/features/open-tool";
@@ -217,7 +217,7 @@ export function TypstToolbar({
   const history = useEditorHistory();
 
   return (
-    <div data-testid="typst-toolbar" className="flex h-9 items-center gap-0.5 border-b px-2">
+    <div data-testid="typst-toolbar" className={cn("flex h-9 items-center gap-0.5 border-b pl-2 pr-1", FROSTED)}>
       {onToggleWysiwyg ? (
         <>
           <WysiwygModeSwitch
@@ -256,9 +256,7 @@ export function TypstToolbar({
       <ToolbarOverflow controls={controls} label={t(($) => $.editor.toolbar.moreOptions)} />
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        <IconBtn onClick={openTypstPackages} title={t(($) => $.editor.toolbar.typstPackages)}>
-          <Package className="size-4" />
-        </IconBtn>
+        <TypstPackagesButton label={t(($) => $.editor.toolbar.typstPackages)} loading={t(($) => $.common.state.loading)} />
         <IconBtn
           onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
           title={t(($) => $.editor.typstInsights.title)}

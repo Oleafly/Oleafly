@@ -134,7 +134,7 @@ describe("paintPdfMarks", () => {
     const badges = [...wrap.querySelectorAll<HTMLButtonElement>(".pdf-mark-badge")];
     expect(badges.map((badge) => badge.style.left)).toEqual([
       "calc(1.2% + 0rem)",
-      "calc(1.2% + 1.125rem)",
+      "calc(1.2% + 1.5rem)",
       "calc(1.2% + 0rem)",
     ]);
     expect(badges[0].style.transform).toBe("translateY(-50%)");
@@ -210,7 +210,6 @@ describe("paintPdfMarks", () => {
     expect(badge?.dataset.tooltip).toBe("Tighten this");
     expect(wrap.querySelector<HTMLButtonElement>('.pdf-mark-badge[data-mark-id="b"]')?.dataset.tooltip).toBeUndefined();
     badge?.focus();
-    const resting = wrap.querySelector<HTMLElement>('.pdf-mark[data-mark-id="a"]')?.style.background;
 
     paintPdfMarks(
       wrap,
@@ -224,7 +223,6 @@ describe("paintPdfMarks", () => {
     expect(badge?.dataset.active).toBe("true");
     const band = wrap.querySelector<HTMLElement>('.pdf-mark[data-mark-id="a"]');
     expect(band?.dataset.active).toBe("true");
-    expect(band?.style.background).not.toBe(resting);
     expect(band?.style.borderBottom).toContain("2px");
     expect(wrap.querySelector<HTMLElement>('.pdf-mark[data-mark-id="c"]')?.style.width).toBe("3px");
 
@@ -242,7 +240,7 @@ describe("paintPdfMarks", () => {
     expect(wrap.querySelector(".pdf-mark-badge")?.textContent).toBe("9");
   });
 
-  it("gives your annotations, AI findings and finished ones their own colours", () => {
+  it("gives your annotations, AI findings and finished ones their own colours, blended under the text", () => {
     const wrap = pageWrap(1, domRect(0, 0, 612, 792));
     const rect = { page: 1, x: 10, y: 10, width: 100, height: 12 };
     paintPdfMarks(
@@ -259,12 +257,13 @@ describe("paintPdfMarks", () => {
     );
     const band = (id: string) => wrap.querySelector<HTMLElement>(`.pdf-mark[data-mark-id="${id}"]`)?.style.background ?? "";
     const badge = (id: string) => wrap.querySelector<HTMLElement>(`.pdf-mark-badge[data-mark-id="${id}"]`)?.style.background ?? "";
-    expect(band("n")).toContain("--annotation-tint");
-    expect(band("x")).toContain("--annotation-tint");
-    expect(band("f")).toContain("--annotation-finding-tint");
-    expect(band("d")).toContain("--annotation-done-tint");
+    expect(band("n")).toContain("--annotation-pin");
+    expect(band("x")).toContain("--annotation-pin");
+    expect(band("f")).toContain("--annotation-finding-pin");
+    expect(band("d")).toContain("--annotation-done-pin");
+    expect(wrap.querySelector<HTMLElement>(".pdf-mark-layer")?.style.mixBlendMode).toBe("var(--pdf-mark-blend, multiply)");
     expect(badge("n")).toContain("--annotation-pin");
-    expect(badge("f")).toContain("black");
+    expect(badge("f")).toContain("--annotation-finding-deep");
     expect(badge("d")).toContain("--annotation-done-pin");
   });
 });

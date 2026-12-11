@@ -148,7 +148,7 @@ describe("LatexPackagesDialog", () => {
 
   it("says Tectonic needs no installs", async () => {
     await openDialog();
-    expect(screen.getByText(text.onDemand)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: text.onDemand })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: fill(text.installAria, { name: "geometry" }) })).not.toBeInTheDocument();
     expect(engine.state.refreshPackages).not.toHaveBeenCalled();
   });
@@ -169,7 +169,7 @@ describe("LatexPackagesDialog", () => {
     filesState.engine = { id: "latexmk" };
     engine.state.info = { tlmgr: null };
     await openDialog();
-    expect(screen.getByText(text.unknownInstall)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: text.unknownInstall })).toBeInTheDocument();
     expect(screen.queryByText(text.installed)).not.toBeInTheDocument();
     expect(engine.state.refreshPackages).not.toHaveBeenCalled();
   });
@@ -178,7 +178,7 @@ describe("LatexPackagesDialog", () => {
     filesState.engine = { id: "latexmk" };
     engine.state.info = { tlmgr: null, system_package_manager: "apt" };
     await openDialog();
-    expect(screen.getByText(fill(text.systemManaged, { manager: "apt" }))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: fill(text.systemManaged, { manager: "apt" }) })).toBeInTheDocument();
     expect(screen.queryByText(text.unknownInstall)).not.toBeInTheDocument();
   });
 

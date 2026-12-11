@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "PDF 연속 스크롤 영역",
+    "resizeAnnotations": "주석 패널 크기 조절",
     "crashedTitle": "PDF 미리보기가 중단되었습니다",
     "crashedDetail": "현재 리비전을 다시 컴파일하거나 뷰어를 다시 시도하세요.",
     "retry": "뷰어 다시 시도",

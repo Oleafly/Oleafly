@@ -54,6 +54,7 @@
   },
   "viewer": {
     "scrollArea": "Obszar ciągłego przewijania PDF",
+    "resizeAnnotations": "Zmień rozmiar panelu adnotacji",
     "crashedTitle": "Podgląd PDF uległ awarii",
     "crashedDetail": "Skompiluj ponownie bieżącą wersję albo spróbuj uruchomić przeglądarkę jeszcze raz.",
     "retry": "Ponów wczytanie w przeglądarce",

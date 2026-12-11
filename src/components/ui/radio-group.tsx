@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { Check, Circle } from "lucide-react";
+import { Circle } from "lucide-react";
+import { CheckBadge } from "@/components/ui/check-badge";
 import { cn } from "@/lib/utils";
 
 const RadioGroup = React.forwardRef<
@@ -48,7 +49,7 @@ const RadioGroupCard = React.forwardRef<
     </span>
     <span className="flex max-w-full items-center gap-1 text-xs text-muted-foreground group-data-[state=checked]/radio-card:font-semibold group-data-[state=checked]/radio-card:text-foreground">
       <span className="truncate">{label}</span>
-      <Check aria-hidden className="hidden size-3 shrink-0 group-data-[state=checked]/radio-card:block" />
+      <CheckBadge className="hidden group-data-[state=checked]/radio-card:inline-flex" />
     </span>
   </RadioGroupPrimitive.Item>
 ));

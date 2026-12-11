@@ -10,7 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { useCopyStatus } from "@/components/ui/use-copy-status";
 import { getEditorView } from "@/components/editor/cm/controller";
-import { PackagesDialog, showPackagesDialog, type PackagesProvider } from "@/components/packages/PackagesDialog";
+import { PackagesDialog, PackagesPanel, showPackagesDialog, type PackagesProvider } from "@/components/packages/PackagesDialog";
 import { describeError } from "@/lib/app-error";
 import { formatList } from "@/lib/intl";
 import { typstSupports } from "@/lib/typst-options";
@@ -280,6 +280,10 @@ export const typstPackagesProvider: PackagesProvider<UniversePackage, TypstRowCo
 
 export function TypstPackagesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
   return <PackagesDialog provider={typstPackagesProvider} open={open} onClose={onClose} />;
+}
+
+export function TypstPackagesPanel({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+  return <PackagesPanel provider={typstPackagesProvider} open={open} onClose={onClose} />;
 }
 
 export function showTypstPackagesDialog(): void {
