@@ -208,7 +208,7 @@ fn unspaced(character: char) -> bool {
     )
 }
 
-fn append(text: &mut String, piece: &str) {
+pub(crate) fn append(text: &mut String, piece: &str) {
     let (Some(last), Some(first)) = (text.chars().last(), piece.chars().next()) else {
         text.push_str(piece);
         return;

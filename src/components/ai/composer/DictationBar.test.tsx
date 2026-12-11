@@ -64,6 +64,20 @@ describe("DictationBar", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("aria-keyshortcuts", "Escape");
   });
 
+  it("shows the words heard so far, keeping the latest when they run long", () => {
+    const meter = createDictationMeter();
+    bar("recording", meter);
+    expect(screen.queryByTestId("dictation-live")).toBeNull();
+    act(() => meter.partial("Please summarize the results"));
+    expect(screen.getByTestId("dictation-live")).toHaveTextContent("Please summarize the results");
+    act(() => meter.partial(`${"early words ".repeat(30)}and the latest`));
+    const shown = screen.getByTestId("dictation-live").textContent ?? "";
+    expect(shown.startsWith("…")).toBe(true);
+    expect(shown.endsWith("and the latest")).toBe(true);
+    act(() => meter.reset());
+    expect(screen.queryByTestId("dictation-live")).toBeNull();
+  });
+
   it("hands keys to the composer", () => {
     const handlers = bar("recording");
     fireEvent.keyDown(screen.getByRole("button", { name: "Cancel" }), { key: "Escape" });

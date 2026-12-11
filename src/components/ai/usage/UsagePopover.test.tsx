@@ -81,6 +81,26 @@ describe("UsagePopover", () => {
     expect(screen.getByTestId("usage-budget")).toHaveTextContent("$4.00");
   });
 
+  it("lists each model's tokens in their own section, with dividers only between sections", () => {
+    const { container } = render(
+      <UsagePopover
+        snapshot={{
+          context: { used: 100, size: 1000 },
+          models: [
+            { model: "claude-haiku-5-5", tokens: 3001 },
+            { model: "claude-opus-5-5", tokens: 120 },
+          ],
+        }}
+      />,
+    );
+    const models = screen.getByTestId("usage-models");
+    expect(models).toHaveTextContent("claude-haiku-5-5");
+    expect(models).toHaveTextContent("3,001");
+    const root = screen.getByTestId("ai-usage-popover");
+    expect(root.firstElementChild?.tagName).toBe("SECTION");
+    expect(container.querySelectorAll("hr")).toHaveLength(1);
+  });
+
   it("lists notes such as trimmed history", () => {
     render(<UsagePopover snapshot={{ notes: ["Only the last 24 turns of this chat were sent to the model."] }} />);
     expect(screen.getByTestId("usage-notes")).toHaveTextContent("Only the last 24 turns");

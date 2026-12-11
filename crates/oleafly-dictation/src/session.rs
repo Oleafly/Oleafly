@@ -1,12 +1,13 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
-use std::time::Instant;
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
-use crate::audio::Capture;
-use crate::engine::{EngineError, ModelCache};
+use crate::audio::{self, Capture};
+use crate::engine::{append, EngineError, ModelCache};
 use crate::failure::DictationFailure;
 use crate::models::ModelId;
 
@@ -55,7 +56,14 @@ pub enum DictationEvent {
         chunk: usize,
         chunks: usize,
     },
+    Partial {
+        text: String,
+    },
 }
+
+pub const LIVE_EVERY: Duration = Duration::from_millis(1500);
+const LIVE_REST: u32 = 2;
+const LIVE_NAP: Duration = Duration::from_millis(25);
 
 pub type EventSink = Arc<dyn Fn(DictationEvent) + Send + Sync>;
 
@@ -77,11 +85,24 @@ pub enum Phase {
     Transcribing,
 }
 
+struct Live {
+    stop: Arc<AtomicBool>,
+    worker: JoinHandle<()>,
+}
+
+impl Live {
+    fn end(self) {
+        self.stop.store(true, Ordering::SeqCst);
+        let _ = self.worker.join();
+    }
+}
+
 struct Active {
     recording: Option<Box<dyn Recording>>,
     capture: Arc<Mutex<Capture>>,
     request: StartRequest,
     events: EventSink,
+    live: Option<Live>,
 }
 
 enum State {
@@ -97,6 +118,7 @@ pub struct Session {
     cache: Arc<ModelCache>,
     owner: Mutex<String>,
     state: Arc<Mutex<State>>,
+    live_every: Option<Duration>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -111,7 +133,13 @@ impl Session {
             cache,
             owner: Mutex::default(),
             state: Arc::new(Mutex::new(State::Idle)),
+            live_every: Some(LIVE_EVERY),
         }
+    }
+
+    pub fn with_live_every(mut self, every: Option<Duration>) -> Self {
+        self.live_every = every;
+        self
     }
 
     pub fn models(&self) -> &std::path::Path {
@@ -172,11 +200,29 @@ impl Session {
             recording.stop();
             return Err(DictationFailure::Cancelled);
         }
+        let live = self.live_every.map(|every| {
+            let stop = Arc::new(AtomicBool::new(false));
+            let listener = Listener {
+                cache: self.cache.clone(),
+                capture: capture.clone(),
+                model: request.model.spec().path(&self.models),
+                language: request.language.clone(),
+                fallback: request.fallback_language.clone(),
+                events: events.clone(),
+                stop: stop.clone(),
+                every,
+            };
+            let worker = std::thread::Builder::new()
+                .name("oleafly-dictation-live".into())
+                .spawn(move || listener.run());
+            worker.ok().map(|worker| Live { stop, worker })
+        });
         *state = State::Recording(Active {
             recording: Some(recording),
             capture,
             request,
             events,
+            live: live.flatten(),
         });
         Ok(())
     }
@@ -199,6 +245,9 @@ impl Session {
         };
         if let Some(recording) = active.recording {
             recording.stop();
+        }
+        if let Some(live) = active.live {
+            live.end();
         }
         let samples = std::mem::take(&mut *lock(&active.capture)).into_samples();
         let model = active.request.model.spec().path(&self.models);
@@ -241,6 +290,9 @@ fn cancel(mut state: MutexGuard<'_, State>) {
     match std::mem::replace(&mut *state, State::Idle) {
         State::Recording(active) => {
             drop(state);
+            if let Some(live) = &active.live {
+                live.stop.store(true, Ordering::SeqCst);
+            }
             if let Some(recording) = active.recording {
                 recording.stop();
             }
@@ -254,6 +306,75 @@ fn cancel(mut state: MutexGuard<'_, State>) {
             *state = State::Transcribing(flag);
         }
         State::Idle => {}
+    }
+}
+
+struct Listener {
+    cache: Arc<ModelCache>,
+    capture: Arc<Mutex<Capture>>,
+    model: PathBuf,
+    language: Option<String>,
+    fallback: Option<String>,
+    events: EventSink,
+    stop: Arc<AtomicBool>,
+    every: Duration,
+}
+
+impl Listener {
+    fn rest(&self, wait: Duration) -> bool {
+        let until = Instant::now() + wait;
+        while Instant::now() < until {
+            if self.stop.load(Ordering::SeqCst) {
+                return false;
+            }
+            std::thread::sleep(LIVE_NAP.min(wait));
+        }
+        !self.stop.load(Ordering::SeqCst)
+    }
+
+    fn transcribe(&self, audio: &[f32]) -> Option<String> {
+        self.cache
+            .transcribe(
+                &self.model,
+                audio,
+                self.language.as_deref(),
+                self.fallback.as_deref(),
+                &self.stop,
+                &mut |_, _| {},
+            )
+            .ok()
+    }
+
+    fn run(self) {
+        let mut settled = String::new();
+        let mut committed = 0;
+        let mut shown = String::new();
+        let mut wait = self.every;
+        while self.rest(wait) {
+            let started = Instant::now();
+            let mut tail = lock(&self.capture).samples_from(committed);
+            while tail.len() > audio::WINDOW_SAMPLES {
+                let cut = audio::chunk_ranges(&tail)[0].end;
+                let Some(text) = self.transcribe(&tail[..cut]) else {
+                    return;
+                };
+                append(&mut settled, text.trim());
+                committed += cut;
+                tail.drain(..cut);
+            }
+            let Some(text) = self.transcribe(&tail) else {
+                return;
+            };
+            let mut preview = settled.clone();
+            append(&mut preview, text.trim());
+            if !preview.is_empty() && preview != shown && !self.stop.load(Ordering::SeqCst) {
+                (self.events)(DictationEvent::Partial {
+                    text: preview.clone(),
+                });
+                shown = preview;
+            }
+            wait = (started.elapsed() * LIVE_REST).max(self.every);
+        }
     }
 }
 

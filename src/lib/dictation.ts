@@ -34,7 +34,8 @@ export type DictationEvent =
   | { kind: "level"; level: number; elapsedMs: number }
   | { kind: "limit" }
   | { kind: "interrupted"; message: string }
-  | { kind: "transcribing"; chunk: number; chunks: number };
+  | { kind: "transcribing"; chunk: number; chunks: number }
+  | { kind: "partial"; text: string };
 
 export type DictationFailure =
   | { code: "microphoneDenied" }

@@ -106,6 +106,15 @@ fn rig_with(
     refuse: Option<DictationFailure>,
     gate: Option<Arc<(Mutex<bool>, std::sync::Condvar)>>,
 ) -> Rig {
+    live_rig(reply, refuse, gate, None)
+}
+
+fn live_rig(
+    reply: fn(usize) -> Result<String, EngineError>,
+    refuse: Option<DictationFailure>,
+    gate: Option<Arc<(Mutex<bool>, std::sync::Condvar)>>,
+    every: Option<std::time::Duration>,
+) -> Rig {
     let models = tempfile::tempdir().unwrap();
     place_model(models.path(), ModelId::Base);
     let wires = Arc::new(Wires::default());
@@ -119,7 +128,8 @@ fn rig_with(
         models.path().to_path_buf(),
         Arc::new(microphone),
         ModelCache::new(Box::new(engine)),
-    );
+    )
+    .with_live_every(every);
     Rig {
         session: Arc::new(session),
         wires,
@@ -144,6 +154,90 @@ fn base() -> StartRequest {
         language: None,
         fallback_language: None,
     }
+}
+
+fn partials(rig: &Rig) -> Vec<String> {
+    rig.events()
+        .into_iter()
+        .filter_map(|event| match event {
+            DictationEvent::Partial { text } => Some(text),
+            _ => None,
+        })
+        .collect()
+}
+
+fn until(mut done: impl FnMut() -> bool) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !done() {
+        assert!(std::time::Instant::now() < deadline, "timed out");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+fn counted(call: usize) -> Result<String, EngineError> {
+    Ok(format!(" part {call} "))
+}
+
+#[test]
+fn the_words_show_while_recording_and_the_final_pass_replaces_them() {
+    let rig = live_rig(
+        hello,
+        None,
+        None,
+        Some(std::time::Duration::from_millis(10)),
+    );
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.speak(&speech(2));
+    until(|| !partials(&rig).is_empty());
+    assert_eq!(partials(&rig)[0], "Hello there.");
+    assert_eq!(rig.session.stop().unwrap(), "Hello there.");
+    assert_eq!(rig.session.phase(), Phase::Idle);
+    let shown = partials(&rig).len();
+    std::thread::sleep(std::time::Duration::from_millis(60));
+    assert_eq!(partials(&rig).len(), shown);
+}
+
+#[test]
+fn a_long_recording_keeps_its_finished_windows_and_only_rereads_the_rest() {
+    let rig = live_rig(
+        counted,
+        None,
+        None,
+        Some(std::time::Duration::from_millis(10)),
+    );
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.speak(&speech(35));
+    until(|| {
+        partials(&rig)
+            .iter()
+            .any(|text| text.split("part").count() == 3)
+    });
+    let first = partials(&rig)
+        .into_iter()
+        .find(|text| text.split("part").count() == 3)
+        .unwrap();
+    rig.session.cancel();
+    assert!(first.starts_with("part "), "{first}");
+    assert_eq!(rig.session.phase(), Phase::Idle);
+}
+
+#[test]
+fn silence_shows_no_words_and_cancel_stops_listening() {
+    let rig = live_rig(
+        hello,
+        None,
+        None,
+        Some(std::time::Duration::from_millis(10)),
+    );
+    rig.session.start(base(), rig.sink()).unwrap();
+    rig.speak(&vec![0.0; 32_000]);
+    std::thread::sleep(std::time::Duration::from_millis(80));
+    assert!(partials(&rig).is_empty());
+    rig.session.cancel();
+    assert_eq!(rig.session.phase(), Phase::Idle);
+    rig.speak(&speech(1));
+    std::thread::sleep(std::time::Duration::from_millis(60));
+    assert!(partials(&rig).is_empty());
 }
 
 #[test]
@@ -425,6 +519,10 @@ fn an_interrupted_device_is_reported_once() {
 
 #[test]
 fn events_serialize_for_the_composer() {
+    assert_eq!(
+        serde_json::to_value(DictationEvent::Partial { text: "Hi".into() }).unwrap(),
+        serde_json::json!({ "kind": "partial", "text": "Hi" })
+    );
     assert_eq!(
         serde_json::to_value(DictationEvent::Level {
             level: 0.5,

@@ -201,6 +201,10 @@ impl Capture {
         }
     }
 
+    pub fn samples_from(&self, start: usize) -> Vec<f32> {
+        self.samples.get(start..).unwrap_or_default().to_vec()
+    }
+
     pub fn into_samples(self) -> Vec<f32> {
         self.samples
     }

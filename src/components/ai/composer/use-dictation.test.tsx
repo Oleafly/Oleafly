@@ -116,6 +116,9 @@ describe("useDictation", () => {
     expect(result.current.phase).toBe("recording");
     act(() => events({ kind: "level", level: 0.4, elapsedMs: 900 }));
     expect(result.current.meter.snapshot().elapsedMs).toBe(900);
+    act(() => events({ kind: "partial", text: "Hello the" }));
+    expect(result.current.meter.snapshot().text).toBe("Hello the");
+    expect(result.current.phase).toBe("recording");
     await act(async () => result.current.finish(false));
     expect(insert).toHaveBeenCalledWith("Hello there.", false);
     expect(detach).toHaveBeenCalled();

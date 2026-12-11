@@ -37,6 +37,19 @@ function Levels({ meter }: Readonly<{ meter: DictationMeter }>) {
   );
 }
 
+const LIVE_CHARS = 240;
+
+function LiveWords({ meter }: Readonly<{ meter: DictationMeter }>) {
+  const { text } = useSyncExternalStore(meter.subscribe, meter.snapshot);
+  if (!text) return null;
+  const shown = text.length > LIVE_CHARS ? `…${text.slice(-LIVE_CHARS).trimStart()}` : text;
+  return (
+    <p data-testid="dictation-live" aria-live="polite" className="line-clamp-3 text-sm text-foreground/70">
+      {shown}
+    </p>
+  );
+}
+
 function Progress({ meter, phase }: Readonly<{ meter: DictationMeter; phase: DictationPhase }>) {
   const { t } = useTranslation(["common", "ai"]);
   const { chunk, chunks } = useSyncExternalStore(meter.subscribe, meter.snapshot);
@@ -76,28 +89,31 @@ export function DictationBar({
       data-testid="ai-composer-dictation"
       data-phase={phase}
       onKeyDown={onKeyDown}
-      className="flex min-h-8 min-w-0 flex-nowrap items-center gap-3 pb-3.75 pl-4 pr-3.75"
+      className="flex min-w-0 flex-col gap-1.5 pb-3.75 pl-4 pr-3.75"
     >
-      {recording ? <Levels meter={meter} /> : <Progress meter={meter} phase={phase} />}
-      <div className="flex shrink-0 items-center gap-2">
-        <Tooltip label={t(($) => $.common.actions.cancel)} keys="Escape" side="top">
-          <Button variant="ghost" size="compact" aria-keyshortcuts="Escape" onClick={onCancel} data-testid="dictation-cancel">
-            {t(($) => $.common.actions.cancel)}
-          </Button>
-        </Tooltip>
-        {phase !== "transcribing" && (
-          <Tooltip label={t(($) => $.settings.ai.dictation.enter.insert)} keys={enterInserts ? "Enter" : undefined} side="top">
-            <Button
-              size="compact"
-              aria-keyshortcuts={enterInserts ? "Enter" : undefined}
-              disabled={!recording}
-              onClick={onInsert}
-              data-testid="dictation-insert"
-            >
-              {t(($) => $.ai.composer.stop)}
+      <LiveWords meter={meter} />
+      <div className="flex min-h-8 min-w-0 flex-nowrap items-center gap-3">
+        {recording ? <Levels meter={meter} /> : <Progress meter={meter} phase={phase} />}
+        <div className="flex shrink-0 items-center gap-2">
+          <Tooltip label={t(($) => $.common.actions.cancel)} keys="Escape" side="top">
+            <Button variant="ghost" size="compact" aria-keyshortcuts="Escape" onClick={onCancel} data-testid="dictation-cancel">
+              {t(($) => $.common.actions.cancel)}
             </Button>
           </Tooltip>
-        )}
+          {phase !== "transcribing" && (
+            <Tooltip label={t(($) => $.settings.ai.dictation.enter.insert)} keys={enterInserts ? "Enter" : undefined} side="top">
+              <Button
+                size="compact"
+                aria-keyshortcuts={enterInserts ? "Enter" : undefined}
+                disabled={!recording}
+                onClick={onInsert}
+                data-testid="dictation-insert"
+              >
+                {t(($) => $.ai.composer.stop)}
+              </Button>
+            </Tooltip>
+          )}
+        </div>
       </div>
     </fieldset>
   );

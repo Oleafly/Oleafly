@@ -63,7 +63,6 @@ import { createSnippetPort } from "@/features/snippets/port";
 import type { SnippetPort } from "@oleafly/editor";
 import { resolveVisualAsset } from "./wysiwyg/asset-url";
 import { openVisualFigureEditor } from "./visual-figure-edit";
-import { renderVisualPicture } from "./visual-picture";
 import { referenceKindIn } from "./visual-reference-kind";
 import { completionSyntaxForPath, formattingForPath, formattingProfileForPath } from "@/lib/document-engine";
 import { reportFileSaveFailure, useFilesStore } from "@/store/files";
@@ -227,7 +226,8 @@ const VISUAL_PORTS: VisualPorts = {
     void openVisualFigureEditor(range);
   },
   referenceKind: (key) => referenceKindIn(useIndexStore.getState().index, key),
-  renderPicture: renderVisualPicture,
+  renderPicture: (source, preamble) =>
+    import("./visual-picture").then((module) => module.renderVisualPicture(source, preamble)),
   typstForms: typstFormsPort,
 };
 

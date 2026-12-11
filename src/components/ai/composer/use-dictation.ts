@@ -27,6 +27,7 @@ export interface DictationMeterSnapshot {
   readonly elapsedMs: number;
   readonly chunk: number;
   readonly chunks: number;
+  readonly text: string;
 }
 
 const QUIET: DictationMeterSnapshot = {
@@ -34,6 +35,7 @@ const QUIET: DictationMeterSnapshot = {
   elapsedMs: 0,
   chunk: 0,
   chunks: 0,
+  text: "",
 };
 
 export interface DictationMeter {
@@ -42,6 +44,7 @@ export interface DictationMeter {
   reset(): void;
   level(level: number, elapsedMs: number): void;
   progress(chunk: number, chunks: number): void;
+  partial(text: string): void;
 }
 
 export function createDictationMeter(): DictationMeter {
@@ -62,6 +65,7 @@ export function createDictationMeter(): DictationMeter {
     reset: () => emit(QUIET),
     level: (level, elapsedMs) => emit({ ...current, levels: [...current.levels.slice(1), level], elapsedMs }),
     progress: (chunk, chunks) => emit({ ...current, chunk, chunks }),
+    partial: (text) => emit({ ...current, text }),
   };
 }
 
@@ -170,6 +174,7 @@ export function useDictation({ composerId, shell, insert }: DictationOptions): D
       detach.current = await startDictation({ model, device, language }, (event) => {
         if (event.kind === "level") meter.level(event.level, event.elapsedMs);
         else if (event.kind === "transcribing") meter.progress(event.chunk, event.chunks);
+        else if (event.kind === "partial") meter.partial(event.text);
         else void finishRef.current(false);
       });
       if (cancelled.current) {
