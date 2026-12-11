@@ -499,9 +499,9 @@ places the list with `className`.
 A row in a tree, such as an outline heading or a file, is a `TreeRow`
 from `ui/tree-row.tsx`. It indents by `depth` and has a label button, a
 chevron toggle with `aria-expanded` when `expanded` is set, and an optional
-`trailing` slot for a count or badge. The whole row tints on hover, and the
-active row gets an accent border on its left edge over a quiet tint, in the
-sidebar colours. Hover help on long rows goes in `tooltip`, shown by
+`trailing` slot for a count or badge. It is rounded and inset like a row of
+the Explorer: the whole row tints on hover, and the active row keeps that tint,
+in the sidebar colours. Hover help on long rows goes in `tooltip`, shown by
 `useDelegatedTooltips` on the list.
 
 The strip of short marks beside a document or a conversation is a `MarkRail`
