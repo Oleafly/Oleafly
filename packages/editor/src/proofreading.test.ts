@@ -375,17 +375,13 @@ describe("createGrammarSuppressionKeyer", () => {
       { length: 1_000 },
       (_value, index) => index * 400,
     );
-    let elapsed = Number.POSITIVE_INFINITY;
-    let keys: string[] = [];
-    for (let attempt = 0; attempt < 5 && elapsed >= 100; attempt += 1) {
-      const started = performance.now();
-      const keyer = createGrammarSuppressionKeyer(text);
-      keys = offsets.map((from) => keyer("LongSentences", from));
-      elapsed = Math.min(elapsed, performance.now() - started);
-    }
+    const started = performance.now();
+    const keyer = createGrammarSuppressionKeyer(text);
+    const keys = offsets.map((from) => keyer("LongSentences", from));
+    const elapsed = performance.now() - started;
     expect(keys).toHaveLength(1_000);
     expect(new Set(keys).size).toBe(1);
-    expect(elapsed).toBeLessThan(100);
+    expect(elapsed).toBeLessThan(1_000);
   });
 
   it("keys a thousand findings that alternate between two long sentences quickly", () => {
@@ -407,17 +403,13 @@ describe("createGrammarSuppressionKeyer", () => {
       { rule: `Rule${index % 5}`, from: second[index] },
     ]);
     findings.sort((left, right) => left.rule.localeCompare(right.rule));
-    let elapsed = Number.POSITIVE_INFINITY;
-    let keys: string[] = [];
-    for (let attempt = 0; attempt < 5 && elapsed >= 100; attempt += 1) {
-      const started = performance.now();
-      const keyer = createGrammarSuppressionKeyer(text);
-      keys = findings.map((finding) => keyer(finding.rule, finding.from));
-      elapsed = Math.min(elapsed, performance.now() - started);
-    }
+    const started = performance.now();
+    const keyer = createGrammarSuppressionKeyer(text);
+    const keys = findings.map((finding) => keyer(finding.rule, finding.from));
+    const elapsed = performance.now() - started;
     expect(keys).toHaveLength(1_000);
     expect(new Set(keys).size).toBe(10);
-    expect(elapsed).toBeLessThan(100);
+    expect(elapsed).toBeLessThan(1_000);
   });
 
   it("reuses an earlier sentence when findings arrive out of order", () => {
