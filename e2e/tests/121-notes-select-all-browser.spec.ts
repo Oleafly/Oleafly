@@ -324,7 +324,12 @@ async function selectAllInEditor(page: Page, engine: string): Promise<void> {
   const cell = editor(page).locator(':scope > .note-drawn[data-block="csv"] td span').first();
   await cell.scrollIntoViewIfNeeded();
   await cell.evaluate((element) => window.getSelection()?.selectAllChildren(element));
-  await expect.poll(async () => (await inspectSelection(page)).stray).toBe(true);
+  await expect
+    .poll(async () => {
+      const report = await inspectSelection(page);
+      return report.stray && report.tinted === 0;
+    })
+    .toBe(true);
   const inTable = await inspectSelection(page);
   expect(inTable.tinted).toBe(0);
   expect(inTable.painted).toEqual([]);
