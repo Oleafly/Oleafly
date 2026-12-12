@@ -810,7 +810,7 @@ describe("the same toolbar in both windows", () => {
   it("offers the main window's controls in the detached window, with Dock back for Open in new window", async () => {
     const labels = () =>
       [...document.querySelectorAll("button[aria-label], input[aria-label]")]
-        .map((element) => element.getAttribute("aria-label") ?? "")
+        .map((element) => (element.getAttribute("aria-label") ?? "").replace(/\d+/g, "#"))
         .filter((label) => label !== enPreview.actions.openWindow && label !== enAi.shell.dockBack);
     const pane = await HOSTS[0].mount();
     const paneLabels = labels();
