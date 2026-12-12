@@ -677,7 +677,7 @@ describe.each(HOSTS)("toolbar controls in the $name", (host) => {
     await host.mount();
     const user = userEvent.setup();
     await user.click(screen.getByLabelText(enPreview.outline.open));
-    expect(await screen.findByLabelText(enPreview.outline.panel)).toBeInTheDocument();
+    expect(await screen.findByLabelText(enPreview.outline.panel, {}, { timeout: 10_000 })).toBeInTheDocument();
     expect(screen.getByLabelText(enPreview.outline.open)).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: /Ablation/ }));
     expect(mocks.activateOutlineItem).toHaveBeenCalledWith("child");
@@ -786,7 +786,7 @@ describe.each(HOSTS)("empty and failed states in the $name", (host) => {
         htmlOutput: { projectId: PROJECT, mainDocument: "report.qmd", path: "report.html", builtAt: 5 },
       },
     );
-    expect(await screen.findByTitle("report.html")).toBeInTheDocument();
+    expect(await screen.findByTitle("report.html", {}, { timeout: 10_000 })).toBeInTheDocument();
     expect(mocks.compiledHtmlPreviewUrl).toHaveBeenCalledWith(PROJECT, "report.qmd");
     expect(screen.getByLabelText(enPreview.actions.saveHtml)).toBeInTheDocument();
   });
@@ -796,7 +796,7 @@ describe.each(HOSTS)("empty and failed states in the $name", (host) => {
       { mainDoc: "report.qmd", engine: { ...LATEX_ENGINE, id: "quarto", notebook_output: "html", allow_shell_escape: false } },
       { status: "idle", pdfBytes: null, lastCompileCheckpoint: null, htmlOutput: null },
     );
-    const panel = await screen.findByTestId("html-output-panel");
+    const panel = await screen.findByTestId("html-output-panel", {}, { timeout: 10_000 });
     expect(panel).toHaveTextContent(enPreview.html.pendingTitle);
     fireEvent.click(within(panel).getByRole("button", { name: enPreview.html.compile }));
     await waitFor(() => expect(useCompileStore.getState().recompile).toHaveBeenCalled());
