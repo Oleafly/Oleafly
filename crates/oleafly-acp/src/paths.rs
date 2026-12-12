@@ -274,10 +274,16 @@ mod tests {
             &folders,
             &at(&[&root.join("main.tex"), &new_file])
         ));
-        for outside in [
-            temp.join("elsewhere.py"),
-            linked.join("..").join("elsewhere.py"),
+        let mut parent_step = linked.clone().into_os_string();
+        for part in [
+            std::path::MAIN_SEPARATOR_STR,
+            "..",
+            std::path::MAIN_SEPARATOR_STR,
+            "elsewhere.py",
         ] {
+            parent_step.push(part);
+        }
+        for outside in [temp.join("elsewhere.py"), PathBuf::from(parent_step)] {
             assert!(
                 !permission_paths_allowed(&root, &root, &folders, &at(&[&outside])),
                 "{outside:?}"

@@ -772,13 +772,22 @@ fn agents_are_offered_one_safe_folder_and_links_only_gain_access() {
             "{path:?}"
         );
     }
+    let mut parent_step = drive.clone().into_os_string();
+    for part in [
+        std::path::MAIN_SEPARATOR_STR,
+        "..",
+        std::path::MAIN_SEPARATOR_STR,
+        "x.py",
+    ] {
+        parent_step.push(part);
+    }
     let never: Vec<(&str, Vec<std::path::PathBuf>)> = vec![
         (
             "two folders",
             vec![file.clone(), temp.path().join("outside").join("x.py")],
         ),
         ("relative", vec![Path::new("file.py").to_path_buf()]),
-        ("parent step", vec![drive.join("..").join("x.py")]),
+        ("parent step", vec![parent_step.into()]),
         (
             "app data",
             vec![crate::paths::oleafly_root().unwrap().join("x.json")],
