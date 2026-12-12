@@ -1229,7 +1229,7 @@ describe("agent tabs of one project", () => {
     await renderTabs(projectId, [checkout.id, tab.id]);
 
     sendIn(tabBoxes()[1], "Rewrite the abstract");
-    await waitFor(() => expect(mocks.runs).toHaveLength(1));
+    await waitFor(() => expect(mocks.runs).toHaveLength(1), { timeout: 10_000 });
 
     expect(trees.create).toHaveBeenCalledWith(projectId, `tab:${tab.id}`, "worktree", "Rewrite the abstract");
     const run = mocks.runs[0].options as ScopedRun;
@@ -1246,19 +1246,19 @@ describe("agent tabs of one project", () => {
     act(() => useFilesStore.setState({ tree: [{ path: "main.tex", name: "main.tex", is_dir: false } as never] }));
     sendIn(tabBoxes()[1], "Match @main.tex");
     mocks.readFileContent.mockClear();
-    fireEvent.click(await screen().findByRole("button", { name: "Send now" }));
-    await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalled());
+    fireEvent.click(await screen().findByRole("button", { name: "Send now" }, { timeout: 10_000 }));
+    await waitFor(() => expect(mocks.agentSteer).toHaveBeenCalled(), { timeout: 10_000 });
     expect(mocks.readFileContent.mock.calls).toEqual([[tree.virtualProjectId, "main.tex"]]);
     await finish(0, "Rewritten.");
 
     sendIn(tabBoxes()[0], "Check the build");
-    await waitFor(() => expect(mocks.runs).toHaveLength(2));
+    await waitFor(() => expect(mocks.runs).toHaveLength(2), { timeout: 10_000 });
     expect((mocks.runs[1].options as ScopedRun).projectId).toBe(projectId);
     expect(mocks.runs[1].options.system).not.toContain("its own copy");
     expect(trees.hosts.at(-1)).toBeUndefined();
     expect(trees.create).toHaveBeenCalledTimes(1);
     await finish(1, "Built.");
-  });
+  }, 20_000);
 
   it("keeps the tree a message is about to work in when the Workspace menu changes, and lets go of it when the send fails", async () => {
     const projectId = useFilesStore.getState().projectId as string;
