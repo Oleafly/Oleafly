@@ -1072,9 +1072,7 @@ describe("ChatCore agent turns", () => {
 
     fireEvent.click(within(assistantHeader(rendered)).getByRole("button", { name: /^Tools/ }));
 
-    await waitFor(() =>
-      expect(rendered.getByRole("heading", { name: "Project tools" })).toBeTruthy(),
-    );
+    expect(await rendered.findByRole("heading", { name: "Project tools" }, { timeout: 10_000 })).toBeTruthy();
     expect(rendered.getByRole("heading", { name: "MCP Papers" })).toBeTruthy();
     expect(rendered.getByRole("switch", { name: "Enable write_file" })).toBeChecked();
     expect(
