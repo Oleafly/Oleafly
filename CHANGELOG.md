@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Settings > AI Assistant > CLI agents you can hide an agent from the model picker, or drag it to another place in the list. A hidden agent keeps its conversations and settings.
 - Claude Code's card in Settings > AI Assistant > CLI agents has Load my Claude Code MCP servers. Turn it off to start Claude Code with only Oleafly's own tools.
 - When a CLI agent offers a long context, as Claude Code does, a Context window menu under the message box switches between 200k and 1M tokens. 1M needs a plan or key that allows it, and it uses your allowance faster.
+- A CLI agent can use files outside the project once you allow it. When it asks for one, the approval card names the folder, and approving links that folder to the project: read only when the agent wanted to read, read and write when it wanted to change something. Later requests in that folder go through like the project's own files, and unlinking it in Linked folders closes it again. The project, Oleafly's data folder and any folder that holds either are still refused, and so are requests from research tasks, subagents and remote sessions. These requests used to be refused with only a notice.
 - The terminal has a right-click menu with Add to chat, Copy, Paste, Select all, Find in terminal, Clear and Scroll to bottom. Add to chat puts the selected lines in the assistant's message box without sending them.
 
 ### Changed
