@@ -203,12 +203,12 @@ test("zoom menu applies presets and calculated fit scales", async ({ tauriPage }
     await chooseZoom(tauriPage, preset);
     await expect.poll(zoom).toBe(Number(preset.slice(0, -1)));
   }
-  await openZoomMenu(tauriPage);
-  await expect(tauriPage.getByText("Zoom in", { exact: true })).toHaveAttribute("aria-disabled", "true");
-  await pressVisibleMenuItem(tauriPage, "100%", "Enter");
-  await chooseZoom(tauriPage, "Zoom in");
+  await expect(tauriPage.locator('[aria-label="Zoom in"]')).toBeDisabled();
+  await chooseZoom(tauriPage, "100%");
+  await expect.poll(zoom).toBe(100);
+  await tauriPage.locator('[aria-label="Zoom in"]').click();
   await expect.poll(zoom).toBe(120);
-  await chooseZoom(tauriPage, "Zoom out");
+  await tauriPage.locator('[aria-label="Zoom out"]').click();
   await expect.poll(zoom).toBe(100);
 
   await chooseZoom(tauriPage, "Fit to width");

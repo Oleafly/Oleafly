@@ -87,7 +87,7 @@ async function draftIn(target: TauriPage): Promise<string | null> {
 
 async function press(target: TauriPage, scope: string, label: string) {
   const button = `Array.from(document.querySelector(${scriptValue(scope)})?.querySelectorAll("button") ?? []).find(
-    (candidate) => candidate.textContent?.trim() === ${scriptValue(label)},
+    (candidate) => [candidate.textContent?.trim(), candidate.getAttribute("aria-label")].includes(${scriptValue(label)}),
   )`;
   await target.waitForFunction(`!!${button}`, 10_000);
   await target.evaluate(`${button}.click()`);
