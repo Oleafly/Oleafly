@@ -225,6 +225,8 @@
           "checking": "Sprawdzanie aktualizacji"
         },
         "checkNow": "Sprawdź teraz",
+        "checkedJustNow": "Sprawdzono przed chwilą",
+        "checked": "Sprawdzono {{time}}",
         "outdated": "{{agent}} {{installed}}, najnowsza {{latest}}",
         "bridgeOutdated": "Mostek {{agent}} {{installed}}, najnowsza {{latest}}",
         "update": "Zaktualizuj",

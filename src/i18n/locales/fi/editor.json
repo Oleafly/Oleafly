@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst ei voinut kääntää dokumenttia. Korjaa nämä virheet, niin kuvat, taulukot ja kaavat voidaan luetella.",
     "noProject": "Avaa ensin Typst-projekti.",
     "tabs": {
-      "overview": "Yleiskatsaus",
       "headings": "Otsikot",
       "figures": "Kuvat",
       "tables": "Taulukot",
@@ -1490,15 +1489,6 @@
       "abstract": "Tiivistelmä",
       "date": "Päivämäärä",
       "missing": "Ei asetettu"
-    },
-    "empty": {
-      "headings": "Käännetyssä dokumentissa ei ole otsikoita.",
-      "figures": "Käännetyssä dokumentissa ei ole kuvia.",
-      "tables": "Käännetyssä dokumentissa ei ole taulukoita.",
-      "equations": "Käännetyssä dokumentissa ei ole erillisiä kaavoja.",
-      "labels": "Dokumentissa ei ole nimikkeitä.",
-      "citations": "Käännetyssä dokumentissa ei ole viittauksia.",
-      "todos": "Ei TODO- tai FIXME-merkintöjä."
     },
     "labelKinds": {
       "heading": "Otsikko",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Numerot ja sivut ovat viimeisimmästä käännöksestä.",
     "numbersStale": "Lähdekoodi on muuttunut viimeisimmän käännöksen jälkeen. Käännä uudelleen, niin näet numerot ja sivut.",
     "numbersMissing": "Käännä dokumentti, niin näet numerot ja sivut.",
-    "sourceOrder": "Lueteltu lähdekoodin järjestyksessä.",
-    "empty": {
-      "headings": "Dokumentissa ei ole otsikoita.",
-      "figures": "Dokumentissa ei ole kuvia.",
-      "tables": "Dokumentissa ei ole taulukoita.",
-      "equations": "Dokumentissa ei ole erillisiä kaavoja.",
-      "citations": "Dokumentissa ei ole viittauksia."
-    }
+    "sourceOrder": "Lueteltu lähdekoodin järjestyksessä."
   },
   "typstSettings": {
     "title": "Dokumentin asetukset",
@@ -1724,7 +1707,6 @@
     "installAria": "Asenna {{name}} tlmgr-työkalulla",
     "insert": "Lisää esittelyosaan",
     "insertAria": "Lisää {{name}} tiedoston {{file}} esittelyosaan",
-    "copy": "Kopioi rivi",
     "copyAria": "Kopioi rivi, joka lataa paketin {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Avaa {{name}} CTAN-palvelussa",

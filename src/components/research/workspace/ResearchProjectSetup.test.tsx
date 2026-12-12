@@ -134,7 +134,6 @@ describe("ResearchProjectSetup preview admission", () => {
     expect(skeleton()).not.toBeNull();
     await settle({ name: sample, engine: "latex", starter: "article" });
     expect(page().getByText(`Document for ${sample}: article`)).toBeInTheDocument();
-    expect(page().getByText(`Plan ${sample} as article in latex`)).toBeInTheDocument();
     expect(create()).toBeDisabled();
 
     await fill(enResearchTools.setup.nameLabel, "Study");
@@ -192,7 +191,10 @@ describe("ResearchProjectSetup preview admission", () => {
     ]);
     fireEvent.click(page().getByRole("option", { name: label }));
     await fill(enResearchTools.setup.nameLabel, "Study");
-    expect(await page().findByText(`Plan Study as article in ${engine}`)).toBeInTheDocument();
+    expect(
+      await page().findByText(enResearchTools.setup.mainDocument.replace("{{path}}", `main.${MAIN_EXTENSIONS[engine]}`)),
+    ).toBeInTheDocument();
+    expect(page().getByText("Document for Study: article")).toBeInTheDocument();
 
     fireEvent.click(page().getByRole("button", { name: enResearchTools.setup.create }));
 
@@ -339,9 +341,13 @@ describe("ResearchProjectSetup preview admission", () => {
     expect(page().getByText(enResearchTools.setup.starter.literatureReview.description)).toBeInTheDocument();
     await fill(enResearchTools.setup.nameLabel, "Review");
 
-    await waitFor(() => expect(page().getByText("Plan Review as literature_review in latex")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(native.invoke).toHaveBeenCalledWith("preview_research_project", {
+        request: expect.objectContaining({ name: "Review", starter: "literature_review" }),
+      }),
+    );
     const files = page().getByRole("list", { name: enResearchTools.setup.previewFiles });
-    expect(within(files).getByRole("button", { name: "README" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(within(files).getByRole("button", { name: "README" })).toHaveAttribute("aria-pressed", "true"));
     expect(within(files).getByText("chapters")).toBeInTheDocument();
     expect(within(files).queryByRole("button", { name: "chapters" })).not.toBeInTheDocument();
     fireEvent.click(within(files).getByRole("button", { name: "intro.tex" }));

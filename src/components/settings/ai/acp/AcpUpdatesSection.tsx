@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Spinner } from "@/components/ui/spinner";
 import { useNearViewport } from "@/hooks/use-near-viewport";
+import { useNow } from "@/hooks/use-now";
+import { formatRelativeTimeFrom } from "@/lib/intl";
 import {
   acpAgentUpdates,
   acpError,
@@ -21,6 +23,7 @@ import { CopyDetailsButton } from "../AgentProgramField";
 import { useAcpPreferences } from "./agent-preferences";
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const MIN_CHECK_MS = 600;
 
 interface Outcome {
   agentId: string;
@@ -57,6 +60,8 @@ export function AcpUpdatesSection({
   const [updates, setUpdates] = useState<AcpAgentUpdate[] | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  const now = useNow();
   const [running, setRunning] = useState<{ agentId: string; installer: string }[]>([]);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const live = useRef(true);
@@ -70,16 +75,24 @@ export function AcpUpdatesSection({
 
   const check = useCallback(async (force: boolean) => {
     const id = ++request.current;
+    const started = Date.now();
     setChecking(true);
     setCheckError(null);
+    let found: AcpAgentUpdate[] | null = null;
+    let failure: string | null = null;
     try {
-      const found = await acpAgentUpdates(force);
-      if (live.current && id === request.current) setUpdates(found);
+      found = await acpAgentUpdates(force);
     } catch (error) {
-      if (live.current && id === request.current) setCheckError(acpError(error));
-    } finally {
-      if (live.current && id === request.current) setChecking(false);
+      failure = acpError(error);
     }
+    const rest = force ? MIN_CHECK_MS - (Date.now() - started) : 0;
+    if (rest > 0) await new Promise((resolve) => setTimeout(resolve, rest));
+    if (!live.current || id !== request.current) return;
+    if (found) {
+      setUpdates(found);
+      setCheckedAt(Date.now());
+    } else setCheckError(failure);
+    setChecking(false);
   }, []);
 
   useEffect(() => {
@@ -122,10 +135,16 @@ export function AcpUpdatesSection({
   const bridges = catalog.filter(bridgeOutdated);
   const count = bridges.length + (updates?.length ?? 0);
   let status: string;
-  if (checking && updates === null) status = t(($) => $.settings.ai.agents.updates.status.checking);
+  if (checking) status = t(($) => $.settings.ai.agents.updates.status.checking);
   else if (updates === null && bridges.length === 0) status = t(($) => $.settings.ai.agents.updates.status.notChecked);
   else if (count > 0) status = t(($) => $.settings.ai.agents.updates.status.available, { count });
   else status = t(($) => $.settings.ai.agents.updates.status.upToDate);
+
+  const checkedNote = () => {
+    if (checkedAt === null || checking) return undefined;
+    if (now - checkedAt < 60_000) return t(($) => $.settings.ai.agents.updates.checkedJustNow);
+    return t(($) => $.settings.ai.agents.updates.checked, { time: formatRelativeTimeFrom(checkedAt, now) });
+  };
 
   return (
     <section ref={watch} aria-labelledby="acp-updates-title" data-testid="acp-updates" className="space-y-1.5">
@@ -144,6 +163,7 @@ export function AcpUpdatesSection({
       <SettingsRow
         testId="acp-updates-status"
         label={<span aria-live="polite">{status}</span>}
+        description={checkedNote()}
         control={
           <Button type="button" variant="outline" size="sm" disabled={checking} onClick={() => void check(true)}>
             {checking ? <Spinner size="sm" /> : <RefreshCw aria-hidden />}

@@ -222,6 +222,8 @@
           "checking": "Se caută actualizări"
         },
         "checkNow": "Verifică acum",
+        "checkedJustNow": "Verificat chiar acum",
+        "checked": "Verificat {{time}}",
         "outdated": "{{agent}} {{installed}}, cea mai nouă {{latest}}",
         "bridgeOutdated": "Puntea {{agent}} {{installed}}, cea mai nouă {{latest}}",
         "update": "Actualizează",

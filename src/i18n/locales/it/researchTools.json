@@ -66,8 +66,6 @@
     "namePlaceholder": "Il mio progetto di ricerca",
     "engineLabel": "Motore del documento",
     "starterLabel": "Struttura dello studio",
-    "firstTask": "Prima attività di ricerca",
-    "firstTaskWorking": "Definizione della prima attività…",
     "previewTitle": "Anteprima del progetto",
     "mainDocument": "Documento principale: {{path}}",
     "previewFiles": "File dell'anteprima del progetto",

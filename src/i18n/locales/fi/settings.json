@@ -219,6 +219,8 @@
           "checking": "Etsitään päivityksiä"
         },
         "checkNow": "Tarkista nyt",
+        "checkedJustNow": "Tarkistettu juuri äsken",
+        "checked": "Tarkistettu {{time}}",
         "outdated": "{{agent}} {{installed}}, uusin {{latest}}",
         "bridgeOutdated": "Agentin {{agent}} silta {{installed}}, uusin {{latest}}",
         "update": "Päivitä",

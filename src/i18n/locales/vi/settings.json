@@ -216,6 +216,8 @@
           "checking": "Đang kiểm tra bản cập nhật"
         },
         "checkNow": "Kiểm tra ngay",
+        "checkedJustNow": "Vừa kiểm tra xong",
+        "checked": "Đã kiểm tra {{time}}",
         "outdated": "{{agent}} {{installed}}, mới nhất {{latest}}",
         "bridgeOutdated": "Cầu nối {{agent}} {{installed}}, mới nhất {{latest}}",
         "update": "Cập nhật",

@@ -1458,7 +1458,6 @@
     "compileFailed": "Typst 無法編譯這份文件。請修正這些錯誤，以列出圖片、表格與方程式。",
     "noProject": "請先開啟 Typst 專案。",
     "tabs": {
-      "overview": "總覽",
       "headings": "標題",
       "figures": "圖片",
       "tables": "表格",
@@ -1475,15 +1474,6 @@
       "abstract": "摘要",
       "date": "日期",
       "missing": "未設定"
-    },
-    "empty": {
-      "headings": "編譯後的文件中沒有標題。",
-      "figures": "編譯後的文件中沒有圖片。",
-      "tables": "編譯後的文件中沒有表格。",
-      "equations": "編譯後的文件中沒有行間公式。",
-      "labels": "文件中沒有標籤。",
-      "citations": "編譯後的文件中沒有引用。",
-      "todos": "沒有 TODO 或 FIXME 註記。"
     },
     "labelKinds": {
       "heading": "標題",
@@ -1510,14 +1500,7 @@
     "numbersCurrent": "編號與頁碼來自上次編譯。",
     "numbersStale": "上次編譯後原始碼已變更。請重新編譯以查看編號與頁碼。",
     "numbersMissing": "編譯文件即可查看編號與頁碼。",
-    "sourceOrder": "依原始碼順序列出。",
-    "empty": {
-      "headings": "文件中沒有標題。",
-      "figures": "文件中沒有圖片。",
-      "tables": "文件中沒有表格。",
-      "equations": "文件中沒有行間公式。",
-      "citations": "文件中沒有引用。"
-    }
+    "sourceOrder": "依原始碼順序列出。"
   },
   "typstSettings": {
     "title": "文件設定",
@@ -1703,7 +1686,6 @@
     "installAria": "以 tlmgr 安裝 {{name}}",
     "insert": "加入序言區",
     "insertAria": "將 {{name}} 加入 {{file}} 的序言區",
-    "copy": "複製這一行",
     "copyAria": "複製載入 {{name}} 的那一行",
     "ctan": "CTAN",
     "ctanAria": "在 CTAN 上開啟 {{name}}",

@@ -66,8 +66,6 @@
     "namePlaceholder": "Araştırma projem",
     "engineLabel": "Belge motoru",
     "starterLabel": "Çalışma başlangıcı",
-    "firstTask": "İlk araştırma görevi",
-    "firstTaskWorking": "İlk görev belirleniyor…",
     "previewTitle": "Proje önizlemesi",
     "mainDocument": "Ana belge: {{path}}",
     "previewFiles": "Proje önizleme dosyaları",

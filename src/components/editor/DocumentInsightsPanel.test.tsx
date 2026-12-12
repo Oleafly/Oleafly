@@ -47,7 +47,7 @@ vi.mock("@/lib/aux-numbers", () => ({
   auxNumberFor: (label: string) => mocks.numbers[label] ?? null,
 }));
 
-import { DocumentInsightsDialog } from "./DocumentInsightsDialog";
+import { DocumentInsightsPanel } from "./DocumentInsightsPanel";
 
 const MAIN = [
   '#set document(title: "Creep", author: ("A. Author", "B. Author"), keywords: ("steel", "creep"))',
@@ -100,10 +100,11 @@ function useEngine(id: string | undefined, mainDoc: string, texts: Record<string
   mocks.texts = texts;
 }
 
-async function openTab(name: RegExp) {
+async function openList(name: RegExp) {
   await screen.findByTestId("document-insights-metadata");
-  fireEvent.mouseDown(screen.getByRole("tab", { name }));
-  fireEvent.click(screen.getByRole("tab", { name }));
+  const row = screen.getByRole("button", { name });
+  fireEvent.click(row);
+  expect(row).toHaveAttribute("aria-expanded", "true");
 }
 
 beforeEach(() => {
@@ -117,17 +118,17 @@ beforeEach(() => {
   Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
 });
 
-describe("DocumentInsightsDialog with Typst", () => {
+describe("DocumentInsightsPanel with Typst", () => {
   it("summarises the compiled document and jumps to an entry's source", async () => {
     const onClose = vi.fn();
-    render(<DocumentInsightsDialog onClose={onClose} />);
+    render(<DocumentInsightsPanel onClose={onClose} />);
     const metadata = await screen.findByTestId("document-insights-metadata");
     expect(metadata).toHaveTextContent("Creep");
     expect(metadata).toHaveTextContent("A. Author, B. Author");
     expect(mocks.invoke).toHaveBeenCalledWith("typst_document_insights", { projectId: "paper", offline: false });
-    expect(screen.getByText("Typst 0.15.1 with typst eval")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Typst 0.15.1 with typst eval" })).toBeVisible();
 
-    await openTab(/Headings/);
+    await openList(/Headings/);
     const entry = await screen.findByTestId("document-insight-entry");
     expect(entry).toHaveTextContent("Introduction");
     expect(entry).toHaveTextContent("<sec:intro>");
@@ -138,7 +139,7 @@ describe("DocumentInsightsDialog with Typst", () => {
   });
 
   it("copies the submission metadata as text", async () => {
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     await screen.findByTestId("document-insights-metadata");
     fireEvent.click(screen.getByTestId("document-insights-copy-metadata"));
     await waitFor(() =>
@@ -155,17 +156,17 @@ describe("DocumentInsightsDialog with Typst", () => {
       diagnostics: [{ message: "unknown variable: foo", file: "main.typ", line: 3, column: 5 }],
     });
     const onClose = vi.fn();
-    render(<DocumentInsightsDialog onClose={onClose} />);
+    render(<DocumentInsightsPanel onClose={onClose} />);
     const diagnostics = await screen.findByTestId("document-insights-diagnostics");
     expect(screen.getByText(enEditor.typstInsights.compileFailed)).toBeVisible();
     fireEvent.click(within(diagnostics).getByRole("button", { name: /unknown variable/ }));
     expect(mocks.open).toHaveBeenCalledWith({ path: "main.typ", line: 3, column: 5 }, { pdfView: "editor" });
-    expect(screen.getByRole("tab", { name: /To-dos/ })).toHaveTextContent("1");
+    expect(screen.getByRole("button", { name: /To-dos/ })).toHaveTextContent("1");
   });
 
   it("shows a backend error and tries again on refresh", async () => {
     mocks.invoke.mockRejectedValueOnce(new Error("Typst is missing"));
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Typst is missing");
     fireEvent.click(screen.getByRole("button", { name: enEditor.typstInsights.refresh }));
     expect(await screen.findByTestId("document-insights-metadata")).toBeVisible();
@@ -173,7 +174,7 @@ describe("DocumentInsightsDialog with Typst", () => {
   });
 });
 
-describe("DocumentInsightsDialog with LaTeX", () => {
+describe("DocumentInsightsPanel with LaTeX", () => {
   beforeEach(() => {
     useEngine("latexmk", "main.tex", { "main.tex": LATEX, "refs.bib": "@article{smith, title={A}}\n" });
   });
@@ -183,15 +184,15 @@ describe("DocumentInsightsDialog with LaTeX", () => {
     mocks.current = true;
     mocks.numbers = { "sec:intro": { number: "1", page: "2" } };
     const onClose = vi.fn();
-    render(<DocumentInsightsDialog onClose={onClose} />);
+    render(<DocumentInsightsPanel onClose={onClose} />);
     expect(await screen.findByTestId("document-insights-metadata")).toHaveTextContent("Elin Hagstrom, Rafael Pinto");
     expect(mocks.refreshAux).toHaveBeenCalledWith("paper", "main.tex", "out-1");
-    expect(screen.getByText(enEditor.documentInsights.numbersCurrent)).toBeVisible();
+    expect(screen.getByRole("button", { name: enEditor.documentInsights.numbersCurrent })).toBeVisible();
     expect(screen.getByText(enEditor.documentInsights.description)).toBeVisible();
     expect(screen.getByTestId("document-insights-unresolved")).toHaveTextContent("1 cited key is missing from the bibliography.");
     expect(mocks.invoke).not.toHaveBeenCalled();
 
-    await openTab(/Headings/);
+    await openList(/Headings/);
     const heading = await screen.findByTestId("document-insight-entry");
     expect(heading).toHaveTextContent("1Introduction");
     expect(heading).toHaveTextContent("sec:intro");
@@ -203,11 +204,11 @@ describe("DocumentInsightsDialog with LaTeX", () => {
 
   it("lists unresolved citations and hides numbers after the source changed", async () => {
     mocks.checkpoint = { projectId: "paper", mainDocument: "main.tex", outputId: "out-1" };
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     await screen.findByTestId("document-insights-metadata");
-    expect(screen.getByText(enEditor.documentInsights.numbersStale)).toBeVisible();
+    expect(screen.getByRole("button", { name: enEditor.documentInsights.numbersStale })).toBeVisible();
     expect(mocks.refreshAux).not.toHaveBeenCalled();
-    await openTab(/Citations/);
+    await openList(/Citations/);
     const rows = await screen.findAllByTestId("document-insight-citation");
     expect(rows.map((row) => row.textContent)).toEqual([
       "smithCited 1 time",
@@ -216,42 +217,42 @@ describe("DocumentInsightsDialog with LaTeX", () => {
   });
 
   it("asks for a compile when there is none", async () => {
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
-    expect(await screen.findByText(enEditor.documentInsights.numbersMissing)).toBeVisible();
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
+    expect(await screen.findByRole("button", { name: enEditor.documentInsights.numbersMissing })).toBeVisible();
   });
 });
 
-describe("DocumentInsightsDialog with Markdown", () => {
+describe("DocumentInsightsPanel with Markdown", () => {
   it("reads the front matter and lists ids with a hash", async () => {
     useEngine("markdown", "paper.md", { "paper.md": MARKDOWN });
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     expect(await screen.findByTestId("document-insights-metadata")).toHaveTextContent("Creep in Niobium");
-    expect(screen.getByText(enEditor.documentInsights.sourceOrder)).toBeVisible();
-    await openTab(/Figures/);
+    expect(screen.getByRole("button", { name: enEditor.documentInsights.sourceOrder })).toBeVisible();
+    await openList(/Figures/);
     expect(await screen.findByTestId("document-insight-entry")).toHaveTextContent("#fig:rig");
   });
 
   it("reads a main file that is not indexed yet", async () => {
     useEngine("markdown", "paper.md", {});
     mocks.readFile.mockResolvedValue(MARKDOWN);
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     expect(await screen.findByTestId("document-insights-metadata")).toHaveTextContent("Rafael Pinto");
     expect(mocks.readFile).toHaveBeenCalledWith("paper", "paper.md");
   });
 });
 
-describe("DocumentInsightsDialog without a document engine", () => {
+describe("DocumentInsightsPanel without a document engine", () => {
   it("asks for a project", async () => {
     useEngine(undefined, "", {});
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(enEditor.documentInsights.noProject);
   });
 });
 
-describe("DocumentInsightsDialog details", () => {
+describe("DocumentInsightsPanel details", () => {
   it("explains a metadata copy that the clipboard refused", async () => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     await screen.findByTestId("document-insights-metadata");
     fireEvent.click(screen.getByTestId("document-insights-copy-metadata"));
     expect(await screen.findByRole("alert")).toHaveTextContent(enEditor.typstInsights.copyFailed);
@@ -259,17 +260,20 @@ describe("DocumentInsightsDialog details", () => {
     expect(mocks.success).not.toHaveBeenCalled();
   });
 
-  it("opens a tab from its overview count", async () => {
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
-    const metadata = await screen.findByTestId("document-insights-metadata");
-    const counts = metadata.closest("[role=tabpanel]") as HTMLElement;
-    fireEvent.click(within(counts).getByRole("button", { name: /Headings/ }));
-    expect(await screen.findByTestId("document-insight-entry")).toHaveTextContent("Introduction");
+  it("folds an open list away again and keeps one list open at a time", async () => {
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
+    await openList(/Headings/);
+    expect(screen.getAllByTestId("document-insight-entry")).toHaveLength(1);
+    await openList(/Figures/);
+    expect(screen.getByRole("button", { name: /Headings/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByTestId("document-insight-entry")).toHaveTextContent("Rig");
+    fireEvent.click(screen.getByRole("button", { name: /Figures/ }));
+    expect(screen.queryByTestId("document-insight-entry")).toBeNull();
   });
 
   it("jumps to the citations from the unresolved warning", async () => {
     useEngine("latexmk", "main.tex", { "main.tex": LATEX, "refs.bib": "@article{smith, title={A}}\n" });
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     fireEvent.click(await screen.findByTestId("document-insights-unresolved"));
     expect(await screen.findAllByTestId("document-insight-citation")).toHaveLength(2);
   });
@@ -281,26 +285,16 @@ describe("DocumentInsightsDialog details", () => {
       elements: [{ kind: "figure", text: "", label: null, level: null, figureKind: "image", numbered: false, number: null, page: null }],
     });
     useEngine("typst", "main.typ", { "main.typ": "Plain text only.\n" });
-    render(<DocumentInsightsDialog onClose={vi.fn()} />);
+    render(<DocumentInsightsPanel onClose={vi.fn()} />);
     await screen.findByTestId("document-insights-metadata");
-    expect(screen.getByTestId("document-insights-dialog")).toHaveTextContent(enEditor.typstInsights.truncated);
-    await openTab(/Figures/);
+    expect(screen.getByRole("button", { name: `Typst 0.15.1 with typst eval ${enEditor.typstInsights.truncated}` })).toBeVisible();
+    await openList(/Figures/);
     const entry = await screen.findByTestId("document-insight-entry");
     expect(entry.tagName).toBe("DIV");
     expect(entry).toHaveAttribute("title", enEditor.typstInsights.notInSource);
     expect(entry).toHaveTextContent(enEditor.typstInsights.untitled);
     expect(entry).toHaveTextContent(enEditor.typstInsights.unnumbered);
-    const labels = screen.getByRole("tab", { name: /Labels/ });
-    fireEvent.mouseDown(labels);
-    fireEvent.click(labels);
-    expect(await screen.findByText(enEditor.typstInsights.empty.labels)).toBeVisible();
-  });
-
-  it("closes from the dialog's own close control", async () => {
-    const onClose = vi.fn();
-    render(<DocumentInsightsDialog onClose={onClose} />);
-    await screen.findByTestId("document-insights-metadata");
-    fireEvent.keyDown(screen.getByTestId("document-insights-dialog"), { key: "Escape" });
-    expect(onClose).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Labels/ })).toBeNull();
+    expect(screen.getByText(enEditor.typstInsights.tabs.labels).parentElement).toHaveTextContent("0");
   });
 });

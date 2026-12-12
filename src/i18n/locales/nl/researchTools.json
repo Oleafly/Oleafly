@@ -66,8 +66,6 @@
     "namePlaceholder": "Mijn onderzoeksproject",
     "engineLabel": "Document-engine",
     "starterLabel": "Startpunt voor het onderzoek",
-    "firstTask": "Eerste onderzoekstaak",
-    "firstTaskWorking": "De eerste taak wordt uitgewerkt…",
     "previewTitle": "Voorbeeld van het project",
     "mainDocument": "Hoofddocument: {{path}}",
     "previewFiles": "Bestanden in het projectvoorbeeld",

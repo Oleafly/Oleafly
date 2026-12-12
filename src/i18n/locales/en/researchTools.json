@@ -66,8 +66,6 @@
     "namePlaceholder": "My research project",
     "engineLabel": "Document engine",
     "starterLabel": "Study starter",
-    "firstTask": "First research task",
-    "firstTaskWorking": "Working out the first task…",
     "previewTitle": "Project preview",
     "mainDocument": "Main document: {{path}}",
     "previewFiles": "Project preview files",

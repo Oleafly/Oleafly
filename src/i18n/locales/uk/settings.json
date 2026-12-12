@@ -225,6 +225,8 @@
           "checking": "Перевіряємо оновлення"
         },
         "checkNow": "Перевірити зараз",
+        "checkedJustNow": "Перевірено щойно",
+        "checked": "Перевірено {{time}}",
         "outdated": "{{agent}} {{installed}}, остання версія {{latest}}",
         "bridgeOutdated": "Міст {{agent}} {{installed}}, остання версія {{latest}}",
         "update": "Оновити",

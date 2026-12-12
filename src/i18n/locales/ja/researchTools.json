@@ -66,8 +66,6 @@
     "namePlaceholder": "私の研究プロジェクト",
     "engineLabel": "ドキュメントエンジン",
     "starterLabel": "研究のひな形",
-    "firstTask": "最初の調査タスク",
-    "firstTaskWorking": "最初のタスクを考えています…",
     "previewTitle": "プロジェクトのプレビュー",
     "mainDocument": "メイン文書: {{path}}",
     "previewFiles": "プロジェクトのプレビューのファイル",

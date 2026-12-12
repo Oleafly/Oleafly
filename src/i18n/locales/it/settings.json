@@ -222,6 +222,8 @@
           "checking": "Ricerca di aggiornamenti"
         },
         "checkNow": "Controlla ora",
+        "checkedJustNow": "Controllato proprio ora",
+        "checked": "Controllato {{time}}",
         "outdated": "{{agent}} {{installed}}, ultima versione {{latest}}",
         "bridgeOutdated": "{{agent}}, bridge {{installed}}, ultima versione {{latest}}",
         "update": "Aggiorna",

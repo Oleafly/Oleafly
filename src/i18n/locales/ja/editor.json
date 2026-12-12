@@ -1458,7 +1458,6 @@
     "compileFailed": "Typst が文書をコンパイルできませんでした。図、表、数式を一覧にするには、これらのエラーを修正してください。",
     "noProject": "先に Typst のプロジェクトを開いてください。",
     "tabs": {
-      "overview": "概要",
       "headings": "見出し",
       "figures": "図",
       "tables": "表",
@@ -1475,15 +1474,6 @@
       "abstract": "要旨",
       "date": "日付",
       "missing": "未設定"
-    },
-    "empty": {
-      "headings": "コンパイルされた文書に見出しはありません。",
-      "figures": "コンパイルされた文書に図はありません。",
-      "tables": "コンパイルされた文書に表はありません。",
-      "equations": "コンパイルされた文書にディスプレイ数式はありません。",
-      "labels": "文書にラベルはありません。",
-      "citations": "コンパイルされた文書に引用はありません。",
-      "todos": "TODO や FIXME のメモはありません。"
     },
     "labelKinds": {
       "heading": "見出し",
@@ -1510,14 +1500,7 @@
     "numbersCurrent": "番号とページは前回のコンパイル結果に基づきます。",
     "numbersStale": "前回のコンパイル後にソースが変更されました。番号とページを見るには、もう一度コンパイルしてください。",
     "numbersMissing": "番号とページを見るには、文書をコンパイルしてください。",
-    "sourceOrder": "ソース内の順に並んでいます。",
-    "empty": {
-      "headings": "文書に見出しはありません。",
-      "figures": "文書に図はありません。",
-      "tables": "文書に表はありません。",
-      "equations": "文書にディスプレイ数式はありません。",
-      "citations": "文書に引用はありません。"
-    }
+    "sourceOrder": "ソース内の順に並んでいます。"
   },
   "typstSettings": {
     "title": "文書の設定",
@@ -1703,7 +1686,6 @@
     "installAria": "tlmgr で {{name}} をインストール",
     "insert": "プリアンブルに追加",
     "insertAria": "{{name}} を {{file}} のプリアンブルに追加",
-    "copy": "行をコピー",
     "copyAria": "{{name}} を読み込む行をコピー",
     "ctan": "CTAN",
     "ctanAria": "CTAN で {{name}} を開く",

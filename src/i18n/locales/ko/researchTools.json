@@ -66,8 +66,6 @@
     "namePlaceholder": "내 연구 프로젝트",
     "engineLabel": "문서 엔진",
     "starterLabel": "연구 시작 구성",
-    "firstTask": "첫 연구 작업",
-    "firstTaskWorking": "첫 작업을 정리하는 중…",
     "previewTitle": "프로젝트 미리보기",
     "mainDocument": "주 문서: {{path}}",
     "previewFiles": "프로젝트 미리보기 파일",

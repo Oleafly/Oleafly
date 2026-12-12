@@ -219,6 +219,8 @@
           "checking": "Søger efter opdateringer"
         },
         "checkNow": "Tjek nu",
+        "checkedJustNow": "Tjekket lige nu",
+        "checked": "Tjekket {{time}}",
         "outdated": "{{agent}} {{installed}}, nyeste {{latest}}",
         "bridgeOutdated": "{{agent}}-broen {{installed}}, nyeste {{latest}}",
         "update": "Opdater",

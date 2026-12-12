@@ -18,10 +18,8 @@ import {
   Quote,
   Redo2,
   Rows3,
-  ScanSearch,
   Search,
   Sigma,
-  SlidersHorizontal,
   SquareCode,
   SquareSigma,
   Strikethrough,
@@ -83,11 +81,11 @@ import { useToolsImageReady } from "@/hooks/use-tools-image-ready";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useShortcutKey } from "@/store/shortcuts";
 import { TypstPackagesButton } from "@/components/packages/packages-popover";
-import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { goToSyncTex } from "@/features/synctex";
 import { openDiagramComposer } from "@/features/open-tool";
 import { useFilesStore } from "@/store/files";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
+import { DocumentPanelButton } from "@/components/editor/DocumentPanelButton";
 
 function TypstListDropdown({ variant }: Readonly<{ variant: "bar" | "menu" }>) {
   const { t } = useTranslation(["common", "editor"]);
@@ -256,18 +254,8 @@ export function TypstToolbar({
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         <TypstPackagesButton label={t(($) => $.editor.toolbar.typstPackages)} loading={t(($) => $.common.state.loading)} />
-        <IconBtn
-          onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
-          title={t(($) => $.editor.typstInsights.title)}
-        >
-          <ScanSearch data-testid="typst-insights-button" className="size-4" />
-        </IconBtn>
-        <IconBtn
-          onClick={() => useTypstDocumentPanelStore.getState().openPanel("settings")}
-          title={t(($) => $.editor.typstSettings.title)}
-        >
-          <SlidersHorizontal data-testid="typst-settings-button" className="size-4" />
-        </IconBtn>
+        <DocumentPanelButton panel="insights" testId="typst-insights-button" />
+        <DocumentPanelButton panel="settings" testId="typst-settings-button" />
         <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />

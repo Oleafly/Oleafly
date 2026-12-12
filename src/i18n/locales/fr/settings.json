@@ -222,6 +222,8 @@
           "checking": "Recherche de mises à jour"
         },
         "checkNow": "Vérifier maintenant",
+        "checkedJustNow": "Vérifié à l'instant",
+        "checked": "Vérifié {{time}}",
         "outdated": "{{agent}} {{installed}}, dernière version {{latest}}",
         "bridgeOutdated": "Pont {{agent}} {{installed}}, dernière version {{latest}}",
         "update": "Mettre à jour",

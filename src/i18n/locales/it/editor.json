@@ -1488,7 +1488,6 @@
     "compileFailed": "Typst non è riuscito a compilare il documento. Correggi questi errori per elencare figure, tabelle ed equazioni.",
     "noProject": "Apri prima un progetto Typst.",
     "tabs": {
-      "overview": "Panoramica",
       "headings": "Titoli",
       "figures": "Figure",
       "tables": "Tabelle",
@@ -1505,15 +1504,6 @@
       "abstract": "Abstract",
       "date": "Data",
       "missing": "Non impostato"
-    },
-    "empty": {
-      "headings": "Nessun titolo nel documento compilato.",
-      "figures": "Nessuna figura nel documento compilato.",
-      "tables": "Nessuna tabella nel documento compilato.",
-      "equations": "Nessuna equazione in display nel documento compilato.",
-      "labels": "Nessuna etichetta nel documento.",
-      "citations": "Nessuna citazione nel documento compilato.",
-      "todos": "Nessuna nota TODO o FIXME."
     },
     "labelKinds": {
       "heading": "Titolo",
@@ -1544,14 +1534,7 @@
     "numbersCurrent": "Numeri e pagine provengono dall'ultima compilazione.",
     "numbersStale": "Il sorgente è cambiato dopo l'ultima compilazione. Ricompila per vedere numeri e pagine.",
     "numbersMissing": "Compila il documento per vedere numeri e pagine.",
-    "sourceOrder": "Elencati nell'ordine del sorgente.",
-    "empty": {
-      "headings": "Nessun titolo nel documento.",
-      "figures": "Nessuna figura nel documento.",
-      "tables": "Nessuna tabella nel documento.",
-      "equations": "Nessuna equazione in display nel documento.",
-      "citations": "Nessuna citazione nel documento."
-    }
+    "sourceOrder": "Elencati nell'ordine del sorgente."
   },
   "typstSettings": {
     "title": "Impostazioni del documento",
@@ -1745,7 +1728,6 @@
     "installAria": "Installa {{name}} con tlmgr",
     "insert": "Aggiungi al preambolo",
     "insertAria": "Aggiungi {{name}} al preambolo di {{file}}",
-    "copy": "Copia la riga",
     "copyAria": "Copia la riga che carica {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Apri {{name}} su CTAN",

@@ -1488,7 +1488,6 @@
     "compileFailed": "Typst no pudo compilar el documento. Corrige estos errores para ver las figuras, las tablas y las ecuaciones.",
     "noProject": "Abre antes un proyecto de Typst.",
     "tabs": {
-      "overview": "Resumen",
       "headings": "Títulos",
       "figures": "Figuras",
       "tables": "Tablas",
@@ -1505,15 +1504,6 @@
       "abstract": "Resumen",
       "date": "Fecha",
       "missing": "Sin definir"
-    },
-    "empty": {
-      "headings": "No hay títulos en el documento compilado.",
-      "figures": "No hay figuras en el documento compilado.",
-      "tables": "No hay tablas en el documento compilado.",
-      "equations": "No hay ecuaciones en bloque en el documento compilado.",
-      "labels": "No hay etiquetas en el documento.",
-      "citations": "No hay citas en el documento compilado.",
-      "todos": "No hay notas TODO ni FIXME."
     },
     "labelKinds": {
       "heading": "Título",
@@ -1544,14 +1534,7 @@
     "numbersCurrent": "Los números y las páginas son de la última compilación.",
     "numbersStale": "El código cambió después de la última compilación. Vuelve a compilar para ver los números y las páginas.",
     "numbersMissing": "Compila el documento para ver los números y las páginas.",
-    "sourceOrder": "En el orden del código.",
-    "empty": {
-      "headings": "No hay títulos en el documento.",
-      "figures": "No hay figuras en el documento.",
-      "tables": "No hay tablas en el documento.",
-      "equations": "No hay ecuaciones en bloque en el documento.",
-      "citations": "No hay citas en el documento."
-    }
+    "sourceOrder": "En el orden del código."
   },
   "typstSettings": {
     "title": "Ajustes del documento",
@@ -1745,7 +1728,6 @@
     "installAria": "Instalar {{name}} con tlmgr",
     "insert": "Añadir al preámbulo",
     "insertAria": "Añadir {{name}} al preámbulo de {{file}}",
-    "copy": "Copiar la línea",
     "copyAria": "Copiar la línea que carga {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Abrir {{name}} en CTAN",

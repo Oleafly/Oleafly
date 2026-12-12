@@ -216,6 +216,8 @@
           "checking": "アップデートを確認しています"
         },
         "checkNow": "今すぐ確認",
+        "checkedJustNow": "たった今確認しました",
+        "checked": "{{time}}に確認しました",
         "outdated": "{{agent}} {{installed}}、最新は {{latest}}",
         "bridgeOutdated": "{{agent}} のブリッジ {{installed}}、最新は {{latest}}",
         "update": "アップデート",

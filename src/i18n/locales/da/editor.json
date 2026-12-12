@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst kunne ikke kompilere dokumentet. Ret disse fejl for at få vist figurer, tabeller og ligninger.",
     "noProject": "Åbn et Typst-projekt først.",
     "tabs": {
-      "overview": "Overblik",
       "headings": "Overskrifter",
       "figures": "Figurer",
       "tables": "Tabeller",
@@ -1490,15 +1489,6 @@
       "abstract": "Resumé",
       "date": "Dato",
       "missing": "Ikke angivet"
-    },
-    "empty": {
-      "headings": "Ingen overskrifter i det kompilerede dokument.",
-      "figures": "Ingen figurer i det kompilerede dokument.",
-      "tables": "Ingen tabeller i det kompilerede dokument.",
-      "equations": "Ingen ligninger på egen linje i det kompilerede dokument.",
-      "labels": "Ingen etiketter i dokumentet.",
-      "citations": "Ingen citationer i det kompilerede dokument.",
-      "todos": "Ingen TODO- eller FIXME-noter."
     },
     "labelKinds": {
       "heading": "Overskrift",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Numre og sider er fra den seneste kompilering.",
     "numbersStale": "Kilden er ændret efter den seneste kompilering. Kompiler igen for at se numre og sider.",
     "numbersMissing": "Kompiler dokumentet for at se numre og sider.",
-    "sourceOrder": "Vist i samme rækkefølge som i kilden.",
-    "empty": {
-      "headings": "Ingen overskrifter i dokumentet.",
-      "figures": "Ingen figurer i dokumentet.",
-      "tables": "Ingen tabeller i dokumentet.",
-      "equations": "Ingen ligninger på egen linje i dokumentet.",
-      "citations": "Ingen citationer i dokumentet."
-    }
+    "sourceOrder": "Vist i samme rækkefølge som i kilden."
   },
   "typstSettings": {
     "title": "Dokumentindstillinger",
@@ -1724,7 +1707,6 @@
     "installAria": "Installer {{name}} med tlmgr",
     "insert": "Føj til præamblen",
     "insertAria": "Føj {{name}} til præamblen i {{file}}",
-    "copy": "Kopier linjen",
     "copyAria": "Kopier linjen, der indlæser {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Åbn {{name}} på CTAN",

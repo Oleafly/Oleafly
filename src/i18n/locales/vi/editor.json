@@ -1458,7 +1458,6 @@
     "compileFailed": "Typst không biên dịch được tài liệu. Hãy sửa các lỗi này để liệt kê hình, bảng và phương trình.",
     "noProject": "Hãy mở dự án Typst trước.",
     "tabs": {
-      "overview": "Tổng quan",
       "headings": "Tiêu đề",
       "figures": "Hình",
       "tables": "Bảng",
@@ -1475,15 +1474,6 @@
       "abstract": "Tóm tắt",
       "date": "Ngày",
       "missing": "Chưa đặt"
-    },
-    "empty": {
-      "headings": "Tài liệu đã biên dịch không có tiêu đề.",
-      "figures": "Tài liệu đã biên dịch không có hình.",
-      "tables": "Tài liệu đã biên dịch không có bảng.",
-      "equations": "Tài liệu đã biên dịch không có phương trình hiển thị.",
-      "labels": "Tài liệu không có nhãn.",
-      "citations": "Tài liệu đã biên dịch không có trích dẫn.",
-      "todos": "Không có ghi chú TODO hoặc FIXME."
     },
     "labelKinds": {
       "heading": "Tiêu đề",
@@ -1510,14 +1500,7 @@
     "numbersCurrent": "Số và trang lấy từ lần biên dịch cuối.",
     "numbersStale": "Mã nguồn đã thay đổi sau lần biên dịch cuối. Hãy biên dịch lại để xem số và trang.",
     "numbersMissing": "Hãy biên dịch tài liệu để xem số và trang.",
-    "sourceOrder": "Liệt kê theo thứ tự mã nguồn.",
-    "empty": {
-      "headings": "Tài liệu không có tiêu đề.",
-      "figures": "Tài liệu không có hình.",
-      "tables": "Tài liệu không có bảng.",
-      "equations": "Tài liệu không có phương trình hiển thị.",
-      "citations": "Tài liệu không có trích dẫn."
-    }
+    "sourceOrder": "Liệt kê theo thứ tự mã nguồn."
   },
   "typstSettings": {
     "title": "Cài đặt tài liệu",
@@ -1703,7 +1686,6 @@
     "installAria": "Cài {{name}} bằng tlmgr",
     "insert": "Thêm vào phần mở đầu",
     "insertAria": "Thêm {{name}} vào phần mở đầu của {{file}}",
-    "copy": "Sao chép dòng",
     "copyAria": "Sao chép dòng nạp {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Mở {{name}} trên CTAN",

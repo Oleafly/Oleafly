@@ -1488,7 +1488,6 @@
     "compileFailed": "Typst n'a pas pu compiler le document. Corrigez ces erreurs pour lister les figures, les tableaux et les équations.",
     "noProject": "Ouvrez d'abord un projet Typst.",
     "tabs": {
-      "overview": "Vue d'ensemble",
       "headings": "Titres",
       "figures": "Figures",
       "tables": "Tableaux",
@@ -1505,15 +1504,6 @@
       "abstract": "Résumé",
       "date": "Date",
       "missing": "Non défini"
-    },
-    "empty": {
-      "headings": "Aucun titre dans le document compilé.",
-      "figures": "Aucune figure dans le document compilé.",
-      "tables": "Aucun tableau dans le document compilé.",
-      "equations": "Aucune équation hors ligne dans le document compilé.",
-      "labels": "Aucune étiquette dans le document.",
-      "citations": "Aucune citation dans le document compilé.",
-      "todos": "Aucune note TODO ou FIXME."
     },
     "labelKinds": {
       "heading": "Titre",
@@ -1544,14 +1534,7 @@
     "numbersCurrent": "Les numéros et les pages proviennent de la dernière compilation.",
     "numbersStale": "Le source a changé depuis la dernière compilation. Recompilez pour voir les numéros et les pages.",
     "numbersMissing": "Compilez le document pour voir les numéros et les pages.",
-    "sourceOrder": "Listés dans l'ordre du source.",
-    "empty": {
-      "headings": "Aucun titre dans le document.",
-      "figures": "Aucune figure dans le document.",
-      "tables": "Aucun tableau dans le document.",
-      "equations": "Aucune équation hors ligne dans le document.",
-      "citations": "Aucune citation dans le document."
-    }
+    "sourceOrder": "Listés dans l'ordre du source."
   },
   "typstSettings": {
     "title": "Réglages du document",
@@ -1745,7 +1728,6 @@
     "installAria": "Installer {{name}} avec tlmgr",
     "insert": "Ajouter au préambule",
     "insertAria": "Ajouter {{name}} au préambule de {{file}}",
-    "copy": "Copier la ligne",
     "copyAria": "Copier la ligne qui charge {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Ouvrir {{name}} sur CTAN",

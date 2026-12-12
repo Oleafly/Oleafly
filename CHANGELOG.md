@@ -57,6 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chat you start with + can work in its own tree, so two agents don't write to the same files. In a Git project the chat gets a new worktree on its own branch, starting from your current files with any edits you haven't committed. Untracked files over 20 MB stay out of it. In a project without Git it gets an Oleafly copy of the folder. Before the first message, the Workspace menu under the message box chooses Current checkout or New worktree (Project folder or Own copy without Git). The tab's diff shows exactly what that chat changed. Apply to project merges it into your project and lists any file that changed in both places, and Discard removes the tree.
 - The PDF you open in a new window now does everything the PDF pane does: reviews of the assistant's changes, annotations and Review with AI, SyncTeX in both directions (Typst too), find, the outline, logs and the PDF shortcuts. Your reading spot and zoom carry over when you dock it back or close it. It stays above its project window while Oleafly is active, and steps behind it while that window shows a dialog, a menu or the command palette.
 - Typing or pasting in the editor's Find box goes straight to the first match after the cursor and selects it, as in VS Code. A match that is off screen scrolls to the middle of the editor, so you no longer press Enter to see it. Find and Replace also stopped autocorrecting what you type.
+- Document insights and Document settings open as panels under their toolbar buttons, like Project info, instead of covering the window. Each count in Document insights opens its list in place, and every entry still jumps to its source. The note on where numbers and pages come from moved into an info button next to the title.
+- Checkboxes are round, like the other check marks in the app.
+- Check now under CLI agent updates shows that it is checking and then when it last checked.
+- In the LaTeX packages list, Copy line is now Copy, and a package's Options field fills the row.
+- New research project no longer shows a card for the first research task. The task is still created with the project.
 
 ### Fixed
 

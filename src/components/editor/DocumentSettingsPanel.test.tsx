@@ -44,7 +44,7 @@ vi.mock("@/store/files", () => ({
   }),
 }));
 
-import { DocumentSettingsDialog } from "./DocumentSettingsDialog";
+import { DocumentSettingsDialog, DocumentSettingsPanel } from "./DocumentSettingsPanel";
 import { useCollabEditorGate } from "@/lib/collab-live-bridge";
 
 const settings = enEditor.typstSettings;
@@ -93,10 +93,22 @@ beforeEach(() => {
   mocks.fonts.mockResolvedValue(FONTS);
 });
 
-describe("DocumentSettingsDialog for Typst", () => {
+describe("DocumentSettingsDialog", () => {
+  it("shows the same settings in a dialog when no toolbar button is on screen, and closes on Cancel", async () => {
+    editorWith(MAIN);
+    const onClose = vi.fn();
+    render(<DocumentSettingsDialog onClose={onClose} />);
+    const dialog = await screen.findByRole("dialog", { name: settings.title });
+    expect(await within(dialog).findByLabelText(settings.fields.fontSize)).toHaveValue("11pt");
+    fireEvent.click(within(dialog).getByRole("button", { name: settings.cancel }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("DocumentSettingsPanel for Typst", () => {
   it("shows the values the main file sets and locks the ones it cannot edit", async () => {
     editorWith(MAIN);
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByLabelText(settings.fields.fontSize)).toHaveValue("11pt");
     expect(screen.getByLabelText(settings.fields.lang)).toHaveValue("de");
     const margin = screen.getByLabelText(settings.fields.margin);
@@ -110,7 +122,7 @@ describe("DocumentSettingsDialog for Typst", () => {
   it("writes minimal edits into the open editor", async () => {
     const view = editorWith(MAIN);
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.change(screen.getByLabelText(settings.fields.leading), { target: { value: "0.7em" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
@@ -128,7 +140,7 @@ describe("DocumentSettingsDialog for Typst", () => {
 
   it("blocks invalid values with a reason", async () => {
     editorWith(MAIN);
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "big" } });
     expect(screen.getByText(settings.invalid.length)).toBeVisible();
     expect(screen.getByRole("button", { name: settings.apply })).toBeDisabled();
@@ -137,7 +149,7 @@ describe("DocumentSettingsDialog for Typst", () => {
   it("explains template documents and saves a main file that is not open in the editor", async () => {
     mocks.state.activePath = "chapters/one.typ";
     mocks.readFile.mockResolvedValue('#import "lib.typ": conf\n#show: conf.with(title: [T])\n= Intro\n');
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(settings.templateNotice)).toBeVisible();
     fireEvent.change(screen.getByLabelText(settings.fields.region), { target: { value: "us" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
@@ -152,7 +164,7 @@ describe("DocumentSettingsDialog for Typst", () => {
   it("refuses to edit a read-only main file", async () => {
     const view = editorWith(MAIN);
     mocks.readOnly.mockReturnValue("This folder is read-only.");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This folder is read-only.");
@@ -161,7 +173,7 @@ describe("DocumentSettingsDialog for Typst", () => {
 
   it("picks the body font from the font list and still accepts a typed name", async () => {
     const view = editorWith(MAIN);
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     const font = await screen.findByLabelText(settings.fields.font);
     fireEvent.focus(font);
     await waitFor(() => expect(mocks.fonts).toHaveBeenCalledWith("paper"));
@@ -188,7 +200,7 @@ describe("DocumentSettingsDialog for Typst", () => {
       variants: { final: { draft: "false" } },
     });
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     const section = await screen.findByTestId("document-settings-variants");
     const name = await within(section).findByLabelText(enEditor.typstVariants.name);
     expect(name).toHaveValue("final");
@@ -203,7 +215,7 @@ describe("DocumentSettingsDialog for Typst", () => {
   it("keeps the dialog open when a variant is invalid", async () => {
     editorWith(MAIN);
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     const section = await screen.findByTestId("document-settings-variants");
     await within(section).findByText(enEditor.typstVariants.empty);
     fireEvent.click(within(section).getByRole("button", { name: enEditor.typstVariants.add }));
@@ -214,7 +226,7 @@ describe("DocumentSettingsDialog for Typst", () => {
   });
 });
 
-describe("DocumentSettingsDialog for LaTeX", () => {
+describe("DocumentSettingsPanel for LaTeX", () => {
   beforeEach(() => {
     mocks.state.mainDoc = "main.tex";
     mocks.state.activePath = "main.tex";
@@ -225,7 +237,7 @@ describe("DocumentSettingsDialog for LaTeX", () => {
   it("reads the preamble and adds geometry for a new margin", async () => {
     const text = "\\documentclass[11pt]{article}\n\\usepackage{amsmath}\n\\begin{document}\nHi\n\\end{document}\n";
     const view = editorWith(text);
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(doc.latexDescription.replace("{{file}}", "main.tex"))).toBeVisible();
     expect(screen.getByLabelText(settings.fields.fontSize)).toHaveTextContent("11pt");
     expect(screen.queryByTestId("document-settings-variants")).not.toBeInTheDocument();
@@ -242,7 +254,7 @@ describe("DocumentSettingsDialog for LaTeX", () => {
   it("explains classes that own the layout and compilers without system fonts", async () => {
     mocks.state.engine = { id: "latexmk", tex_flavor: "pdflatex" };
     editorWith("\\documentclass[conference]{IEEEtran}\n\\begin{document}\n\\end{document}\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(doc.classNotice.replace("{{name}}", "IEEEtran"))).toBeVisible();
     expect(screen.getByLabelText(settings.fields.margin)).toBeDisabled();
     expect(screen.getByText(doc.locked.class.replace("{{name}}", "IEEEtran"))).toBeVisible();
@@ -252,7 +264,7 @@ describe("DocumentSettingsDialog for LaTeX", () => {
 
   it("lists only fonts LaTeX can load", async () => {
     editorWith("\\documentclass{article}\n\\begin{document}\n\\end{document}\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     fireEvent.focus(await screen.findByLabelText(settings.fields.font));
     const listbox = await screen.findByRole("listbox", { name: doc.availableFonts });
     await within(listbox).findByText("Inter");
@@ -262,12 +274,12 @@ describe("DocumentSettingsDialog for LaTeX", () => {
 
   it("reports a main file without \\documentclass", async () => {
     editorWith("\\section{Intro}\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(doc.noDocumentClass)).toBeVisible();
   });
 });
 
-describe("DocumentSettingsDialog for Markdown", () => {
+describe("DocumentSettingsPanel for Markdown", () => {
   beforeEach(() => {
     mocks.state.mainDoc = "main.md";
     mocks.state.activePath = "notes.md";
@@ -277,7 +289,7 @@ describe("DocumentSettingsDialog for Markdown", () => {
 
   it("creates the front matter in a main file that is not open", async () => {
     mocks.readFile.mockResolvedValue("# Title\n\nBody\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(doc.noFrontMatter)).toBeVisible();
     fireEvent.change(screen.getByLabelText(settings.fields.margin), { target: { value: "2cm" } });
     fireEvent.change(screen.getByLabelText(settings.fields.lang), { target: { value: "en-GB" } });
@@ -293,13 +305,13 @@ describe("DocumentSettingsDialog for Markdown", () => {
 
   it("explains a front matter that never closes", async () => {
     mocks.readFile.mockResolvedValue("---\ntitle: Draft\n\n# Title\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(doc.unclosedFrontMatter)).toBeVisible();
   });
 
   it("blocks an invalid language tag", async () => {
     mocks.readFile.mockResolvedValue("---\nlang: en\n---\n");
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.lang), { target: { value: "en_GB" } });
     expect(screen.getByText(doc.invalid.markdownLang)).toBeVisible();
     expect(screen.getByRole("button", { name: settings.apply })).toBeDisabled();
@@ -311,7 +323,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
     mocks.state.mainDoc = "notes.md";
     mocks.state.engine = { id: "typst" };
     mocks.state.engineLoaded = true;
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(settings.noMainFile)).toBeVisible();
     expect(mocks.readFile).not.toHaveBeenCalled();
   });
@@ -319,7 +331,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
   it("reports a main file it could not read", async () => {
     mocks.state.activePath = "other.typ";
     mocks.readFile.mockRejectedValue(new Error("gone"));
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(settings.readFailed)).toBeVisible();
     expect(mocks.log).toHaveBeenCalledWith("read document settings", expect.any(Error));
   });
@@ -327,7 +339,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
   it("needs a project to read a main file that is not loaded", async () => {
     mocks.state.activePath = "other.typ";
     mocks.state.projectId = "";
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     expect(await screen.findByText(settings.readFailed)).toBeVisible();
     expect(mocks.readFile).not.toHaveBeenCalled();
   });
@@ -338,7 +350,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
     mocks.state.setContent.mockReturnValue(true);
     mocks.state.saveFile.mockResolvedValue(undefined);
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
     await waitFor(() => expect(mocks.state.saveFile).toHaveBeenCalledWith("main.typ"));
@@ -352,7 +364,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
     mocks.state.files = { "main.typ": { content: MAIN } };
     mocks.state.setContent.mockReturnValue(false);
     mocks.state.writeProjectFile.mockResolvedValue(undefined);
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
     await waitFor(() =>
@@ -366,7 +378,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
     mocks.readFile.mockResolvedValue(MAIN);
     mocks.state.writeProjectFile.mockRejectedValue(new Error("disk full"));
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: "12pt" } });
     fireEvent.click(screen.getByRole("button", { name: settings.apply }));
     expect(await screen.findByRole("alert")).toHaveTextContent(settings.saveFailed);
@@ -378,7 +390,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
   it("treats a value that only gains spaces as unchanged", async () => {
     editorWith(MAIN);
     const onClose = vi.fn();
-    render(<DocumentSettingsDialog onClose={onClose} />);
+    render(<DocumentSettingsPanel onClose={onClose} />);
     fireEvent.change(await screen.findByLabelText(settings.fields.fontSize), { target: { value: " 11pt " } });
     fireEvent.change(screen.getByLabelText(settings.fields.lang), { target: { value: "de" } });
     expect(screen.getByRole("button", { name: settings.apply })).toBeDisabled();
@@ -387,7 +399,7 @@ describe("DocumentSettingsDialog failures and storage", () => {
   it("reports a font list it could not load and stops offering it", async () => {
     editorWith(MAIN);
     mocks.fonts.mockRejectedValue(new Error("typst missing"));
-    render(<DocumentSettingsDialog onClose={vi.fn()} />);
+    render(<DocumentSettingsPanel onClose={vi.fn()} />);
     const font = await screen.findByLabelText(settings.fields.font);
     fireEvent.focus(font);
     await waitFor(() => expect(mocks.log).toHaveBeenCalledWith("list fonts for document settings", expect.any(Error)));
@@ -409,7 +421,7 @@ describe("DocumentSettingsDialog in a live shared project", () => {
         inputs: {},
         variants: { final: { draft: "false" } },
       });
-      render(<DocumentSettingsDialog onClose={vi.fn()} />);
+      render(<DocumentSettingsPanel onClose={vi.fn()} />);
       const section = await screen.findByTestId("document-settings-variants");
       expect(within(section).getByText(enEditor.sharedSettingsViewer)).toBeInTheDocument();
       expect(await within(section).findByLabelText(enEditor.typstVariants.name)).toBeDisabled();
@@ -425,7 +437,7 @@ describe("DocumentSettingsDialog in a live shared project", () => {
       const source = '#import "lib.typ": conf\n#show: conf.with(title: [T])\n= Intro\n';
       mocks.state.activePath = "chapters/one.typ";
       mocks.readFile.mockResolvedValue(source);
-      render(<DocumentSettingsDialog onClose={vi.fn()} />);
+      render(<DocumentSettingsPanel onClose={vi.fn()} />);
       fireEvent.change(await screen.findByLabelText(settings.fields.region), { target: { value: "us" } });
       fireEvent.click(screen.getByRole("button", { name: settings.apply }));
       await waitFor(() => expect(mocks.state.writeProjectFile).toHaveBeenCalledOnce());

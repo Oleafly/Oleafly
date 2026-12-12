@@ -219,6 +219,8 @@
           "checking": "Söker efter uppdateringar"
         },
         "checkNow": "Kontrollera nu",
+        "checkedJustNow": "Kontrollerat nyss",
+        "checked": "Kontrollerat {{time}}",
         "outdated": "{{agent}} {{installed}}, senaste {{latest}}",
         "bridgeOutdated": "Bryggan {{agent}} {{installed}}, senaste {{latest}}",
         "update": "Uppdatera",

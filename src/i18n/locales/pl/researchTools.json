@@ -66,8 +66,6 @@
     "namePlaceholder": "Mój projekt badawczy",
     "engineLabel": "Silnik dokumentu",
     "starterLabel": "Punkt wyjścia badania",
-    "firstTask": "Pierwsze zadanie badawcze",
-    "firstTaskWorking": "Ustalanie pierwszego zadania…",
     "previewTitle": "Podgląd projektu",
     "mainDocument": "Dokument główny: {{path}}",
     "previewFiles": "Pliki podglądu projektu",

@@ -219,6 +219,8 @@
           "checking": "Checking for updates"
         },
         "checkNow": "Check now",
+        "checkedJustNow": "Checked just now",
+        "checked": "Checked {{time}}",
         "outdated": "{{agent}} {{installed}}, newest {{latest}}",
         "bridgeOutdated": "{{agent}} bridge {{installed}}, newest {{latest}}",
         "update": "Update",

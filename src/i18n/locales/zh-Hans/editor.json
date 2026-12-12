@@ -1458,7 +1458,6 @@
     "compileFailed": "Typst 无法编译该文档。请修复这些错误，以便列出图片、表格和公式。",
     "noProject": "请先打开一个 Typst 项目。",
     "tabs": {
-      "overview": "概览",
       "headings": "标题",
       "figures": "图片",
       "tables": "表格",
@@ -1475,15 +1474,6 @@
       "abstract": "摘要",
       "date": "日期",
       "missing": "未设置"
-    },
-    "empty": {
-      "headings": "编译后的文档中没有标题。",
-      "figures": "编译后的文档中没有图片。",
-      "tables": "编译后的文档中没有表格。",
-      "equations": "编译后的文档中没有行间公式。",
-      "labels": "文档中没有标签。",
-      "citations": "编译后的文档中没有引用。",
-      "todos": "没有 TODO 或 FIXME 备注。"
     },
     "labelKinds": {
       "heading": "标题",
@@ -1510,14 +1500,7 @@
     "numbersCurrent": "编号和页码来自上次编译。",
     "numbersStale": "上次编译后源码已更改。请重新编译以查看编号和页码。",
     "numbersMissing": "编译文档即可查看编号和页码。",
-    "sourceOrder": "按源码顺序列出。",
-    "empty": {
-      "headings": "文档中没有标题。",
-      "figures": "文档中没有图片。",
-      "tables": "文档中没有表格。",
-      "equations": "文档中没有行间公式。",
-      "citations": "文档中没有引用。"
-    }
+    "sourceOrder": "按源码顺序列出。"
   },
   "typstSettings": {
     "title": "文档设置",
@@ -1703,7 +1686,6 @@
     "installAria": "用 tlmgr 安装 {{name}}",
     "insert": "添加到导言区",
     "insertAria": "将 {{name}} 添加到 {{file}} 的导言区",
-    "copy": "复制此行",
     "copyAria": "复制加载 {{name}} 的那一行",
     "ctan": "CTAN",
     "ctanAria": "在 CTAN 上打开 {{name}}",

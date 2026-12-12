@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, FolderOpen, FolderTree, Star } from "lucide-react";
+import { ChevronRight, FolderOpen, Star } from "lucide-react";
 import { FileIcon } from "@/components/files/fileIcon";
 import { HighlightedCode } from "@/components/ui/code-highlighter";
 import { Button } from "@/components/ui/button";
@@ -109,12 +109,7 @@ function previewPanel({
   return (
     <div className="flex h-[32rem] flex-col overflow-hidden rounded-lg border bg-background">
       <div className="flex h-9 items-center justify-between border-b bg-sidebar px-3">
-        <div className="flex items-center gap-1.5">
-          <FolderTree aria-hidden="true" className="size-3.5 text-muted-foreground" />
-          <span className={SIDEBAR_TITLE_CLASS}>
-            {i18n.t(($) => $.researchTools.setup.previewTitle)}
-          </span>
-        </div>
+        <span className={SIDEBAR_TITLE_CLASS}>{i18n.t(($) => $.researchTools.setup.previewTitle)}</span>
         <span className="text-[0.6875rem] text-muted-foreground">
           {preview
             ? i18n.t(($) => $.researchTools.setup.mainDocument, { path: preview.mainDocument })
@@ -434,23 +429,6 @@ export function ResearchProjectSetup({
             <p className="min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">
               {selectedStarter?.description()}
             </p>
-            <div className="flex min-h-[4.75rem] items-start gap-3 rounded-md border bg-muted/30 p-3">
-              <img
-                src="/project-kind/first-research-task.webp"
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-                className="pointer-events-none size-9 shrink-0 select-none object-contain"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium">{t(($) => $.researchTools.setup.firstTask)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {preview ? preview.initialTask : t(($) => $.researchTools.setup.firstTaskWorking)}
-                </p>
-              </div>
-            </div>
           </div>
           {previewPanel({ preview, previewing, selectedPreviewPath, previewTree, previewPane })}
         </div>

@@ -1458,7 +1458,6 @@
     "compileFailed": "Typst가 문서를 컴파일하지 못했습니다. 그림, 표, 수식을 나열하려면 이 오류를 고치세요.",
     "noProject": "먼저 Typst 프로젝트를 여세요.",
     "tabs": {
-      "overview": "개요",
       "headings": "제목",
       "figures": "그림",
       "tables": "표",
@@ -1475,15 +1474,6 @@
       "abstract": "초록",
       "date": "날짜",
       "missing": "설정 안 됨"
-    },
-    "empty": {
-      "headings": "컴파일된 문서에 제목이 없습니다.",
-      "figures": "컴파일된 문서에 그림이 없습니다.",
-      "tables": "컴파일된 문서에 표가 없습니다.",
-      "equations": "컴파일된 문서에 별행 수식이 없습니다.",
-      "labels": "문서에 레이블이 없습니다.",
-      "citations": "컴파일된 문서에 인용이 없습니다.",
-      "todos": "TODO나 FIXME 메모가 없습니다."
     },
     "labelKinds": {
       "heading": "제목",
@@ -1510,14 +1500,7 @@
     "numbersCurrent": "번호와 쪽은 마지막 컴파일 기준입니다.",
     "numbersStale": "마지막 컴파일 후 소스가 바뀌었습니다. 번호와 쪽을 보려면 다시 컴파일하세요.",
     "numbersMissing": "번호와 쪽을 보려면 문서를 컴파일하세요.",
-    "sourceOrder": "소스 순서대로 나열합니다.",
-    "empty": {
-      "headings": "문서에 제목이 없습니다.",
-      "figures": "문서에 그림이 없습니다.",
-      "tables": "문서에 표가 없습니다.",
-      "equations": "문서에 별행 수식이 없습니다.",
-      "citations": "문서에 인용이 없습니다."
-    }
+    "sourceOrder": "소스 순서대로 나열합니다."
   },
   "typstSettings": {
     "title": "문서 설정",
@@ -1703,7 +1686,6 @@
     "installAria": "tlmgr로 {{name}} 설치",
     "insert": "프리앰블에 추가",
     "insertAria": "{{name}}을(를) {{file}}의 프리앰블에 추가",
-    "copy": "줄 복사",
     "copyAria": "{{name}}을(를) 불러오는 줄 복사",
     "ctan": "CTAN",
     "ctanAria": "CTAN에서 {{name}} 열기",

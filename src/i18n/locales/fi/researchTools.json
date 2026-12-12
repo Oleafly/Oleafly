@@ -66,8 +66,6 @@
     "namePlaceholder": "Oma tutkimusprojekti",
     "engineLabel": "Dokumenttimoottori",
     "starterLabel": "Tutkimuksen aloituspohja",
-    "firstTask": "Ensimmäinen tutkimustehtävä",
-    "firstTaskWorking": "Muodostetaan ensimmäistä tehtävää…",
     "previewTitle": "Projektin esikatselu",
     "mainDocument": "Päädokumentti: {{path}}",
     "previewFiles": "Projektin esikatselutiedostot",

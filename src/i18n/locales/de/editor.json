@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst konnte das Dokument nicht kompilieren. Beheben Sie diese Fehler, um Abbildungen, Tabellen und Formeln aufzulisten.",
     "noProject": "Öffnen Sie zuerst ein Typst-Projekt.",
     "tabs": {
-      "overview": "Überblick",
       "headings": "Überschriften",
       "figures": "Abbildungen",
       "tables": "Tabellen",
@@ -1490,15 +1489,6 @@
       "abstract": "Zusammenfassung",
       "date": "Datum",
       "missing": "Nicht gesetzt"
-    },
-    "empty": {
-      "headings": "Keine Überschriften im kompilierten Dokument.",
-      "figures": "Keine Abbildungen im kompilierten Dokument.",
-      "tables": "Keine Tabellen im kompilierten Dokument.",
-      "equations": "Keine abgesetzten Formeln im kompilierten Dokument.",
-      "labels": "Keine Labels im Dokument.",
-      "citations": "Keine Zitationen im kompilierten Dokument.",
-      "todos": "Keine TODO- oder FIXME-Notizen."
     },
     "labelKinds": {
       "heading": "Überschrift",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Nummern und Seiten stammen aus der letzten Kompilierung.",
     "numbersStale": "Der Quelltext hat sich seit der letzten Kompilierung geändert. Kompilieren Sie erneut, um Nummern und Seiten zu sehen.",
     "numbersMissing": "Kompilieren Sie das Dokument, um Nummern und Seiten zu sehen.",
-    "sourceOrder": "In der Reihenfolge des Quelltexts aufgeführt.",
-    "empty": {
-      "headings": "Keine Überschriften im Dokument.",
-      "figures": "Keine Abbildungen im Dokument.",
-      "tables": "Keine Tabellen im Dokument.",
-      "equations": "Keine abgesetzten Formeln im Dokument.",
-      "citations": "Keine Zitationen im Dokument."
-    }
+    "sourceOrder": "In der Reihenfolge des Quelltexts aufgeführt."
   },
   "typstSettings": {
     "title": "Dokumenteinstellungen",
@@ -1724,7 +1707,6 @@
     "installAria": "{{name}} mit tlmgr installieren",
     "insert": "Zur Präambel hinzufügen",
     "insertAria": "{{name}} zur Präambel von {{file}} hinzufügen",
-    "copy": "Zeile kopieren",
     "copyAria": "Die Zeile kopieren, die {{name}} lädt",
     "ctan": "CTAN",
     "ctanAria": "{{name}} auf CTAN öffnen",

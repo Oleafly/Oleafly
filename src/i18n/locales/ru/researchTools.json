@@ -66,8 +66,6 @@
     "namePlaceholder": "Моё исследование",
     "engineLabel": "Движок документа",
     "starterLabel": "Заготовка исследования",
-    "firstTask": "Первая исследовательская задача",
-    "firstTaskWorking": "Формулируем первую задачу…",
     "previewTitle": "Предпросмотр проекта",
     "mainDocument": "Главный документ: {{path}}",
     "previewFiles": "Файлы предпросмотра проекта",

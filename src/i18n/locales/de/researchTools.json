@@ -66,8 +66,6 @@
     "namePlaceholder": "Mein Forschungsprojekt",
     "engineLabel": "Dokument-Engine",
     "starterLabel": "Ausgangsstruktur der Studie",
-    "firstTask": "Erste Forschungsaufgabe",
-    "firstTaskWorking": "Die erste Aufgabe wird erarbeitet…",
     "previewTitle": "Projektvorschau",
     "mainDocument": "Hauptdokument: {{path}}",
     "previewFiles": "Dateien der Projektvorschau",

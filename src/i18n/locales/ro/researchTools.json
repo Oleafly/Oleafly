@@ -66,8 +66,6 @@
     "namePlaceholder": "Proiectul meu de cercetare",
     "engineLabel": "Motor de documente",
     "starterLabel": "Structură de studiu",
-    "firstTask": "Prima sarcină de cercetare",
-    "firstTaskWorking": "Se stabilește prima sarcină…",
     "previewTitle": "Previzualizarea proiectului",
     "mainDocument": "Document principal: {{path}}",
     "previewFiles": "Fișierele din previzualizarea proiectului",

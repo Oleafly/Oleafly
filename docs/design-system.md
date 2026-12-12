@@ -46,6 +46,12 @@ inline AI box or a saved instruction. It tints on hover and focus, which a
 and turns the primary tint on, and a check mark inside shows the state without
 colour. A chip that just runs something leaves `pressed` out.
 
+A box you tick is a `Checkbox` from `ui/checkbox.tsx`. It is round, like every
+other check in the app: an outlined circle, filled with the primary colour and
+a small bold tick once checked. A check that only shows a state, with nothing
+to press, is a `CheckBadge` from `ui/check-badge.tsx`, `primary` for what is
+selected and `success` for what is installed or connected.
+
 A small set of controls floating over content, such as the zoom controls on an
 image or the app zoom level, is a `FloatingBar` from `ui/floating-bar.tsx`: a
 rounded pill with the toolbar role, made of frosted glass (`GLASS_PANEL` from

@@ -66,8 +66,6 @@
     "namePlaceholder": "Mon projet de recherche",
     "engineLabel": "Moteur de document",
     "starterLabel": "Modèle d'étude",
-    "firstTask": "Première tâche de recherche",
-    "firstTaskWorking": "Préparation de la première tâche…",
     "previewTitle": "Aperçu du projet",
     "mainDocument": "Document principal : {{path}}",
     "previewFiles": "Fichiers de l'aperçu du projet",

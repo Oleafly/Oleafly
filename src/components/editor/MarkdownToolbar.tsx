@@ -3,7 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { MessageSquarePlus, Redo2, ScanSearch, SlidersHorizontal, Undo2 } from "lucide-react";
+import { MessageSquarePlus, Redo2, Undo2 } from "lucide-react";
 import { isQuartoEngine } from "@/lib/notebook-engines";
 import type { EditorMode, MarkdownSplitLayout } from "@/lib/wysiwyg-mode";
 import { IconBtn, WysiwygModeSwitch } from "@/components/editor/EditorToolbar";
@@ -19,7 +19,7 @@ import { useActiveFileReadOnly } from "@/lib/read-only-files";
 import { cn } from "@/lib/utils";
 import { builtInKey } from "@/lib/built-in-keys";
 import { useFilesStore } from "@/store/files";
-import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
+import { DocumentPanelButton } from "@/components/editor/DocumentPanelButton";
 
 type ControlsModule = typeof import("./markdown-toolbar-controls");
 type ToolbarState = ReturnType<ControlsModule["visualStateOf"]>;
@@ -212,22 +212,8 @@ export function MarkdownToolbar({
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {commentSurface && <VisualCommentButton {...commentSurface} />}
-          {markdownProject && (
-            <IconBtn
-              onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
-              title={t(($) => $.editor.typstInsights.title)}
-            >
-              <ScanSearch data-testid="document-insights-button" className="size-4" />
-            </IconBtn>
-          )}
-          {markdownProject && markdownSettings && (
-            <IconBtn
-              onClick={() => useTypstDocumentPanelStore.getState().openPanel("settings")}
-              title={t(($) => $.editor.typstSettings.title)}
-            >
-              <SlidersHorizontal data-testid="document-settings-button" className="size-4" />
-            </IconBtn>
-          )}
+          {markdownProject && <DocumentPanelButton panel="insights" testId="document-insights-button" />}
+          {markdownProject && markdownSettings && <DocumentPanelButton panel="settings" testId="document-settings-button" />}
           {showProjectInfo && <ProjectInfoButton surface={wysiwyg ? "visual" : "source"} />}
         </div>
       </div>

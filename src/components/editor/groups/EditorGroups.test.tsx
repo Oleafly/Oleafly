@@ -26,7 +26,11 @@ vi.mock("./PassiveFileEditor", () => ({
 vi.mock("../diff/DiffView", () => ({ DiffView: () => <div data-testid="diff-view" /> }));
 vi.mock("../SelectionActionMenu", () => ({ SelectionActionMenu: () => null }));
 vi.mock("../ProofreadingNotifications", () => ({ ProofreadingNotifications: () => null }));
-vi.mock("../EditorToolbar", () => ({ EditorToolbar: () => <div data-testid="latex-toolbar" />, WysiwygModeSwitch: () => null }));
+vi.mock("../EditorToolbar", () => ({
+  EditorToolbar: () => <div data-testid="latex-toolbar" />,
+  IconBtn: ({ title, children }: { title: string; children: ReactNode }) => <button type="button" aria-label={title}>{children}</button>,
+  WysiwygModeSwitch: () => null,
+}));
 vi.mock("../EditorOutlineRail", () => ({ EditorOutlineRail: () => null }));
 vi.mock("../Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("../EditorContextMenu", () => ({ EditorContextMenu: ({ children }: { children: ReactNode }) => <>{children}</> }));

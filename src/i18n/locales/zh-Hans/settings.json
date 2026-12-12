@@ -216,6 +216,8 @@
           "checking": "正在检查更新"
         },
         "checkNow": "立即检查",
+        "checkedJustNow": "刚刚检查过",
+        "checked": "{{time}}检查过",
         "outdated": "{{agent}} {{installed}}，最新版本 {{latest}}",
         "bridgeOutdated": "{{agent}} 桥接程序 {{installed}}，最新版本 {{latest}}",
         "update": "更新",

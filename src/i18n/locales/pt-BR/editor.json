@@ -1488,7 +1488,6 @@
     "compileFailed": "O Typst não conseguiu compilar o documento. Corrija estes erros para listar figuras, tabelas e equações.",
     "noProject": "Abra um projeto Typst primeiro.",
     "tabs": {
-      "overview": "Visão geral",
       "headings": "Títulos",
       "figures": "Figuras",
       "tables": "Tabelas",
@@ -1505,15 +1504,6 @@
       "abstract": "Resumo",
       "date": "Data",
       "missing": "Não definido"
-    },
-    "empty": {
-      "headings": "Nenhum título no documento compilado.",
-      "figures": "Nenhuma figura no documento compilado.",
-      "tables": "Nenhuma tabela no documento compilado.",
-      "equations": "Nenhuma equação destacada no documento compilado.",
-      "labels": "Nenhum rótulo no documento.",
-      "citations": "Nenhuma citação no documento compilado.",
-      "todos": "Nenhuma nota TODO ou FIXME."
     },
     "labelKinds": {
       "heading": "Título",
@@ -1544,14 +1534,7 @@
     "numbersCurrent": "Os números e as páginas são da última compilação.",
     "numbersStale": "O código mudou depois da última compilação. Compile de novo para ver os números e as páginas.",
     "numbersMissing": "Compile o documento para ver os números e as páginas.",
-    "sourceOrder": "Listados na ordem do código.",
-    "empty": {
-      "headings": "Nenhum título no documento.",
-      "figures": "Nenhuma figura no documento.",
-      "tables": "Nenhuma tabela no documento.",
-      "equations": "Nenhuma equação destacada no documento.",
-      "citations": "Nenhuma citação no documento."
-    }
+    "sourceOrder": "Listados na ordem do código."
   },
   "typstSettings": {
     "title": "Configurações do documento",
@@ -1745,7 +1728,6 @@
     "installAria": "Instalar {{name}} com o tlmgr",
     "insert": "Adicionar ao preâmbulo",
     "insertAria": "Adicionar {{name}} ao preâmbulo de {{file}}",
-    "copy": "Copiar linha",
     "copyAria": "Copiar a linha que carrega {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Abrir {{name}} no CTAN",

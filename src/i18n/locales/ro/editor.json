@@ -1488,7 +1488,6 @@
     "compileFailed": "Typst nu a putut compila documentul. Repară aceste erori ca să vezi lista de figuri, tabele și ecuații.",
     "noProject": "Deschide întâi un proiect Typst.",
     "tabs": {
-      "overview": "Prezentare generală",
       "headings": "Titluri",
       "figures": "Figuri",
       "tables": "Tabele",
@@ -1505,15 +1504,6 @@
       "abstract": "Rezumat",
       "date": "Dată",
       "missing": "Nesetat"
-    },
-    "empty": {
-      "headings": "Documentul compilat nu are titluri.",
-      "figures": "Documentul compilat nu are figuri.",
-      "tables": "Documentul compilat nu are tabele.",
-      "equations": "Documentul compilat nu are ecuații pe rând separat.",
-      "labels": "Documentul nu are etichete.",
-      "citations": "Documentul compilat nu are citări.",
-      "todos": "Nu există note TODO sau FIXME."
     },
     "labelKinds": {
       "heading": "Titlu",
@@ -1544,14 +1534,7 @@
     "numbersCurrent": "Numerele și paginile sunt din ultima compilare.",
     "numbersStale": "Sursa s-a modificat după ultima compilare. Compilează din nou ca să vezi numerele și paginile.",
     "numbersMissing": "Compilează documentul ca să vezi numerele și paginile.",
-    "sourceOrder": "Listate în ordinea din sursă.",
-    "empty": {
-      "headings": "Documentul nu are titluri.",
-      "figures": "Documentul nu are figuri.",
-      "tables": "Documentul nu are tabele.",
-      "equations": "Documentul nu are ecuații pe rând separat.",
-      "citations": "Documentul nu are citări."
-    }
+    "sourceOrder": "Listate în ordinea din sursă."
   },
   "typstSettings": {
     "title": "Setările documentului",
@@ -1745,7 +1728,6 @@
     "installAria": "Instalează {{name}} cu tlmgr",
     "insert": "Adaugă în preambul",
     "insertAria": "Adaugă {{name}} în preambulul din {{file}}",
-    "copy": "Copiază linia",
     "copyAria": "Copiază linia care încarcă {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Deschide {{name}} în CTAN",

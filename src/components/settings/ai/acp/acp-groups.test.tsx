@@ -292,7 +292,10 @@ describe("Agent updates", () => {
     expect(status()).toHaveTextContent(copy.updates.status.checking);
     expect(screen.getByRole("button", { name: copy.updates.checkNow })).toBeDisabled();
     await act(async () => lookup.resolve([update()]));
-    expect(status()).toHaveTextContent(fill(copy.updates.status.available_one, { count: 1 }));
+    expect(status()).toHaveTextContent(copy.updates.status.checking);
+    await waitFor(() => expect(status()).toHaveTextContent(fill(copy.updates.status.available_one, { count: 1 })), { timeout: 3000 });
+    expect(status()).toHaveTextContent(copy.updates.checkedJustNow);
+    expect(screen.getByRole("button", { name: copy.updates.checkNow })).toBeEnabled();
   });
 
   it("says why the update settings could not be read", async () => {

@@ -1,18 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateHistory } from "@codemirror/commands";
-import { SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ErrorState, LoadingState } from "@/components/ui/empty";
 import { Input, LITERAL_INPUT } from "@/components/ui/input";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getEditorView } from "@/components/editor/cm/controller";
 import { FontFamilyPicker, type FontFamilies } from "@/components/editor/FontFamilyPicker";
@@ -41,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { useFilesStore } from "@/store/files";
 import { sharedBaseOption } from "@/lib/shared-document-writes";
 import { useCollabSettingsLocked } from "@/lib/collab-live-bridge";
+import { SectionLabel } from "./ProjectInfo";
 
 const DEFAULT_OPTION = "__default__";
 
@@ -117,7 +110,7 @@ function pendingChanges(fields: SettingsFields, values: Record<string, string>):
   return changes;
 }
 
-export function DocumentSettingsDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+export function DocumentSettingsPanel({ onClose }: Readonly<{ onClose: () => void }>) {
   const { t } = useTranslation(["editor"]);
   const mainDoc = useFilesStore((state) => state.mainDoc);
   const projectId = useFilesStore((state) => state.projectId);
@@ -277,7 +270,7 @@ export function DocumentSettingsDialog({ onClose }: Readonly<{ onClose: () => vo
       );
     }
     return (
-      <div key={key} className="grid gap-1.5 sm:grid-cols-[10rem_1fr] sm:items-start sm:gap-3">
+      <div key={key} className="grid grid-cols-[8.5rem_1fr] items-start gap-3 py-1">
         <label htmlFor={id} className="pt-1.5 text-sm text-muted-foreground">{label}</label>
         <div className="min-w-0 space-y-1">
           {control}
@@ -291,59 +284,58 @@ export function DocumentSettingsDialog({ onClose }: Readonly<{ onClose: () => vo
   };
 
   return (
+    <div data-testid="document-settings" data-engine={provider.id} className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 px-3 pt-3">
+        <p className="text-sm font-semibold text-foreground">{t(($) => $.editor.typstSettings.title)}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{provider.description(mainDoc)}</p>
+      </div>
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-2 pt-1">
+        {state.status === "loading" && <LoadingState size="compact" className="py-6" label={t(($) => $.editor.typstSettings.loading)} />}
+        {state.status === "error" && <ErrorState size="compact" message={state.message} />}
+        {state.status === "ready" && state.notices.map((notice) => (
+          <p key={notice} className="mt-2 rounded-md bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            {notice}
+          </p>
+        ))}
+        {fields && values && provider.sections.map((section) => (
+          <section key={section.id}>
+            <SectionLabel>{t(($) => $.editor.typstSettings.sections[section.id])}</SectionLabel>
+            {section.fields.map(field)}
+          </section>
+        ))}
+        {fields && provider.id === "typst" && (
+          <section data-testid="document-settings-variants" className="space-y-2">
+            <SectionLabel>{t(($) => $.editor.typstVariants.title)}</SectionLabel>
+            <p className="text-xs text-muted-foreground">{t(($) => $.editor.typstVariants.intro)}</p>
+            {sharedViewer && <p className="text-xs text-muted-foreground">{t(($) => $.editor.sharedSettingsViewer)}</p>}
+            <fieldset disabled={sharedViewer} className="m-0 min-w-0 space-y-3 border-0 p-0">
+              <TypstVariantsList variants={variants} className="rounded-md border" />
+              <VariantsAlert variants={variants} />
+              <AddVariantButton variants={variants} />
+            </fieldset>
+          </section>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-1">
+        <div className="min-w-0 flex-1">
+          {error && <p role="alert" className="select-text text-xs text-destructive">{error}</p>}
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>{t(($) => $.editor.typstSettings.cancel)}</Button>
+        <Button type="button" size="sm" disabled={!changed || invalid.size > 0 || busy} onClick={() => void apply()}>
+          {t(($) => $.editor.typstSettings.apply)}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function DocumentSettingsDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+  const { t } = useTranslation(["editor"]);
+  return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        data-testid="document-settings-dialog"
-        data-engine={provider.id}
-        className="flex max-h-[min(46rem,90dvh)] max-w-2xl flex-col gap-0 overflow-hidden p-0"
-      >
-        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted">
-              <SlidersHorizontal aria-hidden className="size-4" />
-            </div>
-            <div className="space-y-1">
-              <DialogTitle className="text-sm leading-tight">{t(($) => $.editor.typstSettings.title)}</DialogTitle>
-              <DialogDescription className="text-xs">{provider.description(mainDoc)}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-4">
-          {state.status === "loading" && <LoadingState label={t(($) => $.editor.typstSettings.loading)} />}
-          {state.status === "error" && <ErrorState message={state.message} />}
-          {state.status === "ready" && state.notices.map((notice) => (
-            <p key={notice} className="rounded-md bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-              {notice}
-            </p>
-          ))}
-          {fields && values && provider.sections.map((section) => (
-            <section key={section.id} className="space-y-3">
-              <SectionHeading>{t(($) => $.editor.typstSettings.sections[section.id])}</SectionHeading>
-              {section.fields.map(field)}
-            </section>
-          ))}
-          {fields && provider.id === "typst" && (
-            <section data-testid="document-settings-variants" className="space-y-3">
-              <SectionHeading>{t(($) => $.editor.typstVariants.title)}</SectionHeading>
-              <p className="text-xs text-muted-foreground">{t(($) => $.editor.typstVariants.intro)}</p>
-              {sharedViewer && <p className="text-xs text-muted-foreground">{t(($) => $.editor.sharedSettingsViewer)}</p>}
-              <fieldset disabled={sharedViewer} className="m-0 min-w-0 space-y-3 border-0 p-0">
-                <TypstVariantsList variants={variants} className="rounded-md border" />
-                <VariantsAlert variants={variants} />
-                <AddVariantButton variants={variants} />
-              </fieldset>
-            </section>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-2 border-t px-5 py-3">
-          <div className="min-w-0 flex-1">
-            {error && <p role="alert" className="select-text text-sm text-destructive">{error}</p>}
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>{t(($) => $.editor.typstSettings.cancel)}</Button>
-          <Button type="button" size="sm" disabled={!changed || invalid.size > 0 || busy} onClick={() => void apply()}>
-            {t(($) => $.editor.typstSettings.apply)}
-          </Button>
-        </div>
+      <DialogContent aria-describedby={undefined} className="flex max-h-[min(46rem,90dvh)] max-w-lg flex-col gap-0 overflow-hidden p-0">
+        <DialogTitle className="sr-only">{t(($) => $.editor.typstSettings.title)}</DialogTitle>
+        <DocumentSettingsPanel onClose={onClose} />
       </DialogContent>
     </Dialog>
   );

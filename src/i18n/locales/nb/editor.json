@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst kunne ikke kompilere dokumentet. Rett disse feilene for å liste opp figurer, tabeller og ligninger.",
     "noProject": "Åpne et Typst-prosjekt først.",
     "tabs": {
-      "overview": "Oversikt",
       "headings": "Overskrifter",
       "figures": "Figurer",
       "tables": "Tabeller",
@@ -1490,15 +1489,6 @@
       "abstract": "Sammendrag",
       "date": "Dato",
       "missing": "Ikke satt"
-    },
-    "empty": {
-      "headings": "Ingen overskrifter i det kompilerte dokumentet.",
-      "figures": "Ingen figurer i det kompilerte dokumentet.",
-      "tables": "Ingen tabeller i det kompilerte dokumentet.",
-      "equations": "Ingen ligninger i egen blokk i det kompilerte dokumentet.",
-      "labels": "Ingen etiketter i dokumentet.",
-      "citations": "Ingen siteringer i det kompilerte dokumentet.",
-      "todos": "Ingen TODO- eller FIXME-notater."
     },
     "labelKinds": {
       "heading": "Overskrift",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Numre og sider er fra siste kompilering.",
     "numbersStale": "Kilden er endret etter siste kompilering. Kompiler på nytt for å se numre og sider.",
     "numbersMissing": "Kompiler dokumentet for å se numre og sider.",
-    "sourceOrder": "Oppført i samme rekkefølge som i kilden.",
-    "empty": {
-      "headings": "Ingen overskrifter i dokumentet.",
-      "figures": "Ingen figurer i dokumentet.",
-      "tables": "Ingen tabeller i dokumentet.",
-      "equations": "Ingen ligninger i egen blokk i dokumentet.",
-      "citations": "Ingen siteringer i dokumentet."
-    }
+    "sourceOrder": "Oppført i samme rekkefølge som i kilden."
   },
   "typstSettings": {
     "title": "Dokumentinnstillinger",
@@ -1724,7 +1707,6 @@
     "installAria": "Installer {{name}} med tlmgr",
     "insert": "Legg til i innledningen",
     "insertAria": "Legg {{name}} til i innledningen i {{file}}",
-    "copy": "Kopier linjen",
     "copyAria": "Kopier linjen som laster {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Åpne {{name}} på CTAN",

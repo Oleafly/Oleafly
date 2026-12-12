@@ -66,8 +66,6 @@
     "namePlaceholder": "我的研究專案",
     "engineLabel": "文件引擎",
     "starterLabel": "研究起始範本",
-    "firstTask": "第一個研究任務",
-    "firstTaskWorking": "正在擬定第一個任務…",
     "previewTitle": "專案預覽",
     "mainDocument": "主文件：{{path}}",
     "previewFiles": "專案預覽檔案",

@@ -66,8 +66,6 @@
     "namePlaceholder": "Mit forskningsprojekt",
     "engineLabel": "Dokumentmotor",
     "starterLabel": "Udgangspunkt for studiet",
-    "firstTask": "Første forskningsopgave",
-    "firstTaskWorking": "Finder ud af den første opgave…",
     "previewTitle": "Forhåndsvisning af projektet",
     "mainDocument": "Hoveddokument: {{path}}",
     "previewFiles": "Filer i forhåndsvisningen af projektet",

@@ -67,6 +67,11 @@ vi.mock("./diff/DiffView", () => ({ DiffView: () => <div data-testid="diff-view"
 vi.mock("./SelectionActionMenu", () => ({ SelectionActionMenu: () => null }));
 vi.mock("./ProofreadingNotifications", () => ({ ProofreadingNotifications: () => null }));
 vi.mock("./EditorToolbar", () => ({
+  IconBtn: ({ title, onClick, children }: { title: string; onClick: () => void; children: ReactNode }) => (
+    <button type="button" aria-label={title} onClick={onClick}>
+      {children}
+    </button>
+  ),
   EditorToolbar: ({ wysiwyg, onToggleWysiwyg }: { wysiwyg: boolean; onToggleWysiwyg: () => void }) => (
     <button type="button" data-testid="latex-toolbar" aria-label={en.toolbar.switchToVisual} aria-pressed={wysiwyg} onClick={onToggleWysiwyg} />
   ),

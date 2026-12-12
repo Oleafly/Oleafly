@@ -10,13 +10,12 @@ import { FileText, Settings2 } from "lucide-react";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CodeMirrorEditor } from "./CodeMirrorEditor";
 import { EditorContextMenu } from "./EditorContextMenu";
-import { EditorToolbar, WysiwygModeSwitch } from "./EditorToolbar";
+import { EditorToolbar, IconBtn, WysiwygModeSwitch } from "./EditorToolbar";
 import { navigateToProjectRange } from "@/lib/project-intelligence/navigation";
 import { MarkdownToolbar } from "./MarkdownToolbar";
 import { TypstToolbar } from "./TypstToolbar";
 import { SelectionActionMenu } from "./SelectionActionMenu";
 import { DockLanding } from "@/components/layout/dock-landing";
-import { Tooltip } from "@/components/ui/tooltip";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { getEditorView, wrapSelection } from "./cm/controller";
 import { editorKeyTaken, runMarkdownFormatting } from "./markdown-keymap";
@@ -491,16 +490,12 @@ export function Editor() {
   const actions = (
     <>
       <CloseAssistantTabsButton />
-      <Tooltip label={t(($) => $.editor.shell.editorSettings)} side="bottom">
-        <button
-          type="button"
-          aria-label={t(($) => $.editor.shell.editorSettings)}
-          onClick={() => useSettingsStore.getState().openSettingsAt("appearance", appearanceTab)}
-          className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-focus focus-visible:text-focus-foreground"
-        >
-          <Settings2 className="size-4" aria-hidden />
-        </button>
-      </Tooltip>
+      <IconBtn
+        title={t(($) => $.editor.shell.editorSettings)}
+        onClick={() => useSettingsStore.getState().openSettingsAt("appearance", appearanceTab)}
+      >
+        <Settings2 className="size-4" aria-hidden />
+      </IconBtn>
     </>
   );
 

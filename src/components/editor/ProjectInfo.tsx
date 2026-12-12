@@ -62,7 +62,7 @@ import {
 const APP_SETTING = "__app__";
 const NO_BIBLIOGRAPHY = "__none__";
 
-function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
+export function SectionLabel({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <p className="px-0.5 pb-1 pt-3 text-[0.625rem] font-medium uppercase tracking-[0.08em] text-muted-foreground/70 first:pt-0">
       {children}

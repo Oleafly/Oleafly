@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst kon het document niet compileren. Los deze fouten op om figuren, tabellen en vergelijkingen te tonen.",
     "noProject": "Open eerst een Typst-project.",
     "tabs": {
-      "overview": "Overzicht",
       "headings": "Koppen",
       "figures": "Figuren",
       "tables": "Tabellen",
@@ -1490,15 +1489,6 @@
       "abstract": "Samenvatting",
       "date": "Datum",
       "missing": "Niet ingesteld"
-    },
-    "empty": {
-      "headings": "Geen koppen in het gecompileerde document.",
-      "figures": "Geen figuren in het gecompileerde document.",
-      "tables": "Geen tabellen in het gecompileerde document.",
-      "equations": "Geen vergelijkingen op een eigen regel in het gecompileerde document.",
-      "labels": "Geen labels in het document.",
-      "citations": "Geen citaties in het gecompileerde document.",
-      "todos": "Geen TODO- of FIXME-notities."
     },
     "labelKinds": {
       "heading": "Kop",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Nummers en pagina's komen uit de laatste compilatie.",
     "numbersStale": "De broncode is gewijzigd na de laatste compilatie. Compileer opnieuw om nummers en pagina's te zien.",
     "numbersMissing": "Compileer het document om nummers en pagina's te zien.",
-    "sourceOrder": "Op volgorde van de broncode.",
-    "empty": {
-      "headings": "Geen koppen in het document.",
-      "figures": "Geen figuren in het document.",
-      "tables": "Geen tabellen in het document.",
-      "equations": "Geen vergelijkingen op een eigen regel in het document.",
-      "citations": "Geen citaties in het document."
-    }
+    "sourceOrder": "Op volgorde van de broncode."
   },
   "typstSettings": {
     "title": "Documentinstellingen",
@@ -1724,7 +1707,6 @@
     "installAria": "{{name}} installeren met tlmgr",
     "insert": "Aan preambule toevoegen",
     "insertAria": "{{name}} toevoegen aan de preambule van {{file}}",
-    "copy": "Regel kopiëren",
     "copyAria": "De regel kopiëren die {{name}} laadt",
     "ctan": "CTAN",
     "ctanAria": "{{name}} openen op CTAN",

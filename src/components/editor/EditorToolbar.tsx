@@ -21,13 +21,11 @@ import {
   Quote,
   Redo2,
   Rows3,
-  ScanSearch,
   Search,
   SearchCode,
   SeparatorHorizontal,
   SeparatorVertical,
   Sigma,
-  SlidersHorizontal,
   Tag,
   Type,
   Underline,
@@ -52,7 +50,6 @@ import { useActiveFileReadOnly } from "@/lib/read-only-files";
 import { runCiteOleaflyAction } from "@/features/cite-oleafly";
 import { LatexPackagesButton } from "@/components/packages/packages-popover";
 import { toggleFastMath, useFastMath } from "@/features/snippets/fast-math";
-import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { cn } from "@/lib/utils";
 import { ariaKeyShortcuts } from "@/lib/keyboard";
 import { builtInKey } from "@/lib/built-in-keys";
@@ -90,6 +87,7 @@ import {
   dividerControl,
   toolbarPicker,
 } from "@/components/ui/toolbar-overflow";
+import { DocumentPanelButton } from "./DocumentPanelButton";
 
 function withProjectSymbol(
   sourceAction: (view: import("@codemirror/view").EditorView) => void,
@@ -515,22 +513,8 @@ export function EditorToolbar({
         {latexProject && (
           <LatexPackagesButton label={t(($) => $.editor.toolbar.latexPackages)} loading={t(($) => $.common.state.loading)} />
         )}
-        {latexDocument && (
-          <IconBtn
-            onClick={() => useTypstDocumentPanelStore.getState().openPanel("insights")}
-            title={t(($) => $.editor.typstInsights.title)}
-          >
-            <ScanSearch data-testid="document-insights-button" className="size-4" />
-          </IconBtn>
-        )}
-        {latexDocument && (
-          <IconBtn
-            onClick={() => useTypstDocumentPanelStore.getState().openPanel("settings")}
-            title={t(($) => $.editor.typstSettings.title)}
-          >
-            <SlidersHorizontal data-testid="document-settings-button" className="size-4" />
-          </IconBtn>
-        )}
+        {latexDocument && <DocumentPanelButton panel="insights" testId="document-insights-button" />}
+        {latexDocument && <DocumentPanelButton panel="settings" testId="document-settings-button" />}
         <ProjectInfoButton surface="source" />
         <IconBtn onClick={editorFind} title={t(($) => $.editor.toolbar.find)} keys={builtInKey("findAndReplace")}>
           <Search className="size-4" />

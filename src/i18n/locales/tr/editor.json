@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst belgeyi derleyemedi. Şekilleri, tabloları ve denklemleri listelemek için bu hataları düzeltin.",
     "noProject": "Önce bir Typst projesi açın.",
     "tabs": {
-      "overview": "Genel bakış",
       "headings": "Başlıklar",
       "figures": "Şekiller",
       "tables": "Tablolar",
@@ -1490,15 +1489,6 @@
       "abstract": "Özet",
       "date": "Tarih",
       "missing": "Ayarlanmadı"
-    },
-    "empty": {
-      "headings": "Derlenen belgede başlık yok.",
-      "figures": "Derlenen belgede şekil yok.",
-      "tables": "Derlenen belgede tablo yok.",
-      "equations": "Derlenen belgede blok denklem yok.",
-      "labels": "Belgede etiket yok.",
-      "citations": "Derlenen belgede atıf yok.",
-      "todos": "TODO veya FIXME notu yok."
     },
     "labelKinds": {
       "heading": "Başlık",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Numaralar ve sayfalar son derlemeden alınmıştır.",
     "numbersStale": "Kaynak son derlemeden sonra değişti. Numaraları ve sayfaları görmek için yeniden derleyin.",
     "numbersMissing": "Numaraları ve sayfaları görmek için belgeyi derleyin.",
-    "sourceOrder": "Kaynaktaki sırayla listelenir.",
-    "empty": {
-      "headings": "Belgede başlık yok.",
-      "figures": "Belgede şekil yok.",
-      "tables": "Belgede tablo yok.",
-      "equations": "Belgede blok denklem yok.",
-      "citations": "Belgede atıf yok."
-    }
+    "sourceOrder": "Kaynaktaki sırayla listelenir."
   },
   "typstSettings": {
     "title": "Belge ayarları",
@@ -1724,7 +1707,6 @@
     "installAria": "{{name}} paketini tlmgr ile kur",
     "insert": "Ön bölüme ekle",
     "insertAria": "{{name}} paketini {{file}} dosyasının ön bölümüne ekle",
-    "copy": "Satırı kopyala",
     "copyAria": "{{name}} paketini yükleyen satırı kopyala",
     "ctan": "CTAN",
     "ctanAria": "{{name}} paketini CTAN sitesinde aç",

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { LayoutGrid, List, Table2 } from "lucide-react";
+import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { HomeProjectLayout } from "@/store/settings";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,9 @@ export function LayoutToggle<T extends HomeProjectLayout | "table" = HomeProject
   return (
     <fieldset
       aria-label={groupLabel ?? t(($) => $.library.home.layoutGroup)}
-      className={cn("flex items-center rounded-xl p-1", className)}
+      className={cn("relative isolate flex items-center rounded-xl p-1", className)}
     >
+      <SlidingHighlight className={cn("bg-accent", size === "sm" ? "rounded-[0.4375rem]" : "rounded-lg")} />
       {modes.map(({ mode, label, icon: Icon }) => (
         <Tooltip key={mode} label={label} side="bottom">
           <button
@@ -40,7 +42,7 @@ export function LayoutToggle<T extends HomeProjectLayout | "table" = HomeProject
             className={cn(
               "flex items-center justify-center text-muted-foreground transition-colors focus-visible:bg-focus focus-visible:text-focus-foreground",
               size === "sm" ? "h-6 w-[1.875rem] rounded-[0.4375rem]" : "size-8 rounded-lg",
-              value === mode ? "bg-accent text-foreground" : "hover:text-foreground",
+              value === mode ? "text-foreground" : "hover:text-foreground",
             )}
           >
             <Icon aria-hidden className={size === "sm" ? "size-3.5" : "size-4"} />

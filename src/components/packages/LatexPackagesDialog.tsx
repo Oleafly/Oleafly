@@ -221,7 +221,7 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
         {pkg.caption && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{pkg.caption}</p>}
         {rowNote && <p className="mt-1 text-[0.6875rem] text-muted-foreground">{rowNote}</p>}
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex min-w-0 grow items-center gap-1.5">
         {!documentClass && (
           <Input
             {...LITERAL_INPUT}
@@ -231,7 +231,7 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
             aria-label={t(($) => $.editor.latexPackages.optionsAria, { name: pkg.name })}
             aria-invalid={normalized === null}
             maxLength={200}
-            className={cn("h-7 w-28 px-2 py-0 font-mono text-xs", normalized === null && "border-destructive")}
+            className={cn("h-7 w-28 min-w-0 flex-1 px-2 py-0 font-mono text-xs", normalized === null && "border-destructive")}
           />
         )}
         <Button
@@ -255,7 +255,7 @@ function LatexPackageRow({ pkg, context }: Readonly<{ pkg: LatexPackageEntry; co
           onClick={() => void copy(line)}
         >
           {copied ? <Check aria-hidden="true" className="text-emerald-500" /> : <Copy aria-hidden="true" />}
-          {copied ? t(($) => $.common.actions.copied) : t(($) => $.editor.latexPackages.copy)}
+          {copied ? t(($) => $.common.actions.copied) : t(($) => $.common.actions.copy)}
         </Button>
         {state === "missing" && (
           <Button

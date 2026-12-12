@@ -66,8 +66,6 @@
     "namePlaceholder": "Můj výzkumný projekt",
     "engineLabel": "Dokumentový engine",
     "starterLabel": "Základ studie",
-    "firstTask": "První výzkumná úloha",
-    "firstTaskWorking": "Připravuje se první úloha…",
     "previewTitle": "Náhled projektu",
     "mainDocument": "Hlavní dokument: {{path}}",
     "previewFiles": "Soubory v náhledu projektu",

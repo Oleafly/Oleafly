@@ -66,8 +66,6 @@
     "namePlaceholder": "Mi proyecto de investigación",
     "engineLabel": "Motor de documentos",
     "starterLabel": "Punto de partida del estudio",
-    "firstTask": "Primera tarea de investigación",
-    "firstTaskWorking": "Preparando la primera tarea…",
     "previewTitle": "Vista previa del proyecto",
     "mainDocument": "Documento principal: {{path}}",
     "previewFiles": "Archivos de la vista previa del proyecto",

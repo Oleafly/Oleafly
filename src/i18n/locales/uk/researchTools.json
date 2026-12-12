@@ -66,8 +66,6 @@
     "namePlaceholder": "Мій дослідницький проєкт",
     "engineLabel": "Рушій документа",
     "starterLabel": "Стартовий шаблон дослідження",
-    "firstTask": "Перше дослідницьке завдання",
-    "firstTaskWorking": "Визначаємо перше завдання…",
     "previewTitle": "Перегляд проєкту",
     "mainDocument": "Головний документ: {{path}}",
     "previewFiles": "Файли перегляду проєкту",

@@ -225,6 +225,8 @@
           "checking": "Hledají se aktualizace"
         },
         "checkNow": "Zkontrolovat nyní",
+        "checkedJustNow": "Zkontrolováno právě teď",
+        "checked": "Zkontrolováno {{time}}",
         "outdated": "{{agent}} {{installed}}, nejnovější {{latest}}",
         "bridgeOutdated": "Most {{agent}} {{installed}}, nejnovější {{latest}}",
         "update": "Aktualizovat",

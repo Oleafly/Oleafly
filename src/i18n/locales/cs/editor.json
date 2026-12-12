@@ -1503,7 +1503,6 @@
     "compileFailed": "Typst nedokázal dokument zkompilovat. Opravte tyto chyby, aby bylo možné vypsat obrázky, tabulky a rovnice.",
     "noProject": "Nejprve otevřete projekt Typst.",
     "tabs": {
-      "overview": "Přehled",
       "headings": "Nadpisy",
       "figures": "Obrázky",
       "tables": "Tabulky",
@@ -1520,15 +1519,6 @@
       "abstract": "Abstrakt",
       "date": "Datum",
       "missing": "Nenastaveno"
-    },
-    "empty": {
-      "headings": "Zkompilovaný dokument neobsahuje žádné nadpisy.",
-      "figures": "Zkompilovaný dokument neobsahuje žádné obrázky.",
-      "tables": "Zkompilovaný dokument neobsahuje žádné tabulky.",
-      "equations": "Zkompilovaný dokument neobsahuje žádné rovnice na samostatném řádku.",
-      "labels": "Dokument neobsahuje žádná návěští.",
-      "citations": "Zkompilovaný dokument neobsahuje žádné citace.",
-      "todos": "Žádné poznámky TODO ani FIXME."
     },
     "labelKinds": {
       "heading": "Nadpis",
@@ -1561,14 +1551,7 @@
     "numbersCurrent": "Čísla a stránky pocházejí z poslední kompilace.",
     "numbersStale": "Zdroj se od poslední kompilace změnil. Zkompilujte znovu a uvidíte čísla a stránky.",
     "numbersMissing": "Zkompilujte dokument a uvidíte čísla a stránky.",
-    "sourceOrder": "Seřazeno podle pořadí ve zdroji.",
-    "empty": {
-      "headings": "Dokument neobsahuje žádné nadpisy.",
-      "figures": "Dokument neobsahuje žádné obrázky.",
-      "tables": "Dokument neobsahuje žádné tabulky.",
-      "equations": "Dokument neobsahuje žádné rovnice na samostatném řádku.",
-      "citations": "Dokument neobsahuje žádné citace."
-    }
+    "sourceOrder": "Seřazeno podle pořadí ve zdroji."
   },
   "typstSettings": {
     "title": "Nastavení dokumentu",
@@ -1766,7 +1749,6 @@
     "installAria": "Nainstalovat {{name}} pomocí tlmgr",
     "insert": "Přidat do preambule",
     "insertAria": "Přidat {{name}} do preambule souboru {{file}}",
-    "copy": "Kopírovat řádek",
     "copyAria": "Kopírovat řádek, který načítá {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Otevřít {{name}} na CTAN",

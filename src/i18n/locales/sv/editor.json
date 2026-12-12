@@ -1473,7 +1473,6 @@
     "compileFailed": "Typst kunde inte kompilera dokumentet. Åtgärda felen för att lista figurer, tabeller och ekvationer.",
     "noProject": "Öppna ett Typst-projekt först.",
     "tabs": {
-      "overview": "Översikt",
       "headings": "Rubriker",
       "figures": "Figurer",
       "tables": "Tabeller",
@@ -1490,15 +1489,6 @@
       "abstract": "Sammanfattning",
       "date": "Datum",
       "missing": "Inte angivet"
-    },
-    "empty": {
-      "headings": "Inga rubriker i det kompilerade dokumentet.",
-      "figures": "Inga figurer i det kompilerade dokumentet.",
-      "tables": "Inga tabeller i det kompilerade dokumentet.",
-      "equations": "Inga ekvationer på egen rad i det kompilerade dokumentet.",
-      "labels": "Inga etiketter i dokumentet.",
-      "citations": "Inga citeringar i det kompilerade dokumentet.",
-      "todos": "Inga TODO- eller FIXME-anteckningar."
     },
     "labelKinds": {
       "heading": "Rubrik",
@@ -1527,14 +1517,7 @@
     "numbersCurrent": "Nummer och sidor kommer från den senaste kompileringen.",
     "numbersStale": "Källkoden har ändrats sedan den senaste kompileringen. Kompilera igen för att se nummer och sidor.",
     "numbersMissing": "Kompilera dokumentet för att se nummer och sidor.",
-    "sourceOrder": "Listas i källkodsordning.",
-    "empty": {
-      "headings": "Inga rubriker i dokumentet.",
-      "figures": "Inga figurer i dokumentet.",
-      "tables": "Inga tabeller i dokumentet.",
-      "equations": "Inga ekvationer på egen rad i dokumentet.",
-      "citations": "Inga citeringar i dokumentet."
-    }
+    "sourceOrder": "Listas i källkodsordning."
   },
   "typstSettings": {
     "title": "Dokumentinställningar",
@@ -1724,7 +1707,6 @@
     "installAria": "Installera {{name}} med tlmgr",
     "insert": "Lägg till i ingressen",
     "insertAria": "Lägg till {{name}} i ingressen i {{file}}",
-    "copy": "Kopiera rad",
     "copyAria": "Kopiera raden som läser in {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Öppna {{name}} på CTAN",

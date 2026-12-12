@@ -219,6 +219,8 @@
           "checking": "Controleren op updates"
         },
         "checkNow": "Nu controleren",
+        "checkedJustNow": "Zojuist gecontroleerd",
+        "checked": "Gecontroleerd {{time}}",
         "outdated": "{{agent}} {{installed}}, nieuwste {{latest}}",
         "bridgeOutdated": "{{agent}}-bridge {{installed}}, nieuwste {{latest}}",
         "update": "Bijwerken",

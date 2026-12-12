@@ -219,6 +219,8 @@
           "checking": "Güncellemeler denetleniyor"
         },
         "checkNow": "Şimdi denetle",
+        "checkedJustNow": "Az önce denetlendi",
+        "checked": "{{time}} denetlendi",
         "outdated": "{{agent}} {{installed}}, en yeni {{latest}}",
         "bridgeOutdated": "{{agent}} köprüsü {{installed}}, en yeni {{latest}}",
         "update": "Güncelle",

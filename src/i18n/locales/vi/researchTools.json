@@ -66,8 +66,6 @@
     "namePlaceholder": "Dự án nghiên cứu của tôi",
     "engineLabel": "Công cụ soạn thảo",
     "starterLabel": "Mẫu nghiên cứu",
-    "firstTask": "Tác vụ nghiên cứu đầu tiên",
-    "firstTaskWorking": "Đang xác định tác vụ đầu tiên…",
     "previewTitle": "Xem trước dự án",
     "mainDocument": "Tài liệu chính: {{path}}",
     "previewFiles": "Tệp xem trước của dự án",

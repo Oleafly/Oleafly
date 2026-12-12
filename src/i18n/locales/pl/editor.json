@@ -1503,7 +1503,6 @@
     "compileFailed": "Typst nie mógł skompilować dokumentu. Popraw te błędy, aby wyświetlić rysunki, tabele i równania.",
     "noProject": "Najpierw otwórz projekt Typst.",
     "tabs": {
-      "overview": "Przegląd",
       "headings": "Nagłówki",
       "figures": "Rysunki",
       "tables": "Tabele",
@@ -1520,15 +1519,6 @@
       "abstract": "Streszczenie",
       "date": "Data",
       "missing": "Nieustawione"
-    },
-    "empty": {
-      "headings": "Skompilowany dokument nie ma nagłówków.",
-      "figures": "Skompilowany dokument nie ma rysunków.",
-      "tables": "Skompilowany dokument nie ma tabel.",
-      "equations": "Skompilowany dokument nie ma wzorów wyeksponowanych.",
-      "labels": "Dokument nie ma etykiet.",
-      "citations": "Skompilowany dokument nie ma cytowań.",
-      "todos": "Brak notatek TODO ani FIXME."
     },
     "labelKinds": {
       "heading": "Nagłówek",
@@ -1561,14 +1551,7 @@
     "numbersCurrent": "Numery i strony pochodzą z ostatniej kompilacji.",
     "numbersStale": "Źródło zmieniło się po ostatniej kompilacji. Skompiluj ponownie, aby zobaczyć numery i strony.",
     "numbersMissing": "Skompiluj dokument, aby zobaczyć numery i strony.",
-    "sourceOrder": "Wymienione w kolejności ze źródła.",
-    "empty": {
-      "headings": "Dokument nie ma nagłówków.",
-      "figures": "Dokument nie ma rysunków.",
-      "tables": "Dokument nie ma tabel.",
-      "equations": "Dokument nie ma wzorów wyeksponowanych.",
-      "citations": "Dokument nie ma cytowań."
-    }
+    "sourceOrder": "Wymienione w kolejności ze źródła."
   },
   "typstSettings": {
     "title": "Ustawienia dokumentu",
@@ -1766,7 +1749,6 @@
     "installAria": "Zainstaluj {{name}} za pomocą tlmgr",
     "insert": "Dodaj do preambuły",
     "insertAria": "Dodaj {{name}} do preambuły pliku {{file}}",
-    "copy": "Kopiuj wiersz",
     "copyAria": "Kopiuj wiersz, który wczytuje {{name}}",
     "ctan": "CTAN",
     "ctanAria": "Otwórz {{name}} w CTAN",

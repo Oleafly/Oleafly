@@ -216,6 +216,8 @@
           "checking": "업데이트를 확인하는 중"
         },
         "checkNow": "지금 확인",
+        "checkedJustNow": "방금 확인함",
+        "checked": "{{time}} 확인함",
         "outdated": "{{agent}} {{installed}}, 최신 {{latest}}",
         "bridgeOutdated": "{{agent}} 브리지 {{installed}}, 최신 {{latest}}",
         "update": "업데이트",
