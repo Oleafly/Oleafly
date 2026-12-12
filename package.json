@@ -216,7 +216,7 @@
     "jsdom": "^29.1.1",
     "pdf-lib": "^1.17.1",
     "tailwindcss": "^4.3.3",
-    "terser": "^5.51.2",
+    "terser": "^5.51.3",
     "tw-animate-css": "^1.2.0",
     "typescript": "^6.0.3",
     "vite": "^6.4.5",
