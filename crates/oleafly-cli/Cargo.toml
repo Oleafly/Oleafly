@@ -30,7 +30,7 @@ clap_mangen = "0.3"
 dunce = "1.0"
 fs4 = "1.1"
 futures-util = "0.3"
-notify = "8.2"
+notify = "9.0"
 oleafly-core = { path = "../oleafly-core" }
 oleafly-doctools = { path = "../oleafly-doctools" }
 oleafly-downloads = { path = "../oleafly-downloads" }
@@ -44,7 +44,7 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
-similar = "2"
+similar = "3"
 tempfile = { workspace = true }
 toml_edit = "0.25"
 tokio = { version = "1", features = [
@@ -87,7 +87,7 @@ regex = "1"
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_JobObjects",
@@ -112,4 +112,4 @@ oleafly-research = { path = "../oleafly-research", features = ["test-support"] }
 tempfile = { workspace = true }
 
 [target.'cfg(windows)'.dev-dependencies]
-windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+windows-sys = { version = "0.101", features = ["Win32_System_Console"] }

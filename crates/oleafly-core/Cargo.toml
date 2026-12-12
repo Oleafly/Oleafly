@@ -25,7 +25,7 @@ sha2 = "0.10"
 tempfile = { workspace = true }
 # Typst reads typst.toml with toml 0.8, a TOML 1.0 parser, so package
 # manifests are checked with it too. toml_edit gives the spans.
-toml = { version = "0.8", default-features = false, features = ["parse"] }
+toml = { version = "1.1", default-features = false, features = ["parse"] }
 toml_edit = "0.25"
 unicode-ident = "1"
 unicode-normalization = "0.1"
@@ -35,4 +35,4 @@ uuid = { version = "1", features = ["v4", "v7"] }
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101", features = ["Win32_Storage_FileSystem"] }
